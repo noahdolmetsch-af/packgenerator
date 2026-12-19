@@ -21,16 +21,24 @@ const HOW_MUCH = ['wie viel', 'wieviel', 'wie viele', 'wie lange', 'how much', '
 const TRAIN = ['training', 'trainier', 'stunden', 'bewegt', 'sport', 'hours', 'exercise', 'trained', 'workout'];
 const WEEK = ['woche', 'week'];
 const SLEEP = ['schlaf', 'geschlafen', 'sleep', 'slept'];
+/** Sleep, but not the sleeping bag or mat («schlafsak» typed in the search is gear). */
+const SLEEP_RE = /schlaf(?!s[a-z]*ack|sak|matte|platz|zimmer|zeug)|sleep(?!ing ?(bag|mat))|slept/;
+const FORM = /\bmu(e)?de\b|mu(e)?digkeit|erschopft|erschoepft|ausgeruht|\berholt\b|wie geht(s| es) mir|wie fuhle|wie fuehle|soll ich (heute )?(trainieren|fahren|sport)|kann ich (heute )?(trainieren|hart)|\btired\b|recovered|how am i|should i (train|ride)/;
+const WEEK_HOW = /wie (war|lief|ging)|bilanz|ruckblick|rueckblick|zusammenfassung|how (was|did)/;
 const RHR = ['ruhepuls', 'resting pulse', 'resting heart'];
 const HRV = ['hfv', 'hrv', 'herzfrequenzvariab'];
 
-/** The kind of fixed question a (folded) question is: 'hours' | 'sleep' | 'rhr' | 'hrv' | null. */
+/** The kind of fixed question a (folded) question is: 'form' | 'week' | 'hours' | 'sleep' | 'rhr' | 'hrv' | null. */
 export function zahlenKind(q) {
   const s = String(q ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  // «Suche versteht Sätze» (Noah «1b» 19.12.2026): «Bin ich müde?», «Wie geht es mir?», «Soll ich heute trainieren?» compare the body with the weeks before (observation only)
+  if (FORM.test(s)) return 'form';
   if (has(s, HRV)) return 'hrv';
   if (has(s, RHR)) return 'rhr';
-  if (has(s, SLEEP) && !/(draussen|outdoor|zelt|biwak|bivouac|\btent\b|camp)/.test(s)) return 'sleep';
+  if (SLEEP_RE.test(s) && !/(draussen|outdoor|zelt|biwak|bivouac|\btent\b|camp)/.test(s)) return 'sleep';
   if (has(s, WEEK) && has(s, TRAIN) && (has(s, HOW_MUCH) || has(s, ['trainiert', 'trained', 'bewegt']))) return 'hours';
+  // «Wie war meine Woche?»: the hours of the week with the body values
+  if (has(s, WEEK) && WEEK_HOW.test(s)) return 'week';
   return null;
 }
 export const asksZahlen = (q) => zahlenKind(q) != null;
@@ -65,6 +73,28 @@ export function zahlenAnswer(q, z) {
   if (!kind || !z) return null;
   const n = zahlenOf(z);
   const link = { label: t('Open the week'), href: '#/auswerten/woche' };
+  const f = (key, v) => (key === 'sleep' ? dauer(v) : shown(key, v, num));
+  const NAME = { sleep: t('Night sleep'), rhr: t('Resting pulse'), hrv: t('HRV') };
+  // how a value of the last 7 days stands against the 4 weeks before; only words, no advice (health is observation only)
+  const vs = (r) => {
+    if (r.base == null || !r.base) return '';
+    const pct = Math.round(((r.now - r.base) / r.base) * 100);
+    if (Math.abs(pct) <= 5) return t('as usual|body');
+    return pct > 0 ? t('higher than usual') : t('lower than usual');
+  };
+  const bodyLines = () => ['sleep', 'rhr', 'hrv'].map((k) => ({ k, r: bodyRow(n, k) })).filter((x) => x.r?.now != null).map(({ k, r }) => t('{what}: {v}, {how} (the 4 weeks before: {base})', { what: NAME[k], v: f(k, r.now), how: vs(r) || '–', base: r.base != null ? f(k, r.base) : '–' }));
+  if (kind === 'form') {
+    const lines = bodyLines();
+    if (!lines.length) return { kind: 'zahlen', title: t('No body values in the last 7 days.'), lines: [t('They come from your Fitbit; connect it under Me › Connections.')], link: { label: t('Open connections'), href: '#/me/connections' } };
+    return { kind: 'form', title: t('Your body in the last 7 days, against the 4 weeks before:'), lines: [...lines, t('What today suits stands in «For today» on Today.')], link: { label: t('Open form and recovery'), href: '#/flow/form' } };
+  }
+  if (kind === 'week') {
+    if (!n.thisWeek) return null;
+    const lines = [];
+    if (n.lastWeek?.secs) lines.push(t('Last week (Mon to Sun): {time} in {u}.', { time: dauerSek(n.lastWeek.secs), u: units(n.lastWeek.n) }));
+    lines.push(...bodyLines());
+    return { kind: 'week', title: t('This week so far (Mon to today): {time} in {u}.', { time: dauerSek(n.thisWeek.secs), u: units(n.thisWeek.n) }), lines, link: { label: t('Open the week review'), href: '#/auswerten/woche' } };
+  }
   if (kind === 'hours') {
     if (!n.thisWeek) return null;
     const lines = [];
@@ -75,9 +105,8 @@ export function zahlenAnswer(q, z) {
   const row = bodyRow(n, kind);
   const name = { sleep: t('Night sleep'), rhr: t('Resting pulse'), hrv: t('HRV') }[kind];
   if (row?.now == null) return { kind: 'zahlen', title: t('No {what} in the last 7 days.', { what: name }), lines: [t('It comes from your Fitbit; connect it under Me › Connections.')], link: { label: t('Open connections'), href: '#/me/connections' } };
-  const f = (v) => (kind === 'sleep' ? dauer(v) : shown(kind, v, num));
-  const lines = [row.base != null ? t('The 4 weeks before: on average {v}.', { v: f(row.base) }) : t('Not enough days before to compare.')];
-  return { kind: 'zahlen', title: t('{what}, last 7 days: on average {v}.', { what: name, v: f(row.now) }), lines, link };
+  const lines = [row.base != null ? t('The 4 weeks before: on average {v}.', { v: f(kind, row.base) }) : t('Not enough days before to compare.')];
+  return { kind: 'zahlen', title: t('{what}, last 7 days: on average {v}.', { what: name, v: f(kind, row.now) }), lines, link };
 }
 
 /**

@@ -20,8 +20,8 @@ test('Ich: five groups, Documents under Data, one row for reminders, the log und
   await main.locator('[data-row="reminders"]').click();
   await expect(page).toHaveURL(/#\/me\/reminders/);
   await page.goto('./#/me/push');
-  // since the Navigationstest 13.12.2026 (Vorschlag 6) the four reminder pages lead to each other with one strip of links (In der App · Aufs Handy · Hinweise · Termine)
-  await expect(page.locator('main [data-erinnerungen-reiter] a[href="#/me/hinweise"]')).toBeVisible();
+  // since «Erinnerungen eine Seite» (Noah «2a» 19.12.2026) the pages are rows of one page (In der App · Aufs Handy · Hinweise · Termine)
+  await expect(page.locator('main [data-er-head="alerts"][href="#/me/hinweise"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

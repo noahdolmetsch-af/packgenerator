@@ -1,4 +1,5 @@
 // «App verstehen» (Noah 26.10.2026 21:11 «mini kurs … in der app einsehbar mit links und übungen … unter ich - app verstehen»):
+// Ohne Stelle: die Seite gibt es nicht mehr, es gibt keine Stelle
 // Me › Understand the app, seven lessons to keep the app going without a helper; docs/notfall-handbuch.md and konten.md on GitHub
 export default {
   title: 'Understand your app',

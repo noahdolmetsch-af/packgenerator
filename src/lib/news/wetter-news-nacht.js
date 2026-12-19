@@ -2,7 +2,7 @@
 export default {
   title: 'Weather news: two more places',
   lead: 'Two more weather lines in the news now say where to look when the answer is not there yet.',
-  points: [{ text: 'The tips «Rain in the next 3 hours» and «Weather today» say where they show later', go: null }],
+  points: [{ text: 'The tips «Rain in the next 3 hours» and «Weather today» say where they show later', go: { href: '#/wetter' } }],
   test: ['Open Me › What is new and tap the line about the rain of the next three hours: it lights the place on Weather, or says where it shows once the forecast is there.', 'Tap the line about the closed line «Weather today»: it lights it on Today, or says on which day it shows.'],
   de: {
     'Weather news: two more places': 'Wetter-Neuigkeiten: zwei weitere Stellen',

@@ -2,7 +2,7 @@
 export default {
   title: 'Neuland no longer works everything out again',
   lead: 'The app remembers which municipalities, passes and lakes your rides reached, as long as nothing changed.',
-  points: [{ text: 'Neuland, Today and Dreams open sooner after the first time: the finds are worked out once', go: { href: '#/neuland' } }],
+  points: [{ text: 'Neuland, Today and Dreams open sooner after the first time: the finds are worked out once', go: { href: '#/neuland', where: 'Open Neuland, go back to Today and open Neuland again: the page shows up without stuttering.' } }],
   small: [{ box: 'new', text: 'A new ride, a moved place or another day is noticed at once: then it is worked out again' }],
   test: ['Open Neuland, go back to Today and open Neuland again: the page shows up without stuttering.', 'Add a place to one of your own collections that lies on a ride: it is ticked as before.'],
   since: [],

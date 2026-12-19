@@ -2,7 +2,7 @@
 export default {
   title: 'The old page «Favourites» is «Proven things» now',
   lead: 'The word «Favourites» belongs to the places you star on Today; the page with your best things has its own name.',
-  points: [{ text: 'Open «Proven things» (Gear › All, or search «bewährt»): your starred things per kind of trip, as before', go: { href: '#/favorites' } }],
+  points: [{ text: 'Open «Proven things» (Gear › All, or search «bewährt»): your starred things per kind of trip, as before', go: { href: '#/favorites', where: 'Open the menu or the search and look for «Proven things».' } }],
   small: [{ box: 'nicer', text: 'The star on a thing still says «Favourite»' }],
   test: ['Open the menu or the search and look for «Proven things».', 'The page has the same things and reasons as before, only the name changed.'],
   since: [],

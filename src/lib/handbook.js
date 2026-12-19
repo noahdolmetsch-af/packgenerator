@@ -1710,6 +1710,16 @@ const LISTED = {
     steps: ['Tap the microphone next to the magnifier and say what you want.', 'One command that fits runs at once; «Undo» takes it back.', 'A question gets the app\'s answer; when the app knows nothing, you ask further at Claude or ChatGPT.'],
     example: 'Example: say «note brake squeaks» → the note is in the Inbox. If the microphone stops, the words so far stay in the field.',
   },
+  'f.searchmeaning': {
+    on: 'Off until you switch it on in Me › Search; then «Fits by meaning» shows under a search that finds little.',
+    steps: ['Open Me › Search and switch on «Search by meaning» (best on Wi-Fi).', 'Wait until it says «Loaded»; from then on it works without internet.', 'Search in your own words: when the words find little, «Fits by meaning» names up to three functions.'],
+    example: 'Example: «ich bin kaputt» → «Form and recovery».',
+  },
+  'f.searchexplain': {
+    on: 'A button under the results of a search of two words or more, when the AI on this device is loaded.',
+    steps: ['Load the AI on this device once (Me › Appearance › Handling).', 'Search with two words or more.', 'Tap «Explain in words» under the results: two or three sentences sum up what was found.'],
+    example: 'Example: «regen jacke packen» → a short summary of the jackets and the packing list found.',
+  },
   'f.aiprojects': {
     on: null,
     steps: ['Open Me › My AI projects.', 'Paste the address of a project or chat and give it a name.', 'Rename, delete or reorder it with the arrows or by dragging.'],

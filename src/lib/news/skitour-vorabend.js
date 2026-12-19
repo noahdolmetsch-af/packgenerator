@@ -3,10 +3,10 @@ export default {
   title: 'The evening before a ski tour',
   lead: 'The check on the evening before a ski tour now thinks of the avalanche transceiver, and Today names the tour once instead of twice.',
   points: [
-    { text: 'On the evening before a ski tour, «Ready for tomorrow?» starts with the batteries of your avalanche transceiver (LVS) and the avalanche bulletin, and says «headlamp» instead of «lights»', go: null },
-    { text: 'When the card «My tour» already names tomorrow’s tour, the card «For tomorrow» stays away instead of saying it a second time', go: null },
+    { text: 'On the evening before a ski tour, «Ready for tomorrow?» starts with the batteries of your avalanche transceiver (LVS) and the avalanche bulletin, and says «headlamp» instead of «lights»', go: { href: '#/pack' } },
+    { text: 'When the card «My tour» already names tomorrow’s tour, the card «For tomorrow» stays away instead of saying it a second time', go: { href: '#/' } },
   ],
-  small: [{ box: 'fixed', text: 'The tour suggestions on Today no longer speak only of mountain bikes', go: null }],
+  small: [{ box: 'fixed', text: 'The tour suggestions on Today no longer speak only of mountain bikes', go: { href: '#/' } }],
   test: [
     'Plan a ski tour for tomorrow and open «Ready for tomorrow?» (Pack) in the evening.',
     'The first two lines are the transceiver batteries and the avalanche bulletin; the last line asks you to charge the headlamp.',

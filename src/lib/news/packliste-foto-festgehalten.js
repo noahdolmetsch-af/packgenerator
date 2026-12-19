@@ -3,9 +3,9 @@ export default {
   title: 'The packing list keeps the photos',
   lead: 'When you save a debrief, the list «Packing list, as packed» now keeps a tiny photo of each item next to its name. So you still see what was with you, even if you change or delete the item later.',
   points: [
-    { text: 'In the debrief, «Packing list, as packed» shows a small photo before each item that has one', go: null },
-    { text: 'The photo stays as it was on that trip, even when you change the item or its photo later', go: null },
-    { text: 'Debriefs saved before show the item\'s photo of today', go: null },
+    { text: 'In the debrief, «Packing list, as packed» shows a small photo before each item that has one', go: { href: '#/debrief' } },
+    { text: 'The photo stays as it was on that trip, even when you change the item or its photo later', go: { href: '#/debrief' } },
+    { text: 'Debriefs saved before show the item\'s photo of today', go: { href: '#/debrief' } },
   ],
   test: [
     'Give an item in Gear a photo (with «With photo»), pack it on a trip and save the debrief.',

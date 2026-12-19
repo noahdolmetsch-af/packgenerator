@@ -3,11 +3,11 @@ export default {
   title: 'Dark theme: readable again',
   lead: 'A few texts were almost invisible in the dark theme; now you can read them.',
   points: [
-    { text: 'Kochen: the tips («Frühstück», «Ändern») are readable in the dark theme', go: null },
-    { text: 'The kicker «Für deine Tour» in the wardrobe band is readable in the dark theme', go: null },
-    { text: 'The count in the chosen chip of «Springen zu» (Material, Neuland, Neuigkeiten) is readable', go: null },
+    { text: 'Kochen: the tips («Frühstück», «Ändern») are readable in the dark theme', go: { href: '#/me/look' } },
+    { text: 'The kicker «Für deine Tour» in the wardrobe band is readable in the dark theme', go: { href: '#/me/look' } },
+    { text: 'The count in the chosen chip of «Springen zu» (Material, Neuland, Neuigkeiten) is readable', go: { href: '#/me/look' } },
   ],
-  small: [{ box: 'new', text: 'The step line in the cooking mode and the «Live» label are readable in the dark theme too', go: null }],
+  small: [{ box: 'new', text: 'The step line in the cooking mode and the «Live» label are readable in the dark theme too', go: { href: '#/me/look' } }],
   test: [
     'Switch to the dark theme (Ich › Aussehen), open Ich › Alltag › Kochen: «Ändern» next to «Keine Einschränkung» is readable.',
     'In the dark theme open Material (phone): the number in the chosen chip under «Springen zu» is readable.',

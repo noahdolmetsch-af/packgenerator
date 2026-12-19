@@ -68,7 +68,9 @@ test('Hinweise: news of the sources, add and delete a source with Undo', async (
   await page.goto('./#/me/hinweise');
   await settle(page, { sameTrips: false });
   const hw = page.locator('[data-page="hinweise"]');
-  await expect(hw.getByRole('heading', { name: T('Alerts and news'), level: 1 })).toBeVisible();
+  // since «Erinnerungen eine Seite» (Noah «2a» 19.12.2026) «Hinweise» is an open row of the page «Erinnerungen»
+  await expect(page.getByRole('heading', { name: T('Reminders'), level: 1 })).toBeVisible();
+  await expect(page.locator('[data-er-row="alerts"]')).toHaveAttribute('data-open', 'true');
   await expect(hw.getByText('test_data_gtp_ Meldung bikepacking.com')).toBeVisible();
 
   await hw.locator('[data-feed-add]').click();

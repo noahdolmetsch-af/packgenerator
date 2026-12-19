@@ -68,5 +68,7 @@ export function goNews(p, ev = null, { bikeId = null } = {}) {
     else location.hash = href;
   }
   if (g.steps?.length) return showSteps(g.steps, 'news', { note: said, miss: g.where ? t(g.where) : said, go });
-  if (g.where) note(t(g.where), { go });
+  if (g.where) return note(t(g.where), { go });
+  // a target with only a page (Noah 19.12.2026): the page opens and the line says what is new, so the tap never ends in silence
+  if (href) note(said, { go });
 }

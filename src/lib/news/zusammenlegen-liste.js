@@ -2,7 +2,7 @@
 export default {
   title: 'Merge: the suggestions are a clear list again',
   lead: 'In the «Merge» window the suggested items are no longer squeezed into one narrow strip.',
-  points: [{ text: 'Merge window: names, badges and weights stand in rows, one under the other', go: { href: '#/gear' } }],
+  points: [{ text: 'Merge window: names, badges and weights stand in rows, one under the other', go: { href: '#/gear', where: 'Open an item in Gear, tap «More» and «Merge with …»: the suggestions stand one under the other, each with a tick square, its name, «Suggestion» and its weight.' } }],
   small: [],
   test: ['Open an item in Gear, tap «More» and «Merge with …»: the suggestions stand one under the other, each with a tick square, its name, «Suggestion» and its weight.', 'Search for another item: its row is as wide as the window, nothing runs into the next row.'],
   since: [],

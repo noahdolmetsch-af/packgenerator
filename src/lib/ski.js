@@ -75,6 +75,18 @@ export function nextSkiTrip(trips, today) {
   return all[0] ? { trip: all[0], upcoming: false } : null;
 }
 
+/**
+ * Skitour-Weg Frage 1a (Noah 19.12.2026 «1-5a»): the other planned ski tours, after the next one, soonest first.
+ * A tour that is not finished or skipped and starts today or later; the next one (nextId) is not in it.
+ */
+export function alsoPlanned(trips, today, nextId = null) {
+  return skiTrips(trips)
+    .filter((t) => t.id !== nextId && !closed(t) && t.startDate && t.startDate >= today)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+}
+/** The planned climb of a ski tour (Tour planen, or the route it was made from), 0 without one. */
+export const planHmOf = (trip) => Math.max(0, Math.round(Number(trip?.ski?.plan?.hm) || 0));
+
 /** A ski trip that is over (finished, or its day has passed), not skipped. */
 export const isPastSki = (trip, today) => isSki(trip) && !trip.skipped && (!!trip.finished || trip.status === 'done' || (!!trip.startDate && trip.startDate < today));
 /** «Nach der Tour» saved? */

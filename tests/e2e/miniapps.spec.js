@@ -71,9 +71,10 @@ test('Ich › Handbuch: every function folded, with how to switch it on and an e
   await page.goto('./#/me');
   await ready(page);
   // «Alles finden 2» (Noah 22.10.2026 «3a», changed on purpose): Ich › «Hilfe und Funktionen» › Handbuch
+  // since «Funktionsverzeichnis eine Seite» (Noah «1a» 19.12.2026) the handbook is the view «Mit Schritten» of that page
   await page.locator('a.ich-row[href="#/features"]').click();
-  await page.locator('main [data-block="help"] a[href="#/me/handbook"]').click();
-  await expect(page.getByRole('heading', { level: 1, name: T('Handbook') })).toBeVisible();
+  await page.locator('[data-funktionen-ansicht] a[data-key="steps"]').click();
+  await expect(page.getByRole('heading', { level: 1, name: T('Help and functions') })).toBeVisible();
   const { FEATURES } = await import('../../src/lib/features.js').catch(() => ({ FEATURES: null }));
   const rows = page.locator('[data-hb]');
   if (FEATURES) await expect(rows).toHaveCount(FEATURES.length);

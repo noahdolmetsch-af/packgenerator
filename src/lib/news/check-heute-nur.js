@@ -2,7 +2,7 @@
 export default {
   title: 'The check window asks only about today',
   lead: 'In the afternoon it no longer says «Morning check», and questions from yesterday do not come back.',
-  points: [{ text: 'From 11:00 the window is called «Open from this morning» and shows only what is still open from today', go: null }],
+  points: [{ text: 'From 11:00 the window is called «Open from this morning» and shows only what is still open from today', go: { href: '#/' } }],
   small: [],
   test: [
     'Leave the morning questions open and look at Today after 11:00: the window says «Still open from this morning».',

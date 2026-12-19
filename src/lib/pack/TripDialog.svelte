@@ -574,7 +574,7 @@
   // the trip (same length, then bike and night, then the most used) is named under the row with one tap «Take it». It is not
   // chosen behind your back: a chosen template swaps the whole packing list, and the Standard list stays the quiet default.
   let tplOwn = $state(false); // true once you tapped a template (or Standard)
-  const fit = $derived(isNew ? bestTemplate(areaTemplates, { bikeId: draft.bikeId, days, overnight: night }, trips, localDay()) : null);
+  const fit = $derived(isNew ? bestTemplate(areaTemplates, { bikeId: draft.bikeId, days, overnight: night, sport }, trips, localDay()) : null);
   // At most TPL_SHOWN chips stand in the row (the chosen one and the one that fits first); «+ n more» opens the rest.
   const TPL_SHOWN = 8;
   let tplAll = $state(false);

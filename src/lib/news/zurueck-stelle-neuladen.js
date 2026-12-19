@@ -3,8 +3,8 @@ export default {
   title: 'Back lands where you were',
   lead: 'After «Back» a page is at the place you left, also on Today, which builds up block by block. A new version no longer loads the app after a quick look at another app.',
   points: [
-    { text: 'On Today scroll down, open a page, go back: the same block is in view again, not one further down', go: null },
-    { text: 'A new version only switches on after the app was out of sight for two minutes, and never under a window you can see', go: null },
+    { text: 'On Today scroll down, open a page, go back: the same block is in view again, not one further down', go: { href: '#/' } },
+    { text: 'A new version only switches on after the app was out of sight for two minutes, and never under a window you can see', go: { href: '#/' } },
   ],
   test: ['On Today scroll down to the middle, tap a link, then go back: the same block is in the middle of the screen, and it stays there.', 'Switch to another app for half a minute and come back: the app is as you left it, not loaded anew.'],
   de: {

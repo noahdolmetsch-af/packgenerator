@@ -8,6 +8,7 @@
   import CheckWindow from '../clear/CheckWindow.svelte';
   import TestRow from './TestRow.svelte';
   import { windowNews, writeLater } from './neufenster.js';
+  import { tryOf } from './newsgo.js';
   import { shortVersion } from '../whatsnew.js';
   import { NEWS_HREF } from './wasneu.js';
   import { writeMute, readResults } from './wasneuStore.js';
@@ -37,10 +38,9 @@
   // the jump loads on the tap only; «Show me» counts as «Done» (the person is on the way to the new place)
   async function show(entry) {
     done();
-    const { goNews, tryOf } = await import('./newsRun.js');
+    const { goNews } = await import('./newsRun.js');
     const row = tryOf(entry);
     if (row) goNews(row.p);
-    else location.hash = NEWS_HREF;
   }
 </script>
 
@@ -50,7 +50,7 @@
       <section class="nf-item" data-news-item={it.version}>
         <h3 class="nf-title"><a href={NEWS_HREF} onclick={done} data-news-title>{t('New: {title}', { title: t(it.title ?? '') })}</a></h3>
         <small class="nf-pr num" data-news-pr>{it.pr ? t('PR {n}', { n: it.pr }) + ' · ' : ''}{t('Version {v}', { v: shortVersion(it.version) })}</small>
-        <TestRow e={it} pr={it.pr ?? null} result={results.get(it.version)?.result ?? null} compact onshow={() => show(it)} />
+        <TestRow e={it} pr={it.pr ?? null} result={results.get(it.version)?.result ?? null} compact onshow={tryOf(it) ? () => show(it) : null} />
       </section>
     {/each}
     <p class="nf-all"><a href={NEWS_HREF} onclick={done} data-news-all>{view.more > 0 ? t('+{n} more', { n: view.more }) + ' · ' : ''}{t('All news with test steps')} ›</a></p>

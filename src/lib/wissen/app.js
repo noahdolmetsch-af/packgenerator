@@ -8,6 +8,8 @@ export default {
   'f.decides': 'If a suggestion surprises you, look up its rule here before you fight it: often one number, like «cold below 8 °C», is all you need to change.',
   'f.ownvalues': 'Start with the values you know from experience, like how long your chain lasts. The app learns better from your numbers than from averages.',
   'f.alerts': 'Few sources you trust beat many you skim. A warning for your region the evening before is worth more than ten news in the morning.',
+  'f.searchmeaning': 'The model is about 120 MB: load it on Wi-Fi. It helps most when your words do not appear in the app at all.',
+  'f.searchexplain': 'It needs the AI on this device (Me › Appearance › Handling). On a phone the first answer takes a few seconds.',
   'f.searchvoice': 'Short commands work best: «Regenjacke einpacken» beats a whole sentence. With wind on the mic, cup your hand around the phone.',
   'f.askgemini': 'Gemini does not know your data and Google may use free questions to improve its products: ask nothing private. When the free limit is used up for now, «Ask further at» still works.',
   'f.assistent': 'Ask about your own data, like «How many km did I ride in May?». General questions about the world are better in a search engine.',

@@ -2,7 +2,7 @@
 export default {
   title: 'Weather suggestions per bag',
   lead: 'Under a bag the app names what the weather still asks for there, and it prefers your favourites.',
-  points: [{ text: 'Under a bag title: «For the weather, still to pack here: …»; a tap packs the piece (Undo), the × stops the suggestion; a favourite among alternatives is taken first', go: null }],
+  points: [{ text: 'Under a bag title: «For the weather, still to pack here: …»; a tap packs the piece (Undo), the × stops the suggestion; a favourite among alternatives is taken first', go: { href: '#/pack' } }],
   test: ['Open a planned tour with rain and no rain jacket on the list.', 'Under the title of the bag the jacket usually goes into, the line «For the weather, still to pack here» names it; tap the name: it is in the bag, «Undo» takes it out.'],
   de: {
     'Weather suggestions per bag': 'Wettervorschläge pro Tasche',

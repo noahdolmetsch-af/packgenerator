@@ -9,6 +9,7 @@ import { MORE_KIND, moreGroups } from './suche/mehr.js';
 import { FEATURE, PULSE_CURVE, asksPulseCurve, featureHref } from './features.js';
 import { mapPages, wegText } from './nav/seiten.js';
 import { altWords, altList, neuList } from './nav/altenamen.js';
+import { allTerms, hayOf } from './suche/verstehen.js';
 
 const norm = (s) => String(s ?? '').toLowerCase();
 /** The added words of a diary entry (eingabe/inputs.js inputWords, kept short here so search.js stays light). */
@@ -90,14 +91,17 @@ export const exactFeature = (feats, q) => {
  * Results grouped by kind, best first: [{ kind, name, rows: [{ id, title, sub, href, tripId? }] }].
  * Empty groups are left out; fewer than 2 letters find nothing.
  */
-export function searchAll(q, { items = [], trips = [], templates = [], bikes = [], notes = [], events = [], diary = [], more = null, full = null } = {}) {
+export function searchAll(q, { items = [], trips = [], templates = [], bikes = [], notes = [], events = [], diary = [], more = null, full = null, terms = null } = {}) {
   const words = norm(q).trim().split(/\s+/).filter(Boolean);
   if (!words.length || norm(q).trim().length < 2) return [];
   const whole = fold(words.join(' '));
-  const hit = (...fields) => {
-    const hay = fields.map(norm).join(' ');
-    return words.every((w) => hay.includes(w));
-  };
+  // «Suche versteht Sätze» (Noah «1b» 19.12.2026): with `terms` (suche/verstehen.js termsOf) every term fits by one of its forms (stem, same word)
+  const hit = terms?.length
+    ? (...fields) => allTerms(hayOf(fields.map((f) => String(f ?? ''))), terms)
+    : (...fields) => {
+        const hay = fields.map(norm).join(' ');
+        return words.every((w) => hay.includes(w));
+      };
   // Rows whose name starts with the search come first.
   const rank = (title) => (norm(title).startsWith(words[0]) ? 0 : 1);
   const sort = (rows) => rows.sort((a, b) => rank(a.title) - rank(b.title) || a.title.localeCompare(b.title));

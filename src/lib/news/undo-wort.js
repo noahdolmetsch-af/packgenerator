@@ -5,7 +5,7 @@ export default {
   points: [
     {
       text: 'The word is «Rückgängig» everywhere in the German texts',
-      go: null,
+      go: { href: '#/me/news' },
     },
   ],
   small: [],

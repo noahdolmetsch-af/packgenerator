@@ -3,9 +3,9 @@ export default {
   title: 'One riding time, clear temperatures, night glasses',
   lead: 'The tour page counts one riding time, names its two temperatures and lists your night glasses under the dark.',
   points: [
-    { text: 'The riding time on the card of the route now counts with your own pace, like the line «Riding hours» under it', go: null },
-    { text: 'The weather names its temperatures: «At the start, 6 to 21 h» and «On the way, coldest point» with the km and the time', go: null },
-    { text: 'The hint «You ride after sunset» lists your night glasses with the other lights', go: null },
+    { text: 'The riding time on the card of the route now counts with your own pace, like the line «Riding hours» under it', go: { href: '#/pack' } },
+    { text: 'The weather names its temperatures: «At the start, 6 to 21 h» and «On the way, coldest point» with the km and the time', go: { href: '#/pack' } },
+    { text: 'The hint «You ride after sunset» lists your night glasses with the other lights', go: { href: '#/pack' } },
   ],
   test: ['Open a planned tour with a GPX route and look at the four numbers above the profile: the riding time is the same ride as «Riding hours: about … h» under the route.', 'Under «Weather for this tour» read the temperature line «At the start, 6 to 21 h» and, with a route, «On the way, coldest point … about …».', 'On a ride into the night read «You ride after sunset»: your night glasses stand there with «Add» if they are not on the list.'],
   de: {

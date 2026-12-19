@@ -2,7 +2,7 @@
 export default {
   title: 'Your own link',
   lead: 'If you open the link of your own question, a bar takes you to the answers.',
-  points: [{ text: 'Open the link of your own question: «This is your own question. To the answers»', go: null }],
+  points: [{ text: 'Open the link of your own question: «This is your own question. To the answers»', go: { href: '#/me/mini' } }],
   small: [],
   test: [
     'Make a Mini-Tools question and open its link in a new tab of the same browser.',

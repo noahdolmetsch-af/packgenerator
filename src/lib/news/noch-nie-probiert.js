@@ -3,9 +3,9 @@ export default {
   title: 'Never tried: a function you never opened',
   lead: 'The row «Discover today» on Today is now the tile «Never tried». It shows only functions you never opened, and «Another one» shows the next at once.',
   points: [
-    { text: 'The tile «Never tried» names one function you never opened, taken from the whole app (what fits your moment comes first), with the reason below', go: null },
-    { text: '«Another one» shows the next function at once and remembers nothing', go: null },
-    { text: 'The star that is almost there, the debrief of your last tour, what the app learned and what is new moved into «More ideas»', go: null },
+    { text: 'The tile «Never tried» names one function you never opened, taken from the whole app (what fits your moment comes first), with the reason below', go: { href: '#/' } },
+    { text: '«Another one» shows the next function at once and remembers nothing', go: { href: '#/' } },
+    { text: 'The star that is almost there, the debrief of your last tour, what the app learned and what is new moved into «More ideas»', go: { href: '#/' } },
   ],
   small: [],
   test: [

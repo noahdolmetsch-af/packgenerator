@@ -3,8 +3,8 @@ export default {
   title: 'The onion for the morning and the midday',
   lead: 'Look at the onion for the morning or the midday, and answer «how was the clothing?» right in the debrief.',
   points: [
-    { text: 'The onion of the packing list can show the morning or the midday of the first riding day, not only the coldest hour; rows and kit follow', go: null },
-    { text: 'The debrief asks «How was the clothing?» in plain sight: too cold, fitted or too warm; the answer slowly moves the borders of your temperature kits', go: null },
+    { text: 'The onion of the packing list can show the morning or the midday of the first riding day, not only the coldest hour; rows and kit follow', go: { href: '#/pack' } },
+    { text: 'The debrief asks «How was the clothing?» in plain sight: too cold, fitted or too warm; the answer slowly moves the borders of your temperature kits', go: { href: '#/pack' } },
   ],
   test: ['Open the packing list of a planned tour with weather where the morning is colder than the midday, tap the line «Onion: …» and pick «Midday» under «The onion for»: the rows change to the warmer temperature.', 'Pick «Coldest moment» again: the rows are back.', 'Open the debrief of a tour: «How was the clothing?» is in the right column; tap «Too cold» and the kit hint stays below the heading.'],
   de: {

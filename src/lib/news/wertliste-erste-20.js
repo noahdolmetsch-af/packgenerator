@@ -3,8 +3,8 @@ export default {
   title: 'List of values: the first rows first',
   lead: 'The list of values shows the first 20 rows; «Show all» opens the rest. The ticks look like the rest of the app.',
   points: [
-    { text: 'The list of values shows the first 20 rows; «Show all 608» opens the rest and «Show the first 20 only» closes it again', go: null },
-    { text: 'The sum and the PDF still count every row; the ticks in front of the rows look like the ticks of the app', go: null },
+    { text: 'The list of values shows the first 20 rows; «Show all 608» opens the rest and «Show the first 20 only» closes it again', go: { href: '#/gear' } },
+    { text: 'The sum and the PDF still count every row; the ticks in front of the rows look like the ticks of the app', go: { href: '#/gear' } },
   ],
   test: ['Open Gear › List of values: 20 rows show and under them the button «Show all …».', 'Tap «Show all …»: the whole list shows. Tap «Show the first 20 only»: it closes again. The sum on top stays the same.'],
   de: {

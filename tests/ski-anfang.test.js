@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { fillPlan, STARTERS, starterRows } from '../src/lib/startlists.js';
 import { examplesOf, EXAMPLES, SKI_EXAMPLES } from '../src/lib/plannotes.js';
-import { lightTip } from '../src/lib/toursky.js';
+import { lightTip, WORDS } from '../src/lib/toursky.js';
 
 const own = (id, name, extra = {}) => ({ id, name, ownership: 'owned', domains: ['ski'], category: 'tools', ...extra });
 
@@ -51,5 +51,19 @@ describe('Ski von Anfang an: the words of a ski tour', () => {
     const trip = { domain: 'ski', startDate: '2027-01-09', days: 1, entries: [], packs: [{ key: 'pack' }], hours: 12, startTime: '14:00' };
     const tip = lightTip(trip, [], { lat: 46.8, lon: 8.2 });
     if (tip) expect(tip.want.map((w) => w.kind)).toEqual(['lamp']);
+  });
+  // Skitour «planen bis Abfahrt» 19.12.2026: «Halterung Frontlicht» was offered as the light of a ski tour
+  it('a lamp mount is no lamp', () => {
+    expect(WORDS.lamp({ name: 'Halterung Frontlicht (kompatibel mit Taschen-Setup)', category: 'light' })).toBe(false);
+    expect(WORDS.lamp({ name: 'Frontlicht 800 lm', category: 'light' })).toBe(true);
+  });
+  it('a ski tour offers the head torch before the bike light', () => {
+    const items = [own('f', 'Frontlicht 800 lm', { category: 'light' }), own('s', 'Stirnlampe', { category: 'light' })];
+    const trip = { domain: 'ski', startDate: '2027-01-09', days: 1, entries: [], packs: [{ key: 'pack' }], hours: 12, startTime: '14:00' };
+    const tip = lightTip(trip, items, { lat: 46.8, lon: 8.2 });
+    expect(tip).not.toBeNull();
+    expect(tip.want[0].item.id).toBe('s');
+    const bike = lightTip({ ...trip, domain: 'bikepacking', packs: undefined }, items, { lat: 46.8, lon: 8.2 });
+    if (bike) expect(bike.want[0].item.id).toBe('f');
   });
 });

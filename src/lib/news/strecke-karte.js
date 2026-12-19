@@ -3,8 +3,8 @@ export default {
   title: 'Route card: map and four numbers',
   lead: 'The route of a planned tour shows a larger map and four numbers: distance, ascent, climbs and riding time.',
   points: [
-    { text: 'On a phone the map is taller; under it stand distance, ascent, climbs and riding time, then the profile', go: null },
-    { text: '«How new is this route for me?» is a link line; the sentence about marking stretches sits behind the «?»', go: null },
+    { text: 'On a phone the map is taller; under it stand distance, ascent, climbs and riding time, then the profile', go: { href: '#/trips' } },
+    { text: '«How new is this route for me?» is a link line; the sentence about marking stretches sits behind the «?»', go: { href: '#/trips' } },
   ],
   test: ['Open a planned tour with a GPX route: the map is large, under it stand four numbers, then the profile.', 'Tap «?» next to «How new is this route for me?»: the sentence about marking stretches shows.'],
   de: {

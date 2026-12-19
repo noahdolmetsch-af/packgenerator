@@ -3,10 +3,10 @@ export default {
   title: 'Your yesterday shows last night’s sleep',
   lead: 'The card «Your yesterday» on Today now shows how long you slept instead of the active minutes. The active zone minutes stay.',
   points: [
-    { text: 'The sleep of last night stands first in the card, for example «4 h 59», with «usual» below (your middle of the last 12 months)', go: null },
-    { text: 'The sentence «After days with … you sleep … shorter» and the line «Night after» no longer name the length of the night a second time', go: null },
+    { text: 'The sleep of last night stands first in the card, for example «4 h 59», with «usual» below (your middle of the last 12 months)', go: { href: '#/' } },
+    { text: 'The sentence «After days with … you sleep … shorter» and the line «Night after» no longer name the length of the night a second time', go: { href: '#/' } },
   ],
-  small: [{ box: 'nicer', text: 'The active minutes stay in Auswerten; the rows «Sport», «Rest» and «Everyday» still say the minutes of each thing', go: null }],
+  small: [{ box: 'nicer', text: 'The active minutes stay in Auswerten; the rows «Sport», «Rest» and «Everyday» still say the minutes of each thing', go: { href: '#/' } }],
   test: [
     'Open Today: in the card «Your yesterday» the first tile is «Sleep last night» with the length and «usual: …».',
     'The length of the night stands only in that tile, not again in the sentence or in the line «Night after».',

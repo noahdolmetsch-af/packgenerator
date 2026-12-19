@@ -2,7 +2,7 @@
 export default {
   title: 'Your own clothes first',
   lead: 'On a phone the wardrobe starts with what you own; the wishlist comes last.',
-  points: [{ text: 'On the page Wardrobe the figure, the layers and «Tidy up» come first, the wishlist stands at the end', go: null }],
+  points: [{ text: 'On the page Wardrobe the figure, the layers and «Tidy up» come first, the wishlist stands at the end', go: { href: '#/wardrobe' } }],
   test: ['Open the page Wardrobe on a phone: «Your onion» stands right under «Bike · Everyday · All».', 'Scroll down: the layers follow, the wishlist is the last part.'],
   de: {
     'Your own clothes first': 'Deine Kleider zuerst',

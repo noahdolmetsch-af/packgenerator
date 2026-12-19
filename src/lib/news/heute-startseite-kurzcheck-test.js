@@ -1,4 +1,5 @@
 // Test-Fix ohne sichtbare Änderung (PR 2027 brachte die Zeile «Kurzcheck am Velo»)
+// Ohne Stelle: ein angepasster Test, an der App ändert sich nichts
 export default {
   title: 'Test update for the quick-check row',
   lead: 'Nothing changes in the app: a test now knows the row «Quick check at the bike».',

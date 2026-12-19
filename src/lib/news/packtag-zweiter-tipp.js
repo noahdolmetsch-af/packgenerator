@@ -2,7 +2,7 @@
 export default {
   title: 'Packing day: a quick second tap on another row counts',
   lead: 'Two quick taps on two different rows now tick both rows; only a second tap on the same row right after the first still counts once.',
-  points: [{ text: 'Packing day: two quick taps on two different rows tick both; a double tap on one row still ticks it once', go: { href: '#/pack?day' } }],
+  points: [{ text: 'Packing day: two quick taps on two different rows tick both; a double tap on one row still ticks it once', go: { href: '#/pack?day', where: 'Open the packing day of a tour with an open bag and tap the first open row.' } }],
   small: [],
   test: [
     'Open the packing day of a tour with an open bag and tap the first open row.',

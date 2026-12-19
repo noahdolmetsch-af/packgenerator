@@ -3,11 +3,11 @@ export default {
   title: 'Up now: put rows off or switch them off',
   lead: 'Calm rows get «Later» (gone for a week, with Undo). In one window you switch off whole kinds of rows.',
   points: [
-    { text: 'Every calm row under «Good to know» has «Later»: it hides for a week and comes back by itself', go: null },
-    { text: '«Choose rows» lists each kind of row with a switch; reminders that protect your data stay', go: null },
+    { text: 'Every calm row under «Good to know» has «Later»: it hides for a week and comes back by itself', go: { href: '#/' } },
+    { text: '«Choose rows» lists each kind of row with a switch; reminders that protect your data stay', go: { href: '#/' } },
   ],
   small: [
-    { box: 'new', text: 'In the window you see what is put off and can bring it back with «Show again»', go: null },
+    { box: 'new', text: 'In the window you see what is put off and can bring it back with «Show again»', go: { href: '#/' } },
   ],
   test: [
     'Open Today, then «Gut zu wissen · N»: a calm row has the button «Später». Tap it: the row is gone and a message offers «Rückgängig».',

@@ -1,6 +1,6 @@
 // Bereich: Touren
 // (AP28, "Vorlagen neu"): the template list (area switch, last used, "long not used" with
-// Keep and Archive), a new template in 3 steps (building blocks, single items, bike) and a trip
+// Keep and Archive), a new template (name and sport, then the one page) and a trip
 // started from a template (bike and hiking). Fictional fixture (test_data_gtp_), German, phone + desktop.
 import { test, expect } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
@@ -87,30 +87,41 @@ test('the list: last used first, area switch, long not used with Keep, Archive w
   expect(errors).toEqual([]);
 });
 
-test('a new template in 3 steps: building blocks, single items, bike', async ({ page, context }) => {
+test('a new template: name and sport, then the one page for blocks, items and bike', async ({ page, context }) => {
   await start(page, context);
   await page.goto('./#/pack/templates');
   await page.getByRole('link', { name: T('New template') }).click();
   await expect(page).toHaveURL(/#\/pack\/templates\/new/);
-  // Step 1: name and building blocks (Standard always in it).
+  // «Ein Editor» (Noah 19.12.2026): only the name and the sport; the sport list is the one of «New trip».
   await page.getByLabel(T('Name')).fill('test_data_gtp_ Herbst-Overnighter');
-  await page.getByRole('checkbox', { name: /Regen/ }).check();
-  await page.getByRole('button', { name: T('Next|step'), exact: true }).click();
-  // Step 2: single items.
+  const sports = page.getByRole('group', { name: T('Sport') });
+  for (const name of ['Gravel', 'Hiking']) await expect(sports.getByRole('button', { name: T(name), exact: true })).toBeVisible();
+  await sports.getByRole('button', { name: T('Gravel'), exact: true }).click();
+  await expect(sports.getByRole('button', { name: T('Gravel'), exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: T('Create template') }).click();
+  await expect(page).toHaveURL(/#\/pack\/templates\/(?!new)/);
+  await expect(page.getByRole('heading', { level: 1, name: 'test_data_gtp_ Herbst-Overnighter' })).toBeVisible();
+  // The made template remembers its sport and packs from the bike area.
+  await expect.poll(async () => (await templates(page)).find((x) => x.name === 'test_data_gtp_ Herbst-Overnighter')?.sport).toBe('gravel');
+  // Building blocks: the Rain block is added with one tap (Standard is in it).
+  const blocks = page.getByRole('region', { name: T('Building blocks') });
+  await blocks.locator('details summary', { hasText: T('More building blocks') }).click();
+  await blocks.getByRole('button', { name: /Regen/ }).first().click();
+  // Single items: search, add, two of them.
+  await page.getByRole('button', { name: T('Item'), exact: true }).click();
   await page.getByLabel(T('Search an item')).fill('Riegel');
   await page.getByRole('button', { name: T('Add {name}', { name: 'test_data_gtp_ Riegel' }) }).click();
-  await expect(page.getByRole('button', { name: T('More: {name}', { name: 'test_data_gtp_ Riegel' }) })).toBeVisible();
-  await page.getByRole('button', { name: T('More: {name}', { name: 'test_data_gtp_ Riegel' }) }).click();
-  await page.getByRole('button', { name: T('Next|step'), exact: true }).click();
-  // Step 3: the bike is optional; with a bike the items go into its bags.
+  await page.getByRole('button', { name: T('Change {name}', { name: 'test_data_gtp_ Riegel' }) }).click();
+  await page.getByRole('button', { name: T('More'), exact: true }).click();
+  // The frame: the bike is optional; with a bike the items go into its bags.
+  await page.getByRole('button', { name: new RegExp(T('Without bike')) }).click();
   await page.getByRole('radio', { name: /Test gravel bike/ }).click();
   await expect(page.getByText(T('Spread over the bags'))).toBeVisible();
   expect(await wide(page)).toBeLessThanOrEqual(0);
-  await page.getByRole('button', { name: T('Save template') }).click();
-  await expect(page).toHaveURL(/#\/pack\/templates\/(?!new)/);
-  await expect(page.getByRole('heading', { level: 1, name: 'test_data_gtp_ Herbst-Overnighter' })).toBeVisible();
-  const made = (await templates(page)).find((x) => x.name === 'test_data_gtp_ Herbst-Overnighter');
-  expect(made).toMatchObject({ domain: 'bikepacking', bikeId: 'bike-test', blocks: ['standard', 'u-regen'], extras: [{ itemId: 'FO01', qty: 2 }] });
+  const done = async () => (await templates(page)).find((x) => x.name === 'test_data_gtp_ Herbst-Overnighter');
+  await expect.poll(async () => (await done()).bikeId).toBe('bike-test');
+  const made = await done();
+  expect(made).toMatchObject({ domain: 'bikepacking', sport: 'gravel', bikeId: 'bike-test', blocks: ['standard', 'u-regen'], extras: [{ itemId: 'FO01', qty: 2 }] });
   const ids = made.entries.map((e) => e.itemId);
   expect(ids).toEqual(expect.arrayContaining(['RA03', 'RA04', 'RA05', 'FO01', 'TO01']));
   expect(made.entries.find((e) => e.itemId === 'FO01').qty).toBe(2);

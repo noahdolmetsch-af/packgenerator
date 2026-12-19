@@ -3,11 +3,11 @@ export default {
   title: 'Today says each thing once',
   lead: 'With your real data Today said «Outdoors» six times, the bike care four times and the km milestone three times. Each now stands in one place.',
   points: [
-    { text: 'Outdoors: the minutes of today stand in the line of «For today» (with +30 min); the chip under the greeting, the field in the body strip and the minutes in the challenge card below are gone', go: null },
-    { text: 'Bike care: the care points stand in «Up now»; «Due today» and the hint of «My tour» no longer repeat them', go: null },
-    { text: 'The next km milestone stands in its own tile, not again in the balance', go: null },
+    { text: 'Outdoors: the minutes of today stand in the line of «For today» (with +30 min); the chip under the greeting, the field in the body strip and the minutes in the challenge card below are gone', go: { href: '#/' } },
+    { text: 'Bike care: the care points stand in «Up now»; «Due today» and the hint of «My tour» no longer repeat them', go: { href: '#/' } },
+    { text: 'The next km milestone stands in its own tile, not again in the balance', go: { href: '#/' } },
   ],
-  small: [{ box: 'nicer', text: 'Where the place is not on Today (or on the Challenges page) everything says it as before', go: null }],
+  small: [{ box: 'nicer', text: 'Where the place is not on Today (or on the Challenges page) everything says it as before', go: { href: '#/' } }],
   test: [
     'Open Today with a running challenge «Outdoors»: the minutes of today stand once, in the line «x of y min today» under «For today».',
     'With a bike whose chain is due: the care point stands in «Up now» only.',

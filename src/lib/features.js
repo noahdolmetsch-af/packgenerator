@@ -15,6 +15,7 @@
 import { TIP, isUsed, tipState } from './tips.js';
 import { momentOfFeature } from './moment.js';
 import { FEATREG } from './featreg/index.js';
+import { allTerms, hayOf, rankOf } from './suche/verstehen.js';
 
 /** The situations, in order (labels are English keys for t()). */
 export const FEATURE_GROUPS = [
@@ -421,6 +422,9 @@ const OWN_LISTED = [
   { id: 'f.dictate', group: 'data', title: 'Dictate', text: 'Speak into a note until you tap stop; «Punkt», «neue Zeile»; a question gets the app\'s answer, read aloud if you like.', href: '#/notes', words: 'diktat diktat diktieren sprechen mikrofon spracherkennung whisper vorlesen frage antwort' },
   { id: 'f.askfurther', group: 'data', title: 'Ask further', text: 'Under an answer: open Claude, ChatGPT, Perplexity, Google and more with the question.', href: '#/assistent', words: 'weiter fragen claude chatgpt perplexity google copilot duckduckgo ki ai' },
   { id: 'f.searchvoice', group: 'data', title: 'Speak into the search', text: 'Tap the microphone in the search and say it: a command runs at once with Undo, a question gets the app\'s answer or «Ask further at». When the microphone fails, what you said so far stays as text.', href: '#/me/suche', words: 'mikrofon fehler abgebrochen weiter tippen suche sprechen mikrofon spracheingabe sagen fragen antwort ki voice speak microphone search answers' },
+  // «Suche verbessern und mit KI verknüpfen» (Noah «3a 4b» 19.12.2026): two helpers in the search, only on this device
+  { id: 'f.searchmeaning', group: 'data', title: 'Search by meaning', text: 'Me › Search › «Search by meaning»: a small model loaded once onto this device finds functions that mean the same as your words, also without a common word («I am worn out» → «Form and recovery»). Off until you switch it on.', href: '#/me/suche', words: 'bedeutung bedeutungssuche sinn ähnlich gleiche bedeutung modell ki im gerät embedding semantisch versteht suche intelligent' },
+  { id: 'f.searchexplain', group: 'data', title: 'Explain in words', text: 'Under the results of a search of two words or more: «Explain in words» lets the AI on this device sum up in two or three sentences what was found. Only on a tap; nothing leaves the device.', href: '#/me/suche', words: 'erklären zusammenfassen worte ki im gerät treffer suche satz antwort' },
   { id: 'f.aiprojects', group: 'data', title: 'My AI projects', text: 'Your own links to AI projects, threads and chats; one tap opens them with your account.', href: '#/me/ki-projekte', words: 'ki projekte ai projects claude chatgpt chats threads links' },
   // P3b «Daten sicher»: Ich › Dokumente (D3/D4) and the exchange between phone and computer
   // Paket H «Packen leichter» (Noah 19.10.2026 «1b und a 2b 3a und b … 4a und b möglich 5 a und b»)
@@ -724,9 +728,16 @@ const PULSE_CURVE_WORD = /^(puls|pulsverlauf|herzfrequenz|pulse|heart|heartrate)
 const PULSE_FILLER = new Set(['über', 'ueber', 'die', 'der', 'zeit', 'einer', 'einheit', 'aktivität', 'aktivitaet', 'kurve', 'von', 'over', 'time', 'of', 'an', 'activity', 'the', 'rate', 'curve']);
 export const asksPulseCurve = (words = []) => words.length > 0 && words.length <= 5 && words.some((w) => PULSE_CURVE_WORD.test(w)) && words.every((w) => PULSE_CURVE_WORD.test(w) || PULSE_FILLER.has(w));
 
-export function findFeatures(q, tr = (s) => s) {
+export function findFeatures(q, tr = (s) => s, terms = null) {
   const words = norm(q).trim().split(/\s+/).filter(Boolean);
   if (!words.length || norm(q).trim().length < 2) return [];
+  // «Suche versteht Sätze» (Noah «1b» 19.12.2026): the terms of suche/verstehen.js, each by one of its forms
+  if (terms?.length) {
+    const fit = FEATURES.filter((f) => allTerms(hayOf(f.title, tr(f.title), f.text, tr(f.text), f.words), terms));
+    const rank = (f) => rankOf([[`${f.title} ${tr(f.title)}`, 3], [f.words, 2], [`${f.text} ${tr(f.text)}`, 1]], terms);
+    const ranked = fit.map((f) => [f, rank(f)]).sort((a, b) => b[1] - a[1]).map(([f]) => f);
+    return ranked.map((f) => ({ id: `feat-${f.id}`, featureId: f.id, title: tr(f.title), sub: tr(FEATURE_GROUPS.find((g) => g.key === f.group).label) }));
+  }
   const body = words.length <= 2 && words.some((w) => BODY_WORD.test(w));
   const curve = asksPulseCurve(words);
   const hits = FEATURES.filter((f) => {
