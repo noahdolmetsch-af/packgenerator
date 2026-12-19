@@ -3,9 +3,9 @@ export default {
   title: 'Photo, label and scale for every bag',
   lead: 'Photograph, label and weigh every packed bag on the packing day; in race mode one tap shows what lies where.',
   points: [
-    { text: 'In Pack an open bag has «Photo of this bag»; in race mode the new box «What lies where» shows the photos, also at night and tired', go: null },
-    { text: 'In Pack an open bag has «Packed bag on the scale (g)»: the app compares your number with the items and the bag itself and says «380 g more: is a piece missing?»', go: null },
-    { text: 'In Pack an open bag has «Label of the bag»: the items, the heaviest first, with weights and the total; share or save it', go: null },
+    { text: 'In Pack an open bag has «Photo of this bag»; in race mode the new box «What lies where» shows the photos, also at night and tired', go: { href: '#/pack' } },
+    { text: 'In Pack an open bag has «Packed bag on the scale (g)»: the app compares your number with the items and the bag itself and says «380 g more: is a piece missing?»', go: { href: '#/pack' } },
+    { text: 'In Pack an open bag has «Label of the bag»: the items, the heaviest first, with weights and the total; share or save it', go: { href: '#/pack' } },
   ],
   test: [
     'Open a trip in Pack, open a bag «By bags» and tap «Photo of this bag»: take or choose a photo; it shows small with the date.',

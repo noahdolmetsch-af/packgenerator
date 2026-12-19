@@ -3,8 +3,8 @@
 export default {
   title: 'Calmer scrolling and page changes',
   lead: 'Two small effects are gone, so pages scroll and open more smoothly.',
-  points: [{ text: 'The small title line at the top while you scroll is gone; the big title simply scrolls away', go: null }],
-  small: [{ box: 'nicer', text: 'A tour\'s name no longer travels to its page when you open it; the page opens at once', go: null }],
+  points: [{ text: 'The small title line at the top while you scroll is gone; the big title simply scrolls away', go: { href: '#/trips' } }],
+  small: [{ box: 'nicer', text: 'A tour\'s name no longer travels to its page when you open it; the page opens at once', go: { href: '#/trips' } }],
   test: ['Open Tours and scroll down: the page scrolls without a small title line appearing at the top.', 'Open a tour from the list: its page opens at once, without the name moving.'],
   since: [],
   de: {

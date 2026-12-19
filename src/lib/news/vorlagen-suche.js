@@ -3,8 +3,8 @@ export default {
   title: 'Find your templates by search',
   lead: 'Looking for a packing list you can reuse? The search now finds «Templates» with the words «set», «packset», «setup», «save packing list» and «reuse».',
   points: [
-    { text: 'Type «packset» or «reuse»: the page Templates stands first', go: null },
-    { text: '«Set» and «Sets» lead to Templates too, the old name of the tab', go: null },
+    { text: 'Type «packset» or «reuse»: the page Templates stands first', go: { href: '#/me/suche' } },
+    { text: '«Set» and «Sets» lead to Templates too, the old name of the tab', go: { href: '#/me/suche' } },
   ],
   test: [
     'Open the search and type «Packset»: Templates stands first.',

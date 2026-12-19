@@ -2,8 +2,8 @@
 export default {
   title: 'The name flies along',
   lead: 'Tap a tour in the list and its name travels to the top of the tour page.',
-  points: [{ text: 'Tours › With packing list: tap the name of a tour and watch it travel to the heading of its page', href: '#/trips', go: null }],
-  small: [{ box: 'new', text: 'Only the name moves, about a quarter of a second; with «Reduce motion» on the device or Motion «Off», and in a browser without this feature, the page opens as before', go: null }],
+  points: [{ text: 'Tours › With packing list: tap the name of a tour and watch it travel to the heading of its page', href: '#/trips', go: { href: '#/trips' } }],
+  small: [{ box: 'new', text: 'Only the name moves, about a quarter of a second; with «Reduce motion» on the device or Motion «Off», and in a browser without this feature, the page opens as before', go: { href: '#/trips' } }],
   test: ['On a phone open Tours and tap «With packing list». On a computer the list is already there.', 'Tap the name of a tour: the name travels up to the heading of the tour page.'],
   since: [],
   de: {

@@ -8,13 +8,18 @@ PR 2487 · 19.12.2026 · Auftrag: Noah «Button funktioniert nicht. Bitte alle r
 - Jetzt zeigen diese Knöpfe sich nur noch, wenn die Neuigkeit ein Ziel hat (`tryOf`, `src/lib/know/newsgo.js`); sonst fehlen sie, statt nichts zu tun. «So testest du es», «Klappt», «Klappt nicht» und «Kommentar» waren nie betroffen und bleiben.
 - Die zwei Neuigkeiten zu Packvorlagen (`vorlagen-merken`, `vorlagen-neue-tour`) bekamen echte Ziele (Touren, mit der Zeile, wo der Knopf steht).
 - Neuer Test `tests/e2e/neu-knoepfe.spec.js`: «Ausprobieren» auf der Karte gibt es nur mit Ziel und führt dorthin; «Zeig mir» im Fenster steht nur bei Neuigkeiten mit Ziel.
+- Zweiter Auftrag im selben PR (Noah 19.12.2026: «Zu jedem release note möchte ich den richtigen link, sodass der nutzer beim klick immer genau an der neuen stelle landet»): 97 Neuigkeiten, die gar kein Ziel hatten, führen jetzt auf die passende Seite (`go: { href }` in ihrer Datei in `src/lib/news/`, die Zeilen der ältesten Versionen ohne Datei in `GO`, `src/lib/know/newsgo-map.js`).
+- Nach dem Tippen steht immer die Zeile «Neu hier: …» mit dem Satz der Neuigkeit, auch bei Zielen, die nur eine Seite nennen (`src/lib/know/newsRun.js`).
+- 9 Neuigkeiten haben bewusst keine Stelle (ein Test, eine Seite, die es nicht mehr gibt, nichts Sichtbares): sie tragen in ihrer Datei die Zeile `// Ohne Stelle: <Grund>`.
+- `tests/newsgo.test.js` prüft jetzt: jede Neuigkeits-Datei hat ein Ziel oder sagt «Ohne Stelle»; die Zeilen der älteren Versionen werden gegen die ganze Liste geprüft (vorher nur gegen die zehn neuesten).
+- Noch offen (nächste Etappe): 253 ältere Neuigkeiten führen nur auf eine Seite, noch nicht auf den genauen Punkt, der leuchtet.
 
 ## Was fällt weg oder rutscht tiefer
 - «Ausprobieren» / «Zeig mir» bei Neuigkeiten ohne Stelle (sie führten nirgends hin; vorher in der Liste nur auf die Seite «Was ist neu»).
 
 ## Selbst entschieden
 - Knopf weglassen statt ausgegraut zeigen: ein Knopf, der nichts tut, ist schlechter als keiner (Klarheit).
-- Die übrigen 117 Neuigkeiten ohne Ziel nicht nachträglich mit Zielen versehen: viele sind Reparaturen ohne feste Stelle (`go: null` ist dafür gedacht, `src/lib/news/README.md`).
+- Neuigkeiten, die mehrere Seiten betreffen (z. B. «Dunkles Design lesbar», «Schneller scrollen»), führen auf die passendste Seite; eine einzelne Stelle gibt es dort nicht.
 - «Selbst erklärend»-Prüfung: die Karte wird bei Neuigkeiten ohne Ziel kürzer, nichts kommt dazu, nichts wird schlechter.
 
 ## Entscheide (eigene Datei `docs/decisions/neu-knoepfe.md`)

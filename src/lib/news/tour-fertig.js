@@ -3,8 +3,8 @@ export default {
   title: 'Finished tour: the numbers first',
   lead: 'The page of a finished tour shows the numbers and the map right after the step bar.',
   points: [
-    { text: 'One line «Rated · date · Change debrief ›» instead of the green card; no drawn hills without a photo', go: null },
-    { text: 'The recipe is the first line of «Make something of it»; «All on one page / One at a time» is in the «…» menu; on a phone «Ride it again» stays at the bottom', go: null },
+    { text: 'One line «Rated · date · Change debrief ›» instead of the green card; no drawn hills without a photo', go: { href: '#/debrief' } },
+    { text: 'The recipe is the first line of «Make something of it»; «All on one page / One at a time» is in the «…» menu; on a phone «Ride it again» stays at the bottom', go: { href: '#/debrief' } },
   ],
   test: ['Open a rated tour: under the step bar come one line, then the numbers and the map.', 'Open the «…» menu: «Show one part at a time» switches to tabs. On a phone the button «Ride it again» stays at the bottom.'],
   de: {

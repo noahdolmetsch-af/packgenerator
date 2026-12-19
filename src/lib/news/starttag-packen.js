@@ -3,7 +3,7 @@ export default {
   title: 'Start day: packing comes first',
   lead: 'On the day of the tour the next step is packing again, not setting off.',
   points: [
-    { text: 'The button on the tour page and the card «My tour» say «Go on with Packing» until you close packing, also on the day of the start', go: null },
+    { text: 'The button on the tour page and the card «My tour» say «Go on with Packing» until you close packing, also on the day of the start', go: { href: '#/trips' } },
   ],
   small: [{ box: 'fixed', text: 'On the start day the tour path stays in «Prepare» until you tap «Finish packing»' }],
   test: ['Plan a tour that starts today and does not have all its things packed yet.', 'Open the tour page: the main button below the title says «Go on with Packing».'],

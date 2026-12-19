@@ -2,7 +2,7 @@
 export default {
   title: 'Back to Today keeps your place',
   lead: 'When you open the app from its icon, «Back» to Today now also lands where you left it, not at the top.',
-  points: [{ text: 'Open the app from the icon, scroll down on Today, open a page, go back: Today is at the same place again', go: null }],
+  points: [{ text: 'Open the app from the icon, scroll down on Today, open a page, go back: Today is at the same place again', go: { href: '#/' } }],
   test: ['Open the app from its icon, scroll down on Today to the middle, tap a link, then go back: the same block is in the middle of the screen.', 'Do the same after opening a page through a link: still the same place.'],
   de: {
     'Back to Today keeps your place': 'Zurück zu Heute bleibt an deiner Stelle',

@@ -3,10 +3,10 @@ export default {
   title: 'Ask Gemini answers faster',
   lead: 'Ask Gemini tries the light Gemini models first and never waits longer than about half a minute.',
   points: [
-    { text: 'Ask Gemini tries the light model of the newest version first and asks again once when a model is overloaded', go: null },
+    { text: 'Ask Gemini tries the light model of the newest version first and asks again once when a model is overloaded', go: { href: '#/assistent' } },
   ],
   small: [
-    { box: 'fixed', text: 'A question no longer waits for ever: after about half a minute the page says that Gemini did not answer', go: null },
+    { box: 'fixed', text: 'A question no longer waits for ever: after about half a minute the page says that Gemini did not answer', go: { href: '#/assistent' } },
   ],
   test: ['Open the Assistant, tap «Ask Gemini» and ask «Was kostet ein Fahrradschlauch ungefähr?».', 'An answer comes within about half a minute; if not, read the line «Technical detail» under the message and tell it.'],
   since: [],

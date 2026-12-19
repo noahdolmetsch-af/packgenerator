@@ -2,8 +2,8 @@
 export default {
   title: 'A shorter backup folder line',
   lead: 'On Today the backup folder line is one short sentence. The tip waits behind «More».',
-  points: [{ text: '«The backup folder waits for your OK» with «Allow backup», the Chrome tip behind «More»', go: null }],
-  small: [{ box: 'nicer', text: 'Rows of «Up now» can keep a longer explanation behind «More»', go: null }],
+  points: [{ text: '«The backup folder waits for your OK» with «Allow backup», the Chrome tip behind «More»', go: { href: '#/' } }],
+  small: [{ box: 'nicer', text: 'Rows of «Up now» can keep a longer explanation behind «More»', go: { href: '#/' } }],
   test: [
     'On Today, when the browser asks again for the backup folder, the row «Der Backup-Ordner … wartet auf dein OK.» has «Backup erlauben» and «Mehr».',
     'Tap «Mehr»: the tip about «Bei jedem Besuch erlauben» opens under the line; tap again to close it.',

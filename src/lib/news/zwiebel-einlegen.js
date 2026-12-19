@@ -2,7 +2,7 @@
 export default {
   title: 'Fill the onion in one tap',
   lead: 'The packing list puts the best piece of your wardrobe into every gap; you only correct.',
-  points: [{ text: 'Under the weather in the packing list, one button fills all gaps of the onion with your best fitting pieces; one Undo takes them out again', go: null }],
+  points: [{ text: 'Under the weather in the packing list, one button fills all gaps of the onion with your best fitting pieces; one Undo takes them out again', go: { href: '#/pack' } }],
   test: ['Open the packing list of a planned tour with weather; the line «Onion: … gaps» shows the new button «Fill the gaps».', 'Tap it: the missing pieces are on the list, marked «new».', 'Tap «Undo» in the message: the list is as before.'],
   de: {
     'Fill the onion in one tap': 'Zwiebel mit einem Tipp einlegen',

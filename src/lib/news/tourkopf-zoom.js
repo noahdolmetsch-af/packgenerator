@@ -3,7 +3,7 @@ export default {
   title: 'Tour head at zoom 200 %',
   lead: 'At a big browser zoom the name of a running tour keeps room for words.',
   points: [
-    { text: 'The name of a running tour no longer shrinks to a few letters in a short window (browser zoom 200 %, phone held sideways): the buttons move to their own line', go: null },
+    { text: 'The name of a running tour no longer shrinks to a few letters in a short window (browser zoom 200 %, phone held sideways): the buttons move to their own line', go: { href: '#/ride' } },
   ],
   small: [],
   test: [

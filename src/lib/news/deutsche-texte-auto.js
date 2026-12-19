@@ -1,4 +1,5 @@
 // Merge-Konflikte beenden (Bündler, 28.10.2026): German text files are picked up by themselves, nothing visible
+// Ohne Stelle: nichts Sichtbares, nur weniger Konflikte beim Bauen
 export default {
   title: 'Behind the scenes: fewer clashes',
   lead: 'Nothing changes for you; updates of the app now fit together more smoothly.',

@@ -76,3 +76,27 @@ test('Show me in the update window shows only for updates with a place', async (
     await expect(it.locator('[data-test-show]')).toHaveCount(tryOf(entry) ? 1 : 0);
   }
 });
+
+// Noah 19.12.2026 «Zu jedem release note den richtigen link»: an older update whose line leads only to a page opens that page and says
+// what is new there («New here: …»); the update is found by its title in the list of all versions.
+test('a line of an older update opens its page and says New here', async ({ page, context }, info) => {
+  await start(page, context, info);
+  const exactOf = (g) => typeof g === 'string' || g?.steps?.length || g?.where;
+  const entry = WHATS_NEW.slice(1).find((e) => e.id && e.points.length && (() => { const r = tryOf(e); return r && !exactOf(r.g) && typeof r.g === 'object' && r.g.href; })());
+  expect(entry, 'an update with a page-only target').toBeTruthy();
+  const row = tryOf(entry);
+  await page.evaluate(([c]) => localStorage.setItem('wasneu.mute', c), [CURRENT]);
+  await page.goto('./#/me/news');
+  await page.reload();
+  await settle(page);
+  await page.locator('.wn-vfind input').fill(entry.title);
+  await page.locator(`[data-row="${entry.version}"]`).click();
+  const line = page.locator(`.wn-vopen a.vn-row`).filter({ hasText: /\S/ }).first();
+  await expect(line).toBeVisible();
+  const first = rowsOf(entry)[0];
+  await line.click();
+  await settle(page);
+  await expect(page.locator('.spot-note')).toBeVisible({ timeout: 5000 });
+  if (first && typeof first.g === 'object' && first.g.href && first.g.href !== '#/me/news') expect(await page.evaluate(() => location.hash)).toContain(first.g.href.replace(/\?.*$/, ''));
+  expect(row).toBeTruthy();
+});

@@ -3,9 +3,9 @@ export default {
   title: 'Planning a tour in five questions',
   lead: 'A route comes first, then time and weather, packing, food and light, and «Ready?». Every step answers one question.',
   points: [
-    { text: '«Find a route» in Tours and in «New trip»: your own routes, suggestions of the app or a new one, each with the short reason why it fits you', go: null },
-    { text: 'The tour page follows five questions, with one row of chips at the top: route, time and weather, packing, food and light, ready', go: null },
-    { text: 'New card «Enough for the tour?» with the answer first, and the best day of the week with one tap to take it as your start day', go: null },
+    { text: '«Find a route» in Tours and in «New trip»: your own routes, suggestions of the app or a new one, each with the short reason why it fits you', go: { href: '#/trips' } },
+    { text: 'The tour page follows five questions, with one row of chips at the top: route, time and weather, packing, food and light, ready', go: { href: '#/trips' } },
+    { text: 'New card «Enough for the tour?» with the answer first, and the best day of the week with one tap to take it as your start day', go: { href: '#/trips' } },
   ],
   test: ['Open Tours and tap «Find a route ›»: pick «My routes» or «Suggestions of the app» and read the line «Why this fits» of a row; «Plan as a trip» asks name, day and bike and opens the new tour.', 'In «New trip» (bike tour) the first row asks «Start with a route?»; «Find a route» opens the same window, going on below works as before.', 'Open a planned tour: the chips at the top lead to route, time and weather, packing, food and light, and «Ready?»; the card «Enough for the tour?» says «Yes», «Tight» or «Not enough» first, and «Best day» offers «Take as the start day».'],
   de: {

@@ -2,8 +2,8 @@
 export default {
   title: 'Backup folder: one tap',
   lead: 'When the browser asks again for the backup folder, Today shows it with a button.',
-  points: [{ text: 'Today: «Allow backup» when the folder waits for your OK', go: null }],
-  small: [{ box: 'new', text: 'A tip how Chrome asks less often', go: null }],
+  points: [{ text: 'Today: «Allow backup» when the folder waits for your OK', go: { href: '#/me/data' } }],
+  small: [{ box: 'new', text: 'A tip how Chrome asks less often', go: { href: '#/me/data' } }],
   test: ['On the computer choose a backup folder in Me › Data and backup, then close Chrome fully and open the app again.', 'On Today tap «Allow backup»: the row is gone and the backup writes again.'],
   since: [],
   de: {

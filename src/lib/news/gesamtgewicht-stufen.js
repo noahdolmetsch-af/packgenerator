@@ -3,8 +3,8 @@ export default {
   title: 'Weight in steps',
   lead: 'The weight card shows what your trip weighs with and without the bags, the bike and you.',
   points: [
-    { text: 'Under the weight card: only the items, with the bags, with the bike and with you, each with what it adds', go: null },
-    { text: 'The new button «Weigh bags» takes you to the next bag you have not put on the scale', go: null },
+    { text: 'Under the weight card: only the items, with the bags, with the bike and with you, each with what it adds', go: { href: '#/pack' } },
+    { text: 'The new button «Weigh bags» takes you to the next bag you have not put on the scale', go: { href: '#/pack' } },
   ],
   test: ['Open the packing list of a tour with a bike and bags: in the card «Weight» the block «Total weight» shows four lines.', 'A trip without a bike has no line «With the bike».', 'Tap «Weigh bags»: the first bag without a number opens, the cursor is in the field «Packed bag on the scale».'],
   de: {

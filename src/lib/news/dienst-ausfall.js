@@ -2,7 +2,7 @@
 export default {
   title: 'When a service is not there',
   lead: 'If the weather or Strava cannot be reached, the app says one calm sentence and you keep working.',
-  points: [{ text: 'Weather and Strava say «cannot be reached right now. You can keep working.» instead of an error number', go: null }],
+  points: [{ text: 'Weather and Strava say «cannot be reached right now. You can keep working.» instead of an error number', go: { href: '#/' } }],
   small: [],
   test: [
     'Switch the phone to flight mode and search a home place on Today: «Weather» cannot be reached, you can keep working.',

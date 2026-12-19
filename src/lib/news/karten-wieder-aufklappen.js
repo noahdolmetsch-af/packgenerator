@@ -5,11 +5,11 @@ export default {
   points: [
     {
       text: '«Fold the card» instead of ×; the folded line says «Open the card»',
-      go: null,
+      go: { href: '#/me/look' },
     },
     {
       text: 'Appearance › Page cards › «Open all cards again», with Undo',
-      go: null,
+      go: { href: '#/me/look' },
     },
   ],
   small: [],

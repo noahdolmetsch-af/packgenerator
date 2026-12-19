@@ -2,7 +2,7 @@
 export default {
   title: 'Swap a piece right in the onion',
   lead: 'Every row of the onion lets you swap its piece for another one from your wardrobe.',
-  points: [{ text: 'In the layer check of the packing list, every piece has its own swap button; it opens the same «Swap» window as «On me»', go: null }],
+  points: [{ text: 'In the layer check of the packing list, every piece has its own swap button; it opens the same «Swap» window as «On me»', go: { href: '#/pack' } }],
   test: ['Open the packing list of a planned tour with weather and tap the line «Onion: …» to open the rows.', 'Tap the swap button next to a piece: the window «Swap …» shows the other pieces of the same zone and layer.', 'Tap another piece: it takes the place; «Undo» in the message puts the first one back.'],
   de: {
     'Swap a piece right in the onion': 'Ein Teil direkt in der Zwiebel tauschen',

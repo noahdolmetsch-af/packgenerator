@@ -3,10 +3,10 @@ export default {
   title: 'Tomorrow’s card knows your tour',
   lead: 'In the evening the card «For tomorrow» now names the tour that is on tomorrow, instead of saying that tomorrow is open.',
   points: [
-    { text: 'When tomorrow is a day of a tour, the card says «Tomorrow: Alpentour» and «Day 3 of 4», with the button «Open the tour»', go: null },
-    { text: 'A tour comes before the weather and before a training session of the week plan', go: null },
+    { text: 'When tomorrow is a day of a tour, the card says «Tomorrow: Alpentour» and «Day 3 of 4», with the button «Open the tour»', go: { href: '#/' } },
+    { text: 'A tour comes before the weather and before a training session of the week plan', go: { href: '#/' } },
   ],
-  small: [{ box: 'fixed', text: 'The card no longer says «Tomorrow is open» when a tour is planned for tomorrow', go: null }],
+  small: [{ box: 'fixed', text: 'The card no longer says «Tomorrow is open» when a tour is planned for tomorrow', go: { href: '#/' } }],
   test: [
     'Plan a tour that covers tomorrow (for example four days, starting yesterday), and open Today after 18:00.',
     'The card «For tomorrow» says «Tomorrow: your tour» and «Day 3 of 4 of your tour.»; «Open the tour» leads to the tour.',

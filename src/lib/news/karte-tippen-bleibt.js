@@ -2,7 +2,7 @@
 export default {
   title: 'Contact card keeps what you type',
   lead: 'If you start typing on your contact card while it is still loading, your words stay.',
-  points: [{ text: 'A name typed on the contact card is no longer wiped when the saved card arrives a moment later', go: null }],
+  points: [{ text: 'A name typed on the contact card is no longer wiped when the saved card arrives a moment later', go: { href: '#/me/freunde' } }],
   small: [{ box: 'new', text: 'Contact card: typing right after opening is safe' }],
   test: ['Open Ich › Freunde › Karte and type your first name at once: it stays.', 'Reload the page: your card is still there with the name.'],
   since: [],

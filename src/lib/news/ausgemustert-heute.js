@@ -2,10 +2,10 @@
 export default {
   title: 'Retired bikes stay away',
   lead: 'A bike you retired no longer appears on Today: no ride idea, no care rows, no weighing.',
-  points: [{ text: 'The ride idea in «Up now» only names bikes you still ride', go: null }],
+  points: [{ text: 'The ride idea in «Up now» only names bikes you still ride', go: { href: '#/bikes' } }],
   small: [
-    { box: 'fixed', text: 'Today, the number on Bikes, the agenda and the Quick Links hint skip retired bikes', go: null },
-    { box: 'new', text: 'Their trips, km and services stay and still count in your reviews', go: null },
+    { box: 'fixed', text: 'Today, the number on Bikes, the agenda and the Quick Links hint skip retired bikes', go: { href: '#/bikes' } },
+    { box: 'new', text: 'Their trips, km and services stay and still count in your reviews', go: { href: '#/bikes' } },
   ],
   test: [
     'Open Bikes, retire a bike with «…» › «Retire bike».',

@@ -2,7 +2,7 @@
 export default {
   title: '«Meine Sportarten» is now «Meine Aktivitäten»',
   lead: 'Yoga and meditation are not a sport, but they are in your list. So the list, the tab and the buttons say «Aktivität» now.',
-  points: [{ text: 'The tab «Meine Sportarten» in Aktiv is «Meine Aktivitäten»; «Neue Sportart» is «Neue Aktivität»; the Rundgang and the handbook use the same word', go: null }],
+  points: [{ text: 'The tab «Meine Sportarten» in Aktiv is «Meine Aktivitäten»; «Neue Sportart» is «Neue Aktivität»; the Rundgang and the handbook use the same word', go: { href: '#/flow/sports' } }],
   small: [],
   test: [
     'Open Aktiv: the second tab is called «Meine Aktivitäten», the button to add one «Neue Aktivität».',

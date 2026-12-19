@@ -1,4 +1,5 @@
 // Fix: the test of «Temperatures by height» sets its answers before Today loads (Bündler 23.11.2026)
+// Ohne Stelle: ein stabilerer Test, an der App ändert sich nichts
 export default {
   title: 'Height test made steadier',
   lead: 'Only a test changed: the height card is checked in a fixed order, nothing in the app.',

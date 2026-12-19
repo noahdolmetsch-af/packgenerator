@@ -3,9 +3,9 @@ export default {
   title: 'Back lands at the same place',
   lead: 'Going back, a link up or a tap on a place in the bar brings you to the place you left; opened parts are still open, and the link you opened last glows for a moment.',
   points: [
-    { text: 'The links «‹ Back to …», the path line and the places in the bar (Today, Week, Trips …) bring you to the place you left, not to the top; a second tap on the open place goes to the top', go: null },
-    { text: 'A part you opened (for example «More» on Ich) is still open after «Back»', go: null },
-    { text: 'After «Back» the link you opened last glows for a moment', go: null },
+    { text: 'The links «‹ Back to …», the path line and the places in the bar (Today, Week, Trips …) bring you to the place you left, not to the top; a second tap on the open place goes to the top', go: { href: '#/me' } },
+    { text: 'A part you opened (for example «More» on Ich) is still open after «Back»', go: { href: '#/me' } },
+    { text: 'After «Back» the link you opened last glows for a moment', go: { href: '#/me' } },
   ],
   test: [
     'On Ich scroll down to the middle, open «Was ist neu», then tap the first word of the path line above the title: Ich stands where you were.',

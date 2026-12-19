@@ -3,14 +3,14 @@ export default {
   title: 'Small display errors fixed',
   lead: 'A robot walked through every page; the small errors it found are gone.',
   points: [
-    { text: 'In Analyse, the line «highest» shows the day or trip name instead of «{day}»', go: null },
-    { text: 'The quick links on Today wrap onto a second line instead of ending in «…»', go: null },
-    { text: 'When the map pictures do not load, the map says so', go: null },
+    { text: 'In Analyse, the line «highest» shows the day or trip name instead of «{day}»', go: { href: '#/auswerten' } },
+    { text: 'The quick links on Today wrap onto a second line instead of ending in «…»', go: { href: '#/auswerten' } },
+    { text: 'When the map pictures do not load, the map says so', go: { href: '#/auswerten' } },
   ],
   small: [
-    { box: 'new', text: 'Trip bands in Analyse show the trip name again', go: null },
-    { box: 'new', text: 'The two «Velo» layer chips in Analyse say which one is the km', go: null },
-    { box: 'new', text: '«Try again» for ozone and pollen shows «Loading …» and then what happened', go: null },
+    { box: 'new', text: 'Trip bands in Analyse show the trip name again', go: { href: '#/auswerten' } },
+    { box: 'new', text: 'The two «Velo» layer chips in Analyse say which one is the km', go: { href: '#/auswerten' } },
+    { box: 'new', text: '«Try again» for ozone and pollen shows «Loading …» and then what happened', go: { href: '#/auswerten' } },
   ],
   test: [
     'Open Analyse, then «SpO2»: under the course «highest» shows a day, never «{day}».',

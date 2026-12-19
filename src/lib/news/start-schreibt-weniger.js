@@ -2,7 +2,7 @@
 export default {
   title: 'Quieter start',
   lead: 'At every start the app no longer saves your trips again when nothing changed.',
-  points: [{ text: 'Trips are only saved at the start when something about them really changes', go: null }],
+  points: [{ text: 'Trips are only saved at the start when something about them really changes', go: { href: '#/trips' } }],
   small: [{ box: 'new', text: 'Less work at the start, fewer folder backups and sync rounds triggered by it' }],
   test: ['Open the app twice in a row: Heute shows the same trips both times.', 'Open a trip from Touren: its packing list is as you left it.'],
   since: [],
