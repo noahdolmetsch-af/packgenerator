@@ -1,6 +1,6 @@
 # Rennplanung: schlanker Muster-Kasten, Spalten am Computer, leere Seite
 
-PR (Nummer nach dem Öffnen) · 19.12.2026 · Auftrag: Noah «1-5a» und «weiter» (Thread «Rennplanung online als Nutzer durchklicken»), zweiter Schritt
+PR 2484 · 19.12.2026 · Auftrag: Noah «1-5a» und «weiter» (Thread «Rennplanung online als Nutzer durchklicken»), zweiter Schritt
 
 ## Was ist neu
 - Der Muster-Kasten über einem Muster-Rennen ist nur noch eine kurze Zeile mit «Rundgang starten». «Muster zurücksetzen» und «Muster löschen» stehen am Ende der Seite.
