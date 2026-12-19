@@ -194,6 +194,8 @@ const LISTED_HOME = {
   'f.tourhints': '#/pack',
   'f.fuel': '#/trips',
   'f.later': '#/debrief/:trip',
+  'f.packstack': '#/pack',
+  'f.bikeweights': '#/pack',
   'f.bagweigh': '#/pack',
   'f.baglabel': '#/pack',
   'f.bagphoto': '#/pack',
