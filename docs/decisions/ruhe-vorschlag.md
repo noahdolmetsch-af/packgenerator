@@ -23,3 +23,6 @@
 ## Schritte
 1. Vorschlag auf Heute mit «Warum?», die drei kurzen Übungen, Gehmeditation zählt für «Draussen» (dieser PR).
 2. «Was dir hilft» im Meditations-Rückblick pro Anlass, die Frage «Hat es geholfen?» am nächsten Morgen (4b), die Erinnerung 6:45 an Ruhe-Tagen (5b).
+
+## Start-Grenze (19.12.2026)
+- Noah tippte «Ja, auf 5,1 MB anheben» (Karte im Thread): `MAX_START_JS_BYTES` in `scripts/size-guard.mjs` 5,0 → 5,1 MB. Grund: `main` allein lag auf der Prüfung bei etwa 5,00 MB; die Ruhe-Karte bringt nach dem Auslagern per `import()` noch etwa 7 KB. Platz schaffen geht im Thread «App kleiner und schlanker machen» weiter (PR 2515).
