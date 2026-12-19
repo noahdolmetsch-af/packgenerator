@@ -97,6 +97,8 @@ test('SN3 Vorlage bearbeiten: blocks as option buttons, a tap adds or leaves one
   const blocks = page.getByRole('region', { name: T('Building blocks') });
   await expect(blocks.getByRole('button', { name: /^Standard/ })).toHaveAttribute('aria-pressed', 'true');
   const before = (await templates(page)).find((x) => x.id === 'tpl-jura').blocks;
+  // «Ein Editor» (Noah 19.12.2026): more than 8 blocks to add fold away under «More building blocks».
+  await blocks.locator('details summary', { hasText: T('More building blocks') }).click();
   const add = blocks.locator('button[aria-pressed="false"]').first();
   const label = (await add.locator('b').textContent()).trim();
   await add.click();
