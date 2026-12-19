@@ -29,7 +29,7 @@ export const GLEICHE_SEITE = [
   ['#/auswerten/woche', '#/flow/review', '#/auswerten/woche?teil=verlauf'], // «teil=verlauf» springt nur zur Karte «Haken-Verlauf» derselben Seite (Link nach dem Abhaken)
   ['#/pack', '#/trips/pfad'], // beide tragen den Namen der Tour
   ['#/pack/templates', '#/pack/templates?von=mitnehmen'], // «von=mitnehmen» merkt nur, unter welchem Reiter die Seite steht (Velos und Material › Mitnehmen)
-  ['#/hoeren', '#/hoeren?tab=radio'], // Hören: die Reiter «Podcasts · Radio» sind dieselbe Seite (Noah «5a» 19.12.2026), der Titel bleibt «Hören»
+  ['#/hoeren', '#/hoeren?tab=radio'], ['#/hoeren', '#/hoeren?tab=buecher'], ['#/hoeren', '#/hoeren?tab=videos'], // Hören: die Reiter «Podcasts · Radio · Videos · Hörbücher» sind dieselbe Seite (Noah «5a» 19.12.2026), der Titel bleibt «Hören»
   ['#/inspiration', '#/inspiration?thema=ski'], // «thema=» öffnet nur die Ansicht «Vorschläge der App» zu einem Thema, die Seite bleibt dieselbe
   ['#/assistent', '#/assistent?von=fragen'], // «von=fragen» merkt nur, woher man kam
   ['#/me/wohl', '#/me/wohl?offen=jahr'], // «offen=» klappt nur eine Gruppe der Seite auf (Foto-Gruss, Neuland-Zeile, Fundliste verlinken so, PR 2101), die Seite bleibt dieselbe

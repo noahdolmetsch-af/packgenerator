@@ -10,8 +10,10 @@
    * - Topics and shows are yours: add, rename, delete (Themen-Fenster), also switch off the line «Listen today» on Heute.
    * - «Browse» (Noah 19.12.2026 «1b 2a 3b 4a 5a»): a closed part under the topics with links out to big free collections (Apple's categories
    *   and charts, lists by people, SRF, ARD, Deutschlandfunk) and your own links (Stoebern.svelte, stoebern.js).
-   * - Tabs (Noah 19.12.2026 «5a»): «Podcasts» (all of the above) and «Radio» (stations live in the same player, RadioTab.svelte); the address
-   *   says which (#/hoeren, #/hoeren?tab=radio). The player card stands on top of every tab while something plays.
+   * - Tabs (Noah 19.12.2026 «5a»): «Podcasts» (all of the above) and «Radio» (stations live in the same player, RadioTab.svelte), «Videos»
+   *   (YouTube links and video podcasts in the page, VideoTab.svelte) «Audiobooks» (LibriVox chapter by chapter, BuecherTab.svelte) and
+   *   «Exercises» (guided breathing, meditation, stretching, spoken by the device, UebungenTab.svelte); the address says which
+   *   (#/hoeren, #/hoeren?tab=radio, …=videos, …=buecher, …=uebungen). The player card stands on top of every tab while something plays.
    * Content first: the page starts with the episodes (the player card only while an episode is on), help is the closed line at the end. Saving offline comes later (needs a small go-between in api/).
    */
   import { untrack } from 'svelte';
@@ -35,6 +37,9 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   import PlayerCard from '../lib/hoeren/PlayerCard.svelte';
   import Stoebern from '../lib/hoeren/Stoebern.svelte';
   import RadioTab from '../lib/hoeren/RadioTab.svelte';
+  import BuecherTab from '../lib/hoeren/BuecherTab.svelte';
+  import VideoTab from '../lib/hoeren/VideoTab.svelte';
+  import UebungenTab from '../lib/hoeren/UebungenTab.svelte';
   import ReiterLinks from '../lib/ui/ReiterLinks.svelte';
   import { HOEREN_KEY, stateOf, shelfEpisodes, savedEpisodes, todayShelf, keep, sigOf, isFav, withFav, favEpisodes } from '../lib/hoeren/hoeren.js';
   import { episodesFor, loadDeeper } from '../lib/hoeren/api.js';
@@ -89,7 +94,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   });
-  const TAB_KEYS = ['podcasts', 'radio'];
+  const TAB_KEYS = ['podcasts', 'radio', 'videos', 'buecher', 'uebungen'];
   const tab = $derived.by(() => {
     const m = hash.match(/[?&]tab=([a-z]+)/);
     return m && TAB_KEYS.includes(m[1]) ? m[1] : 'podcasts';
@@ -97,6 +102,9 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   const tabs = $derived([
     { key: 'podcasts', name: t('Podcasts'), href: '#/hoeren' },
     { key: 'radio', name: t('Radio'), href: '#/hoeren?tab=radio' },
+    { key: 'videos', name: t('Videos'), href: '#/hoeren?tab=videos' },
+    { key: 'buecher', name: t('Audiobooks'), href: '#/hoeren?tab=buecher' },
+    { key: 'uebungen', name: t('Exercises|guided'), href: '#/hoeren?tab=uebungen' },
   ]);
   const want = $derived.by(() => {
     const m = hash.match(/[?&]topic=([^&]+)/);
@@ -154,13 +162,19 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
 {/snippet}
 
 <div class="hoeren">
-  <PageHead title={t('Listen|place')} text={t('Podcasts for the topics of your app and live radio. Everything plays right here, also in the background.')} />
+  <PageHead title={t('Listen|place')} text={t('Podcasts for the topics of your app, live radio, videos, free audiobooks and guided exercises. Everything plays right here.')} />
   <ReiterLinks options={tabs} value={tab} label={t('What to listen to')} />
 
   <PlayerCard />
 
   {#if tab === 'radio'}
     {#if loaded}<RadioTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
+  {:else if tab === 'videos'}
+    {#if loaded}<VideoTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
+  {:else if tab === 'uebungen'}
+    <UebungenTab {hash} />
+  {:else if tab === 'buecher'}
+    {#if loaded}<BuecherTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if !loaded || (!cache && !failed)}
     <Skeleton kind="list" rows={5} />
   {:else if failed && !cache}
