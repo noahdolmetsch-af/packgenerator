@@ -9,8 +9,12 @@ describe('readFailure', () => {
   it('an empty file is empty, whatever the error', () => {
     expect(readFailure(err('SyntaxError'), { size: 0 })).toBe('empty');
   });
-  it('invalid JSON means the file is cut off or damaged', () => {
+  it('a JSON that ends too early means the file is cut off', () => {
     expect(readFailure(new SyntaxError('Unexpected end of JSON input'), { size: 5 })).toBe('broken');
+  });
+  it('a file that is no JSON at all keeps the plain sentence', () => {
+    expect(readFailure(new SyntaxError("Unexpected token 'h', \"this is not json\" is not valid JSON"), { size: 16 })).toBe('other');
+    expect(readFailure(new SyntaxError('JSON Parse error: Unexpected EOF'), { size: 5 })).toBe('broken');
   });
   it('the device could not open or read the file', () => {
     for (const n of ['NotReadableError', 'NotFoundError', 'SecurityError', 'AbortError']) expect(readFailure(err(n), { size: 5 })).toBe('unreadable');
