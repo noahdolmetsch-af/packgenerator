@@ -316,7 +316,7 @@
       {#if wkDone}<Stat size="s" value={sumParts.units[0]} label={sumParts.units[1] + (wkDone?.mins ? ' · ' + hours(wkDone.mins) : '') + (wkPlan?.mins ? ' ' + t('(plan: {h})', { h: hours(wkPlan.mins) }) : '')} data-week-units />{/if}
       <Stat size="s" value={sumParts.dates[0]} label={sumParts.dates[1]} />
       <Stat size="s" value={sumParts.todos[0]} label={sumParts.todos[1]} />
-      {#if week.sums.away.length}<span class="away"><Palmtree size={14} aria-hidden="true" /> {week.sums.away.length === 1 ? dayName(week.sums.away[0]) : `${dayName(week.sums.away[0])}–${dayName(week.sums.away.at(-1))}`}</span>{/if}
+      {#if week.sums.away.length}<span class="away"><Palmtree size={14} aria-hidden="true" /> {t('Away|week')}: {week.sums.away.length === 1 ? dayName(week.sums.away[0]) : `${dayName(week.sums.away[0])}–${dayName(week.sums.away.at(-1))}`}</span>{/if}
       {#if week.sums.bike}<Stat size="s" value={sumParts.bike[0]} label={sumParts.bike[1]} />{/if}
       {#if here && !wrapShown}<button type="button" class="btn sm" data-wrap-open-btn onclick={() => { wrapLater = false; wrapOpen = true; }}>{t('Show the week wrap-up')}</button>{/if}
     </div>
