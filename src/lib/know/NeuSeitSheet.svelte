@@ -62,7 +62,6 @@
     const r = tryOf(e);
     dialog.close();
     if (r) goNews(r.p);
-    else location.hash = NEWS_HREF;
   }
 </script>
 
@@ -84,7 +83,7 @@
           <b class="vt">{t(e.title)}</b>
           <small class="vp num">{prOf(e) ? t('PR {n}', { n: prOf(e) }) + ' · ' : ''}{t('Version {v}', { v: shortVersion(e.version) })} · {day(e.date)}</small>
           {#if e.lead}<p class="vd">{t(e.lead)}</p>{/if}
-          <TestRow {e} pr={prOf(e)} result={results.get(e.version)?.result ?? null} onshow={() => showRelease(e)} />
+          <TestRow {e} pr={prOf(e)} result={results.get(e.version)?.result ?? null} onshow={tryOf(e) ? () => showRelease(e) : null} />
         </li>
       {/each}
     </ol>
