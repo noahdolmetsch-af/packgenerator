@@ -103,7 +103,17 @@ export function words(list, n = 8, len = 40) {
 export const wordsOf = (text) => words(String(text ?? '').split(/[,;\n]/));
 
 /** The few fields of an episode that are kept with the mark «saved». */
-export const keep = (e, id = e.id) => ({ id: String(id), showId: String(e.showId ?? ''), show: String(e.show ?? '').slice(0, 100), title: String(e.title).slice(0, 200), min: Number(e.min) || 0, date: String(e.date ?? '').slice(0, 10), text: String(e.text ?? '').slice(0, 160), link: String(e.link ?? '') });
+export const keep = (e, id = e.id) => ({ id: String(id), showId: String(e.showId ?? ''), show: String(e.show ?? '').slice(0, 100), title: String(e.title).slice(0, 200), min: Number(e.min) || 0, date: String(e.date ?? '').slice(0, 10), text: String(e.text ?? '').slice(0, 160), link: String(e.link ?? ''), audio: audioUrl(e.audio) });
+
+/**
+ * The address of the sound file of an episode (the directory's `episodeUrl`), or '' when there is none or it cannot be played here.
+ * An address with http is asked again with https (the app runs on https; the browser blocks plain http sound there); other kinds of address are dropped.
+ */
+export function audioUrl(raw) {
+  const s = String(raw ?? '').trim();
+  if (!/^https?:\/\//i.test(s) || s.length > 700) return '';
+  return s.replace(/^http:\/\//i, 'https://');
+}
 
 /** The stored setting, cleaned. Nothing stored yet: the start topics. */
 export function stateOf(raw, tr = (s) => s) {
@@ -126,11 +136,43 @@ export function stateOf(raw, tr = (s) => s) {
     marks[k] = { s: v.s, at: String(v.at ?? '') };
     if (v.s === 'saved' && v.e?.title) marks[k].e = keep(v.e, k); // a saved episode keeps its own data: the directory shows only the newest ones
   }
-  return { shelves, marks, off: !!raw?.off };
+  const favs = [];
+  for (const x of Array.isArray(raw?.favs) ? raw.favs : []) {
+    const id = String(x?.id ?? '');
+    if (/^\d{3,}$/.test(id) && !favs.some((f) => f.id === id)) favs.push({ id, name: String(x?.name ?? '').slice(0, 100) });
+  }
+  return { shelves, marks, favs: favs.slice(0, 100), off: !!raw?.off };
 }
 
 /** Every show number of all topics, once (one lookup asks for all of them). */
-export const allShows = (st) => [...new Set(st.shelves.flatMap((s) => s.shows.map((x) => x.id)))];
+export const allShows = (st) => [...new Set([...st.shelves.flatMap((s) => s.shows.map((x) => x.id)), ...(st.favs ?? []).map((x) => x.id)])];
+
+/** Is this show one of your favourites? */
+export const isFav = (st, showId) => (st.favs ?? []).some((f) => f.id === String(showId));
+/** The state with a show added to or taken off the favourites (a new favourite stands first). */
+export function withFav(st, showId, name, on) {
+  const id = String(showId ?? '');
+  const rest = (st.favs ?? []).filter((f) => f.id !== id);
+  if (!/^\d{3,}$/.test(id)) return st;
+  return { ...st, favs: on ? [{ id, name: String(name ?? '').slice(0, 100) }, ...rest] : rest };
+}
+/**
+ * The newest episodes of your favourite shows (Noah 19.12.2026 «Podcast Vorschläge als Favoriten markieren»): from the saved answer for shows
+ * (`byShow`), plus the episodes of the topics that belong to a favourite show; without marked ones, at most PER_SHOW of one show, newest first.
+ */
+export function favEpisodes(st, cache, n = 6, { today = '', skip = 0 } = {}) {
+  const ids = new Set((st.favs ?? []).map((f) => f.id));
+  if (!ids.size) return [];
+  const all = [...ids].flatMap((id) => cache?.byShow?.[id]?.eps ?? []);
+  const seen = new Set();
+  const perShow = {};
+  return all
+    .filter((e) => !st.marks[e.id] && e.min >= MIN_MINUTES && (!today || !e.date || daysSince(e.date, today) <= MAX_AGE_LONG * 2))
+    .filter((e) => !seen.has(e.id) && seen.add(e.id))
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    .filter((e) => (perShow[e.showId] = (perShow[e.showId] ?? 0) + 1) <= PER_SHOW)
+    .slice(skip, skip + n);
+}
 
 /** What identifies the search of a topic: when it changes, the saved answer of that topic is asked again. */
 export const sigOf = (shelf) => (shelf.terms ?? []).map((w) => w.toLowerCase()).join('|');
@@ -159,7 +201,7 @@ export function episodeFrom(x, src = 'search') {
   const min = Math.round((Number(x?.trackTimeMillis) || 0) / 60000);
   if (!id || !showId || !x?.trackName) return null;
   const genres = (Array.isArray(x.genres) ? x.genres : []).map((g) => String(g?.name ?? g ?? '')).filter(Boolean).slice(0, 4);
-  return { id, showId, show: String(x.collectionName ?? ''), title: String(x.trackName).trim(), min, date: String(x.releaseDate ?? '').slice(0, 10), text: cleanText(x.description), link: episodeLink(showId, id), genres, src };
+  return { id, showId, show: String(x.collectionName ?? ''), title: String(x.trackName).trim(), min, date: String(x.releaseDate ?? '').slice(0, 10), text: cleanText(x.description), link: episodeLink(showId, id), audio: audioUrl(x.episodeUrl), genres, src };
 }
 
 /** The answer of a lookup of shows, grouped: { [showId]: { name, eps: [episode] } } */
