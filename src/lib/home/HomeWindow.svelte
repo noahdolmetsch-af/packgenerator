@@ -41,7 +41,11 @@
   });
   const hints = $derived(win?.id === 'eve' ? eveningHints({ wx: win.trip?.wx ?? null, open: win.packed?.left ?? [], due, ski: isSki(win.trip) }).filter((h) => h.key !== 'pack').slice(0, 3) : []);
   const HINT_ICON = { weather: CloudSun, pack: Package, bike: Wrench, rest: BatteryCharging, safety: ShieldAlert };
-  const hintGo = (h) => (h.kind === 'safety' ? { href: '#/ski/start', label: t('Start check') } : h.kind === 'bike' ? { href: `#/bikes?tab=care&bike=${encodeURIComponent(win.trip.bikeId)}`, label: t('Bike care') } : h.key === 'charge' ? { href: '#/pack?charge', label: t('Charge list') } : { href: '#/pack', label: t('Packing list') });
+  // Skitour «planen bis Abfahrt» 19.12.2026: the bulletin goes into «Plan the tour» of this tour (the danger level lives there), the
+  // transceiver into its Start-Check; a ski tour packs in its Rucksack-Check (the five ski groups), not in the bike-shaped list
+  const tid = $derived(encodeURIComponent(win?.trip?.id ?? ''));
+  const packHref = $derived(isSki(win?.trip) ? `#/ski/check/${tid}` : '#/pack');
+  const hintGo = (h) => (h.key === 'bulletin' ? { href: `#/ski/plan/${tid}`, label: t('Plan the tour') } : h.kind === 'safety' ? { href: `#/ski/start/${tid}`, label: t('Start check') } : h.kind === 'bike' ? { href: `#/bikes?tab=care&bike=${encodeURIComponent(win.trip.bikeId)}`, label: t('Bike care') } : h.key === 'charge' ? { href: '#/pack?charge', label: t('Charge list') } : { href: packHref, label: t('Packing list') });
   const put = (value) => db.settings.put({ key: WINDOWS_KEY, value: JSON.parse(JSON.stringify(value)) });
 
   let dialog = $state();
@@ -102,7 +106,7 @@
       <button type="button" class="btn" onclick={away} data-window-today>{t('Not today|mask')}</button>
       <button type="button" class="btn" onclick={soon} data-window-later>{t('Later|mask')}</button>
       {#if win.id === 'eve'}
-        <a class="btn hi" href="#/pack" onclick={go} data-window-go>{t('Pack now')}<ChevronRight size={16} aria-hidden="true" /></a>
+        <a class="btn hi" href={packHref} onclick={go} data-window-go>{t('Pack now')}<ChevronRight size={16} aria-hidden="true" /></a>
       {:else}
         <a class="btn hi" href={flightUrl(win.flight)} target="_blank" rel="noopener" onclick={() => put(done(rec, win.id, now))} data-window-go>{t('Follow the flight')}<ChevronRight size={16} aria-hidden="true" /></a>
       {/if}

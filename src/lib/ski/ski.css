@@ -58,6 +58,10 @@ div.sk {
   align-items: center;
   gap: 4px 12px;
 }
+/* the day of the tour shows whole («Sa., 26. Dez. 2026»), not cut to «Sa., 26. Dez. …» (Skitour «planen bis Abfahrt» 19.12.2026) */
+.sk-daybar .date-in {
+  flex: 0 1 15em;
+}
 .sk-pad {
   padding: 16px 18px;
   min-width: 0;

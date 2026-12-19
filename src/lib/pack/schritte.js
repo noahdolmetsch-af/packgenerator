@@ -4,6 +4,7 @@
  * whole list by bags or categories) is kept too. Nothing is a new table: a step is a group of the list, the tick is the tick of the list.
  * Pure; CalmPack.svelte draws it. Tested in tests/pack-schritte.test.js.
  */
+import { BIKEPACKING, domainOf } from '../domains.js';
 
 /** The steps, in the first order: key, name (English key for t()) and the categories of the list that belong to it. */
 export const STEPS = [
@@ -16,6 +17,22 @@ export const STEPS = [
 ];
 export const STEP = Object.fromEntries(STEPS.map((s) => [s.key, s]));
 export const SETTING = 'pack.steps';
+
+/**
+ * The name a step shows for this trip (an English key for t()). Skitour «planen bis Abfahrt» 19.12.2026: on a day tour without a night
+ * «Sleeping» held the sunscreen and the rescue blanket, and on a ski tour «Bike and repair» held the skins and the shovel. So a trip
+ * without a night calls the step «Care and first aid», a trip that does not go by bike calls it «Gear and repair». No trip: the first name.
+ */
+export function stepName(key, trip = null) {
+  const step = STEP[key];
+  if (!step) return key;
+  if (!trip) return step.name;
+  if (key === 'sleep' && noNight(trip)) return 'Care and first aid';
+  if (key === 'bike' && domainOf(trip) !== BIKEPACKING) return 'Gear and repair';
+  return step.name;
+}
+/** One day and no night chosen (an older trip without the field counts by its days). */
+const noNight = (trip) => Math.max(1, Number(trip?.days) || 1) === 1 && (trip?.overnight == null || trip.overnight === 'none');
 
 /** Which step a category belongs to: the one that names it, else «check» (an own category or none lands there, nothing is lost). */
 export const stepOfCategory = (cat) => STEPS.find((s) => s.cats.includes(cat))?.key ?? 'check';
@@ -55,13 +72,13 @@ export function viewOf(choice, entries = []) {
 
 /**
  * The step groups of a list in the shape of the other groups ({ key, zone: { name }, entries, step }): the steps with something in them,
- * in the order, with the entries (stats.zones[].entries) sorted into the step of their category.
+ * in the order, with the entries (stats.zones[].entries) sorted into the step of their category. trip: names the steps (stepName).
  */
-export function stepGroups(zones, items, order = []) {
+export function stepGroups(zones, items, order = [], trip = null) {
   const byId = Object.fromEntries(items.map((i) => [i.id, i]));
   const entries = zones.flatMap((z) => z.entries);
   return orderedSteps(order)
-    .map((s) => ({ key: `step-${s.key}`, step: s.key, zone: { name: s.name }, entries: entries.filter((e) => stepOfCategory(byId[e.itemId]?.category) === s.key) }))
+    .map((s) => ({ key: `step-${s.key}`, step: s.key, zone: { name: stepName(s.key, trip) }, entries: entries.filter((e) => stepOfCategory(byId[e.itemId]?.category) === s.key) }))
     .filter((g) => g.entries.length);
 }
 

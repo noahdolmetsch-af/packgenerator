@@ -136,7 +136,7 @@
     <!-- v0.101.0 Design-Refresh P2 (H7): the same 9 ways, in groups by area, «Plan a trip» on top -->
     <h3 class="ngrp">{t('Trips|place')}</h3>
     <ul class="opts">
-      <li class="wide"><button type="button" class="opt hi" onclick={() => run(() => newTrip('standard'))}><span class="ic" aria-hidden="true"><Route size={20} /></span><span class="tx"><b>{t('Plan a trip')}</b><span>{t('Name, date, bike and packing list')}</span></span></button></li>
+      <li class="wide"><button type="button" class="opt hi" onclick={() => run(() => newTrip('standard'))}><span class="ic" aria-hidden="true"><Route size={20} /></span><span class="tx"><b>{t('Plan a trip')}</b><span>{t('Name, date, sport and packing list')}</span></span></button></li>
       <li><button type="button" class="opt" onclick={() => run(quickRide)}><span class="ic" aria-hidden="true"><Bike size={20} /></span><span class="tx"><b>{t('Quick start')}</b><span>{t('today, 2.5 h, the bike ridden last')}</span></span></button></li>
       <!-- Nutzersicht 4 / Häufiges nach vorn (Noah 23.11.2026 «5a»): weighing the bags is one tap from every page -->
       <li><a class="opt" href="#/pack?weigh" onclick={close} data-new-weigh><span class="ic" aria-hidden="true"><Scale size={20} /></span><span class="tx"><b>{t('Weigh bags')}</b><span>{t('On the start day: each packed bag on the scale')}</span></span></a></li>

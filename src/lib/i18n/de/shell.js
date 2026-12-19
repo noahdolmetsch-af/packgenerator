@@ -482,7 +482,7 @@ export default {
   // v0.23.1 (Noah): "+" plans a trip; search from the Gear card.
   'Plan a trip': 'Tour planen',
   'Plan a new trip': 'Neue Tour planen',
-  'Name, date, bike and packing list': 'Name, Datum, Velo und Packliste',
+  'Name, date, sport and packing list': 'Name, Datum, Sportart und Packliste',
   'Choose how the packing list starts. Next you set the name, date, days and bike.': 'Wähle, womit die Packliste startet. Danach legst du Name, Datum, Tage und Velo fest.',
   'Search': 'Suchen',
   'Also to do': 'Ausserdem zu tun',

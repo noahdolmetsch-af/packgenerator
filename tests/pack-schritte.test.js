@@ -1,6 +1,6 @@
 // «Packen in Schritten» (Warteliste 4; Noah «2a», «3a»): src/lib/pack/schritte.js
 import { describe, it, expect } from 'vitest';
-import { STEPS, stepOfCategory, cleanChoice, orderedSteps, moveStep, viewOf, stepGroups, nextGroup } from '../src/lib/pack/schritte.js';
+import { STEPS, stepOfCategory, cleanChoice, orderedSteps, moveStep, viewOf, stepGroups, nextGroup, stepName } from '../src/lib/pack/schritte.js';
 import { STD_CATEGORIES } from '../src/lib/gear.js';
 
 describe('steps', () => {
@@ -62,5 +62,33 @@ describe('stepGroups', () => {
     expect(g[0].step).toBe('food');
     expect(nextGroup(g, g[0].key).step).toBe('clothes');
     expect(nextGroup(g, g.at(-1).key)).toBe(null);
+  });
+});
+
+// Skitour «planen bis Abfahrt» 19.12.2026: a ski day tour showed sunscreen under «Sleeping» and skins under «Bike and repair»
+describe('stepName', () => {
+  const ski = { domain: 'ski', days: 1, packs: [{ key: 'pack' }] };
+  it('a day tour without a night calls Sleeping «Care and first aid»', () => {
+    expect(stepName('sleep', ski)).toBe('Care and first aid');
+    expect(stepName('sleep', { domain: 'bikepacking', days: 1, overnight: 'none' })).toBe('Care and first aid');
+  });
+  it('a night or more days keep «Sleeping»', () => {
+    expect(stepName('sleep', { ...ski, overnight: 'hut' })).toBe('Sleeping');
+    expect(stepName('sleep', { domain: 'bikepacking', days: 3 })).toBe('Sleeping');
+  });
+  it('a trip that does not go by bike calls the bike step «Gear and repair»', () => {
+    expect(stepName('bike', ski)).toBe('Gear and repair');
+    expect(stepName('bike', { domain: 'bikepacking', days: 2 })).toBe('Bike and repair');
+  });
+  it('without a trip, and for the other steps, the first name stays', () => {
+    expect(stepName('sleep')).toBe('Sleeping');
+    expect(stepName('clothes', ski)).toBe('Clothes');
+    expect(stepName('nope', ski)).toBe('nope');
+  });
+  it('stepGroups names its groups for the trip', () => {
+    const zones = [{ key: 'pack', entries: [{ itemId: 'a' }, { itemId: 'b' }] }];
+    const items = [{ id: 'a', category: 'hyg' }, { id: 'b', category: 'tools' }];
+    expect(stepGroups(zones, items, [], ski).map((g) => g.zone.name)).toEqual(['Care and first aid', 'Gear and repair']);
+    expect(stepGroups(zones, items).map((g) => g.zone.name)).toEqual(['Sleeping', 'Bike and repair']);
   });
 });
