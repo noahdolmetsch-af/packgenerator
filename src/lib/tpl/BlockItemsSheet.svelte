@@ -67,7 +67,7 @@
       <li class="none">{t('No items in this building block yet.')}</li>
     {/each}
   </ul>
-  <p class="lbl"><Plus size={16} aria-hidden="true" /> {t('Add an item')}</p>
+  <p class="addlbl"><Plus size={16} aria-hidden="true" /> {t('Add an item')}</p>
   <ItemPicker tpl={probe} {items} {setsValue} onadd={addById} />
   <div class="vd-foot">
     <button type="button" class="btn hi" onclick={() => dialog.close()}>{t('Done')}</button>
@@ -95,7 +95,7 @@
     min-width: 0;
     overflow-wrap: break-word;
   }
-  .lbl {
+  .addlbl {
     display: flex;
     align-items: center;
     gap: 6px;

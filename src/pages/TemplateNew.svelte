@@ -54,9 +54,9 @@
   <Crumbs crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Templates'), href: '#/pack/templates' }]} here={t('New template')} />
   <h1 class="title big">{t('New template')}</h1>
   <form class="form" onsubmit={create}>
-    <label class="field"><span class="lbl">{t('Name')}</span><input class="inp" bind:this={nameInput} bind:value={name} oninput={() => (error = '')} placeholder={t('e.g. Autumn overnighter')} /></label>
+    <label class="field"><span class="tnlbl">{t('Name')}</span><input class="inp" bind:this={nameInput} bind:value={name} oninput={() => (error = '')} placeholder={t('e.g. Autumn overnighter')} /></label>
     <div class="field" role="group" aria-labelledby="tn-sport">
-      <span class="lbl" id="tn-sport">{t('Sport')}</span>
+      <span class="tnlbl" id="tn-sport">{t('Sport')}</span>
       <div class="chips">
         {#each choices as c (c.key)}<button type="button" class="chip" aria-pressed={c.key === kind} onclick={() => (kind = c.key)}>{kindLabel(c, t)}</button>{/each}
       </div>
@@ -88,7 +88,7 @@
     padding: 0;
     margin: 0;
   }
-  .lbl {
+  .tnlbl {
     font-weight: 600;
     font-size: var(--fs-small);
     color: var(--ink-2);
