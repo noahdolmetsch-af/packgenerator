@@ -32,6 +32,8 @@
   import SkiSteil from './SkiSteil.svelte';
   import SkiTempoSteil from './SkiTempoSteil.svelte'; // your time with the steepness of the route
   import LinkRow from '../ui/LinkRow.svelte';
+  import { HUT_URL } from '../sk/links.js';
+  import HomePlaceSheet from '../ich/HomePlaceSheet.svelte';
   import { lawinenLinks } from './lawinenlinks.js';
   import SportWahl from './SportWahl.svelte';
     import { paceOf, myMinOf, bodyOf, directionsOf, freezeAgainst } from './genauer.js';
@@ -92,6 +94,7 @@
   const hiddenQ = liveQuery(async () => (await db.settings.get(HIDDEN_KEY))?.value ?? null);
   const bookQ = liveQuery(async () => (await db.settings.get(GB_KEY))?.value ?? null);
   const home = $derived($homeQ?.lat != null ? $homeQ : null);
+  let homeOpen = $state(false);
   const hidden = $derived(Array.isArray($hiddenQ?.hidden) ? $hiddenQ.hidden : []);
   const trips = $derived($skiQ?.trips ?? []);
   const wishes = $derived($skiQ?.wishes ?? []);
@@ -273,6 +276,8 @@
   const nowYear = new Date().getFullYear();
 </script>
 
+{#if homeOpen}<HomePlaceSheet current={null} onclose={() => (homeOpen = false)} />{/if}
+
 {#snippet dayRow(d)}
   <div>
     <b>{dayText(d.date)}</b>
@@ -333,19 +338,26 @@
   {@const r = open}
   {@const have = planned(r)}
   {@const sn = sun(r)}
-  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={r.peak} here={r.peak} sub={`${r.name}${r.canton ? ` · ${r.canton}` : ''}`} />
+  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Ski tours'), href: '#/ski' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege/ski' }]} title={r.peak} here={r.peak} sub={`${r.name}${r.canton ? ` · ${r.canton}` : ''}`} />
   <div class="pic big"><KartenVorschau line={r.line} pad={34} stroke={3.6} r={6} /><span class="lab">{fmt(r.startM)} m → {fmt(r.alt)} m</span></div>
-  <section class="card pad" aria-labelledby="sv-up" data-sv-up>
-    <h2 id="sv-up" class="sh">{t('The climb')}</h2>
-    <AnstiegProfil line={r.line} />
-    <SkiSteil line={r.line} />
-  </section>
   <ul class="tiles card pad" data-sv-tiles>
     <li><b>↑ {fmt(r.hm)} m</b><small>{t('Climb|vs')}</small></li>
     <li><b>{hText(r.min)}</b><small>{t('Ascent after the SAC guide|vs')}</small></li>
     <li><b>{gradeName(r.grade)}</b><small>{t('SAC grade|vs')}</small></li>
     <li><b>{t('about {km} km', { km: r.km })}</b><small>{t('Way on the map|vs')}</small></li>
   </ul>
+  <!-- Klicktest B8: the numbers, then the button that does the next step; the long explanations follow -->
+  <p class="warn" data-sv-warn><TriangleAlert size={16} aria-hidden="true" />{t('This is not an assessment. Read the avalanche bulletin, judge the terrain and the weather on the spot. The decision is yours.')}</p>
+  <div class="acts">
+    <button type="button" class="btn hi" data-sv-plan onclick={() => plan(r)}>{have ? t('Open the ski tour') : t('Plan as a ski tour')}</button>
+    <button type="button" class="btn" data-sv-wish disabled={!!wishOf(wishes, r)} onclick={() => wish(r)}>{#if wishOf(wishes, r)}<Check size={16} aria-hidden="true" />{t('On your wish tours')}{:else}<Sparkles size={16} aria-hidden="true" />{t('Wish tour')}{/if}</button>
+    <button type="button" class="btn" data-sv-hide onclick={() => hideRoute(r)}><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>
+  </div>
+  <section class="card pad" aria-labelledby="sv-up" data-sv-up>
+    <h2 id="sv-up" class="sh">{t('The climb')}</h2>
+    <AnstiegProfil line={r.line} sac={r.hm} />
+    <SkiSteil line={r.line} />
+  </section>
   <section class="card pad" aria-labelledby="sv-why">
     <h2 id="sv-why" class="sh">{t('Why this suggestion?')}</h2>
     <ul class="whyl">
@@ -391,18 +403,13 @@
     <h2 id="sv-wx" class="sh">{t('The weather numbers')}</h2>
     {@render numbers(r, true)}
   </section>
-  <p class="warn" data-sv-warn><TriangleAlert size={16} aria-hidden="true" />{t('This is not an assessment. Read the avalanche bulletin, judge the terrain and the weather on the spot. The decision is yours.')}</p>
-  <div class="acts">
-    <button type="button" class="btn hi" data-sv-plan onclick={() => plan(r)}>{have ? t('Open the ski tour') : t('Plan as a ski tour')}</button>
-    <button type="button" class="btn" data-sv-wish disabled={!!wishOf(wishes, r)} onclick={() => wish(r)}>{#if wishOf(wishes, r)}<Check size={16} aria-hidden="true" />{t('On your wish tours')}{:else}<Sparkles size={16} aria-hidden="true" />{t('Wish tour')}{/if}</button>
-    <button type="button" class="btn" data-sv-hide onclick={() => hideRoute(r)}><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>
-  </div>
   <p class="next"><ChevronRight size={14} aria-hidden="true" />{t('Next: plan it as a ski tour, the backpack check follows there.')}</p>
   <ul class="links">
     <li><a class="btn" href={BULLETIN_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t('Avalanche bulletin (SLF)')}</a></li>
     <li><a class="btn" href={have ? `#/mountain/map?trip=${have.id}` : '#/mountain/map'}><Mountain size={16} aria-hidden="true" />{t('Map with steep slopes')}</a></li>
     <li><button type="button" class="btn" data-sv-gpx onclick={() => gpx(r)}><Download size={16} aria-hidden="true" />{t('Save GPX')}</button></li>
     <li><a class="btn" href={sacUrl(r)} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t('SAC tour portal')}</a></li>
+    {#if r.kind === 'hut'}<li><a class="btn" href={HUT_URL} target="_blank" rel="noopener noreferrer" data-sv-hut><ExternalLink size={16} aria-hidden="true" />{t('Book a hut')}</a></li>{/if}
   </ul>
   <LinkRow data-sv-whiterisk>
     {#each lawinenLinks(locale()) as l (l.key)}<a class="btn btn-link" href={l.url} target="_blank" rel="noopener noreferrer">{t(l.name)}</a>{/each}
@@ -410,9 +417,9 @@
   <p class="src">{t('Ski routes: © swisstopo and Swiss Alpine Club SAC. The route in the terrain depends on the conditions.')}</p>
 {:else if openId && routes}
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub="" />
-  <Empty text={t('This route is not in the list any more.')} action={{ label: t('To the suggestions'), href: '#/trips/vorschlaege' }} />
+  <Empty text={t('This route is not in the list any more.')} action={{ label: t('To the suggestions'), href: '#/trips/vorschlaege/ski' }} />
 {:else}
-  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub={t('Ski tour suggestions from the ski routes of swisstopo and the Swiss Alpine Club')} />
+  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Ski tours'), href: '#/ski' }]} title={t('Tour suggestions')} sub={t('Ski tour suggestions from the ski routes of swisstopo and the Swiss Alpine Club')} />
   <SportWahl {sport} {onpick} />
   {#if !inSeason(today)}<p class="quiet" data-sv-season><Info size={14} aria-hidden="true" />{t('The ski season starts in November. The suggestions stay for planning.')}</p>{/if}
 
@@ -442,6 +449,38 @@
         </div>
       </section>
     {/if}
+
+    <!-- Klicktest B7: the filter line comes right after the suggestion of the day (it was the last thing of the page); the map is one tap away -->
+    <details class="card pad filters" data-sv-filters>
+      <KlappZeile><b>{t('Filter|vs')}</b> · <span data-sv-filters-text>{filterLine}</span> <span class="n">{t('{n} routes', { n: found })}</span></KlappZeile>
+      <div class="fg" role="group" aria-label={t('Region|tour')}>
+        <span class="gl">{t('Region|tour')}</span>
+        {#each cantons as k (k)}<button type="button" class="chip" aria-pressed={flt.regions.includes(k)} data-sv-region={k} onclick={() => toggleRegion(k)}>{k}</button>{/each}
+      </div>
+      <div class="fg" role="group" aria-label={t('Grade|vs')}>
+        <span class="gl">{t('Grade|vs')}</span>
+        {#each GRADE_CHOICES as g (g)}<button type="button" class="chip" aria-pressed={flt.maxGrade === g} data-sv-grade={g} onclick={() => (flt.maxGrade = g)}>{t('up to {g}', { g: GRADES[g - 1] })}</button>{/each}
+      </div>
+      <div class="fg" role="group" aria-label={t('Climb from|vs')}>
+        <span class="gl">{t('Climb from|vs')}</span>
+        {#each HM_MINS as m (m)}<button type="button" class="chip" aria-pressed={flt.minHm === m} data-sv-hm-min={m} onclick={() => setMinHm(m)}>{m ? t('from {n} m', { n: fmt(m) }) : t('Any|vs')}</button>{/each}
+      </div>
+      <div class="fg" role="group" aria-label={t('Climb|vs')}>
+        <span class="gl">{t('Climb|vs')}</span>
+        {#each HMS as m (m)}<button type="button" class="chip" aria-pressed={flt.maxHm === m} data-sv-hm={m} onclick={() => (flt.maxHm = m)}>{t('up to {n} m', { n: fmt(m) })}</button>{/each}
+      </div>
+      <div class="fg" role="group" aria-label={t('Way|vs')}>
+        <span class="gl">{t('Way|vs')}</span>
+        {#each AWAYS as m (m)}<button type="button" class="chip" aria-pressed={flt.maxAway === m} data-sv-away={m} onclick={() => (flt.maxAway = m)}>{m ? t('up to {n} min', { n: m }) : t('Whole Switzerland')}</button>{/each}
+      </div>
+      {#if !home}
+        <!-- Klicktest A5: without a home place the way is counted from Zurich main station; say so and offer the place, right at the filter -->
+        <p class="hint" data-sv-nohome><Info size={14} aria-hidden="true" />{t('The way is counted from Zurich main station, because no home place is set.')} <button type="button" class="btn btn-link" onclick={() => (homeOpen = true)} data-sv-sethome>{t('Set home place')}</button></p>
+      {/if}
+      <p class="hint"><Info size={14} aria-hidden="true" />{t('Routes that start at a hut are not held back by the way. A grade is never left out, only folded away: change the filter to see more.')}</p>
+      {#if !isStd(flt)}<button type="button" class="btn sm" data-sv-reset onclick={resetFilters}>{t('Reset the filters')}</button>{/if}
+    </details>
+    <p class="mapjump"><button type="button" class="btn btn-link" data-sv-mapjump onclick={() => mapBox?.scrollIntoView({ block: 'start' })}>{t('Map of the suggestions')}</button></p>
 
     {#each groups as g (g.key)}
       <section class="grp" aria-labelledby="sv-g-{g.key}" data-sv-group={g.key}>
@@ -474,31 +513,6 @@
       {/if}
     </section>
 
-    <details class="card pad filters" data-sv-filters>
-      <KlappZeile><b>{t('Filter|vs')}</b> · <span data-sv-filters-text>{filterLine}</span> <span class="n">{t('{n} routes', { n: found })}</span></KlappZeile>
-      <div class="fg" role="group" aria-label={t('Region|tour')}>
-        <span class="gl">{t('Region|tour')}</span>
-        {#each cantons as k (k)}<button type="button" class="chip" aria-pressed={flt.regions.includes(k)} data-sv-region={k} onclick={() => toggleRegion(k)}>{k}</button>{/each}
-      </div>
-      <div class="fg" role="group" aria-label={t('Grade|vs')}>
-        <span class="gl">{t('Grade|vs')}</span>
-        {#each GRADE_CHOICES as g (g)}<button type="button" class="chip" aria-pressed={flt.maxGrade === g} data-sv-grade={g} onclick={() => (flt.maxGrade = g)}>{t('up to {g}', { g: GRADES[g - 1] })}</button>{/each}
-      </div>
-      <div class="fg" role="group" aria-label={t('Climb from|vs')}>
-        <span class="gl">{t('Climb from|vs')}</span>
-        {#each HM_MINS as m (m)}<button type="button" class="chip" aria-pressed={flt.minHm === m} data-sv-hm-min={m} onclick={() => setMinHm(m)}>{m ? t('from {n} m', { n: fmt(m) }) : t('Any|vs')}</button>{/each}
-      </div>
-      <div class="fg" role="group" aria-label={t('Climb|vs')}>
-        <span class="gl">{t('Climb|vs')}</span>
-        {#each HMS as m (m)}<button type="button" class="chip" aria-pressed={flt.maxHm === m} data-sv-hm={m} onclick={() => (flt.maxHm = m)}>{t('up to {n} m', { n: fmt(m) })}</button>{/each}
-      </div>
-      <div class="fg" role="group" aria-label={t('Way|vs')}>
-        <span class="gl">{t('Way|vs')}</span>
-        {#each AWAYS as m (m)}<button type="button" class="chip" aria-pressed={flt.maxAway === m} data-sv-away={m} onclick={() => (flt.maxAway = m)}>{m ? t('up to {n} min', { n: m }) : t('Whole Switzerland')}</button>{/each}
-      </div>
-      <p class="hint"><Info size={14} aria-hidden="true" />{t('Routes that start at a hut are not held back by the way. A grade is never left out, only folded away: change the filter to see more.')}</p>
-      {#if !isStd(flt)}<button type="button" class="btn sm" data-sv-reset onclick={resetFilters}>{t('Reset the filters')}</button>{/if}
-    </details>
     {#if hidden.length}
       <p class="hint"><EyeOff size={14} aria-hidden="true" />{t('{n} hidden.', { n: hidden.length })} <button type="button" class="btn btn-link" data-sv-unhide onclick={() => setHidden([])}>{t('Show all again')}</button></p>
     {/if}
@@ -507,6 +521,7 @@
 {/if}
 
 <style>
+  .mapjump { margin: 0 0 var(--sp-3); }
   .quiet { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 var(--sp-3); color: var(--ink-3); font-size: var(--fs-small); }
   .quiet :global(svg) { flex: none; margin-top: 3px; }
   .pad { padding: var(--sp-3); }
@@ -516,7 +531,7 @@
   /* on a computer the map of the day stands beside its text and is as tall as the text (Noah «5a» 17.12.2026) */
   @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .hero .pic { height: auto; min-height: 340px; } }
   .pic.big { height: 300px; overflow: hidden; border-radius: var(--r-card, 12px); margin-bottom: var(--sp-3); }
-  .lab { position: absolute; left: 10px; top: 8px; font-size: var(--fs-small); font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--card) 88%, transparent); padding: 1px 8px; border-radius: var(--r-pill); }
+  .lab { position: absolute; left: 10px; top: 8px; font-size: var(--fs-small); font-weight: 700; color: var(--ink); background: var(--card); box-shadow: var(--shadow-1); padding: 2px 10px; border-radius: var(--r-pill); }
   .hb { display: grid; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
   .hb h2 { margin: 0; font-size: var(--fs-card); font-weight: 600; line-height: var(--lh-title); }
   .hb h2 a { color: inherit; text-decoration: none; }

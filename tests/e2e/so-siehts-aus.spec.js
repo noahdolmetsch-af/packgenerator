@@ -21,6 +21,7 @@ test('every empty main page has the line, inside the empty card and not above it
     await expect(line).toBeVisible();
     await expect(line.locator('xpath=ancestor::*[@data-empty]')).toHaveCount(1);
     await expect(line).toContainText(T('How it looks'));
+    if (a === 'gear') await expect(line).toContainText(T('Rain jacket (example)')); // Noah «14a» 19.12.2026: the dashed card says it is an example
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   }
   expect(errors).toEqual([]);
@@ -51,4 +52,17 @@ test('on Mein Tag the sample week fills Abhaken; the line is gone then and never
   await page.goto('./#/day/2027-02-03');
   await expect(page.locator('[data-empty]').first()).toBeVisible();
   await expect(page.locator('[data-sosieht]')).toHaveCount(0);
+});
+
+test('Material: with the first item the page says what comes next (Noah 14a)', async ({ page }) => {
+  await page.goto('./#/gear');
+  await page.locator('main .addb').first().click();
+  const dlg = page.getByRole('dialog', { name: T('Add item') });
+  await dlg.getByLabel(T('Name')).fill('test_data_gtp_ Erstes Teil');
+  await dlg.getByRole('button', { name: T('Save') }).click();
+  await expect(dlg).toBeHidden();
+  const next = page.locator('.nextline');
+  await expect(next).toContainText(`${T('Next up|line')} ${T('Record weights')}`);
+  await next.getByRole('button', { name: T('Record weights') }).click();
+  await expect(page.getByText('test_data_gtp_ Erstes Teil').first()).toBeVisible();
 });

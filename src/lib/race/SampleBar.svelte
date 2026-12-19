@@ -13,7 +13,8 @@
   import { localDay } from '../localday.js';
   import { t } from '../i18n.svelte.js';
 
-  let { stored } = $props();
+  // at="top": one short line with the tour; at="end": Reset and Delete, after the content (Content first, Noah «1-5a» 18.12.2026 «7»)
+  let { stored, at = 'top' } = $props();
   async function snapshot() {
     return { trip: await db.trips.get(SAMPLE_ID), race: structuredClone($state.snapshot(stored)), shots: (await db.photos.where('tripId').equals(SAMPLE_ID).toArray()).filter((p) => p.sample) };
   }
@@ -43,26 +44,45 @@
   }
 </script>
 
-<div class="rc-sample" data-race-sample>
-  <p><b>{t('Sample race')}</b>: {t('every place and number is made up, to try things out. Change anything: Reset makes it new again.')}</p>
-  <p class="rc-note"><Pencil size={14} aria-hidden="true" /> {t('The pencil marks what you can change.')}</p>
-  <div class="rc-acts">
+{#if at === 'top'}
+  <div class="rc-sample" data-race-sample>
+    <p><b>{t('Sample race')}</b>: {t('every place and number is made up, to try things out.')} <Pencil size={14} aria-hidden="true" /> {t('The pencil marks what you can change.')}</p>
     <button type="button" class="btn sm hi" onclick={() => startTour('race')} data-sample-tour><Play size={16} aria-hidden="true" />{t('Show me around')}</button>
-    <button type="button" class="btn sm" onclick={reset} data-sample-reset><RotateCcw size={16} aria-hidden="true" />{t('Reset the sample')}</button>
-    <button type="button" class="btn sm del" onclick={remove} data-sample-delete><Trash2 size={16} aria-hidden="true" />{t('Delete the sample')}</button>
   </div>
-</div>
+{:else}
+  <div class="rc-sample-end" data-race-sample-end>
+    <p class="rc-note">{t('Change anything: Reset makes it new again.')}</p>
+    <div class="rc-acts">
+      <button type="button" class="btn sm" onclick={reset} data-sample-reset><RotateCcw size={16} aria-hidden="true" />{t('Reset the sample')}</button>
+      <button type="button" class="btn sm del" onclick={remove} data-sample-delete><Trash2 size={16} aria-hidden="true" />{t('Delete the sample')}</button>
+    </div>
+  </div>
+{/if}
 
 <style>
   .rc-sample {
-    display: grid;
-    gap: 6px;
-    padding: 12px 14px;
-    border-radius: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 14px;
+    border-radius: var(--r-3);
     background: var(--hi-soft);
     border: 2px solid var(--hi);
   }
   .rc-sample p {
+    flex: 1 1 16rem;
+    margin: 0;
+  }
+  .rc-sample-end {
+    display: grid;
+    gap: 6px;
+    margin-top: 1rem;
+    padding: 12px 14px;
+    border-radius: var(--r-3);
+    background: var(--hi-soft);
+  }
+  .rc-sample-end p {
     margin: 0;
   }
 </style>

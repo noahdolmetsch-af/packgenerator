@@ -312,3 +312,37 @@ test('Race planning: the briefing sheet carries the lists and notes of the plann
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(1);
 });
+
+// «Rennplanung nach dem Klicktest», zweiter Schritt (Noah «1-5a» 18.12.2026, «weiter» 19.12.2026): the sample box on top is one line,
+// «Reset» and «Delete» stand at the end; on a wide screen the groups stand in columns; the empty race page names the race check
+test('Race planning step two: slim sample box, Reset at the end, columns on a wide screen, empty page leads on', async ({ page, context }, info) => {
+  await openHome(page, context, info);
+  await page.goto('./#/race');
+  // the empty page names the race check and leads to the box «Make a trip a race» (when there is a trip)
+  await expect(page.locator('[data-race-empty]')).toBeVisible();
+  await expect(page.locator('[data-race-empty-check]')).toBeVisible();
+  if (await page.locator('[data-race-empty-mark]').count()) {
+    await page.locator('[data-race-empty-mark]').click();
+    await expect(page.locator('[data-race-pick]')).toBeFocused();
+  }
+  await page.locator('[data-race-sample-open]').click();
+  await expect(page.locator('[data-planung]')).toBeVisible();
+  const top = page.locator('[data-race-sample]');
+  await expect(top).toBeVisible();
+  await expect(top.locator('[data-sample-tour]')).toBeVisible();
+  await expect(top.locator('[data-sample-reset]')).toHaveCount(0);
+  const end = page.locator('[data-race-sample-end]');
+  await expect(end.locator('[data-sample-reset]')).toBeVisible();
+  await expect(end.locator('[data-sample-delete]')).toBeVisible();
+  const yTop = (await top.boundingBox()).y;
+  const yList = (await page.locator('[data-planung-sum]').boundingBox()).y;
+  const yEnd = (await end.boundingBox()).y;
+  expect(yTop).toBeLessThan(yList);
+  expect(yEnd).toBeGreaterThan(yList);
+  // a wide screen: the first two groups stand side by side, a narrow one: one under the other
+  const g = page.locator('[data-planung-group]');
+  const a = await g.nth(0).boundingBox();
+  const b = await g.nth(1).boundingBox();
+  if ((page.viewportSize()?.width ?? 0) >= 1000) expect(Math.abs(a.y - b.y)).toBeLessThan(4);
+  else expect(b.y).toBeGreaterThan(a.y + a.height - 1);
+});

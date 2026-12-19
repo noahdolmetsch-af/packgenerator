@@ -331,7 +331,7 @@
   }
   /* the first column is the name: wide enough to read it; the table scrolls sideways when needed */
   tbody td:nth-child(2) input[type='text'] {
-    min-width: 12em;
+    min-width: 16em; /* Klicktest Material 18.12.2026 (B9): the names were cut at about 190 px */
   }
   td select {
     min-width: 8em;

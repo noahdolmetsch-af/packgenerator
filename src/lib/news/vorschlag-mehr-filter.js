@@ -4,7 +4,7 @@ export default {
   lead: 'You can now narrow the tour suggestions by length, metres up, highest point, climbs and ground, and sort them in four more ways.',
   points: [
     { text: 'Under «More filters»: length, metres up, metres up per km, highest point, climbs (for example no climb steeper than 12 %) and ground (single trail, asphalt, gravel)', go: { href: '#/trips/vorschlaege', steps: [{ sel: '[data-vs-mass]' }], where: 'Trips › Dreams › Tour suggestions, in the filters; on a phone behind «Change ›».' } },
-    { text: 'New orders: longest tour, most metres up, steepest on average, highest point', go: { href: '#/trips/vorschlaege', steps: [{ sel: '[data-vs-sort]' }] } },
+    { text: 'New orders: longest tour, most metres up, steepest on average, highest point', go: { href: '#/trips/vorschlaege', steps: [{ sel: '[data-vs-sport-btn="mtb"]' }, { sel: '[data-vs-sort]' }] } },
   ],
   small: [{ box: 'new', text: 'A step is taken back with a second tap; «Reset» clears all of them' }],
   test: ['Open Trips › Dreams › Tour suggestions, open the filters and «More filters», tap «Up to 20 km»: the number of tours that fit gets smaller.', 'Tap the same step again: the tours are back.'],

@@ -7,6 +7,7 @@
   import { Check, ChevronRight, TriangleAlert, Bell } from '@lucide/svelte';
   import { planungOf, countOf, tickPatch, hidePatch, sumPatch, remindsToMove, remindPatch, snapsOf, takeCounts, GROUPS } from './planung-lib.js';
   import LinkRow from '../ui/LinkRow.svelte'; // the two quiet links in one row of chips (Noah «1-5a» 18.12.2026)
+  import Cols from '../ui/Cols.svelte';
   import ItemMenu from '../ui/ItemMenu.svelte'; // «Jedes Ding hat ein ⋯»: every point can be hidden for this race
   import { offerDone } from '../ui/rename.svelte.js';
   import PlanungSheet from './PlanungSheet.svelte';
@@ -114,6 +115,7 @@
     </LinkRow>
   </section>
 
+  <Cols min={420} gap="var(--sp-6)" rowGap="16px" data-planung-groups>
   {#each GROUPS as g (g.key)}
     {@const c = count.groups.find((x) => x.key === g.key)}
     {#if c.of > 0}
@@ -151,6 +153,7 @@
     </section>
     {/if}
   {/each}
+  </Cols>
   {#if hiddenPoints.length}
     <section class="pl-hid" data-planung-hidden>
       <button type="button" class="pl-take" aria-expanded={showHidden} onclick={() => (showHidden = !showHidden)} data-planung-hidden-open>{t('Hidden ({n})', { n: hiddenPoints.length })}</button>

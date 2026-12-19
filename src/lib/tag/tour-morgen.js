@@ -13,3 +13,6 @@ export function tourOfDay(trips = [], day) {
   if (!t) return null;
   return { id: t.id, title: String(t.title ?? '').trim(), n: dayIndex(t, day) + 1, m: Math.max(1, Number(t.days) || 1) };
 }
+
+/** The card «My tour» already names this tour on Today: «For tomorrow» then does not say it a second time (Skitour-Klicktest B12, Noah 19.12.2026). */
+export const alreadyShown = (tour, shownId) => !!tour && !!shownId && tour.id === shownId;
