@@ -344,7 +344,9 @@
       <AlbumSeite {colls} {hiddenColls} {cards} {verbsFor} onthere={wasThere} onedit={(c) => (listSheet = { list: lists.own.find((l) => l.id === c.id) })} onhide={hideColl} onnew={() => (listSheet = { list: null })} onshow={(c) => saveLists(setHidden(lists, c.id, false))} />
     {/if}
 
-    {#if stars.length && (view === 'list' || view === 'album')}<p class="sub foot">{tn(stars.length, '{n} star from the summit book, also in the trophy showcase', '{n} stars from the summit book, also in the trophy showcase')} · <a href="#/flow/trophies?area=gipfelbuch">{t('Trophy showcase')}</a> · <a href="#/flow/gipfelbuch/karte">{t('Map')}</a></p>{/if}
+    <!-- the way on at the end of every view (Sackgassen-Wächter): the stars with the showcase, else the map and New ground -->
+    {#if stars.length && (view === 'list' || view === 'album')}<p class="sub foot" data-als-naechstes>{tn(stars.length, '{n} star from the summit book, also in the trophy showcase', '{n} stars from the summit book, also in the trophy showcase')} · <a href="#/flow/trophies?area=gipfelbuch">{t('Trophy showcase')}</a> · <a href="#/flow/gipfelbuch/karte">{t('Map')}</a></p>
+    {:else}<p class="sub foot" data-als-naechstes>{t('Next:')} <a href="#/flow/gipfelbuch/karte">{t('Summit map')}</a> · <a href="#/neuland">{t('New ground')}</a></p>{/if}
   {/if}
 </div>
 
