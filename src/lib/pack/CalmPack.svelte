@@ -735,7 +735,7 @@
     {#if bikeTrip}<RecipePick {trip} {fixed} />{/if}
     <!-- Tourenplanung (Noah 30.11.2026 «4a»): «Ready to go?» (Tour-Ampel, Noah 05.11.2026 Touren 3a) is the last of the five questions, at the end of the page;
          how far it is stands as a mark in the row of chips at the top. The sentence «Alles bleibt änderbar» stays inside it (Noah 24.11.2026 «1-5a») -->
-    {#if ampel.length && !fixed && !over}<TourAmpel rows={ampel} onact={onampel} open={ampelOpen} stays={bikeTrip ? t('Everything stays changeable until you set off.') : t('Everything stays changeable until you leave.')} />{/if}
+    {#if ampel.length && !fixed && !over}<TourAmpel rows={ampel} onact={onampel} open={ampelOpen} ontemplate={bikeTrip ? actions.template : null} stays={bikeTrip ? t('Everything stays changeable until you set off.') : t('Everything stays changeable until you leave.')} />{/if}
     <!-- Gesamttest 20.10 Design / UI-Grundlagen (idea 1): the tip of the day -->
     <TipLine page="pack" name={t('Pack')} />
     <PackMore {trip} {jumpBefore} weather={gWeather} before={gBefore} others={gOthers} easier={gEasier} learn={gLearn} />
