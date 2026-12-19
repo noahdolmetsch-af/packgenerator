@@ -1,0 +1,6 @@
+# Skitouren: das Tourenblatt mit allen freien Quellen
+
+- 19.12.2026, Noah «Ich möchte zu den Tourenvorschlägen, also bei den Skitouren … noch viel mehr Informationen zu den Touren. Also wirklich alle verfügbaren Informationen, die du von allen Quellen finden kannst.» Nach der Skizze (Offene Mockups 3): «1-4a 5b zudem webcams einbauen».
+- 1a: das Blatt steht auf der Seite der Skiroute als zugeklappte Zeilen. 2a: das Lawinenbulletin wörtlich vom SLF mit Quelle und Zeit, die App bewertet nichts. 3a: die Daten laden beim Öffnen der Tour, für Wunsch- und geplante Touren schon vorher. 4a: ein Schutzgebiet an der Route steht in den Kurzzeilen oben. 5b: alles auf einmal.
+- Regel dazu: nichts darf Geld kosten (nur freie Quellen ohne Schlüssel); keine Wertung (keine Ampel, kein «sicher»; Skitourenguru und White-Risk-Bewertungen sind ausgeschlossen, White Risk bleibt ein Link); die Umkehrzeit bleibt Noahs eigene Eingabe.
+- Entscheid der Umsetzung: Webcams nur als Link (kein Bild von fremden Servern), die vier kleinen Karten sind als zugeklappte Zeilen ins Blatt gefaltet (Tests öffnen die Zeilen zuerst, Wortprüfung unverändert scharf), die Region des Bulletins wählt man einmal (auf dem Gerät), der Zwischenspeicher liegt in `meta` (`vs.blatt`) und wird nicht exportiert.
