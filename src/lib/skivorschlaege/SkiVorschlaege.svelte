@@ -25,12 +25,14 @@
   import { deleteTrip } from '../touren/loeschen.js';
   import Empty from '../ui/Empty.svelte';
   import VeloHead from '../bikes/VeloHead.svelte';
-  import { t, locale } from '../i18n.svelte.js';
+  import { t, locale, lang } from '../i18n.svelte.js';
   import { Check, ChevronRight, Download, ExternalLink, EyeOff, Info, Mountain, Shuffle, SlidersHorizontal, Sparkles, TriangleAlert, Car, TrainFront, Sun, Snowflake, Wind } from '@lucide/svelte';
   import KartenVorschau from './KartenVorschau.svelte';
   import AnstiegProfil from './AnstiegProfil.svelte';
   import SkiSteil from './SkiSteil.svelte';
   import SkiTempoSteil from './SkiTempoSteil.svelte'; // your time with the steepness of the route
+  import Tourenblatt from './blatt/Tourenblatt.svelte'; // everything the free sources know about the route (Noah 19.12.2026)
+  import { preload } from './blatt/lade.js';
   import LinkRow from '../ui/LinkRow.svelte';
   import { HUT_URL } from '../sk/links.js';
   import HomePlaceSheet from '../ich/HomePlaceSheet.svelte';
@@ -226,6 +228,15 @@
   }
   const allTrips = liveQuery(() => db.trips.toArray().catch(() => []));
   const planned = (r) => plannedOf($allTrips ?? [], r, today);
+  // the sheets of your wish tours and planned tours load in the background, so they are there without a net (at most three, once per visit)
+  let preloaded = false;
+  $effect(() => {
+    if (preloaded || !routes || open || !$allTrips || typeof navigator === 'undefined' || navigator.onLine === false) return;
+    preloaded = true;
+    const ids = new Set([...wishes.map((w) => w.routeId), ...$allTrips.filter((x) => x.fromRoute && (!x.startDate || x.startDate >= today)).map((x) => x.fromRoute)]);
+    const list = routes.filter((r) => ids.has(r.id));
+    if (list.length) setTimeout(() => preload(db, list, { lang: lang.v }).catch(() => {}), 1500);
+  });
   let busy = false;
   async function plan(r) {
     if (busy) return;
@@ -322,7 +333,7 @@
   {@const mine = myMinOf(r, pace)}
   <li class="rc" data-sv-card={r.id}>
     <a class="rl" href="#/trips/vorschlaege/{r.id}">
-      <span class="th"><KartenVorschau line={r.line} pad={12} stroke={2.6} r={3.6} label={false} /></span>
+      <span class="th"><KartenVorschau line={r.line} pad={22} stroke={3} r={4.6} label={false} /></span>
       <span class="tx">
         <b class="nm">{shortName(r.peak)}</b>
         <small>{fmt(r.alt)} m · {r.name}{r.canton ? ` · ${r.canton}` : ''}</small>
@@ -338,7 +349,53 @@
   {@const r = open}
   {@const have = planned(r)}
   {@const sn = sun(r)}
+  {@const dirs = directionsOf(r)}
+  {@const n0 = numsOf(r)?.days?.[0]}
+  {@const cellM = numsOf(r)?.cellM}
+  {#snippet wetter()}
+    <div data-sv-wx-card>{@render numbers(r, true)}</div>
+  {/snippet}
+  {#snippet zeit()}
+    <div data-sv-time>
+      <ul class="tl">
+        <li><span>{t('Ascent after the SAC guide (a guide value)')}</span><b>{t('about {t}', { t: hText(r.min) })}</b></li>
+        {#if pace}<li data-sv-pace><span>{t('At your pace, moving, up and down')}</span><b>{t('about {t}', { t: hText(myMinOf(r, pace)) })}</b></li>{/if}
+        {#if pace && r.line?.length > 1}<SkiTempoSteil {r} {trips} {hText} />{/if}
+        {#if sn}<li><span>{t('Sunrise')} · {dayText(sn.day)}</span><b>{sn.rise}</b></li><li><span>{t('Sunset')} · {dayText(sn.day)}</span><b>{sn.set}</b></li>{/if}
+      </ul>
+      {#if pace}<p class="age">{t('From your last {n} ski tours, up and down. The SAC figure is for the ascent only.', { n: pace.n })}</p>{/if}
+      <p class="age">{t('Your turnaround time is your own entry in «Plan a ski tour».')}</p>
+    </div>
+  {/snippet}
+  {#snippet berg()}
+    <div data-sv-mtn>
+      <ul class="tl">
+        <li><span>{t('Start and peak')}</span><b>{fmt(r.startM)} m → {fmt(r.alt)} m</b></li>
+        {#if dirs}<li data-sv-dir><span>{t('Direction of the climb')}</span><b>{dirText(dirs.climb)}</b></li><li><span>{t('Last stretch to the summit')}</span><b>{dirText(dirs.summit)}</b></li>{/if}
+        {#if n0?.freezeM != null}<li data-sv-freeze><span>{freezeText(r, n0.freezeM)}</span></li>{/if}
+        {#if n0?.snowDepthCm != null}<li data-sv-depth><span>{t('Snow depth in the model')}</span><b>{t('{cm} cm at {m} m', { cm: n0.snowDepthCm, m: fmt(cellM ?? 0) })}</b></li>{/if}
+      </ul>
+      <p class="age">{t('The direction is the way the route runs, from the start to the peak, not the aspect of the slope. Steepness and aspect are on the swisstopo map. The snow depth is a number of the weather model for its grid cell, not a measurement.')}</p>
+    </div>
+  {/snippet}
+  {#snippet warum()}
+    <ul class="whyl">
+      {#each reasonsOf(r, ctx) as x (x.key)}<li><Check size={14} aria-hidden="true" />{reasonText(x)}</li>{/each}
+    </ul>
+  {/snippet}
+  {#snippet koerper()}
+    <div data-sv-body>
+      <ul class="tl">
+        {#if body.score != null}<li><span>{t('Readiness today')}</span><b>{t('{n} of 100', { n: body.score })}</b></li>{/if}
+        {#if body.hours > 0}<li><span>{t('Time moving, last 7 days')}</span><b>{t('{n} h|vs', { n: body.hours.toLocaleString(locale(), { maximumFractionDigits: 1 }) })}</b></li>{/if}
+        {#if body.daysSince != null}<li><span>{t('Last session of 30 minutes or more')}</span><b>{sessionText(body.daysSince)}</b></li>{/if}
+      </ul>
+      <p class="age">{t('These are your numbers from «Form and recovery». They do not say whether the tour suits you.')}</p>
+    </div>
+  {/snippet}
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Ski tours'), href: '#/ski' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege/ski' }]} title={r.peak} here={r.peak} sub={`${r.name}${r.canton ? ` · ${r.canton}` : ''}`} />
+  <div class="rp" data-sv-rp>
+  <div class="rcl">
   <div class="pic big"><KartenVorschau line={r.line} pad={34} stroke={3.6} r={6} /><span class="lab">{fmt(r.startM)} m → {fmt(r.alt)} m</span></div>
   <ul class="tiles card pad" data-sv-tiles>
     <li><b>↑ {fmt(r.hm)} m</b><small>{t('Climb|vs')}</small></li>
@@ -353,56 +410,20 @@
     <button type="button" class="btn" data-sv-wish disabled={!!wishOf(wishes, r)} onclick={() => wish(r)}>{#if wishOf(wishes, r)}<Check size={16} aria-hidden="true" />{t('On your wish tours')}{:else}<Sparkles size={16} aria-hidden="true" />{t('Wish tour')}{/if}</button>
     <button type="button" class="btn" data-sv-hide onclick={() => hideRoute(r)}><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>
   </div>
+  </div>
+  <div class="rcr">
   <section class="card pad" aria-labelledby="sv-up" data-sv-up>
     <h2 id="sv-up" class="sh">{t('The climb')}</h2>
     <AnstiegProfil line={r.line} sac={r.hm} />
     <SkiSteil line={r.line} />
   </section>
-  <section class="card pad" aria-labelledby="sv-why">
-    <h2 id="sv-why" class="sh">{t('Why this suggestion?')}</h2>
-    <ul class="whyl">
-      {#each reasonsOf(r, ctx) as x (x.key)}<li><Check size={14} aria-hidden="true" />{reasonText(x)}</li>{/each}
-    </ul>
-  </section>
-  <section class="card pad" aria-labelledby="sv-time" data-sv-time>
-    <h2 id="sv-time" class="sh">{t('Ascent and light')}</h2>
-    <ul class="tl">
-      <li><span>{t('Ascent after the SAC guide (a guide value)')}</span><b>{t('about {t}', { t: hText(r.min) })}</b></li>
-      {#if pace}<li data-sv-pace><span>{t('At your pace, moving, up and down')}</span><b>{t('about {t}', { t: hText(myMinOf(r, pace)) })}</b></li>{/if}
-      {#if pace && r.line?.length > 1}<SkiTempoSteil {r} {trips} {hText} />{/if}
-      {#if sn}<li><span>{t('Sunrise')} · {dayText(sn.day)}</span><b>{sn.rise}</b></li><li><span>{t('Sunset')} · {dayText(sn.day)}</span><b>{sn.set}</b></li>{/if}
-    </ul>
-    {#if pace}<p class="age">{t('From your last {n} ski tours, up and down. The SAC figure is for the ascent only.', { n: pace.n })}</p>{/if}
-    <p class="age">{t('Your turnaround time is your own entry in «Plan a ski tour».')}</p>
-  </section>
-  {@const dirs = directionsOf(r)}
-  {@const n0 = numsOf(r)?.days?.[0]}
-  {@const cellM = numsOf(r)?.cellM}
-  <section class="card pad" aria-labelledby="sv-mtn" data-sv-mtn>
-    <h2 id="sv-mtn" class="sh">{t('On the mountain')}</h2>
-    <ul class="tl">
-      <li><span>{t('Start and peak')}</span><b>{fmt(r.startM)} m → {fmt(r.alt)} m</b></li>
-      {#if dirs}<li data-sv-dir><span>{t('Direction of the climb')}</span><b>{dirText(dirs.climb)}</b></li><li><span>{t('Last stretch to the summit')}</span><b>{dirText(dirs.summit)}</b></li>{/if}
-      {#if n0?.freezeM != null}<li data-sv-freeze><span>{freezeText(r, n0.freezeM)}</span></li>{/if}
-      {#if n0?.snowDepthCm != null}<li data-sv-depth><span>{t('Snow depth in the model')}</span><b>{t('{cm} cm at {m} m', { cm: n0.snowDepthCm, m: fmt(cellM ?? 0) })}</b></li>{/if}
-    </ul>
-    <p class="age">{t('The direction is the way the route runs, from the start to the peak, not the aspect of the slope. Steepness and aspect are on the swisstopo map. The snow depth is a number of the weather model for its grid cell, not a measurement.')}</p>
-  </section>
-  {#if body}
-    <section class="card pad" aria-labelledby="sv-body" data-sv-body>
-      <h2 id="sv-body" class="sh">{t('Your numbers of the last days')}</h2>
-      <ul class="tl">
-        {#if body.score != null}<li><span>{t('Readiness today')}</span><b>{t('{n} of 100', { n: body.score })}</b></li>{/if}
-        {#if body.hours > 0}<li><span>{t('Time moving, last 7 days')}</span><b>{t('{n} h|vs', { n: body.hours.toLocaleString(locale(), { maximumFractionDigits: 1 }) })}</b></li>{/if}
-        {#if body.daysSince != null}<li><span>{t('Last session of 30 minutes or more')}</span><b>{sessionText(body.daysSince)}</b></li>{/if}
-      </ul>
-      <p class="age">{t('These are your numbers from «Form and recovery». They do not say whether the tour suits you.')}</p>
-    </section>
-  {/if}
-  <section class="card pad" aria-labelledby="sv-wx">
-    <h2 id="sv-wx" class="sh">{t('The weather numbers')}</h2>
-    {@render numbers(r, true)}
-  </section>
+  <Tourenblatt {r} {hText} sunText={sn ? t('Sun {a} to {b}', { a: sn.rise, b: sn.set }) : ''}
+    zeitSub={[t('about {t}', { t: hText(r.min) }), sn ? t('Sun {a} to {b}', { a: sn.rise, b: sn.set }) : ''].filter(Boolean).join(' · ')}
+    bergSub={`${fmt(r.startM)} m → ${fmt(r.alt)} m`}
+    koerperSub={body?.score != null ? t('{n} of 100', { n: body.score }) : ''}
+    {wetter} {zeit} {berg} {warum} koerper={body ? koerper : undefined} />
+  </div>
+  </div>
   <p class="next"><ChevronRight size={14} aria-hidden="true" />{t('Next: plan it as a ski tour, the backpack check follows there.')}</p>
   <ul class="links">
     <li><a class="btn" href={BULLETIN_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t('Avalanche bulletin (SLF)')}</a></li>
@@ -530,6 +551,9 @@
   .pic { display: block; position: relative; height: 230px; background: var(--paper-2); }
   /* on a computer the map of the day stands beside its text and is as tall as the text (Noah «5a» 17.12.2026) */
   @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .hero .pic { height: auto; min-height: 340px; } }
+  /* Klicktest B8: on a computer the picture and the numbers stand beside the long cards (the page uses the whole width); on a phone one column as before */
+  .rp { display: grid; gap: var(--sp-3); }
+  @media (min-width: 1000px) { .rp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; } .rcl { position: sticky; top: var(--sp-4); } .rcl .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .pic.big { height: 300px; overflow: hidden; border-radius: var(--r-card, 12px); margin-bottom: var(--sp-3); }
   .lab { position: absolute; left: 10px; top: 8px; font-size: var(--fs-small); font-weight: 700; color: var(--ink); background: var(--card); box-shadow: var(--shadow-1); padding: 2px 10px; border-radius: var(--r-pill); }
   .hb { display: grid; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4); }

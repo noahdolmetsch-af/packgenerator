@@ -29,6 +29,7 @@
   import WeightCard from './WeightCard.svelte';
   import { fillOf } from './auslastung.js'; // «Wie voll?»: the fill of a bag from known litres
   import StagesCard from './StagesCard.svelte';
+  import EtappenFenster from '../route/EtappenFenster.svelte'; // «Plan the stages» (Noah 18.12.2026): one window for the card of the route and the card of the stages
   import DoorCard from '../haustuer/DoorCard.svelte';
   import TourPrep from '../tourplan/TourPrep.svelte';
   import ProbeRow from '../probe/ProbeRow.svelte'; // Paket B: «Generalprobe» from 7 days before the start
@@ -124,6 +125,7 @@
   let opened = $state({});
   let itemMenu = $state(null);
   let sheet = $state(null);
+  let etappenOpen = $state(false); // «Plan the stages» (the days of the tour by riding time, beds at the end of each day)
   let sheetEl = $state();
   let menuEl = $state();
   let note = $state('');
@@ -495,7 +497,7 @@
       <div class="plan-top plan-first">
         <div class="pcol">
           {#if ev}<EventStart {trip} prep={prep?.prep} open={prep?.open ?? []} onopen={onprep} />{/if}
-          {#if showRoute}<RouteCard {trip} onchange={edit ? onroute : null} />{/if}
+          {#if showRoute}<RouteCard {trip} onchange={edit ? onroute : null} onplan={edit && !trip.nonstop ? () => (etappenOpen = true) : null} />{/if}
           {#if camps && !ev}<TripWeather {trip} kind="camps" />{/if}
         </div>
         <div class="pcol">
@@ -710,7 +712,7 @@
       <div class="plan-top plan-rest">
         <div class="pcol">
           {#if trip.entries.length}<WeightCard {trip} {stats} {itemsById} onweigh={fixed ? null : weighNow} ongoal={fixed ? null : actions.goal} onlighter={fixed ? null : actions.lighter} />{/if}
-          {#if hasStages(trip)}<StagesCard {trip} onchange={edit ? onstages : null} />{/if}
+          {#if hasStages(trip)}<StagesCard {trip} onchange={edit ? onstages : null} onplan={edit && !trip.nonstop ? () => (etappenOpen = true) : null} />{/if}
           <!-- the rest of the planning cards sit in the groups of «More about this trip» below the packing list (PackMore) -->
           <!-- Planungs-Notizen (IS 246–249): what comes to mind while planning; «Daraus wird …» -->
           <PlanNotesCard {trip} {bike} {fixed} />
@@ -784,6 +786,8 @@
     <footer><button class="primary" onclick={() => sheetEl.close()}>{t('Done')}</button>{#if sheet === 'conditions' && bikeTrip}<button class="text-button" onclick={() => { sheetEl.close(); review = true; }}>{t('Review weather suggestions')}</button>{/if}</footer>
   </dialog>
 {/if}
+
+{#if etappenOpen && trip.route?.km}<EtappenFenster {trip} onchange={onroute} onclose={() => (etappenOpen = false)} />{/if}
 
 <style>
   .left, .right { min-width: 0; }

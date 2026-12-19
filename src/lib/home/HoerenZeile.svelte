@@ -7,12 +7,13 @@
    */
   import { onMount } from 'svelte';
   import { liveQuery } from 'dexie';
-  import { Headphones } from '@lucide/svelte';
+  import { Headphones, Play, Pause } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t } from '../i18n.svelte.js';
   import { localDay } from '../localday.js';
   import { shownLevel } from '../tag/lage-lokal.js';
   import { HOEREN_KEY, HOEREN_CACHE, stateOf, cacheFresh, todayEpisode, lengthOf } from '../hoeren/hoeren.js';
+  import { pl, play } from '../hoeren/player.svelte.js';
 
   const SKIP_KEY = 'hoeren.skip';
   const NEXT_KEY = 'hoeren.next'; // «Other»: how many suggestions of today were passed
@@ -51,6 +52,10 @@
       <span class="tx"><b>{pick.episode.title}</b><small>{why(pick)} · {pick.episode.show} · {lengthOf(pick.episode.min)}</small></span>
     </a>
     <span class="acts">
+      {#if pick.episode.audio}
+        {@const on = pl.e?.id === pick.episode.id && pl.playing}
+        <button type="button" class="btn sm" onclick={() => play(pick.episode)} data-hoeren-play>{#if on}<Pause size={16} aria-hidden="true" /> {t('Pause')}{:else}<Play size={16} aria-hidden="true" /> {t('Play')}{/if}</button>
+      {/if}
       <a class="btn sm" href="#/hoeren" data-hoeren-more>{t('More|listen')}</a>
       <button type="button" class="btn sm" onclick={other} data-hoeren-other-one>{t('Other|listen')}</button>
       <button type="button" class="btn sm no" onclick={hide} data-hoeren-hide>{t('Not today')}</button>

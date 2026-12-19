@@ -29,3 +29,23 @@ describe('Today: «Is everything in order?»', () => {
     expect(calls).toEqual([1]);
   });
 });
+
+// Noah «2a» 19.12.2026: a nearly full phone warns by the room that is left, not by a percentage of the quota.
+describe('Today: nearly full phone', () => {
+  const GB = 1024 ** 3;
+  it('warns when less than 1.5 GB is left, even if the share is small', () => {
+    const r = zustandRows({ storage: { used: 0.1 * GB, quota: 1.2 * GB }, hasData: true });
+    expect(r.map((x) => x.key)).toEqual(['z:low']);
+    expect(r[0].text).toMatch(/1\.1 GB/);
+    expect(r[0].act.href).toBe('#/me/data');
+  });
+  it('says MB when under 1 GB is left and replaces the percentage line', () => {
+    const r = zustandRows({ storage: { used: 0.95 * GB, quota: 1 * GB }, hasData: true });
+    expect(r.map((x) => x.key)).toEqual(['z:low']);
+    expect(r[0].text).toMatch(/\d+ MB/);
+  });
+  it('is silent with plenty of room, and without data on the device', () => {
+    expect(zustandRows({ storage: { used: 0.5 * GB, quota: 20 * GB }, hasData: true })).toEqual([]);
+    expect(zustandRows({ storage: { used: 0.1 * GB, quota: 1 * GB }, hasData: false })).toEqual([]);
+  });
+});

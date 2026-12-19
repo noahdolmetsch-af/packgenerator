@@ -5,6 +5,10 @@
 import { t, tn } from '../i18n.svelte.js';
 
 export const STORAGE_WARN = 80; // % of the browser's space used
+// Noah «2a» 19.12.2026 (the phone was 97 % full and cleared the whole storage of the app twice): Chrome limits the space of a site
+// to what the device still has free, so «quota minus used» is the room that is left on the device. Below this the app warns
+// (a percentage of the quota never shows it: 100 MB of 2 GB is only 5 %).
+export const LOW_FREE_BYTES = 1.5 * 1024 * 1024 * 1024;
 
 /**
  * in: { storage: { used, quota } | null, keep: 'kept' | 'not' | 'unknown', sync: { on, error }, hasData, health: { state, dirty } | null (sync/health.js),
@@ -13,7 +17,15 @@ export const STORAGE_WARN = 80; // % of the browser's space used
  */
 export function zustandRows({ storage = null, keep = 'unknown', sync = null, hasData = false, health = null, folder = null } = {}, acts = {}) {
   const rows = [];
-  if (storage?.quota) {
+  // a number under 1 MB is no real browser quota (some test browsers give none), so it never counts as «low»
+  const free = storage?.quota > 1e6 ? storage.quota - (storage.used ?? 0) : null;
+  const lowRoom = hasData && free !== null && free < LOW_FREE_BYTES;
+  if (lowRoom) {
+    const gb = Math.max(0, free) / 1073741824;
+    const left = gb >= 1 ? `${gb.toFixed(1)} GB` : `${Math.round(gb * 1024)} MB`;
+    rows.push({ key: 'z:low', tone: 'warn', text: t('Your phone has only {left} of room left for this app. When the room runs out, the phone may clear the data of the app without asking. Save a backup outside the app now and free some space on the phone.', { left }), short: t('Phone nearly full: save a backup now'), act: { label: t('Open'), href: '#/me/data' } });
+  }
+  if (storage?.quota && !lowRoom) {
     const pct = Math.min(100, Math.round((storage.used / storage.quota) * 100));
     if (pct >= STORAGE_WARN) rows.push({ key: 'z:space', tone: 'warn', text: t('The space of this browser is {pct} % full. Save a backup file, then there is room to clear.', { pct }), short: t('Space is running low'), act: { label: t('Open'), href: '#/me/data' } });
   }

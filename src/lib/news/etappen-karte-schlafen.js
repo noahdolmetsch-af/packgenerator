@@ -1,0 +1,36 @@
+// «Etappen planen» und grosse Karte (Noah «1-5a» 18.12.2026, Thread «Etappen, Übernachtung und Karte bündeln»).
+export default {
+  title: 'Stages, beds and a big map',
+  lead: 'The map opens big, and one window plans the days with a bed at the end of each.',
+  points: [
+    { text: 'A tap on the map of the route opens it big: drag to move, pinch or wheel to zoom; every day has its own colour, the nights are marked, a tap on a climb opens it', go: { href: '#/pack', where: 'Plan › Route: tap the map or the corner button.' } },
+    { text: '«Plan the stages» shares the route out by riding time at your own pace (a day with a big climb gets fewer km); with «−» and «+» you set the number of days, and you see km, climb and riding time of every day', go: { href: '#/pack', where: 'Plan › Stages › Plan the stages (a tour of two days or more), or in the big map.' } },
+    { text: 'At the end of each day the window can look for beds along the route (hotel, hut, camp site, bivouac); a tap makes one the place of that night', go: { href: '#/pack', where: 'In the window «Plan the stages»: Search beds at the end of each day.' } },
+  ],
+  small: [{ box: 'nicer', text: 'On the page of your own route, «Where to sleep» now looks for beds where your stages end, not only at the start and the end', go: { href: '#/pack', where: 'Plan › Route › Weather, light and places to eat.' } }],
+  test: [
+    'Open a trip with a GPX route (Plan) and tap the map under «Route»: it opens big.',
+    'Drag the map, zoom with «+» and «−», tap a number to open the climb.',
+    'In the big map tap «Plan the stages». Change the days with «+» and «−»: km, climb and riding time of each day change.',
+    'Tap «Search beds at the end of each day», choose a bed, then «Use this plan».',
+    'On the page of the trip the card «Stages» shows the new days and the place of the night; you can undo the change.',
+  ],
+  since: [],
+  de: {
+    'Stages, beds and a big map': 'Etappen, Betten und eine grosse Karte',
+    'The map opens big, and one window plans the days with a bed at the end of each.': 'Die Karte öffnet sich gross, und ein Fenster plant die Tage mit einem Bett am Ende jedes Tages.',
+    'A tap on the map of the route opens it big: drag to move, pinch or wheel to zoom; every day has its own colour, the nights are marked, a tap on a climb opens it': 'Ein Tipp auf die Karte der Strecke öffnet sie gross: zum Verschieben ziehen, zum Zoomen mit zwei Fingern oder dem Mausrad; jeder Tag hat seine Farbe, die Nächte sind markiert, ein Tipp auf einen Anstieg öffnet ihn.',
+    'Plan › Route: tap the map or the corner button.': 'Planen › Strecke: auf die Karte oder auf den Knopf in der Ecke tippen.',
+    '«Plan the stages» shares the route out by riding time at your own pace (a day with a big climb gets fewer km); with «−» and «+» you set the number of days, and you see km, climb and riding time of every day': '«Etappen planen» teilt die Strecke nach Fahrzeit mit deinem eigenen Tempo auf (ein Tag mit grossem Anstieg bekommt weniger Kilometer); mit «−» und «+» stellst du die Zahl der Tage ein und siehst von jedem Tag Kilometer, Höhenmeter und Fahrzeit.',
+    'Plan › Stages › Plan the stages (a tour of two days or more), or in the big map.': 'Planen › Etappen › Etappen planen (bei einer Tour ab zwei Tagen) oder in der grossen Karte.',
+    'At the end of each day the window can look for beds along the route (hotel, hut, camp site, bivouac); a tap makes one the place of that night': 'Am Ende jedes Tages kann das Fenster Betten entlang der Strecke suchen (Hotel, Hütte, Camping, Biwak); ein Tipp macht eines zum Ort der Nacht.',
+    'In the window «Plan the stages»: Search beds at the end of each day.': 'Im Fenster «Etappen planen»: Betten am Ende jedes Tages suchen.',
+    'On the page of your own route, «Where to sleep» now looks for beds where your stages end, not only at the start and the end': 'Auf der Seite deiner eigenen Route sucht «Wo schlafen» jetzt Betten dort, wo deine Etappen enden, nicht nur am Start und am Ziel.',
+    'Plan › Route › Weather, light and places to eat.': 'Planen › Strecke › Wetter, Licht und Essen.',
+    'Open a trip with a GPX route (Plan) and tap the map under «Route»: it opens big.': 'Öffne eine Tour mit GPX-Strecke (Planen) und tippe unter «Strecke» auf die Karte: Sie öffnet sich gross.',
+    'Drag the map, zoom with «+» and «−», tap a number to open the climb.': 'Zieh die Karte, zoome mit «+» und «−», tippe eine Zahl, um den Anstieg zu öffnen.',
+    'In the big map tap «Plan the stages». Change the days with «+» and «−»: km, climb and riding time of each day change.': 'Tippe in der grossen Karte auf «Etappen planen». Ändere die Tage mit «+» und «−»: Kilometer, Höhenmeter und Fahrzeit jedes Tages ändern sich.',
+    'Tap «Search beds at the end of each day», choose a bed, then «Use this plan».': 'Tippe auf «Betten am Ende jedes Tages suchen», wähle ein Bett, dann «Plan übernehmen».',
+    'On the page of the trip the card «Stages» shows the new days and the place of the night; you can undo the change.': 'Auf der Seite der Tour zeigt die Karte «Etappen» die neuen Tage und den Ort der Nacht; du kannst die Änderung rückgängig machen.',
+  },
+};

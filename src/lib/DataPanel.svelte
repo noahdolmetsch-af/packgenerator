@@ -1,5 +1,6 @@
 <script>
   import KlappZeile from './ui/KlappZeile.svelte';
+  import { readFailure, readFailureName } from './backupreaderr.js';
   import { tidyData } from './tidy.js';
   import { plainError } from './clear/errors.js'; // Paket Q #127: plain words instead of technical text
   import { isLocked, unlockBackup, lockPassword } from './backupcrypt.js';
@@ -11,6 +12,7 @@
   import { takeBackupFile } from './backupHandoff.js';
   import { standalone } from './install.js';
   import { db, DATA_TABLES } from './db.js';
+  import { readBackupJson } from './backupstream.js';
   import { restoreBackup, validateBackup, countRows, downloadBackup, importImpact, shareBackup, lastChangeOf, markImported, compareStates, LAST_CHANGE, LAST_BACKUP, OFFSITE_KEY, backupDue, syncAdvice, markSync, SYNC_KEY } from './backup.js';
   import { keepState, askKeep } from './storagekeep.js';
   import { snapDb, takeSnapshot, undoReset } from './maintenance/snapshots.js';
@@ -230,7 +232,7 @@
     if (!file) return;
     checked = null;
     try {
-      let data = JSON.parse(await file.text());
+      let data = await readBackupJson(file);
       if (isLocked(data)) {
         const mine = await lockPassword(db);
         const open = mine ? await unlockBackup(data, mine) : null;
@@ -241,8 +243,8 @@
         data = open;
       }
       checked = { name: file.name, ...checkBackup(data) };
-    } catch {
-      checked = { name: file.name, ok: false, problems: [file.size ? t('This file could not be read.') : t('This file is empty.')], counts: {}, total: 0 };
+    } catch (err) {
+      checked = { name: file.name, ok: false, problems: [readFailureText(err, file)], counts: {}, total: 0 };
     }
   }
   // Second copy outside this device (a hint, never a must)
@@ -263,9 +265,22 @@
     await readFile(new File([JSON.stringify(data)], name, { type: 'application/json' }));
   }
 
+  // Noah 19.12.2026: say why a file could not be read, not only that it could not
+  function readFailureText(err, file) {
+    const kind = readFailure(err, file);
+    const text = {
+      empty: t('This file is empty.'),
+      broken: t('This file is incomplete or damaged: its end is missing. Download it again or choose another backup.'),
+      unreadable: t('This device cannot open the file. Copy it into «Downloads» first, make space on the device and choose it from there.'),
+      memory: t('This file is too big for the free memory of this device. Close other apps and try again, or fill this device with «Pair another device» instead.'),
+      other: t('This file could not be read.'),
+    }[kind];
+    const name = readFailureName(err);
+    return kind === 'empty' || !name ? text : `${text} (${name})`;
+  }
   async function readFile(file) {
     try {
-      let data = JSON.parse(await file.text());
+      let data = await readBackupJson(file);
       if (isLocked(data)) {
         const mine = await lockPassword(db);
         const open = mine ? await unlockBackup(data, mine) : null;
@@ -328,9 +343,9 @@
       const hasData = existing.items.length + existing.trips.length + existing.bikes.length > 0;
       pending = { data, name: file.name, counts: countRows(data), impact: importImpact(data, existing), state, sync, hasData, sure: false };
       message = '';
-    } catch {
+    } catch (err) {
       pending = null;
-      message = `${file.size ? t('This file could not be read.') : t('This file is empty.')} ${t('Nothing was changed.')}`;
+      message = `${readFailureText(err, file)} ${t('Nothing was changed.')}`;
     }
   }
 

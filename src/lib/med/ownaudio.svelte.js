@@ -69,6 +69,7 @@ function cleanup() {
  */
 export function startOwn(blob, { title = '', session = false, toggle = null } = {}) {
   cleanup();
+  globalThis.dispatchEvent?.(new Event('pg:own-audio')); // a podcast of «Hören» steps aside
   if (!blob || typeof Audio === 'undefined') return false;
   try {
     url = URL.createObjectURL(blob);

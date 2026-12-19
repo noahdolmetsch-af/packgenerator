@@ -13,8 +13,8 @@ test('Velos und Material: four tabs, the old pages as chips, every address still
   await openHome(page, context, info);
   await page.goto('./#/bikes');
   const tabs = page.locator(TABS).first();
-  await expect(tabs.locator(TAB_LINK)).toHaveCount(4); // Velos, Pflege, Material, Mitnehmen
-  for (const href of ['#/bikes', '#/bikes?tab=care', '#/gear', '#/blocks']) await expect(tabs.locator(`a[href="${href}"]:not([data-side-sub])`)).toHaveCount(1);
+  await expect(tabs.locator(TAB_LINK)).toHaveCount(4); // Velos, Pflege, Material, Vorlagen
+  for (const href of ['#/bikes', '#/bikes?tab=care', '#/gear', '#/pack/templates?von=mitnehmen']) await expect(tabs.locator(`a[href="${href}"]:not([data-side-sub])`)).toHaveCount(1);
   await expect(page.locator('[data-place-switch]')).toHaveCount(0);
   const chips = page.locator('nav.psubs, .side li:has(> [data-side-subs])'); // «Eine Ebene» (Noah 06.12.2026 «1a»): on a computer the pages of the tab stand nested in the sidebar
   await expect(chips).toHaveCount(0); // Velos aufräumen (23.11.2026): no chips under «Velos»; Teile and Mein Setup are rows of the page
@@ -31,7 +31,7 @@ test('Velos und Material: four tabs, the old pages as chips, every address still
   await noSideScroll(page);
 
   // every old page opens at its old address and lights its tab and its chip
-  for (const [hash, tab, sub] of [['#/bikes?tab=care', '#/bikes?tab=care', 'care'], ['#/care', '#/bikes?tab=care', 'care'], ['#/bikes?tab=shop', '#/bikes?tab=care', 'shop'], ['#/bikes?tab=compare', '#/bikes', null], ['#/bikes?tab=rig', '#/bikes', null], ['#/gear?view=wish', '#/gear', 'wish'], ['#/gear/supplies', '#/gear', 'supplies'], ['#/gear/lend', '#/gear', 'lend'], ['#/blocks', '#/blocks', 'blocks'], ['#/equipment', '#/gear', 'sets'], ['#/pack/templates?von=mitnehmen', '#/blocks', 'templates']]) {
+  for (const [hash, tab, sub] of [['#/bikes?tab=care', '#/bikes?tab=care', 'care'], ['#/care', '#/bikes?tab=care', 'care'], ['#/bikes?tab=shop', '#/bikes?tab=care', 'shop'], ['#/bikes?tab=compare', '#/bikes', null], ['#/bikes?tab=rig', '#/bikes', null], ['#/gear?view=wish', '#/gear', 'wish'], ['#/gear/supplies', '#/gear', 'supplies'], ['#/gear/lend', '#/gear', 'lend'], ['#/blocks', '#/pack/templates?von=mitnehmen', 'blocks'], ['#/equipment', '#/gear', 'sets'], ['#/pack/templates?von=mitnehmen', '#/pack/templates?von=mitnehmen', 'templates']]) {
     await page.goto(`./${hash}`);
     await expect(tabs.locator(`a[href="${tab}"]:not([data-side-sub])`), hash).toHaveAttribute('aria-current', /page|true/);
     if (sub) await expect(chips.locator(`a[data-sub="${sub}"]`), hash).toHaveAttribute('aria-current', 'page');
