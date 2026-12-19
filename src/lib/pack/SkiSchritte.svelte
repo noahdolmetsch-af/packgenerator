@@ -82,11 +82,4 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
 </style>
