@@ -12,7 +12,8 @@ PR 2487 · 19.12.2026 · Auftrag: Noah «Button funktioniert nicht. Bitte alle r
 - Nach dem Tippen steht immer die Zeile «Neu hier: …» mit dem Satz der Neuigkeit, auch bei Zielen, die nur eine Seite nennen (`src/lib/know/newsRun.js`).
 - 9 Neuigkeiten haben bewusst keine Stelle (ein Test, eine Seite, die es nicht mehr gibt, nichts Sichtbares): sie tragen in ihrer Datei die Zeile `// Ohne Stelle: <Grund>`.
 - `tests/newsgo.test.js` prüft jetzt: jede Neuigkeits-Datei hat ein Ziel oder sagt «Ohne Stelle»; die Zeilen der älteren Versionen werden gegen die ganze Liste geprüft (vorher nur gegen die zehn neuesten).
-- Noch offen (nächste Etappe): 253 ältere Neuigkeiten führen nur auf eine Seite, noch nicht auf den genauen Punkt, der leuchtet.
+- Zweite Etappe: 253 Neuigkeiten führten nur auf eine Seite. Wo ihr erster Testschritt die Stelle nennt («Öffne Touren › …»), steht er jetzt als Ortszeile beim Tippen (12 Dateien in `src/lib/news/`, 27 Zeilen in `GO`). Die Testschritte der ältesten Versionen haben noch kein Deutsch, dort bleibt es bei der Seite und der Zeile «Neu hier: …».
+- Noch offen: die rund 230 Neuigkeiten aus der Zeit vor Version 0.232 (Oktober 2026, noch von Hand nummeriert) führen auf ihre Seite, aber noch nicht auf einen leuchtenden Punkt; viele der Stellen wurden seither umgebaut.
 
 ## Was fällt weg oder rutscht tiefer
 - «Ausprobieren» / «Zeig mir» bei Neuigkeiten ohne Stelle (sie führten nirgends hin; vorher in der Liste nur auf die Seite «Was ist neu»).

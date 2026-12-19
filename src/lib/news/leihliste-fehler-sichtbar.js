@@ -2,7 +2,7 @@
 export default {
   title: 'Lent out: the message stands next to «Save»',
   lead: 'When a new lending list is missing a name or a thing, the message now appears right above «Save».',
-  points: [{ text: 'Lent out: «Please choose at least one thing.» is next to the Save button', go: { href: '#/gear/lend' } }],
+  points: [{ text: 'Lent out: «Please choose at least one thing.» is next to the Save button', go: { href: '#/gear/lend', where: 'Open Gear › Lent out › «New lending list», type a name and tap «Save» without choosing a thing.' } }],
   small: [],
   test: ['Open Gear › Lent out › «New lending list», type a name and tap «Save» without choosing a thing.', 'The red message appears right above «Save», you do not have to scroll up to find it.'],
   since: [],
