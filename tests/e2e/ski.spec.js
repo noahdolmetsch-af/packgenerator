@@ -329,6 +329,7 @@ test('Today on the tour day: the ski tour stands on top with your times and the 
   await open(page, context, info);
   await patchTrip(page, NEXT, { startDate: D0, ski: { turnAt: '12:30', plan: { leaveAt: '07:12', ascentAt: '08:20', level: 2 } } });
   await page.goto('./#/');
+  await page.reload(); // the raw write above is not seen by the live queries of the open page
   const card = page.locator(`[data-ski-tourtag="${NEXT}"]`);
   await expect(card).toBeVisible();
   await expect(card.locator('[data-tourtag-row="leaveAt"]')).toContainText('07:12');
