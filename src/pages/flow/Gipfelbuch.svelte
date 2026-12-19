@@ -10,7 +10,7 @@
    */
   import { liveQuery } from 'dexie';
   import { tick } from 'svelte';
-  import { Mountain, Star, ChevronRight, Plus, Check } from '@lucide/svelte';
+  import { Mountain, ChevronRight, Plus } from '@lucide/svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
   import Empty from '../../lib/ui/Empty.svelte';
   import Seg from '../../lib/ui/Seg.svelte';
@@ -18,6 +18,13 @@
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import PlaceSheet from '../../lib/flow/PlaceSheet.svelte';
   import ListSheet from '../../lib/flow/ListSheet.svelte';
+  import Cols from '../../lib/ui/Cols.svelte';
+  import AlbumKarte from '../../lib/flow/AlbumKarte.svelte';
+  import AlbumSeite from '../../lib/flow/AlbumSeite.svelte';
+  import { albumYears, cardsById } from '../../lib/gipfelalbum.js';
+  import { FOTO_KEY, fotosOf } from '../../lib/gipfelfotos.js';
+  import { KEY as FOG_KEY, daysOf as fogDaysOf } from '../../lib/sammlung/nebelmeer.js';
+  import { askDelete, deleteWithUndo } from '../../lib/ui/ask.js';
   import { db } from '../../lib/db.js';
   import { GB_KEY, bookOf, suggestions, addPlace, addVisit, editPlace, removePlace, dismiss, yearGroups, coreOf, sportCounts, sportOf, isVelo, gbStars, starsOfPlace, nextPassStar, placeRows, PLACE_WORD, GB_SPORTS } from '../../lib/gipfelbuch.js';
   import { loadCatalog, catalogSuggestions, pathSources, mergeSuggestions, groupFound, hitRef, nearName, collectionOf, ownCollection, COLLECTIONS, LISTS_KEY, listsOf, saveList, removeList, setHidden } from '../../lib/gipfelkatalog.js';
@@ -28,9 +35,9 @@
   const today = localDay();
   const year = today.slice(0, 4);
   const q = liveQuery(async () => {
-    const [row, acts, rides, flowActs, lrow, trips, recordings] = await Promise.all([db.settings.get(GB_KEY), db.activities.toArray(), db.rides.toArray(), db.flowActs.toArray(), db.settings.get(LISTS_KEY), db.trips.toArray(), db.tracks ? db.tracks.where('kind').equals('rec').toArray() : []]);
+    const [row, acts, rides, flowActs, lrow, trips, recordings, fo, fog] = await Promise.all([db.settings.get(GB_KEY), db.activities.toArray(), db.rides.toArray(), db.flowActs.toArray(), db.settings.get(LISTS_KEY), db.trips.toArray(), db.tracks ? db.tracks.where('kind').equals('rec').toArray() : [], db.settings.get(FOTO_KEY), db.settings.get(FOG_KEY)]);
     // the tours and the app's own recordings are read like the rides: the way of a tour you rode is a source too (pathSources)
-    return { book: bookOf(row?.value), lists: listsOf(lrow?.value), acts, rides, more: pathSources({ trips, recordings, rides, today }), others: [...new Set(flowActs.map((a) => a.name).filter(Boolean))] };
+    return { book: bookOf(row?.value), fotos: fotosOf(fo?.value), fogDays: fogDaysOf(fog?.value), lists: listsOf(lrow?.value), acts, rides, more: pathSources({ trips, recordings, rides, today }), others: [...new Set(flowActs.map((a) => a.name).filter(Boolean))] };
   });
   const data = $derived($q);
   const book = $derived(data?.book ?? bookOf(null));
@@ -41,8 +48,22 @@
   let sel = $state(null);
   let sheet = $state(null); // { mode: 'new' | 'confirm' | 'edit' | 'visit', sugg?, place? }
   let undo = $state(null); // { text, book, lists? }
-  // «Liste · Karte · Sammlungen» like «Mein Tag» (Noah 24.11.2026 «1-5a»): the list is the page, the collections are their own view, the map its own page
-  let view = $state('list');
+  // «Liste · Karte · Sammlungen» like «Mein Tag» (Noah 24.11.2026 «1-5a»); «Album» first and the start (Noah «1b» 19.12.2026,
+  // docs/decisions/gipfelbuch-album.md). The device keeps the view you chose last; ?view=list opens the list.
+  const VIEW_KEY = 'gb-view';
+  const VIEWS = ['album', 'list', 'colls'];
+  const startView = () => {
+    const want = params.get('view');
+    if (VIEWS.includes(want)) return want;
+    try {
+      const kept = localStorage.getItem(VIEW_KEY);
+      if (VIEWS.includes(kept)) return kept;
+    } catch {
+      /* no storage: the album */
+    }
+    return 'album';
+  };
+  let view = $state(startView());
   let foundOpen = $state(false);
   // «Weitere 10 zeigen» and «Alle unter … m weglegen» (Noah 08.12.2026 «gipfelbuch jetzt»): the list of suggestions opens in steps of 10
   const FOUND_FIRST = 3;
@@ -50,8 +71,16 @@
   const LIMITS = [500, 1000, 1500];
   let foundShown = $state(FOUND_FIRST);
   let limit = $state(1000);
-  const views = $derived([{ key: 'list', name: t('List|view') }, { key: 'map', name: t('Map') }, { key: 'colls', name: t('Collections') }]);
-  const setView = (k) => (k === 'map' ? (location.hash = '#/flow/gipfelbuch/karte') : (view = k));
+  const views = $derived([{ key: 'album', name: t('Album|gb') }, { key: 'list', name: t('List|view') }, { key: 'map', name: t('Map') }, { key: 'colls', name: t('Collections') }]);
+  const setView = (k) => {
+    if (k === 'map') return (location.hash = '#/flow/gipfelbuch/karte');
+    view = k;
+    try {
+      localStorage.setItem(VIEW_KEY, k);
+    } catch {
+      /* no storage: only for now */
+    }
+  };
 
   const counts = $derived(sportCounts(book));
   // The filter only counts while its chip exists: a link from a sport page without places («?sport=ski») must not leave an
@@ -77,10 +106,36 @@
   const rows = $derived(placeRows(book));
   const picked = $derived(rows.find((r) => r.place.id === sel) ?? null);
   const placeOf = (id) => book.places.find((p) => p.id === id);
+  // the album (Noah «1b 2a 5a» 19.12.2026): the cards by the year of their first visit, and the cards of the collection pages
+  const albumCtx = $derived({ fotos: data?.fotos ?? {}, acts: data?.acts ?? [], fogDays: data?.fogDays ?? [] });
+  const years = $derived(albumYears(book, { ...albumCtx, sport: shown }));
+  const cards = $derived(cardsById(book, albumCtx));
+  const cardWord = (n) => tn(n, '{n} card', '{n} cards');
+  // the «…» of a card: Change, and Delete with the question (a place has its visits) and Undo
+  const verbsFor = (c) => ({
+    rename: () => (sheet = { mode: 'edit', place: c.place }),
+    remove: async () => {
+      const before = book;
+      const name = c.place.name;
+      const answer = await askDelete({ title: t('Delete «{name}»?', { name }), text: tn(c.n, 'Its visit goes with it. The rides stay.', 'Its {n} visits go with it. The rides stay.') });
+      if (answer !== 'delete') return;
+      if (sel === c.place.id) sel = null;
+      await deleteWithUndo({
+        run: async () => {
+          await db.settings.put({ key: GB_KEY, value: JSON.parse(JSON.stringify(removePlace(before, c.place.id))) });
+          return before;
+        },
+        undo: (b) => db.settings.put({ key: GB_KEY, value: JSON.parse(JSON.stringify(b)) }),
+        text: t('«{name}» removed', { name }),
+        name,
+        trash: false,
+      });
+    },
+  });
 
   // a wide screen shows the newest place beside the list from the start
   $effect(() => {
-    if (!sel && groups[0]?.rows[0] && typeof matchMedia === 'function' && matchMedia('(min-width: 1000px)').matches) sel = groups[0].rows[0].place.id;
+    if (!sel && view === 'list' && groups[0]?.rows[0] && typeof matchMedia === 'function' && matchMedia('(min-width: 1000px)').matches) sel = groups[0].rows[0].place.id;
   });
 
   const save = async (nb, text = '') => {
@@ -170,7 +225,7 @@
   {#if data && rows.length}<div class="vw" data-gb-views><Seg label={t('View')} value={view} onchange={setView} options={views} /></div>{/if}
 
   {#if data}
-    {#if counts.length > 1 && view === 'list'}
+    {#if counts.length > 1 && (view === 'list' || view === 'album')}
       <nav class="chips" aria-label={t('Filter by sport')}>
         <button type="button" class="chip" aria-pressed={!shown} onclick={() => (sport = null)}>{t('All')} · {rows.length}</button>
         {#each counts as s (s.key)}<button type="button" class="chip" aria-pressed={shown === s.key} onclick={() => (sport = shown === s.key ? null : s.key)} data-gb-chip={s.key}>{t(s.name)} · {s.n}</button>{/each}
@@ -179,7 +234,7 @@
 
     {#if undo}<p class="undo" role="status">{undo.text} <button type="button" class="link" onclick={undoNow}>{t('Undo')}</button></p>{/if}
 
-    {#if sugg.length && view === 'list'}
+    {#if sugg.length && (view === 'list' || view === 'album')}
       {#if rows.length}
         <button type="button" class="line" aria-expanded={foundOpen} onclick={() => (foundOpen = !foundOpen)} data-gb-found-line><i class="dot" aria-hidden="true"></i><span>{tn(sugg.length, '{n} suggestion from your rides', '{n} suggestions from your rides')}</span><em>{foundOpen ? t('Hide') : t('Look')} <ChevronRight size={16} aria-hidden="true" /></em></button>
       {/if}
@@ -219,6 +274,13 @@
     {#if !rows.length}
       <section data-gb-empty>
         <Empty icon={Mountain} level={2} title={t('Your summit book is still empty')} text={t('Passes and summits come from your rides by themselves. You can also enter a place by hand, for every sport.')} action={{ label: t('Add place'), onclick: () => (sheet = { mode: 'new' }) }} />
+      </section>
+    {:else if view === 'album'}
+      <section class="alb" aria-label={t('Album|gb')} data-gb-album>
+        {#each years as g (g.year)}
+          <h2 class="yh" data-gb-album-year={g.year}>{g.year} <span class="sub num">· {cardWord(g.cards.length)}</span></h2>
+          <Cols min={168} gap="var(--sp-3)" rowGap="var(--sp-3)">{#each g.cards as c (c.place.id)}<AlbumKarte card={c} verbs={verbsFor(c)} />{/each}</Cols>
+        {/each}
       </section>
     {:else if view === 'list'}
       <div class="lay">
@@ -273,43 +335,18 @@
           </aside>
         {/if}
       </div>
-      {#if next && (!shown || isVelo(shown))}
+    {/if}
+    {#if rows.length && (view === 'list' || view === 'album') && next && (!shown || isVelo(shown))}
         <a class="line" href="#/flow/trophies?area=gipfelbuch" data-gb-next><i class="dot" aria-hidden="true"></i><span>{t('Next star: {n} passes by bike', { n: next.target })} · <span class="num">{t('{have} of {total}', { have: next.have, total: next.target })}</span></span><em>{t('Stars')} <ChevronRight size={16} aria-hidden="true" /></em></a>
-      {/if}
     {/if}
 
     {#if (colls.length || hiddenColls.length) && (view === 'colls' || !rows.length)}
-      <section class="gbc coll" aria-labelledby="gb-coll-h" data-gb-colls>
-        <h2 id="gb-coll-h">{t('Collections')}</h2>
-        <p class="sub">{t('Lists to collect. The book only counts how many you have, there is no goal.')} <a href="#/flow/gipfelbuch/karte" data-gb-map>{t('See them on the map')}</a></p>
-        {#each colls as c (c.id)}
-          <details class="cl" data-gb-coll={c.id}>
-            <summary><span class="cn"><b>{c.own ? c.name : t(c.name)}</b>{#if c.total}<span class="hb" aria-hidden="true"><i style:width="{(c.have / c.total) * 100}%"></i></span>{/if}</span><small class="num">{t('{have} of {total}', { have: c.have, total: c.total })}</small><ChevronRight class="chev" size={20} aria-hidden="true" /></summary>
-            {#if c.hint}<p class="sub pad">{t(c.hint)}</p>{/if}
-            {#if !c.total}<p class="sub pad">{t('No places in this list yet. Tap «Change list» to add some.')}</p>{/if}
-            <ul class="cli">
-              {#each c.rows as r (r.it.key)}
-                <li>
-                  {#if r.place}<a class="have" href="#/flow/gipfelbuch/{encodeURIComponent(r.place.id)}"><Star size={14} aria-hidden="true" />{r.it.name}</a>{:else}<span class="miss">{r.it.name}</span>{/if}
-                  {#if r.it.m}<small class="num">{m(r.it.m)}</small>{/if}
-                  {#if !r.place}<button type="button" class="tick" onclick={() => wasThere(r.it)} data-gb-there aria-label={t('I was there')} title={t('I was there')}><Check size={20} aria-hidden="true" /></button>{/if}
-                </li>
-              {/each}
-            </ul>
-            <p class="acts pad">
-              {#if c.own}<button type="button" class="btn sm" onclick={() => (listSheet = { list: lists.own.find((l) => l.id === c.id) })} data-gb-list-edit>{t('Change list')}</button>
-              {:else}<button type="button" class="link" onclick={() => hideColl(c)}>{t('Hide this list')}</button>{/if}
-            </p>
-          </details>
-        {/each}
-        <p class="acts pad">
-          <button type="button" class="btn sm" onclick={() => (listSheet = { list: null })} data-gb-list-new>{t('New list')}</button>
-          {#each hiddenColls as c (c.id)}<button type="button" class="link" onclick={() => saveLists(setHidden(lists, c.id, false))}>{t('Show «{name}» again', { name: t(c.name) })}</button>{/each}
-        </p>
-      </section>
+      <AlbumSeite {colls} {hiddenColls} {cards} {verbsFor} onthere={wasThere} onedit={(c) => (listSheet = { list: lists.own.find((l) => l.id === c.id) })} onhide={hideColl} onnew={() => (listSheet = { list: null })} onshow={(c) => saveLists(setHidden(lists, c.id, false))} />
     {/if}
 
-    {#if stars.length && view === 'list'}<p class="sub foot">{tn(stars.length, '{n} star from the summit book, also in the trophy showcase', '{n} stars from the summit book, also in the trophy showcase')} · <a href="#/flow/trophies?area=gipfelbuch">{t('Trophy showcase')}</a> · <a href="#/flow/gipfelbuch/karte">{t('Map')}</a></p>{/if}
+    <!-- the way on at the end of every view (Sackgassen-Wächter): the stars with the showcase, else the map and New ground -->
+    {#if stars.length && (view === 'list' || view === 'album')}<p class="sub foot" data-als-naechstes>{tn(stars.length, '{n} star from the summit book, also in the trophy showcase', '{n} stars from the summit book, also in the trophy showcase')} · <a href="#/flow/trophies?area=gipfelbuch">{t('Trophy showcase')}</a> · <a href="#/flow/gipfelbuch/karte">{t('Map')}</a></p>
+    {:else}<p class="sub foot" data-als-naechstes>{t('Next:')} <a href="#/flow/gipfelbuch/karte">{t('Summit map')}</a> · <a href="#/neuland">{t('New ground')}</a></p>{/if}
   {/if}
 </div>
 
@@ -328,6 +365,18 @@
 {/if}
 
 <style>
+  .alb {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+  }
+  .yh {
+    margin: var(--sp-2) 0 0;
+  }
+  .yh .sub {
+    font-weight: 400;
+  }
   .hob {
     display: flex;
     flex-direction: column;
@@ -467,24 +516,6 @@
     border-radius: var(--r-pill);
     background: var(--accent);
     vertical-align: 1px;
-  }
-  .cn {
-    display: block;
-    flex: 1;
-    min-width: 0;
-  }
-  .tick {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-left: auto;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-pill);
-    background: var(--paper);
-    color: var(--ink-2);
-    cursor: pointer;
   }
   .undo {
     margin: 0;
@@ -720,69 +751,5 @@
   }
   .foot a {
     color: var(--ink);
-  }
-  .coll {
-    padding: var(--sp-4);
-  }
-  .cl {
-    margin-top: var(--sp-2);
-    border-top: 1px solid var(--line);
-  }
-  .cl summary {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    min-height: var(--tap-m);
-    list-style: none;
-    cursor: pointer;
-  }
-  .cl summary::-webkit-details-marker {
-    display: none;
-  }
-  .cl summary small {
-    margin-left: auto;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
-  .cl summary :global(.chev) {
-    flex: none;
-    color: var(--ink-3);
-    transition: transform 0.15s;
-  }
-  .cl[open] summary :global(.chev) {
-    transform: rotate(90deg);
-  }
-  .pad {
-    margin: var(--sp-1) 0;
-  }
-  .cli li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-2) var(--sp-3);
-    min-height: var(--tap);
-    padding: 2px 0;
-    border-top: 1px solid var(--line);
-  }
-  .cli small {
-    margin-left: auto;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
-  .cli .tick {
-    margin-left: var(--sp-2);
-  }
-  .have {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--ink);
-    font-weight: 500;
-  }
-  .have :global(svg) {
-    color: var(--warn);
-  }
-  .miss {
-    color: var(--ink-2);
   }
 </style>
