@@ -9,6 +9,8 @@
    * database. The language can be switched right here (the examples are written in it).
    * «Your data is missing» (Noah «1-4a» 18.12.2026): an empty database on a device that had data before (hadData.js: the browser
    * cleared its storage) does not offer examples first; «Load backup» comes first, the other ways are quiet links.
+   * «Das darf nicht wieder passieren» (Noah «1a» 19.12.2026): the second loss took the marks too, and the window looked like a new
+   * start. So «Connect with a code» and «Load backup» are the first thing in BOTH variants, also on a device without a mark.
    */
   import { onMount } from 'svelte';
   import { Bike, Check, Wrench } from '@lucide/svelte';
@@ -108,6 +110,16 @@
   }
 </script>
 
+<!-- the two ways back to the data, first in both variants: the code of the other device (the whole data comes over) or a backup file -->
+{#snippet ways(isLost)}
+  <div class="ways" data-ways>
+    {#if !isLost}<b class="wt">{t('I already use the app on another device')}</b>{/if}
+    <button type="button" class="btn big" class:hi={isLost} disabled={busy} onclick={connect} data-choice="connect">{t('Connect with a code')}</button>
+    <label class="btn big" data-choice="load">{t('Load backup')}<input type="file" hidden onchange={pickBackup} data-lost-file /></label>
+    {#if isLost}<p class="hint">{t('With the code the whole data comes over from your other device. With a backup file you see what is in it before anything is replaced.')}</p>{/if}
+  </div>
+{/snippet}
+
 {#if show}
   <dialog class="sheet vdlg firststart" bind:this={dialog} use:backClose onclose={closed} aria-labelledby="fs-h" data-testid="first-start">
     <div class="vd-head">
@@ -121,11 +133,7 @@
     </div>
     {#if lost}
       <p class="lead" data-lost>{t('This device had data before, last seen on {date}. The browser has probably cleared it; no update of the app did this. Your data is safe in your last backup file.', { date: dayText(lostDay) })}</p>
-      <label class="btn hi big" data-choice="load">{t('Load backup')}<input type="file" hidden onchange={pickBackup} data-lost-file /></label>
-      <p class="hint">{t('Choose your backup file («pack-generator-….json»). You see what is in it before anything is replaced.')}</p>
-      <div class="fs-foot">
-        <button type="button" class="lnk" disabled={busy} onclick={connect} data-choice="connect">{t('I already use the app on another device')}</button>
-      </div>
+      {@render ways(true)}
       <div class="fs-foot">
         <button type="button" class="lnk" disabled={busy} onclick={startNew} data-choice="new">{t('Start new instead')}</button>
         <button type="button" class="lnk" disabled={busy} onclick={() => dialog?.close()} data-choice="later">{t('Later|start')}</button>
@@ -133,6 +141,7 @@
     {:else}
     <!-- Leitsatz (Noah «1a 2a» 08.12.2026): the guiding sentence of the app, shortened here; the full text stands at the end of Ich -->
     <p class="lead" data-leitsatz>{t('No more forgotten rain jackets and empty batteries. The Packgenerator knows where you ride and when your chain wants oil. Everything stays with you.')}</p>
+    {@render ways(false)}
     <div class="can" role="group" aria-labelledby="fs-pick">
       <b id="fs-pick">{t('What brings you here? Tap what fits:')}</b>
       <ul>
@@ -145,7 +154,6 @@
     <p class="hint">{t('Made-up examples for what you picked. You can change or delete all of it.')}</p>
     <button type="button" class="btn big" disabled={busy} onclick={() => choose('empty')} data-choice="empty">{t('Start empty|first')}</button>
     <div class="fs-foot">
-      <button type="button" class="lnk" disabled={busy} onclick={connect} data-choice="connect">{t('I already use the app on another device')}</button>
       <button type="button" class="lnk" disabled={busy} onclick={() => dialog?.close()} data-choice="later">{t('Later|start')}</button>
     </div>
     {/if}
@@ -203,6 +211,16 @@
     width: 100%;
     justify-content: center;
     min-height: var(--tap-m);
+  }
+  .ways {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ways .hint {
+    margin: 0;
   }
   .hint {
     margin: 6px 0 12px;
