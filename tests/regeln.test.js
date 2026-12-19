@@ -74,8 +74,10 @@ describe('RE2 never used only from 3 trips on', () => {
   });
   it('the year review counts dead weight from that number on', () => {
     const items = [{ id: 'A', name: 'A', weightG: 100, ownership: 'owned' }];
-    expect(deadWeight(items, { A: { taken: NEVER_USED_MIN - 1, used: 0 } }).dead).toHaveLength(0);
-    expect(deadWeight(items, { A: { taken: NEVER_USED_MIN, used: 0 } }).dead).toHaveLength(1);
+    // Noah «1a» 19.12.2026: only answered trips count («unused»); a trip without an answer («open») does not
+    expect(deadWeight(items, { A: { taken: NEVER_USED_MIN - 1, used: 0, unused: NEVER_USED_MIN - 1 } }).dead).toHaveLength(0);
+    expect(deadWeight(items, { A: { taken: NEVER_USED_MIN, used: 0, unused: NEVER_USED_MIN - 1, open: 1 } }).dead).toHaveLength(0);
+    expect(deadWeight(items, { A: { taken: NEVER_USED_MIN, used: 0, unused: NEVER_USED_MIN } }).dead).toHaveLength(1);
   });
 });
 

@@ -14,6 +14,7 @@
   import Dots from './Dots.svelte';
   import DotsLegend from './DotsLegend.svelte';
   import { formatWeight, itemWeight } from '../gear.js';
+  import { gearState } from '../neverused.js';
   import { tripsWith } from '../dabei/dabei.js'; // «Was war dabei» (Noah 18.12.2026 «2a»): every tour this item was on
   import { usageOf, learnedRule, ruleText, alternatives, lighterAlts, ageOf, ageText, costPerUse, ALT_DISMISSED_KEY, dismissValue } from './material.js';
   import { lastFold, keepFold, nextFold } from './detail.js';
@@ -55,13 +56,13 @@
   }
   const u = $derived(usageOf(stats, item.id));
   const rule = $derived(learnedRule(item.id, log));
-  const share = $derived(u.taken ? Math.round((u.used / u.taken) * 100) : null);
+  const share = $derived(u.used + u.unused ? Math.round((u.used / (u.used + u.unused)) * 100) : null);
   const recent = $derived(
     [...log]
       .reverse()
       .filter((r) => r.date <= today)
       .slice(0, compact ? 3 : 5)
-      .map((r) => ({ ...r, state: !r.ids.has(item.id) ? 'home' : r.items[item.id] === 'unused' ? 'unused' : 'used' })),
+      .map((r) => ({ ...r, state: !r.ids.has(item.id) ? 'home' : (gearState(r.d, item.id) === 'broken' ? 'used' : gearState(r.d, item.id) ?? 'open') })),
   );
   // «Was war dabei» (Noah 18.12.2026 «2a»): every tour the item was on, each a way into that tour's page; the first six are shown
   const along = $derived(trips.length ? tripsWith(item.id, trips, debriefs, today) : []);
@@ -81,7 +82,7 @@
   const fmtDay = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: iso.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric' }) : '');
   const firstDot = $derived(log.filter((r) => r.date <= today).find((r) => r.date >= new Date(Date.parse(`${today}T00:00:00Z`) - 365 * 864e5).toISOString().slice(0, 10)));
   const wx = (r) => (typeof r.wx?.min === 'number' && typeof r.wx?.max === 'number' ? `${r.wx.min}–${r.wx.max} °C` : '');
-  const STATE = { used: 'used', unused: 'along, not used', home: 'at home' };
+  const STATE = { used: 'used', unused: 'along, not used', home: 'at home', open: 'along, no answer' }; // open: Noah «1a» 19.12.2026
   const chf = (n) => n.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 </script>
 
