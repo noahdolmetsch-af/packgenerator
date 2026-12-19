@@ -206,7 +206,7 @@
           {#if whyText}<small data-foto-why>{whyText}</small>{/if}</label>
       </div>
       {#if printedG}<p class="ft-hint">{t('The printing says about {g} g. Weighing is more exact: do that later in «Weigh items».', { g: printedG })}</p>{/if}
-      <p class="ft-hint">{t('Only the name is a must. The rest can follow later, for example with «Change several».')}</p>
+      <p class="ft-hint">{t('Only the name is a must. The rest can follow later, for example with «Select».')}</p>
       {#if error}<p class="ft-err" role="alert">{error}</p>{/if}
       <div class="vd-foot">
         <button type="button" class="btn" disabled={busy} onclick={() => save(true)} data-foto-next>{t('Save, next item')}</button>
