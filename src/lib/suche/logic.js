@@ -9,9 +9,12 @@
  *   links      «Ask further at …» (Claude, ChatGPT …) opens the service in a new tab (3b)
  *   chrome     Chrome's own AI on the computer
  *   local      the AI on this device («KI im Gerät»)
+ *   learn      the search learns what you open
+ *   meaning    «Suche nach Bedeutung» (Noah «3a» 19.12.2026): the meaning model; off until it is switched on, loads only on a tap
+ *   explain    «In Worten erklären» (Noah «4b» 19.12.2026): the button under the results, when the AI on this device is loaded
  */
 export const SUCHE_KEY = 'suche.';
-export const SUCHE_DEFAULTS = { mic: true, run: true, read: 'auto', app: true, links: true, chrome: true, local: true, learn: true };
+export const SUCHE_DEFAULTS = { mic: true, run: true, read: 'auto', app: true, links: true, chrome: true, local: true, learn: true, meaning: false, explain: true };
 export const READ_MODES = [
   { key: 'auto', name: 'At once', text: 'After a spoken question the answer is read aloud at once.' },
   { key: 'tap', name: 'Only on a tap', text: 'The answer is read aloud only when you tap «Read aloud».' },

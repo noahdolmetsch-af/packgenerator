@@ -113,7 +113,7 @@ const SLEEP_OUT = /(draussen|outdoor|zelt|biwak|bivouac|\btent\b|camp)/;
 export function bodyIn(q) {
   if (has(q, /ruhepuls|resting (pulse|heart)/)) return 'rhr';
   if (has(q, /\b(hfv|hrv)\b|herzfrequenzvariab/)) return 'hrv';
-  if (has(q, /schlaf|geschlafen|\bsleep|\bslept/) && !has(q, SLEEP_OUT)) return 'sleep';
+  if (has(q, /schlaf(?!s[a-z]*ack|sak|matte|platz)|geschlafen|\bsleep(?!ing ?(bag|mat))|\bslept/) && !has(q, SLEEP_OUT)) return 'sleep';
   if (has(q, /schritte|\bsteps\b/)) return 'steps';
   return null;
 }
