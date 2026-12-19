@@ -1,6 +1,9 @@
 // Paket Q Zusatz 2: a question in everyday words finds the function that answers it.
-import { describe, it, expect } from 'vitest';
-import { helpAnswers, topicWords, isQuestion } from '../src/lib/clear/help.js';
+import { describe, it, expect, beforeAll } from 'vitest';
+import { helpAnswers, loadHowto, topicWords, isQuestion } from '../src/lib/clear/help.js';
+
+// the «So geht's» steps load with the first question in the app (Start kleiner, 19.12.2026); here once before all tests
+beforeAll(() => loadHowto());
 import DE from '../src/lib/i18n/de/index.js';
 
 const de = (s) => DE[s] ?? s;

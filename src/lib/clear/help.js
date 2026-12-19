@@ -7,8 +7,20 @@
  * Pure (tr is t()), tested in tests/help.test.js.
  */
 import { FEATURES, FEATURE_GROUPS } from '../features.js';
-import { HOWTO } from '../know/howto.js';
 import { termsOf, fitScore, fitsForm } from '../suche/verstehen.js';
+
+// «Start kleiner» (19.12.2026, size-guard at 100 %): the «So geht's» steps (know/howto.js, about 72 KB) are no longer part of the start;
+// they load with the first question in the search (loadHowto). Until then a function is found by its title, text and words alone.
+let HOWTO = {};
+let howtoLoad = null;
+/** Load the steps once (the search calls it when you start typing); resolves to true. */
+export const loadHowto = () =>
+  (howtoLoad ??= import('../know/howto.js').then((m) => {
+    HOWTO = m.HOWTO;
+    return true;
+  }));
+/** Are the steps there? */
+export const howtoReady = () => howtoLoad !== null && Object.keys(HOWTO).length > 0;
 
 const fold = (s) =>
   String(s ?? '')

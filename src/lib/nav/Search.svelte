@@ -27,7 +27,7 @@
   import { findFeatures, FEATURE, FEATURES, FEATURE_GROUPS, featureHref } from '../features.js';
   import { wegText } from './seiten.js';
   import { goFeature } from '../know/featureRun.js';
-  import { helpAnswers, isQuestion } from '../clear/help.js';
+  import { helpAnswers, isQuestion, loadHowto, howtoReady } from '../clear/help.js';
   import { termsOf, SIMILAR_BELOW } from '../suche/verstehen.js';
   import { meaning, refreshMeaning } from '../localai/bedeutung.svelte.js'; // «Suche nach Bedeutung» (Noah «3a» 19.12.2026)
   import { meaningHits } from '../localai/bedeutung.js';
@@ -112,7 +112,12 @@
   const feats = $derived(q.trim().length >= 2 && !isQuestion(q) ? featsFound.rows.filter((f) => !groups.some((g) => (g.kind === 'page' || g.kind === 'setting') && g.rows.some((r) => r.title === f.title))).sort((a, b) => Number(fold(b.title) === fold(q.trim())) - Number(fold(a.title) === fold(q.trim()))).slice(0, 3).map((f) => ({ ...f, sub: wegText(featureHref(FEATURE[f.featureId]), t, f.sub) })) : []);
   // Paket Q Zusatz 2 (Noah «1-3 alle a»): a whole question («Wo stelle ich das Backup-Passwort ein?») that no
   // function fits word for word finds the functions that answer it, with their first step (instead of «Functions»).
-  const help = $derived(isQuestion(q) ? helpAnswers(q, t) : []);
+  // «Start kleiner» (19.12.2026): the «So geht's» steps load with the first letters typed; the answers count again once they are there
+  let howtoRev = $state(howtoReady() ? 1 : 0);
+  $effect(() => {
+    if (q.trim().length >= 2 && !howtoRev) loadHowto().then(() => (howtoRev = 1));
+  });
+  const help = $derived(howtoRev >= 0 && isQuestion(q) ? helpAnswers(q, t) : []);
   // «Ähnliche Treffer» (Noah «2b» 19.12.2026): a search of two words or more that finds little shows the functions that fit a part of its words
   const saidAs = $derived(smart.said || featsFound.said);
   const USED = USAGE_KEYS[deviceKind()];
@@ -279,7 +284,7 @@
   });
   const rowCount = $derived(view.groups.reduce((n, g) => n + g.rows.length, 0));
   const similar = $derived.by(() => {
-    if (!und || und.terms.length < 2 || isQuestion(q) || listSay) return [];
+    if (!howtoRev || !und || und.terms.length < 2 || isQuestion(q) || listSay) return [];
     if (rowCount + feats.length + cmds.length + (appHas ? 1 : 0) >= SIMILAR_BELOW) return [];
     const shown = new Set(feats.map((f) => f.featureId));
     return helpAnswers(q, t, 6).filter((h) => !shown.has(h.featureId) && h.n < h.of).slice(0, 3);

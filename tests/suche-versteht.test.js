@@ -2,10 +2,13 @@
 // «Suche verbessern und mit KI verknuepfen» (Noah «1b 2b 3a 4b 5a» 19.12.2026): die Suche versteht Saetze und Alltagswoerter,
 // zeigt aehnliche Treffer, neue Antwortkarten, Suche nach Bedeutung (reine Teile), «In Worten erklaeren», Fragen ohne Antwort.
 // Erfundene Daten.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { termsOf, hayOf, allTerms, foldWord, stemOf } from '../src/lib/suche/verstehen.js';
 import { findFeatures } from '../src/lib/features.js';
-import { helpAnswers } from '../src/lib/clear/help.js';
+import { helpAnswers, loadHowto } from '../src/lib/clear/help.js';
+
+// the «So geht's» steps load with the first question in the app (Start kleiner, 19.12.2026); here once before all tests
+beforeAll(() => loadHowto());
 import { zahlenKind } from '../src/lib/assistent/zahlenfragen.js';
 import { asksBikeKm, asksLongest, asksLuggage } from '../src/lib/assistent/answers.js';
 import { nearest, hashOf, queryText, passageText, MEANING_MIN } from '../src/lib/suche/bedeutung.js';
