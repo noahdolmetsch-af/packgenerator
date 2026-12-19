@@ -40,7 +40,8 @@ const trips = T.map(([id, date, min, rain]) => ({
   id, title: `Trip ${id}`, startDate: date, days: 1, wx: { min, max: min + 8, rain },
   entries: Object.entries(on).filter(([, w]) => w === 'all' || w.includes(id)).map(([itemId]) => ({ itemId, qty: 1 })),
 }));
-const debriefs = T.map(([id]) => ({ tripId: id, status: 'done', items: Object.fromEntries((unused[id] ?? []).map((x) => [x, 'unused'])), missing: [] }));
+// Noah «1a» 19.12.2026: every debrief here answered «Hast du alles gebraucht?» (gearAnswer); one without an answer is tested below
+const debriefs = T.map(([id]) => ({ tripId: id, status: 'done', gearAnswer: 'tapped', items: Object.fromEntries((unused[id] ?? []).map((x) => [x, 'unused'])), missing: [] }));
 const TODAY = '2026-10-09';
 const stats = materialStats(items, trips, debriefs, TODAY);
 
@@ -82,7 +83,7 @@ describe('material views (v0.47.2)', () => {
   });
   it('says never used in one plain sentence', () => {
     expect(neverText(usageOf(stats, 'stove'))).toBe('Taken 4 times, never used');
-    expect(neverText({ taken: 1 })).toBe('Taken 1 time, never used');
+    expect(neverText({ taken: 3, unused: 1 })).toBe('Taken 1 time, never used'); // Noah «1a» 19.12.2026: only answered trips count
   });
   it('sorts by times along, weight, last trip or name', () => {
     const list = items.filter((i) => i.ownership === 'owned');

@@ -9,7 +9,7 @@ import { debriefedTrips } from './insights.js';
 import { isInventory } from './gear.js';
 import { t } from './i18n.svelte.js';
 import { alwaysKeep, weatherCounts } from './learn.js';
-import { NEVER_USED_MIN } from './neverused.js';
+import { NEVER_USED_MIN, gearKnown } from './neverused.js';
 import { sameKind } from './pack/kind.js';
 
 /** Not used this many times in a row (the last times it came along) makes an item ballast (v0.144.0 RE: the shared «never used» number, 3; was 2). */
@@ -28,9 +28,10 @@ export function history(trip, trips, debriefs) {
 /**
  * How often an item was not used in a row, counting back from its last trip: { n, titles }.
  * v0.28.0 (AP25, 2a): with the item, trips without its weather (rain, cold) are skipped (learn.js).
+ * Noah «1a» 19.12.2026: a debrief without an answer about the gear is skipped too (gearKnown), never «used».
  */
 export function unusedStreak(itemId, hist, item = null) {
-  const on = hist.filter(({ t }) => (t.entries ?? []).some((e) => e.itemId === itemId) && weatherCounts(item, t)).slice(0, LOOK_BACK);
+  const on = hist.filter(({ d, t }) => (t.entries ?? []).some((e) => e.itemId === itemId) && weatherCounts(item, t) && gearKnown(d)).slice(0, LOOK_BACK);
   const titles = [];
   for (const { d, t } of on) {
     if (d.items?.[itemId] !== 'unused') break;

@@ -163,7 +163,7 @@ describe('packing', () => {
     trip('t2', '2026-04-10', { items: ['A', 'B', 'W'] }),
     trip('t3', '2026-08-10', { items: ['A', 'C', 'W'] }),
   ];
-  const debriefs = [done('t1', { items: { [`${P}B`]: 'unused' } }), done('t2', { items: { [`${P}B`]: 'unused' } }), done('t3')];
+  const debriefs = [done('t1', { items: { [`${P}B`]: 'unused' } }), done('t2', { items: { [`${P}B`]: 'unused' } }), done('t3', { gearAnswer: 'all' })]; // t3 answered «Ja, alles» (Noah «1a» 19.12.2026)
   const r = yearReview({ today: TODAY, trips, debriefs, items, bikes: [BIKE] });
 
   it('base weight per trip, first against last (food and worn left out)', () => {

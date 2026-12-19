@@ -9,6 +9,7 @@ import { allSets } from './sets.js';
 import { debriefedTrips } from './insights.js';
 import { tripFacts, METRICS } from './situation.js';
 import { isInventory } from './gear.js';
+import { gearKnown } from './neverused.js';
 
 /** The metrics a suggested rule may use (numbers only). */
 export const RULE_METRICS = ['minC', 'maxC', 'rainPct', 'gainM', 'hours'];
@@ -63,7 +64,7 @@ export function ruleSuggestions({ trips = [], debriefs = [], items = [], setsVal
     const rows = [];
     for (const { d, t } of finished) {
       const taken = (t.entries ?? []).filter((e) => ids.has(e.itemId));
-      if (!taken.length) continue;
+      if (!taken.length || !gearKnown(d)) continue; // Noah «1a» 19.12.2026: no answer about the gear, no lesson
       rows.push({ facts: tripFacts(t), used: taken.some((e) => d.items?.[e.itemId] !== 'unused') });
     }
     const r = ruleFor(rows);
