@@ -6,7 +6,7 @@ export default {
   'More ideas': 'Mehr Ideen',
   'Your next star: {left} to go': 'Dein nächster Stern: noch {left}',
   'Almost there: {value} of {target}.': 'Fast geschafft: {value} von {target}.',
-  'Mountain bike tours from the SchweizMobil network, to your filters.': 'Mountainbike-Touren aus dem Netz von SchweizMobil, passend zu deinen Filtern.',
+  'Mountain bike and ski tours to choose from, to your filters.': 'Mountainbike- und Skitouren zur Auswahl, passend zu deinen Filtern.',
   'You keep {n} dream but never opened the tour suggestions.': 'Du sammelst {n} Traum, hast die Tourenvorschläge aber noch nie geöffnet.',
   'You keep {n} dreams but never opened the tour suggestions.': 'Du sammelst {n} Träume, hast die Tourenvorschläge aber noch nie geöffnet.',
   'You never opened the tour suggestions.': 'Du hast die Tourenvorschläge noch nie geöffnet.',

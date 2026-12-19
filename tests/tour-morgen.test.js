@@ -1,7 +1,7 @@
 // Bereich: Heute
 // «Für morgen» zählt Touren (Noah «2a» 08.12.2026): which tour is on a day, and which day of it. Fictional trips only.
 import { describe, it, expect } from 'vitest';
-import { tourOfDay } from '../src/lib/tag/tour-morgen.js';
+import { tourOfDay, alreadyShown } from '../src/lib/tag/tour-morgen.js';
 
 const trip = (id, startDate, days, extra = {}) => ({ id, title: `test_data_gtp_ ${id}`, startDate, days, ...extra });
 
@@ -24,5 +24,15 @@ describe('tourOfDay', () => {
   });
   it('with two tours the one that started first leads', () => {
     expect(tourOfDay([trip('b', '2026-10-10', 2), trip('a', '2026-10-09', 3)], '2026-10-10')?.id).toBe('a');
+  });
+});
+
+describe('alreadyShown', () => {
+  it('is true only when the card My tour names the same tour', () => {
+    const tour = { id: 'a', n: 1, m: 2 };
+    expect(alreadyShown(tour, 'a')).toBe(true);
+    expect(alreadyShown(tour, 'b')).toBe(false);
+    expect(alreadyShown(tour, null)).toBe(false);
+    expect(alreadyShown(null, 'a')).toBe(false);
   });
 });

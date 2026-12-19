@@ -187,6 +187,7 @@ test('Tagessatz: the evening card looks to tomorrow', async ({ page, context }, 
   page.on('pageerror', (e) => errors.push(e.message));
   const data = homeFixture();
   Object.assign(data.tables, rows(false));
+  data.tables.trips = []; // a tour tomorrow is named by the card «My tour», this test is about the plain evening card
   await openHome(page, context, info, { data, hour: 19 });
   await settle(page);
   const close = page.locator('dialog[open]').getByRole('button', { name: /Schliessen|Close/ });
@@ -198,7 +199,7 @@ test('Tagessatz: the evening card looks to tomorrow', async ({ page, context }, 
   expect(errors).toEqual([]);
 });
 
-test('Tagessatz: the evening card counts a tour day tomorrow instead of saying tomorrow is open', async ({ page, context }, info) => {
+test('Tagessatz: a tour day tomorrow is named by My tour, the evening card does not say it twice', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const data = homeFixture();
@@ -209,13 +210,10 @@ test('Tagessatz: the evening card counts a tour day tomorrow instead of saying t
   await settle(page);
   const close = page.locator('dialog[open]').getByRole('button', { name: /Schliessen|Close/ });
   if (await close.count()) await close.first().click();
-  const line = page.locator('[data-say-day]');
-  await expect(line).toBeVisible({ timeout: 20_000 });
-  await expect(line).toHaveAttribute('data-kind', 'next-tour');
-  await expect(line).toContainText('Morgen: test_data_gtp_ Alpentour');
-  await expect(line).toContainText('Tag 3 von 4 deiner Tour.');
-  await expect(line.locator('[data-fh-go]')).toHaveText('Tour öffnen');
-  await expect(line).not.toContainText('Morgen ist offen');
+  await expect(page.locator('[data-meinetour]')).toContainText('test_data_gtp_ Alpentour', { timeout: 20_000 });
+  // Skitour-Klicktest B12 (Noah 19.12.2026): the card «For tomorrow» stays away while «My tour» names the same tour
+  await expect(page.locator('[data-say-day][data-kind="next-tour"]')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText('Morgen ist offen');
   expect(errors).toEqual([]);
 });
 
