@@ -4,7 +4,7 @@ export default {
   lead: 'Five small things on the way from a new ski tour to the morning of departure now fit a ski tour, not a bike.',
   points: [
     { text: 'On a day tour the packing step «Sleeping» is called «Care and first aid», and on a ski or hiking tour «Bike and repair» is called «Gear and repair»', go: null },
-    { text: 'On the evening before a ski tour, the bulletin line of «Ready for tomorrow?» opens «Plan the tour» of that tour (the danger level is entered there), and «Pack now» opens its Rucksack-Check', go: null },
+    { text: 'On the evening before a ski tour, the bulletin line of «Ready for tomorrow?» opens «Plan the tour» of that tour (the danger level is entered there), and «Pack now» opens its Rucksack-Check', go: { href: '#/' } },
     { text: 'For a tour into the dark the app no longer offers a lamp mount as the light; on a ski tour the head torch comes first', go: null },
   ],
   small: [
