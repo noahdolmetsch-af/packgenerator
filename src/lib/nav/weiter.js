@@ -45,7 +45,7 @@ const T = {
   tools: ['#/me/tools', 'Toolbox'],
   setup: ['#/bikes?tab=rig', 'My setup|tab'],
   gear: ['#/gear', 'Gear|place'],
-  blocks: ['#/blocks', 'Take along|tab'],
+  blocks: ['#/blocks', 'Blocks|tab'],
   wardrobe: ['#/wardrobe', 'Clothes|tab'],
   kochen: ['#/me/alltag/kochen', 'Cooking'],
   einkauf: ['#/me/alltag/einkauf', 'Shopping list'],

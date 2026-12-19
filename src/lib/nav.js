@@ -516,7 +516,7 @@ const BIKE_PAGES = {
   rig: { label: 'My setup|tab', href: '#/bikes?tab=rig', match: (h) => h.startsWith('#/bikes') && /[?&]tab=rig/.test(h) },
   all: { label: 'All|gear', href: '#/gear', match: (h) => (h.startsWith('#/gear') && !/[?&]view=wish\b/.test(h) && !/^#\/gear\/(supplies|lend)/.test(h)) || h.startsWith('#/favorites') },
   clothes: { label: 'Clothes|tab', href: '#/wardrobe', match: (h) => h.startsWith('#/wardrobe') },
-  blocks: { label: 'Take along|tab', href: '#/blocks', match: (h) => h.startsWith('#/blocks') },
+  blocks: { label: 'Blocks|tab', href: '#/blocks', match: (h) => h.startsWith('#/blocks') },
   // v0.78.0 «Fünf Orte» 2 (Noah O2.5a): «Einkauf» shows today's list (the wishlist)
   wish: { label: 'Shopping|tab', href: '#/gear?view=wish', match: (h) => h.startsWith('#/gear') && /[?&]view=wish\b/.test(h) },
   // «Alles finden 2» (Noah 22.10.2026 «5a»): Vorrat and Ausgeliehen were only in the search
@@ -526,6 +526,9 @@ const BIKE_PAGES = {
   sets: { label: 'Main equipment', href: '#/equipment', match: (h) => h.startsWith('#/equipment') },
   // «Mitnehmen» (Noah 01.12.2026 «2a 3a»): the templates are a chip here too; the same page, opened with `?von=mitnehmen` so that this tab stays lit
   templates: { label: 'Templates', href: '#/pack/templates?von=mitnehmen', match: (h) => FROM_MITNEHMEN.test(h) },
+  // «Packvorlagen auffindbar» Schritt 4 (Noah «1a» 18.12.2026): «Taschen» is the third chip of the tab «Vorlagen» and leads to «Mein Setup» (the bag setups per bike);
+  // that page stays under «Meine Velos» (tests setup-rig, taschen-setups), so this chip is never lit
+  bags: { label: 'Bags', href: '#/bikes?tab=rig', match: () => false },
 };
 
 /** The page of the templates opened from «Mitnehmen» (`#/pack/templates?von=mitnehmen`) stays in Velos und Material under the chip «Vorlagen». */
@@ -626,8 +629,8 @@ export const PLACE_TABS = {
     { key: 'bikes', label: 'My bikes|tab', subs: ['overview', 'fit', 'rig'], chips: false },
     { key: 'care', label: 'Care|tab', subs: ['care', 'shop'] },
     { key: 'gear', label: 'Gear|place', subs: ['all', 'clothes', 'wish', 'supplies', 'lend', 'sets'] },
-    // «Material und Packen: wer heisst wie?» (Noah 01.12.2026 «1a 2a»): «Was besitze ich?» is Material, «Was nehme ich mit?» is Mitnehmen (the key stays `sets`)
-    { key: 'sets', label: 'Take along|tab', subs: ['blocks', 'templates'] },
+    // «Material und Packen: wer heisst wie?» (Noah 01.12.2026 «1a 2a»): «Was besitze ich?» is Material, «Was nehme ich mit?» is Mitnehmen (the key stays `sets`); «Packvorlagen auffindbar» (Noah «1a» 18.12.2026): the tab is called «Vorlagen» now, with the chips Vorlagen, Bausteine and Taschen
+    { key: 'sets', label: 'Templates|tab', subs: ['templates', 'blocks', 'bags'] },
   ].map((x) => tabWithSubs(x, BIKE_PAGES)),
   // «Aktiv neu»: what you look at. The start takes the form card, Strava and «Wi gaht's?» from the old Aktiv.
   analysis: [

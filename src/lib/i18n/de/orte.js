@@ -6,7 +6,9 @@ export default {
   'Overview|tab': 'Übersicht',
   'All|gear': 'Alles',
   'Clothes|tab': 'Kleider',
-  'Take along|tab': 'Mitnehmen', // «Material und Packen: wer heisst wie?» (Noah 01.12.2026 «2a»): Bausteine und Vorlagen; «Sets» ist weg, die Hauptausrüstung ist ein Chip unter Material
+  // «Packvorlagen auffindbar» (Noah «1a» 18.12.2026): der Reiter «Mitnehmen» heisst «Vorlagen» (Chips Vorlagen, Bausteine, Taschen); die Seite Bausteine heisst wie ihr Chip
+  'Templates|tab': 'Vorlagen',
+  'Blocks|tab': 'Bausteine',
   'Care|tab': 'Pflege',
   'Today|active': 'Heute',
   'Goals|tab': 'Ziele',
