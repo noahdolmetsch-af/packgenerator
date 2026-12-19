@@ -2,6 +2,8 @@
 export default {
   'The space of this browser is {pct} % full. Save a backup file, then there is room to clear.': 'Der Platz dieses Browsers ist zu {pct} % voll. Speichere eine Backup-Datei, dann kannst du Platz schaffen.',
   'Space is running low': 'Platz wird knapp',
+  'Your phone has only {left} of room left for this app. When the room runs out, the phone may clear the data of the app without asking. Save a backup outside the app now and free some space on the phone.': 'Dein Handy hat nur noch {left} Platz für diese App. Wenn der Platz ausgeht, darf das Handy die Daten der App ohne Fragen löschen. Sichere jetzt ein Backup ausserhalb der App und schaffe auf dem Handy Platz.',
+  'Phone nearly full: save a backup now': 'Handy fast voll: Backup jetzt sichern',
   'The browser may delete your data when the device runs low on space. One tap asks it to keep it.': 'Der Browser darf deine Daten löschen, wenn das Gerät wenig Platz hat. Ein Tipp bittet ihn, sie zu behalten.',
   'Data not kept yet': 'Daten noch nicht gesichert',
   'Keep my data': 'Daten behalten',

@@ -14,6 +14,8 @@ export default {
   'counted: {size}': 'gezählt: {size}',
   'items, trips, notes, photos': 'Sachen, Touren, Notizen, Fotos',
   'Browser counts': 'Browser zählt',
+  'Room the browser allows': 'Platz, den der Browser erlaubt',
+  'left': 'frei',
   'unreadable': 'nicht lesbar',
   'App files (for offline use)': 'App-Dateien (für offline)',
   'Map tiles Switzerland (looked at)': 'Kartenkacheln Schweiz (angesehen)',
