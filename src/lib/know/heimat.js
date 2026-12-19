@@ -438,6 +438,8 @@ const LISTED_HOME = {
   'f.dictate': '#/notes',
   'f.askfurther': '#/assistent',
   'f.searchvoice': '#/me/suche',
+  'f.searchmeaning': '#/me/suche',
+  'f.searchexplain': '#/me/suche',
   'f.aiprojects': '#/me/ki-projekte',
   'f.table': '#/gear',
   'f.startfresh': '#/me/data',

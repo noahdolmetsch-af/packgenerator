@@ -137,6 +137,8 @@ const LISTED = {
   'f.localai': ['Open Me › Appearance › Handling › «AI on this device».', 'Choose a model and tap «Load to this device».', 'Ask in the search; it works without internet.'],
   'f.dictate': ['Tap the microphone next to a note.', 'Speak; tap stop when you are done.', 'A question in it gets the app\'s answer.'],
   'f.askfurther': ['Ask the app a question.', 'Tap Claude, ChatGPT or another service.', 'It opens with your question.'],
+  'f.searchmeaning': ['Open Me › Search.', 'Switch on «Search by meaning»; it loads once.', 'Search in your own words.'],
+  'f.searchexplain': ['Load the AI on this device once.', 'Search with two words or more.', 'Tap «Explain in words».'],
   'f.searchvoice': ['Tap the microphone in the search.', 'Say a command or a question; if the microphone fails, type on.', 'Me › Search sets who answers.'],
   'f.ownviews': ['Open Gear and tap «Edit» next to «Own views».', 'Add a view, e.g. «Repair».', 'Open an item › «Name, brand, note» and tick its views.'],
   'f.aiprojects': ['Open Me › My AI projects.', 'Paste the address of a project or chat.', 'One tap opens it with your account.'],

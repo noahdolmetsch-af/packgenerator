@@ -32,7 +32,7 @@
     const care = live.map((b) => bikeCare(withVisits(b, visits), { tasks, visits, today })).filter(Boolean);
     // Klick-Rundgang H25: the wear of each part (chain, cassette, pads, tyres) for «Wann muss ich die Kette wechseln?»
     const wear = live.map((b) => ({ bikeId: b.id, bikeName: b.name, rows: wearRows(withVisits(b, visits), { entries: book, today }) }));
-    return { today, book, trips, items, care, learnings, wear, acts, visits, bikeList: live.map((b) => ({ id: b.id, name: b.name })), bikeCount: live.length };
+    return { today, book, trips, items, care, learnings, wear, acts, visits, bikeList: live.map((b) => ({ id: b.id, name: b.name, km: b.km })), bikeCount: live.length };
   });
   // «Frag deine Daten» (Noah «4a» 10.12.2026): the numbers of the week are read once, only when the question is about them
   let zahlen = $state(null);
@@ -48,7 +48,7 @@
   const spoken = $derived(answer ? [answer.title, ...answer.lines].filter(Boolean).join('. ') : '');
   const canRead = !!voiceApi();
   // «Suche mit Sprache» (21.10.2026): the search knows whether the app had an answer (then Gemini waits for a tap)
-  $effect(() => onresult(!!answer));
+  $effect(() => onresult(!!answer, spoken)); // «In Worten erklären» (Noah «4b» 19.12.2026): the search also gets the answer's words
   // S6: once the data is read, the page learns whether the app had an answer (onresult also says «no» while it still reads)
   $effect(() => {
     if (ondone && $src && q.trim().length >= 3) untrack(() => ondone(!!answer, q.trim()));

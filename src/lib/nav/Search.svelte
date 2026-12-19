@@ -24,10 +24,15 @@
   import { parts, markWords } from '../suche/mark.js'; // «Treffer lesbarer»: the words found are marked
   import { arrange, splitOwn, FILTERS, TOPICS, gearContext, saysGear } from '../suche/ordnung.js';
   import { readLearn, writeLearn, noteOpen, prefersGear, forgetWord } from '../suche/lernen.js'; // «Die Suche lernt von dir» (Noah 24.11.2026 «1-4a»): only on this device // «Klügere Suche» (Noah 24.11.2026 «1-5a»): pages first, gear only where it makes sense
-  import { findFeatures, FEATURE, FEATURES, featureHref } from '../features.js';
+  import { findFeatures, FEATURE, FEATURES, FEATURE_GROUPS, featureHref } from '../features.js';
   import { wegText } from './seiten.js';
   import { goFeature } from '../know/featureRun.js';
   import { helpAnswers, isQuestion } from '../clear/help.js';
+  import { termsOf, SIMILAR_BELOW } from '../suche/verstehen.js';
+  import { meaning, refreshMeaning } from '../localai/bedeutung.svelte.js'; // «Suche nach Bedeutung» (Noah «3a» 19.12.2026)
+  import { meaningHits } from '../localai/bedeutung.js';
+  import { loadOpen, saveOpen, noteOpen as noteOpenQuestion } from '../assistent/offen.js'; // «Fragen ohne Antwort» (Noah «5a»)
+  import Erklaeren from '../suche/Erklaeren.svelte'; // «In Worten erklären» (Noah «4b»)
   // «Suche mit Sprache und Antworten» (Noah 21.10.2026 «1a 2a 3a+b 4b+a 5b»): microphone, spoken commands
   // run at once with Undo, Gemini and «Ask further at» right here; switched in Ich › Suche (#/me/suche).
   import { tick } from 'svelte';
@@ -61,6 +66,7 @@
   let heardNow = $state(''); // the words while the microphone listens
   let micMsg = $state('');
   let appHas = $state(false); // «The app answers» has an answer for q
+  let appText = $state(''); // its words, for «In Worten erklären»
   const asking = $derived(q.trim().length >= 3 && (looksLikeQuestion(q) || (spoken && isQuestion(q))));
   const all = liveQuery(async () => {
     const [items, trips, bikes, notes, tpl, events, journal, acts] = await Promise.all([db.items.toArray(), db.trips.toArray(), db.bikes.toArray(), db.notes.toArray(), db.settings.get(TEMPLATES_KEY), db.events.toArray(), db.settings.get(JOURNAL_KEY), db.flowActs.toArray()]);
@@ -97,10 +103,18 @@
   // v0.46.0 (Noah 14a): "What do you want to do?": actions by keyword above the results.
   const cmds = $derived($all ? commandActions(q, { bikes: sortBikes($all.bikes), more: ops.search }) : []);
   // v0.96.0 «F1 Alles finden» (mockup B): the functions of the app are found too («garantie»).
-  const feats = $derived(q.trim().length >= 2 && !isQuestion(q) ? findFeatures(q, t).filter((f) => !groups.some((g) => (g.kind === 'page' || g.kind === 'setting') && g.rows.some((r) => r.title === f.title))).sort((a, b) => Number(fold(b.title) === fold(q.trim())) - Number(fold(a.title) === fold(q.trim()))).slice(0, 3).map((f) => ({ ...f, sub: wegText(featureHref(FEATURE[f.featureId]), t, f.sub) })) : []);
+  // «Suche versteht Sätze» (Noah «1b 2b» 19.12.2026): the terms of the search (small words out, stems, everyday words); a sentence that finds no function word for word is searched by them
+  const und = $derived(q.trim().length >= 2 ? termsOf(q) : null);
+  const featsFound = $derived(q.trim().length >= 2 && !isQuestion(q) ? (() => {
+    const plain = findFeatures(q, t);
+    return plain.length || !und?.changed ? { rows: plain, said: null } : { rows: findFeatures(q, t, und.terms), said: und.said };
+  })() : { rows: [], said: null });
+  const feats = $derived(q.trim().length >= 2 && !isQuestion(q) ? featsFound.rows.filter((f) => !groups.some((g) => (g.kind === 'page' || g.kind === 'setting') && g.rows.some((r) => r.title === f.title))).sort((a, b) => Number(fold(b.title) === fold(q.trim())) - Number(fold(a.title) === fold(q.trim()))).slice(0, 3).map((f) => ({ ...f, sub: wegText(featureHref(FEATURE[f.featureId]), t, f.sub) })) : []);
   // Paket Q Zusatz 2 (Noah «1-3 alle a»): a whole question («Wo stelle ich das Backup-Passwort ein?») that no
   // function fits word for word finds the functions that answer it, with their first step (instead of «Functions»).
   const help = $derived(isQuestion(q) ? helpAnswers(q, t) : []);
+  // «Ähnliche Treffer» (Noah «2b» 19.12.2026): a search of two words or more that finds little shows the functions that fit a part of its words
+  const saidAs = $derived(smart.said || featsFound.said);
   const USED = USAGE_KEYS[deviceKind()];
   let used = $state(cleanUsage(null));
   $effect(() => {
@@ -264,6 +278,56 @@
     return g ? { ...g, rows: g.rows.filter((r) => !r.weak) } : null;
   });
   const rowCount = $derived(view.groups.reduce((n, g) => n + g.rows.length, 0));
+  const similar = $derived.by(() => {
+    if (!und || und.terms.length < 2 || isQuestion(q) || listSay) return [];
+    if (rowCount + feats.length + cmds.length + (appHas ? 1 : 0) >= SIMILAR_BELOW) return [];
+    const shown = new Set(feats.map((f) => f.featureId));
+    return helpAnswers(q, t, 6).filter((h) => !shown.has(h.featureId) && h.n < h.of).slice(0, 3);
+  });
+  // «Passt von der Bedeutung her» (Noah «3a» 19.12.2026): the meaning model on this device, only when switched on and loaded, and only when the words find little
+  const fewShown = $derived(rowCount + feats.length + cmds.length + help.length + similar.length + (appHas ? 1 : 0) < SIMILAR_BELOW);
+  const meanWant = $derived(suche.meaning && meaning.ready && !listSay && q.trim().length >= 4 && (asking || fewShown));
+  if (suche.meaning && !meaning.checked) refreshMeaning();
+  let meanRows = $state([]);
+  let meanQ = $state('');
+  let meanBusy = $state(false);
+  let meanTimer;
+  $effect(() => {
+    const text = q.trim();
+    const skip = new Set([...feats, ...help, ...similar].map((f) => f.featureId));
+    clearTimeout(meanTimer);
+    if (!meanWant) return void (meanRows = []);
+    meanTimer = setTimeout(async () => {
+      meanBusy = true;
+      try {
+        const hits = await meaningHits(text, FEATURES, t, { skip });
+        if (q.trim() !== text) return;
+        meanQ = text;
+        meanRows = hits.map((h) => FEATURE[h.id]).filter(Boolean).map((f) => ({ id: `mean-${f.id}`, featureId: f.id, title: t(f.title), sub: wegText(featureHref(f), t, t(FEATURE_GROUPS.find((g) => g.key === f.group)?.label ?? '')) }));
+      } catch {
+        meanRows = [];
+      } finally {
+        meanBusy = false;
+      }
+    }, 400);
+    return () => clearTimeout(meanTimer);
+  });
+  const meanShown = $derived(meanWant && meanQ === q.trim() ? meanRows : []);
+  // «In Worten erklären» (Noah «4b»): what the search found, as lines for the AI on this device (only for two words or more)
+  const explainRows = $derived(q.trim().split(/\s+/).length < 2 ? [] : [appText, ...split.own.flatMap((g) => g.rows.slice(0, 2).map((r) => `${r.title}${r.sub ? ` (${r.sub})` : ''}`)), ...[...help, ...feats, ...similar, ...meanShown].map((f) => `${t('Function')}: ${f.title} (${f.sub})`), ...split.pages.flatMap((g) => g.rows.slice(0, 2).map((r) => `${t('Page')}: ${r.title}`))].filter(Boolean));
+  // «Fragen ohne Antwort» (Noah «5a» 19.12.2026): a question in the search that finds nothing at all is noted, only on this device (assistent/offen.js), when the person stops typing
+  let openTimer;
+  $effect(() => {
+    const text = q.trim();
+    const nothing = asking && fewShown && !rowCount && !feats.length && !help.length && !similar.length && !cmds.length && !says && !appHas && !meanShown.length && !meanBusy;
+    clearTimeout(openTimer);
+    if (!nothing) return;
+    openTimer = setTimeout(() => {
+      if (q.trim() !== text) return;
+      saveOpen(noteOpenQuestion(loadOpen(), text, localDay()));
+    }, 4000);
+    return () => clearTimeout(openTimer);
+  });
   const saysTitle = $derived(says ? (says.length > 1 ? t('Enter all {n}: {list}', { n: says.length, list: says.map((a) => actionLabel(a, localDay())).join(' · ') }) : actionLabel(says[0], localDay())) : '');
   /** Does it: a plan opens «Help me plan» with what was said; everything else is written with one Undo. */
   async function doSays(acts = says) {
@@ -560,7 +624,7 @@
         {#each chips as f (f.key)}<button type="button" class="rchip" class:on={filter === f.key} aria-pressed={filter === f.key} data-search-filter={f.key} onclick={() => (filter = f.key)}>{t(f.label)}{#if f.n}<b class="cnt">{f.n}</b>{/if}</button>{/each}
       </div>
       {#if learnedShown}<p class="learnnote" data-search-learned>{t('Gear first, because you opened gear for this word before.')} <button type="button" class="btn btn-link" onclick={forgetLearned}>{t('Forget')}</button></p>{/if}
-      {#if inAll && suche.app && !listSay}<AskAnswer {q} autoread={spoken && suche.read === 'auto'} onresult={(has) => (appHas = has)} onlink={() => { q = ''; open = false; }} />{/if}
+      {#if inAll && suche.app && !listSay}<AskAnswer {q} autoread={spoken && suche.read === 'auto'} onresult={(has, said) => ((appHas = has), (appText = has ? (said ?? '') : ''))} onlink={() => { q = ''; open = false; }} />{/if}
       {#if inAll && exact}
         <p class="gh">{t('Pages')}</p>
         <ul class="cmds" data-search-exact>
@@ -609,6 +673,7 @@
           {/each}
         </ul>
       {/if}
+      {#if inAll && saidAs && !listSay}<p class="said" data-search-said>{t('Searched for: «{words}»', { words: saidAs })}</p>{/if}
       <!-- Wohnort und Suche (Noah 30.11.2026 «5a»): your own trips, notes, bikes … first, then pages and functions (suche/ordnung.js splitOwn) -->
       {#each split.own as g (g.kind)}
         {@render group(g)}
@@ -641,8 +706,27 @@
           {/each}
         </ul>
       {/if}
-      {#if !rowCount && !view.gear && !view.weak && !cmds.length && !feats.length && !help.length && !listSay}<p class="none">{t('Nothing found for "{q}".', { q: q.trim() })}</p>{/if}
-      {#if inAll && !listSay && !asking && !isQuestion(q) && !groups.some((g) => g.kind === 'gear' && g.rows.some((r) => r.title.replace(/^★ /, '').toLowerCase() === q.trim().toLowerCase()))}
+      {#if inAll && similar.length}
+        <p class="gh" data-search-similar>{t('Similar results')}</p>
+        <ul>
+          {#each similar as f (f.id)}
+            <li><button type="button" data-similar={f.featureId} onclick={() => goFeat(f)}><span class="m"><b>{f.title}</b><small>{t('fits {n} of your {m} words', { n: f.n, m: f.of })}</small></span></button></li>
+          {/each}
+        </ul>
+      {/if}
+      {#if inAll && meanShown.length}
+        <p class="gh" data-search-meaning>{t('Fits by meaning')}</p>
+        <ul>
+          {#each meanShown as f (f.id)}
+            <li><button type="button" data-meaning={f.featureId} onclick={() => goFeat(f)}><span class="m"><b>{f.title}</b><small>{f.sub}</small></span></button></li>
+          {/each}
+        </ul>
+      {:else if inAll && meanWant && meanBusy && !meanQ}
+        <p class="said" role="status" data-search-meaning-wait>{t('The meaning search is getting ready …')}</p>
+      {/if}
+      {#if inAll && suche.explain && !listSay && explainRows.length}<Erklaeren {q} lines={explainRows} />{/if}
+      {#if !rowCount && !view.gear && !view.weak && !cmds.length && !feats.length && !help.length && !similar.length && !meanShown.length && !listSay}<p class="none">{t('Nothing found for "{q}".', { q: q.trim() })}</p>{/if}
+      {#if inAll && !listSay && !asking && !isQuestion(q) && !appHas && (und?.dropped.length ?? 0) < 2 && !groups.some((g) => g.kind === 'gear' && g.rows.some((r) => r.title.replace(/^★ /, '').toLowerCase() === q.trim().toLowerCase()))}
         <button type="button" class="add" onclick={addNew}>+ {t('Add "{q}" as a new item', { q: q.trim() })}</button>
       {/if}
       <!-- V4: a result that is no gear says where to go on when it is not the right one -->
@@ -1024,6 +1108,7 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  .said { margin: 6px 12px 2px; font-size: var(--fs-small); color: var(--ink-3); }
   .none {
     margin: 6px;
     color: var(--ink-3);

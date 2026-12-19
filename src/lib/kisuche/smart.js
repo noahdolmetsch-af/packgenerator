@@ -6,6 +6,7 @@
  * Pure functions, no database.
  */
 import { searchAll, fold, KIND } from '../search.js';
+import { termsOf } from '../suche/verstehen.js';
 import { t, nameOf, num } from '../i18n.svelte.js';
 
 /** Words that mean the same thing (lower case, as the names are written; looked up folded). */
@@ -202,7 +203,20 @@ export function smartSearch(q, data = {}) {
       if (r.length) (groups = r), (fixed = fix.join(' '));
     }
   }
-  return { groups, also: [...new Set(also)], fixed };
+  // «Suche versteht Sätze» (Noah «1b» 19.12.2026): a sentence or an everyday word is searched again by its terms (small words out, stems,
+  // the app's words for «putzen», «Znüni» …). Only when it says more than the typed words and the plain search found few of your things.
+  let said = null;
+  const u = termsOf(f.rest);
+  const own = groups.filter((g) => g.kind !== 'page' && g.kind !== 'action').reduce((n, g) => n + g.rows.length, 0);
+  if (u.changed && u.terms.length && (u.dropped.length || own < 2)) {
+    const r = keep(searchAll(u.said || f.rest, { ...d, terms: u.terms }));
+    const before = new Set(groups.flatMap((g) => g.rows.map((x) => x.id)));
+    if (r.some((g) => g.rows.some((x) => !before.has(x.id)))) {
+      groups = own ? merge([groups, r], data.full ?? null) : merge([r, groups], data.full ?? null);
+      said = u.said;
+    }
+  }
+  return { groups, also: [...new Set(also)], fixed, said };
 }
 
 /* ---------- part 2 and 3: the entries that fit a question ---------- */
