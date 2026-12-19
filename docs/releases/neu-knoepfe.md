@@ -1,6 +1,6 @@
 # Knöpfe in «Was ist neu», die wirklich funktionieren
 
-PR folgt · 19.12.2026 · Auftrag: Noah «Button funktioniert nicht. Bitte alle release notes buttons prüfen» (Thread «Knöpfe in «Was ist neu» reparieren»)
+PR 2487 · 19.12.2026 · Auftrag: Noah «Button funktioniert nicht. Bitte alle release notes buttons prüfen» (Thread «Knöpfe in «Was ist neu» reparieren»)
 
 ## Was ist neu
 - Ursache: Bei der Neuigkeit «Deine Packliste als Vorlage behalten» (PR 2480) hatten beide Zeilen `go: null` (kein Ziel). Die Karte zeigte trotzdem «Ausprobieren»; der Knopf führte auf dieselbe Seite und tat nichts.
