@@ -748,7 +748,7 @@
   </span>
 {/snippet}
 
-<div class="ich-page vs" class:wide={(skiMode ? !openId || openId === 'ski' : !open) && !phone.matches} data-page="vorschlaege">
+<div class="ich-page vs" class:wide={(skiMode ? true : !open) && !phone.matches} data-page="vorschlaege">
   {#if skiMode}
     {#await import('../lib/skivorschlaege/SkiVorschlaege.svelte') then m}<m.default sport="ski" onpick={pickSport} openId={openId === 'ski' ? null : openId} />{:catch}{/await}
   {:else if open}
