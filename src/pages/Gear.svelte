@@ -20,7 +20,7 @@
   import { untrack } from 'svelte';
   import '../lib/ui/daumen.css'; // FE1
   import { SvelteSet, MediaQuery } from 'svelte/reactivity';
-  import { gearStats, matches, groupByCategory, formatWeight, knownWeight, itemWeight, favouriteCounts, CATEGORIES, CATEGORY, UNKNOWN_CATEGORY, BAG, BAGS, OWNERSHIP, bulkOwnership } from '../lib/gear.js';
+  import { gearStats, matches, groupByCategory, formatWeight, knownWeight, itemWeight, favouriteCounts, CATEGORIES, CATEGORY, UNKNOWN_CATEGORY, BAG, BAGS, OWNERSHIP, bulkOwnership, copyPreset, rankByName } from '../lib/gear.js';
   import { saveItems, deletePlan, deleteItems, undoBulk, archiveItems } from '../lib/gear/bulk.js';
   import { weighQueue } from '../lib/weigh.js';
   import { STAGED } from '../lib/gear/importdb.js';
@@ -161,6 +161,11 @@
     await db.items.update(item.id, { favorite: item.favorite ? null : true, updatedAt: new Date().toISOString() });
   }
   const assignOne = (item) => ((rowMenu = null), (assignItem = item));
+  // «Copy» (Klicktest Material 18.12.2026, A4): a second piece to change, in the window for a new item; it is made only with «Save»
+  function copyOne(item) {
+    rowMenu = null;
+    dialog = { item: null, preset: copyPreset(item, t('Copy of {name}', { name: nameOf(item) })) };
+  }
   // v0.33.0 (finding 5, stage 2): the mark item.leaveHome, out of Standard; role / always in step (comes.js).
   async function markHome(item) {
     await db.items.update(item.id, { ...leaveHomeFields(item), updatedAt: new Date().toISOString() });
@@ -432,7 +437,7 @@
       .map((item) => ({ item, ...wishReason(item, items, $tripsQ ?? [], $debriefsQ ?? []) }))
       .sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name)),
   );
-  const groups = $derived(groupByCategory(inventory));
+  const groups = $derived(rankByName(groupByCategory(inventory), filter.q));
   const catStats = $derived(Object.fromEntries([...stats.cats, stats.other].map((c) => [c.key, c])));
   // While searching or filtering, every matching category is shown open.
   const searching = $derived(!!(filter.q.trim() || filter.category || filter.role || filter.domain || filter.bag || view !== 'all' || !!mineView || unusedOnly));
@@ -462,7 +467,8 @@
   // Paket H «3a»: the table only on a computer; a phone shows the list
   const shownAs = $derived(selecting ? 'list' : display === 'table' && phone.matches ? 'list' : display);
   // v0.102.0 Design-Refresh P3 (M1): the chosen item shows on the right in the list too (computer)
-  const showPanel = $derived(wideQ.current && !mode);
+  // B9 (Klicktest Material 18.12.2026): in the table a tap opens the item window, so the right column stays away and the table gets its width
+  const showPanel = $derived(wideQ.current && !mode && shownAs !== 'table');
   // Impeccable runde 2 (18.10.2026, Material 2): nothing chosen, nothing shown: a calm card says what a tap shows
   // (it was the first item of the order, e.g. a passport, which looked random)
   const selItem = $derived(showPanel ? (sorted.find((i) => i.id === picked1) ?? null) : null);
@@ -807,19 +813,23 @@
           <details class="gmore" bind:this={gmoreEl} onkeydown={(e) => e.key === 'Escape' && closeMenu(e, gmoreEl)}>
             <summary class="btn" aria-label={t('More for Gear')}><Ellipsis size={20} aria-hidden="true" /></summary>
             <div class="gmenu">
+              <!-- Klicktest Material 18.12.2026 (B5, B6; Noah «ruhiger bauen»): three groups instead of twelve loose lines; «Change several»
+                   is gone (the button «Select» does the same); the number only where something is really open (not «Check items 650»). -->
+              <p class="gh">{t('Tidy up|gmenu')}</p>
               <!-- v0.43.0 (Wiege-Modus): weigh one thing after the other -->
               <button type="button" onclick={() => { closeMenus(); startWeigh(); }} data-gear-quick-item="weigh">{t('Record weights')}{#if toWeigh}<i class="badge num">{toWeigh}</i>{/if}</button>
               <!-- v0.47.2: "Check" was a tab; now a mode, one tap from here -->
-              <button type="button" onclick={() => { closeMenus(); startCheck(); }}>{t('Check items')}{#if toReview}<i class="badge num">{toReview}</i>{/if}</button>
-              <button type="button" onclick={() => { closeMenus(); setSelecting(true); }} data-gear-quick-item="several">{t('Change several')}</button>
+              <button type="button" onclick={() => { closeMenus(); startCheck(); }} data-gear-quick-item="check">{t('Check items')}</button>
               <!-- «Alltag sichtbar» (Noah 24.10.2026) and «Material aufräumen» (23.11.2026): the tools of Gear, one place -->
               <a href="#/gear?unused=1" data-gear-quick-item="unused">{t('Long not used')}</a>
               <button type="button" aria-pressed={finds === 'light'} onclick={() => { closeMenus(); finds = finds === 'light' ? null : 'light'; }} data-gear-quick-item="lighter">{t('Lighter alternatives')}</button>
-              <button type="button" aria-pressed={finds === 'power'} onclick={() => { closeMenus(); finds = finds === 'power' ? null : 'power'; }} data-gear-quick-item="power">{t('Power values of a device')}</button>
+              <p class="gh">{t('Bring in|gmenu')}</p>
               <a href="#/gear/import" data-gear-quick-item="import">{$stagedQ ? t('Check import') : t('Import a gear list')}{#if $stagedQ}<i class="badge num">{$stagedQ.data?.items?.length || t('Step 2')}</i>{/if}</a>
-              {#if namesN}<a href={NAMES_HASH} data-names-link>{t('English names')}<i class="badge num">{namesN}</i></a>{/if}
               <!-- Wegweiser 3 (Noah 01.11.2026): two tools of the Toolbox that belong to gear -->
               <a href="#/me/tools/barcode" data-gear-quick-item="barcode">{t('Bar code → gear')}</a>
+              <button type="button" aria-pressed={finds === 'power'} onclick={() => { closeMenus(); finds = finds === 'power' ? null : 'power'; }} data-gear-quick-item="power">{t('Power values of a device')}</button>
+              <p class="gh">{t('More|gmenu')}</p>
+              {#if namesN}<a href={NAMES_HASH} data-names-link>{t('English names')}<i class="badge num">{namesN}</i></a>{/if}
               <a href="#/me/tools/units" data-gear-quick-item="units">{t('Convert units')}</a>
               <!-- v0.66.0 (Noah 4a): «Bausteine prüfen» -->
               <a href="#/blocks/check">{t('Check building blocks')}</a>
@@ -832,7 +842,8 @@
         </ListBar>
         {#if tab === 'inventory' && view !== 'wish' && !selecting && finds}<GearFinds kind={finds} {items} onopen={(item) => (dialog = { item })} onclose={() => (finds = null)} />{/if}
         <div class="metaline">
-          <span class="sorted">{view === 'wish' && !mode ? t('Sorted: most needed first') : t('Sorted: {s}', { s: t(SORT_NAME[sort]) })}</span>
+          <!-- B3 (Klicktest Material 18.12.2026): it looked like a choice and was only text; now a tap opens «Sort and filter» -->
+          <button type="button" class="sorted link tap" onclick={() => (sheet = true)} data-explain={t('Sort and filter')}>{view === 'wish' && !mode ? t('Sorted: most needed first') : t('Sorted: {s}', { s: t(SORT_NAME[sort]) })}</button>
           {@render showAs()}
           {#if !phone.matches && tab === 'inventory' && shownAs === 'list'}
             <span class="seg bagseg" role="group" aria-label={t('Show the bag')}>
@@ -870,11 +881,13 @@
           </div>
           {/if}
           <!-- Gesamttest 20.10.2026 Design 1: the head is one line of words, so the tiles show under «All» too -->
+          <!-- B13 (Klicktest Material 18.12.2026): on a phone the tiles stay away; this one line carries the weight right above the list (the count stands in «46 of 46 items») -->
+          <p class="vline num">{formatWeight(summary.gearG)} {t('weighed|tile')}{#if summary.missing > 0}{' · '}{t('{n} not weighed', { n: summary.missing })}{/if}</p>
           <dl class="vstats">
             <div><dt>{t('Items')}</dt><dd class="num">{summary.n}</dd></div>
-            <div><dt>{t('weighed|tile')}</dt><dd class="num">{formatWeight(summary.gearG)}{#if summary.foodG > 0}<small class="food" data-food-weight>{t('+ {w} food and drink, not in it', { w: formatWeight(summary.foodG) })}</small>{/if}</dd></div>
+            <div><dt>{t('weighed|tile')}</dt><dd class="num">{formatWeight(summary.gearG)}{#if summary.foodG > 0}<small class="food" data-food-weight>{t('+ {w} food and drink, not in it', { w: formatWeight(summary.foodG) })}</small>{/if}{#if summary.missing > 0}<small class="food">{t('{n} not weighed', { n: summary.missing })}</small>{/if}</dd></div>
             {#if summary.avgTaken != null}<div><dt>{t('Ø along')}</dt><dd class="num">{summary.avgTaken}×</dd></div>{/if}
-            {#if summary.usedShare != null}<div><dt>{t('used')}</dt><dd class="num">{summary.usedShare} %</dd></div>{/if}
+            {#if summary.usedShare != null}<div><dt>{t('used|tile')}</dt><dd class="num">{summary.usedShare} %</dd></div>{/if}
           </dl>
         </section>
         {/if}
@@ -948,6 +961,10 @@
             {/each}
           </div>
           {#if mstats.months && groups.length}<div class="lgd"><DotsLegend /></div>{/if}
+          <!-- B14 (Klicktest Material 18.12.2026, Noah «14a»): with the first few items the page says what usually comes next; it goes away by itself -->
+          {#if !searching && items.length <= 5 && toWeigh > 0}
+            <p class="nextline">{t('Next up|line')} <button type="button" class="link tap" onclick={startWeigh}>{t('Record weights')}</button></p>
+          {/if}
         {:else}
           <!-- Hinweistexte (P3, Paket A): the jump «Wishlist» lands here; Impeccable moved the wishlist to the tab «Einkauf» -->
           <section class="wish" id="wish-h" tabindex="-1" aria-label={t('Shopping|tab')}>
@@ -1007,7 +1024,7 @@
         {#if showPanel && !selItem}
           <!-- Impeccable runde 2 (Material 2): no choice yet, a calm card instead of a random item -->
           <aside class="detail dnone" aria-label={t('Tap an item')} data-detail-none>
-            <p class="dnt"><b>{t('Tap an item')}</b> · {view === 'wish' ? t('On the right you see its price, why it is on the list and «Bought».') : t('On the right you see how often it was along, its year on tour and lighter alternatives.')}</p>
+            <p class="dnt"><b>{t('Tap an item')}</b> · {view === 'wish' ? t('On the right you see its price, why it is on the list and «Bought».') : t('On the right you see how often it was along, its year on tour and lighter alternatives.')} {t('The tap opens it to change; once closed, it stays on the right.')}</p>
           </aside>
         {/if}
         {#if showPanel && selItem}
@@ -1031,7 +1048,7 @@
                 </div>
               {:else}
               <!-- v0.63.0 (Noah 1a): the numbers, one line on how it comes along, then rows that fold away -->
-              <ItemLife item={selItem} {items} stats={mstats} log={mlog} {today} compact folds line={comesLine(selItem, blocks)} />
+              <ItemLife item={selItem} {items} stats={mstats} log={mlog} {today} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} compact folds line={comesLine(selItem, blocks)} />
               <div class="dacts">
                 <button type="button" class="btn hi" onclick={() => open(selItem)} data-explain={t('Open and edit')}>{t('Open|item')}</button>
                 <button type="button" class="btn" onclick={() => assignOne(selItem)}>{t('Assign …')}</button>
@@ -1233,9 +1250,12 @@
     {@const used = (usedN[rowMenu.id] ?? 0) > 0}
     <div class="rmh"><h2 id="rm-h" class="title">{nameOf(rowMenu)}</h2><span class="num">{rowMenu.weightG == null ? '–' : formatWeight(itemWeight(rowMenu))}</span></div>
     <ul>
-      <li><button type="button" onclick={() => favOne(rowMenu)}><span>{rowMenu.favorite ? t('Remove from favourites') : t('Mark as favourite')}</span></button></li>
+      <!-- «Jedes Ding hat ein ⋯» (Noah 06.12.2026): the words and the order of the app's menu: Change, Copy, Move (here: Assign), then Hide (here: Archive), Delete last.
+           Klicktest Material 18.12.2026 (A4): it began with the star and «Open», and had no Copy. -->
+      <li><button type="button" onclick={() => ((dialog = { item: rowMenu }), (rowMenu = null))} data-explain={t('Open and edit')}><span>{t('Change|item')}</span><small>{t('Change the name or the details, your history stays')}</small></button></li>
+      <li><button type="button" onclick={() => copyOne(rowMenu)}><span>{t('Copy|item')}</span><small>{t('Make a second one to change')}</small></button></li>
       <li><button type="button" onclick={() => assignOne(rowMenu)}><span>{t('Assign …')}</span><small>{t('Building block, trip, bag')}</small></button></li>
-      <li><button type="button" onclick={() => ((dialog = { item: rowMenu }), (rowMenu = null))} data-explain={t('Open and edit')}><span>{t('Open|item')}</span></button></li>
+      <li><button type="button" onclick={() => favOne(rowMenu)}><span>{rowMenu.favorite ? t('Remove from favourites') : t('Mark as favourite')}</span></button></li>
       {#if used}
         <li><button type="button" onclick={() => archiveOne(rowMenu)}><span>{t('Archive')}</span><small>{t('Status "Gone", stays in the look back')}</small></button></li>
       {:else}
@@ -1263,7 +1283,7 @@
       const key = CATEGORY[made.category] ? made.category : UNKNOWN_CATEGORY.key;
       folded[key] = false;
       keepOpen(key);
-      offerDone(t('"{name}" saved, under {cat}.', { name: nameOf(made), cat: CATEGORY[made.category] ? t(CATEGORY[made.category].name) : t('No category') }));
+      offerDone(t('"{name}" saved, under {cat}.', { name: nameOf(made), cat: CATEGORY[made.category] ? t(CATEGORY[made.category].name) : t('Other / unknown category') }));
     }}
     onplain={() => addItem()}
     onclose={() => (foto = false)}
@@ -2133,6 +2153,12 @@
     box-shadow: 0 -4px 14px var(--shadow);
     padding: 8px max(12px, calc((100vw - 1560px) / 2)) calc(8px + env(safe-area-inset-bottom));
   }
+  /* A computer: next to the sidebar, not over it (Klicktest Material 18.12.2026, A2: the bar covered «Ich · Daten, Eingang, Hilfe»). The same edge as the bottom bar of a page (MainBar). */
+  @media (min-width: 900px) and (min-height: 501px) {
+    .bulk {
+      left: 252px;
+    }
+  }
   /* Phone: above the bottom bar with its raised + button. */
   @media (max-width: 719px) {
     .bulk {
@@ -2205,6 +2231,15 @@
   }
   .gmenu a:hover {
     background: var(--paper-2);
+  }
+  .gmenu .gh {
+    margin: 6px 12px 0;
+    font-size: var(--fs-tiny);
+    color: var(--ink-3);
+    text-transform: none;
+  }
+  .gmenu .gh:first-child {
+    margin-top: 2px;
   }
   .gmenu .badge {
     font-style: normal;
@@ -2522,8 +2557,9 @@
     white-space: nowrap;
   }
   @media (max-width: 719px) {
+    /* B13: search, «View» and «…» share one row when it fits (390 px); a very narrow phone wraps them */
     .toolbar .q {
-      flex-basis: 100%;
+      flex-basis: 11rem;
     }
   }
   .gmore > summary {
@@ -2618,9 +2654,23 @@
       margin: 0;
     }
   }
+  .nextline {
+    margin: 8px 0 0;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  .vline {
+    display: none;
+    margin: 2px 0 0;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
   @media (max-width: 719px) {
     .vstats {
       display: none;
+    }
+    .vline {
+      display: block;
     }
   }
   .note {

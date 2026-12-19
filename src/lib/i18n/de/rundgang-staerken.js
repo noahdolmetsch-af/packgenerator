@@ -17,7 +17,7 @@ export default {
   'The app suggests tours that fit you and looks for huts and restaurants along the way.': 'Die App schlägt Touren vor, die zu dir passen, und sucht Hütten und Restaurants am Weg.',
   'Open a tour: the places for a stop, with «Open when you get there», and a short and a long variant as GPX.': 'Öffne eine Tour: die Orte für eine Einkehr mit «Offen, wenn du kommst» und eine kurze und eine lange Variante als GPX.',
   'Am I ready for the race?': 'Bin ich bereit für das Rennen?',
-  'The tab «Planung» lists 21 points from registration to training and shows what is done and what comes next.': 'Der Reiter «Planung» listet 21 Punkte von der Anmeldung bis zum Training und zeigt, was erledigt ist und was als Nächstes dran ist.',
+  'The tab «Race planning» lists 21 points from registration to training and shows what is done and what comes next.': 'Der Reiter «Bereit?» listet 21 Punkte von der Anmeldung bis zum Training und zeigt, was erledigt ist und was als Nächstes dran ist.',
   'This is the packing list of the sample race, made from your own gear. Every bag shows its weight.': 'Das ist die Packliste des Muster-Rennens, aus deinem eigenen Material. Jede Tasche zeigt ihr Gewicht.',
   'Do I have to tick every workout of my watch?': 'Muss ich jedes Training meiner Uhr abhaken?',
   'With a connected watch the app counts a clear workout by itself and only asks about doubtful ones.': 'Mit verbundener Uhr zählt die App ein klares Training von selbst und fragt nur bei Zweifelsfällen nach.',

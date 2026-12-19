@@ -197,6 +197,7 @@ export function pageOf(hash = '', careTab = false) {
   if (h.startsWith('#/gruppe/')) return 'gruppe'; // Gruppen-Live-Karte (Noah 25.10.2026 «b»): a friend's view of the group ride
   if (h.startsWith('#/spur-link/')) return 'spurlink'; // Paket S «Reise-Spur»: a tour's read link for the family
   if (h.startsWith('#/tour/')) return 'tour'; // «Tour» (19.10.2026): one finished tour
+  if (h.startsWith('#/dabei/')) return 'dabei'; // «Was war dabei» (18.12.2026): one tour's items as photos
   if (h.startsWith('#/spur/')) return 'spur'; // Paket S «Reise-Spur»: one tour's map, days, link and book
   if (h.startsWith('#/ride')) return 'ride';
   if (h.startsWith('#/inbox/vorgaenge')) return 'vorgaenge';
@@ -530,11 +531,17 @@ const BIKE_PAGES = {
 /** The page of the templates opened from «Mitnehmen» (`#/pack/templates?von=mitnehmen`) stays in Velos und Material under the chip «Vorlagen». */
 export const FROM_MITNEHMEN = /^#\/pack\/templates\?(?:[^#]*&)?von=mitnehmen(?:&|$)/;
 
+/**
+ * Klicktest B6 (Noah 18.12.2026): the ski side of the suggestions (`#/trips/vorschlaege/ski` and the page of one ski route, `…/sk-<n>`) belongs to the tab
+ * «Ski tours», not to «Adventures › Dreams» (the bike side keeps its place there).
+ */
+export const SKI_SUGGESTIONS = /^#\/trips\/vorschlaege\/(?:ski(?:[/?]|$)|sk-)/;
+
 // «Abenteuer» (Noah 29.11.2026): the chips under the tab «Abenteuer» of Touren; «Träume» keeps its addresses (Tourenvorschläge and Neue Gemeinden are pages of it)
 const ADVENTURE_PAGES = {
   erlebt: { label: 'Lived|tab', href: '#/trips/abenteuer', match: (h) => h.startsWith('#/trips/abenteuer') && !h.startsWith('#/trips/abenteuer/naechstes') },
   naechstes: { label: 'Up next|tab', href: '#/trips/abenteuer/naechstes', match: (h) => h.startsWith('#/trips/abenteuer/naechstes') },
-  dreams: { label: 'Dreams|tab', href: '#/trips/dreams', match: (h) => h.startsWith('#/trips/dreams') || h.startsWith('#/trips/vorschlaege') || h.startsWith('#/trips/gemeinden') },
+  dreams: { label: 'Dreams|tab', href: '#/trips/dreams', match: (h) => h.startsWith('#/trips/dreams') || (h.startsWith('#/trips/vorschlaege') && !SKI_SUGGESTIONS.test(h)) || h.startsWith('#/trips/gemeinden') },
   // «Träume und Wünsche» (Noah «1a» 13.12.2026): the one list of dreams, wishes and ideas lives under Touren › Abenteuer; its address #/me/ideen stays
   wuensche: { label: 'Dreams and wishes|tab', href: '#/me/ideen', match: (h) => h.startsWith('#/me/ideen') },
 };
@@ -601,7 +608,7 @@ export const PLACE_TABS = {
     // «Sitemap» Touren (Noah 24.11.2026 «K1-K9»): Rennen is the third tab (a place of its own since Paket U, it had only a link on the overview); Vorlagen goes to «Mehr»
     { key: 'races', label: 'Races', href: '#/race', match: (h) => h === '#/race' || h.startsWith('#/race/') || h.startsWith('#/race?') || h === '#/racecheck' || h.startsWith('#/racecheck/') || h.startsWith('#/racecheck?') },
     // «Touren neu ordnen» (Noah «4a» 12.12.2026): five tabs side by side on a phone as on a computer, Skitouren before Fahrten
-    { key: 'ski', label: 'Ski tours', href: '#/ski', match: (h) => h === '#/ski' || h.startsWith('#/ski/') || h.startsWith('#/ski?') || h === '#/mountain' || h.startsWith('#/mountain/') },
+    { key: 'ski', label: 'Ski tours', href: '#/ski', match: (h) => h === '#/ski' || h.startsWith('#/ski/') || h.startsWith('#/ski?') || h === '#/mountain' || h.startsWith('#/mountain/') || SKI_SUGGESTIONS.test(h) },
     tabWithSubs({ key: 'lookback', label: 'Rides|trips', subs: ['fahrten', 'chronik', 'hochladen', 'mehr'] }, FAHRTEN_PAGES),
     // «Ganze App neu denken» Schritt 10 (Z3, Noah 18.11.2026): Inspiration is no place of its own, it is a tab of Touren after «Rückblick»
     // (the first four tabs stay as they were: one more tap to the Rückblick pages breaks tests/e2e/tippzahl.spec.js)
@@ -686,7 +693,7 @@ export function placeOf(page, hash = '') {
   if (page === 'inspiration') return 'trips'; // Schritt 10 (Z3): a tab of Touren, next to the dreams
   if (page === 'tools') return 'trips'; // «Alles finden 2» (Noah 22.10.2026 «4a»): the toolbox is a tab of Touren
   if (['stravarides', 'insights', 'history', 'abfragen', 'analysis', 'quellen', 'sportjahr', 'sportrueckblick', 'fragen', 'wohl', 'weiss', 'weight', 'heatmap', 'neuland', 'gelernt', 'jahr'].includes(page)) return 'analysis'; // «Aktiv und Auswerten» 3a: the four pages of looking back
-  if (['trips', 'dreams', 'wuensche', 'abenteuer', 'vorschlaege', 'gemeinden', 'weg', 'tourpfad', 'between', 'pack', 'templates', 'past', 'ride', 'debrief', 'rides', 'share', 'review', 'ski', 'mountain', 'quiz', 'chronik', 'spur', 'tour', 'travel', 'stopps', 'race', 'raceplan', 'live', 'groupride', 'fuel', 'compare'].includes(page)) return 'trips'; // wetter: Paket Y, the weather to plan rides (no own tab: Touren has its 5)
+  if (['trips', 'dreams', 'wuensche', 'abenteuer', 'vorschlaege', 'gemeinden', 'weg', 'tourpfad', 'between', 'pack', 'templates', 'past', 'ride', 'debrief', 'rides', 'share', 'review', 'ski', 'mountain', 'quiz', 'chronik', 'spur', 'dabei', 'tour', 'travel', 'stopps', 'race', 'raceplan', 'live', 'groupride', 'fuel', 'compare'].includes(page)) return 'trips'; // wetter: Paket Y, the weather to plan rides (no own tab: Touren has its 5)
   if (page === 'gear' || page === 'supplies' || page === 'lend' || page === 'power' || page === 'gearimport' || page === 'favorites' || page === 'blocks' || page === 'blockcheck' || page === 'packcleanup' || page === 'wardrobe') return 'bikes'; // V5: Material is part of «Velos und Material» (tab Material)
   if (page === 'bikes' || page === 'care') return 'bikes';
   if (page === 'equipment') return 'bikes'; // 01.12.2026: the main equipment is a chip of the tab Material

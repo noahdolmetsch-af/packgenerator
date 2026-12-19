@@ -723,7 +723,7 @@
           {:else}
             <p class="ftext">
               <span>{t('On: writing to')} <strong>{folder.name}</strong>.</span>
-              <small>{folder.lastWrite ? t('Last backup {when}.', { when: new Date(folder.lastWrite).toLocaleString(locale()) }) : ''} {t('After every change the newest backup, plus one file per day.')}</small>
+              <small>{folder.lastWrite ? t('Last backup {when}.', { when: new Date(folder.lastWrite).toLocaleString(locale()) }) : ''} {t('After every change the newest backup, plus one file per day.')} {t('Day files older than 14 days are removed by the app.')}</small>
             </p>
             <button type="button" class="btn" onclick={async () => { await forgetFolder(db); refreshFolder(); }}>{t('Stop auto-backup')}</button>
           {/if}

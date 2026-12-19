@@ -7,7 +7,7 @@
   import { appendSpoken } from '../speak.js';
   import CameraButton from '../ui/CameraButton.svelte'; // P3b Teil 3: the camera wherever a photo is added
   import { closeKeep } from '../ui/keeptyped.js';
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { backClose } from '../ui/backclose.js';
   import { db } from '../db.js';
   import { RIDES, RAIN_ITEM } from '../layers.js';
@@ -28,6 +28,7 @@
   import { DOMAINS, itemDomains, domainName, EVERYWHERE } from '../domains.js';
   import { isSupply, expiryState, daysUntil } from '../supplies.js'; // Paket H: supplies with an expiry date (answer 2b)
   import { CHARGE_CATEGORIES } from '../gear.js';
+  import { suggestCategory } from './fototeil.js'; // Klicktest Material 18.12.2026 (A3, Noah «1b»): the category of a new item is only suggested
   import { suggestValues, applySuggestion, adds } from './suggestvalues.js'; // Paket H #348: values while typing a new name
   import { SKI_GROUPS, SKI_GROUP, skiGroupOf } from '../ski.js';
   import { comesOf, setStandard, setPlace, clearOptional, blockKind } from './comes.js';
@@ -94,6 +95,19 @@
     Object.assign(draft, applySuggestion($state.snapshot(draft), sug.values));
     sugOff = draft.name.trim();
   }
+  // Noah «1b» 18.12.2026 (Klicktest Material A3): a new item needs only a name. The category is suggested from the name and
+  // preselected until the person picks one; with no suggestion it stays empty and the item shows under «Ohne Kategorie».
+  let catTouched = $state(false);
+  let catAuto = $state('');
+  $effect(() => {
+    if (!isNew || readOnly || catTouched) return;
+    const name = draft.name;
+    const cur = untrack(() => draft.category);
+    if (cur && cur !== catAuto) return; // a category from a preset (Copy) stays
+    const found = suggestCategory({ name }, untrack(() => items))?.category ?? '';
+    if (found !== cur) draft.category = found;
+    catAuto = found;
+  });
   let error = $state('');
   let dialog;
   // v0.23.0 (AP08): a new item asks only for name, category, status and weight; everything else
@@ -279,7 +293,7 @@
     checkAll(
       {
         name: [draft.name, { field: t('a name|field'), example: t('Rain jacket'), required: true }],
-        ...(!CATEGORY[draft.category] && (isNew || draft.category !== item?.category) ? { category: [null, { field: t('a category|field'), example: t('On-bike clothing'), kind: 'choice', required: true }] } : {}),
+        ...(!isNew && !CATEGORY[draft.category] && draft.category !== item?.category ? { category: [null, { field: t('a category|field'), example: t('On-bike clothing'), kind: 'choice', required: true }] } : {}),
         grams: [draft.grams, { field: t('Weight'), example: '320', kind: 'int', min: 1, max: 30000 }],
         qty: [draft.qty, { field: t('Quantity'), example: '2', kind: 'int', min: 1, max: 999, required: true }],
         coldBelow: [draft.coldBelow, { field: t('Colder than'), example: '10', kind: 'number', min: -40, max: 40 }],
@@ -876,8 +890,8 @@
 {/snippet}
 
 {#snippet categoryField()}
-  <Field id="it-cat" label={t('Category')} error={errors.category}>
-    {#snippet children(f)}<select class="sel" {...f.attrs} bind:value={draft.category}>
+  <Field id="it-cat" label={t('Category')} error={errors.category} from={isNew && catAuto && draft.category === catAuto ? t('Suggestion from the name. Change it if it is wrong.') : ''}>
+    {#snippet children(f)}<select class="sel" {...f.attrs} bind:value={draft.category} onchange={() => (catTouched = true)}>
       {#if !CATEGORY[draft.category]}<option value={draft.category} disabled>{draft.category ? draft.category : t('Choose a category')}</option>{/if}
       {#each choosable(item?.category) as c (c.key)}<option value={c.key}>{t(c.name)}</option>{/each}
     </select>{/snippet}
@@ -908,7 +922,7 @@
 {/snippet}
 
 {#snippet lifeBody()}
-  <ItemLife item={$liveQ ?? item} items={allItems} stats={life.stats} log={life.log} {today} weight={false} />
+  <ItemLife item={$liveQ ?? item} items={allItems} stats={life.stats} log={life.log} {today} weight={false} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} />
 {/snippet}
 
 <!-- v0.72.0 (Noah 1a): the rows in Noah's order: weight, where, blocks, weather, its history, name …, templates. -->

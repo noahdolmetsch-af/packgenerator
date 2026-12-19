@@ -13,6 +13,14 @@ export function outOfSight(rect, vh) {
   return rect.top < 0 || rect.bottom > vh;
 }
 
+/**
+ * A message with no words is only a place held free for one (a sheet writes `<p role="alert">{error}</p>` at its foot from the start).
+ * It is not «caused by you»: bringing it into view scrolled a freshly opened sheet down to its foot (Klicktest Material 18.12.2026, A1).
+ */
+export function isEmptyAlert(el) {
+  return !(el?.textContent ?? '').trim();
+}
+
 /** The messages in a node that was just added: itself and what it holds. */
 export function alertsIn(node) {
   if (!node || node.nodeType !== 1) return [];
@@ -28,6 +36,7 @@ export function installAlertSeen(doc = document, win = window, now = () => perfo
   for (const e of evs) doc.addEventListener(e, mark, true);
   const look = (el) => {
     if (!el.isConnected || now() - last > SINCE_TAP_MS) return;
+    if (isEmptyAlert(el)) return; // nothing to read yet: the sheet stays where it opened
     if (el.closest('[data-error-page]')) return; // the page that tells the app broke is not a message to a form
     if (!outOfSight(el.getBoundingClientRect(), win.innerHeight)) return;
     el.scrollIntoView({ block: 'nearest', behavior: stillWanted(win) ? 'auto' : 'smooth' });

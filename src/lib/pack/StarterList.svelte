@@ -10,13 +10,14 @@
   import { db } from '../db.js';
   import { touched } from '../trips.js';
   import { domainOf, inDomain } from '../domains.js';
-  import { starterRows, startersFor } from '../startlists.js';
+  import { starterRows, startersFor, fillPlan } from '../startlists.js';
+  import { starterAsk } from './starteroffen.svelte.js';
   import { kindText } from '../sports.js';
   import { t, nameOf } from '../i18n.svelte.js';
   import { ListChecks, ChevronRight } from '@lucide/svelte';
   import ItemDialog from '../gear/ItemDialog.svelte';
 
-  let { trip, items = [], onadd, onremove, fixed = false } = $props();
+  let { trip, items = [], onadd, onremove, onfill = null, fixed = false } = $props();
 
   const domain = $derived(domainOf(trip));
   const skip = $derived(new Set(trip?.starterSkip ?? []));
@@ -25,6 +26,16 @@
   let open = $state(false);
   let el = $state();
   let wish = $state(null);
+  // Klicktest A1: one tap takes along what you have and makes what you do not have yet.
+  const plan = $derived(fillPlan(domain, items, trip?.entries ?? [], trip?.starterSkip ?? [], (i) => inDomain(i, domain)));
+  const planN = $derived(plan.take.length + plan.make.length);
+  let seen = starterAsk.n;
+  $effect(() => {
+    if (starterAsk.n !== seen) {
+      seen = starterAsk.n;
+      open = true;
+    }
+  });
 
   $effect(() => {
     if (open && el && !el.open) el.showModal();
@@ -54,6 +65,10 @@
   <dialog use:backClose class="calm-sheet st-sheet" bind:this={el} onclose={() => (open = false)} aria-labelledby="st-h">
     <header><h2 id="st-h">{t('Suggestion list {sport}', { sport: kindText(trip, t) })}</h2><button type="button" class="text-button" onclick={() => el.close()}>{t('Close')}</button></header>
     <p class="sub">{t('What usually belongs on this kind of trip. Tick what you take: it goes on your packing list. Only a suggestion.')}</p>
+    {#if onfill && !fixed && planN}
+      <button type="button" class="primary st-all" onclick={() => onfill(plan)}>{t('Take everything along ({n})', { n: planN })}</button>
+      <p class="sub st-allhint">{plan.make.length ? t('What you have goes on the list; what is missing is made as your own item. Everything can be undone.') : t('What you have goes on the list. Can be undone.')}</p>
+    {/if}
     <ul class="st">
       {#each rows as r (r.line.name)}
         {@const off = skip.has(r.line.name)}
@@ -95,4 +110,6 @@
   .miss { padding-left: 34px; }
   .st li.off .nm { color: var(--ink-3); text-decoration: line-through; }
   .skip { margin-left: auto; }
+  .st-all { width: 100%; margin: 4px 0 6px; }
+  .st-allhint { margin: 0 0 8px; }
 </style>

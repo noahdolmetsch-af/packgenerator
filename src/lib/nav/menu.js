@@ -17,7 +17,7 @@ export const PAGE_GROUPS = [
     rows: [
       // Gesamttest 20.10.2026 B3 (Noah «3a»): Touren › Fahrten, every Strava activity
       { id: 'rides', title: 'Rides from Strava', href: '#/trips/rides', icon: 'route', words: 'rides fahrten strava activities aktivitäten aktivität activity abgeschlossene touren completed rides runs läufe wanderungen hikes commute arbeitsweg' },
-      { id: 'templates', title: 'Templates', href: '#/pack/templates', icon: 'file', words: 'templates template vorlagen vorlage kits kit packing lists packlisten packliste' },
+      { id: 'templates', title: 'Templates', href: '#/pack/templates', icon: 'file', words: 'templates template vorlagen vorlage meine vorlagen kits kit packing lists packlisten packliste set sets packset packsets setup setups packliste speichern merken gespeichert wiederverwenden wiederverwendbar tourvorlage packvorlage save reuse saved' },
       // v0.49.0 R1 (Noah 4a): one page «Rückblick» (the last ride, the 12 months, trips compared);
       // «Letzte 12 Monate» and «Touren vergleichen» are parts of it, their words find it.
       { id: 'debriefs', title: 'Rides|trips', href: '#/debrief', icon: 'chart', words: 'rides fahrten fahrt look back rückblick rückblicke debriefs debrief last 12 months letzte 12 monate review jahr year jahresrückblick statistik statistics numbers zahlen compare vergleichen vergleich trend' },

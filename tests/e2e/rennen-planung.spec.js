@@ -10,10 +10,9 @@ test('Race planning: the first tab lists 21 points, a tick stays, a row leads to
   await page.locator('[data-race-sample-open]').click();
   await expect(page).toHaveURL(/#\/race\/race-sample$/);
   await expect(page.locator('h1')).toHaveText(T('Sample race 1000'));
-  // the first tab is «Planung»; the race still opens on «Plan»
+  // the first tab is «Planung» and the race opens on it (Noah «1-5a» 18.12.2026; before it opened on «Plan»)
   await expect(page.locator('[data-race-tab]').first()).toHaveAttribute('data-race-tab', 'planung');
-  await expect(page.locator('[data-race-tab="plan"]')).toHaveAttribute('aria-current', 'page');
-  await page.locator('[data-race-tab="planung"]').click();
+  await expect(page.locator('[data-race-tab="planung"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('[data-planung]')).toBeVisible();
   await expect(page.locator('[data-planung-group]')).toHaveCount(4);
   await expect(page.locator('[data-planung-point]')).toHaveCount(21);
@@ -70,7 +69,7 @@ test('Race planning: own list of bottles, a note and a reminder that lands in th
   await sheet.locator('[data-planung-when="3d"]').click();
   await expect(sheet.locator('[data-planung-due]')).toBeVisible();
   await expect(sheet.locator('[data-planung-when="3d"]')).toHaveAttribute('aria-pressed', 'true');
-  await sheet.getByRole('button', { name: T('Done') }).last().click();
+  await sheet.getByRole('button', { name: T('Close') }).first().click();
   // the row shows the state and the bell, and it all stays after reloading
   const row = page.locator('[data-planung-point="bottles"]');
   await expect(row).toHaveAttribute('data-state', 'begun');
@@ -87,7 +86,7 @@ test('Race planning: own list of bottles, a note and a reminder that lands in th
   // taking the reminder back removes the to-do again
   await page.locator('[data-planung-open="bottles"]').click();
   await page.locator('[data-planung-sheet="bottles"] [data-planung-when="3d"]').click();
-  await page.locator('[data-planung-sheet="bottles"]').getByRole('button', { name: T('Done') }).last().click();
+  await page.locator('[data-planung-sheet="bottles"]').getByRole('button', { name: T('Close') }).first().click();
   await expect(page.locator('[data-planung-point="bottles"] [data-planung-bell]')).toHaveCount(0);
   const after = await page.evaluate(async () => {
     const open = indexedDB.open('pack-generator');
@@ -151,7 +150,7 @@ test('Race planning: take over from another race, choose what comes along, and u
   await expect(sheet.locator('[data-planung-list] li')).toHaveCount(2);
   await expect(sheet.locator('[data-planung-list] input[type="checkbox"]:checked')).toHaveCount(0);
   await expect(sheet.locator('[data-planung-note]')).toHaveValue('');
-  await sheet.getByRole('button', { name: T('Done') }).last().click();
+  await sheet.getByRole('button', { name: T('Close') }).first().click();
   // undo puts everything back as it was, and the to-do goes again
   await page.getByRole('button', { name: T('Undo'), exact: true }).first().click();
   await expect(page.locator('[data-planung-point="hygiene"]')).toHaveAttribute('data-state', 'open');
@@ -181,7 +180,7 @@ test('Race planning: keep a state under a name, put it back, rename and delete i
   await sheet.locator('[data-planung-snap-add] button').click();
   await expect(sheet.locator('[data-planung-snap]')).toHaveCount(1);
   await expect(sheet.locator('[data-planung-snap] .pst-name')).toHaveValue('Vor dem Training');
-  await sheet.getByRole('button', { name: T('Done') }).last().click();
+  await sheet.getByRole('button', { name: T('Close') }).first().click();
   await expect(page.locator('[data-planung-snaps-open]')).toContainText('(1)');
   // change the planning, then put the kept state back: the tick is there again; Undo takes it away
   await hygiene.locator('.pl-st').click();
@@ -239,7 +238,7 @@ test('Race planning: the points Training, Very long days and Night rides show wh
   const sheet = page.locator('[data-planung-sheet="long"]');
   await expect(sheet.locator('[data-planung-seen]')).toContainText(T('From your rides'));
   await expect(sheet.locator('[data-planung-seen]')).toContainText('142');
-  await sheet.getByRole('button', { name: T('Done') }).last().click();
+  await sheet.getByRole('button', { name: T('Close') }).first().click();
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(1);
 });
@@ -295,7 +294,7 @@ test('Race planning: the briefing sheet carries the lists and notes of the plann
   await add.locator('input[type="text"]').fill('Trinkflasche Beispiel');
   await add.locator('input[type="number"]').fill('0.75');
   await add.getByRole('button').click();
-  await sheet.getByRole('button', { name: T('Done') }).last().click();
+  await sheet.getByRole('button', { name: T('Close') }).first().click();
   // the sheet names the bottle with its litres
   await page.goto('./#/race/brief/race-sample');
   const mine = page.locator('[data-brief-planung]');

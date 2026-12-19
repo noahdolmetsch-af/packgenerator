@@ -275,6 +275,27 @@ export function matches(item, { q = '', category = '', role = '', fav = false, d
   return hay.includes(text);
 }
 
+/** Is the search text in the item's own words (name, brand, model, number), not only in its category or bag? */
+export function nameHit(item, q = '') {
+  const text = q.trim().toLowerCase();
+  if (!text) return false;
+  return [item.name, item.brand, item.model, item.artNo, item.id, item.nameDe].filter(Boolean).join(' ').toLowerCase().includes(text);
+}
+
+/**
+ * Klicktest Material 18.12.2026 (B8, Noah «ruhiger bauen»): a search for «Regen» also finds everything under the category
+ * «Regen & Kälte». The things with the word in their own name come first, in the group and between the groups; the order
+ * is otherwise unchanged. Without a search text, or when no item has the word in its name, nothing moves.
+ */
+export function rankByName(groups, q = '') {
+  if (!q.trim() || !groups.some((g) => g.items.some((i) => nameHit(i, q)))) return groups;
+  const ranked = groups.map((g) => {
+    const hits = g.items.filter((i) => nameHit(i, q));
+    return { g: { ...g, items: [...hits, ...g.items.filter((i) => !nameHit(i, q))] }, n: hits.length };
+  });
+  return [...ranked.filter((r) => r.n > 0), ...ranked.filter((r) => r.n === 0)].map((r) => r.g);
+}
+
 /**
  * v0.27.0 (Noah 1a): items whose category the app does not know (e.g. "clothing" from someone else's
  * import) are collected at the end, so nothing is invisible.
@@ -338,6 +359,27 @@ export function itemDraft(item, preset = {}) {
   return item
     ? { ...item, role: item.role ?? '', model: item.model ?? '', grams: item.weightG ?? '', domains: item.domains?.length ? item.domains : ['bikepacking'], favNote: item.favNote ?? '', ...layerFields(item), ...storeFields(item) }
     : { id: '', name: '', brand: '', model: '', category: '', grams: '', qty: 1, defaultBag: 'top', ownership: 'owned', role: '', note: '', sets: [], domains: ['bikepacking'], ...preset, ...layerFields(preset), ...storeFields(preset) };
+}
+
+/**
+ * «Copy» in the menu of a row (Klicktest Material 18.12.2026, A4): what a second piece of the same kind starts with, as the
+ * preset of the window for a new item. The ID, the photo, the article number, the star and the history stay with the original.
+ */
+export function copyPreset(item, name) {
+  return {
+    name,
+    brand: item.brand ?? '',
+    model: item.model ?? '',
+    category: item.category ?? '',
+    grams: item.weightG ?? '',
+    qty: item.qty ?? 1,
+    defaultBag: item.defaultBag ?? 'top',
+    ownership: item.ownership === 'gone' ? 'owned' : (item.ownership ?? 'owned'),
+    role: item.role ?? '',
+    note: item.note ?? '',
+    sets: [...(item.sets ?? [])],
+    domains: item.domains?.length ? [...item.domains] : ['bikepacking'],
+  };
 }
 
 const numOrNull = (v) => (v == null || String(v).trim() === '' || !Number.isFinite(Number(String(v).replace(',', '.'))) ? null : Number(String(v).replace(',', '.')));

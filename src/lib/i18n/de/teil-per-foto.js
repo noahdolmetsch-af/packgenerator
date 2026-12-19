@@ -23,7 +23,7 @@ export default {
   'Suggestion: your other items of this brand are here.': 'Vorschlag: Deine anderen Teile dieser Marke liegen hier.',
   'Suggestion from the name. Change it if it is wrong.': 'Vorschlag aus dem Namen. Ändere ihn, wenn er nicht stimmt.',
   'The printing says about {g} g. Weighing is more exact: do that later in «Weigh items».': 'Auf dem Teil steht etwa {g} g. Wiegen ist genauer: das machst du später mit «Teile wiegen».',
-  'Only the name is a must. The rest can follow later, for example with «Change several».': 'Nur der Name ist nötig. Der Rest kann später folgen, zum Beispiel mit «Mehrere ändern».',
+  'Only the name is a must. The rest can follow later, for example with «Select».': 'Nur der Name ist nötig. Der Rest kann später folgen, zum Beispiel mit «Auswählen».',
   'Save, next item': 'Speichern, nächstes Teil',
   'No category': 'Keine Kategorie',
 };
