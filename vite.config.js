@@ -138,6 +138,10 @@ export default defineConfig({
         // v0.44.1 (AP22): the Latin fonts too (about 350 KB), else offline the app falls back to the system font.
         // Paket NE: mjs too (the PDF reader's worker), so PDFs in notes open offline.
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,webmanifest}', '**/*-latin-*.woff2'],
+        // Noah «3b» 19.12.2026 (Thread «App kleiner und schlanker machen»): the PDF reader (pdf.js and its worker) and the HEIC
+        // photo converter are about 3.2 MB raw and used rarely; they are not stored at install time but on first use (runtime
+        // rule below), so the phone keeps 3 MB less in the app files and every update downloads less.
+        globIgnores: ['assets/heic2any-*.js', 'assets/pdf-*.js', 'assets/pdf.worker.min-*.mjs'],
         // v0.68.0: the one app bundle passed Workbox's default 2 MiB; without this it would not be stored
         // on the device and the app would not start offline. 4 MiB leaves room.
         // v0.135.0 «Paket 2» (Meditation, Timer, Training, Rechnungen): the bundle passed 4 MiB (about 4.4 MB);
@@ -150,6 +154,13 @@ export default defineConfig({
         // /api/… (the Google and Strava logins come back to /api/…/callback and would land in the app instead).
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
+          {
+            // The rarely used big tools left out of the install-time cache above: stored the first time they are opened,
+            // so they work offline from then on. Hashed names; the oldest entries go when a new version brings new ones.
+            urlPattern: /\/assets\/(heic2any|pdf|pdf\.worker\.min)-[^/]+\.m?js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'pg-werkzeuge', expiration: { maxEntries: 8 }, cacheableResponse: { statuses: [200] } },
+          },
           {
             // «Bilder bei jeder Neuheit» (Noah 23.11.2026): the pictures of «What is new» (public/news/) are not in the install-time
             // cache (globPatterns has no webp, they would be megabytes); a picture seen once stays, so the card reads the same offline.

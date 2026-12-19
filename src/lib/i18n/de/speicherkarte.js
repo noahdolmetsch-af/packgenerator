@@ -22,6 +22,7 @@ export default {
   'AI models on this device': 'KI-Modelle auf diesem Gerät',
   'Picture recognition': 'Bilderkennung',
   'Cut-out tool': 'Freistellen-Werkzeug',
+  'Rare tools, loaded on first use (PDF reader, photo converter)': 'Selten gebrauchte Werkzeuge, beim ersten Gebrauch geladen (PDF-Leser, Foto-Umwandler)',
   'Fonts': 'Schriften',
   'Files shared to the app, not opened yet': 'An die App geteilte Dateien, noch nicht geöffnet',
   'Copies before updates': 'Vor Updates',
