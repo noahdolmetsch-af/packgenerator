@@ -23,6 +23,7 @@
   import { newNote } from '../notes.js';
   import { compareLoad, filterLinks, linkYears, racesOf, domainOf, logView } from '../rig.js';
   import { setupOf, setupCalc, lastUsedId } from '../setups.js';
+  import { TEMPLATES_KEY } from '../templates.js';
   import { Plus, Camera, ChevronRight, Star, ExternalLink, Flag, Bike, Pencil, X } from '@lucide/svelte';
   import RigBike from './RigBike.svelte';
   import RigArt from './RigArt.svelte';
@@ -52,12 +53,15 @@
   const itemsQ = liveQuery(() => db.items.toArray());
   const bagsQ = liveQuery(() => db.containers.toArray());
   const linksQ = liveQuery(() => db.settings.get('rigLinks'));
+  const tplQ = liveQuery(() => db.settings.get(TEMPLATES_KEY));
   const kmQ = liveQuery(() => db.kmBook.toArray());
   const debriefsQ = liveQuery(() => db.debriefs.toArray());
   const today = localDay();
 
   const bikes = $derived(sortBikes($bikesQ ?? []));
   const bike = $derived(bikes.find((b) => b.id === bikeId) ?? bikes[0]);
+  // «Velo und Taschen» (Noah «5a» 19.12.2026): the templates that take this bike and its bags; one opens directly
+  const bikeTpls = $derived(($tplQ?.value ?? []).filter((x) => !x.archivedAt && bike && x.bikeId === bike.id));
   const links = $derived($linksQ?.value ?? []);
   const trips = $derived($tripsQ ?? []);
 
@@ -220,6 +224,7 @@
         <p class="hint">{t('The plan shows which bag sits where once a packing list with this bike has bags.')}</p>
       {/if}
       <a class="more" href={bikesHash({ tab: 'rig', view: 'bags', bike: bike.id })}>{t('Whole bag plan')}<ChevronRight size={16} aria-hidden="true" /></a>
+      <a class="more" data-rig-tpl href={bikeTpls.length === 1 ? `#/pack/templates/${encodeURIComponent(bikeTpls[0].id)}` : '#/pack/templates'}>{bikeTpls.length === 1 ? t('Bags in the template «{name}»', { name: bikeTpls[0].name }) : bikeTpls.length ? tn(bikeTpls.length, 'Bags in {n} template', 'Bags in {n} templates') : t('Bike and bags per template')}<ChevronRight size={16} aria-hidden="true" /></a>
     </section>
   </div>
 

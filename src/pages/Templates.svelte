@@ -49,6 +49,7 @@
   import { tplByBike } from '../lib/templates.js';
   import TemplateEdit from './TemplateEdit.svelte';
   import TemplateNew from './TemplateNew.svelte';
+  import Aufraeumen from '../lib/tpl/Aufraeumen.svelte';
   import { t, tn } from '../lib/i18n.svelte.js';
 
   // #/pack/templates/<id> opens one template; #/pack/templates/new?area=… a new one.
@@ -274,6 +275,8 @@
             </ul>
           </Section>
         {/if}
+        <!-- Aufräumen (Noah «1-5a» 19.12.2026): only when the app found something to tidy -->
+        <Aufraeumen {items} {setsValue} templates={all} {trips} />
       </aside>
     </div>
     <!-- Persönliches Lernen Idee 5 (Noah 04.11.2026 «5a»): what worked on a good tour, kept as a recipe -->

@@ -770,6 +770,7 @@ import veloideen from './veloideen.js';
 import einheitenWoche from './einheiten-woche.js';
 import heuteAufraeumen from './heute-aufraeumen.js';
 import velosAufraeumen from './velos-aufraeumen.js';
+import vorlagenAufraeumen from './vorlagen-aufraeumen.js';
 import ichVierGruppen from './ich-vier-gruppen.js';
 import koerperBanner from './koerper-banner.js';
 import AUTO from './auto.gen.js';
@@ -1206,6 +1207,7 @@ const ORDERED = [
   einheitenWoche,
   heuteAufraeumen,
   velosAufraeumen,
+  vorlagenAufraeumen,
   ichVierGruppen,
   koerperBanner,
   applehealth,

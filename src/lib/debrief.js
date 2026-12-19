@@ -16,7 +16,7 @@ import { isTestTrip, isArchived } from './testname.js';
 import { isInventory, CLOTHING_CATEGORIES } from './gear.js';
 import { t, nameOf } from './i18n.svelte.js';
 import { own } from './ownlive.svelte.js';
-import { NEVER_USED_MIN } from './neverused.js';
+import { NEVER_USED_MIN, gearKnown } from './neverused.js';
 import { domainOf, hasBike } from './domains.js';
 import { nameOf as listName } from './applists.js';
 import { localDay } from './localday.js';
@@ -458,11 +458,11 @@ export function templateHints(tpl, trips, debriefs, items, { all = false } = {})
   for (const itemId of have) {
     const item = byId[itemId];
     if (!item || alwaysKeep(item)) continue;
-    const counted = rows.filter(({ t: tr }) => onTrip(tr, itemId) && weatherCounts(item, tr));
+    const counted = rows.filter(({ d, t: tr }) => onTrip(tr, itemId) && weatherCounts(item, tr) && gearKnown(d));
     const streak = [];
     for (const { d, t: tr } of rows) {
       if (missed(d, itemId)) break; // missing on a newer trip: it was needed
-      if (!onTrip(tr, itemId) || !weatherCounts(item, tr)) continue; // skipped, not counted
+      if (!onTrip(tr, itemId) || !weatherCounts(item, tr) || !gearKnown(d)) continue; // skipped, not counted (Noah «1a» 19.12.2026: no answer about the gear)
       if (d.items?.[itemId] !== 'unused') break;
       streak.push(tr);
     }

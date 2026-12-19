@@ -8,7 +8,7 @@
  */
 import { isInventory, isConsumable } from './gear.js';
 import { t, nameOf } from './i18n.svelte.js';
-import { NEVER_USED_MIN } from './neverused.js';
+import { NEVER_USED_MIN, gearState } from './neverused.js';
 import { SOLVES, solvesOf, solveScore, favWhy } from './einzeln/material.js';
 
 const g = (item, qty = 1) => (item?.weightG == null ? 0 : item.weightG * (qty || item.qty || 1));
@@ -24,19 +24,22 @@ export function debriefedTrips(trips, debriefs) {
 }
 
 /**
- * Usage per item over all finished debriefs: { [itemId]: { taken, used, unused, broken, missing, trips: [title] } }.
+ * Usage per item over all finished debriefs: { [itemId]: { taken, used, unused, open, broken, missing, trips: [title] } }.
  * An item on the trip counts as used unless the debrief says "not used" (broken counts as used).
+ * Noah «1a» 19.12.2026: a debrief without an answer about the gear (gearKnown) counts the item as taken and open,
+ * neither used nor unused.
  */
 export function itemUsage(trips, debriefs) {
   const out = {};
-  const row = (id) => (out[id] ??= { taken: 0, used: 0, unused: 0, broken: 0, missing: 0, trips: [] });
+  const row = (id) => (out[id] ??= { taken: 0, used: 0, unused: 0, open: 0, broken: 0, missing: 0, trips: [] });
   for (const { d, t } of debriefedTrips(trips, debriefs)) {
     for (const id of new Set((t.entries ?? []).map((e) => e.itemId))) {
       const r = row(id);
-      const state = d.items?.[id];
+      const state = gearState(d, id);
       r.taken++;
       r.trips.push(t.title);
-      if (state === 'unused') r.unused++;
+      if (state === null) r.open++;
+      else if (state === 'unused') r.unused++;
       else r.used++;
       if (state === 'broken') r.broken++;
     }
@@ -92,15 +95,16 @@ export function trend(rows) {
 
 /**
  * Dead weight (Noah 6a): owned items taken on at least NEVER_USED_MIN (v0.144.0 RE: 3, was 2) debriefed trips and never used, heaviest
- * first; then "rarely used": used on at most a third of 3 or more trips.
+ * first; then "rarely used": used on at most a third of 3 or more trips. Since Noah «1a» 19.12.2026 only answered
+ * trips count (u.used + u.unused; u.open are trips without an answer about the gear).
  * Returns { dead: [{ item, u, g }], rare: [{ item, u, g }], deadG }.
  */
 export function deadWeight(items, usage) {
   const rows = items
     .filter((i) => isInventory(i) && usage[i.id])
     .map((item) => ({ item, u: usage[item.id], g: g(item) }));
-  const dead = rows.filter((r) => r.u.taken >= NEVER_USED_MIN && r.u.used === 0).sort((a, b) => b.g - a.g || a.item.name.localeCompare(b.item.name));
-  const rare = rows.filter((r) => r.u.taken >= 3 && r.u.used > 0 && r.u.used / r.u.taken <= 1 / 3).sort((a, b) => b.g - a.g);
+  const dead = rows.filter((r) => r.u.unused >= NEVER_USED_MIN && r.u.used === 0).sort((a, b) => b.g - a.g || a.item.name.localeCompare(b.item.name));
+  const rare = rows.filter((r) => r.u.used + r.u.unused >= 3 && r.u.used > 0 && r.u.used / (r.u.used + r.u.unused) <= 1 / 3).sort((a, b) => b.g - a.g);
   return { dead, rare, deadG: dead.reduce((s, r) => s + r.g, 0) };
 }
 

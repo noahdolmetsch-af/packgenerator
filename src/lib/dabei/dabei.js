@@ -9,6 +9,7 @@
  * Tested in tests/dabei.test.js.
  */
 import { packedList } from '../review/ganz.js';
+import { gearState } from '../neverused.js';
 
 const done = (d) => !!d && d.status === 'done';
 
@@ -31,7 +32,7 @@ export function snapOf(trip, debrief, items = [], containers = []) {
       g: x.g ?? null,
       photo: x.photo ?? byId[x.id]?.photo ?? '',
       category: byId[x.id]?.category ?? null,
-      state: done(debrief) ? (debrief.items?.[x.id] === 'unused' ? 'unused' : 'used') : null,
+      state: done(debrief) && gearState(debrief, x.id) ? (gearState(debrief, x.id) === 'unused' ? 'unused' : 'used') : null, // Noah «1a» 19.12.2026: no answer, no mark
     })),
   }));
   return { kept, bags, n: bags.reduce((s, b) => s + b.items.length, 0), photos: bags.reduce((s, b) => s + b.items.filter((x) => x.photo).length, 0) };
@@ -51,7 +52,8 @@ export function tripsWith(itemId, trips = [], debriefs = [], today = '9999-12-31
     const kept = !!d && Array.isArray(d.packed) && d.packed.length > 0;
     const on = kept ? d.packed.some((b) => b.items?.some((x) => x.id === itemId)) : (tr.entries ?? []).some((e) => e.itemId === itemId);
     if (!on) continue;
-    out.push({ id: tr.id, title: tr.title ?? '', date: tr.startDate, state: d ? (d.items?.[itemId] === 'unused' ? 'unused' : 'used') : null, kept });
+    const st = d ? gearState(d, itemId) : null;
+    out.push({ id: tr.id, title: tr.title ?? '', date: tr.startDate, state: st ? (st === 'unused' ? 'unused' : 'used') : null, kept });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
 }

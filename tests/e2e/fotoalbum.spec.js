@@ -50,7 +50,8 @@ test('Fotoalbum: add photos, give one a place, by place, delete with Undo, no ph
   await page.getByTestId('ask-delete').getByRole('button', { name: T('Delete'), exact: true }).click();
   await expect(root.locator('[data-album-photo="album"]')).toHaveCount(1);
   // B22 (Noah 27.10.2026): earlier notes stay; the newest one (.rtoast) undoes the delete
-  await page.locator('.rtoast').getByRole('button', { name: T('Undo') }).click();
+  // the note of the delete, chosen by its words: the older note «2 photos added» has an Undo too and takes both photos away
+  await page.locator('.rtoast').filter({ hasText: /gelöscht/ }).getByRole('button', { name: T('Undo') }).click();
   await expect(root.locator('[data-album-photo="album"]')).toHaveCount(2);
   expect(await noSideScroll(page)).toBe(true);
   // a bike photo comes by itself: it opens its bike

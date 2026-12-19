@@ -5,6 +5,7 @@ export default {
   'This week|tab': 'Diese Woche',
   'Plan the week|tab': 'Woche planen',
   'Holidays|tab': 'Ferien',
+  'Away|week': 'Abwesend',
   'Everything you own, clothes, building blocks, shopping': 'Alles, was du hast, Kleider, Bausteine, Einkauf',
   // kinds
   'Sport and training plan': 'Sport + Trainingsplan',
