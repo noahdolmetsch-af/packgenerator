@@ -20,6 +20,7 @@
   import { localDay } from '../lib/localday.js';
   import '../lib/ich/ich.css';
 
+  let { embedded = false } = $props(); // inside «Help and functions» (Noah «1a» 19.12.2026): the page head and the way back to the list stay with the host
   const full = buildMap();
   let q = $state('');
   let filter = $state('all');
@@ -61,7 +62,9 @@
 {/snippet}
 
 <div class="am-page ich-page" data-appmap>
+  {#if !embedded}
   <VeloHead crumbs={[{ label: t('Me|place'), href: '#/me' }]} title={t('Map of the app')} sub={t('Every place of the app and what lives there')} />
+  {/if}
 
   <div class="ich-main">
     <section class="ich-sec" aria-labelledby="am-h">
@@ -85,7 +88,9 @@
           <button type="button" class="am-chip" class:on={filter === f.key} aria-pressed={filter === f.key} onclick={() => (filter = f.key)} data-am-filter={f.key}>{t(f.label)}</button>
         {/each}
       </div>
-      <p class="am-help"><a href="#/features" data-am-catalogue>{t('Functions by situation, with search ›')}</a></p>
+      {#if !embedded}
+  <p class="am-help"><a href="#/features" data-am-catalogue>{t('Functions by situation, with search ›')}</a></p>
+      {/if}
       <input class="am-search" type="search" bind:value={q} placeholder={t('Search the map')} aria-label={t('Search the map')} data-am-search />
 
       {#each shown as g (g.key)}

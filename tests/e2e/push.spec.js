@@ -48,7 +48,9 @@ test('Ich: the row leads to «Erinnerungen aufs Handy»; all off at the start; a
   // Ich aufräumen (Noah 24.11.2026): Ich has one row «Erinnerungen und Hinweise»; «Erinnerungen aufs Handy» is one tap further, on that page
   await page.locator('main [data-row="reminders"]').click();
   await page.locator('main [data-push-link]').click();
-  await expect(page.getByRole('heading', { name: T('Reminders on the phone'), level: 1 })).toBeVisible();
+  // since «Erinnerungen eine Seite» (Noah «2a» 19.12.2026) the page is «Erinnerungen» and «Aufs Handy» is its open row
+  await expect(page.getByRole('heading', { name: T('Reminders'), level: 1 })).toBeVisible();
+  await expect(page.locator('[data-er-row="phone"]')).toHaveAttribute('data-open', 'true');
   const box = page.locator('[data-push-page]');
   const main = box.locator('[data-push-main]');
   await expect(main).not.toBeChecked();

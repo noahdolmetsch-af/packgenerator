@@ -8,6 +8,7 @@
    * Everything comes through /api/news; offline the last answer stays, with its time.
    */
   import { liveQuery } from 'dexie';
+  let { embedded = false } = $props(); // inside the one page «Reminders» (Noah «2a» 19.12.2026): its head and tabs stay with the host
   import AreaIntro from '../lib/intro/AreaIntro.svelte'; // «Anleitungen überall»: the guide of this page (lib/guides.js)
   import { untrack } from 'svelte';
   import { RefreshCw, Plus, Pencil, Trash2, ExternalLink, TriangleAlert, Mountain, Route } from '@lucide/svelte';
@@ -90,9 +91,11 @@
 </script>
 
 <section class="hw" data-page="hinweise">
-  <Crumbs crumbs={[{ label: t('Me|place'), href: '#/me' }]} here={t('Alerts and news')} />
-  <PageHead title={t('Alerts and news')} text={t('What concerns you on the way, and news about velo and mountains. Everything is optional.')} />
-  <ErinnerungenReiter view="alerts" />
+  {#if !embedded}
+    <Crumbs crumbs={[{ label: t('Me|place'), href: '#/me' }]} here={t('Alerts and news')} />
+    <PageHead title={t('Alerts and news')} text={t('What concerns you on the way, and news about velo and mountains. Everything is optional.')} />
+    <ErinnerungenReiter view="alerts" />
+  {/if}
   <AreaIntro place="alerts" />
   <NeedsCard />
   <div class="hw-top">
