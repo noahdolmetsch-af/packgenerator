@@ -6,6 +6,8 @@
  * Functions: play/pause, 15 s back and 30 s on, seek, speed, sleep timer (minutes or end of the episode), the place you stopped at (kept per
  * episode on this device, db.meta, not in the backup), «Next up» (the next saved episode starts when one ends; the end counts as heard).
  * Starts only from a tap (the browser's rule). A meditation audio and the podcast never play together.
+ * A live item (a radio station, radio.js: `live: true`) has no bar, no jumps and no speed; nothing is remembered and nothing is marked heard; Go on
+ * after a pause starts the stream anew, so you hear what is on now. The sleep timer works the same.
  */
 import { db } from '../db.js';
 import { localDay } from '../localday.js';
@@ -42,7 +44,7 @@ async function loadPrefs() {
 
 /** Keep the place of the episode that is on (now, or when it has been listened to long enough). */
 async function savePlace(drop = false) {
-  if (!pl.e) return;
+  if (!pl.e || pl.e.live) return;
   try {
     const all = (await db.meta.get(POS_KEY))?.value ?? {};
     await db.meta.put({ key: POS_KEY, value: keepPos(all, pl.e.id, pl.t, pl.d, Date.now(), drop || finished(pl.t, pl.d)) });
@@ -58,9 +60,10 @@ function setSession() {
     if (globalThis.MediaMetadata) ms.metadata = new globalThis.MediaMetadata({ title: pl.e.title, artist: pl.e.show, album: 'Pack Generator' });
     ms.setActionHandler('play', () => toggle(true));
     ms.setActionHandler('pause', () => toggle(false));
-    ms.setActionHandler('seekbackward', () => jump(-JUMP_BACK));
-    ms.setActionHandler('seekforward', () => jump(JUMP_FWD));
-    ms.setActionHandler('seekto', (d) => d?.seekTime != null && seekTo(d.seekTime));
+    const live = !!pl.e.live;
+    ms.setActionHandler('seekbackward', live ? null : () => jump(-JUMP_BACK));
+    ms.setActionHandler('seekforward', live ? null : () => jump(JUMP_FWD));
+    ms.setActionHandler('seekto', live ? null : (d) => d?.seekTime != null && seekTo(d.seekTime));
     ms.setActionHandler('stop', () => stop());
     ms.setActionHandler('nexttrack', pl.next ? () => playNext() : null);
   } catch {
@@ -80,7 +83,7 @@ function clearSession() {
 }
 function positionState() {
   const ms = session();
-  if (!ms?.setPositionState || !pl.d || !Number.isFinite(pl.d)) return;
+  if (!ms?.setPositionState || pl.e?.live || !pl.d || !Number.isFinite(pl.d)) return;
   try {
     ms.setPositionState({ duration: pl.d, playbackRate: pl.rate, position: clampPos(pl.t, pl.d) });
   } catch {
@@ -89,6 +92,10 @@ function positionState() {
 }
 
 async function computeNext() {
+  if (pl.e?.live) {
+    pl.next = null;
+    return setSession();
+  }
   try {
     const st = stateOf((await db.settings.get(HOEREN_KEY))?.value);
     pl.next = savedEpisodes(st).find((x) => x.audio && x.id !== pl.e?.id) ?? null;
@@ -120,7 +127,7 @@ function ensure() {
     }
   });
   el.addEventListener('durationchange', () => {
-    if (Number.isFinite(el.duration)) pl.d = el.duration;
+    if (Number.isFinite(el.duration) && !pl.e?.live) pl.d = el.duration;
   });
   el.addEventListener('play', () => {
     pl.playing = true;
@@ -160,6 +167,7 @@ async function markHeard(e) {
 async function onEnded() {
   const e = pl.e;
   if (!e) return;
+  if (e.live) return void (pl.playing = false); // a stream that ends has gone off the air
   await savePlace(true);
   await markHeard(e);
   if (pl.sleepEpisode) {
@@ -188,8 +196,8 @@ export function play(e, { next = false } = {}) {
   pl.loading = true;
   pl.heardNote = next ? e.title : '';
   el.src = e.audio;
-  el.playbackRate = pl.rate;
-  const kept = db.meta.get(POS_KEY).then((r) => r?.value?.[e.id]).catch(() => null);
+  el.playbackRate = e.live ? 1 : pl.rate;
+  const kept = e.live ? Promise.resolve(null) : db.meta.get(POS_KEY).then((r) => r?.value?.[e.id]).catch(() => null);
   const go = async () => {
     const at = resumeAt(await kept, el.duration);
     if (at && pl.e?.id === e.id) {
@@ -210,16 +218,32 @@ export function play(e, { next = false } = {}) {
 export function toggle(want) {
   if (!el || !pl.e) return;
   const go = want ?? el.paused;
-  if (go) el.play()?.catch?.(() => (pl.failed = true));
+  if (go && pl.e.live) {
+    // live: start anew, so you hear what is on now (not the minutes since the pause)
+    pl.loading = true;
+    el.src = pl.e.audio;
+  }
+  if (go) el.play()?.catch?.(() => ((pl.failed = true), (pl.loading = false)));
   else el.pause();
 }
 
+/** A live item gets another stream address (the retry by name, radio-api.js); plays it at once. */
+export function restream(url) {
+  if (!el || !pl.e?.live || !url) return false;
+  pl.e = { ...pl.e, audio: url };
+  pl.failed = false;
+  pl.loading = true;
+  el.src = url;
+  el.play()?.catch?.(() => ((pl.failed = true), (pl.loading = false)));
+  return true;
+}
+
 export function jump(sec) {
-  if (!el || !pl.e) return;
+  if (!el || !pl.e || pl.e.live) return;
   seekTo(el.currentTime + sec);
 }
 export function seekTo(sec) {
-  if (!el || !pl.e) return;
+  if (!el || !pl.e || pl.e.live) return;
   const to = clampPos(sec, el.duration);
   el.currentTime = to;
   pl.t = to;
@@ -229,7 +253,7 @@ export function seekTo(sec) {
 export function setRate(r) {
   if (!RATES.includes(r)) return;
   pl.rate = r;
-  if (el) el.playbackRate = r;
+  if (el && !pl.e?.live) el.playbackRate = r;
   db.meta.put({ key: RATE_KEY, value: r }).catch(() => {});
   positionState();
 }

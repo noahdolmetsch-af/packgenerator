@@ -10,6 +10,8 @@
    * - Topics and shows are yours: add, rename, delete (Themen-Fenster), also switch off the line «Listen today» on Heute.
    * - «Browse» (Noah 19.12.2026 «1b 2a 3b 4a 5a»): a closed part under the topics with links out to big free collections (Apple's categories
    *   and charts, lists by people, SRF, ARD, Deutschlandfunk) and your own links (Stoebern.svelte, stoebern.js).
+   * - Tabs (Noah 19.12.2026 «5a»): «Podcasts» (all of the above) and «Radio» (stations live in the same player, RadioTab.svelte); the address
+   *   says which (#/hoeren, #/hoeren?tab=radio). The player card stands on top of every tab while something plays.
    * Content first: the page starts with the episodes (the player card only while an episode is on), help is the closed line at the end. Saving offline comes later (needs a small go-between in api/).
    */
   import { untrack } from 'svelte';
@@ -32,6 +34,8 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   import ThemenSheet from '../lib/hoeren/ThemenSheet.svelte';
   import PlayerCard from '../lib/hoeren/PlayerCard.svelte';
   import Stoebern from '../lib/hoeren/Stoebern.svelte';
+  import RadioTab from '../lib/hoeren/RadioTab.svelte';
+  import ReiterLinks from '../lib/ui/ReiterLinks.svelte';
   import { HOEREN_KEY, stateOf, shelfEpisodes, savedEpisodes, todayShelf, keep, sigOf, isFav, withFav, favEpisodes } from '../lib/hoeren/hoeren.js';
   import { episodesFor, loadDeeper } from '../lib/hoeren/api.js';
 
@@ -65,12 +69,12 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     }
   }
   $effect(() => {
-    if (loaded) untrack(() => load(false));
+    if (loaded && tab === 'podcasts') untrack(() => load(false));
   });
   // a show or search word changed in the window is asked for when the window closes: ask again only then
   let lastAsk = '';
   $effect(() => {
-    if (!loaded || sheet) return;
+    if (!loaded || sheet || tab !== 'podcasts') return;
     if (lastAsk && lastAsk !== askKey) untrack(() => load(false));
     lastAsk = askKey;
   });
@@ -85,6 +89,15 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   });
+  const TAB_KEYS = ['podcasts', 'radio'];
+  const tab = $derived.by(() => {
+    const m = hash.match(/[?&]tab=([a-z]+)/);
+    return m && TAB_KEYS.includes(m[1]) ? m[1] : 'podcasts';
+  });
+  const tabs = $derived([
+    { key: 'podcasts', name: t('Podcasts'), href: '#/hoeren' },
+    { key: 'radio', name: t('Radio'), href: '#/hoeren?tab=radio' },
+  ]);
   const want = $derived.by(() => {
     const m = hash.match(/[?&]topic=([^&]+)/);
     const id = m ? decodeURIComponent(m[1]) : '';
@@ -141,16 +154,19 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
 {/snippet}
 
 <div class="hoeren">
-  <PageHead title={t('Listen|place')} text={t('New episodes for the topics of your app. Play one right here, also in the background.')} />
+  <PageHead title={t('Listen|place')} text={t('Podcasts for the topics of your app and live radio. Everything plays right here, also in the background.')} />
+  <ReiterLinks options={tabs} value={tab} label={t('What to listen to')} />
 
-  {#if !loaded || (!cache && !failed)}
+  <PlayerCard />
+
+  {#if tab === 'radio'}
+    {#if loaded}<RadioTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
+  {:else if !loaded || (!cache && !failed)}
     <Skeleton kind="list" rows={5} />
   {:else if failed && !cache}
     <Empty icon={WifiOff} text={t('The episodes could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => load(true) }} />
   {:else}
     {#if stale}<p class="quiet" data-hoeren-stale><WifiOff size={14} aria-hidden="true" /> {t('No connection. These are the episodes from the last time.')}</p>{/if}
-
-    <PlayerCard />
 
     {#if favs.length}
       <div data-hoeren-favs>
