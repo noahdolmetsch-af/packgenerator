@@ -1841,6 +1841,16 @@ const LISTED = {
     steps: ['Add a GPX route to the trip.', 'Search once while online; the list then stays on this device, also offline.', 'After changing the route, search again; «Load again» refreshes the list.'],
     example: 'Example: km 23 · Fountain · Village fountain, 80 m beside the route.',
   },
+  'f.packstack': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['On the packing day open the trip and tap «Pack as a card stack» above the bike.', 'Swipe right: in the bag. Left: stays at home. Up: another bag.', 'Undo takes the last card back; «Done» shows the bags again.'],
+    example: 'Example: 7 cards later the saddle bag is full, the chair stayed at home, the rain jacket went into the frame bag.',
+  },
+  'f.bikeweights': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['Open the trip on the packing day (Vorbereiten).', 'Look at the bike: each bag shows its weight under it.', 'The bar under the bike shows how much weight is front and rear.'],
+    example: 'Example: saddle bag 2.1 kg, front roll 1.5 kg: front 38 %, rear 62 %. The stove moves to the front roll.',
+  },
   'f.bagweigh': {
     on: 'Nothing to switch on; the numbers belong to the trip and are in the backup.',
     steps: ['Pack the bag, then open it in Packing list › By bags.', 'Put the packed bag on the scale and type the grams under «Packed bag on the scale».', 'Read what the app says: it fits, or where to look (a missing piece, a wrong weight).'],

@@ -341,6 +341,8 @@ const LISTED = {
   'f.tourhints': ['Open a planned tour on Pack.', 'Under the list, the hints show when they apply: dark, UV or wind.', 'Tap «Add» for an item, or «×» to hide a hint for this tour.'],
   'f.rainsoon': ['Open Me › Reminders on the phone and switch on «Rain on the way».', 'Plan the tour with a route and a start time.', 'While you ride, the phone tells you before the rain comes.'],
   'f.air': ['Set your home place.', 'Look at the card «Ozone and pollen» on Aktiv.', 'Under «Which values count» choose your pollen.'],
+  'f.packstack': ['On the packing day open the trip and tap «Pack as a card stack» above the bike.', 'Swipe right: in the bag. Left: stays at home. Up: another bag.', 'Undo takes the last card back; «Done» shows the bags again.'],
+  'f.bikeweights': ['Open the trip on the packing day (Vorbereiten).', 'Look at the bike: each bag shows its weight under it.', 'The bar under the bike shows how much weight is front and rear.'],
   'f.bagweigh': ['Pack the bag, then open it in Packing list › By bags.', 'Put the packed bag on the scale and type the grams under «Packed bag on the scale».', 'Read what the app says: it fits, or where to look (a missing piece, a wrong weight).'],
   'f.baglabel': ['Pack the bag, then open it in Packing list › By bags.', 'Tap «Label of the bag»: a picture with the items and the weights appears.', 'Tap «Share» (phone) or «Save» (computer) and keep or print it.'],
   'f.bagphoto': ['Pack the bag, then open it in Packing list › By bags.', 'Tap «Photo of this bag» and take the photo.', 'In race mode the box «What lies where» shows it.'],
