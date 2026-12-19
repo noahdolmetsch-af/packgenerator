@@ -12,6 +12,7 @@
   import { takeBackupFile } from './backupHandoff.js';
   import { standalone } from './install.js';
   import { db, DATA_TABLES } from './db.js';
+  import { readBackupJson } from './backupstream.js';
   import { restoreBackup, validateBackup, countRows, downloadBackup, importImpact, shareBackup, lastChangeOf, markImported, compareStates, LAST_CHANGE, LAST_BACKUP, OFFSITE_KEY, backupDue, syncAdvice, markSync, SYNC_KEY } from './backup.js';
   import { keepState, askKeep } from './storagekeep.js';
   import { snapDb, takeSnapshot, undoReset } from './maintenance/snapshots.js';
@@ -231,7 +232,7 @@
     if (!file) return;
     checked = null;
     try {
-      let data = JSON.parse(await file.text());
+      let data = await readBackupJson(file);
       if (isLocked(data)) {
         const mine = await lockPassword(db);
         const open = mine ? await unlockBackup(data, mine) : null;
@@ -279,7 +280,7 @@
   }
   async function readFile(file) {
     try {
-      let data = JSON.parse(await file.text());
+      let data = await readBackupJson(file);
       if (isLocked(data)) {
         const mine = await lockPassword(db);
         const open = mine ? await unlockBackup(data, mine) : null;
