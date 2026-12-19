@@ -5,12 +5,15 @@
    * the user; the app never decides), «Dein Morgen» (get up, leave, ascent, peak, turnaround, last train),
    * the conditions (temperature, wind, a note), and the plan in numbers (metres climbed, time moving) that
    * «Nach der Tour» compares with what really happened. Everything saves on its own and stays changeable.
-   * No trip given: the next ski tour.
+   * No trip given: the next ski tour. Since Noah 19.12.2026 «1-5a» (Frage 5) ordered by time: «Jetzt» (Dein Morgen with «Fill in the times», the
+   * train, the numbers, the route), «Am Vorabend (ab 17 Uhr)» (danger level, problems, before the tour; one closed row before that) and «Am Parkplatz»
+   * (the start check).
    */
-  import { ChevronLeft, ExternalLink, TriangleAlert } from '@lucide/svelte';
-  import { skiQuery, setPlan, setSki, setTripDayWithUndo } from '../../lib/ski/skidb.js';
-  import { nextSkiTrip, turnTime, parseDuration, durationText, SKI } from '../../lib/ski.js';
-  import { DANGER_LEVELS, SUB_LEVELS, BULLETIN_URL, MORNING, dangerOf } from '../../lib/skiplan.js';
+  import { ChevronLeft, ChevronRight, ExternalLink, TriangleAlert } from '@lucide/svelte';
+  import { skiQuery, setPlan, setTripDayWithUndo } from '../../lib/ski/skidb.js';
+  import { nextSkiTrip, parseDuration, durationText, SKI } from '../../lib/ski.js';
+  import { DANGER_LEVELS, SUB_LEVELS, BULLETIN_URL, dangerOf } from '../../lib/skiplan.js';
+  import { eveningOpen } from '../../lib/ski/zeiten.js';
   import { newTrip } from '../../lib/nav.js';
   import { localDay } from '../../lib/localday.js';
   import { daylight } from '../../lib/skiday.js';
@@ -18,6 +21,8 @@
   import Empty from '../../lib/ui/Empty.svelte';
   import DateInput from '../../lib/ui/DateInput.svelte';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
+  import SkiMorgen from '../../lib/ski/SkiMorgen.svelte'; // «Dein Morgen» with «Fill in the times» (Noah 19.12.2026 «1-5a», Frage 5)
+  import KlappZeile from '../../lib/ui/KlappZeile.svelte';
   import SkiZug from '../../lib/ski/SkiZug.svelte'; // the timetable to the start and back
   import SkiOffline from '../../lib/ski/SkiOffline.svelte'; // the map of the route offline (one closed line)
   import SkiZone from '../../lib/ski/SkiZone.svelte'; // the bulletin's height and aspects against the route
@@ -34,9 +39,9 @@
   const ski = $derived(trip?.ski ?? {});
   const plan = $derived(ski.plan ?? {});
   const level = $derived(dangerOf(plan.level));
-  // Klicktest B11: «Dein Morgen» starts empty; the two numbers one needs for the arithmetic are known, so they stand there (no time is filled in)
-  const hmText = (min) => { const h = Math.floor(min / 60); const m = Math.round(min % 60); return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`; };
   const sun = $derived(trip?.startDate ? daylight(trip.startDate, null) : null);
+  // Noah 19.12.2026 «1-5a», Frage 5: the page by time. «Am Vorabend» is one closed row until the bulletin of the evening before (17:00) or until something is in it.
+  const eveOpen = $derived(trip ? eveningOpen(trip.startDate, new Date(), plan) : false);
   const routeLine = $derived(Array.isArray(trip?.route?.line) && trip.route.line.length > 1 ? trip.route.line : null);
   /** The day of the tour: a tour made from a suggestion starts on the next weekend, here it is changed (with Undo). */
   function changeDay(day) {
@@ -47,11 +52,6 @@
 
   const pickLevel = (n) => setPlan(trip.id, plan.level === n ? { level: null, sub: '' } : { level: n, sub: n === 5 ? '' : (plan.sub ?? '') });
   const pickSub = (s) => setPlan(trip.id, { sub: plan.sub === s ? '' : s });
-  const timeOf = (r) => (r.at === 'plan' ? plan[r.key] : ski[r.key]) ?? '';
-  const setTime = (r, value) => {
-    const v = turnTime(value) || '';
-    return r.at === 'plan' ? setPlan(trip.id, { [r.key]: v }) : setSki(trip.id, { [r.key]: v });
-  };
   const setNum = (key, value) => {
     const n = Number(String(value).replace(/[^\d-]/g, ''));
     return setPlan(trip.id, { [key]: String(value).trim() && Number.isFinite(n) ? n : null });
@@ -73,34 +73,22 @@
     <Empty text={t('No ski tour planned yet. Plan one first, then the morning and the danger level.')} action={{ label: t('Plan a ski tour'), onclick: () => newTrip('standard', SKI) }} />
   {:else if trip}
     <p class="sk-quiet">{t('Everything here saves on its own and stays changeable. «After the tour» compares the plan with the day.')}</p>
+    <p class="when" data-when="now">{t('Now|skiplan')}</p>
     <div class="sk-cols">
       <div class="col">
-        <section class="surf sk-pad box" aria-labelledby="dg-h" data-plan="danger">
-          <h2 id="dg-h" class="sk-title">{t('Avalanche danger')}</h2>
-          <p class="sk-quiet">{t('Read the bulletin and tap its level. The app does not judge the slope: that stays your decision.')}</p>
-          <div class="sk-chips" role="group" aria-labelledby="dg-h">
-            {#each DANGER_LEVELS as d (d.level)}
-              <button type="button" class="sk-chip lv lv{d.level}" aria-pressed={plan.level === d.level} onclick={() => pickLevel(d.level)} data-level={d.level}><b class="num">{d.level}</b>{t(d.name)}</button>
-            {/each}
+        <SkiMorgen {trip} line={routeLine} {sun} />
+
+        {#if routeLine}<SkiZug {trip} line={routeLine} />{/if}
+
+        <section class="surf sk-pad box" aria-labelledby="pl-h" data-plan="numbers">
+          <h2 id="pl-h" class="sk-title">{t('The plan in numbers')}</h2>
+          <div class="sk-grid2">
+            <label class="sk-field"><span>{t('Metres climbed (planned)')}</span><input class="inp num" inputmode="numeric" value={plan.hm ?? ''} onchange={(e) => setNum('hm', e.currentTarget.value)} data-f="hm" /></label>
+            <label class="sk-field"><span>{t('Time moving (planned)')}</span><input class="inp num" value={durationText(plan.timeMin)} placeholder="3:30" onchange={(e) => setPlan(trip.id, { timeMin: parseDuration(e.currentTarget.value) })} data-f="time" /></label>
           </div>
-          {#if level}
-            {#if level.level < 5}
-              <div class="sk-chips" role="group" aria-label={t('Sub-level')}>
-                {#each SUB_LEVELS as s (s)}
-                  <button type="button" class="sk-chip num" aria-pressed={plan.sub === s} onclick={() => pickSub(s)} data-sub={s} title={t(SUB_NAMES[s])}>{level.level}{s === '-' ? '−' : s}<span class="sr">{t(SUB_NAMES[s])}</span></button>
-                {/each}
-              </div>
-            {/if}
-            <p class="sk-tip" data-level-text>{#if level.level >= 4}<TriangleAlert size={16} aria-hidden="true" />{/if}<span>{t(level.text)}</span></p>
-          {/if}
-          <a class="ext" href={BULLETIN_URL} target="_blank" rel="noopener">{t('Open the avalanche bulletin (SLF)')}<ExternalLink size={14} aria-hidden="true" /></a>
-          <LinkRow data-whiterisk>
-            {#each lawinenLinks(locale()) as l (l.key)}<a class="btn btn-link" href={l.url} target="_blank" rel="noopener noreferrer">{t(l.name)}</a>{/each}
-          </LinkRow>
         </section>
-
-        <SkiLawinen {trip} {plan} part="problems" />
-
+      </div>
+      <div class="col">
         {#if routeLine}
           <section class="surf sk-pad box" aria-labelledby="st-h" data-plan="steep">
             <h2 id="st-h" class="sk-title">{t('Steepness of the route')}</h2>
@@ -121,37 +109,73 @@
 
         <SkiHoehe {trip} {plan} />
       </div>
-      <div class="col">
-        <section class="surf sk-pad box" aria-labelledby="mo-h" data-plan="morning">
-          <h2 id="mo-h" class="sk-title">{t('Your morning')}</h2>
-          <p class="sk-quiet">{t('Only what helps you. Turnaround and last train are the same as in the start check.')}</p>
-          {#if plan.timeMin > 0 || sun}
-            <p class="sk-quiet num" data-morning-hint>{plan.timeMin > 0 ? t('The ascent takes about {time} (guide value).', { time: hmText(plan.timeMin) }) : ''}{plan.timeMin > 0 && sun ? ' ' : ''}{sun ? t('The sun sets at {set}.', { set: sun.set }) : ''}</p>
-          {/if}
-          <div class="sk-grid2">
-            {#each MORNING as r (r.key)}
-              <label class="sk-field"><span>{t(r.name)}</span><input class="inp num" type="time" value={timeOf(r)} onchange={(e) => setTime(r, e.currentTarget.value)} data-time={r.key} /></label>
-            {/each}
-          </div>
-        </section>
-
-        {#if routeLine}<SkiZug {trip} line={routeLine} />{/if}
-
-        <section class="surf sk-pad box" aria-labelledby="pl-h" data-plan="numbers">
-          <h2 id="pl-h" class="sk-title">{t('The plan in numbers')}</h2>
-          <div class="sk-grid2">
-            <label class="sk-field"><span>{t('Metres climbed (planned)')}</span><input class="inp num" inputmode="numeric" value={plan.hm ?? ''} onchange={(e) => setNum('hm', e.currentTarget.value)} data-f="hm" /></label>
-            <label class="sk-field"><span>{t('Time moving (planned)')}</span><input class="inp num" value={durationText(plan.timeMin)} placeholder="3:30" onchange={(e) => setPlan(trip.id, { timeMin: parseDuration(e.currentTarget.value) })} data-f="time" /></label>
-          </div>
-        </section>
-        <SkiLawinen {trip} {plan} part="pre" />
-        <a class="btn hi sk-go" href="#/ski" data-plan-done>{t('Done')}</a>
-      </div>
     </div>
+
+    <p class="when" data-when="evening">{t('The evening before (from 17:00)|skiplan')}</p>
+    <details class="eve" open={eveOpen} data-evening>
+      <KlappZeile class="surf sk-pad eve-row" data-evening-row>{t('Avalanche danger, problems, before the tour')}</KlappZeile>
+      <div class="sk-cols eve-body">
+        <div class="col">
+          <section class="surf sk-pad box" aria-labelledby="dg-h" data-plan="danger">
+            <h2 id="dg-h" class="sk-title">{t('Avalanche danger')}</h2>
+            <p class="sk-quiet">{t('Read the bulletin and tap its level. The app does not judge the slope: that stays your decision.')}</p>
+            <div class="sk-chips" role="group" aria-labelledby="dg-h">
+              {#each DANGER_LEVELS as d (d.level)}
+                <button type="button" class="sk-chip lv lv{d.level}" aria-pressed={plan.level === d.level} onclick={() => pickLevel(d.level)} data-level={d.level}><b class="num">{d.level}</b>{t(d.name)}</button>
+              {/each}
+            </div>
+            {#if level}
+              {#if level.level < 5}
+                <div class="sk-chips" role="group" aria-label={t('Sub-level')}>
+                  {#each SUB_LEVELS as s (s)}
+                    <button type="button" class="sk-chip num" aria-pressed={plan.sub === s} onclick={() => pickSub(s)} data-sub={s} title={t(SUB_NAMES[s])}>{level.level}{s === '-' ? '−' : s}<span class="sr">{t(SUB_NAMES[s])}</span></button>
+                  {/each}
+                </div>
+              {/if}
+              <p class="sk-tip" data-level-text>{#if level.level >= 4}<TriangleAlert size={16} aria-hidden="true" />{/if}<span>{t(level.text)}</span></p>
+            {/if}
+            <a class="ext" href={BULLETIN_URL} target="_blank" rel="noopener">{t('Open the avalanche bulletin (SLF)')}<ExternalLink size={14} aria-hidden="true" /></a>
+            <LinkRow data-whiterisk>
+              {#each lawinenLinks(locale()) as l (l.key)}<a class="btn btn-link" href={l.url} target="_blank" rel="noopener noreferrer">{t(l.name)}</a>{/each}
+            </LinkRow>
+          </section>
+        </div>
+        <div class="col">
+          <SkiLawinen {trip} {plan} part="problems" />
+          <SkiLawinen {trip} {plan} part="pre" />
+        </div>
+      </div>
+    </details>
+
+    <p class="when" data-when="park">{t('At the car park|skiplan')}</p>
+    <a class="surf sk-pad park" href={`#/ski/start/${trip.id}`} data-plan-start><span>{t('Start check')}</span><ChevronRight size={16} aria-hidden="true" /></a>
+    <a class="btn hi sk-go" href="#/ski" data-plan-done>{t('Done')}</a>
   {/if}
 </div>
 
 <style>
+  .when {
+    margin: 10px 0 -4px;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .eve {
+    display: flex;
+    flex-direction: column;
+  }
+  .eve[open] > :global(.eve-row) {
+    margin-bottom: 14px;
+  }
+  .park {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: var(--row);
+    color: var(--ink);
+    text-decoration: none;
+  }
   .col {
     display: flex;
     flex-direction: column;
