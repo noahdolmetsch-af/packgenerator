@@ -275,6 +275,27 @@ export function matches(item, { q = '', category = '', role = '', fav = false, d
   return hay.includes(text);
 }
 
+/** Is the search text in the item's own words (name, brand, model, number), not only in its category or bag? */
+export function nameHit(item, q = '') {
+  const text = q.trim().toLowerCase();
+  if (!text) return false;
+  return [item.name, item.brand, item.model, item.artNo, item.id, item.nameDe].filter(Boolean).join(' ').toLowerCase().includes(text);
+}
+
+/**
+ * Klicktest Material 18.12.2026 (B8, Noah «ruhiger bauen»): a search for «Regen» also finds everything under the category
+ * «Regen & Kälte». The things with the word in their own name come first, in the group and between the groups; the order
+ * is otherwise unchanged. Without a search text, or when no item has the word in its name, nothing moves.
+ */
+export function rankByName(groups, q = '') {
+  if (!q.trim() || !groups.some((g) => g.items.some((i) => nameHit(i, q)))) return groups;
+  const ranked = groups.map((g) => {
+    const hits = g.items.filter((i) => nameHit(i, q));
+    return { g: { ...g, items: [...hits, ...g.items.filter((i) => !nameHit(i, q))] }, n: hits.length };
+  });
+  return [...ranked.filter((r) => r.n > 0), ...ranked.filter((r) => r.n === 0)].map((r) => r.g);
+}
+
 /**
  * v0.27.0 (Noah 1a): items whose category the app does not know (e.g. "clothing" from someone else's
  * import) are collected at the end, so nothing is invisible.

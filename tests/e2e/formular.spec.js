@@ -121,10 +121,11 @@ test('Formular: Teil bearbeiten, every message at its field, a folded row opens 
   await dlg.getByRole('textbox', { name: /Gewicht pro Stück/ }).fill('viel');
   await expect(dlg.locator('.fieldmsg')).toHaveCount(0);
   await dlg.getByRole('button', { name: 'Speichern' }).click();
-  await expect(dlg.locator('[data-field=it-cat] .fieldmsg')).toHaveText('Wähle eine Kategorie, zum Beispiel Kleider auf dem Velo.');
+  // Noah «1b» 18.12.2026 (Klicktest Material A3): a new item needs only a name; the category is suggested, never demanded
+  await expect(dlg.locator('[data-field=it-cat] .fieldmsg')).toHaveCount(0);
   await expect(dlg.locator('[data-field=it-grams] .fieldmsg')).toHaveText('Gewicht: ganze Zahl von 1 bis 30000, zum Beispiel 320. Oder leer lassen.');
-  await expect(dlg.getByText('2 Angaben fehlen oder stimmen nicht. Sie sind rot markiert.')).toBeVisible();
-  await expect(dlg.getByLabel('Kategorie', { exact: true })).toBeFocused();
+  await expect(dlg.getByText('1 Angabe fehlt oder stimmt nicht. Sie ist rot markiert.')).toBeVisible();
+  await expect(dlg.getByRole('textbox', { name: /Gewicht pro Stück/ })).toBeFocused();
   await dlg.getByLabel('Kategorie', { exact: true }).selectOption('cook');
   await dlg.getByRole('textbox', { name: /Gewicht pro Stück/ }).fill('85');
   await expect(dlg.locator('.fieldmsg')).toHaveCount(0);

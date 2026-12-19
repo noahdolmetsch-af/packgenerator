@@ -12,7 +12,7 @@
 </script>
 
 {#if dots.length}
-  <span class="dots {size}" role="img" aria-label={t('Last 12 months: used on {a}, along but not used on {b}, at home on {c} trips', { a: used, b: unused, c: dots.length - used - unused })}>
+  <span class="dots {size}" role="img" title={t('One dot per trip, last 12 months: along on {a} of {b} trips. Filled: used, ring: not used, pale: at home.', { a: used + unused, b: dots.length })} aria-label={t('Last 12 months: used on {a}, along but not used on {b}, at home on {c} trips', { a: used, b: unused, c: dots.length - used - unused })}>
     {#each dots as d, k (k)}<i class={d}></i>{/each}
   </span>
 {/if}
