@@ -10,6 +10,7 @@
    * delete there offers Undo for 4 s.
    */
   import { liveQuery } from 'dexie';
+  let { embedded = false } = $props(); // inside the one page «Reminders» (Noah «2a» 19.12.2026): its head and tabs stay with the host
   import AreaIntro from '../lib/intro/AreaIntro.svelte'; // «Anleitungen überall»: the guide of this page (lib/guides.js)
   import { ChevronLeft, ChevronRight, Activity, Route, Bike, ListTodo, Bell, CalendarPlus, Cake, Sprout, BellRing, FileText, Users } from '@lucide/svelte';
   import { db } from '../lib/db.js';
@@ -99,9 +100,11 @@
 </script>
 
 <div class="ich-page rem">
-  <p class="back"><a href="#/me"><ChevronLeft size={16} aria-hidden="true" />{t('Me|place')}</a></p>
-  <PageHead title={t('Reminders')} text={t('Everything the app reminds you of. Everything can be changed, everything can be switched off.')} />
-  <ErinnerungenReiter view="app" />
+  {#if !embedded}
+    <p class="back"><a href="#/me"><ChevronLeft size={16} aria-hidden="true" />{t('Me|place')}</a></p>
+    <PageHead title={t('Reminders')} text={t('Everything the app reminds you of. Everything can be changed, everything can be switched off.')} />
+    <ErinnerungenReiter view="app" />
+  {/if}
   <!-- «332 Use Cases» (Noah 26.10.2026 «geburtstage und pflanzen, eigene erinnerungen» sichtbar) -->
   <QuickLinks label={t('More reminders')} links={[{ key: 'bday', href: '#/calendar', label: t('Birthdays and plants') }, { key: 'own', href: '#/me/werte', label: t('Own reminders') }]} />
   <AreaIntro place="reminders" />

@@ -23,6 +23,7 @@
   import { askTour, startTour, startStaerken } from '../lib/tour/run.js';
   import { Footprints } from '@lucide/svelte';
 
+  let { embedded = false } = $props(); // inside «Help and functions» (Noah «1a» 19.12.2026): the page head stays with the host
   const GROUP_ICON = { compass: Compass, backpack: Backpack, book: BookOpen, bike: Bike, leaf: Leaf, save: Save };
   const bikesQ = liveQuery(() => db.bikes.toArray());
   const bikeId = $derived(sortBikes($bikesQ ?? [])[0]?.id ?? null);
@@ -52,7 +53,9 @@
 </script>
 
 <div class="ich-page hb">
+  {#if !embedded}
   <VeloHead crumbs={[{ label: t('Me|place'), href: '#/me' }]} title={t('Handbook')} sub={t('How to switch on every function, with an example')} />
+  {/if}
 
   <section class="ich-sec hb-tour" aria-labelledby="hb-tour" data-hb-tour>
     <div class="ich-h"><div><h2 id="hb-tour"><Footprints size={18} aria-hidden="true" /> {t('Tour|short')}</h2></div></div>

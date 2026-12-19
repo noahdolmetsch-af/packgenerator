@@ -5,7 +5,6 @@ export default {
   'This page has no own help yet. Everything else is in «Help and functions».': 'Diese Seite hat noch keine eigene Hilfe. Alles andere steht in «Hilfe und Funktionen».',
   'Help and functions': 'Hilfe und Funktionen',
   'Everything the app can do, the handbook and how it decides': 'Alles, was die App kann, das Handbuch und wie sie entscheidet',
-  'What the app can do, handbook, keyboard shortcuts, how it decides': 'Was die App kann, Handbuch, Tastenkürzel, wie sie entscheidet',
   'AI projects, try it out, test data': 'KI-Projekte, Ausprobieren, Testdaten',
   'The toolbox is a tab of': 'Der Werkzeugkasten ist ein Reiter von',
   ', Inspiration and your links are tabs of': ', Inspiration und deine Links sind Reiter von',
