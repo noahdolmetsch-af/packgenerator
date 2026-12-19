@@ -134,7 +134,7 @@
   // groups below leave it out, so a piece stands in one place. «On me» without other things goes away.
   const photoSlot = $derived(Object.values(itemsById ?? {}).some((i) => i?.photo)); // «Teil per Foto»: a list with photos keeps one place per row
   const worn = $derived(wornClothes(trip, itemsById));
-  const groups = $derived((grouping === 'steps' ? stepGroups(stats.zones, items, stepChoice.order) : planningGroups(stats, items, grouping)).map((g) => (worn.n ? { ...g, entries: g.entries.filter((e) => !worn.ids.has(e.itemId)) } : g)).filter((g) => !worn.n || g.entries.length || (grouping === 'bags' && g.key !== 'body')));
+  const groups = $derived((grouping === 'steps' ? stepGroups(stats.zones, items, stepChoice.order, trip) : planningGroups(stats, items, grouping)).map((g) => (worn.n ? { ...g, entries: g.entries.filter((e) => !worn.ids.has(e.itemId)) } : g)).filter((g) => !worn.n || g.entries.length || (grouping === 'bags' && g.key !== 'body')));
   const swapRange = $derived(tripRange(trip));
   const swapRain = $derived(tripRain(trip));
   const wardrobeHref = $derived(`#/wardrobe/trip/${encodeURIComponent(trip.id)}`);
