@@ -22,6 +22,7 @@
   import Referenzwert from '../lib/kurse/Referenzwert.svelte';
   import Liste from '../lib/kurse/Liste.svelte';
   import Wochenblick from '../lib/kurse/Wochenblick.svelte';
+  import Wochensatz from '../lib/kurse/Wochensatz.svelte';
   import Titel from '../lib/kurse/Titel.svelte';
   import GoldTabelle from '../lib/kurse/GoldTabelle.svelte';
   import Entscheidung from '../lib/kurse/Entscheidung.svelte';
@@ -148,6 +149,8 @@
   {:else if fehler && !wert}
     <Empty icon={TrendingUp} title={t('No prices right now')} text={t('The price service does not answer and nothing is saved on this device yet. Try again in a moment.')} action={{ label: t('Try again'), onclick: () => lade(true) }} />
   {:else if view === 'heute'}
+    <Wochensatz {reihen} {goldChf} {referenz} />
+
     <Liste {reihen} {goldChf} {referenz} onreferenz={setReferenz} />
 
     <Wochenblick {reihen} {goldChf} />
