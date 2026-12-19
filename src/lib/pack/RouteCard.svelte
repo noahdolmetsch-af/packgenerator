@@ -28,9 +28,12 @@
   import { db } from '../db.js';
   import { minOf, climbMarks, planClimbs } from '../route/routeclimbs.js';
   import { distKm } from '../route.js';
-  import { ChevronRight, Upload } from '@lucide/svelte';
+  import { ChevronRight, Upload, Maximize2 } from '@lucide/svelte';
 
-  let { trip, onchange } = $props();
+  // onplan: opens «Plan the stages» (the window lives in CalmPack and is shared with the card of the stages)
+  let { trip, onchange, onplan = null } = $props();
+  // «Karte soll anklickbar und vergrössbar werden» (Noah 18.12.2026): a tap on the map opens it big (zoom, move, nights, climbs)
+  let bigMap = $state(false);
 
   const route = $derived(trip.route ?? null);
   const plan = $derived(hasStages(trip) ? stagePlan(trip) : []);
@@ -131,7 +134,11 @@
   </div>
   <div class="card body">
     {#if route?.line?.length > 1}
-      <StaticMap line={route.line} {marks} h={phone.matches ? 400 : 280} fit onmark={(m) => (climbTap = { key: m.key, at: Date.now() })} label={t('Map of {name}', { name: route.name || trip.title })} />
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <div class="mapbox" data-route-map onclick={(e) => !e.target.closest('.mk, button, a') && (bigMap = true)}>
+        <StaticMap line={route.line} {marks} h={phone.matches ? 400 : 280} fit onmark={(m) => (climbTap = { key: m.key, at: Date.now() })} label={t('Map of {name}', { name: route.name || trip.title })} />
+        <button type="button" class="big btn icon" aria-label={t('Open the map big')} onclick={() => (bigMap = true)} data-route-map-big><Maximize2 size={16} aria-hidden="true" /></button>
+      </div>
       {@render figures()}
       {#if foot}<p class="foot">{foot}</p>{/if}
       <RouteKnown {route} />
@@ -161,6 +168,7 @@
     {#if onchange && !isSki}<RwgpsLink onload={fromLink} label={route ? t('Other route from Ride with GPS') : ''} />{/if}
     {#if pending}<RouteCheck check={pending.check} name={pending.route.name} onuse={usePending} oncancel={() => (pending = null)} />{/if}
     {#if msg}<p class="warn" role="alert">{msg}</p>{/if}
+    {#if bigMap && route?.line?.length > 1}{#await import('../route/KarteGross.svelte') then m}<m.default {trip} climbs={marks} onclimb={(key) => (climbTap = { key, at: Date.now() })} onplan={onchange && onplan ? onplan : null} onclose={() => (bigMap = false)} />{:catch}{/await}{/if}
     {#if aendernOpen && route?.line?.length > 1}{#await import('../route/RouteAendern.svelte') then m}<m.default {route} tripBikeId={trip.bikeId ?? null} onapply={useChanged} onclose={() => (aendernOpen = false)} />{:catch}{/await}{/if}
     {#await import('../wetter/TourWetter.svelte') then m}<m.default {trip} />{:catch}{/await}
   </div>
@@ -169,6 +177,17 @@
 <style>
   .rc {
     min-width: 0;
+  }
+  .mapbox {
+    position: relative;
+    cursor: zoom-in;
+  }
+  .mapbox .big {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
   }
   .hd {
     display: flex;
