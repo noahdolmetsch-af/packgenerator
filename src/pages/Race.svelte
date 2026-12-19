@@ -79,6 +79,12 @@
     if (tour) return startTour('race');
     location.hash = raceHref(SAMPLE_ID);
   }
+  // «No race yet» leads to the box «Make a trip a race» further down (Noah «1-5a» 18.12.2026, point 9)
+  function toMark() {
+    const h = document.getElementById('rc-mark-h');
+    h?.scrollIntoView({ block: 'center' });
+    document.querySelector('[data-race-pick]')?.focus({ preventScroll: true });
+  }
   let asked = false;
   $effect(() => {
     // #/race?sample (from First steps and «What the app can do») opens the sample once
@@ -116,7 +122,11 @@
           <section class="rc-box rc-soft" data-race-empty>
             <h2 class="rc-h2"><Flag size={20} aria-hidden="true" /> {t('No race yet')}</h2>
             <p class="rc-text">{t('Create a race, or make one of your trips a race. Then load the route files and the stops of the organiser.')}</p>
-            <div class="rc-acts"><button type="button" class="btn" onclick={() => (tab = 'list')} data-race-to-list>{t('Open the race atlas')}</button></div>
+            <p class="rc-note" data-race-empty-check>{t('Every race then gets its race check: packing from A to Z, target setup, basic list, sleep and one night.')}</p>
+            <div class="rc-acts">
+              {#if others.length}<button type="button" class="btn hi" onclick={toMark} data-race-empty-mark>{t('Make a trip a race')}</button>{/if}
+              <button type="button" class="btn" onclick={() => (tab = 'list')} data-race-to-list>{t('Open the race atlas')}</button>
+            </div>
           </section>
         {/if}
       {/if}

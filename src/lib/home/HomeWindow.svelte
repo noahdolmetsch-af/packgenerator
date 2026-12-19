@@ -13,8 +13,9 @@
   import { WINDOWS_KEY, windowNow, later, notToday, done, dayOfStamp } from './windows.js';
   import { flightUrl } from '../alltag.js';
   import { eveningHints } from '../unterwegs/morgen.js';
+  import { isSki } from '../ski.js';
   import { serviceDue, checkState } from '../care.js';
-  import { CloudSun, Package, Wrench, BatteryCharging } from '@lucide/svelte';
+  import { CloudSun, Package, Wrench, BatteryCharging, ShieldAlert } from '@lucide/svelte';
   import '../bikes/velo-dlg.css';
 
   // blocked (Paket C): the Tages-Check window is open or loading; this one waits and comes after it
@@ -38,9 +39,9 @@
     if (!b) return [];
     return [...serviceDue(b).map((x) => x.name), ...checkState(b).rows.filter((r) => r.due).map((r) => r.name)];
   });
-  const hints = $derived(win?.id === 'eve' ? eveningHints({ wx: win.trip?.wx ?? null, open: win.packed?.left ?? [], due }).filter((h) => h.key !== 'pack').slice(0, 3) : []);
-  const HINT_ICON = { weather: CloudSun, pack: Package, bike: Wrench, rest: BatteryCharging };
-  const hintGo = (h) => (h.kind === 'bike' ? { href: `#/bikes?tab=care&bike=${encodeURIComponent(win.trip.bikeId)}`, label: t('Bike care') } : h.key === 'charge' ? { href: '#/pack?charge', label: t('Charge list') } : { href: '#/pack', label: t('Packing list') });
+  const hints = $derived(win?.id === 'eve' ? eveningHints({ wx: win.trip?.wx ?? null, open: win.packed?.left ?? [], due, ski: isSki(win.trip) }).filter((h) => h.key !== 'pack').slice(0, 3) : []);
+  const HINT_ICON = { weather: CloudSun, pack: Package, bike: Wrench, rest: BatteryCharging, safety: ShieldAlert };
+  const hintGo = (h) => (h.kind === 'safety' ? { href: '#/ski/start', label: t('Start check') } : h.kind === 'bike' ? { href: `#/bikes?tab=care&bike=${encodeURIComponent(win.trip.bikeId)}`, label: t('Bike care') } : h.key === 'charge' ? { href: '#/pack?charge', label: t('Charge list') } : { href: '#/pack', label: t('Packing list') });
   const put = (value) => db.settings.put({ key: WINDOWS_KEY, value: JSON.parse(JSON.stringify(value)) });
 
   let dialog = $state();
