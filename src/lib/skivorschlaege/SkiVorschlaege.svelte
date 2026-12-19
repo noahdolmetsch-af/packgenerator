@@ -32,6 +32,7 @@
   import SkiSteil from './SkiSteil.svelte';
   import SkiTempoSteil from './SkiTempoSteil.svelte'; // your time with the steepness of the route
   import LinkRow from '../ui/LinkRow.svelte';
+  import { HUT_URL } from '../sk/links.js';
   import HomePlaceSheet from '../ich/HomePlaceSheet.svelte';
   import { lawinenLinks } from './lawinenlinks.js';
   import SportWahl from './SportWahl.svelte';
@@ -339,17 +340,24 @@
   {@const sn = sun(r)}
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Ski tours'), href: '#/ski' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege/ski' }]} title={r.peak} here={r.peak} sub={`${r.name}${r.canton ? ` · ${r.canton}` : ''}`} />
   <div class="pic big"><KartenVorschau line={r.line} pad={34} stroke={3.6} r={6} /><span class="lab">{fmt(r.startM)} m → {fmt(r.alt)} m</span></div>
-  <section class="card pad" aria-labelledby="sv-up" data-sv-up>
-    <h2 id="sv-up" class="sh">{t('The climb')}</h2>
-    <AnstiegProfil line={r.line} />
-    <SkiSteil line={r.line} />
-  </section>
   <ul class="tiles card pad" data-sv-tiles>
     <li><b>↑ {fmt(r.hm)} m</b><small>{t('Climb|vs')}</small></li>
     <li><b>{hText(r.min)}</b><small>{t('Ascent after the SAC guide|vs')}</small></li>
     <li><b>{gradeName(r.grade)}</b><small>{t('SAC grade|vs')}</small></li>
     <li><b>{t('about {km} km', { km: r.km })}</b><small>{t('Way on the map|vs')}</small></li>
   </ul>
+  <!-- Klicktest B8: the numbers, then the button that does the next step; the long explanations follow -->
+  <p class="warn" data-sv-warn><TriangleAlert size={16} aria-hidden="true" />{t('This is not an assessment. Read the avalanche bulletin, judge the terrain and the weather on the spot. The decision is yours.')}</p>
+  <div class="acts">
+    <button type="button" class="btn hi" data-sv-plan onclick={() => plan(r)}>{have ? t('Open the ski tour') : t('Plan as a ski tour')}</button>
+    <button type="button" class="btn" data-sv-wish disabled={!!wishOf(wishes, r)} onclick={() => wish(r)}>{#if wishOf(wishes, r)}<Check size={16} aria-hidden="true" />{t('On your wish tours')}{:else}<Sparkles size={16} aria-hidden="true" />{t('Wish tour')}{/if}</button>
+    <button type="button" class="btn" data-sv-hide onclick={() => hideRoute(r)}><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>
+  </div>
+  <section class="card pad" aria-labelledby="sv-up" data-sv-up>
+    <h2 id="sv-up" class="sh">{t('The climb')}</h2>
+    <AnstiegProfil line={r.line} sac={r.hm} />
+    <SkiSteil line={r.line} />
+  </section>
   <section class="card pad" aria-labelledby="sv-why">
     <h2 id="sv-why" class="sh">{t('Why this suggestion?')}</h2>
     <ul class="whyl">
@@ -395,18 +403,13 @@
     <h2 id="sv-wx" class="sh">{t('The weather numbers')}</h2>
     {@render numbers(r, true)}
   </section>
-  <p class="warn" data-sv-warn><TriangleAlert size={16} aria-hidden="true" />{t('This is not an assessment. Read the avalanche bulletin, judge the terrain and the weather on the spot. The decision is yours.')}</p>
-  <div class="acts">
-    <button type="button" class="btn hi" data-sv-plan onclick={() => plan(r)}>{have ? t('Open the ski tour') : t('Plan as a ski tour')}</button>
-    <button type="button" class="btn" data-sv-wish disabled={!!wishOf(wishes, r)} onclick={() => wish(r)}>{#if wishOf(wishes, r)}<Check size={16} aria-hidden="true" />{t('On your wish tours')}{:else}<Sparkles size={16} aria-hidden="true" />{t('Wish tour')}{/if}</button>
-    <button type="button" class="btn" data-sv-hide onclick={() => hideRoute(r)}><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>
-  </div>
   <p class="next"><ChevronRight size={14} aria-hidden="true" />{t('Next: plan it as a ski tour, the backpack check follows there.')}</p>
   <ul class="links">
     <li><a class="btn" href={BULLETIN_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t('Avalanche bulletin (SLF)')}</a></li>
     <li><a class="btn" href={have ? `#/mountain/map?trip=${have.id}` : '#/mountain/map'}><Mountain size={16} aria-hidden="true" />{t('Map with steep slopes')}</a></li>
     <li><button type="button" class="btn" data-sv-gpx onclick={() => gpx(r)}><Download size={16} aria-hidden="true" />{t('Save GPX')}</button></li>
     <li><a class="btn" href={sacUrl(r)} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t('SAC tour portal')}</a></li>
+    {#if r.kind === 'hut'}<li><a class="btn" href={HUT_URL} target="_blank" rel="noopener noreferrer" data-sv-hut><ExternalLink size={16} aria-hidden="true" />{t('Book a hut')}</a></li>{/if}
   </ul>
   <LinkRow data-sv-whiterisk>
     {#each lawinenLinks(locale()) as l (l.key)}<a class="btn btn-link" href={l.url} target="_blank" rel="noopener noreferrer">{t(l.name)}</a>{/each}
@@ -528,7 +531,7 @@
   /* on a computer the map of the day stands beside its text and is as tall as the text (Noah «5a» 17.12.2026) */
   @media (min-width: 900px) { .hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .hero .pic { height: auto; min-height: 340px; } }
   .pic.big { height: 300px; overflow: hidden; border-radius: var(--r-card, 12px); margin-bottom: var(--sp-3); }
-  .lab { position: absolute; left: 10px; top: 8px; font-size: var(--fs-small); font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--card) 88%, transparent); padding: 1px 8px; border-radius: var(--r-pill); }
+  .lab { position: absolute; left: 10px; top: 8px; font-size: var(--fs-small); font-weight: 700; color: var(--ink); background: var(--card); box-shadow: var(--shadow-1); padding: 2px 10px; border-radius: var(--r-pill); }
   .hb { display: grid; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
   .hb h2 { margin: 0; font-size: var(--fs-card); font-weight: 600; line-height: var(--lh-title); }
   .hb h2 a { color: inherit; text-decoration: none; }
