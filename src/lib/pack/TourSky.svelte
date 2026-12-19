@@ -16,6 +16,7 @@
   // bare: without its own card, when it stands inside another one
   let { trip, items = [], place = null, lights = [], onadd, oncreate = null, onhide = null, parts = ['light', 'sun', 'wind'], bare = false } = $props();
 
+  const isSki = $derived(trip?.domain === 'ski');
   const off = $derived(new Set(trip?.skyOff ?? []));
   const light = $derived(trip && parts.includes('light') && !off.has('light') ? lightTip(trip, items, place) : null);
   const sun = $derived(trip && parts.includes('sun') && !off.has('sun') ? sunTip(trip, items) : null);
@@ -52,9 +53,9 @@
       <div class="sk-row" data-sky="light">
         <span class="sk-ib" aria-hidden="true"><Moon size={20} /></span>
         <div class="sk-m">
-          <p class="sk-t">{light.set ? t('You ride after sunset ({time}).', { time: light.set }) : t('You ride into the dark.')}</p>
+          <p class="sk-t">{isSki ? (light.set ? t('You may still be out after sunset ({time}).', { time: light.set }) : t('You may still be out in the dark.')) : light.set ? t('You ride after sunset ({time}).', { time: light.set }) : t('You ride into the dark.')}</p>
           {@render wants(light.want)}
-          {#if light.load?.darkH > 0}
+          {#if light.load?.darkH > 0 && !isSki}
             <div class="sk-bat" data-sky-battery>
               {#if battery.length}
                 <p class="sk-s">{t('Dark on this tour: about {time}. Your lights on a full charge:', { time: dauer(light.load.darkH * 60) })}</p>

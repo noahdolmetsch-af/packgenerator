@@ -78,8 +78,10 @@
   import { packSteps } from '../trips.js';
   import { missingOf, missingText } from '../touren/tourstep.js';
   // Klick-Rundgang H33 (parked until Noah's OK): an empty list offers a template's list in one tap
-  import { tripFromTemplate, tplDomain } from '../templates.js';
+  import { tripFromTemplate, tplDomain, templateEntries } from '../templates.js';
   import { domainOf } from '../domains.js';
+  import { startersFor } from '../startlists.js';
+  import { askStarters } from './starteroffen.svelte.js';
   import { SETS_KEY } from '../sets.js';
   import { db } from '../db.js';
   import BagShot from './BagShot.svelte'; // K1 «Taschen-Fotos»: one photo per bag
@@ -159,7 +161,8 @@
   });
   const tpl = $derived(templates.find((x) => x.id === trip.templateId) ?? null);
   // H33: the template of this area that an empty list can take over (the trip's own template first).
-  const example = $derived(fixed || trip.entries.length || !onlist ? null : [tpl, ...templates].find((x) => x && !x.archivedAt && tplDomain(x) === domainOf(trip)) ?? null);
+  // Klicktest A1: an example that gives nothing from your gear is no example; a sport with a suggestion list shows that instead.
+  const example = $derived(fixed || trip.entries.length || !onlist ? null : [tpl, ...templates].find((x) => x && !x.archivedAt && tplDomain(x) === domainOf(trip) && (!startersFor(domainOf(trip)).length || templateEntries(x, items, []).length)) ?? null);
   async function useExample() {
     const from = $state.snapshot(example);
     if (!from) return;
@@ -601,7 +604,7 @@
           <!-- v0.127.0 A-U2: the one empty building block -->
           <section class="empty-list" aria-labelledby="empty-list-h">
             {#if fixed}<Empty level={3} headId="empty-list-h" title={t('No packing list for this trip.')} text={t('It was ridden without a list from the app. Reopen it to add one.')} action={{ label: t('Reopen'), onclick: actions.reopen }} />
-            {:else}<Empty level={3} headId="empty-list-h" title={t('Your packing list is still empty.')} text={items.length ? t('Pick what you take along from your gear.') : t('Add your first item here; it goes into your gear for every next trip.')} action={{ label: t('Add gear'), onclick: () => show('add') }} action2={example ? { label: t('Use example list'), onclick: useExample } : null} />{/if}
+            {:else}<Empty level={3} headId="empty-list-h" title={t('Your packing list is still empty.')} text={items.length ? t('Pick what you take along from your gear.') : t('Add your first item here; it goes into your gear for every next trip.')} action={{ label: t('Add gear'), onclick: () => show('add') }} action2={example ? { label: t('Use example list'), onclick: useExample } : startersFor(domainOf(trip)).length ? { label: t('See the suggestion list'), onclick: askStarters } : null} />{/if}
           </section>
         {/if}
         <div class="bag-groups blist" class:cols={!phone.matches}>

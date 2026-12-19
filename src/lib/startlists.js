@@ -108,27 +108,27 @@ export const STARTERS = {
     { name: 'Phone', words: ['phone', 'handy', 'telefon'] },
   ],
   ski: [
-    { name: 'Avalanche transceiver', words: ['lvs', 'transceiver', 'barryvox', 'pieps'] },
-    { name: 'Shovel', words: ['shovel', 'schaufel'] },
-    { name: 'Probe', words: ['probe', 'sonde'] },
-    { name: 'Skins', words: ['skin', 'felle', 'fell'] },
-    { name: 'Ski crampons', words: ['crampon', 'harscheisen'] },
-    { name: 'Helmet', words: ['helmet', 'helm'] },
-    { name: 'Goggles', words: ['goggle', 'skibrille', 'brille'] },
-    { name: 'Warm gloves', words: ['glove', 'handschuh'] },
-    { name: 'Spare gloves', words: ['glove', 'handschuh'] },
-    { name: 'Down jacket', words: ['down', 'daune', 'jacke'] },
-    { name: 'Hat', words: ['hat', 'mütze', 'muetze', 'beanie'] },
-    { name: 'Thermos', words: ['thermos', 'thermoskanne'] },
-    { name: 'Snacks', words: ['bar', 'riegel', 'snack'] },
-    { name: 'Sunscreen', words: ['sun', 'sonne'] },
-    { name: 'First-aid kit', words: ['first aid', 'erste hilfe', 'apotheke'] },
-    { name: 'Rescue blanket', words: ['blanket', 'rettungsdecke', 'biwak'] },
-    { name: 'Head torch', words: ['head', 'stirnlampe', 'headlamp'] },
-    { name: 'Phone', words: ['phone', 'handy', 'telefon'] },
-    { name: 'Power bank', words: ['power bank', 'powerbank', 'akku'] },
-    { name: 'Map and compass', words: ['compass', 'kompass', 'map', 'karte'] },
-    { name: 'Avalanche airbag (if you have one)', words: ['airbag'] },
+    { name: 'Avalanche transceiver', words: ['lvs', 'transceiver', 'barryvox', 'pieps'], cat: 'elec' },
+    { name: 'Shovel', words: ['shovel', 'schaufel'], cat: 'tools' },
+    { name: 'Probe', words: ['probe', 'sonde'], cat: 'tools' },
+    { name: 'Skins', words: ['skin', 'felle', 'fell'], cat: 'tools' },
+    { name: 'Ski crampons', words: ['crampon', 'harscheisen'], cat: 'tools' },
+    { name: 'Helmet', words: ['helmet', 'helm'], cat: 'rain' },
+    { name: 'Goggles', words: ['goggle', 'skibrille', 'brille'], cat: 'rain' },
+    { name: 'Warm gloves', words: ['glove', 'handschuh'], cat: 'rain' },
+    { name: 'Spare gloves', words: ['glove', 'handschuh'], cat: 'rain' },
+    { name: 'Down jacket', words: ['down', 'daune', 'jacke'], cat: 'rain' },
+    { name: 'Hat', words: ['hat', 'mütze', 'muetze', 'beanie'], cat: 'rain' },
+    { name: 'Thermos', words: ['thermos', 'thermoskanne'], cat: 'food' },
+    { name: 'Snacks', words: ['bar', 'riegel', 'snack'], cat: 'food' },
+    { name: 'Sunscreen', words: ['sun', 'sonne'], cat: 'hyg' },
+    { name: 'First-aid kit', words: ['first aid', 'erste hilfe', 'erste-hilfe', 'apotheke'], cat: 'hyg' },
+    { name: 'Rescue blanket', words: ['blanket', 'rettungsdecke', 'biwak'], cat: 'hyg' },
+    { name: 'Head torch', words: ['head', 'stirnlampe', 'headlamp'], cat: 'light' },
+    { name: 'Phone', words: ['phone', 'handy', 'telefon'], cat: 'elec' },
+    { name: 'Power bank', words: ['power bank', 'powerbank', 'akku'], cat: 'elec' },
+    { name: 'Map and compass', words: ['compass', 'kompass', 'map', 'karte'], cat: 'docs' },
+    { name: 'Avalanche airbag (if you have one)', words: ['airbag'], cat: 'tools', opt: true },
   ],
   hiking: [
     { name: 'Hiking boots', words: ['boot', 'schuh', 'wanderschuh'] },
@@ -197,4 +197,17 @@ export function starterRows(domain, items = [], entries = [], inSport = () => tr
     const item = hits.find((i) => on.has(i.id)) ?? hits[0] ?? null;
     return { line, item, onTrip: !!item && on.has(item.id), others: hits.filter((i) => i !== item) };
   });
+}
+
+/**
+ * «Ski von Anfang an» (Klicktest A1, Noah 18.12.2026): what one tap on «Take everything along» does.
+ * take: the ids of your own things that fit a line and are not on the trip yet; make: the lines you have
+ * nothing for (only lines with a category `cat`; a line marked `opt` stays out), skipped lines stay out.
+ */
+export function fillPlan(domain, items = [], entries = [], skip = [], inSport = () => true) {
+  const out = new Set(skip);
+  const rows = starterRows(domain, items, entries, inSport).filter((r) => !r.onTrip && !out.has(r.line.name) && !r.line.opt);
+  const take = [...new Set(rows.filter((r) => r.item).map((r) => r.item.id))];
+  const make = rows.filter((r) => !r.item && r.line.cat).map((r) => r.line);
+  return { take, make };
 }
