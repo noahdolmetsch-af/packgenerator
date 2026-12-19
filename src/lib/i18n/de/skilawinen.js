@@ -59,7 +59,6 @@ export default {
   'Keep the map of the route offline': 'Karte der Route offline behalten',
   'In the mountains there is often no reception. Keep the map along the route on this phone, you see the size first.': 'In den Bergen gibt es oft keinen Empfang. Behalte die Karte entlang der Route auf diesem Gerät, die Grösse siehst du vorher.',
   'Train to the start and back': 'Zug zum Start und zurück',
-  'Choose your home station once under Tour suggestions, then the timetable can be looked up here.': 'Wähle einmal unter Tourenvorschläge deinen Heimbahnhof, dann lässt sich hier der Fahrplan nachschlagen.',
   'The timetable of {home} to the stop at the start. Only the start of the route is sent, never your place.': 'Der Fahrplan von {home} zur Haltestelle beim Start. Gesendet wird nur der Start der Route, nie dein Ort.',
   'Looking up …': 'Suche …',
   'Look up the timetable': 'Fahrplan nachschlagen',
