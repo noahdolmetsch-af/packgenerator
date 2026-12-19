@@ -9,7 +9,8 @@
   import { lv95 } from '../vorschlaege/karte.js';
   import { t } from '../i18n.svelte.js';
 
-  let { line = [] } = $props();
+  // sac: the climb the guide gives (m); the model's own number shows only when it differs by more than a tenth (Klicktest B8: two nearly equal numbers on one page confuse)
+  let { line = [], sac = null } = $props();
 
   const STEEP = 30; // degrees: the swisstopo layer «Slopes over 30°» starts here
   let pts = $state.raw(null); // [{ d (m), h (m) }]
@@ -90,7 +91,7 @@
       <text x={shape.x1} y={H - 1} class="tx" text-anchor="end">{km(shape.dmax)} km</text>
     </svg>
     <ul class="nums">
-      <li><b>{fmt(shape.up)} m</b><small>{t('Climb in the height model|vs')}</small></li>
+      {#if !(sac > 0) || Math.abs(shape.up - sac) > Math.max(30, sac * 0.1)}<li data-sv-model-up><b>{fmt(shape.up)} m</b><small>{t('Climb in the height model|vs')}</small></li>{/if}
       <li><b>{Math.round(Math.abs(shape.avg))}°</b><small>{t('Average slope|vs')}</small></li>
       <li><b>{Math.round(shape.maxDeg)}°</b><small>{t('Steepest stretch of about 100 m|vs')}</small></li>
     </ul>
