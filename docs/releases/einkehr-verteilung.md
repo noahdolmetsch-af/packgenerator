@@ -1,6 +1,6 @@
 # Einkehr: dieselbe Verteilung beim Planen, beim Rennen und bei «Rast suchen»
 
-PR #… · 20.12.2026 · Auftrag: Noah «1-5a», Punkt 4a (Thread «Einkehr entlang der ganzen Strecke zeigen»)
+PR #2562 · 20.12.2026 · Auftrag: Noah «1-5a», Punkt 4a (Thread «Einkehr entlang der ganzen Strecke zeigen»)
 
 ## Was ist neu
 - «Wo willst du einkehren?» (Als Tour planen, Packliste): bei langen Listen die Haken und 8 Orte über die ganze Tour verteilt, «Alle n zeigen» den Rest.
