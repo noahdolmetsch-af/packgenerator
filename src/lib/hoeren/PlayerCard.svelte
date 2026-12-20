@@ -28,6 +28,7 @@
       <button type="button" class="x" onclick={() => stop()} aria-label={t('Stop and close the player')} data-explain={t('Stop and close the player')} data-podcast-stop><X size={20} aria-hidden="true" /></button>
     </header>
 
+    {#if pl.restored}<p class="back" data-podcast-restored>{t('Where you stopped last time. Play goes on from here.')}</p>{/if}
     {#if pl.failed}
       <p class="bad" role="alert" data-podcast-failed>{e.live ? t('This station does not play right now. Try again later or choose another one.') : e.book ? t('This chapter does not play right now. Try again later.') : t('This episode cannot be played here. Open it in your podcast app.')}</p>
     {/if}
@@ -89,6 +90,7 @@
 {/if}
 
 <style>
+  .back { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
   .pc { display: grid; gap: var(--sp-3); padding: var(--sp-4); margin-bottom: var(--sp-5); }
   .hd { display: flex; align-items: flex-start; gap: var(--sp-2); }
   .tt { display: grid; flex: 1; min-width: 0; gap: 2px; overflow-wrap: break-word; }

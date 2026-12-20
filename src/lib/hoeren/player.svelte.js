@@ -12,19 +12,30 @@
  * (db.meta BOOKPOS_KEY) and at its end the next chapter starts by itself. A chapter is never marked as heard.
  * An item with `after` (a chapter, the list «Für die Fahrt») goes on with that one. A file kept on the phone (offline.js) plays from there through
  * the service worker part public/hoeren-offline-sw.js, with the same address; its end notes the day, so it goes after a few days.
+ * «Weiterhören, wo ich war» (Noah 20.12.2026): the item that is on and its place are kept (localStorage LAST_KEY); after an update, a reload or a new start
+ * restoreLast() brings it back paused at its place (`pl.restored`: nothing is loaded until Play). A chapter finds its next chapter again.
  */
 import { db } from '../db.js';
 import { localDay } from '../localday.js';
 import { own, stopOwn } from '../med/ownaudio.svelte.js';
 import { HOEREN_KEY, stateOf, savedEpisodes } from './hoeren.js';
-import { BOOKPOS_KEY, keepBookPos } from './buecher.js';
+import { BOOKPOS_KEY, keepBookPos, chapterItems } from './buecher.js';
 import { noteHeard } from './offline.js';
-import { POS_KEY, RATE_KEY, RATES, JUMP_BACK, JUMP_FWD, END_OF_EPISODE, clampPos, resumeAt, keepPos, sleepLeft, finished } from './player.js';
+import { hold } from '../holdreload.js';
+import { POS_KEY, RATE_KEY, RATES, JUMP_BACK, JUMP_FWD, END_OF_EPISODE, LAST_KEY, clampPos, resumeAt, keepPos, sleepLeft, finished, lastFrom, lastOf, lastPos } from './player.js';
 
-export const pl = $state({ e: null, playing: false, loading: false, failed: false, t: 0, d: 0, rate: 1, sleepEnd: 0, sleepEpisode: false, sleepIn: 0, next: null, heardNote: '' });
+export const pl = $state({ e: null, playing: false, loading: false, failed: false, t: 0, d: 0, rate: 1, sleepEnd: 0, sleepEpisode: false, sleepIn: 0, next: null, heardNote: '', restored: false });
 
 let el = null;
 let lastSave = 0;
+// while something plays, no update reloads the page (holdreload.js): with the screen off the app counts as «in the background»,
+// and a new version used to load the page anew in the middle of an audiobook (Noah 20.12.2026); it comes at the next quiet moment
+let release = null;
+const holdOn = () => (release ??= hold('hoeren-player'));
+const holdOff = () => {
+  release?.();
+  release = null;
+};
 let lastState = 0;
 let sleepTimer = null;
 let sleepTick = null;
@@ -49,13 +60,65 @@ async function loadPrefs() {
 }
 
 /** Keep the place of the episode that is on (now, or when it has been listened to long enough). */
-async function savePlace(drop = false) {
-  if (!pl.e || pl.e.live) return;
+async function savePlace(drop = false, last = true) {
+  if (!pl.e || pl.restored) return;
+  if (last) keepLast(pl.e, pl.t, pl.d); // at once (before anything waits): a pause right before closing is kept
+  if (pl.e.live) return;
   try {
     const all = (await db.meta.get(POS_KEY))?.value ?? {};
     await db.meta.put({ key: POS_KEY, value: keepPos(all, pl.e.id, pl.t, pl.d, Date.now(), drop || finished(pl.t, pl.d)) });
   } catch {
     /* the place is a convenience */
+  }
+}
+/** Keep the item that is on, for «go on where I was» after an update or a new start. */
+function keepLast(e, t = null, d = null) {
+  const v = lastFrom(e, Date.now(), t, d);
+  try {
+    if (v) globalThis.localStorage?.setItem(LAST_KEY, JSON.stringify(v));
+  } catch {
+    /* storage full or off: the place per episode is still kept */
+  }
+}
+function readLast() {
+  try {
+    return JSON.parse(globalThis.localStorage?.getItem(LAST_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+function dropLast() {
+  try {
+    globalThis.localStorage?.removeItem(LAST_KEY);
+  } catch {
+    /* nothing kept */
+  }
+}
+
+/**
+ * Bring back the item that was last on, paused at its place (call at the start; maxHours: only when it was on in that time).
+ * Nothing is loaded until Play. Returns true when it came back.
+ */
+export async function restoreLast({ maxHours } = {}) {
+  if (pl.e) return false;
+  try {
+    const raw = readLast();
+    const e = lastOf(raw, Date.now(), maxHours);
+    if (!e || pl.e) return false;
+    // the place kept with it (written at once) or else the place of the episode (db.meta, saved every 10 s)
+    const kept = e.live ? null : (lastPos(raw) ?? (await db.meta.get(POS_KEY))?.value?.[e.id]);
+    if (pl.e) return false;
+    pl.e = e;
+    pl.restored = true;
+    pl.playing = false;
+    pl.failed = false;
+    pl.loading = false;
+    pl.d = Number(kept?.d) || 0;
+    pl.t = resumeAt(kept, pl.d);
+    computeNext();
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -101,6 +164,7 @@ async function computeNext() {
   // a chain (an audiobook, the list «Für die Fahrt», fahrt.js `chained`) says itself what comes next
   if (pl.e?.live || pl.e?.book || pl.e?.after !== undefined) {
     pl.next = pl.e?.after ?? null;
+    if (!pl.next && pl.e?.book && pl.e.chapter < pl.e.chapters) pl.next = await nextChapter(pl.e);
     return setSession();
   }
   try {
@@ -110,6 +174,17 @@ async function computeNext() {
     pl.next = null;
   }
   if (pl.e) setSession();
+}
+
+/** The next chapter of a book whose chain was not kept (an item brought back after a new start): asked once from the Internet Archive. */
+async function nextChapter(e) {
+  try {
+    const list = await (await import('./buecher-api.js')).chaptersOf(e.book);
+    const items = chapterItems({ id: e.book, title: e.bookTitle, author: e.author }, list, e.show);
+    return pl.e?.id === e.id ? (items.find((c) => c.chapter === e.chapter + 1) ?? null) : null;
+  } catch {
+    return null; // offline: the book goes on from Hören › Audiobooks
+  }
 }
 
 function ensure() {
@@ -138,10 +213,12 @@ function ensure() {
   });
   el.addEventListener('play', () => {
     pl.playing = true;
+    holdOn();
     if (session()) session().playbackState = 'playing';
   });
   el.addEventListener('pause', () => {
     pl.playing = false;
+    holdOff();
     if (session()) session().playbackState = 'paused';
     savePlace();
   });
@@ -152,6 +229,7 @@ function ensure() {
     pl.failed = true;
     pl.loading = false;
     pl.playing = false;
+    holdOff();
   });
   el.addEventListener('ended', onEnded);
   globalThis.addEventListener?.('pagehide', () => savePlace());
@@ -186,16 +264,20 @@ async function onEnded() {
   if (pl.next) return playNext();
   pl.playing = false;
   pl.t = 0;
+  dropLast(); // nothing more to go on with
 }
 
 /** Play an episode (call it from a tap). The same episode again: pause or go on. Without a sound address nothing starts and false comes back. */
 export function play(e, { next = false } = {}) {
   if (!e?.audio || !ensure()) return false;
-  if (pl.e?.id === e.id && !pl.failed) {
+  // brought back after a new start: it starts now, at the place shown (also after a jump on the bar)
+  const startAt = pl.restored && pl.e?.id === e.id ? pl.t : null;
+  if (pl.e?.id === e.id && !pl.failed && !pl.restored) {
     toggle();
     return true;
   }
-  if (pl.e) savePlace();
+  if (pl.e && !pl.restored) savePlace();
+  pl.restored = false;
   if (own.on) stopOwn(0);
   pl.e = e;
   pl.t = 0;
@@ -207,7 +289,7 @@ export function play(e, { next = false } = {}) {
   el.playbackRate = e.live ? 1 : pl.rate;
   const kept = e.live ? Promise.resolve(null) : db.meta.get(POS_KEY).then((r) => r?.value?.[e.id]).catch(() => null);
   const go = async () => {
-    const at = resumeAt(await kept, el.duration);
+    const at = startAt != null ? clampPos(startAt, el.duration) : resumeAt(await kept, el.duration);
     if (at && pl.e?.id === e.id) {
       el.currentTime = at;
       pl.t = at;
@@ -220,6 +302,7 @@ export function play(e, { next = false } = {}) {
   loadPrefs();
   computeNext();
   setSession();
+  keepLast(e);
   if (e.book) keepChapter(e);
   return true;
 }
@@ -235,6 +318,7 @@ async function keepChapter(e) {
 }
 
 export function toggle(want) {
+  if (pl.restored && pl.e && want !== false) return void play(pl.e);
   if (!el || !pl.e) return;
   const go = want ?? el.paused;
   if (go && pl.e.live) {
@@ -258,10 +342,12 @@ export function restream(url) {
 }
 
 export function jump(sec) {
+  if (pl.restored && pl.e && !pl.e.live) return seekTo(pl.t + sec);
   if (!el || !pl.e || pl.e.live) return;
   seekTo(el.currentTime + sec);
 }
 export function seekTo(sec) {
+  if (pl.restored && pl.e && !pl.e.live) return void (pl.t = clampPos(sec, pl.d));
   if (!el || !pl.e || pl.e.live) return;
   const to = clampPos(sec, el.duration);
   el.currentTime = to;
@@ -320,7 +406,10 @@ export function playNext() {
 
 /** Stop and clear the player (the place is kept). */
 export function stop(keepPlace = true) {
-  if (keepPlace) savePlace();
+  if (keepPlace) savePlace(false, false);
+  dropLast(); // closed on purpose: it does not come back at the next start
+  pl.restored = false;
+  holdOff();
   cancelSleep();
   if (el) {
     try {
