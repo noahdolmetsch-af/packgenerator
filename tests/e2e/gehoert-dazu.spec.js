@@ -8,7 +8,7 @@ import { openCard } from './karte-auf.js';
 test('Belongs to: on Pack a row of links, «all» opens the catalogue by moment', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const T = await openHome(page, context, info, { hour: 9 });
+  const T = await openHome(page, context, info, { stripOnly: true, hour: 9 });
   await page.goto('./#/pack');
   await openCard(page, 'gd:pack');
   const row = page.locator('[data-gehoert="packen"]');

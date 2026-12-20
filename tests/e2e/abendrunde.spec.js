@@ -120,15 +120,19 @@ test('evening card: Not now puts the evening away, Ask the rest now brings it ba
   expect(errors).toEqual([]);
 });
 
-test('morning: the card shows the morning round and the strip stays; without the card the strip asks in the evening', async ({ page, context }, info) => {
+test('morning: the card shows the morning round and the line on top stands for the strip', async ({ page, context }, info) => {
   await openHome(page, context, info, { data: withWall(homeFixture()), hour: 9 });
   await expect(page.locator('[data-daycard] [data-evening-round]')).toHaveCount(0);
-  await expect(page.locator('[data-moment]')).toHaveAttribute('data-moment', 'morning');
+  // «Runden-Zeile» (Noah «3a» 20.12.2026): while the morning round is open the line on top stands in place of the single question
+  await expect(page.locator('[data-runden-zeile]')).toHaveAttribute('data-round-part-line', 'morning');
+  await expect(page.locator('[data-moment]')).toHaveCount(0);
 });
 
-test('evening without the day card on Heute: the strip asks as before', async ({ page, context }, info) => {
+test('evening without the day card on Heute: the line of the evening round stands for the strip', async ({ page, context }, info) => {
   await openHome(page, context, info, { data: homeFixture(), hour: 19 });
   await away(page);
   await expect(page.locator('[data-daycard]')).toHaveCount(0);
-  await expect(page.locator('[data-moment]')).toHaveAttribute('data-moment', 'evening');
+  // «Runden-Zeile» (Noah «3a» 20.12.2026): the line of the open evening round replaces the single question
+  await expect(page.locator('[data-runden-zeile]')).toHaveAttribute('data-round-part-line', 'evening');
+  await expect(page.locator('[data-moment]')).toHaveCount(0);
 });

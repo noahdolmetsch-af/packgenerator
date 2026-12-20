@@ -3,6 +3,7 @@
   import { momentPart } from '../../../abfragen/kern.js';
   import { stampOf } from '../../../abfragen.js';
   import { phone } from '../../../media.svelte.js';
+  import { rundenZeile } from '../../runde-zeile.svelte.js'; // «Runden-Zeile» (Noah «3a» 20.12.2026): while the line of the open round stands, this single question stays away
   // «Frage des Moments» (Noah 30.11.2026 «1-5a», Thread «Wie geht's-Fragen täglich sichtbar machen»): ONE question at a time, straight on Heute,
   // answered with one tap and saved at once: morning sleep and battery, evening mood and satisfaction (rules in lib/abfragen/kern.js).
   // The window of the round stays («Weitere Fragen»). Everything is a suggestion: «Heute nicht» puts the questions away for today.
@@ -12,7 +13,7 @@
   // «Abend-Fragen in der Tageskarte» (Noah «4a» 11.12.2026): when the day card stands on Heute, the evening round is asked there (lib/home/AbendRunde.svelte);
   // the strip stays away in the evening so nothing is asked twice. In the morning and while the day card is hidden (night) it stays as it was.
   const dayCardShown = (h) => !!h.shownWall?.some((w) => w.id === 'daycard');
-  export const show = (h) => h.ready && !h.emptyDevice && !(momentPart(stampOf(h.now)) === 'evening' && dayCardShown(h));
+  export const show = (h) => h.ready && !h.emptyDevice && !rundenZeile.line && !(momentPart(stampOf(h.now)) === 'evening' && dayCardShown(h));
   // «Frage am Abend unter Heute abhaken» (Noah «4a» 08.12.2026, impeccable-Test Heute): in the evening on a phone «Heute abhaken» stands first (the
   // question was pushing it from 450 to 757 px); the question follows right under it. The morning question and the computer stay as they were.
   export const orderOf = (h) => (phone.matches && momentPart(stampOf(h.now)) === 'evening' ? hakenOrder + 0.5 : order);
