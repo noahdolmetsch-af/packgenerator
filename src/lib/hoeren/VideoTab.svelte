@@ -20,6 +20,7 @@
   import { pl, toggle } from './player.svelte.js';
   import { ytOf, looksLikeYoutube, newVideo, withVideo, withVideoRenamed, withoutVideo, ytStage, podStage, ytSearchUrl, videoTopics } from './videos.js';
   import { topicVideos, findVideoEpisodes } from './videos-api.js';
+  import { ytSuggest, asVideo } from './yt-api.js';
 
   let { st, onput } = $props();
   const mine = $derived(st.videos ?? []);
@@ -52,6 +53,25 @@
   $effect(() => {
     untrack(() => loadTopics(false));
   });
+  // suggestions from YouTube (with Noah's key on the server): one topic at a time, the first one at the start
+  let ytTopic = $state('');
+  let yt = $state.raw(null); // { items, state } of the chosen topic, null while it loads
+  let ytTick = $state(0); // «Try again»
+  const ytTerm = $derived(topics.find((x) => x.id === ytTopic)?.term ?? topics[0]?.term ?? '');
+  $effect(() => {
+    const term = ytTerm;
+    void ytTick;
+    untrack(() => {
+      yt = null;
+      ytSuggest(term).then((r) => {
+        if (term === ytTerm) yt = r;
+      });
+    });
+  });
+  const keptYt = $derived(new Set(mine.filter((v) => !v.list && v.video).map((v) => v.video)));
+  function keepYt(x) {
+    change(withVideo(st, { id: `v-${Date.now().toString(36)}`, title: x.title.slice(0, 80), list: '', video: x.id }), t('«{what}» is now under My videos.', { what: x.title }));
+  }
   const anyTopic = $derived(byTopic && topics.some((x) => byTopic[x.id]?.length));
 
   // one field: a YouTube link goes to My videos, a word searches video podcasts
@@ -173,6 +193,34 @@
       <Empty size="klein" text={t('No videos of yours yet. In YouTube tap Share › Copy link and paste it in the field above: it plays right here.')} action={{ label: t('Paste a link'), onclick: toField }} />
     {/if}
   </Section>
+
+  {#if yt?.state !== 'off' && topics.length}
+    <div data-videos-suggest>
+      <Section title={t('From YouTube for you')} sub={t('Suggestions for the topics of Hören, found with your own key')}>
+        <ul class="chips" data-videos-suggest-topics>
+          {#each topics as x, i (x.id)}
+            <li><button type="button" class="chip" class:on={(ytTopic || topics[0]?.id) === x.id} aria-pressed={(ytTopic || topics[0]?.id) === x.id} onclick={() => (ytTopic = x.id)} data-suggest-topic={x.id}>{x.name}</button></li>
+          {/each}
+        </ul>
+        {#if !yt}
+          <Skeleton kind="list" rows={3} />
+        {:else if yt.items.length}
+          {#if yt.state === 'stale'}<p class="quiet"><WifiOff size={14} aria-hidden="true" /> {t('No connection. These are the videos from the last time.')}</p>{/if}
+          <ul class="card slist" data-videos-suggest-list>
+            {#each yt.items as x (x.id)}
+              <VideoRow v={{ id: `yt-${x.id}`, title: x.title }} yt show={x.channel} on={stage?.id === `yt-${x.id}`} onwatch={() => watch(ytStage(asVideo(x)))} onkeep={() => keepYt(x)} kept={keptYt.has(x.id)} />
+            {/each}
+          </ul>
+        {:else if yt.state === 'quota'}
+          <Empty size="klein" text={t('YouTube has answered enough for today. Tomorrow there are new suggestions.')} action={{ label: t('Search on YouTube'), onclick: () => window.open(ytSearchUrl(ytTerm), '_blank', 'noopener') }} />
+        {:else if yt.state === 'offline'}
+          <Empty size="klein" icon={WifiOff} text={t('The suggestions could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => ytTick++ }} />
+        {:else}
+          <Empty size="klein" text={t('YouTube has no video for this topic right now.')} action={{ label: t('Search on YouTube'), onclick: () => window.open(ytSearchUrl(ytTerm), '_blank', 'noopener') }} />
+        {/if}
+      </Section>
+    </div>
+  {/if}
 
   {#if failed && !byTopic}
     <Empty icon={WifiOff} text={t('The video podcasts could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => loadTopics(true) }} />
@@ -307,6 +355,18 @@
   }
   .chip:hover {
     border-color: var(--accent);
+  }
+  button.chip {
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  [data-videos-suggest-topics] {
+    margin-bottom: var(--sp-2);
   }
   /* phone: small chips like ui/LinkRow (32 px tall, the tap area stays 44 px with an invisible border) */
   @media (max-width: 700px) {
