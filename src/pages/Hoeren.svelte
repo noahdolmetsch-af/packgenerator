@@ -14,7 +14,9 @@
    *   (YouTube links and video podcasts in the page, VideoTab.svelte) «Audiobooks» (LibriVox chapter by chapter, BuecherTab.svelte) and
    *   «Exercises» (guided breathing, meditation, stretching, spoken by the device, UebungenTab.svelte); the address says which
    *   (#/hoeren, #/hoeren?tab=radio, …=videos, …=buecher, …=uebungen). The player card stands on top of every tab while something plays.
-   * Content first: the page starts with the episodes (the player card only while an episode is on), help is the closed line at the end. Saving offline comes later (needs a small go-between in api/).
+   * - «On this phone» (Noah 20.12.2026 «Offline hören»): episodes and chapters kept on this phone (… › Save to phone, or the list «For the ride» on the tour)
+ *   stand first in Podcasts while there are some; they also show when the directory cannot be reached (AufDemHandy.svelte, offline.js).
+ * Content first: the page starts with the episodes (the player card only while an episode is on), help is the closed line at the end.
    */
   import { untrack } from 'svelte';
   import { liveQuery } from 'dexie';
@@ -40,6 +42,8 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   import BuecherTab from '../lib/hoeren/BuecherTab.svelte';
   import VideoTab from '../lib/hoeren/VideoTab.svelte';
   import UebungenTab from '../lib/hoeren/UebungenTab.svelte';
+  import AufDemHandy from '../lib/hoeren/AufDemHandy.svelte';
+  import { OFFLINE_KEY, indexOf } from '../lib/hoeren/offline.js';
   import ReiterLinks from '../lib/ui/ReiterLinks.svelte';
   import { HOEREN_KEY, stateOf, shelfEpisodes, savedEpisodes, todayShelf, keep, sigOf, isFav, withFav, favEpisodes } from '../lib/hoeren/hoeren.js';
   import { episodesFor, loadDeeper } from '../lib/hoeren/api.js';
@@ -47,6 +51,8 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   const today = localDay();
   const stQ = liveQuery(async () => ({ v: (await db.settings.get(HOEREN_KEY))?.value ?? null }));
   const tripsQ = liveQuery(() => db.trips.toArray());
+  const offQ = liveQuery(async () => (await db.meta.get(OFFLINE_KEY))?.value ?? null);
+  const offline = $derived(indexOf($offQ));
   const loaded = $derived($stQ !== undefined);
   const st = $derived(stateOf($stQ?.v, t));
   const trips = $derived(homeTrips($tripsQ ?? []));
@@ -157,7 +163,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
 
 {#snippet rows(list)}
   <ul class="card slist" data-hoeren-list>
-    {#each list as e (e.id)}<EpisodeRow {e} mark={st.marks[e.id]?.s} {today} {onmark} fav={isFav(st, e.showId)} {onfav} />{/each}
+    {#each list as e (e.id)}<EpisodeRow {e} mark={st.marks[e.id]?.s} {today} {onmark} fav={isFav(st, e.showId)} {onfav} kept={!!(e.audio && offline.items[e.audio])} />{/each}
   </ul>
 {/snippet}
 
@@ -166,6 +172,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   <ReiterLinks options={tabs} value={tab} label={t('What to listen to')} />
 
   <PlayerCard />
+  {#if tab === 'podcasts'}<AufDemHandy off={offline} />{/if}
 
   {#if tab === 'radio'}
     {#if loaded}<RadioTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
