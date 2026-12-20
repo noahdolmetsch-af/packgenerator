@@ -9,6 +9,7 @@ import { thinLine } from './pois.js';
 import { condEstimate } from '../vorschlaege/osmtour.js';
 import { crowKm } from '../vorschlaege/anreise.js';
 import { stageDays, stageCuts } from '../stages.js';
+import { sourceOfRoute } from './quelle.js';
 
 export const OWN_PREFIX = 'own-';
 /** The most points of the line on the page (the trip keeps up to 3000 bends; the page needs a shape, not every bend). */
@@ -101,6 +102,7 @@ export function tourOfTrip(trip, rec = null) {
     // where the days of the trip end (km): the places to sleep are looked for there, not only at the start and the end (Noah 18.12.2026, Etappen)
     ...(stageDays(trip) > 1 ? { cuts: stageCuts({ ...trip, route: { ...r, km } }).slice(0, -1).filter((c) => Number.isFinite(c)) } : {}),
     kind: loop ? 'loop' : 'line',
+    source: sourceOfRoute(r), // where the route came from (a Ride with GPS link, komoot), or null
     cond: condEstimate(km, up),
     est: true,
     tech: known ? techOf(rec.scaleMax) : null,

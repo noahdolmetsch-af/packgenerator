@@ -200,3 +200,4 @@ Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen
 | – | Die YouTube-Links, die du in Hören eingefügt hast | Meine Links, Merkliste | **«Meine Videos»** (Reiter «Videos» in Hören; Noah 19.12.2026); das Abspielen heisst «Ansehen» |
 | – | Die gesprochenen Anleitungen zum Atmen, Meditieren und Dehnen in Hören | Geführte Meditation, Anleitung, Workout | **«Übungen»** (Reiter in Hören; Noah «4a» 19.12.2026); eingetragen zählt eine als Meditation der Art «Geführt» |
 | – | Die Woche, die einem laut den eigenen Daten guttut, mit den Regeln und Zahlen dahinter | Idealwoche, Wunschwoche, beste Woche | **«Meine ideale Woche»** (Reiter «Ideale Woche» unter Auswerten › Gut tut; im Code `pages/IdealWoche.svelte`, `idealwoche/rechnen.js`; Noah «1-5a» 19.12.2026) |
+| – | Der Ort, von dem eine geholte Route kommt (Link zurück) | Herkunft, Anbieter | **«Quelle»** (Knopf «Quelle: Ride with GPS» auf der Seite der eigenen Route; Noah 17.12.2026) |

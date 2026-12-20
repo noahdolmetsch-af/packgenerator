@@ -1,0 +1,3 @@
+# Quelle und Link bleiben bei der Route
+
+Noah 17.12.2026 «1a und b 2a 3a 4b ja 5a» (Tourenplanung, Baustein E «Quellen»); 20.12.2026: Daten ohne Ja, nur Test mit einer Backup-Kopie. Die Route merkt sich, woher sie kam (`route.origin`, optional (`route.source` ist schon belegt: bei Routen aus Vorschlägen steht dort «schweizmobil»), nur https auf `ridewithgps.com`, `src/lib/route/quelle.js`); `routeFromGpx(text, file, source)` setzt es, die drei Stellen mit dem Ride-with-GPS-Link (`RouteCard`, `TripRoute`, `RouteFinden`) geben den Link mit. Ein neuer Weiterleiter in `api/` entsteht nicht: Ride with GPS lief schon über `api/lake`, Komoot und Outdooractive haben keine freie Schnittstelle und liessen sich von hier nicht prüfen.
