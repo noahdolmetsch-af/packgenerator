@@ -52,6 +52,7 @@
   import { catIcon } from '../lib/gear/caticon.js';
   import ItemPicker from '../lib/tpl/ItemPicker.svelte';
   import BagSplit from '../lib/tpl/BagSplit.svelte';
+  import { tplSetupOf } from '../lib/setups.js';
   import DaysFields from '../lib/tpl/DaysFields.svelte';
   import ReadyFields from '../lib/tpl/ReadyFields.svelte';
   import { t, tn, nameOf, locale } from '../lib/i18n.svelte.js';
@@ -88,6 +89,8 @@
   const usesOf = (key) => templatesWith(list, key).length;
   const use = $derived(tpl ? templateUse(tpl, trips, today) : { n: 0, last: null, trips: [] });
   const bike = $derived(tpl?.bikeId ? bikes.find((b) => b.id === tpl.bikeId) ?? null : null);
+  // Schritt 7: the bag setup of the bike this template points at (null = its own bags)
+  const tplSetup = $derived(tpl && bike ? tplSetupOf(tpl, bike, trips) : null);
 
   let saved = $state(false);
   let timer;
@@ -358,10 +361,10 @@
                 <!-- «Velo und Taschen» (Noah «5a» 19.12.2026): the bike and its bags for this template, also reached from «My setup» -->
                 <button type="button" class="srow irow" aria-expanded={openMore === 'bike'} onclick={() => toggleMore('bike')} data-tpl-bike>
                   <span class="sib" aria-hidden="true"><Bike size={20} /></span>
-                  <span class="sm"><b>{t('Bike and bags')}</b><small>{bike ? `${bike.name} · ${tn(Object.values(tpl.setup ?? {}).filter(Boolean).length, '{n} bag', '{n} bags')}` : `${t('Without bike')} · ${t('chosen with the trip')}`}</small></span>
+                  <span class="sm"><b>{t('Bike and bags')}</b><small>{bike ? [bike.name, tplSetup ? (tplSetup.std ? t('Standard|setup') : tplSetup.name) : t('Own bags'), tn(Object.values((tplSetup?.bags ?? tpl.setup) ?? {}).filter(Boolean).length, '{n} bag', '{n} bags')].join(' · ') : `${t('Without bike')} · ${t('chosen with the trip')}`}</small></span>
                   <ChevronRight class="schev chev" size={20} aria-hidden="true" />
                 </button>
-                {#if openMore === 'bike'}<div class="inner"><BagSplit {tpl} {items} {setsValue} {bags} {bikes} onchange={edit} /></div>{/if}
+                {#if openMore === 'bike'}<div class="inner"><BagSplit {tpl} {items} {setsValue} {bags} {bikes} {trips} onchange={edit} /></div>{/if}
               </li>
             {:else}
               <li class="srow">
