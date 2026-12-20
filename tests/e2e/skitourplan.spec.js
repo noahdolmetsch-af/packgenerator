@@ -79,6 +79,11 @@ test('Tour planen: danger level with sub-level, the morning, the plan in numbers
   await page.locator('[data-to="plan"]').click();
   await expect(page).toHaveURL(new RegExp(`#/ski/plan/${NEXT}$`));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(T('Plan the tour'));
+  // the page by time (Noah 19.12.2026 «1-5a»): the day before at 09:00 «Am Vorabend» is one closed row, the morning stands first
+  await expect(page.locator('[data-when]')).toHaveCount(3);
+  await expect(page.locator('[data-evening]')).not.toHaveAttribute('open', '');
+  await expect(page.locator('[data-level="3"]')).toBeHidden();
+  await page.locator('[data-evening-row]').click();
   // five levels in the words of the bulletin; the app never picks one
   await expect(page.locator('[data-level]')).toHaveCount(DANGER_LEVELS.length);
   await expect(page.locator('[data-level][aria-pressed="true"]')).toHaveCount(0);
