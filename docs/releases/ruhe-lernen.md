@@ -1,6 +1,6 @@
 # Ruhe-Tage: die App fragt nach und lernt
 
-PR #… · 20.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» (Thread «Meditation merkt, wann Ruhe guttut»), Schritt 2 von 2; Noah 19.12.2026 22:24 «kannst du damit schon beginnen?»
+PR #2547 · 20.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» (Thread «Meditation merkt, wann Ruhe guttut»), Schritt 2 von 2; Noah 19.12.2026 22:24 «kannst du damit schon beginnen?»
 
 ## Was ist neu
 - Am Morgen nach einem Ruhe-Tag mit Meditation fragt die Karte «Für heute» einmal «Gestern: «Atem 3», 3 Min. Ruhe. Hat es geholfen?» mit «Ja» und «Eher nicht» (Rückgängig in der Meldung). Was laut deinen Antworten nicht geholfen hat, schlägt die App danach zuletzt vor.
