@@ -26,6 +26,7 @@ import { isWorn, inStandard } from './blocks2026.js';
 import { tripState, happened } from './tripstate.js';
 import { tripStats } from './trips.js';
 import { itemUsage, deadWeight } from './insights.js';
+import { gearState } from './neverused.js';
 import { learnPace } from './pace.js';
 import { withVisits, visitTotal } from './workshop.js';
 import { PART } from './care.js';
@@ -181,7 +182,7 @@ export function yearReview({ today = localDay(), trips = [], debriefs = [], item
   const dById = Object.fromEntries(debriefs.filter((d) => d.status === 'done').map((d) => [d.tripId, d]));
   const usedN = {};
   for (const t of cur.list)
-    for (const id of new Set((t.entries ?? []).map((e) => e.itemId))) if (dById[t.id]?.items?.[id] !== 'unused') usedN[id] = (usedN[id] ?? 0) + 1;
+    for (const id of new Set((t.entries ?? []).map((e) => e.itemId))) if (gearState(dById[t.id], id) === 'used' || gearState(dById[t.id], id) === 'broken') usedN[id] = (usedN[id] ?? 0) + 1;
   const iById = Object.fromEntries(items.map((i) => [i.id, i]));
   const top = Object.entries(usedN)
     .map(([id, n]) => ({ item: iById[id], n }))

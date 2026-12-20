@@ -23,11 +23,16 @@ describe('snapOf: the list of one tour', () => {
   });
   it('a saved Rückblick keeps its list and its tiny photos, also when the item changes later', () => {
     const kept = [{ slot: 'seat', name: 'Saddle bag', g: 90, n: 1, items: [{ id: 'A', name: 'Old name', nameDe: null, g: 90, qty: 1, photo: 'data:image/jpeg;base64,KEPT-A' }] }];
-    const d = { tripId: trip().id, status: 'done', packed: kept, items: {} };
+    const d = { tripId: trip().id, status: 'done', packed: kept, items: {}, gearAnswer: 'all' }; // «Ja, alles» (Noah «1a» 19.12.2026)
     const s = snapOf(trip(), d, items.map((i) => ({ ...i, photo: 'data:image/jpeg;base64,NEW' })));
     expect(s.kept).toBe(true);
     expect(s.n).toBe(1);
     expect(s.bags[0].items[0]).toMatchObject({ name: 'Old name', photo: 'data:image/jpeg;base64,KEPT-A', state: 'used' });
+  });
+  it('a saved Rückblick without an answer about the gear marks nothing (Noah «1a» 19.12.2026)', () => {
+    const kept = [{ slot: 'seat', name: 'Saddle bag', g: 90, n: 1, items: [{ id: 'A', name: 'Head light', g: 90, qty: 1 }] }];
+    const s = snapOf(trip(), { tripId: trip().id, status: 'done', packed: kept, items: {} }, items);
+    expect(s.bags[0].items[0].state).toBe(null);
   });
   it('a kept item without a tiny photo shows today\'s photo; «unused» comes from the Rückblick', () => {
     const kept = [{ slot: 'seat', name: 'Saddle bag', g: 90, n: 1, items: [{ id: 'A', name: 'Head light', g: 90, qty: 1 }] }];
@@ -51,7 +56,7 @@ describe('tripsWith: the tours of one item', () => {
   const t4 = trip({ id: `${P}t4`, title: 'Weg', startDate: '2026-08-01', skipped: true });
   const debriefs = [
     { tripId: t1.id, status: 'done', items: { A: 'unused' }, packed: [{ slot: 'seat', name: 's', items: [{ id: 'A' }] }] },
-    { tripId: t2.id, status: 'done', items: {} },
+    { tripId: t2.id, status: 'done', items: {}, gearAnswer: 'all' },
     { tripId: t3.id, status: 'draft', items: {} },
   ];
   it('newest first, with used or not used from the Rückblick, nothing for a tour without one', () => {

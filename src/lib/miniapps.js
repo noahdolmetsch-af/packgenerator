@@ -64,11 +64,11 @@ export const MINI_APPS = [
     name: 'Kursblick',
     icon: 'trending-up',
     tabs: [
-      { key: 'today', label: 'Today|kurs', href: '#/kurse', match: (h) => /^#\/kurse\/?$/.test(path(h)) || path(h).startsWith('#/kurse/titel') || path(h).startsWith('#/kurse/maerkte') },
+      // four tabs (Kursblick aufräumen, Noah «1a» 19.12.2026): the sources belong to the prices of the day, the line at the end of every view leads there
+      { key: 'today', label: 'Today|kurs', href: '#/kurse', match: (h) => /^#\/kurse\/?$/.test(path(h)) || /^#\/kurse\/(titel|maerkte|quellen)/.test(path(h)) },
       { key: 'gold', label: 'Gold', href: '#/kurse/gold', match: (h) => path(h).startsWith('#/kurse/gold') || path(h).startsWith('#/kurse/entscheidung') },
       { key: 'investments', label: 'My investments|kurs', href: '#/kurse/anlagen', match: (h) => /^#\/kurse\/(anlagen|portfolio|wunschliste|bestand)/.test(path(h)) },
       { key: 'ideas', label: 'Ideas|kurs', href: '#/kurse/ideen', match: (h) => path(h).startsWith('#/kurse/ideen') },
-      { key: 'sources', label: 'Sources|kurs', href: '#/kurse/quellen', match: (h) => path(h).startsWith('#/kurse/quellen') },
     ],
   },
 ];

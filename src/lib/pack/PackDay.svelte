@@ -20,7 +20,7 @@
   import HintCard from '../pageinfo/HintCard.svelte';
   import PowerLine from './PowerLine.svelte';
   import TipLine from '../pageinfo/TipLine.svelte';
-  import { Check, ChevronRight, Undo2, ArrowRight, Briefcase, UserRound, Bike, ListChecks, BatteryCharging, Volume2, Columns3, Camera, ArrowLeftRight } from '@lucide/svelte';
+  import { Check, ChevronRight, Undo2, ArrowRight, Briefcase, UserRound, Bike, ListChecks, BatteryCharging, Volume2, Columns3, Camera, ArrowLeftRight, Layers } from '@lucide/svelte';
   import WeightCard from './WeightCard.svelte';
   import LessonsCard from './LessonsCard.svelte';
   import DocChecks from './DocChecks.svelte';
@@ -39,11 +39,13 @@
   import { localDay } from '../localday.js';
   import { swipeRight } from '../ui/swipe.js';
   import PackBike from './PackBike.svelte';
+  import { ops } from '../bedienung.svelte.js';
+  import { axleLoad, axleSplit } from '../trips.js';
   import BagRoll from './BagRoll.svelte';
   import '../trip/trip.css';
   import { tickPop } from '../ui/rowout.js'; // «Bewegung» 4a: the tick of an item that was just packed pops once
 
-  let { trip, steps, itemsById, badges = {}, ready = [], wxGap = null, wxd = null, onwx = () => {}, ontoggle, onready, onpack = () => {}, onreadyall = () => {}, onnext, onundo = () => {}, canUndo = false, main = { kind: 'finish', label: 'Finish packing' }, onend = () => {}, bike = true, lessons = [], reminders = [], oncharge = null, pressure = '', stats = null, charge = null, top = null, fixed = false, onread = null, onmove = null, spare = [] } = $props();
+  let { trip, steps, itemsById, badges = {}, ready = [], wxGap = null, wxd = null, onwx = () => {}, ontoggle, onready, onpack = () => {}, onreadyall = () => {}, onnext, onundo = () => {}, canUndo = false, main = { kind: 'finish', label: 'Finish packing' }, onend = () => {}, bike = true, lessons = [], reminders = [], oncharge = null, pressure = '', stats = null, charge = null, top = null, fixed = false, onread = null, onmove = null, spare = [], onhome = null } = $props();
   // TZ-2 «Fest nach der Fahrt» (mockup TZ2, Noah 5a): a completed or rated trip (fixed) shows its bags as
   // packed then, to read: no ticks, no «Whole bag packed»; the band under the steps says why and offers
   // «Wieder öffnen».
@@ -326,6 +328,13 @@
   // «332 sichtbar» (Noah 26.10.2026): in «All bags side by side» an item can be dragged into another bag; the
   // arrows button next to it does the same without a mouse (Regel: arrows and drag).
   const canMove = $derived(!!onmove && !fixed);
+  // «Wisch-Stapel» (Noah «1-5a» 19.12.2026, docs/decisions/ux-mutiger.md): the open items one card at a time; a trial behind ops.stapel
+  let stackOpen = $state(false);
+  const canStack = $derived(ops.stapel && !fixed && !!onhome && packed < total);
+  // «Gewicht am Velo-Bild» (same decision, ops.velogewicht): each bag's weight on the drawing and the front / rear share (axleSplit, the one place of that number)
+  // the text is the one of the bag's line below (kgOf / kgText), so the drawing and the tile never say two different weights
+  const bagKg = $derived(ops.velogewicht ? Object.fromEntries(steps.map((s) => [s.key, kgOf(s) + kgOf(s, true)]).filter(([, g]) => g > 0).map(([k, g]) => [k, kgText(g)])) : null);
+  const bikeSplit = $derived(ops.velogewicht && bike && stats ? axleSplit(axleLoad(stats, itemsById)) : null);
   let dragId = $state(null);
   let dropKey = $state(null);
   let moving = $state(null); // the item whose «Move to» row is open
@@ -437,6 +446,7 @@
 {/snippet}
 <!-- Versteckte Funktionen (Noah 22.10.2026 «1a»): «Per Foto abhaken» is a visible camera button at the top of Packen -->
 {#snippet photoTick()}<a class="btn sm photo-tick" href={`#/me/tools/packphoto?trip=${encodeURIComponent(trip.id)}`} data-pack-photo><Camera size={16} aria-hidden="true" /> {t('Tick off by photo')}</a>{/snippet}
+{#snippet stackBtn()}{#if canStack}<button type="button" class="btn sm pd-stack" onclick={() => (stackOpen = true)} data-pack-stack-open><Layers size={16} aria-hidden="true" /> {t('Pack as a card stack')}</button>{/if}{/snippet}
 {#snippet sideSwitch()}{#if roomy}<button type="button" class="btn sm pd-side" aria-pressed={side} onclick={() => setSide(!sidePick)} data-pack-side title={t('Shows every bag as its own column, so you can tick in any bag.')}><Columns3 size={16} aria-hidden="true" /> {side ? t('One bag at a time') : t('All bags side by side')}</button>{/if}{/snippet}
 {#snippet sideCards()}
   {#if stats}<WeightCard {trip} {stats} {itemsById} title={t('Weight by bag')} />{/if}
@@ -502,7 +512,7 @@
   {#if total > 0 && side}
     <section class="psec" aria-labelledby="bags-h" data-pack-board>
       <h2 id="bags-h" class="sh">{t('Bags')}</h2>
-      <p class="ssub"><span class="num packed-count">{t('{n} of {total} packed', { n: packed, total })}</span>{' · '}{t('all bags side by side: tick in any bag')}{#if canMove}{' · '}{t('drag an item into another bag, or use the arrows next to it')}{/if}{#if !fixed}{@render photoTick()}{/if}{#if onread}<button type="button" class="btn sm pd-read-w" onclick={onread}><Volume2 size={16} aria-hidden="true" /> {t('Read aloud')}</button>{/if}{@render sideSwitch()}</p>
+      <p class="ssub"><span class="num packed-count">{t('{n} of {total} packed', { n: packed, total })}</span>{' · '}{t('all bags side by side: tick in any bag')}{#if canMove}{' · '}{t('drag an item into another bag, or use the arrows next to it')}{/if}{#if !fixed}{@render photoTick()}{/if}{@render stackBtn()}{#if onread}<button type="button" class="btn sm pd-read-w" onclick={onread}><Volume2 size={16} aria-hidden="true" /> {t('Read aloud')}</button>{/if}{@render sideSwitch()}</p>
       <div class="board">
         {#each steps as s (s.key)}
           {@const Icon = iconOf(s.key)}
@@ -557,8 +567,8 @@
     <div class="pmain">
       <section class="psec" aria-labelledby="bags-h">
         <h2 id="bags-h" class="sh">{t('Bags')}</h2>
-        <p class="ssub"><span class="num packed-count">{t('{n} of {total} packed', { n: packed, total })}</span>{' · '}{t('tap a bag')}{#if !fixed}{@render photoTick()}{/if}{#if onread && !phone.matches}<button type="button" class="btn sm pd-read-w" onclick={onread}><Volume2 size={16} aria-hidden="true" /> {t('Read aloud')}</button>{/if}{@render sideSwitch()}</p>
-        <PackBike {steps} {cur} onpick={pick} />
+        <p class="ssub"><span class="num packed-count">{t('{n} of {total} packed', { n: packed, total })}</span>{' · '}{t('tap a bag')}{#if !fixed}{@render photoTick()}{/if}{@render stackBtn()}{#if onread && !phone.matches}<button type="button" class="btn sm pd-read-w" onclick={onread}><Volume2 size={16} aria-hidden="true" /> {t('Read aloud')}</button>{/if}{@render sideSwitch()}</p>
+        <PackBike {steps} {cur} onpick={pick} kg={bagKg} split={bikeSplit} />
         <ul class="blist">
           {#each steps as s (s.key)}{@render bagRow(s, iconOf(s.key), full(s), s.key === cur)}{/each}
           {#if ready.length}
@@ -640,6 +650,12 @@
   <!-- Gesamttest 20.10 Design / UI-Grundlagen (idea 1): the tip of the day follows the bags, not the help box -->
   <TipLine page="pack" name={t('Pack')} />
 </div>
+
+{#if stackOpen}
+  {#await import('./PackStapel.svelte') then m}
+    <m.default {steps} {spare} {itemsById} {packed} {total} hint={hintOf} oningo={ontoggle} onhome={onhome} onmove={canMove ? onmove : null} onundo={onundo} {canUndo} onclose={() => (stackOpen = false)} />
+  {/await}
+{/if}
 
 <dialog use:backClose class="sheet ask" bind:this={askEl} aria-labelledby="ask-h">
   <h2 id="ask-h">{tn(missing, '{n} thing is not ticked yet. Go anyway?', '{n} things are not ticked yet. Go anyway?')}</h2>

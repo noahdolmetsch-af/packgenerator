@@ -29,3 +29,6 @@
 - **Lernen aus der Antwort:** Eine Übung mit mindestens 2 Antworten und weniger als der Hälfte «Ja» kommt zuletzt (auch hinter die kurzen, die zum Anlass passen).
 - **«Was dir hilft»** im Rückblick: pro Anlass eine Zeile mit der Übung mit den meisten «Ja», dann der grössten Tiefe; nur Beobachtung.
 - **Erinnerung 6:45:** Das Handy baut seine Erinnerungen meist am Abend davor. Darum kennt die Nachricht nur, was dann schon feststeht: eine aktive Woche oder ein Tag, den die Karte schon als Ruhe-Tag genannt hat. Eine kurze Nacht oder eine tiefe HFV desselben Morgens kann sie nicht kennen; sie nennt nie einen Wert.
+
+## Start-Grenze (19.12.2026)
+- Noah tippte «Ja, auf 5,1 MB anheben» (Karte im Thread): `MAX_START_JS_BYTES` in `scripts/size-guard.mjs` 5,0 → 5,1 MB. Grund: `main` allein lag auf der Prüfung bei etwa 5,00 MB; die Ruhe-Karte bringt nach dem Auslagern per `import()` noch etwa 7 KB. Platz schaffen geht im Thread «App kleiner und schlanker machen» weiter (PR 2515).

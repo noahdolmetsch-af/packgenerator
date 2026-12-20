@@ -34,6 +34,7 @@ import { hasBike } from '../domains.js';
 import { readyDone } from '../trips.js';
 import { stageDays, ownStages } from '../stages.js';
 import { tabHref } from '../tabs.js';
+import { isSki, START_CHECKS } from '../ski.js';
 
 /** The four phases in order. */
 export const PHASES = ['planen', 'vorbereiten', 'unterwegs', 'danach'];
@@ -42,8 +43,36 @@ const has = (v) => v != null && v !== '';
 const hasRoute = (r) => !!(r?.km || r?.line?.length > 1 || r?.komoot);
 const kmOf = (trip) => Number(trip?.route?.km) || 0;
 
+/**
+ * Skitour-Weg Frage 3a (Noah 19.12.2026 «1-5a»): a ski tour has its own four steps, each on its ski page: 1 route and day,
+ * 2 Tour planen, 3 the backpack check (packing lives only there), 4 the start check at the car park (on the tour day).
+ * Then «Ankommen» and the debrief «Nach der Tour», as for every tour.
+ */
+function skiRowsOf(trip, c) {
+  const id = encodeURIComponent(trip.id);
+  const entries = trip.entries ?? [];
+  const packed = entries.filter((e) => e.packed).length;
+  const plan = trip.ski?.plan ?? {};
+  const untilStart = trip.startDate ? daysFrom(c.today, trip.startDate) : null;
+  const R = (phase, key, state, href, facts = {}) => ({ key, phase, state, href, hint: false, facts });
+  const peak = trip.ski?.peak || trip.place?.name || null;
+  const tag = trip.startDate && (hasRoute(trip.route) || has(peak)) ? 'done' : trip.startDate || has(peak) ? 'part' : 'open';
+  const planned = ['leaveAt', 'ascentAt', 'peakPlanAt', 'wakeAt', 'hm', 'timeMin'].some((k) => has(plan[k]));
+  const checks = (trip.ready ?? []).filter((r) => START_CHECKS.some((x) => x.id === r.id));
+  const checked = checks.filter((r) => readyDone(r, trip)).length;
+  return [
+    R('planen', 'ski-tag', tag, `#/ski/plan/${id}`, { date: trip.startDate ?? null, peak }),
+    R('planen', 'ski-plan', plan.level ? 'done' : planned ? 'part' : 'open', `#/ski/plan/${id}`, { level: plan.level ?? null }),
+    R('vorbereiten', 'ski-check', !entries.length ? 'open' : packedAll(trip) ? 'done' : packed ? 'part' : 'open', `#/ski/check/${id}`, { packed, total: entries.length }),
+    R('vorbereiten', 'ski-start', checks.length && checked === START_CHECKS.length ? 'done' : untilStart != null && untilStart > 0 ? 'later' : checked ? 'part' : 'open', `#/ski/start/${id}`, { done: checked, total: START_CHECKS.length }),
+    R('unterwegs', 'ankommen', trip.finished ? 'done' : 'open', tabHref('ride', trip)),
+    R('danach', 'rueckblick', c.debriefDone || !!trip.ski?.savedAt ? 'done' : 'open', `#/ski/after/${id}`),
+  ].filter((r) => !c.hidden?.includes(r.key));
+}
+
 /** The rows of every phase for a trip. Rows that make no sense for it (no bike, a day ride) are not there. */
 function rowsOf(trip, c) {
+  if (isSki(trip)) return skiRowsOf(trip, c);
   const bike = hasBike(trip);
   const entries = trip.entries ?? [];
   const packed = entries.filter((e) => e.packed).length;
@@ -129,6 +158,6 @@ export function tourStand(trip, ctx = {}) {
   const now = phases.find((p) => p.state === 'now');
   const open = (r) => !r.hint && (r.state === 'open' || r.state === 'part');
   // on the packing day packing comes first, as on the tour page (the body and the bike care are for the days before)
-  const next = (onPackingDay(trip, c.today) && now?.rows.find((r) => r.key === 'packen' && open(r))) || now?.rows.find(open) || null;
+  const next = (onPackingDay(trip, c.today) && now?.rows.find((r) => (r.key === 'packen' || r.key === 'ski-check') && open(r))) || now?.rows.find(open) || null;
   return { phase, n: phase === 'fertig' ? PHASES.length : at + 1, total: PHASES.length, phases, next };
 }

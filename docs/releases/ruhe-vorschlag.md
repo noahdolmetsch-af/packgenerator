@@ -23,6 +23,7 @@ PR #2508 · 19.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» (Thread «Meditation 
 
 ## Entscheide (eigene Datei `docs/decisions/ruhe-vorschlag.md`)
 - 19.12.2026: Noah «1a 2a 3a 4b 5b».
+- 19.12.2026: Noah «Ja, auf 5,1 MB anheben»: die Start-Grenze in `scripts/size-guard.mjs` steigt von 5,0 auf 5,1 MB (`main` allein lag bei etwa 5,00 MB).
 
 ## Stand im Plan
 - Schritt 2 (Lernen in «Was dir hilft», Frage am Morgen, Erinnerung 6:45) folgt.

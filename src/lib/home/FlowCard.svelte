@@ -25,7 +25,6 @@
   import { configOf, isEveningRound, lastAnswer, stampOf } from '../abfragen.js';
   import { tickWith, untickCommute, actName } from '../flow/ui.svelte.js';
   import { phone } from '../media.svelte.js';
-  import MedStartSheet from '../flow/MedStartSheet.svelte';
   import { t } from '../i18n.svelte.js';
   import { onMount } from 'svelte';
 
@@ -129,7 +128,7 @@
     </div>{#if aside && !asideFirst}<div class="aside">{@render aside()}</div>{/if}</div>
   </section>
 {/if}
-{#if medSt}<MedStartSheet st={medSt} {today} onclose={() => (medFor = null)} />{/if}
+{#if medSt}{#await import('../flow/MedStartSheet.svelte') then { default: MedStartSheet }}<MedStartSheet st={medSt} {today} onclose={() => (medFor = null)} />{/await}{/if}
 
 <style>
   .fc {

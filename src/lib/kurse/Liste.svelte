@@ -1,7 +1,7 @@
 <script>
   /**
    * «Kursblick» als Liste (Noah 01.12.2026 «A mit Veränderung gegenüber Vortag und mit Diagramm aus C»): the start page.
-   * The card «My reference value» sits on top, then ONE list of everything the person follows: gold, the SMI and the titles
+   * ONE list of everything the person follows: gold, the SMI and the titles
    * of the groups (Märkte). Every row shows the close, a small line of the last 90 days and the change since a day the person
    * chooses («Change since»: day before, reference day, 3 months, 12 months, purchase). The choice is kept in `kurse.ansicht`.
    * The chips filter by group; groups and titles are changed in Märkte (`#/kurse/maerkte`), a new one can be added here.
@@ -13,17 +13,17 @@
   import { offerDone } from '../ui/rename.svelte.js';
   import { db } from '../db.js';
   import { t } from '../i18n.svelte.js';
-  import Referenzwert from './Referenzwert.svelte';
   import TitelSheet from './TitelSheet.svelte';
   import Spur from './Spur.svelte';
   import { ladeReihe } from './laden.js';
-  import { zahl, vorzeichen, tagMitte } from './format.js';
+  import { zahl, vorzeichen, tagMitte, tagText } from './format.js';
   import { MAERKTE_KEY, lies, ansicht as gruppenAnsicht, neuerTitel, neueGruppe, gruppenName, titelName, reihenId } from './maerkte.js';
   import { BESTAND_KEY, lies as liesBestand } from './bestand.js';
   import { ladeFehlende, bewerteAlle } from './stand.js';
   import { ANSICHT_KEY, ANSICHTEN, liesAnsicht, aenderung, einkaufProReihe, spur, zeilen as baueZeilen } from './liste.js';
 
-  let { reihen = {}, goldChf = [], referenz, onreferenz } = $props();
+  // the card «My reference value» stands on the Gold tab only (Kursblick aufräumen, Noah «1a» 19.12.2026); the sentence of the week names it here
+  let { reihen = {}, goldChf = [], referenz } = $props();
 
   let st = $state.raw(lies(null));
   let best = $state.raw(liesBestand(null));
@@ -127,8 +127,6 @@
 </script>
 
 <div class="liste" data-liste>
-  {#if goldChf.length}<Referenzwert {goldChf} {referenz} {onreferenz} />{/if}
-
   <section class="l-karte card" aria-labelledby="l-h">
     <h2 id="l-h">{t('What I follow')}</h2>
 
@@ -193,7 +191,7 @@
       {#if wahl === 'einkauf' && !Object.keys(einkauf).length}
         <p class="muted small" data-einkauf-leer>{t('No purchase written down yet. Add what you own in My numbers and the change since your purchase shows here.')} <a href="#/kurse/bestand">{t('My numbers|kurs')}</a></p>
       {/if}
-      {#if wahl === 'referenz' && referenz}<p class="muted small">{t('Reference day: {day}', { day: tagMitte(referenz, true) })}</p>{/if}
+      {#if wahl === 'referenz' && referenz}<p class="muted small">{t('Reference day: {day}', { day: tagText(referenz) })}</p>{/if}
       <div class="l-knoepfe">
         <button type="button" class="btn hi" onclick={() => (editing = { neu: aktiveGruppe })} data-titel-neu><Plus size={16} aria-hidden="true" /> {t('Add a title')}</button>
         {#if !gruppenMitTiteln.length && neueGruppeName === null}<button type="button" class="btn" onclick={() => (neueGruppeName = '')} data-gruppe-neu>{t('New group')}</button>{/if}
@@ -201,7 +199,7 @@
       </div>
       <p class="muted small">{t('Groups and titles are suggestions. Change, move or delete them under Markets.')} <a href="#/kurse/maerkte">{t('Markets|kurs')}</a></p>
     {/if}
-    {#if stand}<p class="muted small">{t('Close of {day}', { day: tagMitte(stand, true) })}</p>{/if}
+    {#if stand}<p class="muted small">{t('Close of {day}', { day: tagText(stand) })}</p>{/if}
   </section>
 </div>
 

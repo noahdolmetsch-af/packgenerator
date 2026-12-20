@@ -21,7 +21,6 @@
   import VorschlagZeile from '../inspiration/VorschlagZeile.svelte';
   import HierGeaendert from '../know/HierGeaendert.svelte';
   import { changedHere } from '../know/hiergeaendert.js';
-  import TipsSheet from '../pageinfo/TipsSheet.svelte';
   import { PAGES } from '../pageinfo.js';
   import { helpRows, pagePattern } from '../seiteninhalt.js';
   import { loadWissen } from '../wissen/load.js';
@@ -129,7 +128,7 @@
   {/if}
 </dialog>
 
-{#if tipsOpen && tipPage}<TipsSheet page={tipPage} name={helpHere.name} onclose={() => (tipsOpen = false)} />{/if}
+{#if tipsOpen && tipPage}{#await import('../pageinfo/TipsSheet.svelte') then { default: TipsSheet }}<TipsSheet page={tipPage} name={helpHere.name} onclose={() => (tipsOpen = false)} />{/await}{/if}
 
 <style>
   .hic {

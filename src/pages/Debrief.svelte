@@ -4,6 +4,8 @@
   import SpeakButton from '../lib/ui/SpeakButton.svelte'; // «Diktat» (Noah 19.10.2026 «5a»)
   import { appendSpoken } from '../lib/speak.js';
   import { longPress } from '../lib/ui/longpress.js';
+  import { catIcon, catColor } from '../lib/gear/caticon.js'; // «Hast du alles gebraucht?» (Noah «2a» 19.12.2026): a tile per item, photo or symbol
+  import { gearKnown } from '../lib/neverused.js';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import { localDay } from '../lib/localday.js';
@@ -68,6 +70,9 @@
   import FeelScale from '../lib/tourenc/FeelScale.svelte'; // Touren c 70
   import ReachChips from '../lib/tourenc/ReachChips.svelte'; // Touren c 65
   import MengenFold from '../lib/debrief/MengenFold.svelte'; // Packen lernt Mengen
+  import DaheimFrage from '../lib/debrief/DaheimFrage.svelte'; // «Darf das daheim bleiben?» (Noah «2a-5a» 19.12.2026)
+  import { homeAsks } from '../lib/daheim.js';
+  import { own } from '../lib/ownlive.svelte.js';
   import VoiceDebrief from '../lib/tourenc/VoiceDebrief.svelte'; // Touren c 68
   import LearnCard from '../lib/tourlernen/LearnCard.svelte'; // Paket Z
   import Spaeter from '../lib/review/Spaeter.svelte'; // R1: three questions again after 1 day, 1 week, 1 month
@@ -215,7 +220,34 @@
   function mark(itemId, state) {
     if (state === 'used') delete d.items[itemId];
     else d.items[itemId] = state;
+    answered(state);
     persist();
+  }
+  // «Hast du alles gebraucht?» (Noah «1a» 19.12.2026, `docs/decisions/alles-gebraucht-frage.md`): only an answered debrief
+  // teaches the app (gearKnown in neverused.js). A tap on a tile or a bag is an answer too («Nein, ich tippe an»); «Ja, alles»
+  // stays only while nothing is marked «not used».
+  function answered(state) {
+    if (state === 'used' && d.gearAnswer === 'all') return;
+    d.gearAnswer = 'tapped';
+  }
+  function answerAll() {
+    const was = { items: { ...d.items }, gearAnswer: d.gearAnswer ?? null };
+    const back = Object.entries(d.items).filter(([, v]) => v === 'unused');
+    for (const [id] of back) delete d.items[id];
+    d.gearAnswer = 'all';
+    persist();
+    if (back.length)
+      offerDone(tn(back.length, '{n} item counts as used.', '{n} items count as used.'), () => {
+        d.items = was.items;
+        if (was.gearAnswer) d.gearAnswer = was.gearAnswer;
+        else delete d.gearAnswer;
+        persist();
+      });
+  }
+  function answerTap() {
+    d.gearAnswer = 'tapped';
+    persist();
+    document.querySelector('section.unneeded button.chip')?.focus();
   }
   // v0.24.0 (Noah, "select all"): a whole bag used or not used in one tap.
   function markAll(rows, state) {
@@ -224,6 +256,7 @@
       if (state === 'used') delete d.items[e.itemId];
       else d.items[e.itemId] = state;
     }
+    answered(state);
     persist();
     // Tote Knöpfe 9 («Alles fertig»): «Alles gebraucht» on rows that were all «used» already changed nothing visible; say it, with Undo
     if (state === 'used') offerDone(tn(rows.length, '{n} item counts as used.', '{n} items count as used.'), () => {
@@ -293,7 +326,17 @@
   const counts = $derived(d && trip ? debriefCounts(d, trip, items) : null);
   // v0.29.0 (Noah 8a): a quick note that is already an answer ("not needed", "was missing") is not a learning of its own.
   const freeNotes = $derived(wayNotes.filter((n) => !n.kind));
-  const sugg = $derived(d && trip ? suggestions({ ...d, rideNotes: freeNotes }, trip, items, learnings, templates, debriefs).filter((s) => !d.applied.includes(s.id)) : []);
+  // «Darf das daheim bleiben?» (Noah «3a» 19.12.2026): the items along 3 times in a row and never used, asked under the tiles;
+  // their old «leave at home» and «only below» suggestions are left out, so an item is asked once.
+  const asks = $derived(d && trip ? homeAsks(trip, d, items, trips, debriefs) : []);
+  // An answered item leaves homeAsks; it stays left out here (askSeen keeps every id the question showed on this page).
+  let askSeen = $state([]);
+  $effect(() => {
+    const fresh = asks.map((a) => a.item.id).filter((id) => !askSeen.includes(id));
+    if (fresh.length) askSeen = [...askSeen, ...fresh];
+  });
+  const askedOut = (id) => /^(optional|cold):/.test(id) && askSeen.includes(id.slice(id.indexOf(':') + 1));
+  const sugg = $derived(d && trip ? suggestions({ ...d, rideNotes: freeNotes }, trip, items, learnings, templates, debriefs).filter((s) => !d.applied.includes(s.id) && !askedOut(s.id)) : []);
   // The one suggestion for next time, with its reason: leave at home first, then the learnings.
   const RANK = { home: 0, learn: 1, wish: 2, template: 3 };
   // v0.30.1 (Noah C3): a suggestion answered "No" makes room for the next one (it stays unticked under "More").
@@ -308,6 +351,7 @@
   });
   const chips = $derived(trip ? trip.entries.filter((e, i, all) => byId[e.itemId] && all.findIndex((x) => x.itemId === e.itemId) === i).map((e) => ({ e, item: byId[e.itemId] })) : []);
   const unusedN = $derived(d ? chips.filter(({ e }) => d.items[e.itemId] === 'unused').length : 0);
+  const known = $derived(gearKnown(d));
   const unusedG = $derived(d ? chips.reduce((g, { e, item }) => g + (d.items[e.itemId] === 'unused' && item.weightG != null ? item.weightG * (e.qty || 1) : 0), 0) : 0);
   const fromNote = (id) => wayNotes.find((n) => n.noteId === id) ?? null;
   const STATE = { used: 'Used', unused: 'Not used', broken: 'Broken' };
@@ -553,6 +597,15 @@
           <section class="rv-sec unneeded" aria-labelledby="unneeded-h">
             <div class="rv-h"><div><h2 id="unneeded-h">{t('What did you not need?')}</h2><p class="rv-sub">{t('Tap what stayed in the bag. The app learns it for next time.')} {t('Press long on an item: broken.')}</p></div></div>
             <div class="rv-box pad">
+              {#if chips.length}
+                <div class="ask" role="group" aria-labelledby="ask-h" data-gear-ask>
+                  <p class="ask-t"><b id="ask-h">{t('Did you use everything?')}</b>{#if !known}<span>{t('Only an answer teaches the app. Without one, this trip does not count.')}</span>{/if}</p>
+                  <div class="ask-row">
+                    <button type="button" class="btn" aria-pressed={d.gearAnswer === 'tapped' || (known && d.gearAnswer !== 'all')} onclick={answerTap} data-gear-answer="tapped">{t('No, I tap them')}</button>
+                    <button type="button" class="btn" aria-pressed={d.gearAnswer === 'all'} onclick={answerAll} data-gear-answer="all">{t('Yes, everything')}</button>
+                  </div>
+                </div>
+              {/if}
               <div class="bags" role="group" aria-labelledby="unneeded-h">
                 {#each chipGroups as g (g.slot)}
                   <div class="cbag">
@@ -561,16 +614,23 @@
                         <button type="button" class="tp-link" onclick={() => markAll(g.rows, 'used')} aria-label={t('All used: {bag}', { bag: t(g.name) })}>{t('All used|short')}</button>
                         <button type="button" class="tp-link" onclick={() => markAll(g.rows, 'unused')} aria-label={t('None used: {bag}', { bag: t(g.name) })}>{t('None used|short')}</button>
                       </span></p>{/if}
-                    <div class="chips">
+                    <!-- «Hast du alles gebraucht?» (Noah «2a» 19.12.2026): a tile per item with its photo (or its category symbol), as on «Was war dabei» -->
+                    <div class="chips tiles">
                       {#each g.rows as { e, item } (e.itemId)}
                         {@const st = d.items[e.itemId] ?? 'used'}
-                        <button type="button" class="chip {st}" aria-pressed={st !== 'used'} aria-label={t('{name}: {state}. Tap to change, long press: broken.', { name: nameOf(item), state: t(STATE[st]) })} title={before[e.itemId] ? tn(before[e.itemId], 'not used on {n} trip before', 'not used on {n} trips before') : undefined} onclick={() => mark(e.itemId, st === 'used' ? 'unused' : 'used')} use:longPress={() => mark(e.itemId, st === 'broken' ? 'used' : 'broken')}>{#if st === 'used'}<Check size={14} aria-hidden="true" />{:else if st === 'unused'}<Minus size={14} aria-hidden="true" />{:else}<X size={14} aria-hidden="true" />{/if}{nameOf(item)}{#if e.qty > 1}<small> × {e.qty}</small>{/if}{#if st === 'broken'}<small class="br"> · {t('Broken')}</small>{/if}</button>
+                        {@const Icon = catIcon(item.category)}
+                        <button type="button" class="chip tile {st}" style:--cat={catColor(item.category)} aria-pressed={st !== 'used'} aria-label={t('{name}: {state}. Tap to change, long press: broken.', { name: nameOf(item), state: t(STATE[st]) })} title={before[e.itemId] ? tn(before[e.itemId], 'not used on {n} trip before', 'not used on {n} trips before') : undefined} onclick={() => mark(e.itemId, st === 'used' ? 'unused' : 'used')} use:longPress={() => mark(e.itemId, st === 'broken' ? 'used' : 'broken')} data-gear-tile={e.itemId}>
+                          <span class="pic">{#if item.photo}<img src={item.photo} alt="" decoding="async" />{:else}<Icon size={26} aria-hidden="true" />{/if}{#if st !== 'used'}<span class="mk">{#if st === 'unused'}<Minus size={14} aria-hidden="true" />{:else}<X size={14} aria-hidden="true" />{/if}</span>{/if}</span>
+                          <span class="nm">{nameOf(item)}{#if e.qty > 1}<small> × {e.qty}</small>{/if}</span>
+                          {#if st === 'unused'}<small class="st">{t('not used')}</small>{:else if st === 'broken'}<small class="br">{t('Broken')}</small>{/if}
+                        </button>
                       {/each}
                     </div>
                   </div>
                 {/each}
               </div>
-              <p class="tally" role="status">{#if unusedN}<b>{tn(unusedN, '{n} not used', '{n} not used')}</b>{#if unusedG > 0}{' · '}{t('{weight} less next time?', { weight: formatWeight(unusedG) })}{/if}{:else}{t('Nothing tapped: everything counts as used.')}{/if}</p>
+              <p class="tally" role="status">{#if unusedN}<b>{tn(unusedN, '{n} not used', '{n} not used')}</b>{#if unusedG > 0}{' · '}{t('{weight} less next time?', { weight: formatWeight(unusedG) })}{/if}{:else if d.gearAnswer === 'all'}{t('Everything used. The app learns it for next time.')}{:else if known}{t('Tap what stayed in the bag.')}{:else}{t('Not answered yet: this trip does not count for what you need.')}{/if}</p>
+              <DaheimFrage {asks} {trip} {items} coldC={own.v.coldC} />
               <ReachChips rows={chips} {d} onchange={(list) => set('reach', list)} />
               <MengenFold rows={chips} {d} onchange={(map) => set('amounts', map)} onunused={(id) => mark(id, 'used')} />
             </div>
@@ -862,6 +922,117 @@
   }
   .chip.broken small.br {
     color: var(--ink-2);
+  }
+  /* «Hast du alles gebraucht?» (Noah «1a 2a» 19.12.2026): one question first, then a tile per item (photo or symbol) */
+  .ask {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+  }
+  .ask-t {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+  }
+  .ask-t span {
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  .ask-row {
+    display: flex;
+    gap: 8px;
+  }
+  .ask-row .btn:first-child {
+    flex: 1 1 auto;
+  }
+  .ask-row .btn[aria-pressed='true'] {
+    background: var(--hi);
+    border-color: var(--hi);
+    color: var(--hi-ink);
+  }
+  .chips.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 12px;
+  }
+  .chip.tile {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    text-decoration: none;
+  }
+  .tile .pic {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    color: var(--cat);
+  }
+  .chip.tile .pic :global(svg) {
+    color: var(--cat);
+  }
+  .tile .pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tile .mk {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+  }
+  .chip.tile .mk :global(svg) {
+    color: var(--ink);
+  }
+  .tile .nm {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .chip.tile.unused {
+    background: none;
+    color: var(--ink-3);
+  }
+  .tile.unused .pic {
+    border-style: dashed;
+  }
+  .tile.unused .pic img,
+  .chip.tile.unused .pic > :global(svg) {
+    opacity: 0.4;
+  }
+  .tile.unused .nm {
+    text-decoration: line-through;
+  }
+  .chip.tile.broken {
+    background: none;
+  }
+  .tile.broken .pic {
+    border-color: var(--warn);
+    background: var(--warn-soft);
+  }
+  .tile small.st,
+  .tile small.br {
+    color: var(--ink-3);
+    font-size: var(--fs-tiny);
   }
   .tally {
     margin: 10px 0 0;

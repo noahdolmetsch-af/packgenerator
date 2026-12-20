@@ -16,9 +16,11 @@ import { debriefedTrips } from '../insights.js';
 import { isInventory, isWish, isConsumable } from '../gear.js';
 import { isClothing } from '../wardrobe.js';
 import { t, tn } from '../i18n.svelte.js';
-import { NEVER_USED_MIN } from '../neverused.js';
+import { NEVER_USED_MIN, gearState } from '../neverused.js';
+import { leaveHome } from '../blocks2026.js';
 
-export const VIEWS = ['all', 'most', 'proven', 'fav', 'never', 'unweighed', 'wish'];
+// «Bleibt daheim» (Noah «5a» 19.12.2026): the items marked «Stays at home», after «Never used».
+export const VIEWS = ['all', 'most', 'proven', 'fav', 'never', 'home', 'unweighed', 'wish'];
 /** Nie gebraucht: taken at least this often and never used (the approved design: «ab 3× dabei»; v0.144.0 RE: the shared number). */
 export const NEVER_AFTER = NEVER_USED_MIN;
 /** Bewährt: taken at least this often … */
@@ -41,6 +43,7 @@ export function tripLog(trips = [], debriefs = []) {
     date: trip.startDate ?? '',
     wx: trip.wx ?? null,
     items: d.items ?? {},
+    d,
     ids: new Set((trip.entries ?? []).map((e) => e.itemId)),
   }));
 }
@@ -64,24 +67,29 @@ export function materialStats(items = [], trips = [], debriefs = [], today = new
     for (const e of x.entries) {
       if (lastOf.has(e.itemId)) continue;
       const r = debriefed.get(x.id);
-      lastOf.set(e.itemId, { title: x.title ?? '', date: x.startDate, state: r ? (r.items[e.itemId] === 'unused' ? 'unused' : 'used') : null });
+      const st = r ? gearState(r.d, e.itemId) : null;
+      lastOf.set(e.itemId, { title: x.title ?? '', date: x.startDate, state: st === 'unused' ? 'unused' : st ? 'used' : null });
     }
   const byId = {};
   for (const item of items) {
     let taken = 0;
     let used = 0;
+    let unused = 0;
     for (const r of log) {
       if (!r.ids.has(item.id)) continue;
       taken++;
-      if (r.items[item.id] !== 'unused') used++;
+      const st = gearState(r.d, item.id);
+      if (st === 'unused') unused++;
+      else if (st) used++;
     }
-    const dots = year.map((r) => (!r.ids.has(item.id) ? 'home' : r.items[item.id] === 'unused' ? 'unused' : 'used'));
-    byId[item.id] = { taken, used, unused: taken - used, share: taken ? used / taken : null, dots, last: lastOf.get(item.id) ?? null };
+    // Noah «1a» 19.12.2026: a trip without an answer about the gear is 'open' (neither used nor unused)
+    const dots = year.map((r) => (!r.ids.has(item.id) ? 'home' : gearState(r.d, item.id) === 'unused' ? 'unused' : gearState(r.d, item.id) ? 'used' : 'open'));
+    byId[item.id] = { taken, used, unused, open: taken - used - unused, share: used + unused ? used / (used + unused) : null, dots, last: lastOf.get(item.id) ?? null };
   }
   return { n: log.length, months: year.length, byId };
 }
 
-const none = { taken: 0, used: 0, unused: 0, share: null, dots: [], last: null };
+const none = { taken: 0, used: 0, unused: 0, open: 0, share: null, dots: [], last: null };
 /** The usage of one item (zeros when the item is unknown). */
 export const usageOf = (stats, id) => stats?.byId?.[id] ?? none;
 
@@ -93,11 +101,13 @@ export function inView(view, item, u = none, n = 0) {
     case 'most':
       return n > 0 && u.used >= Math.max(2, Math.ceil(n / 2));
     case 'proven':
-      return u.taken >= PROVEN_AFTER && u.used / u.taken >= PROVEN_SHARE;
+      return u.used + u.unused >= PROVEN_AFTER && u.used / (u.used + u.unused) >= PROVEN_SHARE;
     case 'fav':
       return !!item.favorite;
     case 'never':
-      return u.taken >= NEVER_AFTER && u.used === 0;
+      return u.unused >= NEVER_AFTER && u.used === 0;
+    case 'home':
+      return leaveHome(item);
     case 'unweighed':
       return item.weightG == null;
     default:
@@ -105,7 +115,7 @@ export function inView(view, item, u = none, n = 0) {
   }
 }
 
-/** How many items each view shows: { all, most, proven, fav, never, unweighed, wish }. */
+/** How many items each view shows: { all, most, proven, fav, never, home, unweighed, wish }. */
 export function viewCounts(items = [], stats) {
   const out = Object.fromEntries(VIEWS.map((v) => [v, 0]));
   for (const item of items) for (const v of VIEWS) if (inView(v, item, usageOf(stats, item.id), stats?.n ?? 0)) out[v]++;
@@ -131,7 +141,7 @@ export function sortItems(list = [], sort = 'taken', stats) {
 }
 
 /** The plain sentence of a never-used item: «4 Mal mitgenommen, nie gebraucht». */
-export const neverText = (u) => tn(u.taken, 'Taken {n} time, never used', 'Taken {n} times, never used');
+export const neverText = (u) => tn(u.unused, 'Taken {n} time, never used', 'Taken {n} times, never used');
 
 /**
  * A rule the debriefs teach about one item, or null. Only when every debriefed trip with known
@@ -141,7 +151,7 @@ export const neverText = (u) => tn(u.taken, 'Taken {n} time, never used', 'Taken
  * Returns { kind: 'cold', limit, n } or { kind: 'rain', n }; n: the trips it rests on.
  */
 export function learnedRule(itemId, log = []) {
-  const on = log.filter((r) => r.ids.has(itemId));
+  const on = log.filter((r) => r.ids.has(itemId) && (!r.d || gearState(r.d, itemId))); // Noah «1a» 19.12.2026: answered trips only
   const state = (r) => (r.items[itemId] === 'unused' ? 'unused' : 'used');
   const temp = on.filter((r) => typeof r.wx?.min === 'number');
   const usedT = temp.filter((r) => state(r) === 'used').map((r) => r.wx.min);
@@ -235,9 +245,9 @@ export function onTheWay(items = [], stats) {
   return items
     .filter(isInventory)
     .map((item) => ({ item, u: usageOf(stats, item.id) }))
-    .filter(({ u }) => u.taken >= 1 && u.taken < NEVER_AFTER && u.used === 0)
-    .sort((a, b) => b.u.taken - a.u.taken || byName(a.item, b.item))
-    .map(({ item, u }) => ({ item, taken: u.taken }));
+    .filter(({ u }) => u.unused >= 1 && u.unused < NEVER_AFTER && u.used === 0)
+    .sort((a, b) => b.u.unused - a.u.unused || byName(a.item, b.item))
+    .map(({ item, u }) => ({ item, taken: u.unused }));
 }
 
 /** Age since the day it was bought (item.boughtAt), or null: { years, months }. */
@@ -283,7 +293,8 @@ export function viewSummary(list = [], stats) {
   const along = list.map((i) => usageOf(stats, i.id)).filter((u) => u.taken > 0);
   const taken = along.reduce((s, u) => s + u.taken, 0);
   const used = along.reduce((s, u) => s + u.used, 0);
-  return { n: list.length, g, missing, foodG: food.g, gearG: g - food.g, avgTaken: along.length ? Math.round(taken / along.length) : null, usedShare: taken ? Math.round((used / taken) * 100) : null };
+  const answered = along.reduce((s, u) => s + u.used + u.unused, 0);
+  return { n: list.length, g, missing, foodG: food.g, gearG: g - food.g, avgTaken: along.length ? Math.round(taken / along.length) : null, usedShare: answered ? Math.round((used / answered) * 100) : null };
 }
 
 /**

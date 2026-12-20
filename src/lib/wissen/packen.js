@@ -29,6 +29,8 @@ export default {
   "f.newpack": "Weigh a new item right away: an unknown weight is usually heavier than you think.",
   "f.power": "Cold drains batteries faster. At night keep the phone and power bank in the sleeping bag, not in the bag on the bike.",
   "f.tourhints": "Ride a loop so the wind is behind you on the way home: the last hour decides how the whole day feels.",
+  "f.packstack": "Swipe left only what you are sure about: what leaves the list here, the look back after the trip asks about, in case it was missing.",
+  "f.bikeweights": "On rough tracks a bike steers calmer with a bit more weight in front than you think. Two thirds on the rear wheel is usually the upper end.",
   "f.bagweigh": "A weighed bag tells you more than the list: weigh it closed and packed, with the bottles and snacks you will carry.",
   "f.baglabel": "Stick the label on the inside of the bag flap: in the dark you read it without unpacking.",
   "f.bagphoto": "Photograph the bag only when it is closed and packed the way you will ride: the picture then answers where the sleeping bag is, not where it was planned.",

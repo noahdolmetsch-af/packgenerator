@@ -66,6 +66,12 @@ test('Gipfelbuch: found in a ride, confirmed, a hall by hand, stars in the showc
   await expect(main.locator('[data-gb-found]')).toHaveCount(0);
   await expect(main.locator('[data-gb-empty]')).toHaveCount(0);
 
+  // the album is the first view (Noah «1b» 19.12.2026): the place is a card with its stamp
+  const card = main.locator('[data-gb-card="Testpass Nord"]');
+  await expect(card).toBeVisible();
+  await expect(card.locator('[data-gb-stamp="pass2000"]')).toHaveText(T('first 2000 m'));
+  // the list is one tap away
+  await main.locator('[data-gb-views] [data-key="list"]').click();
   const place = main.locator('[data-gb-place="Testpass Nord"]');
   await expect(place).toBeVisible();
   await expect(place).toContainText(`★ ${T('first 2000 m')}`);
@@ -150,9 +156,9 @@ test('Gipfelbuch: the page of one place with visits, time up and a note', async 
   await page.reload();
   const main = page.locator('main');
 
-  // from the book: the place, its detail and the link to its own page
-  await main.locator('[data-gb-place="Testpass Mitte"]').click();
-  await main.locator('[data-gb-own]').click();
+  // from the album: the card leads to the page of the place
+  await expect(main.locator('[data-gb-card="Testpass Mitte"]')).toContainText('2×');
+  await main.locator('[data-gb-card="Testpass Mitte"] [data-gb-card-link]').click();
   await expect(page).toHaveURL(/#\/flow\/gipfelbuch\/gbp_ort$/);
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Testpass Mitte');
   await expect(main.locator('[data-gp-visit]')).toHaveCount(2);
@@ -193,16 +199,18 @@ test('Gipfelbuch: a pass found on a ride by name, a collection counts it, an own
   const found = main.locator('[data-gb-found]');
   await expect(found.locator('[data-gb-sugg="act:test_gb_furka"]').first()).toContainText('Furkapass');
   await found.locator('[data-gb-add]').first().click();
-  await expect(main.locator('[data-gb-place="Furkapass"]')).toBeVisible();
+  await expect(main.locator('[data-gb-card="Furkapass"]')).toBeVisible();
   await expect(main.locator('.undo')).toContainText('Furkapass');
 
   // the collections are their own view of the book, next to the list and the map
   await main.locator('[data-gb-views] [data-key="colls"]').click();
-  // the collection counts it, without a goal
-  const coll = main.locator('[data-gb-coll="paesse2000"]');
-  await coll.locator('summary').click();
-  await expect(coll.locator('summary small')).toContainText(/^1 /);
-  await expect(coll.locator('a.have', { hasText: 'Furkapass' })).toBeVisible();
+  // the collection is a page of the album (Noah «2a» 19.12.2026): it counts the pass, the others are grey, no goal
+  const colls = main.locator('[data-gb-colls]');
+  await colls.locator('[data-gb-coll="paesse2000"]').click();
+  await expect(colls.locator('[data-gb-page="paesse2000"]')).toContainText(/· 1 /);
+  await expect(colls.locator('[data-gb-card="Furkapass"]')).toBeVisible();
+  await expect(colls.locator('[data-gb-slot]').first()).toBeVisible();
+  await expect(colls.locator('[data-gb-slot] [data-gb-there]').first()).toBeVisible();
   await fits(page, 'collections');
 
   // an own list: add, change, delete
@@ -214,14 +222,15 @@ test('Gipfelbuch: a pass found on a ride by name, a collection counts it, an own
   await sheet.locator('[data-gbl-items]').fill('Furkapass\nNiemalshorn');
   await sheet.locator('[data-gbl-save]').click();
   await expect(sheet).toBeHidden();
-  const own = main.locator('[data-gb-colls] details', { hasText: 'Testliste' });
-  await expect(own.locator('summary small')).toContainText(/^1 /);
-  await own.locator('summary').click();
-  await own.locator('[data-gb-list-edit]').click();
+  const own = colls.locator('[data-gb-coll]', { hasText: 'Testliste' });
+  await own.click();
+  await expect(colls.locator('[data-gb-page]')).toContainText(/· 1 /);
+  await expect(colls.locator('[data-gb-slot="Niemalshorn"]')).toBeVisible();
+  await colls.locator('[data-gb-list-edit]').click();
   await sheet.locator('[data-gbl-delete]').click();
-  await expect(main.locator('[data-gb-colls] details', { hasText: 'Testliste' })).toHaveCount(0);
+  await expect(colls.locator('[data-gb-coll]', { hasText: 'Testliste' })).toHaveCount(0);
   await main.locator('.undo button').click();
-  await expect(main.locator('[data-gb-colls] details', { hasText: 'Testliste' })).toHaveCount(1);
+  await expect(colls.locator('[data-gb-coll]', { hasText: 'Testliste' })).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

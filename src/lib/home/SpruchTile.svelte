@@ -22,7 +22,6 @@
   import Empty from '../ui/Empty.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
   import TileHead from './TileHead.svelte';
-  import SprucheSheet from './SprucheSheet.svelte';
   import { SPRUCH_KEY, TONE_NAME, SOURCE_NAME, contextOf, pickSpruch, remember, spruchOf, setTemplate, stillFits } from './spruch.js';
   import { readSpruchExtra } from './spruch-data.js';
 
@@ -173,7 +172,7 @@
     <p class="txt wait" aria-hidden="true">&nbsp;</p>
   {/if}
 </section>
-{#if sheet}<SprucheSheet rec={$recQ?.v ?? null} {ctx} onclose={sheetClosed} />{/if}
+{#if sheet}{#await import('./SprucheSheet.svelte') then { default: SprucheSheet }}<SprucheSheet rec={$recQ?.v ?? null} {ctx} onclose={sheetClosed} />{/await}{/if}
 
 <style>
   .sp {

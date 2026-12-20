@@ -36,6 +36,7 @@ test('Gipfelbuch: the way of a tour and an own recording find their passes', asy
 test('Gipfelbuch: a tour that was skipped finds nothing, and a confirmed pass does not come back', async ({ page, context }) => {
   await open(page, context);
   await page.locator('[data-gb-sugg]', { hasText: 'Albispass' }).locator('[data-gb-add]').click();
+  await expect(page.locator('[data-gb-sugg]', { hasText: 'Albispass' })).toHaveCount(0); // written (the list reads it back), else the reload cuts the write off
   await page.reload();
   await expect(page.locator('[data-gb-found-line]')).toContainText('1 Vorschlag');
   await put(page, { trips: [{ ...trip, skipped: true, startDate: addDays(TODAY, -3) }] });
