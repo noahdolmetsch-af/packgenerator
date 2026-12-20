@@ -6,11 +6,11 @@
  *
  * An entry: { id, kind (the key of the switch in KINDS), rec (settings key of its record { at, no }), std ('HH:MM' when none is set),
  * label, hint (English for t()), title, body, url, doneKey (the field of the push data that says «done today») }.
- * Optional: weekday (0 = Sunday … 6 = Saturday: only that day of the week gets the message, «Wöchentlich» of Noah 13.12.2026 «1-5a», Teil 2c),
+ * Optional: bodyOn(day, data) (another body for that day, English for t(), or null), weekday (0 = Sunday … 6 = Saturday: only that day of the week gets the message, «Wöchentlich» of Noah 13.12.2026 «1-5a», Teil 2c),
  * skip(day, data) (true: that day gets none, e.g. the next week is planned already). An entry without doneKey is never «done today».
  * Another daily reminder (the meditation) adds one entry to DAILY, its kind to KINDS and its done-field to push/client.js.
  */
-import { remindDays } from '../abfragen/erinnerung.js';
+import { remindDays, remindOf } from '../abfragen/erinnerung.js';
 import { addDays } from '../flow.js';
 
 export const DAILY = [
@@ -25,6 +25,21 @@ export const DAILY = [
     body: 'One tap: how did you sleep?',
     url: '#/check/morning',
     doneKey: 'qmorningDone',
+    follow: true,
+  },
+  // «Mittagsrunde» (Noah «1a» 20.12.2026): a third message at 13:00, the questions of the middle of the day; off until switched on
+  {
+    id: 'midday',
+    kind: 'qmidday',
+    rec: 'qmiddayRemind',
+    std: '13:00',
+    label: 'Midday|daily',
+    hint: 'Every day at the time you set (13:00 at the start): the questions of the middle of the day, one tap each. Not on a day you already answered at noon.',
+    title: 'Midday round|reminder',
+    body: 'Two minutes: how full is your battery, how is your mood?',
+    url: '#/',
+    doneKey: 'qmiddayDone',
+    follow: true,
   },
   {
     id: 'evening',
@@ -37,6 +52,7 @@ export const DAILY = [
     body: 'One tap: how was your day?',
     url: '#/',
     doneKey: 'momentDone',
+    follow: true,
   },
   // Noah 13.12.2026 «early morning sitting 15 mins - ERLEDIGT?» (Thread Meditation): at 6:45 with the morning question as ONE message,
   // not on a day that has a meditation session already
@@ -49,6 +65,8 @@ export const DAILY = [
     hint: 'Every morning at the time you set: a quiet reminder to sit. Not on a day you already meditated.',
     title: 'Meditation|reminder',
     body: 'early morning sitting 15 mins - ERLEDIGT?',
+    // «Meditation merkt, wann Ruhe guttut» (Noah «5b» 19.12.2026): on a calm day known in advance (ruhe/push.js) the one sentence, never a value
+    bodyOn: (day, data) => (Array.isArray(data?.ruheDays) && data.ruheDays.includes(day) ? 'Today 10 minutes of calm fit.' : null),
     url: '#/flow/act/meditation',
     doneKey: 'meditationDone',
   },
@@ -83,6 +101,19 @@ export const DAILY = [
     skip: (day, data) => typeof data?.lastWeigh === 'string' && data.lastWeigh >= addDays(day, -6),
   },
 ];
+/**
+ * «Nachfassen» (Noah «4a» 20.12.2026, Thread «Wi gaht's + Datenanalyse»): one quiet second message FOLLOW_MIN minutes after the message of a round
+ * (an entry with `follow: true`), only while the round is still open. The list is sent again whenever the app opens or goes to the background,
+ * so an answered round drops its follow-up at once (the entry's doneKey). Never later than FOLLOW_LATEST, and the same words for every round.
+ */
+export const FOLLOW_MIN = 90;
+export const FOLLOW_LATEST = '22:30';
+export const FOLLOW = { title: 'Round still open|reminder', body: 'Your round is still waiting. One or two taps, then it is done.', url: '#/' };
+const minOf = (hm) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
+export const hmAfter = (hm, min) => {
+  const m = minOf(hm) + min;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
 export const DAILY_KINDS = new Set(DAILY.map((e) => e.kind));
 
 /**
@@ -106,7 +137,7 @@ export function dailyItems({ on, data, today, nowHm, ahead, tr, entries = DAILY 
     const k = `${r.day}T${r.hm}`;
     groups.set(k, [...(groups.get(k) ?? []), r]);
   }
-  return [...groups.values()].map((g) => {
+  const main = [...groups.values()].map((g) => {
     const { day, hm } = g[0];
     const one = g.length === 1;
     return {
@@ -114,8 +145,22 @@ export function dailyItems({ on, data, today, nowHm, ahead, tr, entries = DAILY 
       day,
       hm,
       title: tr(g[0].e.title),
-      body: g.map((r) => tr(r.e.body)).join(' · '),
+      body: g.map((r) => tr(r.e.bodyOn?.(r.day, data) ?? r.e.body)).join(' · '),
       url: g[0].e.url,
     };
   });
+  // «Nachfassen»: one more message per round that is still open, FOLLOW_MIN minutes after its time (today only while that time is still ahead)
+  const follow = [];
+  for (const e of entries) {
+    if (!e.follow || !on(e.kind)) continue;
+    const at = remindOf(data.settings?.[e.rec]).at || e.std;
+    const hm = hmAfter(at, FOLLOW_MIN);
+    if (hm > FOLLOW_LATEST || hm < at) continue; // too late in the evening (or past midnight): none
+    for (let i = 0; i <= (ahead ?? 14); i++) {
+      const day = addDays(today, i);
+      if (i === 0 && (data[e.doneKey] || nowHm >= hm)) continue;
+      follow.push({ key: `follow:${e.kind}:${day}`, day, hm, title: tr(FOLLOW.title), body: tr(FOLLOW.body), url: FOLLOW.url });
+    }
+  }
+  return [...main, ...follow];
 }

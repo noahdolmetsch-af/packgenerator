@@ -38,8 +38,8 @@
     busy = true;
     msg = '';
     try {
-      const { gpx, file } = await fetchRwgpsGpx(text);
-      await onload?.(gpx, file);
+      const { gpx, file, ref: got } = await fetchRwgpsGpx(text);
+      await onload?.(gpx, file, got);
       close();
     } catch (err) {
       msg = err?.message && err.message !== 'invalid' ? err.message : t('This file could not be read.');

@@ -1,6 +1,6 @@
 // Bereich: Touren
 import { describe, it, expect } from 'vitest';
-import { tabOf, SKI_SUGGESTIONS } from '../src/lib/nav.js';
+import { tabOf, subOf, SKI_SUGGESTIONS } from '../src/lib/nav.js';
 
 describe('Weg zur Route: the ski side of the suggestions belongs to the tab Ski tours', () => {
   it('the ski page and a ski route are in the ski tab', () => {
@@ -12,6 +12,12 @@ describe('Weg zur Route: the ski side of the suggestions belongs to the tab Ski 
     expect(tabOf('trips', '#/trips/vorschlaege')).toBe('dreams');
     expect(tabOf('trips', '#/trips/vorschlaege/own-trip-1')).toBe('dreams');
     expect(tabOf('trips', '#/trips/vorschlaege/mtb')).toBe('dreams');
+  });
+  it('under Adventures the suggestions have their own entry, not Dreams (Noah 20.12.2026)', () => {
+    for (const h of ['#/trips/vorschlaege', '#/trips/vorschlaege/sm-1-13', '#/trips/vorschlaege/own-trip-1', '#/trips/vorschlaege/mtb']) expect(subOf('trips', h)?.key, h).toBe('vorschlaege');
+    expect(subOf('trips', '#/trips/dreams')?.key).toBe('dreams');
+    expect(subOf('trips', '#/trips/gemeinden')?.key).toBe('dreams');
+    expect(subOf('trips', '#/trips/vorschlaege/ski')).toBe(null);
   });
   it('the pattern is narrow', () => {
     expect(SKI_SUGGESTIONS.test('#/trips/vorschlaege/skiing')).toBe(false);

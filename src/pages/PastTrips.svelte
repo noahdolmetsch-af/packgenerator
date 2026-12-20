@@ -25,7 +25,7 @@
   import NeulandLine from '../lib/wohl/NeulandLine.svelte'; // Paket P #253 «Neuland im Jahresheft»
   import DreamsDoneLine from '../lib/dreams/DreamsDoneLine.svelte'; // Träume und Neuland N17 «Erfüllte Träume»
   import HintCard from '../lib/pageinfo/HintCard.svelte';
-  import { homeTrips } from '../lib/home/heute.js';
+  import { listTrips } from '../lib/touren/aufraeumen.js';
   import { liveQuery } from 'dexie';
   import { db } from '../lib/db.js';
   import { loadReview } from '../lib/review/load.js';
@@ -59,7 +59,7 @@
   const today = localDay();
   const dataQ = liveQuery(() => loadReview(db));
   // the same trips as the Rückblick and Today: no archived and no test trips (home/heute.js)
-  const facts = $derived($dataQ ? tripFacts({ ...$dataQ, trips: homeTrips($dataQ.trips), today }) : []);
+  const facts = $derived($dataQ ? tripFacts({ ...$dataQ, trips: listTrips($dataQ.trips), today }) : []);
 
   let mode = $state('12m');
   let memOpen = $state(false); // Touren c 67

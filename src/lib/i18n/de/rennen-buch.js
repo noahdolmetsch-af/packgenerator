@@ -192,4 +192,15 @@ export default {
   'The data is only on this device. It is not in the backup and not synced; it can be made again from the route at any time.|buch': 'Die Daten liegen nur auf diesem Gerät. Sie sind nicht in der Sicherung und werden nicht abgeglichen; aus der Strecke lassen sie sich jederzeit neu machen.',
   'The route has changed since the book was made. Make the book again?|buch': 'Die Strecke hat sich geändert, seit das Buch gemacht wurde. Buch neu bauen?',
   'Make the book again|buch': 'Buch neu bauen',
+  // Das Routenbuch baut sich selbst, sobald eine Strecke geladen wird (Noah 20.12.2026 «ja»)
+  'The route book makes itself from this route: places part {n} of {m}.|buch': 'Das Routenbuch baut sich aus dieser Strecke: Orte Teil {n} von {m}.',
+  'The route book has height, climbs and time plan. The places follow with «Load the rest» in the route book.|buch': 'Das Routenbuch hat Höhen, Anstiege und Zeitplan. Die Orte folgen mit «Den Rest laden» im Routenbuch.',
+  'The route book is made from this route.|buch': 'Das Routenbuch ist aus dieser Strecke gebaut.',
+  'To the route book|buch': 'Zum Routenbuch',
+  'Your own route book file stays as it is.|buch': 'Deine eigene Routenbuch-Datei bleibt, wie sie ist.',
+  'Route (GPX, optional)|buch': 'Strecke (GPX, freiwillig)',
+  'Other route files|buch': 'Andere Streckendateien',
+  'Choose the route files|buch': 'Streckendateien wählen',
+  'With the route, the route book makes itself at once; you can also load it later under «Prepare».|buch': 'Mit der Strecke baut sich das Routenbuch sofort selbst; du kannst sie auch später unter «Vorbereiten» laden.',
+  'Race «{name}» created with its route ({km} km). The route book makes itself.|buch': 'Rennen «{name}» mit Strecke ({km} km) angelegt. Das Routenbuch baut sich selbst.',
 };

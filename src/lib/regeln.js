@@ -24,6 +24,9 @@ import { WAX_EVERY } from './ski.js';
 import { DESCENT_MIN, BUFFER_MIN } from './skiday.js';
 import { REFRESH_YEARS } from './skiplan.js';
 
+/** «Packvorlagen auffindbar» Schritt 5 (19.12.2026): the rules of the blocks live under the chip «Automatik». */
+export const AUTO_HREF = '#/blocks/automatik';
+
 /** The groups of the page, in order. */
 export const RULE_GROUPS = [
   { key: 'blocks', title: 'Blocks by situation', text: 'They come as a suggestion when the trip fits. Change a limit on Blocks.' },
@@ -55,8 +58,8 @@ function blockRules(sets, setsValue, trip) {
       on: r.on,
       toggle: 'block',
       active: !!hits[key],
-      href: '#/blocks',
-      link: 'Change on Blocks',
+      href: AUTO_HREF,
+      link: 'Change under Automatic',
     });
   }
   return out;
@@ -69,7 +72,7 @@ function ownRules(sets, setsValue, trip) {
     .filter((s) => !s.builtIn && !hasRule(s.key) && s.rule)
     .map((s) => {
       const r = ownRuleOf(s.rule);
-      return { id: `o.${s.key}`, key: s.key, name: s.name, when: ruleLine('own', r), source: sourceLine(r.metric), on: r.on, toggle: 'own', active: !!hits[s.key], href: '#/blocks', link: 'Change on Blocks' };
+      return { id: `o.${s.key}`, key: s.key, name: s.name, when: ruleLine('own', r), source: sourceLine(r.metric), on: r.on, toggle: 'own', active: !!hits[s.key], href: AUTO_HREF, link: 'Change under Automatic' };
     });
 }
 
@@ -82,8 +85,8 @@ function packRules(sets, packValue, rainLimit) {
   };
   const light = [rules.darkBuffer ? t('In the dark, and {n} min before sunset and after sunrise', { n: rules.darkBuffer }) : t('When the ride is in the dark'), rules.lightAlways ? t('always with a night or a race') : ''].filter(Boolean).join(' · ');
   return [
-    { id: 'p.firstaid', name: name('firstaid', 'First aid'), when: t('Small set on a day ride, full set with a night'), source: t('from the night in Plan; or chosen on the trip'), href: '#/blocks', link: 'Change on Blocks' },
-    { id: 'p.night', name: t('Blocks of the night'), when: t('Hotel with a night in a hotel; bivouac, tent and cooking with a night outdoors'), source: t('from the night in Plan'), href: '#/blocks', link: 'Change on Blocks' },
+    { id: 'p.firstaid', name: name('firstaid', 'First aid'), when: t('Small set on a day ride, full set with a night'), source: t('from the night in Plan; or chosen on the trip'), href: AUTO_HREF, link: 'Change under Automatic' },
+    { id: 'p.night', name: t('Blocks of the night'), when: t('Hotel with a night in a hotel; bivouac, tent and cooking with a night outdoors'), source: t('from the night in Plan'), href: AUTO_HREF, link: 'Change under Automatic' },
     ...DAY_OFF_BLOCKS.map((k) => ({
       id: `p.${k}`,
       name: name(k, BLOCK_WORD[k]),
@@ -93,9 +96,9 @@ function packRules(sets, packValue, rainLimit) {
       link: 'Tidy up the packing list',
     })),
     { id: 'p.lights', name: name('lights', 'Light'), when: light, source: t('from the start time, the riding hours and the sunset'), href: '#/blocks/aufraeumen', link: 'Tidy up the packing list' },
-    { id: 'p.race', name: name('race', 'Race'), when: t('Comes on a race'), source: t('from «Race» in Plan'), href: '#/blocks', link: 'Change on Blocks' },
+    { id: 'p.race', name: name('race', 'Race'), when: t('Comes on a race'), source: t('from «Race» in Plan'), href: AUTO_HREF, link: 'Change under Automatic' },
     { id: 'p.cold', name: t('Clothes for the cold'), when: t('A piece with «comes along below …» comes when the lowest temperature is below it'), source: t('from the forecast in Plan, over all days of the trip'), href: '#/gear', link: 'Change in Gear' },
-    { id: 'p.rain', name: t('Rain gear'), when: t('From {n} % rain on the riding hours', { n: num(rainLimit) }), source: t('the limit of the block Rain'), href: '#/blocks', link: 'Change on Blocks' },
+    { id: 'p.rain', name: t('Rain gear'), when: t('From {n} % rain on the riding hours', { n: num(rainLimit) }), source: t('the limit of the block Rain'), href: AUTO_HREF, link: 'Change under Automatic' },
     { id: 'p.amount', name: t('Amounts by the hour'), when: t('1 per so many hours of riding, at most the maximum of the item'), source: t('from the riding hours in Plan'), href: '#/gear', link: 'Change in Gear' },
   ];
 }
@@ -165,16 +168,16 @@ export function whyLines(item, reason, { setsValue = [], rainLimit = RAIN_LIMIT 
   const out = [];
   for (const p of reason.parts) {
     if (p.kind === 'cold') out.push({ text: p.text, rule: t('Comes along when the lowest temperature of the trip is below {c} °C.', { c: num(item.coldBelow) }), href: itemHref, link: 'Change the limit' });
-    else if (p.kind === 'rain') out.push({ text: p.text, rule: t('Rain gear comes along from {n} % rain on the riding hours.', { n: num(rainLimit) }), href: '#/blocks', link: 'Change the limit' });
+    else if (p.kind === 'rain') out.push({ text: p.text, rule: t('Rain gear comes along from {n} % rain on the riding hours.', { n: num(rainLimit) }), href: AUTO_HREF, link: 'Change the limit' });
     else if (p.kind === 'layer') out.push({ text: p.text, rule: t('Set on the item in Gear: when it comes along.'), href: itemHref, link: 'Change in Gear' });
     else if (p.kind === 'amount') out.push({ text: p.text, rule: t('The amount follows the riding time: 1 per {n} h.', { n: num(item.perHours) }), href: itemHref, link: 'Change the amount' });
-    else if (p.kind === 'aid') out.push({ text: p.text, rule: t('Small set on a day ride, full set with a night. You can choose it on the trip.'), href: '#/blocks', link: 'Change on Blocks' });
+    else if (p.kind === 'aid') out.push({ text: p.text, rule: t('Small set on a day ride, full set with a night. You can choose it on the trip.'), href: AUTO_HREF, link: 'Change under Automatic' });
     else if (p.kind === 'blocks') {
       for (const key of p.keys ?? []) {
         const s = sets.find((x) => x.key === key);
         const label = s ? blockLabel(s) : key;
         const r = hasRule(key) ? rules[key] : s && !s.builtIn && s.rule ? ownRuleOf(s.rule) : null;
-        out.push({ text: t('from {blocks}', { blocks: label }), rule: r ? t('The block {block} comes along: {when}.', { block: label, when: ruleLine(hasRule(key) ? key : 'own', r) }) : t('The item is in the block {block}, which this trip brings.', { block: label }), href: '#/blocks', link: 'Change on Blocks' });
+        out.push({ text: t('from {blocks}', { blocks: label }), rule: r ? t('The block {block} comes along: {when}.', { block: label, when: ruleLine(hasRule(key) ? key : 'own', r) }) : t('The item is in the block {block}, which this trip brings.', { block: label }), href: r ? AUTO_HREF : '#/blocks', link: r ? 'Change under Automatic' : 'Change on Blocks' });
       }
     }
   }

@@ -1173,6 +1173,11 @@ const LISTED = {
     steps: ['Tap a row of «What does me good» on Today to tick it off; a second tap takes it back.', '«Change list» adds, renames, sorts or deletes items, with their days and a time.'],
     example: 'Example: «A walk» ticked 12 days in a row → the tile shows the flame with 12 days.',
   },
+  'f.idealwoche': {
+    on: 'Nothing to switch on; it needs a few months of nights from your watch and your recorded sports.',
+    steps: ['Open Auswerten › Good for you › My ideal week.', 'Read the seven days and under «Why like this» each rule with «Where does the number come from?».', 'Tap «Into my week plan»: the rest day becomes a fixed day, the long ride your first wish for «Bike outdoors»; Undo goes back.'],
+    example: 'Example: «In bed by 22:30: you slept 7 h 40 min; on your latest nights only 5 h 50 min.»',
+  },
   'f.insights': {
     on: null,
     steps: ['Open Me › Insights: every pair with at least 14 days of both values says in one sentence what goes together.', 'Me › Your questions › Analysis shows the strongest three and leads to all of them.', 'Weather, calendar appointments and own number questions are compared too; each own question can be switched off.'],
@@ -2007,6 +2012,16 @@ const LISTED = {
     steps: ["Open Me › Appearance › Suggestions.", "Switch off an area you do not want.", "A kind (ideas to buy, performance tips, ideas for free time, fitting tools): Me › Calm and personal › Hidden and switched off."],
     example: "Example: «Ideas in Active» off → Active shows no suggested actions.",
   },
+  'f.wochengeschichte': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['Open Auswerten › Woche and tap «Your week as a story».', 'Tap right or swipe for the next picture, left to go back.', 'At the end write one goal for next week or plan it.'],
+    example: 'Example: Sunday evening → 6 h 20, outdoors on 5 of 7 days, the Albis trip, «Keep: two rides outside».',
+  },
+  'f.heutelebt': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['Open Today: the picture stands under the greeting.', 'Sky = the day\'s weather, light = last night.', 'Tap «Weather» or «Night» for the numbers.'],
+    example: 'Example: grey sky with rain, low sun → rain today after a short night.',
+  },
   'f.tipweek': {
     on: null,
     steps: ["Look at the tile «Tip of the week» on Today.", "Tap its button to try it; next Monday a new tip comes."],
@@ -2072,6 +2087,11 @@ const LISTED = {
     on: 'Grows with every debrief, ride and learning.',
     steps: ['Open Trips › Look back › Chronicle, or the tile «Earlier at this time» on Today.', 'Choose «All», «Bike», «Trips», «Care», «Meditation» or «Notes»; the arrows and the month buttons change the month.', 'Tap a trip or ride to open its look back.'],
     example: 'Example: 19 October: «Jura heights» 2025, 132 km, «Too many tools with me».',
+  },
+  'f.immerso': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['Do the same thing three times; Today then asks «Always like this?».', 'Tap «Yes, always» to keep it, «No, thanks» and it never asks again.', 'Your rules: Auswerten › Erreicht › Erkenntnisse, at the end.'],
+    example: 'Example: 3 times the rain jacket in the saddle bag → «In the saddle bag from now on?» → Yes.',
   },
   'f.gelernt': {
     on: null,

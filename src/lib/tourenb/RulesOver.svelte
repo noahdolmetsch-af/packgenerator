@@ -33,7 +33,7 @@
   }
   async function off(r) {
     await editSets(db, (v) => ({ value: ruleOff(v, r.key) }));
-    msg = t('«{name}» is no longer suggested. You can switch it on again on Building blocks.', { name: nameOfBlock(r.key) });
+    msg = t('«{name}» is no longer suggested. You can switch it on again under Automatic.', { name: nameOfBlock(r.key) });
   }
 </script>
 

@@ -85,6 +85,31 @@ export function suggestCuts(route, days, pace = null) {
   return out;
 }
 
+/** Stops (food, water, photos) on top of the riding time of a day: the same standard as the race plan (race/strategy.js `pausePct`). */
+export const PAUSE_PCT = 25;
+
+/**
+ * About when a day ends: the start (minutes after midnight) plus the riding hours plus the stops. `null` without a start or hours.
+ * Past midnight the minutes pass 1440 (the caller shows the clock time with `clockOf`).
+ */
+export function arriveMin(startMin, hours, pausePct = PAUSE_PCT) {
+  if (!Number.isFinite(startMin) || !Number.isFinite(hours)) return null;
+  return Math.round(startMin + hours * 60 * (1 + Math.max(0, pausePct) / 100));
+}
+
+/** «08:30» → 510 (minutes after midnight); `null` for anything else. */
+export function minOf(hhmm) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm ?? '').trim());
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
+/** 915 → «15:15» (the clock time; the day after midnight wraps round). */
+export function clockOf(min) {
+  const v = ((Math.round(min) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
+}
+
 /** The days of a plan: [{ day, fromKm, toKm, km, gainM, hours }] (hours unrounded; `null` for climbing without a profile). */
 export function dayFacts(route, cuts = [], pace = null) {
   const total = route?.km;

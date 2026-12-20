@@ -18,6 +18,7 @@
   import { komootFindUrl, komootSport, tripFromKomoot } from '../komoot.js';
   import { schweizMobilUrl } from '../sk/links.js';
   import { readRouteFile, splitRoute, routeFromGpx } from '../route/fromgpx.js';
+  import { rwgpsSource } from '../route/quelle.js';
   import RwgpsLink from '../sources/RwgpsLink.svelte';
   import PlanSheet from '../dreams/PlanSheet.svelte';
   import { backClose } from '../ui/backclose.js';
@@ -103,7 +104,7 @@
       msg = err?.message || t('This file could not be read.');
     }
   }
-  const fromLink = (text, file) => ((msg = ''), useGpx(routeFromGpx(text, file)));
+  const fromLink = (text, file, ref) => ((msg = ''), useGpx(routeFromGpx(text, file, rwgpsSource(ref))));
   function useGpx(r) {
     if (!r) return;
     const { route } = splitRoute(r);

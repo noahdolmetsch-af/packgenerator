@@ -15,6 +15,9 @@
   import { db } from '../db.js';
   import { t } from '../i18n.svelte.js';
   import Linien from './Linien.svelte';
+  import Hintergrund from './Hintergrund.svelte';
+  import Analysen from './Analysen.svelte';
+  import Notiz from './Notiz.svelte';
   import { aufHundertAn, umschalten, wirklicherZeitraum, VERLAUF_ZEITRAEUME, MAX_LINIEN } from './vergleich.js';
   import { ladeReihe } from './laden.js';
   import { backBy } from './rechnen.js';
@@ -38,7 +41,7 @@
   const kandidaten = $derived([
     { id: 'gold', name: t('Gold'), points: goldChf },
     { id: 'smi', name: t('SMI'), points: smi },
-    ...st.titel.map((x) => ({ id: x.id, name: titelName(x, answerOf(x)?.name, t), symbol: x.symbol, points: answerOf(x)?.points ?? null, answer: answerOf(x) })),
+    ...st.titel.map((x) => ({ id: x.id, name: titelName(x, answerOf(x)?.name, t), symbol: x.symbol, art: x.art, points: answerOf(x)?.points ?? null, answer: answerOf(x) })),
   ]);
   const selbst = $derived(kandidaten.find((k) => k.id === arg) ?? null);
   // the page names the title in its big title (Kursblick aufräumen, Noah «1a» 19.12.2026): «Gold», «Nestlé» instead of «Today»
@@ -148,6 +151,7 @@
           {/each}
         </dl>
       {/if}
+      {#key selbst.id}<Notiz id={selbst.id} name={selbst.name} />{/key}
     </section>
 
     <section class="card t-verlauf" data-kursverlauf aria-labelledby="t-vh">
@@ -156,7 +160,7 @@
       {#if wz.sprung}<p class="muted small" data-sprung>{t('The day the lines start at 100 lies further back, so the chart shows {p}.', { p: zeitName(wz.period) })}</p>{/if}
 
       {#if ergebnis.linien.length >= 1}
-        <Linien {ergebnis} {namen} onweg={schalte} />
+        <Linien {ergebnis} {namen} onweg={schalte} geschichte />
       {:else}
         <p class="muted small">{t('Not enough prices for a line yet.')}</p>
       {/if}
@@ -185,6 +189,10 @@
         {#if voll}<p class="muted small" role="status">{t('At most {n} titles can be compared at once.', { n: MAX_LINIEN })}</p>{/if}
       </div>
     </section>
+
+    <Analysen titel={selbst} {reihen} />
+
+    <Hintergrund titel={selbst} {smi} gold={goldChf} />
 
     <p class="muted small t-weiter">
       {#if selbst.id === 'gold'}<a href="#/kurse/gold" data-gold-seite>{t('Reference value, table and sale calculator')}</a>

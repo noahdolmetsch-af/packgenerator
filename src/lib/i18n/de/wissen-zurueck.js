@@ -73,4 +73,6 @@ export default {
     'Eine Gemeinde zählt, wenn eine Fahrt durch sie führt. Viele offene liegen nah beieinander: eine Runde durch ein Tal kann fünf auf einmal bringen.',
   'How it felt counts more than the number. A windy 8 degrees is colder than a calm 4, so tap «Colder» when it felt that way.':
     'Das Gefühl zählt mehr als die Zahl. Windige 8 Grad sind kälter als ruhige 4, tippe also auf «Kälter», wenn es sich so anfühlte.',
+  'The app only asks after three times the same, and never more than once a day. A rule you delete puts the thing back as it was.':
+    'Die App fragt erst nach dreimal Gleichem und nie mehr als einmal am Tag. Löschst du eine Regel, ist es wieder wie vorher.',
 };

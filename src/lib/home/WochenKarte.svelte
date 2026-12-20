@@ -6,7 +6,9 @@
    * next Sunday. A line «New in the app» counts the changes of the week and links to «What is new» (Noah 21.11.2026 «4a»). Nothing is loaded outside its time. The rules are in home/wochenkarte.js, the numbers in weekreview.js.
    */
   import { liveQuery } from 'dexie';
-  import { ChevronRight, CalendarCheck } from '@lucide/svelte';
+  import { ChevronRight, CalendarCheck, BookOpen } from '@lucide/svelte';
+  import { ops } from '../bedienung.svelte.js'; // «Deine Woche als Geschichte» (UX mutiger, Probe 4): its one line on Sunday, behind its switch
+  import { storyHref } from '../woche/geschichte.js';
   import { db } from '../db.js';
   import { weekQuery } from '../woche/load.js';
   import { buildWeek, PLANNED_KEY } from '../woche.js';
@@ -98,6 +100,7 @@
   <section class="wk" aria-labelledby="wk-h" data-section="week-card">
     <p class="when">{week.isSunday ? t('Weekly review · Sunday') : t('Weekly review · Monday')}</p>
     <h2 id="wk-h">{t('Your week in three numbers')}</h2>
+    {#if any && ops.wochengeschichte}<p class="ln story"><a href={storyHref(week.monday)} onclick={opened} data-wk-story><BookOpen size={16} aria-hidden="true" />{t('Your week as a story')}<ChevronRight size={14} aria-hidden="true" /></a></p>{/if}
     {#if any}
       <ul class="nums">
         {#each nums as f (f.key)}
@@ -215,6 +218,14 @@
     font-size: var(--fs-body);
     color: var(--ink-2);
     overflow-wrap: break-word;
+  }
+  .story a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--tap);
+    color: var(--ok);
+    font-weight: 600;
   }
   [data-wk-stand] span {
     white-space: nowrap;

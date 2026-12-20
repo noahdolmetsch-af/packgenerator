@@ -16,6 +16,7 @@
    * every choice is a chip (sort and area too), the chosen one filled.
    * Impeccable runde 2 (18.10.2026, Material 3): look = { display, showBag, bagOk } on a phone: «Display» with
    * «List | Cards» and «Compact | With bag» (they left the line above the list); onlook(patch).
+   * Material einfacher (Noah 20.12.2026): on a computer too, with «Table» (look.table).
    */
   let { value, onchange, count = 0, total = null, cats = [], bags = [], areas = [], look = null, onlook = null, onclose } = $props();
   let dlg = $state();
@@ -53,6 +54,20 @@
     {#each SORTS as o (o.key)}<button type="button" class="fchip" aria-pressed={value.sort === o.key} onclick={() => onchange({ sort: o.key })}>{o.name}</button>{/each}
   </div>
 
+  <!-- Material einfacher (Noah 20.12.2026): «Display» right under «Sort», both say how the list looks -->
+  {#if look}
+    <h3 class="lbl" id="fs-look">{t('Display|gear sheet')}</h3>
+    <div class="fchips" role="group" aria-label={t('Show as')}>
+      {#each [{ key: 'list', name: t('List') }, { key: 'cards', name: t('Cards') }, ...(look.table ? [{ key: 'table', name: t('Table') }] : [])] as o (o.key)}<button type="button" class="fchip" aria-pressed={look.display === o.key} onclick={() => onlook?.({ display: o.key })}>{o.name}</button>{/each}
+    </div>
+    {#if look.bagOk && look.display === 'list'}
+      <div class="fchips look2" role="group" aria-label={t('Show the bag')}>
+        <button type="button" class="fchip" aria-pressed={!look.showBag} onclick={() => onlook?.({ showBag: false })}>{t('Compact')}</button>
+        <button type="button" class="fchip" aria-pressed={look.showBag} onclick={() => onlook?.({ showBag: true })}>{t('With bag')}</button>
+      </div>
+    {/if}
+  {/if}
+
   <!-- v0.134.0 «Listen und Typen» (LI4, answer 3b): the list right where it is used -->
   <div class="lblrow"><h3 class="lbl" id="fs-cat">{t('Category')}</h3><a class="editlist" href="#/me/lists?categories"><Pencil size={14} aria-hidden="true" />{t('Edit list')}</a></div>
   <div class="fchips" role="group" aria-labelledby="fs-cat">
@@ -80,18 +95,6 @@
     {#each ROLES as r (r.key)}<button type="button" class="fchip" aria-pressed={value.role === r.key} onclick={() => onchange({ role: r.key })}>{r.name}</button>{/each}
   </div>
 
-  {#if look}
-    <h3 class="lbl" id="fs-look">{t('Display|gear sheet')}</h3>
-    <div class="fchips" role="group" aria-label={t('Show as')}>
-      {#each [{ key: 'list', name: t('List') }, { key: 'cards', name: t('Cards') }] as o (o.key)}<button type="button" class="fchip" aria-pressed={look.display === o.key} onclick={() => onlook?.({ display: o.key })}>{o.name}</button>{/each}
-    </div>
-    {#if look.bagOk && look.display === 'list'}
-      <div class="fchips look2" role="group" aria-label={t('Show the bag')}>
-        <button type="button" class="fchip" aria-pressed={!look.showBag} onclick={() => onlook?.({ showBag: false })}>{t('Compact')}</button>
-        <button type="button" class="fchip" aria-pressed={look.showBag} onclick={() => onlook?.({ showBag: true })}>{t('With bag')}</button>
-      </div>
-    {/if}
-  {/if}
 
   <div class="ff">
     {#if active}<button type="button" class="btn" onclick={() => onchange({ category: '', bag: '', domain: '', role: '' })}>{t('Reset filters')}</button>{/if}

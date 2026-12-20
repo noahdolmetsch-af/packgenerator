@@ -40,11 +40,13 @@
   import { starsQuery } from '../lib/orte/starstore.js';
   import { starsOf } from '../lib/orte/sterne.js';
   import ProfileStrip from '../lib/map/ProfileStrip.svelte';
+  import { stopsOfEinkehr, STOP_NAMES } from '../lib/map/profilkarte.js';
   import Untergrund from '../lib/vorschlaege/Untergrund.svelte';
   import Anstiege from '../lib/vorschlaege/Anstiege.svelte';
   import { MASS, massOf, withStep, massCount, massFn, massCounts, massNames } from '../lib/vorschlaege/mass.js';
   import { anstiegeOfTour } from '../lib/vorschlaege/anstiege.js';
   import Technik from '../lib/vorschlaege/Technik.svelte';
+  import Stimmen from '../lib/vorschlaege/Stimmen.svelte';
   import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
   import Einkehr from '../lib/vorschlaege/Einkehr.svelte';
   import { tourOfTrip, isOwnId, tripIdOf } from '../lib/route/eigene.js'; // «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026)
@@ -544,6 +546,8 @@
   const along = $derived(open && spotMap ? spotMap.get(open.id) ?? [] : []);
   // «A stop on the way» (Noah 06.12.2026): the places for a bite, drawn on the map as squares beside the passes and peaks
   let foodStops = $state([]);
+  // «Höhenprofil und Karte gemeinsam bewegen» Schritt 2 (Noah 20.12.2026): the places of «A stop on the way» as dots in the profile; near the cursor the line names them
+  const profStops = $derived(stopsOfEinkehr(foodStops, (kind, name) => [t(STOP_NAMES[kind] ?? STOP_NAMES.food), name].filter(Boolean).join(' · ')));
   let sleepKind = $state(null); // the chip of «Where to sleep»: room, hut, camp or bivouac; the plan form starts with the night that matches
   const NIGHT_OF = { room: 'hotel', hut: 'hotel', camp: 'tent', bivouac: 'bivy' };
   let startChanged = $state(false); // the person changed the day or the time there
@@ -804,7 +808,7 @@
       <section class="ich-sec" aria-labelledby="vs-prof">
         <div class="ich-h"><div><h2 id="vs-prof">{t('Height and ground')}</h2><p class="ich-hs">{t('Tap the profile or the map: the dot shows the same place on both.')}</p></div></div>
         <div class="card pad prof">
-            <ProfileStrip profile={coarse} {fine} bind:cursorKm bind:view={pview} />
+            <ProfileStrip profile={coarse} {fine} bind:cursorKm bind:view={pview} stops={profStops} />
             <Untergrund cls={open.cls} />
             <Technik tour={open} onrec={isOwn ? (rec) => { if (!(ownRec?.id === open.id && ownRec.rec.ground === rec.ground)) ownRec = { id: open.id, rec }; } : null} />
           </div>
@@ -902,6 +906,10 @@
       </section>
     </CardFold>
 
+    <CardFold id="vs:stimmen" label={t('More voices')} hint={t('Komoot, Waymarked Trails and the map')} keep keepMounted>
+      <Stimmen tour={open} />
+    </CardFold>
+
     {#if !isOwn}
     <section class="ich-sec" aria-labelledby="vs-why" data-vs-why>
       <details class="card pad whybox" open>
@@ -936,6 +944,7 @@
       <button type="button" class="btn" onclick={() => keepDream(open)} data-vs-dream><Sparkles size={16} aria-hidden="true" />{t('Keep as a dream')}</button>
       {/if}
       <button type="button" class="btn" onclick={() => gpx(open)} data-vs-gpx><Download size={16} aria-hidden="true" />{t('Save GPX')}</button>
+      {#if isOwn && open?.source}<a class="btn" href={open.source.url} target="_blank" rel="noopener noreferrer" data-vs-source><ExternalLink size={16} aria-hidden="true" />{t('Source: {name}', { name: open.source.name })}</a>{/if}
       {#if original}<a class="btn" href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original><ExternalLink size={16} aria-hidden="true" />{t('View original')}</a>{/if}
       {#if !isOwn}<button type="button" class="btn" onclick={() => hideTour(open)} data-vs-hide><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>{/if}
     </div>

@@ -10,6 +10,7 @@ import { openHome } from './home0460-fixture.js';
 import { materialFixture } from './material0472-fixture.js';
 import { openViews, openSortSheet } from './gearmenu.js';
 import { tapMin } from './tapmin.js';
+import { openRow } from './teil-fenster.js';
 
 const desktop = (info) => info.project.name === 'desktop';
 const noSideways = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
@@ -50,8 +51,9 @@ test('M1: the list first in one card, one toolbar, the views as a card', async (
   await menu.locator('summary').click();
   await expect(menu.locator('.vpanel')).toBeHidden();
   if (desktop(info)) {
-    // Impeccable runde 2 (Material 2, changed on purpose): nothing chosen at the start, a calm card says what a tap shows
-    await expect(page.getByRole('complementary', { name: 'Teil antippen' })).toContainText('sein Jahr auf Tour und leichtere Alternativen');
+    // Impeccable runde 2 (Material 2, changed on purpose): nothing chosen at the start
+    // Material einfacher (Noah «1a» 20.12.2026, changed on purpose): no dashed card «Teil antippen» any more
+    await expect(page.getByRole('complementary', { name: 'Teil antippen' })).toHaveCount(0);
     await expect(page.getByRole('complementary', { name: 'Bike computer' })).toHaveCount(0);
     // a row of the list opens the item as before and becomes the chosen one (SL2, changed on purpose: the
     // categories start closed on a computer too, «Expand all» opens them)
@@ -79,8 +81,7 @@ test('M2: the item window has flat rows, More with merge and delete, Cancel and 
   const dlg = page.locator('dialog[open]');
   await expect(dlg.getByRole('heading', { name: 'Rain jacket' })).toBeVisible();
   await expect(dlg.getByRole('button', { name: 'Schliessen' })).toBeVisible();
-  const more = dlg.locator('details.fold[data-fold="more"]');
-  await more.locator('> summary').click();
+  const more = await openRow(dlg, 'more'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   await expect(more.getByRole('button', { name: 'Zusammenlegen mit …' })).toBeVisible();
   await expect(more.getByRole('button', { name: 'Umbenennen' })).toBeVisible();
   // the main button is the last one, at the right

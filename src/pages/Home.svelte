@@ -11,6 +11,7 @@
   import { ORDER_KEY, isCustom, normOrder, orderRecord, arrange, startOrder, moveStep, moveEdge, hidePart, showPart, isTileId, nameOf as partName } from '../lib/home/order.js';
   import { defaultParts, infoOf } from '../lib/home/teile.js';
   import { setHeute } from '../lib/home/heute/kontext.js';
+  import { skiTourToday } from '../lib/ski/tourtag.js'; // «Der Tourtag»: the ski tour of today stands on top (bausteine/SkiTourtag.svelte)
   import { dockedRows } from '../lib/home/heute/jetzt.js';
   import { UNDO_MS } from '../lib/ui/undo.js';
   import DueToday from '../lib/home/DueToday.svelte';
@@ -127,7 +128,8 @@
   import { WALL_KEY, TILE, wallOf, wallRecord, addTile, removeTile, isNew, REMOVED_TILES, hideTiles, tripUp, resizeTile, HEAD_0155 } from '../lib/home/tiles.js';
   import { tourNear } from '../lib/home/heuteneu.js';
   import RowsSheet from '../lib/home/RowsSheet.svelte';
-  import { ROWS_KEY, isHidden, putOff } from '../lib/home/rows.js';
+  import { ROWS_KEY, isHidden, putOff, kindOf } from '../lib/home/rows.js';
+  import { IMMER_KEY, noteLater } from '../lib/immerso/zaehlen.js'; // «Immer so?» (UX mutiger, Probe 5): counts «later» per kind of row
   import { HABITS_KEY } from '../lib/home/habits.js';
   import TagesKarte from '../lib/home/TagesKarte.svelte';
   import AktivTile from '../lib/home/AktivTile.svelte';
@@ -301,7 +303,10 @@
   const mundart = $derived(ops.mundart && wx && !night ? mundartFor(wx, today) : null); // «Wetter-Sprüche auf Mundart» (Idee 27)
   // «Paket G» (Noah 03.11.2026 «a»): the picture on top shows the next trip still to come and its countdown
   const bildTrip = $derived(loaded ? soonTrips(trips, today)[0] ?? null : null);
-  const bild = $derived(bildTrip ? bildOf(bildTrip, today) : null);
+  // «Der Tourtag» (Noah 19.12.2026 «1-5a», Frage 4; with the Heute thread): on the day of a ski tour the block SkiTourtag names it on top, so
+  // «My tour» and its picture give way for that trip and the rules that hang on tourOnce treat the tour as shown. Reads only trips and today.
+  const skiOwnsTour = $derived(loaded && !!bildTrip && skiTourToday(trips, today)?.id === bildTrip.id);
+  const bild = $derived(bildTrip && !skiOwnsTour ? bildOf(bildTrip, today) : null);
   const shortDate = $derived(now.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }));
   const dateLine = $derived([now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }), place?.name?.split(',')[0]].filter(Boolean).join(' · '));
 
@@ -636,11 +641,11 @@
     import('../lib/tourpfad/kontext.js').then((m) => m.loadTourExtra($state.snapshot(tr), day)).then((x) => live && (tourExtra = x)).catch(() => {}); // offline and the part not loaded yet: the card simply stays without the extras
     return () => (live = false);
   });
-  const meineCard = $derived(bildTrip ? meineTour(bildTrip, { today, debriefDone: debriefs.some((d) => d.tripId === bildTrip.id && d.status === 'done'), ...tourExtra }, { prep: tourPrep, ohne: careInJetzt ? ['velo'] : [] }) : null);
+  const meineCard = $derived(bildTrip && !skiOwnsTour ? meineTour(bildTrip, { today, debriefDone: debriefs.some((d) => d.tripId === bildTrip.id && d.status === 'done'), ...tourExtra }, { prep: tourPrep, ohne: careInJetzt ? ['velo'] : [] }) : null);
   // «Tour nur einmal» (Noah 17.11.2026 «1-5a»): while «My tour» is on Today, the sentence, the chip and «Your moment» do not say the same about the same tour
   // the picture sits in the card «My tour» while that card names the tour (Noah 17.11.2026 «1-5a», step 3)
   const bildInCard = $derived(!!ops.heutebild && !!bild && on('meinetour') && !!meineCard);
-  const tourOnce = $derived(on('meinetour') && !!meineCard && !!bildTrip);
+  const tourOnce = $derived((on('meinetour') && !!meineCard && !!bildTrip) || skiOwnsTour);
   const momentHere = $derived(momentOf({ today, hour: now.getHours(), weekday: now.getDay(), trips, debriefDone: (tr) => debriefs.some((d) => d.tripId === tr.id && d.status === 'done'), careDue: due.points, inbox: notes.length }));
   const momentOnce = $derived(tourOnce && !!momentHere.trip); // «Your moment» is about the tour: «My tour» says it
   const prep = $derived.by(() => {
@@ -813,7 +818,9 @@
       .filter((r) => !seen.has(r.key) && seen.add(r.key))
       .filter((r) => r.tone === 'party' || !isHidden(r, S[ROWS_KEY], today))
       .map((r) => (r.tone === 'quiet' && !r.later ? { ...r, later: () => laterRow(r) } : r));
-    return uniq.map((r, i) => ({ r, i })).sort((a, b) => rank[a.r.tone] - rank[b.r.tone] || a.i - b.i).map((x) => x.r);
+    // «Immer so?» (UX mutiger, Probe 5): a question (ask) comes right after the urgent rows, so it is seen and not behind «Show all»
+    const rk = (r) => (r.ask ? 2.5 : rank[r.tone]);
+    return uniq.map((r, i) => ({ r, i })).sort((a, b) => rk(a.r) - rk(b.r) || a.i - b.i).map((x) => x.r);
   });
   // Gesamttest 20.10.2026 (Noah «5a»): milestones and challenges are a quiet line of their own;
   // «Heute wichtig» keeps only what is to be done
@@ -863,6 +870,7 @@
   async function laterRow(r) {
     const before = $state.snapshot(S[ROWS_KEY] ?? null);
     await db.settings.put({ key: ROWS_KEY, value: putOff(before, r, today) });
+    if (ops.immerso) await db.settings.put({ key: IMMER_KEY, value: noteLater((await db.settings.get(IMMER_KEY))?.value, kindOf(r), today) });
     say(t('Hidden for a week: {text}', { text: String(r.short ?? r.text).slice(0, 60) }), () => db.settings.put({ key: ROWS_KEY, value: before }));
   }
 

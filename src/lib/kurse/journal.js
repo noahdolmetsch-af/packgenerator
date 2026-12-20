@@ -26,6 +26,8 @@ import { zahlEin } from './bestand.js';
 import { addDays } from './rechnen.js';
 
 export const JOURNAL_KEY = 'kurse.journal';
+/** How long the sentence «why» of a buy or a sale may be (Entscheidungs-Tagebuch). */
+export const WARUM_MAX = 200;
 export const GOLD = 'gold';
 
 /** The kinds of portfolio. `name` is the English text for t(). */
@@ -80,6 +82,9 @@ export function lies(saved) {
         x.menge = e.menge;
         x.preis = e.preis;
         x.gebuehr = num(e.gebuehr) != null && e.gebuehr >= 0 ? e.gebuehr : 0;
+        // Entscheidungs-Tagebuch (Noah «1a» 19.12.2026, Idee 37): one sentence why, optional
+        const warum = text(e.warum, WARUM_MAX);
+        if (warum) x.warum = warum;
       } else if (e.art === 'dividende') {
         if (!(num(e.betrag) > 0)) continue;
         x.betrag = e.betrag;
@@ -194,6 +199,8 @@ export function pruefeEintrag(d) {
     const g = d.gebuehr === '' || d.gebuehr == null ? 0 : zahlEin(d.gebuehr);
     if (g == null || g < 0) return { error: 'gebuehr' };
     Object.assign(e, { menge: m, preis: p, gebuehr: g });
+    const warum = text(d.warum, WARUM_MAX);
+    if (warum) e.warum = warum;
   } else if (d.art === 'dividende') {
     const b = zahlEin(d.betrag);
     if (!(b > 0)) return { error: 'betrag' };

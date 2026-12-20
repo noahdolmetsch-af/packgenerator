@@ -28,7 +28,8 @@
   import { DOMAINS, itemDomains, domainName, EVERYWHERE } from '../domains.js';
   import { isSupply, expiryState, daysUntil } from '../supplies.js'; // Paket H: supplies with an expiry date (answer 2b)
   import { CHARGE_CATEGORIES } from '../gear.js';
-  import { suggestCategory } from './fototeil.js'; // Klicktest Material 18.12.2026 (A3, Noah «1b»): the category of a new item is only suggested
+  import { suggestCategory, findOwned } from './fototeil.js'; // Klicktest Material 18.12.2026 (A3, Noah «1b»): the category of a new item is only suggested
+  import { readItemPhoto, itemPhoto } from './fotolesen.js'; // Noah «1-5a» 20.12.2026 (V3): the photo is the first choice of «+ Teil»
   import { suggestValues, applySuggestion, adds } from './suggestvalues.js'; // Paket H #348: values while typing a new name
   import { SKI_GROUPS, SKI_GROUP, skiGroupOf } from '../ski.js';
   import { comesOf, setStandard, setPlace, clearOptional, blockKind } from './comes.js';
@@ -37,7 +38,7 @@
   import { Warehouse, Zap, Wrench, Star } from '@lucide/svelte';
   import PowerFields from './PowerFields.svelte'; // Paket P1 «Packen und Strom»: L1, L4
   import { powerLine } from '../strom.js';
-  import { Check, Plus, UserRound, Briefcase, Info, Layers, Route, FileText, ChevronRight, MapPin, Package, CalendarClock, Scale, Sparkles, ArrowLeftRight, X, Undo2, Pencil, Ellipsis, Link2 } from '@lucide/svelte';
+  import { Check, Plus, Camera, ScanLine, TriangleAlert, Info, Layers, Route, FileText, ChevronRight, MapPin, Package, CalendarClock, Scale, Sparkles, ArrowLeftRight, X, Undo2, Pencil, Ellipsis, Link2 } from '@lucide/svelte';
   import RenameSheet from '../ui/RenameSheet.svelte';
   import { offerRename, offerDone } from '../ui/rename.svelte.js';
   import { isClothing } from '../wardrobe.js';
@@ -52,7 +53,7 @@
   import { inSmallAid, AID_KEY } from '../firstaid.js';
   import { linkedOf, withAdded, withRemoved } from '../pack/dazufeld.js'; // «Dazu nötig» (Noah 23.11.2026 «G1»)
   import { reachChoice, withReach } from '../pack/griffeld.js'; // «Griffbereit» (Noah 23.11.2026 «G3»)
-  import { summaryLine, blockNames, ruleNames, placeName, weightState, lifeLine, lastFold, keepFold, nextFold, blockLabel } from './detail.js';
+  import { summaryLine, blockNames, ruleNames, placeName, lifeLine, lastFold, keepFold, nextFold, blockLabel } from './detail.js';
 
   /**
    * item: the item to show, or null for "Add item".
@@ -71,7 +72,7 @@
   import WishTrial from './WishTrial.svelte'; // Paket A, UC-007-I3: borrow before buying
   import { openRepairs, trialState } from '../stand/stand.js';
   import { checkAll } from '../ui/formchecks.js';
-  let { item, items: allItems, readOnly = false, preset = {}, onsaved = null, onkept = null, onclose } = $props();
+  let { item, items: allItems, readOnly = false, preset = {}, onsaved = null, onkept = null, onnext = null, onclose } = $props();
 
   // svelte-ignore state_referenced_locally
   const isNew = !item;
@@ -104,16 +105,13 @@
     const name = draft.name;
     const cur = untrack(() => draft.category);
     if (cur && cur !== catAuto) return; // a category from a preset (Copy) stays
-    const found = suggestCategory({ name }, untrack(() => items))?.category ?? '';
+    const brand = draft.brand; // a brand read from the photo points to your other items of that brand
+    const found = suggestCategory({ name, brand }, untrack(() => items))?.category ?? '';
     if (found !== cur) draft.category = found;
     catAuto = found;
   });
   let error = $state('');
   let dialog;
-  // v0.23.0 (AP08): a new item asks only for name, category, status and weight; everything else
-  // waits behind "More details". v0.32.0: an existing item shows where it goes and its building
-  // blocks; the rest folds away row by row.
-  let more = $state(false);
   // v0.23.0 (AP09): the category can change; the ID never does, so every link to the item stays.
   const moved = $derived(!isNew && draft.category !== item.category);
   // A new item is never "Gone"; an existing one keeps every status.
@@ -159,6 +157,28 @@
   const inBlock = (key) => !!draft.sets?.includes(key);
   const toggleBlock = (key) => (draft.sets = inBlock(key) ? draft.sets.filter((x) => x !== key) : [...(draft.sets ?? []), key]);
   const bagChoices = $derived(BAGS.filter((b) => b.key !== 'body' || draft.defaultBag === 'body'));
+  /*
+   * Noah «1-5a» 20.12.2026 (V3, docs/decisions/teil-fenster-wichtiges-zuerst.md): the window shows the important fields at
+   * once, the same for a new and an existing item: photo and name, category and weight, «Wo es hinkommt» and «Kommt mit
+   * auf». The rest waits in two rows: «Auf Tour» (only to read) and «Mehr Angaben» (the rows from before, one tap further).
+   */
+  const BODY = '@body';
+  function pickWhere(v) {
+    if (v === BODY) return Object.assign(draft, setPlace(draft, 'body'));
+    Object.assign(draft, setPlace(draft, 'bag'));
+    draft.defaultBag = v;
+  }
+  // «Kommt mit auf»: every trip (Standard), one building block, or only when added by hand. Several blocks stay as
+  // they are until one is chosen here; the row «Bausteine» under «Mehr Angaben» sets several.
+  const blockKeys = $derived(blocks.map((b) => b.key));
+  const myBlocks = $derived(blocks.filter((b) => inBlock(b.key)));
+  const comesVal = $derived(comes.standard ? 'standard' : myBlocks.length === 1 ? myBlocks[0].key : myBlocks.length ? '@multi' : '@hand');
+  function pickComes(v) {
+    if (v === 'standard') return Object.assign(draft, setStandard(draft, true));
+    Object.assign(draft, setStandard(draft, false));
+    const others = (draft.sets ?? []).filter((k) => !blockKeys.includes(k));
+    draft.sets = v === '@hand' ? others : [...others, v];
+  }
   const layerCount = $derived(['ride', 'coldBelow', 'rain', 'perHours', 'maxQty', 'replaces', 'altFor', 'waterL'].filter((k) => String(draft[k] ?? '').trim() !== '').length);
   // «Dazu nötig»: the things that belong with this one (they show as missing on a list that has this item and not them)
   const withList = $derived(linkedOf(draft).map((id) => items.find((i) => i.id === id)).filter(Boolean));
@@ -186,6 +206,8 @@
    * blocks start folded like the rest. Every field is still here, only one tap further.
    */
   let openFold = $state(lastFold('item'));
+  // «Mehr Angaben» starts closed every time, so the window opens calm; a row inside it keeps its last state
+  let extraOpen = $state(false);
   function onFold(key, open) {
     const next = nextFold(openFold, key, open);
     if (next === openFold) return;
@@ -198,7 +220,6 @@
   const gramsNow = $derived(String(draft.grams ?? '').trim());
   // The weight as typed (an unreadable entry keeps the saved one), for the line and the suggestions.
   const gramsG = $derived(gramsNow === '' ? null : (parseGrams(gramsNow) ?? item?.weightG ?? null));
-  const wState = $derived(gramsNow === '' ? t('not weighed') : item && parseGrams(gramsNow) === item.weightG ? weightState(item) : t('weighed'));
   const ruleLine = $derived(ruleNames(draft).join(' · ') || (layerCount ? tn(layerCount, '{n} rule', '{n} rules') : t('not set')));
   const dismissedQ = liveQuery(() => db.settings.get(ALT_DISMISSED_KEY));
   /*
@@ -256,7 +277,10 @@
     await n?.undo?.();
   }
   const whyText = () => (suggestWhy(wItem) === 'zone' ? t('Same category and same layer ({zone}), already weighed. The app chooses nothing.', { zone: [wItem.zone, wItem.layer].filter(Boolean).join(', ') }) : t('Same category, already weighed. The app chooses nothing.'));
-  const weightSum = $derived(gramsG == null ? t('not weighed') : `${formatWeight(gramsG)} · ${wState}`);
+  // the short values of the rows «Lighter alternatives» and «Within reach» under «Mehr Angaben»
+  const altLine = $derived(suggested.length ? '' : linkedLight ? nameOf(linkedLight.item) : gramsG == null ? t('not weighed') : t('none|alternatives'));
+  const REACH_NAME = { auto: 'Automatic: food and rain gear', yes: 'Within reach|reach', no: 'Never suggest a place' };
+  const reachLine = $derived(t(REACH_NAME[reachChoice(draft)] ?? REACH_NAME.auto));
 
   /* v0.72.0 (Noah 5a): a first aid item is part of the small set (day trips) or only of the full one. */
   const isAid = $derived(!!draft.sets?.includes(AID_KEY));
@@ -333,8 +357,12 @@
    */
   // E2-002: a new item closed with a name only has no category yet; it shows under «Ohne Kategorie» (before: «unter .»)
   const catName = (c) => (c ? t(CATEGORY[c]?.name ?? '') || c : t(UNKNOWN_CATEGORY.name));
+  // «Speichern, nächstes Teil» (from «Teil per Foto»): saves and opens a fresh window for the next item
+  let nextAfter = false;
   const save = once(async (event) => {
     event.preventDefault();
+    const next = nextAfter;
+    nextAfter = false;
     error = '';
     tried = true;
     errors = checkItem();
@@ -359,6 +387,7 @@
     await onsaved?.(record);
     if (isNew && !onsaved) offerDone(t('"{name}" saved, under {cat}.', { name: nameOf(record), cat: catName(record.category) }));
     else if (!isNew && changed) offerDone(t('Changes to "{name}" saved.', { name: nameOf(record) }));
+    if (next) onnext?.(record);
     dialog.close();
   });
 
@@ -483,6 +512,10 @@
   });
   let reading = $state(false);
   let photoErr = $state('');
+  // Noah «1-5a» 20.12.2026 (V3): every item can have its photo (clothing keeps the bigger one it had); a new item is
+  // read on the device like «Teil per Foto» before (fotolesen.js), and the reading fills only fields that are empty.
+  let photoRead = $state(null); // { step: 'code' | 'text' | '', found: [labels], textRead, printedG }
+  let photoRun = 0;
   async function pickPhoto(event) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
@@ -490,13 +523,37 @@
     reading = true;
     photoErr = '';
     try {
-      draft.photo = await shrinkImage(file);
+      draft.photo = clothing ? await shrinkImage(file) : await itemPhoto(file);
     } catch (err) {
       photoErr = err.message;
+      return;
     } finally {
       reading = false;
     }
+    if (isNew && !readOnly) await readPhoto(file);
   }
+  async function readPhoto(file) {
+    const my = ++photoRun;
+    photoRead = { step: 'start', found: [], textRead: true, printedG: null }; // «reading …» until the reader says what it does
+    const r = await readItemPhoto(file, untrack(() => items), { onstep: (step) => my === photoRun && (photoRead.step = step) });
+    if (my !== photoRun) return;
+    const found = [];
+    const fill = (key, value, label) => {
+      if (value == null || value === '' || String(draft[key] ?? '').trim()) return;
+      draft[key] = value;
+      if (label) found.push(label);
+    };
+    fill('barcode', r.code, t('bar code'));
+    fill('brand', r.brand, t('brand'));
+    fill('model', r.model, t('model'));
+    fill('artNo', r.artNo, t('item number'));
+    fill('mah', r.mah, t('battery'));
+    fill('name', r.name, '');
+    draft.sources = 'photo';
+    photoRead = { step: '', found, textRead: r.textRead, printedG: r.weightG };
+  }
+  // «Teil per Foto»: a thing you may own already (same bar code, brand and model, or brand and name)
+  const owned = $derived(isNew && draft.photo ? findOwned({ code: draft.barcode, brand: draft.brand, model: draft.model, name: draft.name }, items) : []);
 
   /*
    * «Rückmeldungen» (Noah 19.10.2026 «1a»): the app's own question, then 8 s «Undo». An item still on
@@ -534,18 +591,47 @@
   });
 </script>
 
+<!-- Noah «1-5a» 20.12.2026 (V3): the photo is the first field of every item, beside the name. A tap takes or chooses one
+     (a phone offers camera and gallery); the bigger view, drawing on it and removing it are in «Mehr Angaben». -->
+{#snippet photoTile()}
+  <label class="ptile" class:has={!!draft.photo} title={draft.photo ? t('Other photo') : t('Take or choose a photo')} data-item-photo>
+    {#if draft.photo}<img src={draft.photo} alt={t('Photo of {name}', { name: draft.name || t('the item') })} />
+    {:else}<Camera size={20} aria-hidden="true" /><span>{reading ? t('Reading…') : t('Photo|tile')}</span>{/if}
+    <input type="file" accept="image/*" onchange={pickPhoto} disabled={reading} aria-label={draft.photo ? t('Other photo') : t('Take or choose a photo')} data-item-photo-file />
+  </label>
+{/snippet}
+
 {#snippet photoRow()}
-  {#if clothing}
+  {#if draft.photo}
     <div class="wide iphoto">
-      {#if draft.photo}<img src={draft.photo} alt={t('Photo of {name}', { name: draft.name })} />{/if}
+      <img src={draft.photo} alt={t('Photo of {name}', { name: draft.name })} />
       <span class="pacts">
         <CameraButton onchange={pickPhoto} disabled={reading} />
-        <label class="btn sm">{reading ? t('Reading…') : draft.photo ? t('Other photo') : t('Add photo')}<input type="file" accept="image/*" onchange={pickPhoto} hidden /></label>
-        {#if draft.photo}<DrawOn src={draft.photo} list={[draft.photo]} inks={draft.inks} onsave={({ list, inks }) => ((draft.photo = list[0]), (draft.inks = inks))} data-item-draw />{/if}
-        {#if draft.photo}<button type="button" class="btn sm" onclick={() => ((draft.photo = null), (draft.inks = undefined))}>{t('Remove photo')}</button>{/if}
+        <label class="btn sm">{reading ? t('Reading…') : t('Other photo')}<input type="file" accept="image/*" onchange={pickPhoto} hidden /></label>
+        <DrawOn src={draft.photo} list={[draft.photo]} inks={draft.inks} onsave={({ list, inks }) => ((draft.photo = list[0]), (draft.inks = inks))} data-item-draw />
+        <button type="button" class="btn sm" onclick={() => ((draft.photo = null), (draft.inks = undefined))}>{t('Remove photo')}</button>
       </span>
-      {#if photoErr}<p class="err" role="alert">{photoErr}</p>{/if}
     </div>
+  {/if}
+{/snippet}
+
+<!-- what the photo said (a new item): reading, what was read, or why nothing; a thing you may own already -->
+{#snippet photoLines()}
+  {#if photoErr}<p class="pline err" role="alert">{photoErr}</p>{/if}
+  {#if photoRead}
+    <p class="pline" aria-live="polite" data-foto-read={photoRead.step ? null : ''}>
+      {#if photoRead.step === 'code'}<ScanLine size={16} aria-hidden="true" />{t('Looking for a bar code …')}
+      {:else if photoRead.step}{t('Reading the printing … the first time this takes a moment.')}
+      {:else if photoRead.found.length}{t('Read from the photo: {list}. Check it and change what is wrong.', { list: photoRead.found.join(', ') })}
+      {:else}{photoRead.textRead ? t('Nothing could be read from the photo. Type what you know.') : t('The printing could not be read now (no connection the first time). Type what you know.')}{/if}
+    </p>
+    {#if photoRead.printedG}<p class="pline">{t('The printing says about {g} g. Weighing is more exact: do that later in «Weigh items».', { g: photoRead.printedG })}</p>{/if}
+  {/if}
+  {#if owned.length}
+    <p class="pline dup" role="status" data-foto-dup>
+      <TriangleAlert size={16} aria-hidden="true" />
+      <span>{t('You may own this already:')} {#each owned as o, n (o.item.id)}{n ? ', ' : ''}<a href={`#/gear?item=${encodeURIComponent(o.item.id)}`} onclick={() => dialog.close()}>{nameOf(o.item)}</a>{/each}</span>
+    </p>
   {/if}
 {/snippet}
 
@@ -562,12 +648,9 @@
   </details>
 {/snippet}
 
-<!-- v0.72.0 (Noah 1a, 2a): the row «Weight»: the field, then the lighter alternatives. -->
+<!-- v0.72.0 (Noah 1a, 2a): the row with the lighter alternatives. Noah «1-5a» 20.12.2026 (V3): the weight field itself
+     moved to the top of the window; here stay the content when full and the lighter alternatives. -->
 {#snippet weightBody()}
-  <Field id="it-grams" label={t('Weight of one piece (g)')} optional example={t('whole grams, e.g. 320')} error={errors.grams}>
-    {#snippet children(f)}<span class="wfield"><input class="inp num" type="text" inputmode="numeric" {...f.attrs} bind:value={draft.grams} onblur={() => (gLeft = true)} placeholder={t('not weighed')} /><span class="wst">{wState}{#if item.ownership !== 'owned'}{' · '}<b>{t(OWNERSHIP[item.ownership] ?? '')}</b>{/if}</span></span>{/snippet}
-  </Field>
-  <TypoZeile kind="gearG" text={draft.grams} own={ownG} shown={gLeft} onuse={(v) => (draft.grams = String(v))} />
   <!-- Einzelidee 24 «Leergewicht und Füllung»: the weight above is empty; what goes in (water, gas, food) apart -->
   <Field id="it-fill" label={t('Content when full (g)')} optional help={t('For a bottle, gas cartridge or food box: weigh it empty above, the content here. A trip shows the content on its own line.')} example={t('e.g. {x}', { x: '750' })} error={errors.fillG}>
     {#snippet children(f)}<span class="wfield"><input class="inp num" type="text" inputmode="numeric" {...f.attrs} bind:value={draft.fillG} placeholder={t('nothing goes in')} />{#if Number(draft.fillG) > 0 && Number(draft.grams) > 0}<span class="wst" data-full-weight>{t('full {g} g', { g: fullOf({ weightG: Number(draft.grams), fillG: Number(draft.fillG) }) })}</span>{/if}</span>{/snippet}
@@ -599,19 +682,7 @@
 <!-- v0.32.0 (finding 5, stage 1): one question, "Does it come along?", in two words: the place
      "On me" and building blocks. v0.63.0: each its own row that folds away. -->
 {#snippet whereBody()}
-  <div class="seg" role="group" aria-label={t('Where it goes')}>
-    <button type="button" class="segb" aria-pressed={comes.body} onclick={() => Object.assign(draft, setPlace(draft, 'body'))}><UserRound size={18} aria-hidden="true" /> {t('On me')}</button>
-    <button type="button" class="segb" aria-pressed={!comes.body} onclick={() => Object.assign(draft, setPlace(draft, 'bag'))}><Briefcase size={18} aria-hidden="true" /> {t('In a bag')}</button>
-  </div>
-  {#if !comes.body && !readOnly}
-    <label class="bagsel"><span class="lbl">{t('Usual bag')}</span>
-      <select class="sel" bind:value={draft.defaultBag}>
-        {#each bagChoices as b (b.key)}<option value={b.key}>{t(b.name)}</option>{/each}
-      </select>
-    </label>
-  {:else if !comes.body && BAG[draft.defaultBag]}
-    <p class="quiet">{t('Usual bag')}: {t(BAG[draft.defaultBag])}</p>
-  {/if}
+  <!-- Noah «1-5a» 20.12.2026 (V3): «On me» or the usual bag is one field at the top («Wo es hinkommt»); here what goes with it -->
   {#if !readOnly && !comes.body}
     <label class="bagsel" data-reach-field><span class="lbl">{t('Within reach|reach')}</span>
       <select class="sel" value={reachChoice(draft)} onchange={(e) => Object.assign(draft, withReach(e.currentTarget.value))}>
@@ -621,8 +692,8 @@
       </select>
     </label>
     <p class="quiet">{t('A thing within reach lies in the top tube bag, the mini bag or a pouch while riding. The card «Ready to go?» suggests it when it lies deeper.')}</p>
-  {:else if comes.body && reachChoice(draft) === 'yes'}
-    <p class="quiet">{t('Within reach|reach')}</p>
+  {:else if comes.body}
+    <p class="quiet">{t('On me: always within reach.')}</p>
   {/if}
   {#if canBeBag}
     <div class="alsobag">
@@ -814,13 +885,9 @@
     {#if item.inputs}<InputsView inputs={item.inputs} small />{/if}
   {:else}
     <div class="grid">
-      {#if !isNew}
-        {@render nameField()}
-        {@render categoryField()}
-        {@render statusField()}
-        {@render photoRow()}
-        {#if moved}{@render movedNote()}{/if}
-      {/if}
+      <!-- Noah «1-5a» 20.12.2026 (V3): name, category and photo moved to the top; the status stays here, for a new item too -->
+      {@render statusField()}
+      {@render photoRow()}
       <Field id="it-brand" label={t('Brand')} optional example={t('e.g. {x}', { x: 'Garmin' })}>
         {#snippet children(f)}<input class="inp" {...f.attrs} bind:value={draft.brand} />{/snippet}
       </Field>
@@ -877,9 +944,13 @@
 {/snippet}
 
 {#snippet nameField()}
-  <Field id="it-name" class="wide" label={t('Name')} example={t('e.g. {x}', { x: t('Rain jacket') })} error={errors.name}>
-    {#snippet children(f)}<input class="inp" {...f.attrs} bind:value={draft.name} enterkeyhint="done" />{/snippet}
+  <!-- the field shows the name as the app shows it (a built-in German name too); typing a new one replaces both, like «Rename» -->
+  <Field id="it-name" class="nfield" label={t('Name')} example={isNew ? t('e.g. {x}', { x: t('Rain jacket') }) : ''} error={errors.name}>
+    {#snippet children(f)}<input class="inp" {...f.attrs} value={nameOf(draft)} oninput={(e) => ((draft.name = e.currentTarget.value), draft.nameDe && delete draft.nameDe)} enterkeyhint="done" />{/snippet}
   </Field>
+{/snippet}
+
+{#snippet sugLine()}
   {#if sugShown}
     {@const v = sugShown.values}
     <div class="wide sugv" role="status">
@@ -936,17 +1007,16 @@
 {/snippet}
 
 {#snippet rows()}
-  {#if !isNew}{@render fold('weight', Scale, t('Weight'), weightSum, weightBody, suggested.length ? tn(suggested.length, '{n} suggestion', '{n} suggestions') : '')}{/if}
-  {@render fold('where', MapPin, t('Where it goes'), placeName(draft), whereBody)}
+  {@render fold('details', FileText, t('Status, brand, note'), [t(OWNERSHIP[draft.ownership] ?? ''), detailLine].filter(Boolean).join(' · '), detailsBody)}
   {@render fold('blocks', Package, t('Building blocks'), blockNames(draft, blocks).join(' · ') || t('no block'), blocksBody)}
+  {#if !comes.body || canBeBag}{@render fold('where', MapPin, t('Within reach|reach'), comes.body ? t('On me') : reachLine, whereBody)}{/if}
   {@render fold('with', Link2, t('Needed with this'), withList.length ? withList.map((w) => nameOf(w)).join(' · ') : t('not set'), withBody)}
   {@render fold('rules', Route, t('For weather and riding time'), ruleLine, rulesBody)}
-  {#if !isNew && life}{@render fold('life', CalendarClock, t('History|item'), lifeSum, lifeBody)}{/if}
+  {#if !isNew}{@render fold('weight', Scale, t('Lighter alternatives'), altLine, weightBody, suggested.length ? tn(suggested.length, '{n} suggestion', '{n} suggestions') : '')}{/if}
   {#if !isNew && (draft.ownership === 'wishlist' || draft.ownership === 'to-buy')}{@render fold('trial', ArrowLeftRight, t('Borrow before buying'), trialSum, trialBody)}{/if}
   {#if !isNew && clothing && draft.ownership !== 'wishlist' && draft.ownership !== 'to-buy'}{@render fold('repair', Wrench, t('Repair instead of sorting out'), repairSum, repairBody)}{/if}
   {@render fold('store', Warehouse, t('At home and supply'), storeLine, storeBody)}
   {#if charges}{@render fold('power', Zap, t('Power|item'), powerLine(draft, t) || t('not set'), powerBody)}{/if}
-  {@render fold('details', FileText, isNew ? t('Brand, model, note') : t('Name, brand, note'), detailLine || t(CATEGORY[draft.category]?.name ?? ''), detailsBody)}
   {#if !isNew}
     <!-- SK X1 + X13 (SKX1): the maker's instructions (your link) and iFixit; X7 for a wish: the shop (your link) -->
     {#if draft.ownership === 'wishlist' || draft.ownership === 'to-buy'}
@@ -961,6 +1031,50 @@
   {/if}
   {#if !isNew}{@render fold('templates', Layers, t('In templates'), `${where.templates.length}${where.trip ? ` · ${t('on the current trip')}` : ''}`, templatesBody)}{/if}
   {#if !isNew}{@render fold('more', Ellipsis, t('More|item'), [t('Rename'), canMerge ? t('Merge with …') : '', readOnly ? '' : t('Delete')].filter(Boolean).join(', '), moreBody)}{/if}
+{/snippet}
+
+<!-- Noah «1-5a» 20.12.2026 (V3): the important fields at once, the same for a new and an existing item -->
+{#snippet core()}
+  <div class="core">
+    <div class="nrow">
+      {@render photoTile()}
+      {@render nameField()}
+    </div>
+    {@render photoLines()}
+    {@render sugLine()}
+    <div class="grid pair">
+      {@render categoryField()}
+      <!-- FE14: the «?» sits next to the label, outside it, so the field keeps its name -->
+      <Field id="it-grams" label={t('Weight of one piece (g)')} optional help={t(FIELD_HELP.grams)} example={isNew ? t('whole grams, e.g. 320') : ''} error={errors.grams}>
+        {#snippet children(f)}<input class="inp num" type="text" inputmode="numeric" {...f.attrs} bind:value={draft.grams} onblur={() => (gLeft = true)} placeholder={t('not weighed')} />{/snippet}
+      </Field>
+    </div>
+    <TypoZeile kind="gearG" text={draft.grams} own={ownG} shown={gLeft} onuse={(v) => (draft.grams = String(v))} />
+    {#if moved}{@render movedNote()}{/if}
+    <div class="grid pair">
+      <Field id="it-where" label={t('Where it goes')}>
+        {#snippet children(f)}<select class="sel" {...f.attrs} value={comes.body ? BODY : draft.defaultBag} onchange={(e) => pickWhere(e.currentTarget.value)} data-where-field>
+          <option value={BODY}>{t('On me')}</option>
+          {#each bagChoices as b (b.key)}<option value={b.key}>{t(b.name)}</option>{/each}
+        </select>{/snippet}
+      </Field>
+      <Field id="it-comes" label={t('Comes along on')}>
+        {#snippet children(f)}<select class="sel" {...f.attrs} value={comesVal} onchange={(e) => pickComes(e.currentTarget.value)} data-comes-field>
+          <option value="standard">{t('Every trip (Standard)')}</option>
+          {#if comesVal === '@multi'}<option value="@multi" disabled>{t('Several: {list}', { list: myBlocks.map((b) => blockLabel(b)).join(', ') })}</option>{/if}
+          <optgroup label={t('With a building block')}>
+            {#each blocks.filter((b) => blockKind(b.key) !== 'night') as b (b.key)}<option value={b.key}>{blockLabel(b)}</option>{/each}
+          </optgroup>
+          {#if blocks.some((b) => blockKind(b.key) === 'night')}
+            <optgroup label={t('Come with the overnight stay')}>
+              {#each blocks.filter((b) => blockKind(b.key) === 'night') as b (b.key)}<option value={b.key}>{blockLabel(b)}</option>{/each}
+            </optgroup>
+          {/if}
+          <option value="@hand">{t('Only by hand')}</option>
+        </select>{/snippet}
+      </Field>
+    </div>
+  </div>
 {/snippet}
 
 <dialog class="sheet" bind:this={dialog} use:backClose={keepOnBack} onclose={closed} aria-labelledby="item-h">
@@ -982,31 +1096,19 @@
     <!-- v0.102.0 Design-Refresh P3 (M2): close at the top right (after the title, so the focus starts at the name) -->
     <button type="button" class="x" aria-label={t('Close')} onclick={() => closeKeep(dialog)}><X size={20} aria-hidden="true" /></button>
 
-    {#if isNew}
-      <!-- v0.23.0 (AP08): the four main fields first; the rest folds away under "More details". -->
-      <div class="grid">
-        {@render nameField()}
-        {@render categoryField()}
-        {@render statusField()}
-        <!-- FE14: the «?» sits next to the label, outside it, so the field keeps its name -->
-        <Field id="it-grams" class="wide" label={t('Weight of one piece (g)')} optional help={t(FIELD_HELP.grams)} example={t('whole grams, e.g. 320')} error={errors.grams}>
-          {#snippet children(f)}<input class="inp num" type="text" inputmode="numeric" {...f.attrs} bind:value={draft.grams} onblur={() => (gLeft = true)} placeholder={t('not weighed')} />{/snippet}
-        </Field>
-        <TypoZeile kind="gearG" text={draft.grams} own={ownG} shown={gLeft} onuse={(v) => (draft.grams = String(v))} />
-        {@render photoRow()}
-        {#if moved}{@render movedNote()}{/if}
-      </div>
-      <details class="more" bind:open={more}>
-        <summary>{t('More details')} <small>{t('where it goes, building blocks, weather, brand, note')}</small></summary>
-        {@render rows()}
-      </details>
-    {:else}
-      <!-- v0.72.0 (Noah 1a): one summary line, then the rows (the weight field is in the row «Weight»). -->
-      <div class="top">
-        <p class="sumline" data-testid="comes-line">{summary}</p>
-      </div>
-      <div class="rows">{@render rows()}</div>
+    {#if !isNew}
+      <!-- v0.72.0 (Noah 1a): one summary line under the name -->
+      <p class="sumline" data-testid="comes-line">{summary}</p>
     {/if}
+    {@render core()}
+    <div class="rows">
+      <!-- Noah «1-5a» 20.12.2026 (V3): two rows under the fields: «Auf Tour» (only to read) and «Mehr Angaben» -->
+      {#if !isNew && life}{@render fold('life', CalendarClock, t('On tour|item'), lifeSum || t('never along yet'), lifeBody)}{/if}
+      <details class="fold extra" data-fold="extra" bind:open={extraOpen}>
+        <summary><span class="ft">{t('More details')}</span><span class="fv">{t('Status, brand, building blocks, weather, power …')}</span><ChevronRight class="chev" size={18} aria-hidden="true" /></summary>
+        <div class="fbody inner">{@render rows()}</div>
+      </details>
+    </div>
 
     {#if tried && errorCount}<p class="fsum" role="alert">{tn(errorCount, '{n} entry is missing or wrong. It is marked in red.', '{n} entries are missing or wrong. They are marked in red.')}</p>{/if}
     <p class="err" role="alert">{error}</p>
@@ -1014,6 +1116,7 @@
     <div class="foot daumen-foot">
       {#if isNew && autoId}<span class="kept" role="status"><Check size={14} aria-hidden="true" />{t('Saved')}</span><button type="button" class="btn" onclick={discard}>{t('Discard')}</button>
       {:else}<button type="button" class="btn" onclick={discard}>{t('Discard')}</button>{/if}
+      {#if isNew && onnext && draft.photo}<button type="submit" class="btn" onclick={() => (nextAfter = true)} data-foto-next>{t('Save, next item')}</button>{/if}
       <button type="submit" class="btn hi">{t('Save')}</button>
     </div>
   </form>
@@ -1187,12 +1290,95 @@
   .sets legend {
     margin-bottom: 4px;
   }
-  /* v0.63.0 (Noah 1a): the top: the weight with its status and one summary line, then the rows. */
-  .top {
+  /* Noah «1-5a» 20.12.2026 (V3): the important fields at once: photo and name, category and weight, where and when */
+  .core {
     display: grid;
-    gap: 8px;
+    gap: 12px;
     margin-bottom: 14px;
   }
+  .core > :global(.fld-u) {
+    margin: 0;
+  }
+  .core .grid.pair {
+    align-items: end;
+  }
+  .nrow {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .nrow > :global(.fld-u.nfield) {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+  }
+  .ptile {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 2px;
+    width: 72px;
+    height: 72px;
+    box-sizing: border-box;
+    border: 1.5px dashed var(--line-strong);
+    border-radius: var(--r-ctl);
+    background: var(--paper);
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .ptile:hover {
+    background: var(--paper-2);
+  }
+  .ptile:focus-within {
+    outline: 2px solid var(--hi);
+    outline-offset: 2px;
+  }
+  .ptile.has {
+    border-style: solid;
+    border-color: var(--line);
+  }
+  .ptile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* the file field covers the tile invisibly, so a tap anywhere on it picks a photo and the keyboard reaches it */
+  .ptile input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .pline {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: -4px 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    overflow-wrap: break-word;
+  }
+  .pline.dup {
+    color: var(--ink);
+  }
+  .pline :global(svg) {
+    flex: none;
+    margin-top: 2px;
+  }
+  .extra > .inner {
+    padding: 0 0 0 12px;
+    border-left: 2px solid var(--line);
+    margin-bottom: 12px;
+  }
+  .extra > .inner > :global(.fold:last-child),
+  .extra > .inner > .fold:last-child {
+    border-bottom: 0;
+  }
+
   .wrow {
     display: grid;
     gap: 4px;
@@ -1211,12 +1397,9 @@
     color: var(--ink-3);
     font-size: var(--fs-small);
   }
-  .wst b {
-    color: var(--ink-2);
-    font-weight: 600;
-  }
+
   .sumline {
-    margin: 0;
+    margin: -6px 0 14px;
     color: var(--ink-2);
     font-size: var(--fs-small);
     overflow-wrap: break-word;
@@ -1375,33 +1558,10 @@
   .fbody .grid.pair {
     margin-bottom: 10px;
   }
-  /* v0.32.0 (finding 5, stage 1): a segmented toggle for the place, chips for the blocks. */
-  .seg {
-    display: inline-flex;
-    max-width: 100%;
-    border: 1.5px solid var(--line-strong);
-    border-radius: 999px;
-    padding: 2px;
-    background: var(--paper);
-  }
-  .segb {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: var(--tap);
-    padding: 4px 16px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--ink);
-    font: 600 var(--fs-body) var(--font-body);
-    cursor: pointer;
-    min-width: 0;
-  }
-  .segb[aria-pressed='true'] {
-    background: var(--hi);
-    color: var(--hi-ink);
-  }
+  /* v0.32.0 (finding 5, stage 1): chips for the blocks. */
+
+
+
   .bagsel {
     display: grid;
     margin-top: 8px;
@@ -1634,42 +1794,13 @@
     border-left: 3px solid var(--hi);
     padding-left: 8px;
   }
-  .more {
-    margin-top: 14px;
-    border-top: 1px solid var(--line);
-    padding-top: 8px;
-  }
-  .more summary {
-    list-style: none;
-    cursor: pointer;
-    font-weight: 600;
-    min-height: 40px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 8px;
-    padding-top: 8px;
-  }
-  .more summary::-webkit-details-marker {
-    display: none;
-  }
-  .more summary::before {
-    content: '›' / ''; /* Gesamttest 20.10.2026 Design 4: the app's one arrow; screen readers skip it */
-    display: inline-block;
-    color: var(--ink-3);
-    transition: transform 0.15s;
-  }
-  .more[open] summary::before {
-    transform: rotate(90deg);
-  }
-  .more summary small {
-    font-weight: 400;
-    color: var(--ink-3);
-    font-size: var(--fs-small);
-  }
-  .more .grid {
-    margin-top: 10px;
-  }
+
+
+
+
+
+
+
   .cb {
     display: flex;
     align-items: center;

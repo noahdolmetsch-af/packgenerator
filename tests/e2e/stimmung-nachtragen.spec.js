@@ -28,7 +28,7 @@ const withEvenings = () => {
 test('morning: after sleep and battery the strip asks yesterday evening, saved for yesterday; Nicht jetzt puts the rest away', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openHome(page, context, info, { data: withEvenings(), hour: 9 });
+  await openHome(page, context, info, { stripOnly: true, data: withEvenings(), hour: 9 });
   const strip = page.locator('section[data-moment]');
   await expect(strip).toHaveAttribute('data-moment', 'morning');
   await strip.locator('[data-step="8"]').click();
@@ -55,7 +55,7 @@ test('morning: after sleep and battery the strip asks yesterday evening, saved f
 test('a tap on Gut in the morning message waits in the inbox and becomes the battery of the day', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openHome(page, context, info, { data: homeFixture(), hour: 9 });
+  await openHome(page, context, info, { stripOnly: true, data: homeFixture(), hour: 9 });
   // what the worker (public/push-sw.js) writes after a tap on «Gut»
   await page.evaluate(
     (at) =>

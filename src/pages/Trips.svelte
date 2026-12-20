@@ -88,7 +88,7 @@
   // SN4g: the rows, their values and the filters
   import { loadReview } from '../lib/review/load.js';
   import { tripFacts, periodOf, withActs } from '../lib/review/rueckblick.js';
-  import { factStates, factCounts, matchesState, waitingCount } from '../lib/review/state.js';
+  import { factStates, factCounts, matchesState, waitingCount, ridesLine } from '../lib/review/state.js';
   import { testTrips } from '../lib/home/heute.js';
 import { listTrips, hiddenExamples, findDoubles, joinedGroups, extraCount, shortTimeS, testLooking } from '../lib/touren/aufraeumen.js';
 import DoppelteSheet from '../lib/touren/DoppelteSheet.svelte';
@@ -314,7 +314,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   let st = $state('all');
   let filter = $state(emptyFilter());
   const ctx = $derived({ bikeOf: (r) => bikeOfRow(r, vals), wattsOf: (r) => !!vals[r.id]?.watts });
-  const stCounts = $derived({ ...factCounts(inPeriod, states), done: waitingCount(inPeriod, states) });
+  // «Touren neu ordnen» (Noah «a» 14.12.2026, Zahlen-Abgleich 20.12.): «gefahren in 12 Monaten» zählt Touren, wie Rückblick und Tabelle (ridesLine in review/state.js); hochgeladene Fahrten ohne Tour stehen in der Liste, zählen hier nicht mit
+  const stCounts = $derived({ ...factCounts(inPeriod, states), done: waitingCount(inPeriod, states), trips: inPeriod.filter((r) => r.kind === 'trip').length });
   // «Touren-Liste aufräumen»: the open debriefs stand once at the top. On a computer that is the tile «Offene Rückblicke»;
   // while it is hidden, and on a phone, the line under the title is the way (no button on every row any more).
   const openTop = $derived(!phone.matches && !normState($tilesQ?.value).hidden.includes('o2'));
@@ -564,7 +565,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       {:else}
       <h1 class="title"><AreaTile place="trips" />{t('Trips|place')}</h1>
       <!-- 0.161.0 B1 (Noah 2a): completed and rated count the chosen period, as the chips, and say which -->
-      {#if counts && $dataQ}<p class="cnt num" data-counts>{[tn(counts.plan, '{n} planned', '{n} planned'), `${tn(stCounts.all, '{n} ridden', '{n} ridden')} ${periodWords}`].join(' · ')}{#if stCounts.done && !openTop}<span class="cntsep">{' · '}</span><!-- UI-Prüfung T2: the number is a way: it shows the trips that wait for a Rückblick --><button type="button" class="btn btn-link cntgo" onclick={showWaiting} data-waiting-go>{tn(stCounts.done, '{n} waits for your review', '{n} wait for your review')}<ChevronRight size={14} aria-hidden="true" /></button>{/if}</p>{/if}
+      {#if counts && $dataQ}<p class="cnt num" data-counts>{[tn(counts.plan, '{n} planned', '{n} planned'), ridesLine({ mode: yearSel ? 'year' : mode, n: stCounts.trips, year: yearSel || year })].join(' · ')}{#if stCounts.done && !openTop}<span class="cntsep">{' · '}</span><!-- UI-Prüfung T2: the number is a way: it shows the trips that wait for a Rückblick --><button type="button" class="btn btn-link cntgo" onclick={showWaiting} data-waiting-go>{tn(stCounts.done, '{n} waits for your review', '{n} wait for your review')}<ChevronRight size={14} aria-hidden="true" /></button>{/if}</p>{/if}
       {#if hiddenTests}<p class="cnt tests" data-hidden-tests>{tn(hiddenTests, '{n} test trip hidden', '{n} test trips hidden')} · <button type="button" class="btn btn-link" onclick={() => (tidyOpen = true)}>{t('Clean up test data')}</button></p>{/if}
       {/if}
     </div>
@@ -666,7 +667,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
               {@const ents = byId[r.tripId]?.entries ?? []}
               {@const packed = ents.filter((e) => e.packed).length}
               {@const p = r.kind === 'trip' && ents.length ? Math.round((100 * packed) / ents.length) : r.kind === 'ride' ? pct(r.state) : null}
-              {@const rt = r.kind === 'trip' ? byId[r.tripId]?.route : null}
+              {@const onTrip = (r.kind === 'trip' || r.kind === 'ride') && !!byId[r.tripId]}
+              {@const rt = onTrip ? byId[r.tripId].route : null}
               <article class="pc" data-trip={r.tripId} data-pack-card={preparing(r) ? r.tripId : undefined}>
                 <div class="pt">
                   <TourSymbol art={r.kind === 'ride' ? 'ride' : tourArt(byId[r.tripId], tripDays(r.tripId))} />
@@ -675,13 +677,16 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                 </div>
                 <p class="ps">{r.kind === 'replan' ? `${day(r.date)} · ${t(r.state.label, r.state)}` : planLine(r)}</p>
                 <!-- v0.151.0 HP4 (Noah «2a»): a planned trip with a route shows its small profile -->
+                <!-- «Karten auf der Touren-Übersicht» (Noah 20.12.2026): a trip on its day («Unterwegs», kind 'ride') keeps its route shape and profile like the days before -->
                 {#if rt?.profile?.length > 1}
                   <div class="pmid">
-                    {#if r.kind === 'trip'}<RouteShape d={shapeOf({ trip: byId[r.tripId] })} />{/if}
+                    {#if onTrip}<RouteShape d={shapeOf({ trip: byId[r.tripId] })} />{/if}
                     <div class="mprof" data-plan-profile><Profile points={rt.profile} small label="Elevation of the route" /><p class="ms num">{[rt.km != null ? `${num(Math.round(rt.km))} km` : '', rt.gainM != null ? `↑ ${num(Math.round(rt.gainM))} Hm` : '', t('highest point {m} m', { m: num(Math.max(...rt.profile.map((x) => x[1]))) })].filter(Boolean).join(' · ')}</p></div>
                   </div>
-                {:else if r.kind === 'trip' && rt?.line?.length > 1}
-                  <div class="pmid"><RouteShape d={shapeOf({ trip: byId[r.tripId] })} /></div>
+                {:else if onTrip && rt?.line?.length > 1}
+                  {@const nums = [rt.km != null ? `${num(Math.round(rt.km))} km` : '', rt.gainM != null ? `↑ ${num(Math.round(rt.gainM))} Hm` : '', rt.maxM != null ? t('highest point {m} m', { m: num(Math.round(rt.maxM)) }) : ''].filter(Boolean).join(' · ')}
+                  <!-- a route without a profile (a ski route from swisstopo) says its numbers next to the shape, so the card is not an empty line -->
+                  <div class="pmid"><RouteShape d={shapeOf({ trip: byId[r.tripId] })} />{#if nums}<div class="mprof" data-plan-nums><p class="ms num">{nums}</p></div>{/if}</div>
                 {/if}
                 <KomootSign trip={byId[r.tripId]} small />
                 {#if r.kind === 'replan'}
@@ -779,7 +784,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                   {@const bike = rowBike(r)}
                   {@const stats = statsOf(r)}
                   {@const isOpen = openRows.has(r.id)}
-                  <li class="tr st-{s?.state}" class:open={isOpen} data-row={r.id} data-state={s?.state}>
+                  <li class="tr st-{s?.state}" class:open={isOpen} data-row={r.id} data-kind={r.kind} data-state={s?.state}>
                     <span class="ric" aria-hidden="true">{#if s?.state === 'rated'}<Star size={20} fill="currentColor" />{:else}<Flag size={20} />{/if}</span>
                     <div class="rm">
                       <div class="rt"><a class="rn" href={rowHref(r)} onclick={() => openRow(r)}>{r.title}</a>{#if r.live}<LiveLabel />{/if}<TripState state={s?.state} extra={stateExtraText(s?.extra, { list: true })} /></div>

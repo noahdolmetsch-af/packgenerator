@@ -54,7 +54,7 @@ test.describe('Hoeren Uebungen', () => {
     await expect(run.locator('[data-uebung-done]')).toBeVisible();
     await run.locator('[data-uebung-enter]').click();
     await expect(run.locator('[data-uebung-entered]')).toHaveAttribute('href', '#/flow/act/meditation');
-    await expect.poll(async () => (await sessions(page)).map((s) => [s.art, s.actId])).toEqual([['guided', 'meditation']]);
+    await expect.poll(async () => (await sessions(page)).map((s) => [s.art, s.actId, s.guided])).toEqual([['guided', 'meditation', 'box']]);
   });
 
   test('Adresse mit play zeigt die Uebung zuerst, Dehnen zaehlt nicht als Meditation, Beenden schliesst', async () => {

@@ -309,6 +309,31 @@ test('Heute: the big balance ring from the meditation and the answers of Wi gaht
   expect(errors).toEqual([]);
 });
 
+test('«Fragedichte» (Noah 2c 20.12.2026): Wenig / Mehr / Alle on Ich > Wi gaht\'s, the count follows, own switches stay', async ({ page, context }) => {
+  const errors = await open(page, context, '07:52');
+  await put(page, { settings: [abConfig()] });
+  await page.goto('./#/me/abfragen');
+  await ready(page);
+  await openSettings(page);
+  const sec = page.locator('[data-density]');
+  await expect(sec.getByRole('heading', { name: T('How many questions?') })).toBeVisible();
+  const chip = (k) => sec.locator(`[data-key="${k}"]`);
+  await expect(chip('low')).toHaveAttribute('aria-pressed', 'true');
+  const n = async (k) => Number((await chip(k).locator('.n').textContent()).trim());
+  // the fixture list switches many of the start questions off itself (own switches stay in every step), so only the order of the counts is fixed
+  expect(await n('low')).toBeGreaterThan(0);
+  expect(await n('more')).toBeGreaterThan(await n('low'));
+  expect(await n('all')).toBeGreaterThan(await n('more'));
+  await chip('more').click();
+  await expect.poll(async () => (await setting(page, 'abfragen'))?.density).toBe('more');
+  await expect(chip('more')).toHaveAttribute('aria-pressed', 'true');
+  if (process.env.SHOTS) await sec.screenshot({ path: `${process.env.SHOTS}/fragedichte-${page.viewportSize().width}.png` });
+  expect(await noScroll(page)).toBe(true);
+  await chip('all').click();
+  await expect.poll(async () => (await setting(page, 'abfragen'))?.density).toBe('all');
+  expect(errors).toEqual([]);
+});
+
 test('«Feste Runden» (was «Deine 15 Fragen»): a switch and the two times on Ich › «Wi gaht\'s?», kept and used on Heute', async ({ page, context }) => {
   const errors = await open(page, context, '07:52');
   await put(page, { settings: [abConfig()] });
@@ -318,7 +343,7 @@ test('«Feste Runden» (was «Deine 15 Fragen»): a switch and the two times on 
   const sec = page.locator('[data-rounds]');
   await expect(sec.getByRole('heading', { name: T('Fixed rounds') })).toBeVisible();
   await expect(sec).toContainText(T('a suggestion, can be switched off'));
-  const sw = sec.getByRole('switch', { name: T('Ask in two rounds') });
+  const sw = sec.getByRole('switch', { name: T('Ask in rounds') });
   await expect(sw).toBeChecked();
   await expect(sec.locator('[data-round="morning"]')).toHaveValue('07:00');
   await expect(sec.locator('[data-round="evening"]')).toHaveValue('20:30');
@@ -327,7 +352,7 @@ test('«Feste Runden» (was «Deine 15 Fragen»): a switch and the two times on 
   // an own evening time: kept, and the round tile names it
   await sec.locator('[data-round="evening"]').fill('21:15');
   await sec.locator('[data-round="evening"]').blur();
-  await expect.poll(async () => (await setting(page, 'abfragen'))?.rounds).toEqual({ on: true, morning: '07:00', evening: '21:15' });
+  await expect.poll(async () => (await setting(page, 'abfragen'))?.rounds).toEqual({ on: true, morning: '07:00', midday: '13:00', evening: '21:15' });
   await page.goto('./#/');
   await ready(page);
   const card = await openRound(page);
@@ -342,14 +367,14 @@ test('«Feste Runden» (was «Deine 15 Fragen»): a switch and the two times on 
   await expect(sec.locator('[data-round]')).toHaveCount(0);
   await expect.poll(async () => (await setting(page, 'abfragen'))?.rounds?.on).toBe(false);
   await page.reload();
-  await expect(page.locator('[data-rounds]').getByRole('switch', { name: T('Ask in two rounds') })).not.toBeChecked();
+  await expect(page.locator('[data-rounds]').getByRole('switch', { name: T('Ask in rounds') })).not.toBeChecked();
   await page.goto('./#/');
   await ready(page);
   await expect(card.locator('[data-q="erholung.akku"]')).toHaveCount(0);
   await expect(card.locator('[data-q="ziele.ziel"]')).toHaveCount(0);
   // on again: the morning round asks them at 07:00
   await page.goto('./#/me/abfragen');
-  const on = page.locator('[data-rounds]').getByRole('switch', { name: T('Ask in two rounds') });
+  const on = page.locator('[data-rounds]').getByRole('switch', { name: T('Ask in rounds') });
   // the stored setting is loaded (switched off) before the tap; until then the page shows the standard (on)
   await expect(on).not.toBeChecked();
   await on.click();

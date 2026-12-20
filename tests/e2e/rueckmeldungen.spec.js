@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { openData, settle } from './settle.js';
+import { openRow } from './teil-fenster.js';
 
 const T = (en, vars) => {
   const text = DE[en] ?? en.replace(/\|[a-z]+$/, '');
@@ -83,7 +84,7 @@ test('one gear item from start to end: every step says what happened', async ({ 
     return d;
   };
   let d = await open(FREE);
-  await d.locator('details[data-fold="details"]').evaluate((el) => (el.open = true)); // the row opened last stays open
+  await openRow(d, 'details'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   await d.getByRole('textbox', { name: T('Brand') }).fill('Testmarke');
   await d.getByRole('button', { name: T('Close') }).first().click();
   await expect(toast).toContainText(T('Changes to "{name}" saved.', { name: FREE }));
@@ -91,7 +92,7 @@ test('one gear item from start to end: every step says what happened', async ({ 
 
   // 3. «Verwerfen» after a change: gone at once, «Rückgängig» puts the change on again
   d = await open(FREE);
-  await d.locator('details[data-fold="details"]').evaluate((el) => (el.open = true)); // the row opened last stays open
+  await openRow(d, 'details'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   await d.getByRole('textbox', { name: T('Brand') }).fill('Andere Marke');
   await d.getByRole('button', { name: T('Discard'), exact: true }).click();
   await expect(toast).toContainText(T('Changes to "{name}" discarded.', { name: FREE }));
@@ -101,7 +102,7 @@ test('one gear item from start to end: every step says what happened', async ({ 
 
   // 4. Delete a used item: the app's own question, «Archivieren» first; Escape keeps everything
   d = await open(USED);
-  await d.locator('details[data-fold="more"]').evaluate((el) => (el.open = true));
+  await openRow(d, 'more'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   await d.getByRole('button', { name: T('Delete'), exact: true }).click();
   const ask = page.getByTestId('ask-delete');
   await expect(ask).toBeVisible();

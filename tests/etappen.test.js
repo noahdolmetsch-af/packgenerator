@@ -1,7 +1,7 @@
 // Bereich: Touren
 // «Etappen planen» (Noah «1-5a» 18.12.2026): the days of a tour shared out by riding time. Fictional data only.
 import { describe, it, expect } from 'vitest';
-import { suggestCuts, dayFacts, dayLines, sliceLine, hoursBetween, MAX_DAYS } from '../src/lib/route/etappen.js';
+import { suggestCuts, dayFacts, dayLines, sliceLine, hoursBetween, arriveMin, minOf, clockOf, PAUSE_PCT, MAX_DAYS } from '../src/lib/route/etappen.js';
 import { tourOfTrip } from '../src/lib/route/eigene.js';
 import { stageCuts } from '../src/lib/stages.js';
 
@@ -86,5 +86,26 @@ describe('the own route page looks for beds where the days end', () => {
     const t = trip({ days: 3, stages: { start: '', days: [{ km: 35, name: 'A' }, { km: 70, name: 'B' }, { km: null, name: '' }] } });
     expect(tourOfTrip(t).cuts).toEqual(stageCuts(t).slice(0, -1));
     expect(tourOfTrip(t).cuts).toEqual([35, 70]);
+  });
+});
+
+describe('about when a day ends', () => {
+  it('start plus riding time plus the stops', () => {
+    expect(PAUSE_PCT).toBe(25);
+    // 6 h riding + 25 % stops = 7 h 30 min after 08:00
+    expect(arriveMin(8 * 60, 6)).toBe(15 * 60 + 30);
+    expect(arriveMin(8 * 60, 6, 0)).toBe(14 * 60);
+  });
+  it('gives null without a start or without hours', () => {
+    expect(arriveMin(null, 6)).toBeNull();
+    expect(arriveMin(480, NaN)).toBeNull();
+  });
+  it('reads and writes a clock time', () => {
+    expect(minOf('08:30')).toBe(510);
+    expect(minOf('8:05')).toBe(485);
+    expect(minOf('24:00')).toBeNull();
+    expect(minOf('')).toBeNull();
+    expect(clockOf(915)).toBe('15:15');
+    expect(clockOf(1500)).toBe('01:00');
   });
 });

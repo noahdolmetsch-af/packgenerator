@@ -8,12 +8,12 @@
    * Pure: today's state of every question. answers / checks as abQuery gives them; snooze the «put away» record.
    * → [{ q, done, value, skipped }] in the order they are asked.
    */
-  export function eveningItems({ cfg = null, today, answers = [], checks = [], snooze = {} } = {}) {
+  export function eveningItems({ cfg = null, today, answers = [], checks = [], snooze = {}, part = 'evening' } = {}) {
     if (!today) return [];
     const rows = [...answers, ...fromChecks(checks)];
     // your own order of the evening page (Noah 13.12.2026 «2a») wins; without one the core questions come first
-    const list = roundQuestions(cfg, 'evening', today);
-    return (configOf(cfg).roundOrder.evening?.length ? list : coreFirst(list, 'evening'))
+    const list = roundQuestions(cfg, part, today);
+    return (configOf(cfg).roundOrder[part]?.length ? list : coreFirst(list, part))
       .map((d) => d.q)
       .filter((q) => q && !q.hello)
       .map((q) => {
@@ -28,17 +28,21 @@
 </script>
 
 <script>
-  import { Moon, ChevronLeft, ChevronRight } from '@lucide/svelte';
+  import { Moon, Sun, ChevronLeft, ChevronRight } from '@lucide/svelte';
   import RoundTile from './RoundTile.svelte';
   import AnswerInput from '../abfragen/AnswerInput.svelte';
-  import { abQuery, saveAnswers, saveSnooze } from '../abdb.js';
-  import { answerRow, skipToday, lastAnswer, stampOf } from '../abfragen.js';
+  import ItemMenu from '../ui/ItemMenu.svelte';
+  import { offerDone } from '../ui/rename.svelte.js';
+  import { abQuery, saveAnswers, saveSnooze, saveConfig } from '../abdb.js';
+  import { answerRow, skipToday, lastAnswer, stampOf, setOn } from '../abfragen.js';
   import { askText } from '../abfragen/words.js';
   import { addDays } from '../flow.js';
   import { t, num } from '../i18n.svelte.js';
   import { heute } from './heute/kontext.js';
 
-  let { today } = $props();
+  // part: 'evening' (the card from 18:00) or 'midday' («Mittagsrunde», Noah «1a» 20.12.2026: a third round at 13:00, between 11:00 and 17:59)
+  let { today, part = 'evening' } = $props();
+  const midday = $derived(part === 'midday');
   const h = heute();
   const query = $derived(abQuery(today));
   const data = $derived($query);
@@ -48,7 +52,7 @@
     return () => clearInterval(id);
   });
 
-  const items = $derived(data ? eveningItems({ cfg: data.cfg, today, answers: data.answers, checks: data.checks, snooze: data.snooze }) : []);
+  const items = $derived(data ? eveningItems({ cfg: data.cfg, today, answers: data.answers, checks: data.checks, snooze: data.snooze, part }) : []);
   // what the round on Heute said before (nothing falls away): today's goal and the values of the day, from the answers and the day's check
   const todays = $derived((data ? [...data.answers, ...fromChecks(data.checks)] : []).filter((r) => r.day === today && r.value != null));
   const vals = $derived(Object.keys(SHORT).map((qid) => ({ qid, v: lastAnswer(todays, qid)?.value ?? null })).filter((x) => x.v != null));
@@ -112,6 +116,16 @@
     for (const x of items) if (!x.done) delete sn[x.q.id];
     saveSnooze(sn);
   }
+  // «Ausblenden» (Noah «2c» 20.12.2026): hide a question right in the round; Undo for 8 seconds, back on under Ich › Wi gaht's (the group's switch)
+  async function hideCur() {
+    const q = cur?.q;
+    if (!q) return;
+    const before = configOf(data?.cfg);
+    await saveConfig(setOn(before, q.id, false, stampOf()));
+    draft = null;
+    changing = null;
+    offerDone(t('«{q}» is hidden. You can switch it on again under Ich › Wi gaht\'s.', { q: askText(q, today, before) }), () => saveConfig(before));
+  }
   // one step back: the question before this one (also after the last one)
   function back() {
     const prev = items[(cur ? at : items.length) - 1];
@@ -126,20 +140,28 @@
   }
 </script>
 
-{#if data && !items.length}
+{#if data && !items.length && !midday}
   <RoundTile {today} size="w" />
+{:else if data && !items.length}
+  <!-- no midday question is on: nothing to show -->
 {:else}
-  <div class="ar" data-evening-round data-evening-state={!data ? 'wait' : cur ? 'open' : 'done'}>
+  <div class="ar" data-evening-round data-round-part={part} data-evening-state={!data ? 'wait' : cur ? 'open' : 'done'}>
     <div class="top">
       <!-- the title opens the whole evening page («Abend-Rückblick», #/check/evening): nothing of the page falls away -->
-      <a class="hd" href="#/check/evening" data-evening-page><Moon size={16} aria-hidden="true" />{t('Evening round')}<ChevronRight size={14} aria-hidden="true" /></a>
+      {#if midday}
+        <span class="hd" data-midday-title><Sun size={16} aria-hidden="true" />{t('Midday round')}</span>
+      {:else}
+        <a class="hd" href="#/check/evening" data-evening-page><Moon size={16} aria-hidden="true" />{t('Evening round')}<ChevronRight size={14} aria-hidden="true" /></a>
+      {/if}
       {#if cur}<small class="num" data-evening-step>{t('Question {n} of {m}', { n: at + 1, m: items.length })}</small>{/if}
     </div>
     {#if data && items.length}
-      <div class="bar" role="progressbar" aria-label={t('Evening round')} aria-valuemin="0" aria-valuemax={items.length} aria-valuenow={handled}><i style="width: {Math.round((handled / items.length) * 100)}%"></i></div>
+      <div class="bar" role="progressbar" aria-label={midday ? t('Midday round') : t('Evening round')} aria-valuemin="0" aria-valuemax={items.length} aria-valuenow={handled}><i style="width: {Math.round((handled / items.length) * 100)}%"></i></div>
     {/if}
     {#if cur}
-      <b class="q" id="ar-q">{askText(cur.q, today, data.cfg)}</b>
+      <ItemMenu name={askText(cur.q, today, data.cfg)} verbs={{ hide: { run: hideCur, explain: 'Off this round. You switch it on again under Ich › Wi gaht\'s.' } }}>
+        <b class="q" id="ar-q">{askText(cur.q, today, data.cfg)}</b>
+      </ItemMenu>
       {#key cur.q.id}
         <AnswerInput q={cur.q} bind:value={draft} id="ar-in" label={askText(cur.q, today, data.cfg)} quick last={yesterday(cur.q.id)} onanswer={() => queueMicrotask(commit)} />
       {/key}
@@ -153,9 +175,9 @@
     {:else if data}
       <p class="done" data-evening-done>
         {#if answered}
-          <b>{t('Good night.')}</b>{' '}{t('{n} of {m} answered.', { n: answered, m: items.length })}
+          <b>{midday ? t('Done for now.') : t('Good night.')}</b>{' '}{t('{n} of {m} answered.', { n: answered, m: items.length })}
         {:else}
-          <b>{t('Not asked tonight.')}</b>
+          <b>{midday ? t('Not asked at midday.') : t('Not asked tonight.')}</b>
         {/if}
       </p>
       {#if vals.length || goal}

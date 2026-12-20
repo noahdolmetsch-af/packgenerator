@@ -27,7 +27,7 @@
   import { tripFacts, periodStats, compareSet, planVsReal, ARTS, withActs } from './rueckblick.js';
   import { loadActsLite } from './actdata.js';
   import { activitiesForTrip } from '../training.js';
-  import { homeTrips } from '../home/heute.js';
+  import { listTrips } from '../touren/aufraeumen.js';
   import { rideTime, elapsed, n0, n1, hours, dauerH, temps, kg, dates, monthShort, monthLong, dayLong, rainText, DASH } from './fmt.js';
   import { paceOf, ruleOf } from '../pace.js';
   import { openTrip } from '../nav.js';
@@ -62,7 +62,7 @@
   const dataQ = liveQuery(async () => ({ ...(await loadReview(db)), events: await db.events.toArray() }));
   const data = $derived($dataQ ?? null);
   // the same trips as Today's «Letzte 12 Monate»: no archived and no test trips (home/heute.js)
-  const facts = $derived(data ? tripFacts({ ...data, trips: homeTrips(data.trips), today }) : []);
+  const facts = $derived(data ? tripFacts({ ...data, trips: listTrips(data.trips), today }) : []);
 
   const KEEP = PERIOD_KEY;
   const keepGet = (k, d) => {

@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { openData, settle } from './settle.js';
+import { openRow } from './teil-fenster.js';
 
 const T = (en, vars) => {
   const text = DE[en] ?? en.replace(/\|[a-z]+$/, '');
@@ -110,7 +111,7 @@ test('Needed-with: no link means no line, and the row in the item window saves t
   await page.goto('./#/gear?item=EL01');
   const dlg = page.locator('dialog.sheet[aria-labelledby="item-h"]');
   await expect(dlg).toBeVisible();
-  await dlg.locator('[data-fold="with"] summary').click();
+  await openRow(dlg, 'with'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   const field = dlg.locator('[data-dazu-field]');
   await field.getByRole('combobox').selectOption('EL03');
   await expect(field.locator('.dz-list')).toContainText('USB-C cable');

@@ -69,6 +69,7 @@ import material2 from './material2.js';
 import touren2 from './touren2.js';
 import etappenPlan from './etappen-plan.js';
 import etappenRennen from './etappen-rennen.js';
+import etappenPunkte from './etappen-punkte.js';
 import ersatzplanNacht from './ersatzplan-nacht.js';
 import velo2 from './velo2.js';
 import packen2 from './packen2.js';
@@ -481,6 +482,7 @@ import hoerenradio from './hoeren-radio.js'; // «Hören» › Radio live (Noah 
 import hoerenbuecher from './hoeren-buecher.js'; // «Hören» › Hörbücher (Noah 19.12.2026)
 import hoerenvideos from './hoeren-videos.js'; // «Hören» › Videos (Noah 19.12.2026)
 import hoerenuebungen from './hoeren-uebungen.js'; // «Hören» › Übungen (Noah 19.12.2026)
+import hoerenoffline from './hoeren-offline.js'; // «Hören»: Für die Fahrt und Offline hören (Noah 20.12.2026)
 
 // Paket M «Aus Touren lernen» and «Neuland»
 import lernen from './lernen.js';
@@ -847,6 +849,7 @@ const ORDERED = [
   touren2,
   etappenPlan,
   etappenRennen,
+  etappenPunkte,
   ersatzplanNacht,
   velo2,
   packen2,
@@ -1032,6 +1035,7 @@ const ORDERED = [
   hoerenbuecher,
   hoerenvideos,
   hoerenuebungen,
+  hoerenoffline,
   lernen,
   lernenquiz,
   lernenrueckschau,

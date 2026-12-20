@@ -8,6 +8,7 @@
 import { openFolds } from './settle.js';
 import { test, expect } from './clock.js';
 import { openHome, homeFixture, day } from './home0460-fixture.js';
+import { pickLook } from './gear-look.js';
 
 const fixture = () => {
   const data = homeFixture();
@@ -68,7 +69,7 @@ test('Paket H: supplies, lending, table, read aloud', async ({ page, context }, 
   // 3. table on the computer
   if (info.project.name === 'desktop') {
     await page.goto('./#/gear');
-    await main.getByRole('group', { name: T('Show as') }).getByRole('button', { name: T('Table') }).click();
+    await pickLook(page, T('Show as'), T('Table')); // changed on purpose (Noah «1a» 20.12.2026): «Show as» lives in «Sort and filter» on a computer too
     const table = main.locator('section.ltab table');
     await expect(table).toBeVisible();
     const rows = table.locator('tbody tr');

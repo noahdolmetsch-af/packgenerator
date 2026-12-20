@@ -8,11 +8,13 @@
    */
   import { X } from '@lucide/svelte';
   import LineChart from '../charts/LineChart.svelte';
+  import Geschichte from './Geschichte.svelte';
+  import { marken as markenVon } from './geschichte.js';
   import { t } from '../i18n.svelte.js';
   import { raster } from './vergleich.js';
   import { zahl, vorzeichen, tagKurz, tagText, tagMitte } from './format.js';
 
-  let { ergebnis, namen = {}, onweg = null } = $props();
+  let { ergebnis, namen = {}, onweg = null, geschichte = false } = $props();
   const STIL = [
     { farbe: 'var(--accent)', strich: '' },
     { farbe: 'var(--bad)', strich: '8 5' },
@@ -25,6 +27,7 @@
   const n = $derived(r.days.length);
   const long = $derived(n > 1 && Date.parse(`${r.days[n - 1]}T00:00:00Z`) - Date.parse(`${r.days[0]}T00:00:00Z`) > 400 * 864e5);
   const cols = $derived(r.days.map((d, i) => ({ key: d, x: i === 0 || i === n - 1 ? tagKurz(d) : n > 8 && i === Math.floor((n - 1) / 2) ? tagMitte(d, long) : '' })));
+  const marken = $derived(geschichte ? markenVon(r.days) : []);
   const series = $derived(ergebnis.linien.map((l, i) => ({ key: l.id, color: STIL[i % STIL.length].farbe, dash: STIL[i % STIL.length].strich, v: r.v[l.id] })));
   // two titles may carry the same name: the readout keys its rows by the label
   const unik = (id, k) => (ergebnis.linien.some((x, j) => j < k && nm(x.id) === nm(id)) ? `${nm(id)} (${k + 1})` : nm(id));
@@ -40,7 +43,7 @@
 
 <figure class="linien" data-vergleich>
   <figcaption class="kv-sr">{t('Comparison from {a} to {b}, all lines start at 100', { a: tagKurz(ergebnis.start), b: tagKurz(ergebnis.ende) })}: {ergebnis.linien.map((l) => `${nm(l.id)} ${vorzeichen(l.aenderung, 1)} %`).join(', ')}</figcaption>
-  <LineChart id="vergleich" {cols} {series} {readout} {table} label={t('Comparison, all lines start at 100')} height={220} maxTop={0} hint={t('Point at the lines, or touch them and slide, to read the day and the value of each.')} />
+  <LineChart id="vergleich" {cols} {series} {readout} {table} label={t('Comparison, all lines start at 100')} height={220} maxTop={0} hint={t('Point at the lines, or touch them and slide, to read the day and the value of each.')} marks={marken} />
   <ul class="legende">
     {#each ergebnis.linien as l, i (l.id)}
       <li data-legende={l.id}>
@@ -51,6 +54,7 @@
       </li>
     {/each}
   </ul>
+  <Geschichte {marken} />
 </figure>
 
 <style>

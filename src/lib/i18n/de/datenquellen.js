@@ -24,6 +24,8 @@ export default {
   'No tour yet': 'Noch keine Tour',
   '{n} tour': '{n} Tour',
   '{n} tours': '{n} Touren',
+  '{n} tour in total': '{n} Tour insgesamt, auch geplante',
+  '{n} tours in total': '{n} Touren insgesamt, auch geplante',
   '{n} with a debrief': '{n} mit Rückblick',
   'No bike yet': 'Noch kein Velo',
   '{n} bike': '{n} Velo',

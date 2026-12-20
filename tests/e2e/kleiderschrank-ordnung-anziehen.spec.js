@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { openData, settle } from './settle.js';
 import { flowSeeded, putWall } from './wall-fixture.js';
+import { openRow } from './teil-fenster.js';
 
 const T = (en, vars) => {
   const text = DE[en] ?? en.replace(/\|[a-z0-9]+$/, '');
@@ -189,15 +190,16 @@ test('Kleiderschrank 2: order, gap to wishlist, offset reset, Alltag only, photo
   await row.getByRole('button', { name: T('Edit item') }).click();
   const dlg = page.getByRole('dialog');
   // v0.63.0: the photo sits in the row «Name, brand, note», which folds away
-  await dlg.locator('details.fold[data-fold="details"] > summary').click();
-  await dlg.locator('.iphoto input[type=file]:not([capture])').setInputFiles({ name: 'test_data_gtp_photo.png', mimeType: 'image/png', buffer: PNG });
-  await expect(dlg.locator('.iphoto img')).toBeVisible();
+  // changed on purpose (Noah «1-5a» 20.12.2026): the photo is the first field of the window, beside the name
+  await dlg.locator('[data-item-photo-file]').setInputFiles({ name: 'test_data_gtp_photo.png', mimeType: 'image/png', buffer: PNG });
+  await expect(dlg.locator('[data-item-photo] img')).toBeVisible();
   await dlg.getByRole('button', { name: T('Save') }).click();
   await expect(dlg).toBeHidden();
   await expect(row.locator('img.thumb')).toBeVisible();
   expect((await table(page, 'items')).find((i) => i.id === 'KL44').photo).toMatch(/^data:image\/jpeg;base64,/);
   await row.getByRole('button', { name: T('Layer, zone or edit: {name}', { name: `${P}Thermotrikot` }) }).click();
   await row.getByRole('button', { name: T('Edit item') }).click();
+  await openRow(dlg, 'details'); // changed on purpose (Noah «1-5a» 20.12.2026): drawing on and removing the photo sit under «Mehr Angaben»
   await dlg.getByRole('button', { name: T('Remove photo') }).click();
   await dlg.getByRole('button', { name: T('Save') }).click();
   await expect(dlg).toBeHidden();

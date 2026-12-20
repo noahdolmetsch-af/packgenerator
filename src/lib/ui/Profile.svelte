@@ -7,6 +7,7 @@
    * v0.151.0 (HP1–HP5, Noah «1a 2a 3a»): plan = the planned route, drawn as an orange dashed line over
    * the ridden profile, with a small legend; small = a mini profile without axes (Touren, Past trips).
    */
+  import { untrack } from 'svelte';
   import { t, num } from '../i18n.svelte.js';
   import { fineOf, segments, heightAt, gradeAt, STEEPNESS } from '../map/fineprofile.js';
   import Readout from '../charts/Readout.svelte';
@@ -16,7 +17,9 @@
    * profile (green flat, yellow to dark red steeper, blue downhill) and a tap, the mouse or the arrow keys show «km ·
    * height · steepness» of the spot in one line over it. Without detail nothing changes (small stays calm).
    */
-  let { points, from = null, to = null, label = 'Elevation profile', marks = [], cuts = [], plan = null, small = false, detail = false } = $props();
+  // onat(km | null): the km under the finger or the mouse (detail only), so a map next to it moves its dot along
+  // (Noah 20.12.2026 «Höhenprofil und Karte gemeinsam bewegen», map/profilkarte.js)
+  let { points, from = null, to = null, label = 'Elevation profile', marks = [], cuts = [], plan = null, small = false, detail = false, onat = null } = $props();
 
   const W = 400;
   const H = $derived(small ? 56 : 120);
@@ -48,6 +51,10 @@
   });
   const ridge = $derived(fine ? 'M' + points.map(([km, m]) => `${x(km).toFixed(1)},${y(m).toFixed(1)}`).join(' L') : '');
   let at = $state(null); // km under the finger
+  $effect(() => {
+    const k = at;
+    untrack(() => onat?.(k));
+  });
   let svg = $state();
   const atInfo = $derived(fine && at != null ? { km: at, m: Math.round(heightAt(fine, at)), grade: gradeAt(fine, at, 0.1) } : null);
   const gradeText = (g) => `${g > 0 ? '+' : ''}${num(g)} %`;

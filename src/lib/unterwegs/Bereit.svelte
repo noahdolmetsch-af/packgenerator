@@ -17,6 +17,7 @@
   import Morgen from './Morgen.svelte';
   import { HFV_KEY, cleanHfv } from '../home/hfv.js';
   import HoerenFolge from './HoerenFolge.svelte';
+  import FuerDieFahrt from '../hoeren/FuerDieFahrt.svelte'; // «Für die Fahrt» (Noah 20.12.2026 «1a»): the riding time filled with things to listen to
   import { linkTarget } from '../hoeren/tour.js';
   import { readiness, kmByDay, LEVEL_TEXT, SHORT_TEXT, LISTEN_KEY, tipsOf, tipsFor, addTip, renameTip, dropTip } from './bereit.js';
   import { HeartPulse, Headphones, ExternalLink, Plus, Pencil, Trash2, Check, ChevronRight } from '@lucide/svelte';
@@ -98,6 +99,7 @@
       <p class="tp-small tp-muted">{t('Your podcast or playlist for this kind of tour, one tap before you ride.')}</p>
     {/if}
     <HoerenFolge {domain} kind={kindText(trip, t)} />
+    <FuerDieFahrt {trip} {domain} />
     {#if adding}
       <form class="addf" onsubmit={add}>
         <input class="inp" bind:value={name} placeholder={t('Name, e.g. Morning playlist')} aria-label={t('Name')} />

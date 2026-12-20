@@ -37,3 +37,30 @@ test('Touren: the planned trip with a route shows its shape, the one without sho
   await expect(page.locator('[data-planned] article[data-trip="gtp-ohne"] [data-route-shape]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+// «Karten auf der Touren-Übersicht» (Noah 20.12.2026): a trip on its own day («Unterwegs») kept its card but lost
+// its route; a ski route without a profile showed only the small shape. Both now show the shape, the ski route its numbers.
+test('Touren: the trip under way today keeps its route, a route without profile shows its numbers', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const data = structuredClone(base);
+  data.tables.trips.push(
+    trip('gtp-heute', 'Heute unterwegs', { domain: 'ski', startDate: day(0), route: { name: 'y', km: 9.4, gainM: 510, maxM: 3244, line: LINE } }),
+    trip('gtp-ski', 'Skitour bald', { domain: 'ski', startDate: day(3), route: { name: 'z', km: 7.2, gainM: 1100, maxM: 2650, line: LINE } }),
+  );
+  const file = info.outputPath('streckenform-heute.json');
+  writeFileSync(file, JSON.stringify(data));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./');
+  await importAndSettle(page, file);
+  await page.goto('./#/trips');
+  const today = page.locator('[data-planned] article[data-trip="gtp-heute"]');
+  await expect(today).toBeVisible();
+  await expect(today.locator('[data-route-shape] path')).toHaveAttribute('d', /^M[\d.]+,[\d.]+L/);
+  await expect(today.locator('[data-plan-nums]')).toHaveText(/9 km · ↑ 510 Hm · höchster Punkt 3.244 m/);
+  const soon = page.locator('[data-planned] article[data-trip="gtp-ski"]');
+  await expect(soon.locator('[data-route-shape]')).toHaveCount(1);
+  await expect(soon.locator('[data-plan-nums]')).toHaveText(/7 km · ↑ 1.100 Hm · höchster Punkt 2.650 m/);
+  expect(errors).toEqual([]);
+});

@@ -18,6 +18,8 @@
    * - goal: { v, text } a dashed line where you should stand (a goal, a plan); the axis reaches it, the text stands at its end.
    * - band: { from, to, text } a soft band behind the line (your usual range); the axis reaches it.
    * - nowAt: the column of «today»; the first line gets a ring and a small «today» there.
+   * - marks: [{ at, nr }] thin upright lines at these columns with a small number on top (a day in history the chart crosses;
+   *   the list that explains the numbers stands under the chart, Kursblick Hintergrund, Noah «2a» 19.12.2026).
    */
   import { niceScale, fracOf, tickText } from './axis.js';
   import YTicks from './YTicks.svelte';
@@ -28,7 +30,7 @@
   import { indexAt, stepKey } from './pick.js';
   import { t, num } from '../i18n.svelte.js';
 
-  let { cols = [], series = [], scale: fixed = null, tick = null, readout, onopen = null, label = '', unit = '', height = 150, table = null, hint = '', maxTop = 12, topText = null, id = 'lc', bridge = false, initial = null, sentences = [], goal = null, band = null, nowAt = null } = $props();
+  let { cols = [], series = [], scale: fixed = null, tick = null, readout, onopen = null, label = '', unit = '', height = 150, table = null, hint = '', maxTop = 12, topText = null, id = 'lc', bridge = false, initial = null, sentences = [], goal = null, band = null, nowAt = null, marks = [] } = $props();
 
   const extra = $derived([goal?.v, band?.from, band?.to].filter((v) => Number.isFinite(v)));
   const scale = $derived(fixed ?? niceScale([...series.flatMap((s) => s.v), ...extra], { count: 4 }));
@@ -110,6 +112,7 @@
           <GridLines ticks={scale.ticks} {y} x1={0} x2={W} />
           {#if band}<rect class="band" x="0" y={y(Math.max(band.from, band.to))} width={W} height={Math.max(1, Math.abs(y(band.from) - y(band.to)))} data-band />{/if}
           {#if sel != null}<rect class="cur" x={sel * 10} y="0" width="10" height="100" />{/if}
+          {#each marks as m (m.nr)}<line class="mk" x1={m.at * 10 + 5} x2={m.at * 10 + 5} y1="0" y2="100" data-mark={m.nr} />{/each}
           {#if goal}<line class="goal" x1="0" x2={W} y1={y(goal.v)} y2={y(goal.v)} data-goal />{/if}
           {#each series as s, k (s.key)}{#if paths[k]}<path d={paths[k]} class="ln" class:dash={s.dashed && !s.dash} style:stroke={s.color} stroke-dasharray={s.dash || null} data-line={s.key} />{/if}{/each}
         </svg>
@@ -119,6 +122,7 @@
           {/each}
         {/each}
         {#if nowAt != null && series[0]?.v[nowAt] != null}<i class="now" style:left="{((nowAt + 0.5) / n) * 100}%" style:bottom="{100 - y(series[0].v[nowAt])}%" style:border-color={series[0].color} data-now></i><b class="nowt" style:left="{((nowAt + 0.5) / n) * 100}%" style:bottom="calc({100 - y(series[0].v[nowAt])}% + 14px)">{t('today')}</b>{/if}
+        {#each marks as m (m.nr)}<b class="mkt num" style:left="{((m.at + 0.5) / n) * 100}%" data-mark-nr>{m.nr}</b>{/each}
         {#if goal?.text}<b class="gt" style:bottom="calc({100 - y(goal.v)}% + 3px)" data-goal-text>{goal.text}</b>{/if}
         {#if band?.text}<b class="bt" style:bottom="calc({100 - y(Math.max(band.from, band.to))}% - 14px)" data-band-text>{band.text}</b>{/if}
         {#if few && series[0]}
@@ -183,6 +187,25 @@
     stroke-width: 1.5;
     stroke-dasharray: 6 4;
     vector-effect: non-scaling-stroke;
+  }
+  .mk {
+    stroke: var(--ink-3);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+    vector-effect: non-scaling-stroke;
+  }
+  .mkt {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    padding: 0 3px;
+    border-radius: var(--r-1);
+    background: var(--paper);
+    color: var(--ink-2);
+    font-size: var(--fs-tiny);
+    font-weight: 600;
+    line-height: 1.3;
+    pointer-events: none;
   }
   .gt,
   .bt {

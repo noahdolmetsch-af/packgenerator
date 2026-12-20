@@ -16,6 +16,7 @@ import { parseGpx, routeStats, GPX_MAX_MB } from '../route.js';
 import { parseWaypoints, kindOfWpt, ownPois } from '../race/files.js';
 import { t } from '../i18n.svelte.js';
 import { routeCheck } from './check.js';
+import { cleanSource } from './quelle.js';
 
 export const WPT_MAX = 300;
 export const WPT_MAX_OFF_KM = 5;
@@ -80,10 +81,11 @@ export function wptsOf(text, route) {
  * check (Touren-Ideen 41): jumps, loops and missing heights (route/check.js); the caller shows it before
  * the route is used and does not store it (splitRoute).
  */
-export function routeFromGpx(text, fileName = '') {
+export function routeFromGpx(text, fileName = '', source = null) {
   const gpx = parseGpx(text);
   const route = routeStats(gpx, fileName);
-  return { ...route, wpts: wptsOf(text, route), check: routeCheck(gpx) };
+  const from = cleanSource(source); // where the file came from (a Ride with GPS link), kept with the route: «Quelle und Link»
+  return { ...route, wpts: wptsOf(text, route), check: routeCheck(gpx), ...(from ? { origin: from } : {}) };
 }
 
 /** The route to store and its check apart: { route, check }. */

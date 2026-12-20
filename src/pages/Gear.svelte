@@ -33,7 +33,6 @@
   import ReviewMode from '../lib/gear/ReviewMode.svelte';
   import ItemDialog from '../lib/gear/ItemDialog.svelte';
   import { offerDone } from '../lib/ui/rename.svelte.js';
-  import FotoTeil from '../lib/gear/FotoTeil.svelte'; // «Teil per Foto» (Noah 17.12.2026)
   import GearFinds from '../lib/gear/GearFinds.svelte';
   import PageTiles from '../lib/sk/PageTiles.svelte'; // SK: tiles at the page end, X7 at each wish
   // Impeccable runde 2 (Einkauf 2): the shop link of a wish only when there is one; «Enter shop link» in the row's «…»
@@ -60,10 +59,9 @@
   import DotsLegend from '../lib/gear/DotsLegend.svelte';
   import ItemLife from '../lib/gear/ItemLife.svelte';
   import FilterSheet from '../lib/gear/FilterSheet.svelte';
-  import Seg from '../lib/ui/Seg.svelte';
   import { catIcon } from '../lib/gear/caticon.js';
   import { localDay } from '../lib/localday.js';
-  import { List, TrendingUp, Trophy, Star, PackageX, Package, House, Scale, Heart, SlidersHorizontal, Plus, ChevronRight, ChevronLeft, ChevronDown, Check, Search, Ellipsis, ExternalLink, Link2, Pencil, Hourglass, Camera } from '@lucide/svelte';
+  import { List, TrendingUp, Trophy, Star, PackageX, Package, House, Scale, Heart, SlidersHorizontal, Plus, ChevronRight, ChevronLeft, ChevronDown, Check, Search, Ellipsis, ExternalLink, Link2, Pencil, Hourglass } from '@lucide/svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import SoSiehts from '../lib/firststart/SoSiehts.svelte';
   import { t, tn, nameOf, locale } from '../lib/i18n.svelte.js';
@@ -353,7 +351,7 @@
   const toReview = $derived(stats.inventory.filter((i) => !i.reviewedAt).length);
   let dialog = $state(null); // { item } or { item: null, preset? } for "Add item"
   const photoSlot = $derived(items.some((i) => i.photo)); // a list with photos keeps one place for each row, so the names stay in one column
-  let foto = $state(false); // «Teil per Foto»: the window that starts with a photo
+  let again = null; // «Speichern, nächstes Teil»: the preset of the next new item (Noah «1-5a» 20.12.2026, V3)
   // v0.23.0 (AP08): the weight analyses sit below the list, folded shut until opened.
   let analysis = $state(false);
   // v0.23.0 (AP08): "Add item" starts with what the page already knows: the search text as the name,
@@ -496,7 +494,6 @@
   ].filter((b) => b.n));
   const areaOpts = $derived(areaKeys.map((k) => ({ key: k, name: t(domainName(k)), n: perArea[k] })));
   const activeN = $derived([filter.category, filter.bag, filter.domain, filter.role].filter(Boolean).length);
-  const SORT_NAME = { taken: 'Most along', weight: 'Weight', last: 'Last along', name: 'Name' };
   const VIEW_TEXT = $derived({
     // Impeccable 20.10.2026: the dots are only on the cards; the list says what it is
     all: shownAs === 'cards' ? t('Everything you own. One dot per trip of the last 12 months.') : t('Everything you own.'),
@@ -809,7 +806,7 @@
             </div>
           </details>
           <!-- FE1: on a phone «+ Item» sits at the bottom (not while the selection bar is there) -->
-          <span class="daumen" class:off={selecting || !!undo}><button type="button" class="btn hi addb" aria-label={tab === 'wishlist' ? t('Add a wish') : t('Add item')} onclick={() => addItem()}><Plus size={20} aria-hidden="true" />{tab === 'wishlist' ? t('Wish|add') : t('Item|add')}</button>{#if tab !== 'wishlist'}<button type="button" class="btn fotob" onclick={() => (foto = true)} data-gear-foto><Camera size={20} aria-hidden="true" />{t('With photo')}</button>{/if}</span>
+          <span class="daumen" class:off={selecting || !!undo}><button type="button" class="btn hi addb" aria-label={tab === 'wishlist' ? t('Add a wish') : t('Add item')} onclick={() => addItem()}><Plus size={20} aria-hidden="true" />{tab === 'wishlist' ? t('Wish|add') : t('Item|add')}</button></span>
           <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
           <details class="gmore" bind:this={gmoreEl} onkeydown={(e) => e.key === 'Escape' && closeMenu(e, gmoreEl)}>
             <summary class="btn" aria-label={t('More for Gear')}><Ellipsis size={20} aria-hidden="true" /></summary>
@@ -842,16 +839,15 @@
         </div>
         </ListBar>
         {#if tab === 'inventory' && view !== 'wish' && !selecting && finds}<GearFinds kind={finds} {items} onopen={(item) => (dialog = { item })} onclose={() => (finds = null)} />{/if}
+        <!-- Material einfacher (Noah 20.12.2026, Schritt 1): one line under the buttons: the weight on the left, «Select» on the right.
+             Sort and the display (List, Cards, Table; Compact, With bag) live in «View» › «Sort and filter», on a computer too. -->
         <div class="metaline">
-          <!-- B3 (Klicktest Material 18.12.2026): it looked like a choice and was only text; now a tap opens «Sort and filter» -->
-          <button type="button" class="sorted link tap" onclick={() => (sheet = true)} data-explain={t('Sort and filter')}>{view === 'wish' && !mode ? t('Sorted: most needed first') : t('Sorted: {s}', { s: t(SORT_NAME[sort]) })}</button>
-          {@render showAs()}
-          {#if !phone.matches && tab === 'inventory' && shownAs === 'list'}
-            <span class="seg bagseg" role="group" aria-label={t('Show the bag')}>
-              <button type="button" aria-pressed={!showBag} onclick={() => setShowBag(false)}>{t('Compact')}</button>
-              <button type="button" aria-pressed={showBag} onclick={() => setShowBag(true)}>{t('With bag')}</button>
-            </span>
+          <!-- the wishlist keeps saying how it is sorted (UX-Test 08.11.2026); the inventory shows its sort in «Sort and filter» -->
+          {#if view === 'wish'}<button type="button" class="sorted link tap" onclick={() => (sheet = true)} data-explain={t('Sort and filter')}>{t('Sorted: most needed first')}</button>{/if}
+          {#if view !== 'wish' && tab === 'inventory' && !selecting}
+            <p class="vline num" data-gear-line>{formatWeight(summary.gearG)} {t('weighed|tile')}{#if summary.foodG > 0}{' '}<span class="food" data-food-weight title={t('+ {w} food and drink, not in it', { w: formatWeight(summary.foodG) })}>{t('(+ {w} food)', { w: formatWeight(summary.foodG) })}</span>{/if}{#if summary.missing > 0}{' · '}<button type="button" class="link tap" onclick={startWeigh} data-gear-weigh>{t('{n} not weighed', { n: summary.missing })}: {t('weigh now|gear line')}</button>{/if}</p>
           {/if}
+          <button type="button" class="btn btn-link selbtn" aria-pressed={selecting} onclick={() => setSelecting(!selecting)}>{selecting ? t('Done') : t('Select')}</button>
         </div>
 
         {#if fill}
@@ -873,24 +869,16 @@
         {#if view === 'wish'}
         <p class="vs shopnote">{t('Not bought yet and in no total. At the top: what you missed on trips.')}</p>
         {:else}
-        <section class="vhead" class:plain={view === 'all' && !mineView} aria-labelledby="vh-h">
+        {#if view !== 'all' || mineView}
+        <section class="vhead" aria-labelledby="vh-h">
           <!-- Material aufräumen (Noah 23.11.2026): under «All» no heading (the button «View» says it); another view says which one it is and how to leave it -->
-          {#if view !== 'all' || mineView}
           <div class="vt">
             <h2 id="vh-h" class="title">{mineView ? kindName(mineView, t) : t(VIEW_NAME[view])}</h2>
             <p class="vs">{mineView ? t('Your own view: an item can be in several views, without a copy.') : VIEW_TEXT[view]} <button type="button" class="link tap" onclick={() => setView('all')} data-view-all>{t('Show all|filter')}</button></p>
           </div>
-          {/if}
-          <!-- Gesamttest 20.10.2026 Design 1: the head is one line of words, so the tiles show under «All» too -->
-          <!-- B13 (Klicktest Material 18.12.2026): on a phone the tiles stay away; this one line carries the weight right above the list (the count stands in «46 of 46 items») -->
-          <p class="vline num">{formatWeight(summary.gearG)} {t('weighed|tile')}{#if summary.missing > 0}{' · '}{t('{n} not weighed', { n: summary.missing })}{/if}</p>
-          <dl class="vstats">
-            <div><dt>{t('Items')}</dt><dd class="num">{summary.n}</dd></div>
-            <div><dt>{t('weighed|tile')}</dt><dd class="num">{formatWeight(summary.gearG)}{#if summary.foodG > 0}<small class="food" data-food-weight>{t('+ {w} food and drink, not in it', { w: formatWeight(summary.foodG) })}</small>{/if}{#if summary.missing > 0}<small class="food">{t('{n} not weighed', { n: summary.missing })}</small>{/if}</dd></div>
-            {#if summary.avgTaken != null}<div><dt>{t('Ø along')}</dt><dd class="num">{summary.avgTaken}×</dd></div>{/if}
-            {#if summary.usedShare != null}<div><dt>{t('used|tile')}</dt><dd class="num">{summary.usedShare} %</dd></div>{/if}
-          </dl>
+          <!-- Material einfacher (Noah 20.12.2026): the four tiles are gone; the weight stands once, in the line above -->
         </section>
+        {/if}
         {/if}
         {#if view === 'never' && sorted.length}<p class="vs small">{t('"Leave at home" makes it optional: new trips no longer pack it on their own.')}</p>{/if}
         {#if view === 'unweighed' && toWeigh}<p class="weighrow"><button type="button" class="btn" onclick={startWeigh} data-explain={t('Weigh one after the other')}><Scale size={20} aria-hidden="true" />{t('Weigh in turn')}</button></p>{/if}
@@ -961,7 +949,6 @@
               {#if items.length}{@render emptyView()}{/if}
             {/each}
           </div>
-          {#if mstats.months && groups.length}<div class="lgd"><DotsLegend /></div>{/if}
           <!-- B14 (Klicktest Material 18.12.2026, Noah «14a»): with the first few items the page says what usually comes next; it goes away by itself -->
           {#if !searching && items.length <= 5 && toWeigh > 0}
             <p class="nextline">{t('Next up|line')} <button type="button" class="link tap" onclick={startWeigh}>{t('Record weights')}</button></p>
@@ -1022,12 +1009,6 @@
       <!-- v0.102.0 Design-Refresh P3 (M1): the right column: the chosen item, then the views as one card
            (on a phone and a narrow window both come under the list) -->
       <div class="rcol">
-        {#if showPanel && !selItem}
-          <!-- Impeccable runde 2 (Material 2): no choice yet, a calm card instead of a random item -->
-          <aside class="detail dnone" aria-label={t('Tap an item')} data-detail-none>
-            <p class="dnt"><b>{t('Tap an item')}</b> · {view === 'wish' ? t('On the right you see its price, why it is on the list and «Bought».') : t('On the right you see how often it was along, its year on tour and lighter alternatives.')} {t('The tap opens it to change; once closed, it stays on the right.')}</p>
-          </aside>
-        {/if}
         {#if showPanel && selItem}
           <!-- v0.47.2 (Noah 8a): the chosen item in detail; "Open and edit" opens the item window -->
           <aside class="detail" aria-labelledby="det-h">
@@ -1079,13 +1060,6 @@
     {#if !mode && !selecting && view !== 'wish'}<AllHere area="gear" />{/if}
   {/if}
 </div>
-
-{#snippet showAs()}
-  <!-- Paket H «3a und b» (Noah 19.10.2026): the third choice «Table» on a computer (shared ui/ListTable) -->
-  <!-- on a phone «Show as» lives in the filter sheet (Impeccable 2, Material 3) -->
-  {#if !phone.matches}<span class="disp"><Seg label={t('Show as')} full={false} small options={[{ key: 'list', name: t('List') }, { key: 'cards', name: t('Cards') }, { key: 'table', name: t('Table') }]} value={display} onchange={setDisplay} /></span>{/if}
-  <button type="button" class="btn btn-link selbtn" aria-pressed={selecting} onclick={() => setSelecting(!selecting)}>{selecting ? t('Done') : t('Select')}</button>
-{/snippet}
 
 {#snippet viewButtons(kind)}
   <div class="views {kind}" role="group" aria-label={t('Views')}>
@@ -1161,7 +1135,7 @@
 {/snippet}
 
 {#if sheet}
-  <FilterSheet value={{ sort, category: filter.category, bag: filter.bag, domain: filter.domain, role: filter.role }} count={viewList.length} total={base.length} cats={catOpts} bags={bagOpts} areas={areaOpts} look={phone.matches ? { display, showBag, bagOk: tab === 'inventory' && !selecting } : null} onlook={(p) => { if (p.display) setDisplay(p.display); if ('showBag' in p) setShowBag(p.showBag); }} onchange={(p) => { if (p.sort) setSort(p.sort); for (const k of ['category', 'bag', 'domain', 'role']) if (k in p) filter[k] = p[k]; }} onclose={() => (sheet = false)} />
+  <FilterSheet value={{ sort, category: filter.category, bag: filter.bag, domain: filter.domain, role: filter.role }} count={viewList.length} total={base.length} cats={catOpts} bags={bagOpts} areas={areaOpts} look={{ display, showBag, bagOk: tab === 'inventory' && !selecting, table: !phone.matches }} onlook={(p) => { if (p.display) setDisplay(p.display); if ('showBag' in p) setShowBag(p.showBag); }} onchange={(p) => { if (p.sort) setSort(p.sort); for (const k of ['category', 'bag', 'domain', 'role']) if (k in p) filter[k] = p[k]; }} onclose={() => (sheet = false)} />
 {/if}
 
 {#snippet nothing()}
@@ -1275,20 +1249,8 @@
   <!-- Regeln der App C b (Noah 14.10.2026, mockup C1): a tap opens the item to edit, on the phone too -->
   <!-- Paket E CI: one window per item; when another item opens before the last close has run through (search
        hit, ?item=), the window starts fresh instead of keeping the last item's draft -->
-  {#key dialog.item?.id ?? 'new'}<ItemDialog item={dialog.item} {items} preset={dialog.preset ?? {}} onclose={() => (dialog = null)} />{/key}
-{/if}
-{#if foto}
-  <FotoTeil
-    {items}
-    onsaved={(made) => {
-      const key = CATEGORY[made.category] ? made.category : UNKNOWN_CATEGORY.key;
-      folded[key] = false;
-      keepOpen(key);
-      offerDone(t('"{name}" saved, under {cat}.', { name: nameOf(made), cat: CATEGORY[made.category] ? t(CATEGORY[made.category].name) : t('Other / unknown category') }));
-    }}
-    onplain={() => addItem()}
-    onclose={() => (foto = false)}
-  />
+  <!-- Noah «1-5a» 20.12.2026 (V3): «Speichern, nächstes Teil» (a new item with a photo) opens a fresh window at once -->
+  {#key `${dialog.item?.id ?? 'new'}:${dialog.n ?? 0}`}<ItemDialog item={dialog.item} {items} preset={dialog.preset ?? {}} onnext={dialog.item ? null : () => (again = dialog.preset ?? {})} onclose={() => (dialog = again ? { item: null, preset: again, n: (dialog?.n ?? 0) + 1 } : null, (again = null))} />{/key}
 {/if}
 {#if firstNext && !dialog}
   <FirstNext title={t('Step 2 done: your gear is in.')} sub={t('Next: your first trip.')} label={t('Continue to step 3')} onclose={() => (firstNext = false)} onrun={() => openNew('list')} />
@@ -2338,22 +2300,6 @@
   .weighin {
     font-size: var(--fs-small);
   }
-  /* Impeccable runde 2 (Material 2): no item chosen yet: a quiet card, no numbers */
-  .dnone {
-    padding: 18px 20px;
-    border: 1px dashed var(--line-strong);
-    border-radius: var(--radius-card);
-  }
-  .dnone .title {
-    font-size: var(--fs-sub);
-    font-weight: 600;
-  }
-  .dnt {
-    margin: 4px 0 0;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    line-height: 1.45;
-  }
   /* a wish in the right column: price and why, as two rows */
   .dwish {
     display: grid;
@@ -2455,25 +2401,6 @@
       flex-basis: 100%;
     }
   }
-  .bagseg {
-    margin-left: auto;
-    border: 0;
-    padding: 3px;
-    border-radius: 12px;
-    background: var(--paper-2);
-  }
-  .bagseg button,
-  .bagseg button + button {
-    border: 0;
-    border-radius: 9px;
-    background: transparent;
-    color: var(--ink-2);
-  }
-  .bagseg button[aria-pressed='true'] {
-    background: var(--paper);
-    color: var(--ink);
-    box-shadow: 0 1px 3px var(--shadow);
-  }
 
   /* ---------- v0.47.2 «Material-Ansichten» (Noah 6a-9a): views, cards, detail column ---------- */
   .acts {
@@ -2553,7 +2480,6 @@
     background: var(--paper);
   }
   .fbtn,
-  .fotob,
   .addb {
     white-space: nowrap;
   }
@@ -2576,6 +2502,8 @@
     font-size: var(--fs-small);
   }
   .selbtn {
+    flex: none;
+    margin-left: auto;
     color: var(--ink-2);
   }
   .selbtn[aria-pressed='true'] {
@@ -2619,60 +2547,18 @@
   .vs.small {
     margin: -4px 0 10px;
   }
-  .vstats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 4px 0 0;
-  }
-  .vstats div {
-    display: flex;
-    flex-direction: column-reverse;
-    padding: 6px 12px;
-    border-radius: var(--r-ctl);
-    background: var(--paper-2);
-  }
-  .vstats dt {
-    color: var(--ink-2);
-    font-size: var(--fs-tiny);
-  }
-  .vstats dd {
-    margin: 0;
-    font: 700 var(--fs-sub) / 1.1 var(--font-brand);
-  }
-  .vstats .food {
-    display: block;
-    margin-top: 2px;
-    font: 400 var(--fs-tiny) / 1.3 var(--font-body);
-    color: var(--ink-2);
-  }
-  @media (min-width: 1452px) {
-    .vhead {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-    .vstats {
-      grid-column: 2;
-      margin: 0;
-    }
-  }
   .nextline {
     margin: 8px 0 0;
     color: var(--ink-3);
     font-size: var(--fs-small);
   }
+  /* Material einfacher (Noah 20.12.2026): the weight once, as a line of words (phone and computer) */
   .vline {
-    display: none;
-    margin: 2px 0 0;
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
     color: var(--ink-3);
     font-size: var(--fs-small);
-  }
-  @media (max-width: 719px) {
-    .vstats {
-      display: none;
-    }
-    .vline {
-      display: block;
-    }
   }
   .note {
     margin: 0 0 12px;
@@ -2706,14 +2592,6 @@
     justify-content: space-between;
     gap: 8px 16px;
     margin: 10px 0 0;
-  }
-  .lgd {
-    margin: 4px 0 0;
-  }
-  @media (max-width: 719px) {
-    .lgd {
-      display: none;
-    }
   }
   /* the right column */
   .rcol {
@@ -2903,9 +2781,6 @@
       width: auto;
       max-width: none;
     }
-  }
-  .vhead.plain {
-    margin-top: 0;
   }
   /* «Alltag sichtbar»: views and tools one tap away */
   .gquick {

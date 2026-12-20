@@ -1,0 +1,9 @@
+# Einkehr entlang der ganzen Strecke
+
+- 20.12.2026, Noah (Thread «Einkehr entlang der ganzen Strecke zeigen»): «Bei Einkehr unterwegs ist das Problem, dass vor allem Orte am Anfang der Strecke zuerst geladen werden. Der Nutzer möchte aber an anderen sinnvollen Stellen entlang der Strecke Verpflegungsoptionen sehen.»
+- Befund (mit echten Touren gegen den freien Overpass-Server geprüft): `parseFood` behielt die ersten 60 Orte zum Sitzen nach km. «Interlaken → Adelboden» (62 km) hatte 57 Orte in den ersten 10 km und danach keinen einzigen mehr. Dazu lief die eine Anfrage für die ganze Linie in Städten in die Zeitgrenze («Bern → Langnau»: 0 Orte), und die leere Antwort mit «runtime error» wurde als «kein Ort bekannt» 30 Tage gemerkt.
+- Selbst entschieden (Reparatur, keine neue Datenart, gleicher Speicherplatz `einkehr.<Tour>` mit Version 3):
+  - Die Anfrage läuft in Stücken von etwa 15 km (`piecesOf`, 300 m Überlappung), eins nach dem anderen über die bestehende Warteschlange. Scheitert ein Stück, zeigt die App die übrigen und fragt beim nächsten Öffnen nach (`partial`).
+  - Eine Server-Antwort mit «runtime error / timed out / out of memory» zählt nicht als Antwort; der nächste Server wird gefragt (`gaveUp` in `route/pois.js`, gilt für alle Overpass-Fragen dieser Datei).
+  - Die Grenzen gelten je 5 km: höchstens 8 Orte zum Sitzen, 4 Läden, 6 Brunnen (`spreadCap`). In einem vollen Stück bleiben Hütten, dann Orte mit Öffnungszeiten, dann die nächsten zur Strecke.
+  - Zugeklappt zeigt die Liste 6 Orte über die ganze Tour (oder den ganzen Tag) verteilt: die Strecke in 6 Abschnitte, aus jedem der beste Ort (Stern, Daumen hoch, offen bei Ankunft, Ort zum Sitzen vor Laden, nächster zur Strecke; `spreadPick`). Leere Abschnitte geben ihren Platz an die Orte, die am weitesten von den gewählten liegen. «Alle n zeigen» zeigt wie bisher alle nach km. Kein neuer Hinweistext (Inhalt zuerst); die km in jeder Zeile zeigen die Verteilung.

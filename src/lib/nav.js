@@ -167,7 +167,7 @@ export function pageOf(hash = '', careTab = false) {
   if (h.startsWith('#/trips/fuel')) return 'fuel'; // Verpflegung (Noah 19.10.2026 «1a»): Touren › Verpflegung
   if (h.startsWith('#/trips/pfad')) return 'tourpfad'; // «Tour-Pfad» (Noah 08.11.2026 «1 go A»): Touren › Tour-Pfad
   if (h.startsWith('#/trips/weg')) return 'weg'; // «Weg zum Ziel» (Noah 05.11.2026): Touren › Weg zum Ziel
-  if (h.startsWith('#/trips/vorschlaege')) return 'vorschlaege'; // «Tourenvorschläge» (Noah 05.11.2026): Touren › Träume › Tourenvorschläge
+  if (h.startsWith('#/trips/vorschlaege')) return 'vorschlaege'; // «Tourenvorschläge» (Noah 05.11.2026; own entry «Vorschläge» under Touren › Abenteuer since 20.12.2026)
   if (h.startsWith('#/trips/gemeinden')) return 'gemeinden'; // «Neue Gemeinden» (Noah 27.11.2026 «5a»): Touren › Träume › Neue Gemeinden
   if (h.startsWith('#/trips/dreams')) return 'dreams'; // Paket N: Touren › Träume
   if (h.startsWith('#/trips/abenteuer')) return 'abenteuer'; // «Abenteuer» (Noah 29.11.2026 «1b 2b 3b 4a, alles als 1 Paket»): Touren › Abenteuer › Erlebt | Als Nächstes
@@ -262,6 +262,7 @@ export function pageOf(hash = '', careTab = false) {
   if (h.startsWith('#/me/push')) return 'push'; // Erinnerungen aufs Handy (Web-Push, Noah 15.10.2026 «1a 2b 3a 4b 5a»)
   if (h.startsWith('#/me/checks')) return 'checks'; // v0.111.0 (mockup V4): Ich › Checks pro Reiseart
   if (h.startsWith('#/me/wohl')) return 'wohl'; // Paket P «Was mir gut tut» (Noah 19.10.2026)
+  if (h.startsWith('#/me/idealwoche')) return 'idealwoche'; // «Meine ideale Woche» (Noah «1-5a» 19.12.2026, Frage 5a)
   if (h.startsWith('#/me/weiss')) return 'weiss'; // «Was die App über dich weiss» (Datenfluss, Noah 03.12.2026 «1-5a»)
   if (h.startsWith('#/me/weight')) return 'weight'; // TR6/TR6b: Ich › Meine Daten › Gewicht
   // Tages-Check back (Noah 18.10.2026 «1 a und b»): the morning check, the evening review and the questions are pages of Heute again
@@ -484,6 +485,7 @@ const ANALYSIS_PAGES = {
   wohl: { label: 'Good for me|tab', href: '#/me/wohl', match: (h) => h.startsWith('#/me/wohl') },
   // Datenfluss Schritt 3: what the app has worked out about you, each line with «Fits» / «Does not fit»
   weiss: { label: 'What the app knows|tab', href: '#/me/weiss', match: (h) => h.startsWith('#/me/weiss') },
+  idealwoche: { label: 'My ideal week|tab', href: '#/me/idealwoche', match: (h) => h.startsWith('#/me/idealwoche') },
   // Runde 3 «3b»: the ideas for your balance stand here; the page Impulse moved to Planen › Alltag (Noah 21.11.2026 «2a»)
   ideen: { label: 'Ideas', href: '#/flow/ideen', match: (h) => /^#\/flow\/ideen(\/|\?|$)/.test(h) },
   // N1: Erkenntnisse (resting pulse, sleep and rides together)
@@ -516,7 +518,9 @@ const BIKE_PAGES = {
   rig: { label: 'My setup|tab', href: '#/bikes?tab=rig', match: (h) => h.startsWith('#/bikes') && /[?&]tab=rig/.test(h) },
   all: { label: 'All|gear', href: '#/gear', match: (h) => (h.startsWith('#/gear') && !/[?&]view=wish\b/.test(h) && !/^#\/gear\/(supplies|lend)/.test(h)) || h.startsWith('#/favorites') },
   clothes: { label: 'Clothes|tab', href: '#/wardrobe', match: (h) => h.startsWith('#/wardrobe') },
-  blocks: { label: 'Blocks|tab', href: '#/blocks', match: (h) => h.startsWith('#/blocks') },
+  blocks: { label: 'Blocks|tab', href: '#/blocks', match: (h) => h.startsWith('#/blocks') && !AUTOMATIK.test(h) },
+  // «Packvorlagen auffindbar» Schritt 5 (Noah «Ja, so umsetzen» 19.12.2026): the rules of the blocks (when a block comes by itself) have their own chip
+  auto: { label: 'Automatic|tab', href: '#/blocks/automatik', match: (h) => AUTOMATIK.test(h) },
   // v0.78.0 «Fünf Orte» 2 (Noah O2.5a): «Einkauf» shows today's list (the wishlist)
   wish: { label: 'Shopping|tab', href: '#/gear?view=wish', match: (h) => h.startsWith('#/gear') && /[?&]view=wish\b/.test(h) },
   // «Alles finden 2» (Noah 22.10.2026 «5a»): Vorrat and Ausgeliehen were only in the search
@@ -531,6 +535,9 @@ const BIKE_PAGES = {
   bags: { label: 'Bags', href: '#/bikes?tab=rig', match: () => false },
 };
 
+/** «Automatik»: the same page as Bausteine, showing the rules instead of the blocks (`Blocks.svelte`, prop `hash`). */
+export const AUTOMATIK = /^#\/blocks\/automatik(?:[?/]|$)/;
+
 /** The page of the templates opened from «Mitnehmen» (`#/pack/templates?von=mitnehmen`) stays in Velos und Material under the chip «Vorlagen». */
 export const FROM_MITNEHMEN = /^#\/pack\/templates\?(?:[^#]*&)?von=mitnehmen(?:&|$)/;
 
@@ -544,7 +551,9 @@ export const SKI_SUGGESTIONS = /^#\/trips\/vorschlaege\/(?:ski(?:[/?]|$)|sk-)/;
 const ADVENTURE_PAGES = {
   erlebt: { label: 'Lived|tab', href: '#/trips/abenteuer', match: (h) => h.startsWith('#/trips/abenteuer') && !h.startsWith('#/trips/abenteuer/naechstes') },
   naechstes: { label: 'Up next|tab', href: '#/trips/abenteuer/naechstes', match: (h) => h.startsWith('#/trips/abenteuer/naechstes') },
-  dreams: { label: 'Dreams|tab', href: '#/trips/dreams', match: (h) => h.startsWith('#/trips/dreams') || (h.startsWith('#/trips/vorschlaege') && !SKI_SUGGESTIONS.test(h)) || h.startsWith('#/trips/gemeinden') },
+  dreams: { label: 'Dreams|tab', href: '#/trips/dreams', match: (h) => h.startsWith('#/trips/dreams') || h.startsWith('#/trips/gemeinden') },
+  // «Vorschläge» (Noah 20.12.2026 «Eigener Eintrag»): the bike side of the tour suggestions has its own entry instead of lighting «Träume»; the ski side stays under «Skitouren»
+  vorschlaege: { label: 'Suggestions|tab', href: '#/trips/vorschlaege', match: (h) => h.startsWith('#/trips/vorschlaege') && !SKI_SUGGESTIONS.test(h) },
   // «Träume und Wünsche» (Noah «1a» 13.12.2026): the one list of dreams, wishes and ideas lives under Touren › Abenteuer; its address #/me/ideen stays
   wuensche: { label: 'Dreams and wishes|tab', href: '#/me/ideen', match: (h) => h.startsWith('#/me/ideen') },
 };
@@ -607,7 +616,7 @@ export const PLACE_TABS = {
     // Paket N (Noah 19.10.2026 «1a»): dream tours with their season, races as event tours.
     // «Träume und Neuland» (Noah 27.10.2026 «1-5 a»): Träume stands second, right after the overview
     // «Abenteuer» (Noah 29.11.2026 «1b 2b 3b 4a, alles als 1 Paket»): the tab «Träume» is «Abenteuer» now; the key stays, Träume is its third chip with every old address
-    tabWithSubs({ key: 'dreams', label: 'Adventures|tab', subs: ['erlebt', 'naechstes', 'dreams', 'wuensche'] }, ADVENTURE_PAGES),
+    tabWithSubs({ key: 'dreams', label: 'Adventures|tab', subs: ['erlebt', 'naechstes', 'vorschlaege', 'dreams', 'wuensche'] }, ADVENTURE_PAGES),
     // «Sitemap» Touren (Noah 24.11.2026 «K1-K9»): Rennen is the third tab (a place of its own since Paket U, it had only a link on the overview); Vorlagen goes to «Mehr»
     { key: 'races', label: 'Races', href: '#/race', match: (h) => h === '#/race' || h.startsWith('#/race/') || h.startsWith('#/race?') || h === '#/racecheck' || h.startsWith('#/racecheck/') || h.startsWith('#/racecheck?') },
     // «Touren neu ordnen» (Noah «4a» 12.12.2026): five tabs side by side on a phone as on a computer, Skitouren before Fahrten
@@ -630,7 +639,7 @@ export const PLACE_TABS = {
     { key: 'care', label: 'Care|tab', subs: ['care', 'shop'] },
     { key: 'gear', label: 'Gear|place', subs: ['all', 'clothes', 'wish', 'supplies', 'lend', 'sets'] },
     // «Material und Packen: wer heisst wie?» (Noah 01.12.2026 «1a 2a»): «Was besitze ich?» is Material, «Was nehme ich mit?» is Mitnehmen (the key stays `sets`); «Packvorlagen auffindbar» (Noah «1a» 18.12.2026): the tab is called «Vorlagen» now, with the chips Vorlagen, Bausteine and Taschen
-    { key: 'sets', label: 'Templates|tab', subs: ['templates', 'blocks', 'bags'] },
+    { key: 'sets', label: 'Templates|tab', subs: ['templates', 'blocks', 'auto', 'bags'] },
   ].map((x) => tabWithSubs(x, BIKE_PAGES)),
   // «Aktiv neu»: what you look at. The start takes the form card, Strava and «Wi gaht's?» from the old Aktiv.
   analysis: [
@@ -641,7 +650,7 @@ export const PLACE_TABS = {
     { key: 'rides', label: 'Week in review', subs: ['woche', 'sportjahr', 'rides'] },
     { key: 'verlauf', label: 'Course|tab', subs: ['verlauf', 'form', 'body', 'weight', 'analyse'] },
     // «Gut tut» (Noah «2a» 13.12.2026): what does you good, the links in your data, what the app knows, the ideas, «Wi gaht's?» and the answers evaluated stand together
-    { key: 'good', label: 'Good for you|tab', subs: ['wohl', 'insights', 'weiss', 'ideen', 'history', 'ticks'] },
+    { key: 'good', label: 'Good for you|tab', subs: ['wohl', 'idealwoche', 'insights', 'weiss', 'ideen', 'history', 'ticks'] },
     // «Erkenntnisse» (what the app learned from your tours) moved here from the Wochenblick (3a)
     { key: 'reached', label: 'Reached|tab', subs: ['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap', 'learned'] },
   ].map((x) => tabWithSubs(x, ANALYSIS_PAGES)),
@@ -695,7 +704,7 @@ export function placeOf(page, hash = '') {
   if (page === 'templates' && FROM_MITNEHMEN.test(hash || '')) return 'bikes'; // «Mitnehmen» (Noah 01.12.2026 «3a»): the templates under the tab «Mitnehmen»
   if (page === 'inspiration') return 'trips'; // Schritt 10 (Z3): a tab of Touren, next to the dreams
   if (page === 'tools') return 'trips'; // «Alles finden 2» (Noah 22.10.2026 «4a»): the toolbox is a tab of Touren
-  if (['stravarides', 'insights', 'history', 'abfragen', 'analysis', 'quellen', 'sportjahr', 'sportrueckblick', 'fragen', 'wohl', 'weiss', 'weight', 'heatmap', 'neuland', 'gelernt', 'jahr'].includes(page)) return 'analysis'; // «Aktiv und Auswerten» 3a: the four pages of looking back
+  if (['stravarides', 'insights', 'history', 'abfragen', 'analysis', 'quellen', 'sportjahr', 'sportrueckblick', 'fragen', 'wohl', 'idealwoche', 'weiss', 'weight', 'heatmap', 'neuland', 'gelernt', 'jahr'].includes(page)) return 'analysis'; // «Aktiv und Auswerten» 3a: the four pages of looking back
   if (['trips', 'dreams', 'wuensche', 'abenteuer', 'vorschlaege', 'gemeinden', 'weg', 'tourpfad', 'between', 'pack', 'templates', 'past', 'ride', 'debrief', 'rides', 'share', 'review', 'ski', 'mountain', 'quiz', 'chronik', 'spur', 'dabei', 'tour', 'travel', 'stopps', 'race', 'raceplan', 'live', 'groupride', 'fuel', 'compare'].includes(page)) return 'trips'; // wetter: Paket Y, the weather to plan rides (no own tab: Touren has its 5)
   if (page === 'gear' || page === 'supplies' || page === 'lend' || page === 'power' || page === 'gearimport' || page === 'favorites' || page === 'blocks' || page === 'blockcheck' || page === 'packcleanup' || page === 'wardrobe') return 'bikes'; // V5: Material is part of «Velos und Material» (tab Material)
   if (page === 'bikes' || page === 'care') return 'bikes';

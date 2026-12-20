@@ -39,7 +39,7 @@ test('Tour planen: GPX gives the fine profile and every climb; a tap zooms, note
   const strip = climbs.locator('[data-profile]');
   await expect(strip).toHaveAttribute('data-profile-fine', '');
   expect(await strip.locator('path.ps-fill').count()).toBeGreaterThan(2);
-  await expect(strip.locator('[data-profile-read]')).toContainText(T('Tap or drag on the profile: you see the height and the gradient there.'));
+  await expect(strip.locator('[data-profile-read]')).toContainText(T('Tap or drag on the profile: the map shows the place.'));
 
   // two climbs of 50 m or more; 200 m leaves one (Ab wie viel Höhe, folded)
   await expect(climbs.locator('[data-route-climb]')).toHaveCount(2);

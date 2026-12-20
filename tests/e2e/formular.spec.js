@@ -3,6 +3,7 @@
 import { test, expect } from './clock.js';
 import { v048File, P } from './v048-fixture.js';
 import { openData, settle } from './settle.js';
+import { openRow } from './teil-fenster.js';
 
 const table = (page, name) =>
   page.evaluate(
@@ -136,8 +137,7 @@ test('Formular: Teil bearbeiten, every message at its field, a folded row opens 
   // An existing item: a wrong value in a folded row; «Save» opens the row and goes to the field.
   await page.getByRole('button', { name: new RegExp(name) }).first().click();
   const edit = page.getByRole('dialog', { name: new RegExp(name) });
-  const details = edit.locator('details[data-fold=details]');
-  await details.locator('> summary').click();
+  const details = await openRow(edit, 'details'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   await edit.getByLabel('Anzahl', { exact: true }).fill('0');
   await details.locator('> summary').click();
   await expect(details).toHaveJSProperty('open', false);

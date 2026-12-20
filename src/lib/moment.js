@@ -126,7 +126,7 @@ const LISTED_MOMENTS = {
     'debrief', 'learn', 'pace', 'trend', 'f.breakdown', 'f.daylisten', 'f.usedbook', 'f.sleepspots',
     'f.postcard', 'f.later', 'f.unneeded', 'f.missing', 'f.upload', 'f.past', 'f.logbook', 'f.learnings', 'f.best',
     'f.spurmap', 'f.spurlink', 'f.travelbook', 'f.tripcosts', 'f.tourpage', 'f.diary', 'f.extraq',
-    'f.notetodo', 'f.future', 'f.chronik', 'f.gelernt', 'f.jahr', 'f.neuland', 'f.newkm', 'f.osmsets', 'f.findlist', 'f.newtoday', 'f.heatmap', 'f.eveningtour',
+    'f.notetodo', 'f.future', 'f.chronik', 'f.gelernt', 'f.immerso', 'f.jahr', 'f.neuland', 'f.newkm', 'f.osmsets', 'f.findlist', 'f.newtoday', 'f.heatmap', 'f.eveningtour',
     'f.homecoming', 'f.letters', 'f.letterreply', 'f.meaning', 'f.gooddecisions', 'f.knowhow', 'f.skillmap', 'f.freinaechstes', 'f.skiafter',
   ],
   // Velo und Material
@@ -145,11 +145,11 @@ const LISTED_MOMENTS = {
   koerper: [
     'f.tick', 'f.check', 'f.stopwatch', 'f.sportpage', 'f.progress', 'f.mosaic', 'f.sportextras', 'f.goals',
     'f.yeargoals', 'f.abfragen', 'f.datenfragen', 'f.stravaticks', 'f.lake', 'f.datastars', 'f.training', 'f.trainingpeaks', 'f.form',
-    'f.overview', 'f.trainplans', 'f.feel', 'f.analyses', 'f.analyse', 'f.weekreview', 'f.weekgoals', 'f.ziele', 'f.milestones', 'f.challenges', 'f.meditation',
+    'f.overview', 'f.trainplans', 'f.feel', 'f.analyses', 'f.analyse', 'f.weekreview', 'f.wochengeschichte', 'f.weekgoals', 'f.ziele', 'f.milestones', 'f.challenges', 'f.meditation',
     'f.medlog', 'f.medreview', 'f.gipfelbuch', 'f.routine', 'f.insights', 'f.timer', 'f.medmore', 'f.medplaylist', 'f.medaudio', 'f.medopen',
     'f.parkdays', 'f.tennistop', 'f.yogaclasses', 'f.ownbody', 'f.observations', 'f.ridepage', 'f.tickreview',
     'f.experiment', 'f.specialdays', 'f.counterdays', 'f.laterview', 'f.freerewards', 'f.tworoles',
-    'f.scalemeaning', 'f.bodytalk', 'f.weight', 'f.wohl', 'f.weiss', 'f.weighin', 'f.goodday', 'f.fitbit',
+    'f.scalemeaning', 'f.bodytalk', 'f.weight', 'f.wohl', 'f.idealwoche', 'f.weiss', 'f.weighin', 'f.goodday', 'f.fitbit',
   ],
   // Alltag und Woche
   alltag: [
@@ -169,7 +169,7 @@ const LISTED_MOMENTS = {
     'f.account', 'f.appmap', 'f.privacy', 'f.camera', 'f.autobackup', 'f.tidy', 'f.tour', 'f.firststart',
     'f.playground', 'f.shortcuts', 'f.ownvalues', 'f.ownreminders', 'f.listsmore', 'f.push',
     'f.theme', 'f.uisize', 'f.custompage', 'f.explain', 'f.connections', 'f.owncal', 'f.notestasks',
-    'f.fitbitold', 'f.alerts', 'f.backuplock', 'f.yearcheck', 'f.suggestoff', 'f.hintquiet', 'f.tipweek', 'f.comeback',
+    'f.fitbitold', 'f.alerts', 'f.backuplock', 'f.yearcheck', 'f.suggestoff', 'f.hintquiet', 'f.tipweek', 'f.heutelebt', 'f.comeback',
     'f.helpsearch', 'f.news', 'f.workspace', 'f.calmview', 'f.pushbudget', 'f.notforme', 'f.selten', 'f.sources',
     'f.hiddenall', 'f.miniapps', 'f.ruhig',
   ],

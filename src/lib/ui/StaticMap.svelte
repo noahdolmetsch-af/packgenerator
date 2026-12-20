@@ -7,6 +7,10 @@
    * line: [[lat, lon], …]; marks: [{ lat, lon, label, kind: 'start' | 'camp' | 'end' | 'climb' }]; label: the map's name.
    * A 'climb' mark is a numbered dot (label = the number); with onmark(mark) it is a button (Noah 29.11.2026:
    * «Anstiege nummeriert auf der Karte, ein Tipp öffnet den Anstieg»).
+   * cursor { lat, lon }: the spot under the finger or the mouse in the profile next to the map, a dot on the
+   * line; part [[lat, lon], …]: the stretch a zoomed profile shows, drawn stronger (Noah 20.12.2026 «Höhenprofil
+   * und Karte gemeinsam bewegen», map/profilkarte.js). A 'stop' mark ({ key, group: water | shop | repair | food |
+   * cafe | store, planned, hot }) is a small dot of a fountain, a shop or a planned stop; hot = the one under the cursor.
    */
   import { mapView, linePath } from '../staticmap.js';
   import { rasterGround } from '../map/sources.js';
@@ -14,7 +18,7 @@
   import { t } from '../i18n.svelte.js';
 
   // fit: the picture keeps the shape w : h (else the usual 600 : 280, whatever h says)
-  let { line = [], marks = [], label = '', w = 600, h = 280, fit = false, onmark = null } = $props();
+  let { line = [], marks = [], label = '', w = 600, h = 280, fit = false, onmark = null, cursor = null, part = null } = $props();
 
   let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
   $effect(() => {
@@ -32,6 +36,8 @@
   const view = $derived(mapView(pts, w, h, { url: g.url, maxZoom: Math.min(15, g.maxZoom ?? 15) }));
   const d = $derived(view ? linePath(line, view.px) : '');
   const at = $derived(view ? marks.map((m) => ({ ...m, ...view.px(m) })) : []);
+  const partD = $derived(view && part?.length > 1 ? linePath(part, view.px) : '');
+  const cur = $derived(view && cursor ? view.px(cursor) : null);
   let failed = $state(0);
   const tiles = $derived(online && view && failed < 3 ? view.tiles : []);
 </script>
@@ -42,8 +48,12 @@
       <rect class="ground" width={w} height={h} />
       {#each tiles as tl (tl.url)}<image class="tile" href={tl.url} crossorigin="anonymous" x={tl.left} y={tl.top} width="256" height="256" onerror={() => failed++} />{/each}
       <path class="casing" d={d} />
-      <path class="rt" d={d} />
-      {#each at.filter((m) => m.kind !== 'climb') as m, n (n)}
+      <path class="rt" class:dim={!!partD} d={d} />
+      {#if partD}<path class="part" d={partD} data-map-part />{/if}
+      {#each at.filter((m) => m.kind === 'stop') as m (m.key)}
+        <circle class="stop {m.group}" class:plan={m.planned} class:hot={m.hot} cx={m.x} cy={m.y} r={m.hot ? 9 : m.planned ? 6 : 4} data-map-stop={m.key} data-hot={m.hot ? '' : undefined} />
+      {/each}
+      {#each at.filter((m) => m.kind !== 'climb' && m.kind !== 'stop') as m, n (n)}
         <g class="mk {m.kind}">
           <circle cx={m.x} cy={m.y} r={m.kind === 'end' ? 7 : 6} />
           {#if m.label}<text x={m.x + (m.x > w - 120 ? -10 : 10)} y={m.y - 10} text-anchor={m.x > w - 120 ? 'end' : 'start'}>{m.label}</text>{/if}
@@ -63,6 +73,7 @@
           </g>
         {/if}
       {/each}
+      {#if cur}<circle class="cur" cx={cur.x} cy={cur.y} r="8" data-map-cursor />{/if}
     </svg>
     {#if tiles.length}<span class="osm">{g.attribution}</span>{/if}
   </div>
@@ -100,6 +111,48 @@
     stroke-width: 4;
     stroke-linejoin: round;
     stroke-linecap: round;
+  }
+  .rt.dim {
+    opacity: 0.45;
+  }
+  .part {
+    fill: none;
+    stroke: var(--hi);
+    stroke-width: 6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .stop {
+    fill: var(--ink-2);
+    stroke: var(--paper);
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+  .stop.water {
+    fill: var(--info-soft);
+    stroke: var(--ink-2);
+  }
+  .stop.shop,
+  .stop.repair {
+    fill: var(--ok);
+  }
+  .stop.food,
+  .stop.cafe,
+  .stop.store {
+    fill: var(--warn);
+  }
+  .stop.plan {
+    stroke-width: 2.5;
+  }
+  .stop.hot {
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .cur {
+    fill: var(--hi);
+    stroke: var(--paper);
+    stroke-width: 3;
+    pointer-events: none;
   }
   .mk circle {
     fill: var(--paper);

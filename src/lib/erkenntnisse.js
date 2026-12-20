@@ -108,6 +108,9 @@ export function seriesOf({ rows = [], health = [], log = [], days = [], weather 
     // «Arbeit» (Noah «1-5a» 19.12.2026, Frage 3a): the hours of work (arbeit/arbeit.js workDays) and the evening answer «Wie streng war dein Tag?»
     work: workSeries(work, days, new Set([...answered, ...health.filter((r) => r?.date).map((r) => r.date)])),
     strain: perDay(rows, STRAIN_Q),
+    // «Essen» (Noah «1-5a» 19.12.2026, Frage 4a/5a): how well you ate (evening, 1–5) and «spät gegessen» (asked in the morning about the evening before, yes = 1)
+    eat: perDay(rows, EAT_Q),
+    late: yesDay(rows, LATE_Q),
     ...ownSeries(rows, own),
     ...actSeries(acts, days, new Set([...answered, ...health.filter((r) => r?.date).map((r) => r.date)])),
   };
@@ -115,6 +118,19 @@ export function seriesOf({ rows = [], health = [], log = [], days = [], weather 
 
 /** The evening question «Wie streng war dein Tag?» (abfragen.js). */
 export const STRAIN_Q = 'erholung.streng';
+/** The evening question «Wie gut hast du gegessen?» and the morning question «Hast du gestern spät gegessen?» (abfragen.js). */
+export const EAT_Q = 'koerper.essen';
+export const LATE_Q = 'koerper.spaet';
+/** A yes/no question per day: yes 1, no 0 (the last answer of the day counts). */
+function yesDay(rows, qid) {
+  const out = {};
+  for (const r of [...rows].sort((a, b) => String(a?.at ?? '').localeCompare(String(b?.at ?? '')))) {
+    if (r?.qid !== qid || !r.day) continue;
+    const v = r.value === 'yes' || r.value === 1 || r.value === true ? 1 : r.value === 'no' || r.value === 0 || r.value === false ? 0 : null;
+    if (v != null) out[r.day] = v;
+  }
+  return out;
+}
 
 /**
  * The hours of work per day (work: { days: { day: { min } }, has }). When there is a source of work at all (the activity, a fixed lesson,
@@ -265,6 +281,10 @@ export const PAIRS = [
   { id: 'strain-sleepfelt', x: 'strain', y: 'sleepFelt', lag: 1 },
   { id: 'strain-hrv', x: 'strain', y: 'hrv', lag: 1 },
   { id: 'strain-rhr', x: 'strain', y: 'rhr', lag: 1 },
+  // eating (Noah «1-5a» 19.12.2026, Frage 4a): a late meal against the night (the answer stands on the morning, like the night), eating well against the night after
+  { id: 'late-sleep', x: 'late', y: 'sleepH', lag: 0 },
+  { id: 'late-hrv', x: 'late', y: 'hrv', lag: 0 },
+  { id: 'eat-sleep', x: 'eat', y: 'sleepH', lag: 1 },
 ];
 
 /**
@@ -277,7 +297,7 @@ export const certaintyOf = (x) => (x?.shown ? (x.clear && x.n >= SURE_DAYS ? 'su
 /** The step a cut is rounded to, so that «more than 9.6 km» says «more than 10 km» and «5.46 h» says «5.5 h». */
 const stepOf = (key, v) => {
   if (key === 'sleepH' || key === 'sunH' || key === 'lightH' || key === 'work') return 0.5;
-  if (key === 'strain') return 1;
+  if (key === 'strain' || key === 'eat') return 1;
   if (key === 'km') return v >= 20 ? 5 : 1;
   if (key === 'steps') return 500;
   if (key === 'med' || key === 'azm' || key === 'outdoor') return 5;

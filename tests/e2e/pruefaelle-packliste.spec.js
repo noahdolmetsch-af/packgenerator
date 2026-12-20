@@ -515,8 +515,11 @@ test('PF07: a new item with name, category and status, weight missing: saved qui
   await expect(dlg).toBeVisible();
   await rec.fill(dlg.getByLabel(new RegExp(`^${esc(T('Name'))}`)), name);
   await rec.select(dlg.getByLabel(new RegExp(`^${esc(T('Category'))}`)), 'cook');
-  // v0.40.0: the status is a segment (Owned · Wishlist · Gone).
-  await rec.check('status is asked, "Owned" already chosen', () => expect(dlg.getByRole('group', { name: new RegExp(`^${esc(T('Status'))}`) }).getByRole('button', { name: T('Owned') })).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 }));
+  // v0.40.0: the status is a segment (Owned · Wishlist · Gone). Changed on purpose (Noah «1-5a» 20.12.2026, V3): it sits under
+  // «Mehr Angaben» › «Status, Marke, Notiz», already set to «Owned» (a wish starts from the chip Wunschliste).
+  await rec.click(dlg.locator('details[data-fold="extra"] > summary'));
+  await rec.click(dlg.locator('details.fold[data-fold="details"] > summary'));
+  await rec.check('status is there, "Owned" already chosen', () => expect(dlg.getByRole('group', { name: new RegExp(`^${esc(T('Status'))}`) }).getByRole('button', { name: T('Owned') })).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 }));
   await rec.click(dlg.getByRole('button', { name: T('Save') }));
   await expect(dlg).toBeHidden();
   rec.stop();
@@ -544,9 +547,13 @@ test('PF08: star an item, open the favourites on Today, reload: one tap, kept, r
   const rec = record('PF08', info, page);
   await page.goto('./#/gear');
   await page.getByRole('searchbox', { name: T('Search gear') }).fill('Multitool');
-  const star = page.getByRole('button', { name: T('Mark as favourite') }).first();
+  // Material einfacher (Noah «2a» 20.12.2026, changed on purpose): the star shows only at favourites; a computer shows the empty one on hover
+  // (one tap), a phone marks it through the row menu «…»
+  const onPhone = info.project.name === 'phone';
+  if (onPhone) await page.locator('li.gr button.dots').first().click();
+  const star = onPhone ? page.locator('dialog.rowmenu').getByRole('button', { name: T('Mark as favourite') }) : page.getByRole('button', { name: T('Mark as favourite') }).first();
   await rec.click(star);
-  await rec.check('one tap marks it (★, saved)', async () => {
+  await rec.check(onPhone ? 'the row menu marks it (★, saved)' : 'one tap marks it (★, saved)', async () => {
     await expect(page.getByRole('button', { name: T('Remove from favourites') }).first()).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 });
     await expect.poll(async () => (await table(page, 'items')).find((i) => i.id === id('WZ01')).favorite, { timeout: 3000 }).toBe(true);
   });
@@ -587,8 +594,7 @@ test('PF09: category of an item linked to a trip, a template, a block and a lear
   await page.getByRole('searchbox', { name: T('Search gear') }).fill(nm('KL05'));
   await rec.click(page.getByRole('button', { name: new RegExp(esc(nm('KL05'))) }).first());
   const dlg = page.getByRole('dialog', { name: new RegExp(esc(nm('KL05'))) });
-  // v0.63.0: the category sits in the row «Name, brand, note», which folds away (one tap more)
-  await rec.click(dlg.locator('details.fold[data-fold="details"] > summary'));
+  // changed on purpose (Noah «1-5a» 20.12.2026, V3): the category is a field at the top of the window again
   await rec.select(dlg.getByLabel(new RegExp(`^${esc(T('Category'))}`)), 'onbike');
   await rec.click(dlg.getByRole('button', { name: T('Save') }));
   await expect(dlg).toBeHidden();

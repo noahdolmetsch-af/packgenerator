@@ -45,6 +45,9 @@ export const OPS = [
   { key: 'stapel', name: 'Pack as a card stack', text: 'On the packing day a button shows the open items one card at a time: swipe right into the bag, left stays at home, up another bag.', on: true },
   { key: 'velogewicht', name: 'Weights on the bike drawing', text: 'On the packing day the drawn bike shows the weight under each bag and how the luggage splits between front and rear wheel.', on: true },
   { key: 'sagseinfach', name: 'Just say it', text: 'In the search a sentence like «tomorrow 80 km gravel Albis with the grey one» becomes a trip to check: day, kind, place, km, bike and nights, created with one tap.', on: true },
+  { key: 'heutelebt', name: 'The picture knows', text: 'On Today a drawn picture takes the place of the date and weather line: the sky is the day\'s weather, the light is last night. The numbers come on a tap.', on: true },
+  { key: 'wochengeschichte', name: 'Your week as a story', text: 'The week as five pictures to tap through: your numbers, outdoors, your trip, what does you good and what you take along. On Sunday evening one line in the week card on Today, any time in the week review.', on: true },
+  { key: 'immerso', name: 'Always like this?', text: 'When you do the same thing three times (a bag, a care distance, a row you keep putting off), Today asks once whether it should always be like this. At most one question a day; your rules stand on «What the app learned».', on: true },
 ];
 export const OPS_KEY = 'ops.';
 
@@ -57,7 +60,7 @@ export const OPS_GROUPS = [
   { key: 'input', card: 'lk:eingabe', name: 'Typing and help', keys: ['speak', 'keys', 'buzz', 'search', 'explore', 'improve'] },
   { key: 'show', card: 'lk:anzeige', name: 'What the pages show', keys: ['path', 'dotplan', 'dottrips', 'standzahlen', 'heutebild', 'areacolor', 'contrast'] },
   { key: 'calm', card: 'lk:ruhe', name: 'Quiet and little extras', keys: ['quiet', 'nussgipfel', 'murmeltier', 'mundart', 'saetze', 'kuhglocke'] },
-  { key: 'try', card: 'lk:probe', name: 'To try out', keys: ['stapel', 'velogewicht', 'sagseinfach'] },
+  { key: 'try', card: 'lk:probe', name: 'To try out', keys: ['stapel', 'velogewicht', 'sagseinfach', 'heutelebt', 'wochengeschichte', 'immerso'] },
 ];
 
 /** The stored value ('1' | '0' | null) or the default of that switch. */

@@ -158,5 +158,15 @@
     "woerter": 87,
     "leer": 0.319,
     "halb": 0.39
+  },
+  "#/me/idealwoche@390": {
+    "woerter": 75,
+    "leer": 0.39,
+    "halb": 0.099
+  },
+  "#/me/idealwoche@330": {
+    "woerter": 75,
+    "leer": 0.264,
+    "halb": 0.22
   }
 }

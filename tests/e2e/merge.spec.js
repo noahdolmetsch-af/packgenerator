@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { openData as openDataFold, settle } from './settle.js';
+import { openRow } from './teil-fenster.js';
 
 const T = (en, vars) => {
   const text = DE[en] ?? en.replace(/\|[a-z]+$/, '');
@@ -185,8 +186,7 @@ test('Zusammenlegen: propose, confirm, undo; a collection into its pieces; past 
     const dlg = page.locator('dialog.sheet:not(.merge)');
     await expect(dlg.getByRole('heading', { name: old })).toBeVisible();
     // v0.102.0 Design-Refresh P3: «Merge with …» moved into the last row «More» of the item window
-    const more = dlg.locator('details.fold[data-fold="more"]');
-    if (!(await more.evaluate((d) => d.open))) await more.locator('> summary').click();
+    await openRow(dlg, 'more'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
     await dlg.getByRole('button', { name: T('Merge with …') }).click();
     const sheet3 = page.locator('dialog.merge');
     await expect(sheet3.getByRole('button', { name: new RegExp(N('Garmin Halterung')) })).toHaveAttribute('aria-pressed', 'true');

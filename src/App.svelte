@@ -433,6 +433,7 @@
     WochePlanen: () => import('./pages/WochePlanen.svelte'),
     WocheFerien: () => import('./pages/WocheFerien.svelte'),
     Erkenntnisse: () => import('./pages/Erkenntnisse.svelte'),
+    IdealWoche: () => import('./pages/IdealWoche.svelte'), // «Meine ideale Woche» (Noah «1-5a» 19.12.2026, Frage 5a): #/me/idealwoche
     Weiss: () => import('./pages/Weiss.svelte'), // «Was die App über dich weiss» (Datenfluss Schritt 3): #/me/weiss
     Features: () => import('./pages/Features.svelte'),
     Assistent: () => import('./pages/Assistent.svelte'),
@@ -691,8 +692,8 @@
     <!-- v0.66.0 (Noah 4a): «Bausteine prüfen», one block after the other -->
     <LazyPage load={PAGES.BlockCheck} />
   {:else if page === 'blocks'}
-    <!-- v0.26.0 (Noah 2a/2b): building blocks (item sets) you can see and make -->
-    <LazyPage load={PAGES.Blocks} />
+    <!-- v0.26.0 (Noah 2a/2b): building blocks (item sets) you can see and make; «Automatik» (#/blocks/automatik) shows their rules -->
+    <LazyPage load={PAGES.Blocks} {hash} />
   {:else if page === 'reminders' || page === 'push' || page === 'hinweise'}
     <!-- «Erinnerungen eine Seite» (Noah «2a» 19.12.2026): In der App, Aufs Handy and Hinweise are rows of this one page; their addresses stay -->
     <LazyPage load={PAGES.Erinnerungen} view={page === 'push' ? 'phone' : page === 'hinweise' ? 'alerts' : 'app'} {hash} />
@@ -886,6 +887,9 @@
   {:else if page === 'weight'}
     <!-- TR6/TR6b: Ich › Meine Daten › Gewicht, only on this device -->
     <LazyPage load={PAGES.Weight} />
+  {:else if page === 'idealwoche'}
+    <!-- «Meine ideale Woche» (Noah «1-5a» 19.12.2026, Frage 5a): Auswerten › Gut tut -->
+    <LazyPage load={PAGES.IdealWoche} />
   {:else if page === 'weiss'}
     <!-- «Was die App über dich weiss» (Datenfluss, Noah 03.12.2026 «1-5a»): Ich › Was die App weiss -->
     <LazyPage load={PAGES.Weiss} />
