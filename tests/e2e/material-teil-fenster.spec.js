@@ -5,7 +5,10 @@
 // the weight field is the first row «Gewicht», with the lighter alternatives (bars, a card per
 // suggestion, «Als Alternative merken», «Passt nicht» and Undo). An empty «Nie gebraucht» shows a
 // green check, three numbers and «Auf dem Weg dahin» with dots and «Zu Hause lassen».
+// Changed on purpose (Noah «1-5a» 20.12.2026, V3 «das Wichtige zuerst»): photo, name, category, weight, «Wo es hinkommt» and
+// «Kommt mit auf» are fields at the top; below stand only «Auf Tour» and «Mehr Angaben» with the rows from before.
 import { test, expect } from './clock.js';
+import { openExtra, openRow } from './teil-fenster.js';
 import { openHome, homeFixture, base } from './home0460-fixture.js';
 import { materialFixture } from './material0472-fixture.js';
 import { closeDialog } from './settle.js';
@@ -28,42 +31,53 @@ function fixture() {
 const openFolds = (dlg) => dlg.locator('details.fold[open]');
 const fold = (dlg, key) => dlg.locator(`details.fold[data-fold="${key}"]`);
 
-test('the top: name and one summary line; the rest folded, Gewicht first, one row open at a time', async ({ page, context }, info) => {
+test('the top: the important fields at once, then On tour and More details; one row open at a time inside', async ({ page, context }, info) => {
   await openHome(page, context, info, { data: fixture() });
   await page.goto('./#/gear?item=CO03');
   const dlg = page.locator('dialog[open]');
   await expect(dlg.getByRole('heading', { name: 'Steel pot' })).toBeVisible();
   await expect(dlg.getByTestId('comes-line')).toHaveText('160 g · kommt mit Standard, unter 10 °C · Satteltasche / Tailfin');
-  // every part is a row with a short summary, all folded at the start (building blocks too), in Noah's order
-  await expect(openFolds(dlg)).toHaveCount(0);
-  // v0.102.0 Design-Refresh P3 (M2): a last row «More» (rename, merge, delete)
-  // «History» (life) comes once trips and debriefs are read (liveQuery), so the list is polled
-  await expect.poll(() => dlg.locator('details.fold').evaluateAll((ds) => ds.map((d) => d.dataset.fold))).toEqual(['weight', 'where', 'blocks', 'with', 'rules', 'life', 'store', 'details', 'templates', 'more']); // Paket H (19.10.2026): «At home and supply» after the history; «Needed with this» (G1) after the blocks
-  await expect(fold(dlg, 'weight').locator(':scope > summary')).toContainText('160 g · gewogen');
-  await expect(fold(dlg, 'weight').locator(':scope > summary')).toContainText('2 Vorschläge');
-  await expect(fold(dlg, 'blocks').locator(':scope > summary')).toContainText('Standard');
-  await expect(dlg.getByRole('group', { name: 'Kommt mit · Bausteine' })).toBeHidden();
-  // the weight field lives in the row «Gewicht»
-  await fold(dlg, 'weight').locator(':scope > summary').click();
+  // the fields at the top: photo, name, category, weight, where it goes and when it comes along
+  await expect(dlg.locator('[data-item-photo]')).toBeVisible();
+  await expect(dlg.locator('#it-name')).toHaveValue('Steel pot');
   await expect(dlg.getByLabel('Gewicht pro Stück (g)')).toHaveValue('160');
-  await expect(dlg.locator('.wst')).toHaveText('gewogen');
+  await expect(dlg.getByLabel('Wo es hinkommt')).toHaveValue('seat');
+  await expect(dlg.getByLabel('Kommt mit auf')).toHaveValue('standard');
+  // below them only two rows, all folded at the start; «Auf Tour» comes once trips and debriefs are read (liveQuery)
+  await expect(openFolds(dlg)).toHaveCount(0);
+  await expect.poll(() => dlg.locator('.rows > details.fold').evaluateAll((ds) => ds.map((d) => d.dataset.fold))).toEqual(['life', 'extra']);
+  await expect(dlg.locator('[data-fold="life"] > summary')).toContainText('Auf Tour');
+  await expect(dlg.locator('[data-fold="extra"] > summary')).toContainText('Mehr Angaben');
+  // «Mehr Angaben» holds the rows from before, in this order
+  expect(await dlg.locator('[data-fold="extra"] > .inner > details.fold').evaluateAll((ds) => ds.map((d) => d.dataset.fold))).toEqual(['details', 'blocks', 'where', 'with', 'rules', 'weight', 'store', 'templates', 'more']);
+  await expect(dlg.getByRole('group', { name: 'Kommt mit · Bausteine' })).toBeHidden();
   // typing a new weight updates the line at once
   await dlg.getByLabel('Gewicht pro Stück (g)').fill('150');
   await expect(dlg.getByTestId('comes-line')).toContainText('150 g · kommt mit');
   await dlg.getByLabel('Gewicht pro Stück (g)').fill('160');
-  // one open at a time
+  // «Kommt mit auf»: only by hand takes it out of Standard, every trip puts it back
+  await dlg.getByLabel('Kommt mit auf').selectOption('@hand');
+  await expect(fold(dlg, 'blocks').locator(':scope > summary')).not.toContainText('Standard');
+  await dlg.getByLabel('Kommt mit auf').selectOption('standard');
+  await expect(fold(dlg, 'blocks').locator(':scope > summary')).toContainText('Standard');
+  // «Wo es hinkommt»: On me, then back into the seat bag
+  await dlg.getByLabel('Wo es hinkommt').selectOption({ label: 'Am Körper' });
+  await expect(fold(dlg, 'where').locator(':scope > summary')).toContainText('Am Körper');
+  await dlg.getByLabel('Wo es hinkommt').selectOption('seat');
+  // inside «Mehr Angaben»: one row open at a time
+  await openExtra(dlg);
   await fold(dlg, 'where').locator(':scope > summary').click();
-  await expect(openFolds(dlg)).toHaveCount(1);
+  await expect(openFolds(dlg)).toHaveCount(2); // «Mehr Angaben» and the row
   await fold(dlg, 'blocks').locator(':scope > summary').click();
-  await expect(openFolds(dlg)).toHaveCount(1);
+  await expect(openFolds(dlg)).toHaveCount(2);
   await expect(fold(dlg, 'blocks')).toHaveJSProperty('open', true);
   await expect(dlg.getByRole('group', { name: 'Kommt mit · Bausteine' }).getByRole('button', { name: /^Standard/ })).toHaveAttribute('aria-pressed', 'true');
-  // the last row opened stays open for the session
+  // the last row opened stays open for the session; «Mehr Angaben» starts closed again
   await closeDialog(page); // waits until backclose.js has taken the window's history entry away; a next address before that is undone
   await page.goto('./#/gear?item=RA01');
   const d2 = page.locator('dialog[open]');
   await expect(fold(d2, 'blocks')).toHaveJSProperty('open', true);
-  await expect(openFolds(d2)).toHaveCount(1);
+  await expect(fold(d2, 'extra')).toHaveJSProperty('open', false);
   // after reviewed trips the line says how often it was along and used
   await expect(d2.getByTestId('comes-line')).toContainText('8× dabei, 4× gebraucht');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
@@ -73,7 +87,7 @@ test('lighter alternatives in the row Gewicht: linked first, suggestions with Al
   await openHome(page, context, info, { data: fixture() });
   await page.goto('./#/gear?item=RA01');
   let dlg = page.locator('dialog[open]');
-  await fold(dlg, 'weight').locator(':scope > summary').click();
+  await openRow(dlg, 'weight');
   await expect(fold(dlg, 'weight')).toContainText('Leichteste Alternative: Wind vest, 112 g weniger · von dir verknüpft');
   await expect(fold(dlg, 'weight').getByRole('list', { name: 'Gewicht im Vergleich' }).getByRole('listitem')).toHaveCount(2);
   await page.keyboard.press('Escape');
@@ -87,6 +101,7 @@ test('lighter alternatives in the row Gewicht: linked first, suggestions with Al
   await expect(dlg).toContainText('Steel pot');
   const w = fold(dlg, 'weight');
   // the row Gewicht stays open from before (remembered for the session); open it if it is not
+  await openExtra(dlg);
   await expect(async () => {
     if (!(await w.evaluate((d) => d.open))) await w.locator(':scope > summary').click();
     await expect(w).toHaveJSProperty('open', true, { timeout: 1000 });

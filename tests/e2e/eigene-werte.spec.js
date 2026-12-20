@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { openData, settle } from './settle.js';
+import { openRow } from './teil-fenster.js';
 
 const T = (en, vars) => {
   const text = DE[en] ?? en.replace(/\|[a-z]+$/, '');
@@ -153,8 +154,7 @@ test('cold: the temperature rule the app suggests follows', async ({ page, conte
   await page.goto('./#/gear');
   await page.locator('main').getByRole('button', { name: T('Add item') }).first().click();
   const dialog = page.locator('dialog[open]');
-  await dialog.locator('details.more > summary').click();
-  await dialog.locator('details[data-fold="rules"] > summary').click();
+  await openRow(dialog, 'rules'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   // Paket D «Einheitliche Formulare» (changed on purpose): the example is the line under the field (Field «example»)
   await expect(dialog.locator('#it-cold-ex')).toHaveText(T('e.g. {x}', { x: '6' }));
 });

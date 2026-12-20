@@ -100,7 +100,7 @@ for (const lang of ['en', 'de']) {
     await page.getByRole('button', { name: T('Add "{q}" as a new item', { q: name }) }).click();
     const dlg = page.getByRole('dialog', { name: T('Add item') });
     await expect(dlg.getByLabel(T('Name'))).toHaveValue(name);
-    await expect(dlg.locator('details.more')).toHaveJSProperty('open', false);
+    await expect(dlg.locator('details[data-fold="extra"]')).toHaveJSProperty('open', false); // changed on purpose (Noah «1-5a» 20.12.2026): «Mehr Angaben» is one row for every item
     // Noah «1b» 18.12.2026 (Klicktest Material A3): the name is enough; a category is only suggested, never demanded.
     const suggested = await dlg.getByLabel(T('Category')).inputValue(); // empty, or the category the app suggests from the name
     await dlg.getByRole('button', { name: T('Save') }).click();
@@ -139,10 +139,7 @@ test('gear: change the category, links survive a reload', async ({ page, context
     await search.fill(q);
     await page.getByRole('button', { name }).click();
     dlg = page.getByRole('dialog', { name });
-    // v0.63.0: the category sits in the row «Name, brand, note», which folds away; the last row
-    // opened stays open for the session
-    const details = dlg.locator('details.fold[data-fold="details"]');
-    if (!(await details.evaluate((d) => d.open))) await details.locator(':scope > summary').click();
+    // changed on purpose (Noah «1-5a» 20.12.2026, V3): the category is one of the fields at the top of the window again
     await dlg.getByLabel(T('Category')).selectOption(to);
     await expect(dlg.getByRole('status')).toContainText(id);
     await dlg.getByRole('button', { name: T('Save') }).click();

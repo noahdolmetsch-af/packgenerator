@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { openData, settle } from './settle.js';
+import { openRow } from './teil-fenster.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z]+$/, '');
 const base = JSON.parse(readFileSync(fileURLToPath(new URL('./fixture.json', import.meta.url)), 'utf8'));
@@ -31,8 +32,7 @@ test('Zusammenlegen: die Vorschlaege stehen untereinander und sind breit genug',
   await page.getByLabel(T('Search gear')).fill('Zeltseife gruen');
   await page.locator('li[data-item] button.main').first().click();
   const dlg = page.getByRole('dialog').first();
-  const more = dlg.locator('details[data-fold="more"] > summary');
-  if (await more.count()) await more.click();
+  await openRow(dlg, 'more'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   await dlg.getByRole('button', { name: T('Merge with …') }).first().click();
   const sheet = page.getByRole('dialog', { name: T('Merge|items') });
   await expect(sheet).toBeVisible();

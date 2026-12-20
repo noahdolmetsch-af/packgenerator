@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { openData, settle } from './settle.js';
+import { openRow } from './teil-fenster.js';
 
 // SN3+ «Bausteine je nach Lage» (answer «aufklappbar b»): only «Je nach Lage» is open on Bausteine; open the other groups
 const openGroups = async (page) => {
@@ -314,11 +315,11 @@ test('Assign in the item dialog shows where the item is and puts it into a templ
   const item = page.getByRole('dialog', { name: 'test_data_gtp_ Regenhose' });
   // v0.32.0 (finding 5): its building blocks as pressed buttons, templates and the trip folded away.
   // v0.63.0: the building blocks are a row that folds away too (closed at the start).
-  await item.locator('details.fold[data-fold="blocks"] > summary').click();
+  await openRow(item, 'blocks'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   const blocks = item.getByRole('group', { name: `${T('Comes along')} · ${T('Building blocks')}` });
   for (const name of ['test_data_gtp_ Regen', 'test_data_gtp_ Rain setup']) await expect(blocks.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(blocks.getByRole('button', { name: new RegExp(`^${T('Standard|block')}`) })).toHaveAttribute('aria-pressed', 'false');
-  const fold = item.locator('details.fold').filter({ hasText: T('In templates') });
+  const fold = item.locator('details.fold[data-fold="templates"]'); // changed on purpose (Noah «1-5a» 20.12.2026): «Mehr Angaben» holds every row, so the row is named by its key
   await expect(fold.locator('summary')).toContainText(`0 · ${T('on the current trip')}`);
   await fold.locator('summary').click();
   await expect(fold).toContainText(T('Trip "{name}"', { name: 'test_data_gtp_ Tour' }));
