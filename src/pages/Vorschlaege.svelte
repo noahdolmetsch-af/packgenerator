@@ -45,6 +45,7 @@
   import { MASS, massOf, withStep, massCount, massFn, massCounts, massNames } from '../lib/vorschlaege/mass.js';
   import { anstiegeOfTour } from '../lib/vorschlaege/anstiege.js';
   import Technik from '../lib/vorschlaege/Technik.svelte';
+  import Stimmen from '../lib/vorschlaege/Stimmen.svelte';
   import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
   import Einkehr from '../lib/vorschlaege/Einkehr.svelte';
   import { tourOfTrip, isOwnId, tripIdOf } from '../lib/route/eigene.js'; // «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026)
@@ -902,6 +903,10 @@
       </section>
     </CardFold>
 
+    <CardFold id="vs:stimmen" label={t('More voices')} hint={t('Komoot, Waymarked Trails and the map')} keep keepMounted>
+      <Stimmen tour={open} />
+    </CardFold>
+
     {#if !isOwn}
     <section class="ich-sec" aria-labelledby="vs-why" data-vs-why>
       <details class="card pad whybox" open>
@@ -936,6 +941,7 @@
       <button type="button" class="btn" onclick={() => keepDream(open)} data-vs-dream><Sparkles size={16} aria-hidden="true" />{t('Keep as a dream')}</button>
       {/if}
       <button type="button" class="btn" onclick={() => gpx(open)} data-vs-gpx><Download size={16} aria-hidden="true" />{t('Save GPX')}</button>
+      {#if isOwn && open?.source}<a class="btn" href={open.source.url} target="_blank" rel="noopener noreferrer" data-vs-source><ExternalLink size={16} aria-hidden="true" />{t('Source: {name}', { name: open.source.name })}</a>{/if}
       {#if original}<a class="btn" href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original><ExternalLink size={16} aria-hidden="true" />{t('View original')}</a>{/if}
       {#if !isOwn}<button type="button" class="btn" onclick={() => hideTour(open)} data-vs-hide><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>{/if}
     </div>

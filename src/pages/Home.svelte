@@ -11,6 +11,7 @@
   import { ORDER_KEY, isCustom, normOrder, orderRecord, arrange, startOrder, moveStep, moveEdge, hidePart, showPart, isTileId, nameOf as partName } from '../lib/home/order.js';
   import { defaultParts, infoOf } from '../lib/home/teile.js';
   import { setHeute } from '../lib/home/heute/kontext.js';
+  import { skiTourToday } from '../lib/ski/tourtag.js'; // «Der Tourtag»: the ski tour of today stands on top (bausteine/SkiTourtag.svelte)
   import { dockedRows } from '../lib/home/heute/jetzt.js';
   import { UNDO_MS } from '../lib/ui/undo.js';
   import DueToday from '../lib/home/DueToday.svelte';
@@ -301,7 +302,10 @@
   const mundart = $derived(ops.mundart && wx && !night ? mundartFor(wx, today) : null); // «Wetter-Sprüche auf Mundart» (Idee 27)
   // «Paket G» (Noah 03.11.2026 «a»): the picture on top shows the next trip still to come and its countdown
   const bildTrip = $derived(loaded ? soonTrips(trips, today)[0] ?? null : null);
-  const bild = $derived(bildTrip ? bildOf(bildTrip, today) : null);
+  // «Der Tourtag» (Noah 19.12.2026 «1-5a», Frage 4; with the Heute thread): on the day of a ski tour the block SkiTourtag names it on top, so
+  // «My tour» and its picture give way for that trip and the rules that hang on tourOnce treat the tour as shown. Reads only trips and today.
+  const skiOwnsTour = $derived(loaded && !!bildTrip && skiTourToday(trips, today)?.id === bildTrip.id);
+  const bild = $derived(bildTrip && !skiOwnsTour ? bildOf(bildTrip, today) : null);
   const shortDate = $derived(now.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }));
   const dateLine = $derived([now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }), place?.name?.split(',')[0]].filter(Boolean).join(' · '));
 
@@ -636,11 +640,11 @@
     import('../lib/tourpfad/kontext.js').then((m) => m.loadTourExtra($state.snapshot(tr), day)).then((x) => live && (tourExtra = x)).catch(() => {}); // offline and the part not loaded yet: the card simply stays without the extras
     return () => (live = false);
   });
-  const meineCard = $derived(bildTrip ? meineTour(bildTrip, { today, debriefDone: debriefs.some((d) => d.tripId === bildTrip.id && d.status === 'done'), ...tourExtra }, { prep: tourPrep, ohne: careInJetzt ? ['velo'] : [] }) : null);
+  const meineCard = $derived(bildTrip && !skiOwnsTour ? meineTour(bildTrip, { today, debriefDone: debriefs.some((d) => d.tripId === bildTrip.id && d.status === 'done'), ...tourExtra }, { prep: tourPrep, ohne: careInJetzt ? ['velo'] : [] }) : null);
   // «Tour nur einmal» (Noah 17.11.2026 «1-5a»): while «My tour» is on Today, the sentence, the chip and «Your moment» do not say the same about the same tour
   // the picture sits in the card «My tour» while that card names the tour (Noah 17.11.2026 «1-5a», step 3)
   const bildInCard = $derived(!!ops.heutebild && !!bild && on('meinetour') && !!meineCard);
-  const tourOnce = $derived(on('meinetour') && !!meineCard && !!bildTrip);
+  const tourOnce = $derived((on('meinetour') && !!meineCard && !!bildTrip) || skiOwnsTour);
   const momentHere = $derived(momentOf({ today, hour: now.getHours(), weekday: now.getDay(), trips, debriefDone: (tr) => debriefs.some((d) => d.tripId === tr.id && d.status === 'done'), careDue: due.points, inbox: notes.length }));
   const momentOnce = $derived(tourOnce && !!momentHere.trip); // «Your moment» is about the tour: «My tour» says it
   const prep = $derived.by(() => {

@@ -1,5 +1,5 @@
 // Impeccable runde 2 (Noah 18.10.2026 21:46 «alle vorschläge aus allen dokumenten angenommen»), Gruppe 2 Material:
-// - Material 2: nothing chosen at the start; the right column shows the calm card «Teil antippen»; on «Einkauf» a wish
+// - Material 2: nothing chosen at the start (since Material einfacher 20.12.2026 without the card «Teil antippen»); on «Einkauf» a wish
 //   there shows «Preis», «Warum auf der Liste» and «Gekauft: zu meinem Material».
 // - Material 3: the numbers once (the head line; the tiles only in a filtered view); «Sortiert», «Liste | Karten»,
 //   «Auswählen» and «Kompakt | Mit Tasche» in one line; on a phone the two toggles are in «Sortieren und filtern»
@@ -24,14 +24,14 @@ async function openGear(page, context, info, hash = '#/gear', display = 'list') 
 test('Material 2: the right column waits for a tap; a wish shows price, why and Bought', async ({ page, context }, info) => {
   test.skip(!desktop(info), 'the right column is for the computer');
   await openGear(page, context, info);
-  const none = page.getByRole('complementary', { name: 'Teil antippen' });
-  await expect(none).toContainText('Rechts erscheint, wie oft es dabei war, sein Jahr auf Tour und leichtere Alternativen.');
+  // Material einfacher (Noah «1a» 20.12.2026, changed on purpose): no dashed card «Teil antippen» any more; the column waits with «Springen zu»
+  await expect(page.getByRole('complementary', { name: 'Teil antippen' })).toHaveCount(0);
   // Material aufräumen (23.11.2026, changed on purpose): no views card under it, the views are the menu «Ansicht»
   await expect(page.locator('.vcard')).toHaveCount(0);
 
   // Einkauf: a tap on a wish fills the column with its price and why, and «Gekauft» moves it with Undo
   await page.goto('./#/gear?view=wish');
-  await expect(page.getByRole('complementary', { name: 'Teil antippen' })).toContainText('warum es auf der Liste steht');
+  await expect(page.getByRole('complementary', { name: 'Teil antippen' })).toHaveCount(0);
   const wish = page.getByRole('region', { name: 'Wunschliste' });
   await wish.locator('li.fr > button:not(.btn)', { hasText: 'Ultralight tarp' }).click();
   await expect(page.locator('dialog[open]')).toBeVisible();
@@ -52,22 +52,27 @@ test('Material 3: the numbers once, the controls in one line, Display in the she
   await openGear(page, context, info);
   // Gesamttest 20.10.2026 Design 1 (changed on purpose): the head is one line of words, the numbers stand once in the tiles
   await expect(page.locator('[data-gear-sub]')).toHaveText('Alles, was du hast: wiegen, ordnen, aus Touren lernen.');
-  await expect(page.locator('.vstats')).toHaveCount(1);
-  await expect(page.locator('.vstats')).toContainText('Teile');
-  // a filtered view keeps its own numbers (on a computer)
+  // Material einfacher (Noah «1a» 20.12.2026, changed on purpose): no tiles; the weight stands once, as a line of words, on a phone and a computer
+  await expect(page.locator('.vstats')).toHaveCount(0);
+  await expect(page.locator('[data-gear-line]')).toContainText('gewogen');
+  // a filtered view keeps the line
   await (await openViews(page)).getByRole('group', { name: 'Ansichten' }).getByRole('button', { name: /^Favoriten/ }).click();
-  if (desktop(info)) await expect(page.locator('.vstats')).toBeVisible();
+  await expect(page.locator('[data-gear-line]')).toBeVisible();
   await (await openViews(page)).getByRole('group', { name: 'Ansichten' }).getByRole('button', { name: /^Alle/ }).click();
-  // «Material aufräumen» (changed on purpose): the link «… ohne Gewicht · jetzt wiegen» is gone; «Gewichte erfassen» (with the number) is in «…», «Ungewogen» in «Ansicht»
-  await expect(page.getByRole('button', { name: /ohne Gewicht · jetzt wiegen$/ })).toHaveCount(0);
+  // «Material aufräumen» (changed on purpose): «Gewichte erfassen» (with the number) is in «…», «Ungewogen» in «Ansicht»
   await expect((await openTools(page)).locator('[data-gear-quick-item="weigh"] .badge')).toBeVisible();
 
   const line = page.locator('.metaline');
   if (desktop(info)) {
-    // one line: sorted, list or cards, select, compact or with bag
-    for (const el of [line.getByText(/^Sortiert:/), line.getByRole('group', { name: 'Zeigen als' }), line.getByRole('button', { name: 'Auswählen' }), line.getByRole('group', { name: 'Tasche zeigen' })]) await expect(el).toBeVisible();
-    const ys = await Promise.all([line.getByRole('group', { name: 'Zeigen als' }), line.getByRole('group', { name: 'Tasche zeigen' }), line.getByRole('button', { name: 'Auswählen' })].map(async (l) => { const b = await l.boundingBox(); return b.y + b.height / 2; }));
-    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(12);
+    // Material einfacher (changed on purpose): one line, the weight and «Auswählen»; sort and display live in «Sortieren und filtern»
+    await expect(line.getByRole('button', { name: 'Auswählen' })).toBeVisible();
+    for (const g of ['Zeigen als', 'Tasche zeigen']) await expect(page.getByRole('group', { name: g })).toHaveCount(0);
+    await expect(line.getByText(/^Sortiert:/)).toHaveCount(0);
+    await openSortSheet(page);
+    const sheet = page.getByRole('dialog', { name: 'Sortieren und filtern' });
+    await expect(sheet.getByRole('group', { name: 'Zeigen als' }).getByRole('button', { name: 'Tabelle' })).toBeVisible();
+    await expect(sheet.getByRole('group', { name: 'Tasche zeigen' })).toBeVisible();
+    await sheet.locator('.x').click();
   } else {
     // a phone: sorted and select on the line, the two toggles in the sheet
     await expect(line.getByRole('button', { name: 'Auswählen' })).toBeVisible();

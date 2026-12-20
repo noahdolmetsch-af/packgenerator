@@ -544,9 +544,13 @@ test('PF08: star an item, open the favourites on Today, reload: one tap, kept, r
   const rec = record('PF08', info, page);
   await page.goto('./#/gear');
   await page.getByRole('searchbox', { name: T('Search gear') }).fill('Multitool');
-  const star = page.getByRole('button', { name: T('Mark as favourite') }).first();
+  // Material einfacher (Noah «2a» 20.12.2026, changed on purpose): the star shows only at favourites; a computer shows the empty one on hover
+  // (one tap), a phone marks it through the row menu «…»
+  const onPhone = info.project.name === 'phone';
+  if (onPhone) await page.locator('li.gr button.dots').first().click();
+  const star = onPhone ? page.locator('dialog.rowmenu').getByRole('button', { name: T('Mark as favourite') }) : page.getByRole('button', { name: T('Mark as favourite') }).first();
   await rec.click(star);
-  await rec.check('one tap marks it (★, saved)', async () => {
+  await rec.check(onPhone ? 'the row menu marks it (★, saved)' : 'one tap marks it (★, saved)', async () => {
     await expect(page.getByRole('button', { name: T('Remove from favourites') }).first()).toHaveAttribute('aria-pressed', 'true', { timeout: 2000 });
     await expect.poll(async () => (await table(page, 'items')).find((i) => i.id === id('WZ01')).favorite, { timeout: 3000 }).toBe(true);
   });

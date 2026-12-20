@@ -8,7 +8,12 @@
    * «Diagramme zum Antippen» (Noah 27.10.2026 «1-5 a»): the minutes per week and per month are the shared bar chart:
    * an axis in minutes, the exact minutes when pointing, a tap opens the week or month, «As table» lists them.
    */
-  import { ChevronLeft, ChevronRight, Clock, Bell, Flower2 } from '@lucide/svelte';
+  import { ChevronLeft, ChevronRight, Clock, Bell, Flower2, Leaf } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
+  import { db } from '../../lib/db.js';
+  import { RUHE_KEY } from '../../lib/ruhe/anlass.js';
+  import { learned, ruheRows } from '../../lib/ruhe/uebung.js';
+  import { readRows } from '../../lib/flow/medpuls.js';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import SportReiter from '../../lib/flow/SportReiter.svelte';
   import BarChart from '../../lib/charts/BarChart.svelte';
@@ -22,7 +27,7 @@
   import { tplName, artName, monthWord, timeShort } from '../../lib/flow/hobby/words.js';
   import { dayShort, wd } from '../../lib/flow/words.js';
   import { localDay } from '../../lib/localday.js';
-  import { t, locale } from '../../lib/i18n.svelte.js';
+  import { t, num, locale } from '../../lib/i18n.svelte.js';
 
   let { actId = 'meditation' } = $props();
   const today = localDay();
@@ -55,6 +60,22 @@
     return a ? artName(a) : '';
   };
   const help = $derived(helps(inP.length >= 4 ? inP : rows, kindName));
+  // «Meditation merkt, wann Ruhe guttut» (Noah «1a 2a 3a 4b 5b», Schritt 2): per reason of the calm days, the exercise that did best on such days
+  const rq = liveQuery(async () => ({ rec: (await db.settings.get(RUHE_KEY))?.value ?? null, pulse: await readRows(db).catch(() => []) }));
+  const ruhe = $derived(data && $rq ? ruheRows(learned({ rec: $rq.rec, sessions: data.sessions.filter((s) => s.actId === actId), pulse: $rq.pulse })) : []);
+  const REASON_ROW = { night: 'After a short night', hrv: 'On days with a low HRV', pulse: 'On days with a high resting pulse', akku: 'On days with a low battery', week: 'After a busy week', tour: 'The evening before a tour' };
+  const exName = (ex) => {
+    const x = tplOf(ex);
+    return x ? tplName(x) : ex?.startsWith('art:') ? kindName(ex.slice(4)) : '';
+  };
+  const ruheSub = (r) =>
+    [
+      exName(r.ex) ? t('«{name}» · {n}×', { name: exName(r.ex), n: r.n }) : t('{n}×|ruhe', { n: r.n }),
+      r.depth != null ? t('Depth {d}', { d: num(r.depth) }) : '',
+      r.asked ? t('helped {y} of {n}', { y: r.yes, n: r.asked }) : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
   const notes = $derived(inP.filter((r) => r.note).slice(0, 4));
   const kinds = $derived(data ? artsOf(data.arts).all : []);
   const tpls = $derived(sortTemplates(data?.tpls ?? []));
@@ -161,9 +182,13 @@
         {#each help as h (h.id)}
           {@const Icon = HELP_ICON[h.id]}
           <div class="opt" data-help={h.id}><span class="ri" aria-hidden="true"><Icon size={18} /></span><span class="rt"><b>{t(h.key)}</b><small>{t(h.sub, h.vars)}</small></span></div>
-        {:else}
-          <p class="hint">{t('After a few sessions with depth and time, this shows what goes with deeper or longer sessions.')}</p>
         {/each}
+        {#each ruhe as r (r.kind)}
+          <div class="opt" data-help-ruhe={r.kind}><span class="ri" aria-hidden="true"><Leaf size={20} /></span><span class="rt"><b>{t(REASON_ROW[r.kind])}</b><small>{ruheSub(r)}</small></span></div>
+        {/each}
+        {#if !help.length && !ruhe.length}
+          <p class="hint">{t('After a few sessions with depth and time, this shows what goes with deeper or longer sessions.')}</p>
+        {/if}
       </section>
 
       <section class="surf pad" aria-labelledby="rv-notes">

@@ -10,6 +10,7 @@
    * (route/RouteClimbs.svelte).
    */
   import { readRouteFile, routeFromGpx, splitRoute } from '../route/fromgpx.js'; // «Neue Quellen» 20.10.2026: with the GPX waypoints
+  import { rwgpsSource } from '../route/quelle.js';
   import PasstHier from '../ui/PasstHier.svelte';
   import LinkRow from '../ui/LinkRow.svelte';
   import RouteCheck from '../route/RouteCheck.svelte';
@@ -103,7 +104,7 @@
   const useChanged = (r) => onchange((tr) => ({ route: r }));
   const usePending = () => (pending && useRoute(pending.route), (pending = null));
   // «Neue Quellen» 20.10.2026: the GPX of a Ride with GPS link, read like a file
-  const fromLink = (text, file) => ((msg = ''), offer(routeFromGpx(text, file)));
+  const fromLink = (text, file, ref) => ((msg = ''), offer(routeFromGpx(text, file, rwgpsSource(ref))));
 </script>
 
 <!-- «Tour planen mit GPX» (Noah 20.10.2026 «3a und b»): the fine profile coloured by gradient and every

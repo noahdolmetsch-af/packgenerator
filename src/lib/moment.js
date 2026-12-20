@@ -169,7 +169,7 @@ const LISTED_MOMENTS = {
     'f.account', 'f.appmap', 'f.privacy', 'f.camera', 'f.autobackup', 'f.tidy', 'f.tour', 'f.firststart',
     'f.playground', 'f.shortcuts', 'f.ownvalues', 'f.ownreminders', 'f.listsmore', 'f.push',
     'f.theme', 'f.uisize', 'f.custompage', 'f.explain', 'f.connections', 'f.owncal', 'f.notestasks',
-    'f.fitbitold', 'f.alerts', 'f.backuplock', 'f.yearcheck', 'f.suggestoff', 'f.hintquiet', 'f.tipweek', 'f.comeback',
+    'f.fitbitold', 'f.alerts', 'f.backuplock', 'f.yearcheck', 'f.suggestoff', 'f.hintquiet', 'f.tipweek', 'f.heutelebt', 'f.comeback',
     'f.helpsearch', 'f.news', 'f.workspace', 'f.calmview', 'f.pushbudget', 'f.notforme', 'f.selten', 'f.sources',
     'f.hiddenall', 'f.miniapps', 'f.ruhig',
   ],

@@ -12,7 +12,6 @@
    */
   import FavStar from './FavStar.svelte';
   import ItemThumb from '../ui/ItemThumb.svelte'; // «Teil per Foto»: the small photo before the name
-  import Dots from './Dots.svelte';
   import { db } from '../db.js';
   import { BAG, formatWeight, itemWeight } from '../gear.js';
   import { direction, release, drag, leftActions, ACTION_W } from './swipe.js';
@@ -110,6 +109,8 @@
     close();
     fn(item);
   };
+  // along on how many debriefed trips of the last 12 months (used, not used or without an answer)
+  const alongN = $derived((u?.dots ?? []).filter((d) => d === 'used' || d === 'unused' || d === 'open').length);
 </script>
 
 <li class="fr gr noswipe" class:open={rest !== 0} class:chosen={selected} data-item={item.id}>
@@ -139,12 +140,14 @@
     onpointercancel={cancel}
     onclickcapture={guardClick}
   >
-    <FavStar {item} describedby="gn-{item.id}" />
+    <!-- Material einfacher (Noah «2a» 20.12.2026): the star only at favourites; on a computer the empty one shows on hover and focus, on a phone the row menu «…» marks it -->
+    <span class="fs" class:off={!item.favorite}><FavStar {item} describedby="gn-{item.id}" /></span>
     <ItemThumb {item} slot={photoSlot} />
     <button type="button" class="main" onclick={() => onopen(item)}>
       <span class="nm" id="gn-{item.id}">{nameOf(item)}{#if item.qty > 1}<small> × {item.qty}</small>{/if}</span>
       {#if showBag || u?.last || lent}<span class="sub">{#if lent}<span class="lent">{t('Lent to {person}', { person: lent.person })}</span>{#if showBag || u?.last}{' · '}{/if}{/if}{#if showBag}<span class="bg">{BAG[item.defaultBag] ? t(BAG[item.defaultBag]) : '–'}</span>{/if}{#if showBag && u?.last}{' · '}{/if}{#if u?.last}<span class="last">{t('last: {trip}', { trip: u.last.title })}</span>{/if}</span>{/if}
-      {#if u?.dots?.length}<span class="dw"><Dots dots={u.dots} /></span>{/if}
+      <!-- Material einfacher (Noah 20.12.2026): a word instead of the row of dots; the dots stay in the item (right column, «Sein Jahr auf Tour») -->
+      {#if alongN}<span class="dw along" title={t('Along on {a} of {b} trips in the last 12 months', { a: alongN, b: u.dots.length })}>{t('{n}× along', { n: alongN })}</span>{/if}
       {#if item.weightG == null}<span class="w num nw"><span aria-hidden="true">–</span><span class="sr">{t('not weighed')}</span></span>{:else}<span class="w num">{formatWeight(itemWeight(item))}</span>{/if}
     </button>
     {#if !touch}
@@ -226,10 +229,28 @@
   .dw {
     display: none;
   }
+  .fs {
+    display: inline-flex;
+  }
+  .fs.off {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .face:hover .fs.off,
+    .face:focus-within .fs.off {
+      opacity: 1;
+    }
+  }
+  @media (pointer: coarse) {
+    .fs.off {
+      visibility: hidden;
+    }
+  }
   @media (min-width: 720px) {
     .main {
-      /* the dots at most 108 px wide (they wrap into a second row with many trips), the name keeps its room */
-      grid-template-columns: minmax(0, 1fr) minmax(0, 108px) 72px;
+      /* «5× dabei» in its own narrow column, the name keeps its room */
+      grid-template-columns: minmax(0, 1fr) minmax(0, 88px) 72px;
     }
     .dw {
       display: inline-flex;
@@ -237,6 +258,10 @@
       grid-column: 2;
       grid-row: 1 / span 2;
       min-width: 0;
+      align-self: center;
+      color: var(--ink-2);
+      font-size: var(--fs-small);
+      white-space: nowrap;
     }
     .w {
       grid-column: 3;

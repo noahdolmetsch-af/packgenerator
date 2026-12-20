@@ -50,8 +50,9 @@ test('M1: the list first in one card, one toolbar, the views as a card', async (
   await menu.locator('summary').click();
   await expect(menu.locator('.vpanel')).toBeHidden();
   if (desktop(info)) {
-    // Impeccable runde 2 (Material 2, changed on purpose): nothing chosen at the start, a calm card says what a tap shows
-    await expect(page.getByRole('complementary', { name: 'Teil antippen' })).toContainText('sein Jahr auf Tour und leichtere Alternativen');
+    // Impeccable runde 2 (Material 2, changed on purpose): nothing chosen at the start
+    // Material einfacher (Noah «1a» 20.12.2026, changed on purpose): no dashed card «Teil antippen» any more
+    await expect(page.getByRole('complementary', { name: 'Teil antippen' })).toHaveCount(0);
     await expect(page.getByRole('complementary', { name: 'Bike computer' })).toHaveCount(0);
     // a row of the list opens the item as before and becomes the chosen one (SL2, changed on purpose: the
     // categories start closed on a computer too, «Expand all» opens them)
