@@ -21,10 +21,12 @@ test('Tour page: link to the original, does it fit me, a stop on the way with a 
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
   let asked = 0;
+  const pieces = new Set();
   await context.route(/overpass/, (r) => {
     // the technique strip asks the same servers for the ground of the tour: only the question for the places counts here
     if (!(r.request().postData() ?? '').includes('alpine_hut')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
     asked++;
+    pieces.add(r.request().postData()); // the places are asked in pieces of about 15 km (Noah 20.12.2026): every piece once
     const [a, b] = [at(0.5), at(0.25)];
     return r.fulfill({
       contentType: 'application/json',
@@ -70,7 +72,9 @@ test('Tour page: link to the original, does it fit me, a stop on the way with a 
   await expect(ek.locator('[data-vs-ek-stop]').nth(1).locator('[data-vs-ek-state]')).toHaveAttribute('data-vs-ek-state', 'open');
   await expect(ek.locator('a[href^="tel:"]')).toHaveCount(1);
   await expect(page.locator('[data-map-spot^="node/"]')).toHaveCount(2);
-  expect(asked).toBe(1);
+  expect(asked).toBe(pieces.size);
+  expect(asked).toBeGreaterThan(0);
+  const askedFirst = asked;
 
   // two ways: the short one turns round at the stop in the middle
   await expect(ek.locator('[data-vs-ek-variant]')).toHaveCount(2);
@@ -83,7 +87,8 @@ test('Tour page: link to the original, does it fit me, a stop on the way with a 
   await page.reload();
   await ready(page);
   await expect(page.locator('[data-vs-einkehr] [data-vs-ek-stop]')).toHaveCount(2);
-  expect(asked).toBe(1);
+  expect(asked).toBe(pieces.size); // no new question after the reload
+  expect(asked).toBe(askedFirst);
   expect(errors).toEqual([]);
   await page.screenshot({ path: info.outputPath('einkehr.png'), fullPage: true });
 });
