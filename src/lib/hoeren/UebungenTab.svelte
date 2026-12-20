@@ -42,7 +42,7 @@
     }
   });
   async function enter() {
-    const id = await enterAsMeditation(ue.startedAt, ranSeconds());
+    const id = await enterAsMeditation(ue.startedAt, ranSeconds(), ue.ex?.id ?? null);
     if (!id) return;
     entered = true;
   }

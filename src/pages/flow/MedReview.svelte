@@ -13,6 +13,7 @@
   import { db } from '../../lib/db.js';
   import { RUHE_KEY } from '../../lib/ruhe/anlass.js';
   import { learned, ruheRows } from '../../lib/ruhe/uebung.js';
+  import { guidedOf } from '../../lib/ruhe/gefuehrt.js';
   import { readRows } from '../../lib/flow/medpuls.js';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import SportReiter from '../../lib/flow/SportReiter.svelte';
@@ -66,7 +67,8 @@
   const REASON_ROW = { night: 'After a short night', hrv: 'On days with a low HRV', pulse: 'On days with a high resting pulse', akku: 'On days with a low battery', week: 'After a busy week', tour: 'The evening before a tour' };
   const exName = (ex) => {
     const x = tplOf(ex);
-    return x ? tplName(x) : ex?.startsWith('art:') ? kindName(ex.slice(4)) : '';
+    const g = guidedOf(ex); // a guided exercise of Hören (Schritt 3)
+    return x ? tplName(x) : g ? t(g.name) : ex?.startsWith('art:') ? kindName(ex.slice(4)) : '';
   };
   const ruheSub = (r) =>
     [

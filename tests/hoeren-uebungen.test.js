@@ -66,5 +66,8 @@ describe('for the meditation page', () => {
     expect(rec.entry).toMatchObject({ actId: MED_ACT, day: '2026-12-16', min: 5, via: 'timer' });
     expect(rec.session).toMatchObject({ art: 'guided', min: 5, sec: 300, target: 5 });
     expect(medRecords(at, 30)).toBe(null);
+    // «Meditation merkt, wann Ruhe guttut», Schritt 3: the session keeps which exercise it was
+    expect(rec.session.guided).toBeUndefined();
+    expect(medRecords(at, 300, at + 300e3, 'box').session).toMatchObject({ art: 'guided', guided: 'box' });
   });
 });
