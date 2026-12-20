@@ -20,8 +20,9 @@
   import { pl, toggle } from './player.svelte.js';
   import { ytOf, looksLikeYoutube, newVideo, withVideo, withVideoRenamed, withoutVideo, ytStage, podStage, ytSearchUrl, videoTopics } from './videos.js';
   import { topicVideos, findVideoEpisodes } from './videos-api.js';
+  import { watchOf } from './favoriten.js';
 
-  let { st, onput } = $props();
+  let { st, onput, hash = '' } = $props();
   const mine = $derived(st.videos ?? []);
   const topics = $derived(videoTopics(st));
 
@@ -33,6 +34,16 @@
   }
   $effect(() => {
     if (pl.playing) untrack(() => (stage = null));
+  });
+  // from the tab «Favourites» (#/hoeren?tab=videos&watch=<id>): that video of yours plays on top, once per address
+  let watched = '';
+  $effect(() => {
+    const id = watchOf(hash);
+    if (!id || id === watched) return;
+    const v = mine.find((x) => x.id === id);
+    if (!v) return;
+    watched = id;
+    untrack(() => watch(ytStage(v)));
   });
 
   // video podcasts for the topics (asked once a few hours)
