@@ -51,6 +51,8 @@ export const PASST_HIER = {
   push: ['f.pushbudget', 'f.notforme'],
   // Ich › Erkenntnisse: what belongs to an insight, the days that do not fit, a test with an end (PR 7)
   insights: ['f.counterdays', 'f.specialdays', 'f.experiment', 'f.weiss'],
+  // Auswerten › Gut tut › Meine ideale Woche (Noah «1-5a» 19.12.2026): the week plan it goes into, and where the patterns are
+  idealwoche: ['f.weekplan', 'f.insights', 'f.wohl'],
   // Ich › Was die App weiss: where the lines come from, and what feels good to you
   weiss: ['f.wohl', 'f.counterdays'],
   // Ich › Wi gaht's?: what an answer meant, a talk prepared from your own values (PR 7)
