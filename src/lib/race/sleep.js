@@ -143,8 +143,11 @@ export function eveningTarget({ plan = null, km = 0, now = Date.now(), kmh = 18 
   return { km: Math.round(km + ((at - now) / 36e5) * (kmh > 0 ? kmh : 18)), at, planned: false };
 }
 
-/** The afternoon: from 12:00 local time (the box shows the hotels from then on). */
-export const isAfternoon = (now) => Number(localOf(now).slice(11, 13)) >= 12;
+/** The afternoon and the night after it: from 12:00 until 05:00 local time (the box shows the hotels from then on; after midnight you still look for a bed, Noah 20.12.2026). */
+export const isAfternoon = (now) => {
+  const h = Number(localOf(now).slice(11, 13));
+  return h >= 12 || h < 5;
+};
 
 /**
  * Hotels within rangeKm of the evening target, nearest first (at most n), with the arrival and what the
