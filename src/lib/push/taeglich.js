@@ -67,6 +67,21 @@ export const DAILY = [
     url: '#/week',
     skip: (day, data) => typeof data?.weekPlanned === 'string' && data.weekPlanned >= addDays(day, 1),
   },
+  // «Sonntag wiegen» (Noah «1-5a» 19.12.2026, Frage 4a, Thread «Lücken in meinen Daten erfassen»): Sunday 08:00, step on the scale once a week.
+  // Not when the last 7 days have a weight already (your own entry or the watch's, read in push/client.js as `lastWeigh`)
+  {
+    id: 'weigh',
+    kind: 'weigh',
+    rec: 'weighRemind',
+    std: '08:00',
+    weekday: 0,
+    label: 'Weigh-in|daily',
+    hint: 'Every Sunday at the time you set (8:00 at the start): step on the scale. Not when the last 7 days have a weight.',
+    title: 'Weigh-in|reminder',
+    body: 'Sunday: time to step on the scale. One number, no rating.',
+    url: '#/me/weight',
+    skip: (day, data) => typeof data?.lastWeigh === 'string' && data.lastWeigh >= addDays(day, -6),
+  },
 ];
 export const DAILY_KINDS = new Set(DAILY.map((e) => e.kind));
 

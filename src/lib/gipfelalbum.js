@@ -7,7 +7,7 @@
  * fog-sea days every time.
  *
  *   albumYears(book, { fotos, acts, fogDays, sport }) → [{ year, cards }]   newest year first, a card in the year of its first visit
- *   cardOf(row, ctx) → { place, n, first, last, photo, temp, sky, stamps }
+ *   cardOf(row, ctx) → { place, n, first, last, photo, temp, code, sky, stamps }
  */
 import { placeRows, gbStars, visitFacts } from './gipfelbuch.js';
 import { sunTimes } from './blockplan.js';
@@ -67,6 +67,13 @@ export function stampsOf(row, { stars = [], acts = [], fogDays = [] } = {}) {
 export function skyOf(visit, { fogDays = [] } = {}) {
   if (!visit) return 'sun';
   if (fogDays.some((d) => d.date === visit.day)) return 'fog';
+  // the weather code of the day (gipfelwetter.js, WMO): fog, snow, rain, drizzle and thunderstorm
+  const code = visit.wx?.code;
+  if (Number.isInteger(code)) {
+    if (code === 45 || code === 48) return 'fog';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+    if (code >= 51) return 'rain';
+  }
   if (visit.wx?.mm > 0) return 'rain';
   if (isWinter(visit.day)) return 'snow';
   return 'sun';
@@ -100,7 +107,9 @@ export function cardOf(row, { fotos = {}, acts = [], fogDays = [], stars = [] } 
       break;
     }
   }
-  return { place: row.place, n: row.n, first: row.first, last: row.last, photo, temp, sky: skyOf(newest[0], { fogDays }), stamps: stampsOf(row, { stars, acts, fogDays }) };
+  // the WMO code of the newest visit that has one: the symbol beside the temperature (null: the thermometer)
+  const code = newest.find((v) => Number.isInteger(v.wx?.code))?.wx.code ?? null;
+  return { place: row.place, n: row.n, first: row.first, last: row.last, photo, temp, code, sky: skyOf(newest[0], { fogDays }), stamps: stampsOf(row, { stars, acts, fogDays }) };
 }
 
 /** The album: the cards by the year of their first visit, newest year first, in a year the newest first. */
@@ -123,5 +132,6 @@ export function cardsById(book, ctx = {}) {
   return new Map(placeRows(book).map((row) => [row.place.id, cardOf(row, { ...ctx, stars })]));
 }
 
-/** How many open places a collection page shows before «Show all» (a page of 48 four-thousanders stays short). */
-export const SLOTS_FIRST = 24;
+/** How many open places a collection page shows before «Show all» (a page of 48 four-thousanders stays short;
+ * 24 made the phone page 4000 px long, design test 20.12.2026 F-18, Noah «ok»). */
+export const SLOTS_FIRST = 6;

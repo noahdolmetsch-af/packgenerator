@@ -69,6 +69,7 @@ test('Tour planen: avalanche problems, Before the tour, White Risk links and the
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page, context, info, `#/ski/plan/${ID}`);
+  await page.locator('[data-evening-row]').click(); // the day before at 09:00 «Am Vorabend» is still one closed row
 
   // the four White Risk pages Noah named
   const links = page.locator('[data-whiterisk] a');
@@ -126,6 +127,7 @@ test('Tour planen: avalanche problems, Before the tour, White Risk links and the
 
 test('Tour planen without a route has no steepness card and stays quiet', async ({ page, context }, info) => {
   await open(page, context, info, `#/ski/plan/${ID}`);
+  await page.locator('[data-evening-row]').click();
   await expect(page.locator('[data-plan="problems"]')).toBeVisible();
   await page.evaluate(async (id) => {
     const req = indexedDB.open('pack-generator');
@@ -136,6 +138,7 @@ test('Tour planen without a route has no steepness card and stays quiet', async 
     db.close();
   }, ID);
   await page.reload();
+  await page.locator('[data-evening-row]').click();
   await expect(page.locator('[data-plan="problems"]')).toBeVisible();
   await expect(page.locator('[data-plan="steep"]')).toHaveCount(0);
 });
@@ -172,5 +175,34 @@ test('Tour planen: timetable to the start and back puts times into the plan only
   const off = page.locator('[data-plan="offline"]');
   await off.locator('summary').click();
   await expect(off.locator('button').first()).toBeVisible({ timeout: 20000 });
+  expect(errors).toEqual([]);
+});
+
+test('Tour planen: Fill in the times works back from the train, never sets the turnaround, and can be undone', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page, context, info, `#/ski/plan/${ID}`);
+  // «Jetzt» first: the morning with its button, before the train and the numbers
+  const morning = page.locator('[data-plan="morning"]');
+  await expect(morning.locator('[data-fill-times]')).toHaveText(T('Fill in the times'));
+  await page.locator('[data-f="time"]').fill('3:00');
+  await page.locator('[data-f="time"]').blur();
+  await morning.locator('[data-time="turnAt"]').fill('12:00');
+  await morning.locator('[data-time="turnAt"]').blur();
+  await expect.poll(async () => (await planOf(page)).timeMin).toBe(180);
+  await morning.locator('[data-fill-times]').click();
+  // first train 06:02 → 07:40, 400 m on foot and 15 minutes ready: ascent 08:05, peak 11:05; up 45 minutes before the train; last train back 18:40
+  await expect.poll(async () => (await planOf(page)).ascentAt).toBe('08:05');
+  expect(await planOf(page)).toMatchObject({ wakeAt: '05:15', leaveAt: '06:02', ascentAt: '08:05', peakPlanAt: '11:05' });
+  await expect(morning.locator('[data-time="wakeAt"]')).toHaveValue('05:15');
+  await expect(morning.locator('[data-time="trainAt"]')).toHaveValue('18:40');
+  await expect(morning.locator('[data-time="turnAt"]')).toHaveValue('12:00');
+  const toast = page.locator('.rtoast').filter({ hasText: T('Times filled in. The turnaround stays yours.') });
+  await toast.getByRole('button', { name: T('Undo') }).click();
+  await expect.poll(async () => (await planOf(page)).ascentAt).toBe('');
+  await expect(morning.locator('[data-time="trainAt"]')).toHaveValue('');
+  await expect(morning.locator('[data-time="turnAt"]')).toHaveValue('12:00');
+  // the car park: one row to the start check
+  await expect(page.locator('[data-plan-start]')).toHaveAttribute('href', `#/ski/start/${ID}`);
   expect(errors).toEqual([]);
 });

@@ -42,6 +42,8 @@ const ticks = (page) =>
   );
 
 test('a sentence about a trip opens «Hilf mir planen» filled in, with the rain', async ({ page, context }) => {
+  // the old line «Plan: …» with «Sag's einfach» switched off; switched on, the card «So verstanden» does the same (tests/e2e/sagseinfach.spec.js)
+  await context.addInitScript(() => localStorage.setItem('ops.sagseinfach', '0'));
   const errors = await open(page, context);
   const field = await searchField(page);
   await field.fill('3 Tage Bikepacking im Engadin, Regen angesagt');

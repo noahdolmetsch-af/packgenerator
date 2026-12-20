@@ -1225,7 +1225,7 @@ const LISTED = {
   },
   'f.hoeren': {
     on: null,
-    steps: ['Open Me › Listen.', 'Tap «Play» at an episode: it plays in the app, in the background too. The star keeps the show.', 'Tap «Topics and shows» to change the search words, the language and the words to leave out, or to add a topic.'],
+    steps: ['Open Me › Listen. Want more? «Browse» under the topics: Apple categories and charts, fyyd, SRF, ARD, Deutschlandfunk.', 'Tap «Play» at an episode: it plays in the app, in the background too. The star keeps the show.', 'Tap «Topics and shows» to change the search words, the language and the words to leave out, or to add a topic.'],
     example: 'Example: in the topic «Recovery and sleep» put «Golf» under «Leave out», and the page stops showing golf.',
   },
   'f.contracts': {
@@ -1719,6 +1719,11 @@ const LISTED = {
     on: 'A button under the results of a search of two words or more, when the AI on this device is loaded.',
     steps: ['Load the AI on this device once (Me › Appearance › Handling).', 'Search with two words or more.', 'Tap «Explain in words» under the results: two or three sentences sum up what was found.'],
     example: 'Example: «regen jacke packen» → a short summary of the jackets and the packing list found.',
+  },
+  'f.sagseinfach': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['Write or say one sentence about a trip in the search.', 'Check «Understood like this»: day, kind, place, km, bike.', 'Tap «Create trip»: New trip opens with it filled in.'],
+    example: 'Example: «samstag skitour Piz Beverin» → Sat. · Ski touring · Piz Beverin · Day ride.',
   },
   'f.aiprojects': {
     on: null,

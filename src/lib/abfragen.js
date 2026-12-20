@@ -76,6 +76,8 @@ const BASE_QUESTIONS = [
   q('erholung', 'sofa', 'Sofa or saddle: what is your body calling for today?', chips([['sofa', 'Sofa', 0], ['ratherSofa', 'rather sofa', 0.25], ['either', 'either', 0.5], ['ratherSaddle', 'rather saddle', 0.75], ['saddle', 'Saddle', 1]]), daily('08:00')),
   // Paket P «Was mir gut tut» (Noah 19.10.2026 «4a»): fixed in the evening check, each one can be switched off
   q('erholung', 'raeuber', 'What took energy from you today?', chips([['work', 'Work|drain'], ['screen', 'Screen|drain'], ['people', 'People|drain'], ['sleep', 'Little sleep|drain'], ['stress', 'Rush|drain'], ['weather', 'Weather|drain'], ['nothing', 'Nothing|drain']], { multi: true, note: true }), daily('20:00')),
+  // «Wie streng war dein Tag?» (Noah «1-5a» 19.12.2026, Frage 3a, Thread «Lücken in meinen Daten erfassen»): compared in Zusammenhänge with the night after
+  q('erholung', 'streng', 'How demanding was your day: easy-going or full throttle?', scale(), daily('20:00'), ['hand']),
   // 2 Spass
   q('spass', 'grinser', 'How many grins did the day have?', scale(), daily('20:00'), ['hand'], 'How much fun did you have?'),
   q('spass', 'emoji', 'Which emoji was your day today?', chips([['laugh', '😄'], ['cool', '😎'], ['crazy', '🤪'], ['sleepy', '😴'], ['upsideDown', '🙃'], ['starstruck', '🤩']], { style: 'emoji' }), daily('20:00')),
@@ -133,6 +135,8 @@ const BASE_QUESTIONS = [
   q('koerper', 'waage', 'What do the scales show today, without any judgement?', number('kg'), weekly(5, '08:00'), ['open'], 'Weight'),
   q('koerper', 'ruhepuls', 'How calmly does your heart beat in the morning?', number('bpm'), daily('07:00'), ['fitbit', 'hand'], 'Resting heart rate'),
   q('koerper', 'essen', 'How well did you eat: gourmet, petrol station or forgotten?', scale(), daily('20:00'), ['hand'], 'How well did you eat?'),
+  // «Spät gegessen» (Noah «1-5a» 19.12.2026, Frage 4a): asked in the morning about the evening before, so it stands on the same day as the night's sleep
+  q('koerper', 'spaet', 'Did you eat late yesterday, after 9 pm?', yesno([YES, NO]), daily('07:00'), ['hand']),
   q('koerper', 'wochenschlaf', 'How was your sleep this week overall?', scale(), weekly(0, '19:00'), ['hand'], 'Sleep of the week'),
   q('koerper', 'bildschirm', 'How many hours did a screen look at you today?', number('h'), daily('20:00'), ['only'], 'own question «Screen time»'),
 ];
@@ -226,6 +230,10 @@ export const ON_AT_START = new Set([
   'ziele.ziel', 'ziele.liegen',
   'erreicht.zufrieden', 'erreicht.ziel', 'erreicht.stolz',
   'koerper.waage', 'koerper.ruhepuls',
+  // Noah «1-5a» 19.12.2026 (Frage 4a, Thread «Lücken in meinen Daten erfassen»): the food of the day and a late dinner
+  'koerper.essen', 'koerper.spaet',
+  // Noah «1-5a» 19.12.2026 (Frage 3a): how demanding the day was
+  'erholung.streng',
 ]);
 
 /**

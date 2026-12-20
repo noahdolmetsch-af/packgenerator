@@ -95,6 +95,45 @@ export function momentOf({ now, today, cfg = null, answers = [], checks = [], sn
 }
 
 /**
+ * «Und gestern Abend?» (Noah «1-5a» 19.12.2026, Frage 2a, Thread «Lücken in meinen Daten erfassen»): when the evening questions of yesterday stayed
+ * open, the morning asks them once more for yesterday, so a missed evening is closed the next morning. Only in the morning until 12:00, only the
+ * two evening core questions (mood, satisfaction) that are switched on, only when you answered an evening question in the last 14 days (who never
+ * answers in the evening is not asked), never when yesterday evening put them away on purpose («Heute nicht»). «Nicht jetzt» puts them away for
+ * today (snooze key `gestern:<qid>`). The late answer is kept for yesterday with its own id (gesternId), without a time of day.
+ * → null or { day (yesterday), items: [{ q, done, value, skipped }], next, left }
+ */
+export const GESTERN_UNTIL_HOUR = 12;
+export const GESTERN_RECENT_DAYS = 14;
+export const gesternKey = (qid) => `gestern:${qid}`;
+export const gesternId = (qid, day) => `ab-gestern-${qid}-${day}`;
+export function gesternOf({ now, today, cfg = null, answers = [], checks = [], snooze = {} } = {}) {
+  if (!now || !today) return null;
+  if (momentPart(now) !== 'morning' || Number(String(now).slice(11, 13)) >= GESTERN_UNTIL_HOUR) return null;
+  const c = configOf(cfg);
+  if (isQuiet(snooze, now, roundsOf(c.rounds))) return null;
+  const yday = addDays(today, -1);
+  const rows = [...answers, ...fromChecks(checks)].filter((r) => r && r.value != null);
+  const from = addDays(today, -GESTERN_RECENT_DAYS);
+  const evening = new Set(CORE.evening);
+  if (!rows.some((r) => evening.has(r.qid) && r.day >= from && r.day < today)) return null;
+  const items = [];
+  for (const id of CORE.evening) {
+    const q = QUESTION[id];
+    if (!q || !settingOf(c, q).on) continue;
+    const mine = rows.filter((r) => r.day === yday && r.qid === id);
+    const late = mine.filter((r) => String(r.id ?? '').startsWith('ab-gestern-')).at(-1);
+    if (mine.length && !late) continue; // answered in the evening itself
+    const put = snooze?.[id];
+    if (!late && put && dayOf(put) === yday) continue; // put away yesterday evening on purpose
+    const away = snooze?.[gesternKey(id)];
+    items.push({ q, done: !!late, value: late?.value ?? null, skipped: !late && !!away && dayOf(away) >= today });
+  }
+  const open = items.filter((x) => !x.done && !x.skipped);
+  if (!open.length && !items.some((x) => x.done)) return null;
+  return { day: yday, items, next: open[0] ?? null, left: open.length };
+}
+
+/**
  * «Sofort sehen, was die Antwort bringt» (Noah 30.11.2026 «1-5a», Teil C): the series key of each core question in «Zusammenhänge»
  * (erkenntnisse.js) and the names of the values a waiting link can have. The names are the English sources the page Erkenntnisse already
  * translates; the own number questions (`own:<id>`) are named by their text, which the user typed.

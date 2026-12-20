@@ -170,6 +170,8 @@ watchSync(db);
 loadLists(db);
 watchLists(db);
 watchHelloButtons(); // Gruss B: names of own and renamed buttons in the history
+// «Zwei Knöpfe in der Morgen-Mitteilung» (Noah «1-5a» 19.12.2026): a tap on «Gut» or «Müde» waits in a small inbox until the app opens
+(globalThis.requestIdleCallback ?? ((f) => setTimeout(f, 800)))(() => import('./lib/push/inbox.js').then((m) => m.watchInbox()).catch(() => {}), { timeout: 3000 });
 
 // Ask the browser to keep our data even when the device runs low on space.
 // Without this, a browser may delete website data it considers unimportant.

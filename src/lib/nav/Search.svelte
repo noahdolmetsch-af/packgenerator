@@ -11,7 +11,12 @@
   import { TEMPLATES_KEY } from '../templates.js';
   import { commandActions, COMMAND_HREF, exactPage, exactPageNow, exactFeature, fold } from '../search.js';
   import { ops } from '../bedienung.svelte.js';
-  import { openTrip, addItem, openNew, openNote, quickRide, openData, openWear } from '../nav.js';
+  import { openTrip, addItem, openNew, openNote, quickRide, openData, openWear, newTrip } from '../nav.js';
+  import { sagOf, sayPlan } from '../suche/sagseinfach.js';
+  import { PLAN_KEY, nextSaturday } from '../assistent/plan.js';
+  import { DOMAIN } from '../domains.js';
+  import { NIGHT_CHOICES } from '../context.js';
+  import { dayLabel } from '../merken/when.js';
   import { sortBikes } from '../bikes.js';
   import { recordCare, undoCare } from '../home/care-tap.js';
   import { switchTips } from '../pageinfo/switchtips.js';
@@ -27,7 +32,7 @@
   import { findFeatures, FEATURE, FEATURES, FEATURE_GROUPS, featureHref } from '../features.js';
   import { wegText } from './seiten.js';
   import { goFeature } from '../know/featureRun.js';
-  import { helpAnswers, isQuestion } from '../clear/help.js';
+  import { isQuestion } from '../clear/frage.js';
   import { termsOf, SIMILAR_BELOW } from '../suche/verstehen.js';
   import { meaning, refreshMeaning } from '../localai/bedeutung.svelte.js'; // «Suche nach Bedeutung» (Noah «3a» 19.12.2026)
   import { meaningHits } from '../localai/bedeutung.js';
@@ -112,7 +117,19 @@
   const feats = $derived(q.trim().length >= 2 && !isQuestion(q) ? featsFound.rows.filter((f) => !groups.some((g) => (g.kind === 'page' || g.kind === 'setting') && g.rows.some((r) => r.title === f.title))).sort((a, b) => Number(fold(b.title) === fold(q.trim())) - Number(fold(a.title) === fold(q.trim()))).slice(0, 3).map((f) => ({ ...f, sub: wegText(featureHref(FEATURE[f.featureId]), t, f.sub) })) : []);
   // Paket Q Zusatz 2 (Noah «1-3 alle a»): a whole question («Wo stelle ich das Backup-Passwort ein?») that no
   // function fits word for word finds the functions that answer it, with their first step (instead of «Functions»).
-  const help = $derived(isQuestion(q) ? helpAnswers(q, t) : []);
+  // the answers (help.js with the how-to texts) load when the search is first opened or used, not with the start (thread «App kleiner und schlanker machen», 19.12.2026)
+  // without internet and without the stored app (a browser test with the service worker off) the import fails: no help rows then, no error,
+  // and the next use of the search tries again
+  let helpMod = $state(null);
+  let helpAsk = null;
+  $effect(() => {
+    if ((open || focused || q) && !helpMod && !helpAsk)
+      helpAsk = import('../clear/help.js')
+        .then((m) => (helpMod = m))
+        .catch(() => {})
+        .finally(() => (helpAsk = null));
+  });
+  const help = $derived(isQuestion(q) && helpMod ? helpMod.helpAnswers(q, t) : []);
   // «Ähnliche Treffer» (Noah «2b» 19.12.2026): a search of two words or more that finds little shows the functions that fit a part of its words
   const saidAs = $derived(smart.said || featsFound.said);
   const USED = USAGE_KEYS[deviceKind()];
@@ -226,9 +243,52 @@
   let doneTimer;
   const USE = { weigh: 'weigh', dayride: 'dayride', chain: 'care', sealant: 'care', wash: 'care', km: 'km', note: 'note', wear: 'wear', trip: 'trip' };
   const ctx = () => ({ today: localDay(), bikes: sortBikes($all?.bikes ?? []), trips: $all?.trips ?? [], acts: $all?.acts ?? [] });
+  // «Sag's einfach» (Noah «1-5a» 19.12.2026, docs/decisions/sagseinfach.md, trial switch ops.sagseinfach): a sentence about a trip
+  // («morgen 80 km gravel albis mit dem grauen») shows «So verstanden» with its parts; «Anlegen» opens New trip filled in
+  const sag = $derived(ops.sagseinfach && $all && q.trim().length >= 6 ? sagOf(q, { today: localDay(), bikes: $all.bikes ?? [] }) : null);
+  const sagParts = $derived.by(() => {
+    if (!sag) return [];
+    const today = localDay();
+    const d = DOMAIN[sag.area];
+    const bike = sag.bikeId ? ($all?.bikes ?? []).find((b) => b.id === sag.bikeId) : null;
+    const night = NIGHT_CHOICES.find((c) => c.key === sag.night);
+    return [
+      { key: 'day', text: sag.start ? dayLabel(sag.start, today) : t('{day}, the next Saturday', { day: dayLabel(nextSaturday(today), today) }) },
+      { key: 'kind', text: d ? (d.raw ? d.name : t(d.sportName ?? d.name)) : '' },
+      ...(sag.place ? [{ key: 'place', text: sag.place }] : []),
+      ...(sag.km ? [{ key: 'km', text: t('{n} km', { n: sag.km }) }] : []),
+      ...(bike ? [{ key: 'bike', text: bike.name }] : []),
+      { key: 'days', text: sag.days > 1 ? `${tn(sag.days, '{n} day', '{n} days')} · ${t(night?.name ?? 'Hotel/hut')}` : t('Day ride') },
+      ...(sag.rain === 'rain' ? [{ key: 'rain', text: t('Rain|weather') }] : []),
+    ].filter((p) => p.text);
+  });
+  /** «Anlegen»: New trip opens with everything said (PLAN_KEY, as «Hilf mir planen» does); nothing is saved before you tap «Create». */
+  function doSag() {
+    if (!sag) return;
+    remember(q);
+    const today = localDay();
+    try {
+      localStorage.setItem(PLAN_KEY, JSON.stringify(sayPlan(sag, { today, nextSat: nextSaturday(today) })));
+    } catch {
+      /* private mode: New trip opens with its own defaults */
+    }
+    const area = sag.area;
+    q = '';
+    open = false;
+    newTrip('standard', area);
+  }
+  /** «Alles prüfen»: «Help me plan» with the same answers, one question after the other. */
+  function checkSag() {
+    if (!sag) return;
+    remember(q);
+    const href = planHref({ days: sag.days, title: [sag.place, sag.km ? `${sag.km} km` : ''].filter(Boolean).join(', '), start: sag.start, area: sag.area, rain: sag.rain });
+    q = '';
+    open = false;
+    location.hash = href;
+  }
   /** What the text says to do (a value, a reminder, a note, a plan, several of them), shown under «Do it now». */
   const says = $derived.by(() => {
-    if (!$all || q.trim().length < 4) return null;
+    if (!$all || q.trim().length < 4 || sag) return null;
     const c = ctx();
     const whole = actionOf(q, c);
     if (whole?.kind === 'list') return [whole]; // «Erstelle eine Liste: A, B, C» has commas but is one thing
@@ -239,7 +299,7 @@
     return one && one.kind !== 'cmd' ? [one] : null;
   });
   // a list, a whole trip or a tick sentence is a command: no «answer», no «add as new item» beside it (Noah 10.12.2026: the sentence rules)
-  const listSay = $derived(says?.[0]?.kind === 'list' || says?.[0]?.kind === 'ticks' || (says?.[0]?.kind === 'plan' && !!says[0].area));
+  const listSay = $derived(!!sag || says?.[0]?.kind === 'list' || says?.[0]?.kind === 'ticks' || (says?.[0]?.kind === 'plan' && !!says[0].area));
   // «Klügere Suche»: the order, the folded gear line and the buttons under the field. The choice of a button counts for this search only.
   let gearOpen = $state(false);
   $effect(() => {
@@ -279,10 +339,10 @@
   });
   const rowCount = $derived(view.groups.reduce((n, g) => n + g.rows.length, 0));
   const similar = $derived.by(() => {
-    if (!und || und.terms.length < 2 || isQuestion(q) || listSay) return [];
+    if (!und || und.terms.length < 2 || isQuestion(q) || listSay || !helpMod) return [];
     if (rowCount + feats.length + cmds.length + (appHas ? 1 : 0) >= SIMILAR_BELOW) return [];
     const shown = new Set(feats.map((f) => f.featureId));
-    return helpAnswers(q, t, 6).filter((h) => !shown.has(h.featureId) && h.n < h.of).slice(0, 3);
+    return helpMod.helpAnswers(q, t, 6).filter((h) => !shown.has(h.featureId) && h.n < h.of).slice(0, 3);
   });
   // «Passt von der Bedeutung her» (Noah «3a» 19.12.2026): the meaning model on this device, only when switched on and loaded, and only when the words find little
   const fewShown = $derived(rowCount + feats.length + cmds.length + help.length + similar.length + (appHas ? 1 : 0) < SIMILAR_BELOW);
@@ -363,6 +423,7 @@
     if (!suche.run) return;
     // said right after the page opened: wait for the data first, so the sentence is not lost
     if (!$all) await new Promise((ok) => { const s = all.subscribe((v) => { if (v) { ok(); queueMicrotask(() => s.unsubscribe()); } }); });
+    if (sag) return doSag();
     if (says) return doSays(says);
     const c = spokenCommand(cmds, { run: true });
     if (c) return run(c, { direct: true });
@@ -489,6 +550,7 @@
     }
     if (e.key === 'Enter' && exact) go({ ...exact, kind: 'page' });
     else if (e.key === 'Enter' && exactFeat) goFeat(exactFeat);
+    else if (e.key === 'Enter' && sag) doSag();
     else if (e.key === 'Enter' && says) doSays();
     else if (e.key === 'Enter' && cmds.length) run(cmds[0]);
     // «Enter öffnet auch eine einzelne Funktion» (Noah «jetzt» 11.12.2026, Navigationstest N-2): when the only hit is a function, the rows are empty but Enter still opens it
@@ -625,6 +687,19 @@
       </div>
       {#if learnedShown}<p class="learnnote" data-search-learned>{t('Gear first, because you opened gear for this word before.')} <button type="button" class="btn btn-link" onclick={forgetLearned}>{t('Forget')}</button></p>{/if}
       {#if inAll && suche.app && !listSay}<AskAnswer {q} autoread={spoken && suche.read === 'auto'} onresult={(has, said) => ((appHas = has), (appText = has ? (said ?? '') : ''))} onlink={() => { q = ''; open = false; }} />{/if}
+      {#if inAll && sag}
+        <section class="sag" data-say-card aria-labelledby="sag-h">
+          <p class="gh" id="sag-h">{t('Understood like this')}</p>
+          <ul class="sagparts">
+            {#each sagParts as p (p.key)}<li data-say-part={p.key}>{p.text}</li>{/each}
+          </ul>
+          <p class="sagnote">{t('New trip opens with it filled in, the packing list follows the kind and the weather.')}</p>
+          <div class="sagacts">
+            <button type="button" class="btn sm" data-say-check onclick={checkSag}>{t('Check everything')}</button>
+            <button type="button" class="btn hi" data-say-create onclick={doSag}>{t('Create trip')}{#if !exact}<span class="go" aria-hidden="true"> ↵</span>{/if}</button>
+          </div>
+        </section>
+      {/if}
       {#if inAll && exact}
         <p class="gh">{t('Pages')}</p>
         <ul class="cmds" data-search-exact>
@@ -1061,6 +1136,42 @@
     font-size: var(--fs-small);
   }
   /* v0.46.0: the actions first, each with a quiet ↵ (Enter does the first one). */
+  /* «Sag's einfach»: the parts of the sentence as quiet chips, the main button on the right */
+  .sag {
+    margin: 4px 0 10px;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-3);
+    background: var(--paper);
+  }
+  .sag .gh {
+    margin-top: 0;
+  }
+  .sagparts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 8px;
+    padding: 0;
+    list-style: none;
+  }
+  .sagparts li {
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    background: var(--paper-2);
+    font-weight: 600;
+  }
+  .sagnote {
+    margin: 0 0 10px;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .sagacts {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .cmds li + li {
     margin-top: 4px;
   }

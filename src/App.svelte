@@ -20,7 +20,6 @@
   import TourStart from './lib/tour/TourStart.svelte';
   import QuickNote from './lib/QuickNote.svelte';
   import NewSheet from './lib/nav/NewSheet.svelte';
-  import KomootSheet from './lib/komoot/KomootSheet.svelte';
   import Search from './lib/nav/Search.svelte';
   import { parseBikesHash } from './lib/bikes.js';
   import { liveQuery } from 'dexie';
@@ -186,7 +185,7 @@
   // v0.78.0 «Fünf Orte» 2 (Noah O2.2a): each place remembers the tab opened last (nav.js placeHref).
   const tab = $derived(place ? tabOf(place, hash) : null);
   $effect(() => {
-    if (place && tab) keepTab(place, tab);
+    if (place && tab) keepTab(place, tab, hash);
   });
   // v0.76.0 «Fünf Orte» 1: the place tints the page and colours the bars (app.css --pc, --tint).
   $effect(() => {
@@ -1010,7 +1009,7 @@
 {#if !guest && !mini}{#await import('./lib/quick/PinMarks.svelte') then M}<M.default {hash} />{/await}{/if}
 <!-- «Verbesserungs-Logbuch» step 2 (Noah 21.11.2026): the button «Verbessern» on every page; loads later, can be switched off in Ich › Darstellung -->
 {#if !guest && !mini && ops.improve}{#await import('./lib/logbuch/Improve.svelte') then M}<M.default {hash} />{/await}{/if}
-{#if komootOpen}<KomootSheet onclose={() => (komootOpen = false)} />{/if}
+{#if komootOpen}{#await import('./lib/komoot/KomootSheet.svelte') then { default: KomootSheet }}<KomootSheet onclose={() => (komootOpen = false)} />{/await}{/if}
 {#if mini}
   <!-- Kleine Apps: only the tabs of the small app and «Whole app» -->
   <MiniBar app={mini} {hash} />

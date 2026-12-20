@@ -23,6 +23,7 @@
   import { Check, ChevronRight, ChevronDown, Hourglass, BellRing } from '@lucide/svelte';
   import { db } from '../../../db.js';
   import AnswerInput from '../../../abfragen/AnswerInput.svelte';
+  import GesternAbend from '../../../abfragen/GesternAbend.svelte'; // «Und gestern Abend?» (Noah «1-5a» 19.12.2026, Frage 2a)
   import { abQuery, saveAnswers, saveSnooze, hintQuery } from '../../../abdb.js';
   import { answerRow, skipToday, eveningEve, roundsOf, configOf, lastAnswer } from '../../../abfragen.js';
   import { momentOf, SHORT, waitFor, WAIT_NAME } from '../../../abfragen/kern.js';
@@ -111,6 +112,7 @@
     await db.settings.put({ key: REMIND_KEY, value: declined(remindRec, today) });
   }
 
+  let gesternOpen = $state(false); // the evening questions of yesterday are asked: the thanks line waits
   let saving = false;
   async function commit() {
     const q = cur?.q;
@@ -176,6 +178,7 @@
     {#if wait}
       <a class="wait" href="#/me/insights" data-moment-wait><Hourglass size={16} aria-hidden="true" /><span>{tn(wait.left, 'Still {n} day until {a} against {b}', 'Still {n} days until {a} against {b}', { a: waitName(wait.x), b: waitName(wait.y) })}</span><ChevronRight size={16} aria-hidden="true" /></a>
     {/if}
+    {#if !cur && m.part === 'morning'}<GesternAbend {today} bind:open={gesternOpen} />{/if}
     {#if !cur && (offer || remindMsg)}
       <div class="rem" data-moment-remind>
         <BellRing size={16} aria-hidden="true" />
@@ -192,7 +195,7 @@
         {/if}
       </div>
     {/if}
-    {#if !cur}
+    {#if !cur && !gesternOpen}
       <p class="thx" data-moment-thanks>{t('Thanks, enough for now.')}{#if where}{' '}<a class="wo" href="#/me/weiss" data-moment-wohin>{t('Counts in {places}', { places: where })}</a>{/if}</p>
     {/if}
     {#if !thin && (!cur || changing)}<button type="button" class="more" onclick={() => h.askRound()} data-moment-more>{t('More questions|moment')}<ChevronRight size={16} aria-hidden="true" /></button>{/if}

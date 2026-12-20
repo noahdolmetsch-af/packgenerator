@@ -126,7 +126,6 @@
   import { todayImpulse } from '../lib/frei.js';
   import { WALL_KEY, TILE, wallOf, wallRecord, addTile, removeTile, isNew, REMOVED_TILES, hideTiles, tripUp, resizeTile, HEAD_0155 } from '../lib/home/tiles.js';
   import { tourNear } from '../lib/home/heuteneu.js';
-  import HabitsSheet from '../lib/home/HabitsSheet.svelte';
   import RowsSheet from '../lib/home/RowsSheet.svelte';
   import { ROWS_KEY, isHidden, putOff } from '../lib/home/rows.js';
   import { HABITS_KEY } from '../lib/home/habits.js';
@@ -168,7 +167,6 @@
   import HeuteBild from '../lib/home/HeuteBild.svelte'; // «Paket G»: the drawn landscape on top
   import { bildOf, moodOf } from '../lib/home/heutebild.js';
   import { Hand, X, Flower2, Bike as BikeIcon, Check } from '@lucide/svelte';
-  import MedStartSheet from '../lib/flow/MedStartSheet.svelte';
   import { flowQuery, seedIfNeeded } from '../lib/flow/data.svelte.js';
   import { flowStates } from '../lib/flow.js';
   import { isMedAct } from '../lib/flow/hobby/medstart.js';
@@ -1346,9 +1344,9 @@
     <button type="button" class="qx" aria-label={t('Close')} onclick={() => (made = null)}>×</button>
   </div>
 {/if}
-{#if medOpen && medSt}<MedStartSheet st={medSt} {today} onclose={() => (medOpen = false)} />{/if}
+{#if medOpen && medSt}{#await import('../lib/flow/MedStartSheet.svelte') then { default: MedStartSheet }}<MedStartSheet st={medSt} {today} onclose={() => (medOpen = false)} />{/await}{/if}
 {#if rowsOpen}<RowsSheet {today} cfg={S[ROWS_KEY] ?? null} onclose={() => (rowsOpen = false)} />{/if}
-{#if habitsOpen}<HabitsSheet {today} cfg={S[HABITS_KEY] ?? null} onclose={() => (habitsOpen = false)} />{/if}
+{#if habitsOpen}{#await import('../lib/home/HabitsSheet.svelte') then { default: HabitsSheet }}<HabitsSheet {today} cfg={S[HABITS_KEY] ?? null} onclose={() => (habitsOpen = false)} />{/await}{/if}
 {#if menuId && arr.shown.includes(menuId)}<TeilMenu part={partRow(menuId)} first={arr.shown[0] === menuId} last={arr.shown.at(-1) === menuId} onup={(id) => ordMove(id, -1)} ondown={(id) => ordMove(id, 1)} ontop={(id) => ordEdge(id, 'top')} onhide={ordHide} onmore={() => (arrangeOpen = true)} onclose={() => (menuId = null)} />{/if}
 {#if arrangeOpen}<HeuteListe shown={arr.shown.map(partRow)} hidden={arr.hidden.map(partRow)} custom={!!ordCfg} onmove={ordMove} onedge={ordEdge} onhide={ordHide} onshow={ordShow} onreset={ordReset} onsize={ordSize} onadd={() => ((arrangeOpen = false), (catalogOpen = true))} userName={S.userName ?? ''} onname={(n) => db.settings.put({ key: 'userName', value: n })} showHabits={timeWall.some((x) => x.id === 'meditation')} onhabits={() => ((arrangeOpen = false), (habitsOpen = true))} onrows={() => ((arrangeOpen = false), (rowsOpen = true))} areasCfg={areasCfg} areaTiles={secOn && !ordCfg ? timeWall : null} onclose={() => (arrangeOpen = false)} />{/if}
 {#if catalogOpen}<TileCatalog on={onWall} hidden={hiddenTiles} ontoggle={toggleTile} onclose={() => (catalogOpen = false)} />{/if}

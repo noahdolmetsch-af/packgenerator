@@ -16,7 +16,7 @@
     <a class="open" href="#/hoeren" aria-label={t('Open the player')}>
       <Headphones size={20} aria-hidden="true" />
       <span class="mt"><small>{pl.e.show}</small><b>{pl.e.title}</b></span>
-      <span class="num t">{clock(pl.t)}</span>
+      <span class="num t">{pl.e.live ? t('Live|radio') : clock(pl.t)}</span>
     </a>
     <button type="button" class="pp" onclick={() => toggle()} aria-label={pl.playing ? t('Pause') : t('Play')} data-podcast-float-toggle>{#if pl.playing}<Pause size={20} aria-hidden="true" />{:else}<Play size={20} aria-hidden="true" />{/if}</button>
   </div>

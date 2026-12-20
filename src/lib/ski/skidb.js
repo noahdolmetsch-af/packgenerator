@@ -8,7 +8,7 @@ import { db } from '../db.js';
 import { touched } from '../trips.js';
 import { offerDone } from '../ui/rename.svelte.js';
 import { CARE_KEY, CARE_TASKS_KEY, togglePacked, withStartChecks, afterLearnings, careEntry, mergeStrava } from '../ski.js';
-import { GOAL_KEY, WISHES_KEY, LVS_KEY, COURSES_KEY } from '../skiplan.js';
+import { GOAL_KEY, WISHES_KEY, LVS_KEY, COURSES_KEY, MORNING } from '../skiplan.js';
 
 export const STRAVA_KEY = 'ski.strava';
 
@@ -162,6 +162,32 @@ export async function setTripDay(tripId, day) {
 export async function setTripDayWithUndo(tripId, day, text) {
   const before = await setTripDay(tripId, day);
   if (before && before !== day) offerDone(text, () => setTripDay(tripId, before));
+}
+
+/**
+ * «Dein Morgen» (Noah 19.12.2026 «1-5a», Frage 5): writes { key: 'HH:MM' } of MORNING in one step (wakeAt … peakPlanAt into the plan,
+ * turnAt and trainAt into trip.ski) and returns the values before, as they were ('' when empty).
+ */
+export async function setMorning(tripId, vals) {
+  const at = (k) => MORNING.find((r) => r.key === k)?.at ?? 'plan';
+  const before = {};
+  await setSki(tripId, (s) => {
+    const plan = { ...(s.plan ?? {}) };
+    const top = {};
+    for (const [k, v] of Object.entries(vals)) {
+      const box = at(k) === 'plan' ? plan : top;
+      before[k] = (at(k) === 'plan' ? plan[k] : s[k]) ?? '';
+      box[k] = v;
+    }
+    return { ...top, plan };
+  });
+  return before;
+}
+
+/** «Zeiten einsetzen»: writes the times and offers Undo (the toast text comes from the page). */
+export async function setMorningWithUndo(tripId, vals, text) {
+  const before = await setMorning(tripId, vals);
+  offerDone(text, () => setMorning(tripId, before));
 }
 
 /**

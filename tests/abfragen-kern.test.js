@@ -24,7 +24,7 @@ describe('the four core questions', () => {
   });
 
   it('the evening has about eight questions, the demoted ones come as «Frage des Tages» and stay switchable', () => {
-    expect(ON_AT_START.size).toBe(19);
+    expect(ON_AT_START.size).toBe(22); // 19, plus food, late dinner and how demanding the day was (Noah «1-5a» 19.12.2026)
     for (const id of ROTATING) {
       expect(QUESTION[id]).toBeTruthy();
       expect(ON_AT_START.has(id)).toBe(false);
