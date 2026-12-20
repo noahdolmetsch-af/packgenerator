@@ -1,6 +1,6 @@
 # Hören ausbauen: Radio live, Videos, Hörbücher und Übungen
 
-PR (Nummer folgt beim Öffnen) · 19.12.2026 · Auftrag: Noah «1a 2b 3a und weiter ausbauen, neue lieblingsfunktion!! wichtig 4a 5a» (Thread «Hören mit mehr kostenlosen Inhalten ausbauen»)
+PR 2527 · 19.12.2026 · Auftrag: Noah «1a 2b 3a und weiter ausbauen, neue lieblingsfunktion!! wichtig 4a 5a» (Thread «Hören mit mehr kostenlosen Inhalten ausbauen»)
 
 ## Was ist neu
 - **Reiter in Hören:** «Podcasts» (alles wie bisher), «Radio», «Videos», «Hörbücher» und «Übungen». Die Player-Karte steht auf jedem Reiter.
