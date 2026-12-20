@@ -106,6 +106,7 @@ test('after a ride the app asks «How was it?» in three words, on Aktiv', async
   await expect(ask).toContainText(DE['How was it?']);
   await expect(ask.locator('[data-feel-word]')).toHaveText([DE['light|feel'], DE['good|feel'], DE['hard|feel']]);
   await ask.locator('[data-feel-word="hard"]').click();
+  await ask.locator('[data-joy-skip]').click(); // «And the fun?» follows once (Noah «1-5a» 19.12.2026), «Weiter» leaves it
   await expect(ask).toHaveCount(0);
   await page.goto('./#/flow/training/a/9001');
   await expect(page.locator('[data-section="feel"] [data-feel-word="hard"]')).toHaveAttribute('aria-pressed', 'true');

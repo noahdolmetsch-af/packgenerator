@@ -8,6 +8,7 @@
   import { Plus } from '@lucide/svelte';
   import Cols from '../ui/Cols.svelte';
   import AlbumKarte from './AlbumKarte.svelte';
+  import ShowMore from '../ui/ShowMore.svelte';
   import { SLOTS_FIRST } from '../gipfelalbum.js';
   import { t } from '../i18n.svelte.js';
 
@@ -42,10 +43,10 @@
       {#each coll.rows.filter((r) => r.place && cards.get(r.place.id)) as r (r.it.key)}<AlbumKarte card={cards.get(r.place.id)} verbs={verbsFor(cards.get(r.place.id))} />{/each}
       {#each shownOpen as r (r.it.key)}<AlbumKarte slot={{ name: r.it.name, m: r.it.m, it: r.it }} onthere={(s) => onthere(s.it)} />{/each}
     </Cols>
-    {#if open.length > shownOpen.length}<p><button type="button" class="btn sm" onclick={() => (all = true)} data-gb-slots-all>{t('Show all {n} open places', { n: open.length })}</button></p>{/if}
+    {#if open.length > shownOpen.length}<ShowMore n={open.length - shownOpen.length} text={t('Show all {n} open places', { n: open.length })} onclick={() => (all = true)} data-gb-slots-all />{/if}
     <p class="acts">
       {#if coll.own}<button type="button" class="btn sm" onclick={() => onedit(coll)} data-gb-list-edit>{t('Change list')}</button>
-      {:else}<button type="button" class="link" onclick={() => onhide(coll)}>{t('Hide this list')}</button>{/if}
+      {:else}<button type="button" class="link" onclick={() => onhide(coll)} data-gb-list-hide>{t('Hide this list')}</button>{/if}
     </p>
   {/if}
   <p class="acts">
@@ -110,6 +111,20 @@
   }
   p {
     margin: 0;
+  }
+  /* «Hide this list», «Show … again»: a quiet underlined line, not a grey browser button (design test 20.12.2026 F-19;
+     the .link of Gipfelbuch.svelte is scoped there and never reached this component). */
+  .link {
+    min-height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: var(--fs-small);
+    text-decoration: underline;
+    text-align: left;
+    cursor: pointer;
   }
   .acts {
     display: flex;

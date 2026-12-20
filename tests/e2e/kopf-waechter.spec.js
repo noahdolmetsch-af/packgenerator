@@ -25,6 +25,7 @@ export const GLEICHE_SEITE = [
   ['#/flow/training', '#/flow/training?view=list'],
   ['#/flow/wochenplan', '#/flow/wochenplan?view=std'],
   ['#/gear?tab=wishlist', '#/gear?view=wish'],
+  ['#/gear', '#/gear?view=home'], // «view=home» zeigt nur die Ansicht «Bleibt zu Hause» derselben Material-Seite (Rückblick-Frage «Darf das zu Hause bleiben?», PR 2516)
   ['#/me', '#/me?wohnort'],
   ['#/auswerten/woche', '#/flow/review', '#/auswerten/woche?teil=verlauf'], // «teil=verlauf» springt nur zur Karte «Haken-Verlauf» derselben Seite (Link nach dem Abhaken)
   ['#/pack', '#/trips/pfad'], // beide tragen den Namen der Tour

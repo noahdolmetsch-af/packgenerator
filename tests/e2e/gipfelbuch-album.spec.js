@@ -112,3 +112,26 @@ test('Gipfelbuch album: a collection is a page with grey places and I was there'
   await noSideScroll(page);
   expect(errors).toEqual([]);
 });
+
+test('Gipfelbuch album: a long collection shows six grey places, then show all; hide is a quiet link', async ({ page, context }) => {
+  // Design test 20.12.2026 F-18 and F-19: «Alle Viertausender» drew 24 grey cards (page 4000 px on a phone), and
+  // «Diese Liste ausblenden» looked like a grey browser button.
+  const errors = await open(page, context, '#/flow/gipfelbuch?view=colls');
+  const colls = page.locator('main [data-gb-colls]');
+  await colls.locator('[data-gb-coll="vier"]').click();
+  await expect(colls.locator('[data-gb-page="vier"]')).toBeVisible();
+  await expect(colls.locator('[data-gb-slot]')).toHaveCount(6);
+  const more = colls.locator('[data-gb-slots-all]');
+  await expect(more).toBeVisible();
+  const total = Number((await more.innerText()).match(/\d+/)[0]);
+  expect(total).toBeGreaterThan(6);
+  const hide = colls.locator('[data-gb-list-hide]');
+  await expect(hide).toHaveText(T('Hide this list'));
+  const look = await hide.evaluate((el) => { const s = getComputedStyle(el); return { border: s.borderTopWidth, bg: s.backgroundColor, line: s.textDecorationLine }; });
+  expect(look).toEqual({ border: '0px', bg: 'rgba(0, 0, 0, 0)', line: 'underline' });
+  await more.click();
+  await expect(colls.locator('[data-gb-slot]')).toHaveCount(total);
+  await expect(more).toHaveCount(0);
+  await noSideScroll(page);
+  expect(errors).toEqual([]);
+});
