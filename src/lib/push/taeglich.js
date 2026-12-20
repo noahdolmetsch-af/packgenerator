@@ -26,6 +26,19 @@ export const DAILY = [
     url: '#/check/morning',
     doneKey: 'qmorningDone',
   },
+  // «Mittagsrunde» (Noah «1a» 20.12.2026): a third message at 13:00, the questions of the middle of the day; off until switched on
+  {
+    id: 'midday',
+    kind: 'qmidday',
+    rec: 'qmiddayRemind',
+    std: '13:00',
+    label: 'Midday|daily',
+    hint: 'Every day at the time you set (13:00 at the start): the questions of the middle of the day, one tap each. Not on a day you already answered at noon.',
+    title: 'Midday round|reminder',
+    body: 'Two minutes: how full is your battery, how is your mood?',
+    url: '#/',
+    doneKey: 'qmiddayDone',
+  },
   {
     id: 'evening',
     kind: 'moment',

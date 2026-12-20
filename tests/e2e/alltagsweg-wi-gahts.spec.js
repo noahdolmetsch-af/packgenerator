@@ -16,7 +16,7 @@ const KEEP = ['erholung.akku', 'koerper.waage', 'spass.emoji'];
 function data() {
   const d = homeFixture();
   const q = Object.fromEntries(QUESTIONS.filter((x) => ON_AT_START.has(x.id) && !KEEP.includes(x.id)).map((x) => [x.id, { on: false }]));
-  d.tables.settings.push({ key: 'abfragen', value: { since: `${day(-1)}T19:00`, q, own: [] } });
+  d.tables.settings.push({ key: 'abfragen', value: { density: 'low', since: `${day(-1)}T19:00`, q, own: [] } });
   d.tables.settings.push({ key: 'datenfragen', value: { zufall: { off: true } } }); // keine Zufallsfrage: der Weg zählt die Fragen
   return d;
 }

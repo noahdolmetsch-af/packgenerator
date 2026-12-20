@@ -322,9 +322,30 @@ export async function testTrips2026(db) {
   return ids;
 }
 
+export const FRAGEDICHTE_MARKER = 'update.fragedichte2026';
+
+/**
+ * «Fragedichte» (Noah «1a 2c» 20.12.2026): once, a stored list of questions that never chose a density gets «more» (about 40 questions
+ * on instead of 22), because Noah answered too few questions. A choice of your own (a switch) stays; a density already chosen stays.
+ * No list stored yet: nothing to do (a new list starts on the start list).
+ */
+export async function fragedichte2026(db) {
+  if (await db.settings.get(FRAGEDICHTE_MARKER)) return false;
+  let changed = false;
+  await db.transaction('rw', db.settings, async () => {
+    const rec = await db.settings.get('abfragen');
+    if (rec?.value && typeof rec.value === 'object' && !rec.value.density) {
+      await db.settings.put({ key: 'abfragen', value: { ...rec.value, density: 'more' } });
+      changed = true;
+    }
+    await db.settings.put({ key: FRAGEDICHTE_MARKER, value: now() });
+  });
+  return changed;
+}
+
 // v0.154.0 «Bausteine mehr» (1a, 2a): the example parts of the new blocks and the new parts of existing ones, once
 // splitNeuland («Träume und Neuland» 27.10.2026): «Neuland des Jahres» gets its own setting; it touches only that, so it can run first
-export const UPDATES = [splitNeuland, kitTemplates2026, firstAid2026, toolsAlways2026, basicCheck2026, flowSeed2026, fitMove2026, medName2026, blocks2026, templatesLinked2026, blockSplit2026, (db) => blocksMore2026(db), testTrips2026];
+export const UPDATES = [fragedichte2026, splitNeuland, kitTemplates2026, firstAid2026, toolsAlways2026, basicCheck2026, flowSeed2026, fitMove2026, medName2026, blocks2026, templatesLinked2026, blockSplit2026, (db) => blocksMore2026(db), testTrips2026];
 
 export async function applyUpdates(db) {
   for (const update of UPDATES) await update(db);

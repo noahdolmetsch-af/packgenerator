@@ -109,7 +109,7 @@ test('a built-in value: renamed, deleted (Standard again) and brought back', asy
 test('own body value: an own question with a number shows under Koerperwerte, Eigene', async ({ page, context }, info) => {
   const q = { id: 'own-test1', area: 'eigene', text: 'test_data_gtp_ Rücken', form: { kind: 'number', unit: 'Punkte' }, every: { kind: 'off' } };
   await start(page, context, info, {
-    settings: [{ key: 'abfragen', value: { own: [q] } }],
+    settings: [{ key: 'abfragen', value: { density: 'low', own: [q] } }],
     answers: [
       { id: 'a1', qid: q.id, day: day(-1), at: `${day(-1)}T20:00`, value: 4 },
       { id: 'a2', qid: q.id, day: day(-1), at: `${day(-1)}T21:00`, value: 6 },

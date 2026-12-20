@@ -29,7 +29,7 @@ const shot = async (page, info, name) => {
 function data(todayHr, { sleepMin = null, moods = null, sport = null, cfg = null, guess = false } = {}) {
   const d = homeFixture();
   const q = Object.fromEntries(QUESTIONS.filter((x) => ON_AT_START.has(x.id) && x.id !== 'erholung.akku').map((x) => [x.id, { on: false }]));
-  d.tables.settings.push({ key: 'abfragen', value: { since: `${day(-1)}T19:00`, q, own: [] } });
+  d.tables.settings.push({ key: 'abfragen', value: { density: 'low', since: `${day(-1)}T19:00`, q, own: [] } });
   d.tables.healthDays = [
     // guess: long nights (8 h) go with a good mood (8), short ones (5 h) with a low one (5), every other day
     ...Array.from({ length: 20 }, (_, i) => ({ date: day(-(i + 1)), restingHr: 51 + (i % 3), ...(guess ? { sleep: { asleepMin: i % 2 ? 300 : 480 } } : {}) })),

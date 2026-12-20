@@ -110,7 +110,7 @@ test.describe('HA Heute neu A', () => {
 
   test('HA2: the morning check with 3 questions, the rest on demand', async ({ page, context }, info) => {
     const d = homeFixture();
-    d.tables.settings.push({ key: 'abfragen', value: { since: `${day(-1)}T19:00`, q: {}, own: [] } });
+    d.tables.settings.push({ key: 'abfragen', value: { density: 'low', since: `${day(-1)}T19:00`, q: {}, own: [] } });
     const T = await openHome(page, context, info, { data: d });
     const card = await openRound(page);
     await expect(card).toBeVisible();

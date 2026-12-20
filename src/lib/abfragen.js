@@ -81,7 +81,7 @@ const BASE_QUESTIONS = [
   // 2 Spass
   q('spass', 'grinser', 'How many grins did the day have?', scale(), daily('20:00'), ['hand'], 'How much fun did you have?'),
   q('spass', 'emoji', 'Which emoji was your day today?', chips([['laugh', '😄'], ['cool', '😎'], ['crazy', '🤪'], ['sleepy', '😴'], ['upsideDown', '🙃'], ['starstruck', '🤩']], { style: 'emoji' }), daily('20:00')),
-  q('spass', 'stimmung', 'How is the mood: rain cloud or sunglasses?', scale(), daily('13:00'), ['hand'], 'How is your mood?'),
+  q('spass', 'stimmung', 'How is the mood: rain cloud or sunglasses?', scale(), at('13:00', '20:00'), ['hand'], 'How is your mood?'),
   q('spass', 'coolstes', 'What was the coolest thing today?', chips([['fun', 'Fun'], ['sport', 'Sport|chip'], ['nature', 'Nature'], ['friends', 'Friends'], ['calm', 'Calm'], ['done', 'Done|day'], ['new', 'New']], { multi: true, note: true }), daily('20:00'), ['hand'], 'What was the coolest thing today?'),
   q('spass', 'gelacht', 'Did you laugh out loud today?', yesno([YES, NO, ['often', 'several times', 1]]), daily('20:00')),
   // 3 Sport
@@ -248,6 +248,25 @@ export const ROTATING = new Set([
 ]);
 /** The pool of the random question: the sample questions and the rotating ones that are switched off. */
 export const rotatePool = (cfg) => allQuestions(cfg).filter((x) => (x.sample || ROTATING.has(x.id)) && !x.own && !settingOf(cfg, x).on && !settingOf(cfg, x).auto);
+
+/**
+ * «Fragedichte» (Noah «2c» 20.12.2026, Thread «Wi gaht's + Datenanalyse»): how many questions are on without a choice of your own.
+ * low = the start list (ON_AT_START, 22), more = those plus MORE_ON (about 40, spread over the three rounds), all = every question
+ * that is not merged into another (about 70). A question you switched on or off yourself (q[id].on) keeps your choice in every step.
+ */
+export const DENSITIES = ['low', 'more', 'all'];
+export const MORE_ON = new Set([
+  'erholung.kaffee', 'erholung.raeuber', 'spass.gelacht', 'sport.ueberholt', 'achtsamkeit.schultern', 'achtsamkeit.dank',
+  'achtsamkeit.moment', 'freunde.verbunden', 'freunde.laecheln', 'freunde.gespraeche', 'freunde.runde', 'natur.tiere',
+  'natur.wetter', 'visionen.neues', 'visionen.jahr', 'ziele.umplanen', 'erreicht.pokal', 'koerper.bildschirm',
+]);
+/** Is this question on by the density alone (no choice of your own)? */
+export function onByDensity(density, id) {
+  if (ON_AT_START.has(id)) return true;
+  if (density === 'all') return !MERGED_INTO[id];
+  if (density === 'more') return MORE_ON.has(id);
+  return false;
+}
 
 /**
  * Noah 04.11.2026 «3a» (Tagescheck, one question per topic): the questions that are off at the start because another one asks
@@ -541,6 +560,8 @@ export function configOf(value) {
     q: qs,
     own,
     rounds: roundsOf(v.rounds),
+    // «Fragedichte» (Noah «2c» 20.12.2026): low | more | all; null = never chosen (counts as low)
+    density: DENSITIES.includes(v.density) ? v.density : null,
     // «Wechsel-Varianten» (Noah 23.11.2026 «2a»): true = every question asks in its main words (varianten.js)
     mainOnly: v.mainOnly === true,
     // Noah 20.10.2026: the person's changes to the list and its groups (a difference, so new questions of the app still come)
@@ -567,11 +588,11 @@ export function configOf(value) {
  * morning time, from 11:00 at the evening time (Noah 21.10.2026 «2a»; 11:00–17:59 kept its own time before). A suggestion only:
  * the rounds can be switched off and both times changed (Ich › «Wi gaht's?» › «Feste Runden»).
  */
-export const ROUNDS = { on: true, morning: '07:00', evening: '20:30' };
+export const ROUNDS = { on: true, morning: '07:00', midday: '13:00', evening: '20:30' };
 /** WG: the stored rounds made safe (missing: on, 07:00 and 20:30). */
 export function roundsOf(r) {
   const v = r && typeof r === 'object' ? r : {};
-  return { on: typeof v.on === 'boolean' ? v.on : ROUNDS.on, morning: timeOf(v.morning) ?? ROUNDS.morning, evening: timeOf(v.evening) ?? ROUNDS.evening };
+  return { on: typeof v.on === 'boolean' ? v.on : ROUNDS.on, morning: timeOf(v.morning) ?? ROUNDS.morning, midday: timeOf(v.midday) ?? ROUNDS.midday, evening: timeOf(v.evening) ?? ROUNDS.evening };
 }
 /** WG: the rounds changed (on, morning, evening; the rest kept). */
 export const setRounds = (cfg, patch = {}) => {
@@ -588,9 +609,9 @@ export function roundTime(time, rounds) {
   const r = roundsOf(rounds);
   const hm = timeOf(time);
   if (!r.on || !hm) return hm;
-  // Noah 21.10.2026 «1a 2a»: the window comes only at the two rounds; a midday time (11:00–17:59) is asked
-  // in the evening round (it kept its own time before and opened the window at noon)
-  return hm < DAY_FROM ? r.morning : r.evening;
+  // Noah 21.10.2026 «1a 2a»: the window comes only at the rounds; a midday time (11:00–17:59) was asked in the evening round.
+  // Noah «1a» 20.12.2026 (Thread «Wi gaht's + Datenanalyse»): there is a third round at midday now, 13:00, for what asks between 11:00 and 17:59
+  return hm < DAY_FROM ? r.morning : hm >= EVENING_FROM ? r.evening : r.midday;
 }
 /** WG: an interval with the rounds applied (several times a day, daily, weekly and monthly alike). */
 export function roundEvery(every, rounds) {
@@ -601,7 +622,7 @@ export function roundEvery(every, rounds) {
 }
 /**
  * WG: the part of the day an answer belongs to, by its question time (else the time it was given):
- * 'morning', 'day' or 'evening'; the two round times always count as their round.
+ * 'morning', 'midday', 'day' or 'evening'; the round times always count as their round.
  */
 export function partOf(row, rounds) {
   const hm = hmOf(row?.slot || row?.at);
@@ -609,6 +630,7 @@ export function partOf(row, rounds) {
   const r = roundsOf(rounds);
   if (r.on && hm === r.evening) return 'evening';
   if (r.on && hm === r.morning) return 'morning';
+  if (r.on && hm === r.midday) return 'midday';
   return hm < DAY_FROM ? 'morning' : hm >= EVENING_FROM ? 'evening' : 'day';
 }
 /** WG: is it the evening round yet (from the evening time on; also with the rounds off, the time stays the border)? */
@@ -618,7 +640,7 @@ export const isEveningRound = (now, rounds) => hmOf(now) >= roundsOf(rounds).eve
 export function settingOf(cfg, question) {
   const c = configOf(cfg);
   const s = c.q[question.id] ?? {};
-  const on = typeof s.on === 'boolean' ? s.on : question.own ? true : ON_AT_START.has(question.id);
+  const on = typeof s.on === 'boolean' ? s.on : question.own ? true : onByDensity(c.density, question.id);
   const auto = c.auto.includes(question.id);
   return { on: auto ? false : on, auto, every: s.every ? everyOf(s.every) : everyOf(question.every), since: s.since ?? c.since };
 }
@@ -628,6 +650,10 @@ export function setOn(cfg, id, on, now) {
   const was = c.q[id] ?? {};
   return { ...c, q: { ...c.q, [id]: { ...was, on: !!on, ...(on ? { since: now } : {}) } } };
 }
+/** The density of the list (low | more | all): the new settings. Your own switches stay as they are. */
+export const setDensity = (cfg, density) => ({ ...configOf(cfg), density: DENSITIES.includes(density) ? density : null });
+/** The density in force (never chosen counts as low). */
+export const densityOf = (cfg) => configOf(cfg).density ?? 'low';
 /** Give a question another interval: the new settings (an own question keeps it in its record). */
 export function setEvery(cfg, id, every) {
   const c = configOf(cfg);
@@ -732,7 +758,7 @@ export function dueList(cfg, answers = [], now, snooze = {}) {
 /**
  * Noah 04.11.2026 «ein Fragebogen» (Tagescheck, «2a»): the questions the page of a round (Morning check / Evening review) shows,
  * the same as the window: the ones that are on and have a time today in that round (the day's own times, the rounds applied;
- * without the rounds a midday time counts to the morning page). part: 'morning' | 'evening'. → [{ q, slot }] by time, then list order.
+ * without the rounds a midday time counts to the morning page). part: 'morning' | 'midday' | 'evening'. → [{ q, slot }] by time, then list order.
  */
 export function roundQuestions(cfg, part, today) {
   const c = configOf(cfg);
@@ -744,7 +770,8 @@ export function roundQuestions(cfg, part, today) {
     for (const hm of timesOf(every)) {
       const slot = `${today}T${hm}`;
       if (lastSlot(every, slot) !== slot) continue;
-      if ((partOf({ slot }, c.rounds) === 'evening') !== (part === 'evening')) continue;
+      const p = partOf({ slot }, c.rounds);
+      if ((p === 'day' ? 'morning' : p) !== part) continue; // without the rounds a midday time counts to the morning page
       out.push({ q: x, slot, i });
       break;
     }
@@ -782,7 +809,10 @@ export function moreQuestions(cfg, part, today, skip = []) {
     if (MERGED_INTO[x.id] && !s.on) return; // Noah 13.12.2026 «3a»: a merged question is not offered again (it is under «Zusammengelegt»)
     const hm = timesOf(roundEvery(s.every, c.rounds))[0] ?? (part === 'evening' ? c.rounds.evening : c.rounds.morning);
     const slot = `${today}T${hm}`;
-    out.push({ q: x, slot, on: s.on, fits: (partOf({ slot }, c.rounds) === 'evening') === (part === 'evening') && s.every.kind !== 'off', i });
+    // the pages are the morning and the evening: a question of the midday round is offered on the evening page, one of a time between the rounds on the morning page
+    const p = partOf({ slot }, c.rounds);
+    const page = p === 'day' ? 'morning' : p === 'midday' && part !== 'midday' ? 'evening' : p;
+    out.push({ q: x, slot, on: s.on, fits: page === part && s.every.kind !== 'off', i });
   });
   // Noah 13.12.2026 «1a»: the morning page offers what fits the morning, the evening page what fits the evening
   return out.filter((d) => d.fits).sort((a, b) => a.i - b.i).map(({ q, slot, on, fits }) => ({ q, slot, on, fits }));

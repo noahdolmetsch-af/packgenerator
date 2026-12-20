@@ -21,7 +21,7 @@ const healthDays = Array.from({ length: 40 }, (_, i) => ({
   date: day(-i), azm: 40, restingHr: 50, hrvMs: 52, steps: 7000, spo2: 96, breath: 14, kcal: 2300, kcalActive: 550, hrMax: 150, src: 'google', at: `${day(-i)}T08:00:00Z`,
   sleep: { asleepMin: i === 0 ? 203 : 410, deepMin: 70, remMin: 85, lightMin: 220, awakeMin: 20, start: '23:20', end: '06:50', efficiency: 90 },
 }));
-const DATA2 = { ...data, tables: { ...data.tables, healthDays, settings: [...(data.tables.settings ?? []), { key: 'abfragen', value: { since: `${day(-3)}T21:00`, q: {}, own: [] } }] } };
+const DATA2 = { ...data, tables: { ...data.tables, healthDays, settings: [...(data.tables.settings ?? []), { key: 'abfragen', value: { density: 'low', since: `${day(-3)}T21:00`, q: {}, own: [] } }] } };
 const HASH = createHash('sha1').update(JSON.stringify(DATA2)).digest('hex').slice(0, 10);
 
 /** The sizes: the real Mac laptop with a bookmarks bar (Noah's screenshot, 1440 x 800), a small laptop, a full screen, two phones. */

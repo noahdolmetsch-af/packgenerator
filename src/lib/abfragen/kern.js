@@ -30,11 +30,11 @@ export const MIN_USUAL = 5;
 
 /**
  * The window of the round asks the core questions first (Noah «1-5a», 4a): the evening window starts with the mood and the
- * satisfaction, the morning window with sleep and battery. Stable: the rest keeps its order. part: 'morning' | 'rest' | 'evening'
+ * satisfaction, the morning window with sleep and battery, the midday round with mood and battery. Stable: the rest keeps its order. part: 'morning' | 'rest' | 'midday' | 'evening'
  * (windowPart in abfragen.js). rows: dueList / dataDue rows (`q.id`). → the rows, core first.
  */
 export function coreFirst(rows = [], part = 'morning') {
-  const first = part === 'evening' ? [...CORE.evening, 'erholung.akku'] : CORE.morning;
+  const first = part === 'evening' ? [...CORE.evening, 'erholung.akku'] : part === 'midday' ? ['spass.stimmung', 'erholung.akku'] : CORE.morning;
   const rank = (d) => {
     const i = first.indexOf(d?.q?.id);
     return i < 0 ? first.length : i;
