@@ -667,7 +667,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
               {@const ents = byId[r.tripId]?.entries ?? []}
               {@const packed = ents.filter((e) => e.packed).length}
               {@const p = r.kind === 'trip' && ents.length ? Math.round((100 * packed) / ents.length) : r.kind === 'ride' ? pct(r.state) : null}
-              {@const rt = r.kind === 'trip' ? byId[r.tripId]?.route : null}
+              {@const onTrip = (r.kind === 'trip' || r.kind === 'ride') && !!byId[r.tripId]}
+              {@const rt = onTrip ? byId[r.tripId].route : null}
               <article class="pc" data-trip={r.tripId} data-pack-card={preparing(r) ? r.tripId : undefined}>
                 <div class="pt">
                   <TourSymbol art={r.kind === 'ride' ? 'ride' : tourArt(byId[r.tripId], tripDays(r.tripId))} />
@@ -676,13 +677,16 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                 </div>
                 <p class="ps">{r.kind === 'replan' ? `${day(r.date)} · ${t(r.state.label, r.state)}` : planLine(r)}</p>
                 <!-- v0.151.0 HP4 (Noah «2a»): a planned trip with a route shows its small profile -->
+                <!-- «Karten auf der Touren-Übersicht» (Noah 20.12.2026): a trip on its day («Unterwegs», kind 'ride') keeps its route shape and profile like the days before -->
                 {#if rt?.profile?.length > 1}
                   <div class="pmid">
-                    {#if r.kind === 'trip'}<RouteShape d={shapeOf({ trip: byId[r.tripId] })} />{/if}
+                    {#if onTrip}<RouteShape d={shapeOf({ trip: byId[r.tripId] })} />{/if}
                     <div class="mprof" data-plan-profile><Profile points={rt.profile} small label="Elevation of the route" /><p class="ms num">{[rt.km != null ? `${num(Math.round(rt.km))} km` : '', rt.gainM != null ? `↑ ${num(Math.round(rt.gainM))} Hm` : '', t('highest point {m} m', { m: num(Math.max(...rt.profile.map((x) => x[1]))) })].filter(Boolean).join(' · ')}</p></div>
                   </div>
-                {:else if r.kind === 'trip' && rt?.line?.length > 1}
-                  <div class="pmid"><RouteShape d={shapeOf({ trip: byId[r.tripId] })} /></div>
+                {:else if onTrip && rt?.line?.length > 1}
+                  {@const nums = [rt.km != null ? `${num(Math.round(rt.km))} km` : '', rt.gainM != null ? `↑ ${num(Math.round(rt.gainM))} Hm` : '', rt.maxM != null ? t('highest point {m} m', { m: num(Math.round(rt.maxM)) }) : ''].filter(Boolean).join(' · ')}
+                  <!-- a route without a profile (a ski route from swisstopo) says its numbers next to the shape, so the card is not an empty line -->
+                  <div class="pmid"><RouteShape d={shapeOf({ trip: byId[r.tripId] })} />{#if nums}<div class="mprof" data-plan-nums><p class="ms num">{nums}</p></div>{/if}</div>
                 {/if}
                 <KomootSign trip={byId[r.tripId]} small />
                 {#if r.kind === 'replan'}

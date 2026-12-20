@@ -33,7 +33,6 @@
   import ReviewMode from '../lib/gear/ReviewMode.svelte';
   import ItemDialog from '../lib/gear/ItemDialog.svelte';
   import { offerDone } from '../lib/ui/rename.svelte.js';
-  import FotoTeil from '../lib/gear/FotoTeil.svelte'; // «Teil per Foto» (Noah 17.12.2026)
   import GearFinds from '../lib/gear/GearFinds.svelte';
   import PageTiles from '../lib/sk/PageTiles.svelte'; // SK: tiles at the page end, X7 at each wish
   // Impeccable runde 2 (Einkauf 2): the shop link of a wish only when there is one; «Enter shop link» in the row's «…»
@@ -62,7 +61,7 @@
   import FilterSheet from '../lib/gear/FilterSheet.svelte';
   import { catIcon } from '../lib/gear/caticon.js';
   import { localDay } from '../lib/localday.js';
-  import { List, TrendingUp, Trophy, Star, PackageX, Package, House, Scale, Heart, SlidersHorizontal, Plus, ChevronRight, ChevronLeft, ChevronDown, Check, Search, Ellipsis, ExternalLink, Link2, Pencil, Hourglass, Camera } from '@lucide/svelte';
+  import { List, TrendingUp, Trophy, Star, PackageX, Package, House, Scale, Heart, SlidersHorizontal, Plus, ChevronRight, ChevronLeft, ChevronDown, Check, Search, Ellipsis, ExternalLink, Link2, Pencil, Hourglass } from '@lucide/svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import SoSiehts from '../lib/firststart/SoSiehts.svelte';
   import { t, tn, nameOf, locale } from '../lib/i18n.svelte.js';
@@ -352,7 +351,7 @@
   const toReview = $derived(stats.inventory.filter((i) => !i.reviewedAt).length);
   let dialog = $state(null); // { item } or { item: null, preset? } for "Add item"
   const photoSlot = $derived(items.some((i) => i.photo)); // a list with photos keeps one place for each row, so the names stay in one column
-  let foto = $state(false); // «Teil per Foto»: the window that starts with a photo
+  let again = null; // «Speichern, nächstes Teil»: the preset of the next new item (Noah «1-5a» 20.12.2026, V3)
   // v0.23.0 (AP08): the weight analyses sit below the list, folded shut until opened.
   let analysis = $state(false);
   // v0.23.0 (AP08): "Add item" starts with what the page already knows: the search text as the name,
@@ -807,7 +806,7 @@
             </div>
           </details>
           <!-- FE1: on a phone «+ Item» sits at the bottom (not while the selection bar is there) -->
-          <span class="daumen" class:off={selecting || !!undo}><button type="button" class="btn hi addb" aria-label={tab === 'wishlist' ? t('Add a wish') : t('Add item')} onclick={() => addItem()}><Plus size={20} aria-hidden="true" />{tab === 'wishlist' ? t('Wish|add') : t('Item|add')}</button>{#if tab !== 'wishlist'}<button type="button" class="btn fotob" onclick={() => (foto = true)} data-gear-foto><Camera size={20} aria-hidden="true" />{t('With photo')}</button>{/if}</span>
+          <span class="daumen" class:off={selecting || !!undo}><button type="button" class="btn hi addb" aria-label={tab === 'wishlist' ? t('Add a wish') : t('Add item')} onclick={() => addItem()}><Plus size={20} aria-hidden="true" />{tab === 'wishlist' ? t('Wish|add') : t('Item|add')}</button></span>
           <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
           <details class="gmore" bind:this={gmoreEl} onkeydown={(e) => e.key === 'Escape' && closeMenu(e, gmoreEl)}>
             <summary class="btn" aria-label={t('More for Gear')}><Ellipsis size={20} aria-hidden="true" /></summary>
@@ -1250,20 +1249,8 @@
   <!-- Regeln der App C b (Noah 14.10.2026, mockup C1): a tap opens the item to edit, on the phone too -->
   <!-- Paket E CI: one window per item; when another item opens before the last close has run through (search
        hit, ?item=), the window starts fresh instead of keeping the last item's draft -->
-  {#key dialog.item?.id ?? 'new'}<ItemDialog item={dialog.item} {items} preset={dialog.preset ?? {}} onclose={() => (dialog = null)} />{/key}
-{/if}
-{#if foto}
-  <FotoTeil
-    {items}
-    onsaved={(made) => {
-      const key = CATEGORY[made.category] ? made.category : UNKNOWN_CATEGORY.key;
-      folded[key] = false;
-      keepOpen(key);
-      offerDone(t('"{name}" saved, under {cat}.', { name: nameOf(made), cat: CATEGORY[made.category] ? t(CATEGORY[made.category].name) : t('Other / unknown category') }));
-    }}
-    onplain={() => addItem()}
-    onclose={() => (foto = false)}
-  />
+  <!-- Noah «1-5a» 20.12.2026 (V3): «Speichern, nächstes Teil» (a new item with a photo) opens a fresh window at once -->
+  {#key `${dialog.item?.id ?? 'new'}:${dialog.n ?? 0}`}<ItemDialog item={dialog.item} {items} preset={dialog.preset ?? {}} onnext={dialog.item ? null : () => (again = dialog.preset ?? {})} onclose={() => (dialog = again ? { item: null, preset: again, n: (dialog?.n ?? 0) + 1 } : null, (again = null))} />{/key}
 {/if}
 {#if firstNext && !dialog}
   <FirstNext title={t('Step 2 done: your gear is in.')} sub={t('Next: your first trip.')} label={t('Continue to step 3')} onclose={() => (firstNext = false)} onrun={() => openNew('list')} />
@@ -2493,7 +2480,6 @@
     background: var(--paper);
   }
   .fbtn,
-  .fotob,
   .addb {
     white-space: nowrap;
   }

@@ -4,7 +4,7 @@
  */
 import { allSets, blocksLine, blockLabel, qtyOf } from '../sets.js';
 import { itemWeight, sumKnown, isInventory, CATEGORIES } from '../gear.js';
-import { inDomain } from '../domains.js';
+import { inDomain, itemDomains, BIKEPACKING, VELO } from '../domains.js';
 import { STANDARD, blockOrder } from '../blocks2026.js';
 import { SLOTS, FIXED_ZONES } from '../bikes.js';
 import { templateItems, templateParts, templateWeight, blockMembers, tplDomain } from '../templates.js';
@@ -39,6 +39,42 @@ export function blockChoices(items, setsValue = [], domain) {
       return { key, name: blockName(key, setsValue), members, n: members.length, g, missing };
     })
     .filter((b) => b.key === STANDARD || b.n > 0);
+}
+
+/**
+ * «Nur passende Bausteine je Sportart» (Packvorlagen auffindbar, Schritt 6; Noah «Ja, so umsetzen» 19.12.2026):
+ * which blocks to add fit the template's sport. A block fits when it already sits in another template of
+ * this area, or when this area holds about as many of its items as the area it is most at home in
+ * (FIT_SHARE). A block for ski tours with 30 ski items and 8 that also go by bike is no bike block; a
+ * block that holds items of every area fits everywhere. Standard always fits. Nothing is hidden for
+ * good: the editor shows the others behind «Für andere Sportarten».
+ * → { fit: [...choices], other: [...choices] }, both in the order they came.
+ */
+export const FIT_SHARE = 0.8;
+export function sportFit(choices, items, domain, templates = []) {
+  const area = (d) => (d === VELO ? BIKEPACKING : d);
+  const usedHere = new Set(templates.filter((x) => (x.domain || BIKEPACKING) === domain).flatMap((x) => x.blocks ?? []));
+  const counts = new Map();
+  for (const i of items) {
+    if (!isInventory(i) || !i.sets?.length) continue;
+    const doms = new Set(itemDomains(i).map(area));
+    for (const k of i.sets) {
+      const c = counts.get(k) ?? new Map();
+      doms.forEach((d) => c.set(d, (c.get(d) ?? 0) + 1));
+      counts.set(k, c);
+    }
+  }
+  const fits = (b) => {
+    if (b.key === STANDARD || usedHere.has(b.key)) return true;
+    const c = counts.get(b.key);
+    if (!c) return true;
+    const top = Math.max(...c.values());
+    return (c.get(area(domain)) ?? 0) >= FIT_SHARE * top;
+  };
+  const fit = [];
+  const other = [];
+  for (const b of choices) (fits(b) ? fit : other).push(b);
+  return { fit, other };
 }
 
 /**
