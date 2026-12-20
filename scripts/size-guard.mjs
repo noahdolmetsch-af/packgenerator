@@ -29,7 +29,9 @@ export function heavyStatic(text) {
 // 06.12.2026 («Grösse», Noah «a»): the German texts are split (scripts/de-split.mjs): only the first screen's («de-core») counts for the start, the
 // rest («de-rest») comes after it. The modules of the start that pages also use now sit in the «start» chunk (vite.config.js), so they count too
 // (before they were 330 small files that this sum did not see: the start was really about 4.4 MB, not 3.5). The budget stays.
-export const MAX_START_JS_BYTES = 5_000_000;
+// 19.12.2026 (Noah «Ja, auf 5,1 MB anheben», thread «Meditation merkt, wann Ruhe guttut»): 5.0 → 5.1 MB, because main alone measured about 5.00 MB on CI
+// and the Ruhe card (PR 2508) adds about 7 KB after its rule and choice moved behind import(); making room goes on in «App kleiner und schlanker machen».
+export const MAX_START_JS_BYTES = 5_100_000;
 const START_NAME = /^assets\/(main|start|icons|i18n|de-core|gear|index\.gen|neu\.gen|preload-helper|modulepreload-polyfill|stravanames)[-.]/;
 
 // Warning before the limit (Noah 04.11.2026 «Test-Plan 1»): at 90 % of the start budget every build says so, as a

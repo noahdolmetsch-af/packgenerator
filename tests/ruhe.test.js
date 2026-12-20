@@ -1,0 +1,146 @@
+// Bereich: Heute
+// «Meditation merkt, wann Ruhe guttut» (Noah 19.12.2026 «1a 2a 3a 4b 5b»): when the card «Für heute» names a few minutes of calm and which exercise.
+import { describe, it, expect } from 'vitest';
+import { ruheAnlass, bodySigns, markDay, ruheOf, shownBefore, PER_WEEK } from '../src/lib/ruhe/anlass.js';
+import { learned, rankFor, pickUebung, exKey, LEARN_MIN } from '../src/lib/ruhe/uebung.js';
+import { tageslage } from '../src/lib/tag/tageslage.js';
+import { seedTemplates3 } from '../src/lib/flowmed.js';
+import { walkOutdoors } from '../src/lib/flowdb.js';
+
+const T = '2026-10-09';
+const sleep = (v) => ({ key: 'sleep', v, span: { lo: 430, hi: 470, median: 450 } });
+const hrv = (v) => ({ key: 'hrv', v, span: { lo: 44, hi: 50, median: 47 } });
+const rhr = (v) => ({ key: 'rhr', v, span: { lo: 49, hi: 52, median: 50 } });
+
+describe('bodySigns', () => {
+  it('a value just outside the usual range is soft, a far one strong', () => {
+    expect(bodySigns([sleep(420)])).toEqual({ strong: [], soft: ['night'] });
+    expect(bodySigns([sleep(350)])).toEqual({ strong: ['night'], soft: ['night'] });
+    expect(bodySigns([hrv(40)]).strong).toEqual([]);
+    expect(bodySigns([hrv(37)]).strong).toEqual(['hrv']);
+    expect(bodySigns([rhr(53)]).strong).toEqual([]);
+    expect(bodySigns([rhr(55)]).strong).toEqual(['pulse']);
+  });
+  it('a value without a usual range says nothing', () => {
+    expect(bodySigns([{ key: 'sleep', v: 200 }])).toEqual({ strong: [], soft: [] });
+  });
+});
+
+describe('ruheAnlass', () => {
+  it('only clear signs count (Noah «1a»): one soft value is not enough, two are', () => {
+    expect(ruheAnlass({ today: T, parts: [sleep(420)] })).toBeNull();
+    expect(ruheAnlass({ today: T, parts: [sleep(420), hrv(40)] })).toMatchObject({ kind: 'night', reasons: ['night', 'hrv'] });
+    expect(ruheAnlass({ today: T, parts: [sleep(330)] })).toMatchObject({ kind: 'night' });
+  });
+  it('the battery, a busy week and the evening before a tour count too (Noah «2a»)', () => {
+    expect(ruheAnlass({ today: T, low: true })).toMatchObject({ kind: 'akku' });
+    expect(ruheAnlass({ today: T, azm: { dir: 1, pct: 60 } })).toMatchObject({ kind: 'week' });
+    expect(ruheAnlass({ today: T, azm: { dir: 1, pct: 35 } })).toBeNull();
+    expect(ruheAnlass({ today: T, azm: { dir: -1, pct: 60 } })).toBeNull();
+    expect(ruheAnlass({ today: T, phase: 'tomorrow', tour: { id: 'x', title: 'Napf' } })).toMatchObject({ kind: 'tour' });
+    // in the evening only the tour: a short night does not come back at 19:00
+    expect(ruheAnlass({ today: T, phase: 'tomorrow', parts: [sleep(300)] })).toBeNull();
+  });
+  it('never after a meditation today, never at night', () => {
+    expect(ruheAnlass({ today: T, parts: [sleep(300)], medToday: true })).toBeNull();
+    expect(ruheAnlass({ today: T, phase: 'gone', parts: [sleep(300)] })).toBeNull();
+  });
+  it('at most twice in 7 days; a day already named stays the same all day', () => {
+    let rec = markDay(null, '2026-10-05', 'night', 'tpl-breath3');
+    rec = markDay(rec, '2026-10-07', 'week', 'tpl-scan10');
+    expect(shownBefore(rec, T)).toBe(PER_WEEK);
+    expect(ruheAnlass({ today: T, parts: [sleep(300)], rec })).toBeNull();
+    // a week later the old days no longer count
+    expect(ruheAnlass({ today: '2026-10-13', parts: [sleep(300)], rec })).toMatchObject({ kind: 'night' });
+    const today = markDay(rec, T, 'akku', 'tpl-walk15');
+    expect(ruheAnlass({ today: T, rec: today })).toMatchObject({ kind: 'akku', kept: true });
+  });
+  it('the record keeps one row per day and ignores rubbish', () => {
+    const r = ruheOf({ days: [{ day: T, kind: 'night' }, { day: T, kind: 'hrv', ex: 'a' }, { day: 'x', kind: 'night' }, { day: '2026-10-01', kind: 'nope' }] });
+    expect(r.days).toEqual([{ day: T, kind: 'hrv', ex: 'a' }]);
+  });
+});
+
+describe('the exercise', () => {
+  const tpls = [{ id: 'tpl-oah30', art: 'omahhung', minutes: 30 }, ...seedTemplates3()];
+  it('the three short ones exist with their clocks', () => {
+    expect(seedTemplates3().map((x) => [x.id, x.minutes, x.art])).toEqual([
+      ['tpl-breath3', 3, 'count'],
+      ['tpl-scan10', 10, 'bodyscan'],
+      ['tpl-walk15', 15, 'walking'],
+    ]);
+    expect(seedTemplates3()[0].clock.view).toBe('breath');
+  });
+  it('before it has learned, a short one that suits the reason comes first', () => {
+    expect(pickUebung({ kind: 'night', tpls }).tpl.id).toBe('tpl-breath3');
+    expect(pickUebung({ kind: 'week', tpls }).tpl.id).toBe('tpl-scan10');
+    expect(pickUebung({ kind: 'akku', tpls }).learned).toBe(false);
+  });
+  it('«Other exercise» goes through all of them, and a reload names the one of the record', () => {
+    expect(pickUebung({ kind: 'night', tpls, skip: 1 }).tpl.id).toBe('tpl-scan10');
+    expect(pickUebung({ kind: 'night', tpls, skip: 4 }).tpl.id).toBe('tpl-breath3');
+    expect(pickUebung({ kind: 'night', tpls, from: 'tpl-oah30' }).tpl.id).toBe('tpl-oah30');
+  });
+  it('learns from sessions on days named calm: the deepest first, from LEARN_MIN sessions with a depth', () => {
+    let rec = null;
+    for (const d of ['2026-09-01', '2026-09-05', '2026-09-10', '2026-09-15']) rec = markDay(rec, d, 'night', null);
+    const sessions = [
+      { id: 's1', day: '2026-09-01', tplId: 'tpl-oah30', depth: 5 },
+      { id: 's2', day: '2026-09-05', tplId: 'tpl-oah30', depth: 4 },
+      { id: 's3', day: '2026-09-10', tplId: 'tpl-breath3', depth: 2 },
+      { id: 's4', day: '2026-09-15', tplId: 'tpl-breath3', depth: 3 },
+      { id: 's5', day: '2026-09-20', tplId: 'tpl-breath3', depth: 5 }, // not a calm day: does not count
+    ];
+    const stats = learned({ rec, sessions, pulse: [{ id: 's1', pre: 60, low: 50 }, { id: 's2', pre: 60, low: 52 }] });
+    expect(stats.get('night').get('tpl-oah30')).toEqual({ n: 2, depth: 4.5, dN: 2, drop: 9, pN: 2 });
+    expect(stats.get('night').get('tpl-breath3')).toMatchObject({ n: 2, depth: 2.5 });
+    const pick = pickUebung({ kind: 'night', tpls, stats });
+    expect(pick.tpl.id).toBe('tpl-oah30');
+    expect(pick.learned).toBe(true);
+    // another reason has learned nothing yet
+    expect(pickUebung({ kind: 'hrv', tpls, stats }).tpl.id).toBe('tpl-scan10');
+    expect(LEARN_MIN).toBe(2);
+  });
+  it('a session without a template counts by its kind; a template without an end is never named', () => {
+    expect(exKey({ art: 'metta' })).toBe('art:metta');
+    expect(rankFor('night', [{ id: 'o', open: true }], new Map())).toEqual([]);
+  });
+});
+
+describe('tageslage with a reason for calm', () => {
+  const ruhe = { kind: 'night', reasons: ['night'] };
+  it('the card names calm during the day, in the evening only before a tour', () => {
+    expect(tageslage({ day: T, hour: 9, level: 'hard', ruhe }).card.kind).toBe('ruhe');
+    expect(tageslage({ day: T, hour: 19, level: 'hard', ruhe }).card.kind).not.toBe('ruhe');
+    expect(tageslage({ day: T, hour: 19, ruhe: { kind: 'tour', reasons: [] } }).card).toMatchObject({ kind: 'ruhe', title: 'Tonight: {n} minutes of calm' });
+    expect(tageslage({ day: T, hour: 23, ruhe }).card).toBeNull();
+  });
+});
+
+describe('walkOutdoors', () => {
+  const store = (value) => {
+    const rows = new Map(value ? [['outdoor', { key: 'outdoor', value }]] : []);
+    return {
+      rows,
+      settings: { get: async (k) => rows.get(k), put: async (r) => rows.set(r.key, r) },
+      transaction: async (_m, _t, fn) => fn(),
+    };
+  };
+  const rec = { name: 'Outdoors', goalMin: 60, from: '2026-10-01', until: '2026-12-31', hand: {} };
+  it('a walking meditation adds its minutes while the challenge runs', async () => {
+    const db = store(rec);
+    await walkOutdoors(db, { art: 'walking', min: 15, day: T });
+    expect(db.rows.get('outdoor').value.hand[T]).toEqual([15]);
+  });
+  it('other kinds, or no running challenge, add nothing', async () => {
+    const db = store(rec);
+    await walkOutdoors(db, { art: 'count', min: 15, day: T });
+    expect(db.rows.get('outdoor').value.hand).toEqual({});
+    const none = store(null);
+    await walkOutdoors(none, { art: 'walking', min: 15, day: T });
+    expect(none.rows.size).toBe(0);
+    const before = store(rec);
+    await walkOutdoors(before, { art: 'walking', min: 15, day: '2026-09-01' });
+    expect(before.rows.get('outdoor').value.hand).toEqual({});
+  });
+});

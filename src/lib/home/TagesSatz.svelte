@@ -19,6 +19,12 @@
   import { PLAN_KEY, planOf, planValue, prunePlan, shiftDay } from '../training.js';
   import { toast } from '../flow/ui.svelte.js';
   import ChallengeLine from './ChallengeLine.svelte';
+  import { lowToday } from '../wohl.js';
+  import { medQuery } from '../flow/data.svelte.js';
+  import { beginMed, tplStart, medTemplates, isMedAct } from '../flow/hobby/medstart.js';
+  import { tplName } from '../flow/hobby/words.js';
+  import { ensureMedSeed3, putSetting } from '../flowdb.js';
+  import { clockState } from '../flow/ui.svelte.js';
   import { t, num } from '../i18n.svelte.js';
 
   // dry / dryNext: the forecast of today / tomorrow is dry (true), wet (false) or unknown (null); hour: the hour of the day
@@ -92,9 +98,71 @@
   });
   const azm = $derived(base ? loadHint({ health: $hq ?? [], today }) : null);
   const tourTomorrow = $derived(phase0 === 'tomorrow' ? tourOfDay(trips, addDays(today, 1)) : null);
-  const lage = $derived(show && loaded ? tageslage({ day: today, hour, level: base, mut, passt, azm, hfv: !!$hfvq, dry, dryNext, ruf, plan: sessions, planNext: sessions, tourNext: tourTomorrow }) : null);
-  const line = $derived(lage && !isAway(nj.rec, 'fuerHeute', today) && !(lage.card?.kind === 'next-tour' && alreadyShown(tourTomorrow, tourShown)) ? lage.card : null);
+  // «Ruhe» (Noah 19.12.2026 «1a 2a 3a 4b 5b», ruhe/): a clear reason for calm today (or the evening before a tour) names ONE exercise.
+  // The meditation data loads only on such a day; the record `ruhe` notes the day, its reason and the exercise named (the app learns from it).
+  // the rule and the choice load with import() (ruhe/heute.js), so the start does not grow; the key is RUHE_KEY of ruhe/anlass.js
+  const RUHE_KEY = 'ruhe';
+  let R = $state(null);
+  let rFail = $state(false);
+  const rq = $derived(
+    show && loaded
+      ? liveQuery(async () => {
+          const [acts, rec, answers] = await Promise.all([db.flowActs.toArray(), db.settings.get(RUHE_KEY), db.abAnswers ? db.abAnswers.where('day').equals(today).toArray().catch(() => []) : []]);
+          const act = acts.find((a) => isMedAct(a) && !a.paused) ?? null;
+          return { actId: act?.id ?? null, rec: rec?.value ?? null, answers };
+        })
+      : null,
+  );
+  const r0 = $derived($rq ?? null);
+  $effect(() => {
+    if (r0?.actId && !R && !rFail) import('../ruhe/heute.js').then((m) => (R = m)).catch(() => (rFail = true));
+  });
+  const ruheArgs = $derived(r0?.actId ? { today, phase: phase0, parts: ready?.parts ?? [], low: lowToday(r0.answers, today), azm, tour: tourTomorrow, rec: r0.rec } : null);
+  const maybe = $derived(R && ruheArgs ? R.ruheAnlass(ruheArgs) : null);
+  const mq = $derived(maybe ? medQuery(r0.actId, today) : null);
+  const md = $derived(mq ? $mq : null);
+  const pq2 = $derived(maybe ? liveQuery(() => R.readRows(db)) : null);
+  const medToday = $derived(!!md?.log?.some((e) => e.day === today));
+  let seedFail = $state(false);
+  // the exercise is chosen only once the three short ones are there, so the first choice is not an old template that then sticks
+  const seeded = $derived(!!md?.medSeeded3 || seedFail);
+  const anlass = $derived(R && md && ruheArgs ? R.ruheAnlass({ ...ruheArgs, medToday }) : null);
+  $effect(() => {
+    // the three short templates come on the first calm day (Noah «3a»), once
+    if (anlass && md && !md.medSeeded3) ensureMedSeed3(db, r0.actId).catch(() => (seedFail = true));
+  });
+  // «Andere Übung» names the next one; the choice is saved for the day, so a reload keeps it (and never moves on by itself)
+  let chosen = $state(null);
+  const stats = $derived(anlass && md ? R.learned({ rec: r0.rec, sessions: md.sessions, pulse: pq2 ? ($pq2 ?? []) : [] }) : new Map());
+  const uebung = $derived(anlass && md && seeded ? R.pickUebung({ kind: anlass.kind, tpls: medTemplates(md), stats, from: chosen ?? R.dayIn(r0.rec, today)?.ex ?? null }) : null);
+  const ruhe = $derived(anlass && uebung ? { ...anlass, uebung, stats } : null);
+
+  const lage = $derived(show && loaded ? tageslage({ day: today, hour, level: base, mut, passt, azm, hfv: !!$hfvq, dry, dryNext, ruf, plan: sessions, planNext: sessions, tourNext: tourTomorrow, ruhe }) : null);
+  // a possible calm day waits for the meditation data, so the card does not first say «Heute erholen» and then change
+  const ruhePending = $derived((!!ruheArgs && !R && !rFail) || (!!maybe && (!md || (!!anlass && !seeded))));
+  const line = $derived(lage && !ruhePending && !isAway(nj.rec, 'fuerHeute', today) && !(lage.card?.kind === 'next-tour' && alreadyShown(tourTomorrow, tourShown)) ? lage.card : null);
   const tomorrow = $derived(lage?.phase === 'tomorrow');
+  const isRuhe = $derived(line?.kind === 'ruhe');
+  // note the day once it is shown (it counts for «at most twice a week» and the app learns from it), and the exercise named last
+  $effect(() => {
+    if (!isRuhe || !ruhe || !r0 || !R) return;
+    const d = R.dayIn(r0.rec, today);
+    if (!d || d.ex !== ruhe.uebung.tpl.id || d.kind !== ruhe.kind) putSetting(db, RUHE_KEY, R.markDay(r0.rec, today, ruhe.kind, ruhe.uebung.tpl.id)).catch(() => {});
+  });
+  /** The sentences of the calm card: the reason (one or two), then the exercise. */
+  const REASON = { night: 'A short night.', hrv: 'Your HRV is low today.', pulse: 'Your resting pulse is higher than usual.', akku: 'Your battery is low today.', week: 'A busy week is behind you.' };
+  const ruheBody = $derived.by(() => {
+    if (!isRuhe || !ruhe) return '';
+    const name = tplName(ruhe.uebung.tpl);
+    const why = ruhe.kind === 'tour' ? [t('Tomorrow: {name}. A calm evening before it.', { name: tourTomorrow?.title || t('Tour|ruhe') })] : (ruhe.reasons.length ? ruhe.reasons : [ruhe.kind]).map((k) => t(REASON[k]));
+    const ex = ruhe.uebung.learned ? t('After such days «{name}» has done you the most good so far.', { name }) : t('Today «{name}» fits.', { name });
+    return [...why, ex].join(' ');
+  });
+  function startRuhe() {
+    if (!ruhe || !md) return;
+    beginMed(r0.actId, md, tplStart(ruhe.uebung.tpl));
+  }
+  const running = $derived(!!clockState.tm);
 
   let hasCl = $state(false); // the line «Outdoors / Meditation» has something to show
   let why = $state(false);
@@ -146,8 +214,13 @@
 <section class="fh" class:solo={!line} class:empty={!line && !hasCl} aria-labelledby={line ? 'fh-h' : undefined} data-say-day={line ? '' : undefined} data-kind={line?.kind} data-fuer-heute data-phase={lage?.phase}>
   {#if line}
     <h2 id="fh-h" class="k"><Sparkles size={14} aria-hidden="true" />{tomorrow ? t('For tomorrow') : t('For today')}</h2>
-    <p class="ti" data-fh-title>{line.raw && !line.title ? line.text : t(line.title ?? line.text, line.vars)}</p>
-    {#if line.body}<p class="bd">{t(line.body, line.vars)}</p>{/if}
+    {#if isRuhe}
+      <p class="ti" data-fh-title>{t(line.title, { n: num(ruhe.uebung.tpl.minutes) })}</p>
+      <p class="bd" data-ruhe-text>{ruheBody}</p>
+    {:else}
+      <p class="ti" data-fh-title>{line.raw && !line.title ? line.text : t(line.title ?? line.text, line.vars)}</p>
+      {#if line.body}<p class="bd">{t(line.body, line.vars)}</p>{/if}
+    {/if}
     {#if planText}
       <p class="plan" data-fh-plan>
         {planText}
@@ -156,18 +229,23 @@
       </p>
     {/if}
     <p class="acts">
-      <a class="btn sm hi" href={line.mainHref ?? line.href} data-fh-go>{t(line.mainLabel ?? 'Open')}</a>
+      {#if isRuhe}
+        <button type="button" class="btn sm hi" onclick={startRuhe} data-fh-go data-ruhe-start={ruhe.uebung.tpl.id}>{running ? t('Open the running session') : t('Start now · {n} min', { n: num(ruhe.uebung.tpl.minutes) })}</button>
+        <button type="button" class="btn btn-link" onclick={() => (chosen = R.pickUebung({ kind: ruhe.kind, tpls: medTemplates(md), stats, from: ruhe.uebung.tpl.id, skip: 1 })?.tpl.id ?? null)} data-ruhe-other>{t('Other exercise')}</button>
+      {:else}
+        <a class="btn sm hi" href={line.mainHref ?? line.href} data-fh-go>{t(line.mainLabel ?? 'Open')}</a>
+      {/if}
       <button type="button" class="btn btn-link" onclick={openWhy} data-fh-why>{t('Why?')}</button>
       {#if askFit && !fitToday}<button type="button" class="btn btn-link" onclick={onfit} data-fh-fit>{t('It fit')}</button>{/if}
       {#if fitToday}<span class="soft" data-fh-fit-done>{t('Noted, thanks.')}</span>{/if}
       <NichtJetzt id="fuerHeute" {today} />
     </p>
   {/if}
-  {#if show}<ChallengeLine {today} level={base} onhas={(v) => (hasCl = v)} />{/if}
+  {#if show}<ChallengeLine {today} level={base} hideMed={isRuhe} onhas={(v) => (hasCl = v)} />{/if}
 </section>
 
 {#if why && Why && line}
-  <Why parts={ready?.parts ?? []} {azm} title={line.title ?? line.text} {mut} shift={lage?.shift} {onmut} {onforget} onno={openNo} onclose={() => (why = false)} />
+  <Why parts={ready?.parts ?? []} {azm} title={isRuhe ? t(line.title, { n: num(ruhe.uebung.tpl.minutes) }) : (line.title ?? line.text)} ruhe={isRuhe ? ruhe : null} {mut} shift={lage?.shift} {onmut} {onforget} onno={openNo} onclose={() => (why = false)} />
 {/if}
 {#if no && No}
   <No {onpasst} onclose={() => (no = false)} />
