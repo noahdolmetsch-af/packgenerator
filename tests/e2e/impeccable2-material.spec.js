@@ -59,8 +59,9 @@ test('Material 3: the numbers once, the controls in one line, Display in the she
   await (await openViews(page)).getByRole('group', { name: 'Ansichten' }).getByRole('button', { name: /^Favoriten/ }).click();
   await expect(page.locator('[data-gear-line]')).toBeVisible();
   await (await openViews(page)).getByRole('group', { name: 'Ansichten' }).getByRole('button', { name: /^Alle/ }).click();
-  // «Material aufräumen» (changed on purpose): «Gewichte erfassen» (with the number) is in «…», «Ungewogen» in «Ansicht»
-  await expect((await openTools(page)).locator('[data-gear-quick-item="weigh"] .badge')).toBeVisible();
+  // «Material aufräumen» (changed on purpose): the number of what is missing is in «…», «Ungewogen» in «Ansicht»
+  // Material einfacher (Schritt 4, changed on purpose): «Material in Ordnung bringen» instead of «Gewichte erfassen»
+  await expect((await openTools(page)).locator('[data-gear-quick-item="tidy"] .badge')).toBeVisible();
 
   const line = page.locator('.metaline');
   if (desktop(info)) {

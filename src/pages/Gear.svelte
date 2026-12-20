@@ -29,6 +29,8 @@
   import { tripCount } from '../lib/gear/swipe.js';
   import WeightOverview from '../lib/gear/WeightOverview.svelte';
   import WeighMode from '../lib/gear/WeighMode.svelte';
+  import OrdnungMode from '../lib/gear/OrdnungMode.svelte'; // Material einfacher, Schritt 4: «Put gear in order»
+  import { tidyQueue } from '../lib/gear/ordnung.js';
   import ReviewMode from '../lib/gear/ReviewMode.svelte';
   import ItemDialog from '../lib/gear/ItemDialog.svelte';
   import { offerDone } from '../lib/ui/rename.svelte.js';
@@ -208,7 +210,7 @@
       else q.delete('mine');
     });
   }
-  let mode = $state(['weigh', 'check'].includes(hashQ.get('tab')) ? hashQ.get('tab') : '');
+  let mode = $state(['weigh', 'check', 'tidy'].includes(hashQ.get('tab')) ? hashQ.get('tab') : '');
   function writeHash(edit) {
     const [path, query = ''] = location.hash.split('?');
     const q = new URLSearchParams(query);
@@ -286,13 +288,16 @@
   let unusedOnly = $state(hashQ.get('unused') === '1');
   // v0.43.0 (Wiege-Modus): what still needs the scale: bikes and bags first, then the items (weigh.js).
   const toWeigh = $derived(weighQueue({ items, bikes: $bikesQ ?? [], containers: $bagsQ ?? [], extras: true }).length);
+  const tidyOpen = $derived(tidyQueue({ items, bikes: $bikesQ ?? [], containers: $bagsQ ?? [], trips: $tripsQ ?? [], today }).open);
   function startWeigh() {
     if (gmoreEl) gmoreEl.open = false;
     setMode('weigh');
   }
-  function startCheck() {
-    if (gmoreEl) gmoreEl.open = false;
-    setMode('check');
+  // Material einfacher (Noah «1-5a» 20.12.2026, Schritt 4): «Put gear in order» asks only what is missing or unclear
+  // (weights first, then categories, long not along, never checked); ?tab=weigh and ?tab=check stay as addresses.
+  function startTidy() {
+    closeMenus();
+    setMode('tidy');
   }
   const unused = $derived(longUnused(items, $tripsQ ?? [], $bikesQ ?? [], $bagsQ ?? [], new Date().toISOString().slice(0, 10)));
   const unusedIds = $derived(new Set((unused?.items ?? []).map((i) => i.id)));
@@ -593,7 +598,7 @@
       if (params.has('mine')) (mine = params.get('mine') ?? ''), (view = 'all');
       // the tab «Material» is plain #/gear: back from «Einkauf» it shows the inventory again
       else if (view === 'wish' && ![...params.keys()].length) view = 'all';
-      if (['weigh', 'check'].includes(params.get('tab'))) mode = params.get('tab');
+      if (['weigh', 'check', 'tidy'].includes(params.get('tab'))) mode = params.get('tab');
       unusedOnly = params.get('unused') === '1';
       if (unusedOnly) (mode = ''), (view = 'all');
       if (params.get('find') === '1') findFocus();
@@ -782,6 +787,8 @@
     <p class="modeback"><button type="button" class="btn btn-link" onclick={() => setMode('')} data-explain={t('Back to all items')}><ChevronLeft size={20} aria-hidden="true" />{t('All items|back')}</button></p>
     {#if mode === 'weigh'}
       <WeighMode {items} extras onclose={() => setMode('')} />
+    {:else if mode === 'tidy'}
+      <OrdnungMode {items} onclose={() => setMode('')} />
     {:else}
       <ReviewMode {items} />
     {/if}
@@ -814,12 +821,9 @@
               <!-- Klicktest Material 18.12.2026 (B5, B6; Noah «ruhiger bauen»): three groups instead of twelve loose lines; «Change several»
                    is gone (the button «Select» does the same); the number only where something is really open (not «Check items 650»). -->
               <p class="gh">{t('Tidy up|gmenu')}</p>
-              <!-- v0.43.0 (Wiege-Modus): weigh one thing after the other -->
-              <button type="button" onclick={() => { closeMenus(); startWeigh(); }} data-gear-quick-item="weigh">{t('Record weights')}{#if toWeigh}<i class="badge num">{toWeigh}</i>{/if}</button>
-              <!-- v0.47.2: "Check" was a tab; now a mode, one tap from here -->
-              <button type="button" onclick={() => { closeMenus(); startCheck(); }} data-gear-quick-item="check">{t('Check items')}</button>
-              <!-- «Alltag sichtbar» (Noah 24.10.2026) and «Material aufräumen» (23.11.2026): the tools of Gear, one place -->
-              <a href="#/gear?unused=1" data-gear-quick-item="unused">{t('Long not used')}</a>
+              <!-- Material einfacher (Noah «1-5a» 20.12.2026, Schritt 4): one helper instead of «Record weights», «Check items» and
+                   «Long not used»; the number counts what is missing (weights, categories), not what waits for a look -->
+              <button type="button" onclick={startTidy} data-gear-quick-item="tidy">{t('Put gear in order')}{#if tidyOpen}<i class="badge num">{tidyOpen}</i>{/if}</button>
               <button type="button" aria-pressed={finds === 'light'} onclick={() => { closeMenus(); finds = finds === 'light' ? null : 'light'; }} data-gear-quick-item="lighter">{t('Lighter alternatives')}</button>
               <!-- v0.23.0 (AP08): the analyses below the list; Material einfacher (Schritt 3): from «View» to here -->
               <button type="button" aria-expanded={analysis} aria-controls="gear-analysis" onclick={() => { closeMenus(); showAnalysis(); }} data-gear-quick-item="analysis">{t('Weight by category')}</button>
@@ -845,7 +849,7 @@
           <!-- the wishlist keeps saying how it is sorted (UX-Test 08.11.2026); the inventory shows its sort in «Sort and filter» -->
           {#if view === 'wish'}<button type="button" class="sorted link tap" onclick={() => (sheet = true)} data-explain={t('Sort and filter')}>{t('Sorted: most needed first')}</button>{/if}
           {#if view !== 'wish' && tab === 'inventory' && !selecting}
-            <p class="vline num" data-gear-line>{formatWeight(summary.gearG)} {t('weighed|tile')}{#if summary.foodG > 0}{' '}<span class="food" data-food-weight title={t('+ {w} food and drink, not in it', { w: formatWeight(summary.foodG) })}>{t('(+ {w} food)', { w: formatWeight(summary.foodG) })}</span>{/if}{#if summary.missing > 0}{' · '}<button type="button" class="link tap" onclick={startWeigh} data-gear-weigh>{t('{n} not weighed', { n: summary.missing })}: {t('weigh now|gear line')}</button>{/if}</p>
+            <p class="vline num" data-gear-line>{formatWeight(summary.gearG)} {t('weighed|tile')}{#if summary.foodG > 0}{' '}<span class="food" data-food-weight title={t('+ {w} food and drink, not in it', { w: formatWeight(summary.foodG) })}>{t('(+ {w} food)', { w: formatWeight(summary.foodG) })}</span>{/if}{#if summary.missing > 0}{' · '}<button type="button" class="link tap" onclick={startTidy} data-gear-weigh>{t('{n} not weighed', { n: summary.missing })}: {t('weigh now|gear line')}</button>{/if}</p>
           {/if}
           <button type="button" class="btn btn-link selbtn" aria-pressed={selecting} onclick={() => setSelecting(!selecting)}>{selecting ? t('Done') : t('Select')}</button>
         </div>

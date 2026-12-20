@@ -1,0 +1,21 @@
+// Material einfacher (Noah «1-5a» 20.12.2026, Schritt 4): «Material in Ordnung bringen»
+export default {
+  'Put gear in order': 'Material in Ordnung bringen',
+  '{a} done · {b} left': '{a} erledigt · {b} offen',
+  'Only what is missing or unclear, one thing after the other. Every answer can be undone.': 'Nur was fehlt oder unklar ist, ein Ding nach dem anderen. Jede Antwort lässt sich rückgängig machen.',
+  'No weight yet': 'Noch ohne Gewicht',
+  'No category yet': 'Noch ohne Kategorie',
+  'On no trip for a year': 'Seit einem Jahr auf keiner Tour',
+  'Never checked': 'Noch nie geprüft',
+  '{n} without weight': '{n} ohne Gewicht',
+  '{n} without category': '{n} ohne Kategorie',
+  '{n} long not along': '{n} lange nicht dabei',
+  '{n} never checked': '{n} noch nie geprüft',
+  'Not along for a year. Still there, and should it come along?': 'Seit einem Jahr nicht dabei. Noch da, und soll es mitkommen?',
+  'Do you still have it?': 'Hast du es noch?',
+  '{name}: stays at home': '{name}: bleibt zu Hause',
+  '{name}: category saved': '{name}: Kategorie gespeichert',
+  'Later|tidy': 'Später',
+  'Everything is in order: every item has a weight and a category, and nothing waits for a check.': 'Alles in Ordnung: Jedes Teil hat ein Gewicht und eine Kategorie, und nichts wartet auf eine Prüfung.',
+  '{n} to put in order': '{n} in Ordnung bringen',
+};
