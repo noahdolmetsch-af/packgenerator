@@ -9,7 +9,8 @@
    * «Anstiege nummeriert auf der Karte, ein Tipp öffnet den Anstieg»).
    * cursor { lat, lon }: the spot under the finger or the mouse in the profile next to the map, a dot on the
    * line; part [[lat, lon], …]: the stretch a zoomed profile shows, drawn stronger (Noah 20.12.2026 «Höhenprofil
-   * und Karte gemeinsam bewegen», map/profilkarte.js).
+   * und Karte gemeinsam bewegen», map/profilkarte.js). A 'stop' mark ({ key, group: water | shop | repair | food |
+   * cafe | store, planned, hot }) is a small dot of a fountain, a shop or a planned stop; hot = the one under the cursor.
    */
   import { mapView, linePath } from '../staticmap.js';
   import { rasterGround } from '../map/sources.js';
@@ -49,7 +50,10 @@
       <path class="casing" d={d} />
       <path class="rt" class:dim={!!partD} d={d} />
       {#if partD}<path class="part" d={partD} data-map-part />{/if}
-      {#each at.filter((m) => m.kind !== 'climb') as m, n (n)}
+      {#each at.filter((m) => m.kind === 'stop') as m (m.key)}
+        <circle class="stop {m.group}" class:plan={m.planned} class:hot={m.hot} cx={m.x} cy={m.y} r={m.hot ? 9 : m.planned ? 6 : 4} data-map-stop={m.key} data-hot={m.hot ? '' : undefined} />
+      {/each}
+      {#each at.filter((m) => m.kind !== 'climb' && m.kind !== 'stop') as m, n (n)}
         <g class="mk {m.kind}">
           <circle cx={m.x} cy={m.y} r={m.kind === 'end' ? 7 : 6} />
           {#if m.label}<text x={m.x + (m.x > w - 120 ? -10 : 10)} y={m.y - 10} text-anchor={m.x > w - 120 ? 'end' : 'start'}>{m.label}</text>{/if}
@@ -117,6 +121,32 @@
     stroke-width: 6;
     stroke-linejoin: round;
     stroke-linecap: round;
+  }
+  .stop {
+    fill: var(--ink-2);
+    stroke: var(--paper);
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+  .stop.water {
+    fill: var(--info-soft);
+    stroke: var(--ink-2);
+  }
+  .stop.shop,
+  .stop.repair {
+    fill: var(--ok);
+  }
+  .stop.food,
+  .stop.cafe,
+  .stop.store {
+    fill: var(--warn);
+  }
+  .stop.plan {
+    stroke-width: 2.5;
+  }
+  .stop.hot {
+    stroke: var(--ink);
+    stroke-width: 3;
   }
   .cur {
     fill: var(--hi);
