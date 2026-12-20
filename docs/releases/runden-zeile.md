@@ -3,7 +3,7 @@
 PR folgt · 20.12.2026 · Auftrag: Noah «1a 2c … 3a 4a» (Thread «Wi gaht's + Datenanalyse»), Punkte 3a und 4a
 
 ## Was ist neu
-- **Runden-Zeile** ganz oben auf Heute: «Mittags-Runde: 5 Fragen warten ›» (oder Morgen-/Abend-Runde). Sie zählt herunter, bis die Runde beantwortet oder weggelegt ist, und führt mit einem Tipp zur Runde.
+- **Runden-Zeile** ganz oben auf Heute: «Mittags-Runde: 5 Fragen warten ›» (oder Morgen-/Abend-Runde). Sie zählt herunter, bis die Runde beantwortet oder weggelegt ist, und führt mit einem Tipp zur Runde. Unter dem Titel steht die nächste Frage der Runde, damit man gleich sieht, worum es geht.
 - Solange die Zeile steht, fehlt die einzelne Frage unter dem Gruss (die Runde fragt dieselben Fragen und mehr).
 - **Nachfassen:** bleibt eine Runde offen, kommt 90 Minuten nach ihrer Mitteilung eine zweite, leise («Runde noch offen»), nie nach 22:30. Ist die Runde beantwortet, kommt sie nicht.
 
