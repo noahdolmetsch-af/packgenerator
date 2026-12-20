@@ -27,3 +27,27 @@ html[data-glove='on'] .tp-link {
   display: inline-flex;
   align-items: center;
 }
+/* Kopfleiste und Favorit-Stern (Wochenlauf 20.12.2026): im Handschuh-Modus (er schaltet sich unterwegs von selbst ein und bleibt an)
+   wuchsen die sieben runden Knöpfe der Kopfleiste auf 56 px und der Ich-Knopf ragte 15 px über den Rand (390 px); der Stern
+   neben dem Seitentitel ragte am Computer 7 bis 12 px hinaus. Sie wachsen jetzt auf 48 px, nur so weit die Zeile reicht (sonst 44 px),
+   und Stern und Info-Punkt behalten ihre feste Tippfläche (tests/e2e/kopfleiste-breite.spec.js). */
+html[data-glove='on'] header.top :is(.menubtn, .plus, .hic, .fvb, .search .icon) {
+  width: var(--tap-m);
+  min-width: var(--tap-m);
+  height: var(--tap-m);
+  min-height: var(--tap-m);
+  padding-inline: 0;
+}
+@container (max-width: 339px) {
+  html[data-glove='on'] header.top :is(.menubtn, .plus, .hic, .fvb, .search .icon) {
+    width: var(--tap);
+    min-width: var(--tap);
+    height: var(--tap);
+    min-height: var(--tap);
+  }
+}
+html[data-glove='on'] :is(button.pm, button.idot) {
+  min-width: 0;
+  min-height: 0;
+  padding-inline: 0;
+}
