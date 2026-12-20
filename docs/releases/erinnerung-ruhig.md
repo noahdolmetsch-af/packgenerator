@@ -1,6 +1,6 @@
 # Die Erinnerungsfrage ist ruhig
 
-PR (Nummer folgt) · 20.12.2026 · Auftrag: Fund B10 des Skitour-Klicktests (Koordinator-Hinweis 18.12.), Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2539 · 20.12.2026 · Auftrag: Fund B10 des Skitour-Klicktests (Koordinator-Hinweis 18.12.), Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - Die Frage «Soll ich dich vor der Tour / in Zukunft erinnern?» steht weiter oben auf der nächsten Seite, ist aber kurz: Frage, eine Zeile mit dem, was ein «Ja» einstellt (zum Beispiel «Jeden Di. 07:00» oder «Packen Fr. 18:00 · Laden …»), darunter «Ja, erinnern», «Nein danke», «Nie fragen» und «Zeiten ändern».
