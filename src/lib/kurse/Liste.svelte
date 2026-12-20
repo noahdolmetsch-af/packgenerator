@@ -8,8 +8,9 @@
    * Only numbers, no advice. The helpers are in liste.js.
    */
   import { onMount, untrack } from 'svelte';
-  import { Plus, TrendingUp } from '@lucide/svelte';
+  import { Plus, TrendingUp, ChevronRight } from '@lucide/svelte';
   import Empty from '../ui/Empty.svelte';
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
   import { db } from '../db.js';
   import { t } from '../i18n.svelte.js';
@@ -20,7 +21,7 @@
   import { MAERKTE_KEY, lies, ansicht as gruppenAnsicht, neuerTitel, neueGruppe, gruppenName, titelName, reihenId } from './maerkte.js';
   import { BESTAND_KEY, lies as liesBestand } from './bestand.js';
   import { ladeFehlende, bewerteAlle } from './stand.js';
-  import { ANSICHT_KEY, ANSICHTEN, liesAnsicht, aenderung, einkaufProReihe, spur, zeilen as baueZeilen } from './liste.js';
+  import { ANSICHT_KEY, ANSICHTEN, liesAnsicht, aenderung, einkaufProReihe, spur, zeilen as baueZeilen, teilen } from './liste.js';
 
   // the card «My reference value» stands on the Gold tab only (Kursblick aufräumen, Noah «1a» 19.12.2026); the sentence of the week names it here
   let { reihen = {}, goldChf = [], referenz } = $props();
@@ -43,6 +44,9 @@
   const aktiveGruppe = $derived(gruppenMitTiteln.some((g) => g.id === gruppe) ? gruppe : '');
   const answerOf = (x) => titelReihen[reihenId(x.symbol)];
   const rows = $derived(baueZeilen({ gold: goldChf, smi, titel: st.titel.map((x) => ({ ...x, answer: answerOf(x) })), gruppe: aktiveGruppe }));
+  // your titles first, the untouched suggestions of the app in a closed row (Befund K5)
+  const gehalten = $derived(new Set(best.posten.filter((p) => p.art === 'titel').map((p) => p.symbol)));
+  const teile = $derived(teilen(rows, { gehalten, gruppe: aktiveGruppe }));
   const einkauf = $derived(wahl === 'einkauf' ? einkaufProReihe(bewerteAlle(best, { ...titelReihen, ...extra, ...reihen }).zeilen) : {});
   const stand = $derived(goldChf.length ? goldChf[goldChf.length - 1][0] : '');
   const labelOf = (a) => (a.key === 'quartal' ? t('3 months') : a.key === 'jahr' ? t('12 months') : t(a.name));
@@ -126,6 +130,32 @@
   const seit = (v) => (wahl === 'einkauf' ? t('since purchase|kurs') : v?.from ? t('since {day}', { day: tagMitte(v.from[0]) }) : '');
 </script>
 
+{#snippet zeile(r)}
+  {@const i = info(r)}
+  {@const v = aend(r)}
+  {#snippet inhalt()}
+    <span class="l-name"><b>{i.name}</b><small class="muted">{i.sub}</small></span>
+    <Spur points={spur(r.points)} />
+    <span class="l-preis">
+      {#if i.preis}
+        <b class="num" data-preis>{r.kind === 'gold' ? 'CHF ' : ''}{i.preis}</b>
+        <small class="num {tone(v)}" data-aend>{v ? `${vorzeichen(v.pct, 1)} %` : '–'}{#if v}{' '}<span class="muted">{seit(v)}</span>{/if}</small>
+      {:else if r.kind === 'titel' && r.answer === null}
+        <small class="muted" data-fehlt>{t('No prices right now')}</small>
+      {:else}
+        <small class="muted">…</small>
+      {/if}
+    </span>
+  {/snippet}
+  <li data-zeile={r.kind === 'titel' ? r.symbol : r.kind}>
+    {#if i.href}
+      <a class="l-zeile" href={i.href}>{@render inhalt()}</a>
+    {:else}
+      <div class="l-zeile">{@render inhalt()}</div>
+    {/if}
+  </li>
+{/snippet}
+
 <div class="liste" data-liste>
   <section class="l-karte card" aria-labelledby="l-h">
     <h2 id="l-h">{t('What I follow')}</h2>
@@ -162,32 +192,16 @@
       <p class="muted" role="status">{t('Fetching prices …')}</p>
     {:else}
       <ul class="l-zeilen">
-        {#each rows as r (r.id)}
-          {@const i = info(r)}
-          {@const v = aend(r)}
-          {#snippet inhalt()}
-            <span class="l-name"><b>{i.name}</b><small class="muted">{i.sub}</small></span>
-            <Spur points={spur(r.points)} />
-            <span class="l-preis">
-              {#if i.preis}
-                <b class="num" data-preis>{r.kind === 'gold' ? 'CHF ' : ''}{i.preis}</b>
-                <small class="num {tone(v)}" data-aend>{v ? `${vorzeichen(v.pct, 1)} %` : '–'}{#if v}{' '}<span class="muted">{seit(v)}</span>{/if}</small>
-              {:else if r.kind === 'titel' && r.answer === null}
-                <small class="muted" data-fehlt>{t('No prices right now')}</small>
-              {:else}
-                <small class="muted">…</small>
-              {/if}
-            </span>
-          {/snippet}
-          <li data-zeile={r.kind === 'titel' ? r.symbol : r.kind}>
-            {#if i.href}
-              <a class="l-zeile" href={i.href}>{@render inhalt()}</a>
-            {:else}
-              <div class="l-zeile">{@render inhalt()}</div>
-            {/if}
-          </li>
-        {/each}
+        {#each teile.oben as r (r.id)}{@render zeile(r)}{/each}
       </ul>
+      {#if teile.vorschlaege.length}
+        <details class="l-vorschlaege" data-vorschlaege>
+          <KlappZeile>{t('Suggestions of the app ({n})', { n: teile.vorschlaege.length })}</KlappZeile>
+          <ul class="l-zeilen">
+            {#each teile.vorschlaege as r (r.id)}{@render zeile(r)}{/each}
+          </ul>
+        </details>
+      {/if}
       {#if wahl === 'einkauf' && !Object.keys(einkauf).length}
         <p class="muted small" data-einkauf-leer>{t('No purchase written down yet. Add what you own in My numbers and the change since your purchase shows here.')} <a href="#/kurse/bestand">{t('My numbers|kurs')}</a></p>
       {/if}
@@ -197,7 +211,10 @@
         {#if !gruppenMitTiteln.length && neueGruppeName === null}<button type="button" class="btn" onclick={() => (neueGruppeName = '')} data-gruppe-neu>{t('New group')}</button>{/if}
         <a class="btn" href="#/kurse/maerkte" data-vergleichen>{t('Compare')}</a>
       </div>
-      <p class="muted small">{t('Groups and titles are suggestions. Change, move or delete them under Markets.')} <a href="#/kurse/maerkte">{t('Markets|kurs')}</a></p>
+      <a class="l-weg" href="#/kurse/maerkte" data-ordnen-entdecken>
+        <span><b>{t('Sort and discover titles')}</b><small class="muted">{t('Groups, your titles, new titles of the suggestions')}</small></span>
+        <ChevronRight size={16} aria-hidden="true" />
+      </a>
     {/if}
     {#if stand}<p class="muted small">{t('Close of {day}', { day: tagText(stand) })}</p>{/if}
   </section>
@@ -295,6 +312,30 @@
     padding: var(--sp-2) 0;
     color: inherit;
     text-decoration: none;
+  }
+  .l-vorschlaege {
+    border-top: 1px solid var(--line);
+  }
+  .l-vorschlaege :global(summary) {
+    color: var(--ink-2);
+  }
+  .l-weg {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    min-height: var(--row);
+    padding: var(--sp-2) 0;
+    border-top: 1px solid var(--line);
+    color: inherit;
+    text-decoration: none;
+  }
+  .l-weg span {
+    display: grid;
+    gap: 2px;
+  }
+  .l-weg:hover {
+    background: color-mix(in srgb, var(--paper-2) 60%, transparent);
   }
   a.l-zeile:hover {
     background: color-mix(in srgb, var(--paper-2) 60%, transparent);
