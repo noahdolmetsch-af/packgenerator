@@ -110,16 +110,16 @@ test('Bausteine: «Je nach Lage» is open with its seven blocks; the other group
     await fold.locator('> summary').click();
   }
   for (const key of SITUATION_BLOCKS) await expect(sit.getByRole('listitem', { name: NAME(key), exact: true })).toBeVisible();
-  const cold = sit.getByRole('listitem', { name: NAME('cold'), exact: true });
-  await expect(cold).toContainText(`${T('comes along:')} ${T('below|rule')} 5 °C`);
+  let cold = sit.getByRole('listitem', { name: NAME('cold'), exact: true });
+  // «Packvorlagen auffindbar» Schritt 5 (Noah «Ja, so umsetzen» 19.12.2026): Bausteine shows the block and its items, the rule is under «Automatik»
   await expect(cold).toContainText('test_data_gtp_ Winterhandschuhe');
+  await expect(cold).not.toContainText(T('comes along:'));
   // Impeccable (18.10.2026): an empty block says what it does not do and offers «+ Teile» (Material in «Select»)
   const heat = sit.getByRole('listitem', { name: NAME('heat'), exact: true });
   await expect(heat).toContainText(T('still empty: suggests nothing when packing'));
   await expect(heat.getByRole('link', { name: T('Add items to {block}', { block: NAME('heat') }) })).toHaveAttribute('href', '#/gear?fill=heat');
   await expect(cold.getByRole('link')).toHaveCount(0);
   await expect(sit.locator('[data-empty-blocks] > summary')).toContainText(/\d+ leere? Bausteine?/); // Impeccable P3: the empty ones in one fold
-  await expect(sit.getByRole('listitem', { name: NAME('climb'), exact: true })).toContainText(`${T('from|rule')} 1’200 ${T('m climbing a day')} ${T('or a pass')}`);
   // the other groups are one row each with their count; one tap opens them
   // v0.154.0 «Bausteine mehr» (Gesamtliste, 3a): «Auf jeder Fahrt» = Standard, Erste Hilfe, Reparatur, Laden
   const ride = main.getByRole('region', { name: T('On every ride') });
@@ -129,9 +129,23 @@ test('Bausteine: «Je nach Lage» is open with its seven blocks; the other group
   await tap(ride.locator(':scope > details > summary'), info);
   await expect(ride.getByRole('listitem', { name: T('Repair|block'), exact: true })).toBeVisible();
   await tap(ride.locator(':scope > details > summary'), info);
-  await expect(main.getByRole('region', { name: T('Where the app knows the situation from') })).toContainText(T('Weather in Plan'));
+  await expect(main.getByRole('region', { name: T('Where the app knows the situation from') })).toHaveCount(0);
   expect(await noSideways(page)).toBe(0);
   await shot(page, info, 'SN3e-bausteine');
+
+  // Schritt 5: the line under «Je nach Lage» leads to «Automatik», where every block of the group says when it comes
+  await tap(sit.locator('[data-to-auto] a'), info);
+  await expect(page).toHaveURL(/#\/blocks\/automatik$/);
+  const asit = main.getByRole('region', { name: T('Depending on the situation') });
+  const afold = asit.locator('details[data-empty-blocks]');
+  if (await afold.count()) await afold.locator('> summary').click();
+  for (const key of SITUATION_BLOCKS) await expect(asit.getByRole('listitem', { name: NAME(key), exact: true })).toBeVisible();
+  cold = asit.getByRole('listitem', { name: NAME('cold'), exact: true });
+  await expect(cold).toContainText(`${T('comes along:')} ${T('below|rule')} 5 °C`);
+  await expect(asit.getByRole('listitem', { name: NAME('climb'), exact: true })).toContainText(`${T('from|rule')} 1’200 ${T('m climbing a day')} ${T('or a pass')}`);
+  await expect(main.getByRole('region', { name: T('Where the app knows the situation from') })).toContainText(T('Weather in Plan'));
+  expect(await noSideways(page)).toBe(0);
+  await shot(page, info, 'automatik');
 
   // the rule sheet: the limit 5 → 2 °C
   await tap(cold.getByRole('button').first(), info); // v0.154.0: the Kälte stages are buttons in the row too
@@ -163,7 +177,7 @@ test('Bausteine: «Je nach Lage» is open with its seven blocks; the other group
   await expect.poll(() => ruleOn(page, 'cold')).toBeNull();
 
   // switched off: «Vorschlag aus», dashed
-  const train = sit.getByRole('listitem', { name: NAME('train'), exact: true });
+  const train = asit.getByRole('listitem', { name: NAME('train'), exact: true });
   await tap(train.getByRole('button'), info);
   const tdlg = page.getByRole('dialog', { name: NAME('train') });
   await tap(tdlg.getByRole('switch', { name: T('Suggest|rule') }), info);
@@ -186,7 +200,7 @@ test('Packen: a fitting block is dashed with its reason; one tap adds it, Undo t
   // Planen has no country and no train yet: those blocks are there to choose, not suggested
   await expect(add.getByRole('button', { name: new RegExp(`^${NAME('train')}`) })).not.toHaveClass(/sug/);
   await expect(card.getByText(T('Fits this trip: {names}. Never a must: without a tap they stay out.', { names: `${NAME('cold')}, ${NAME('climb')}` }))).toBeVisible();
-  await expect(card.getByRole('link', { name: T('Change rules') })).toHaveAttribute('href', '#/blocks');
+  await expect(card.getByRole('link', { name: T('Change rules') })).toHaveAttribute('href', '#/blocks/automatik');
   expect([...(await onTrip(page))].some((id) => /test_data_gtp_S(WH|UE|WW)/.test(id))).toBe(false);
   // hover (computer): the bubble names the rule
   if (!phone(info)) {

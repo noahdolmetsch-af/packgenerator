@@ -9,6 +9,7 @@ import { MORE_KIND, moreGroups } from './suche/mehr.js';
 import { FEATURE, PULSE_CURVE, asksPulseCurve, featureHref } from './features.js';
 import { mapPages, wegText } from './nav/seiten.js';
 import { altWords, altList, neuList } from './nav/altenamen.js';
+import { familyPages, familyFeatures } from './suche/vorlagenfamilie.js';
 import { allTerms, hayOf } from './suche/verstehen.js';
 
 const norm = (s) => String(s ?? '').toLowerCase();
@@ -172,6 +173,9 @@ export function searchAll(q, { items = [], trips = [], templates = [], bikes = [
   // only exact, old-name and starts-with hits move up; the rest keeps its order (the pulse curve leads for «Puls», not a page that merely contains it)
   const stepOf = (r) => Math.min(pageStep(r, q), 3);
   groups.page = groups.page.map((r, i) => ({ r, i, s: stepOf(r) })).sort((a, b) => a.s - b.s || a.i - b.i).map((x) => x.r);
+  // «Packvorlagen auffindbar» Schritt 5 (Noah «Ja, so umsetzen» 19.12.2026): «Vorlage», «Set», «Baustein» lead with Vorlagen, Neue Vorlage, Bausteine, Automatik
+  groups.page = familyPages(groups.page, q, t);
+  if (groups.setting) groups.setting = familyFeatures(groups.setting, q, (r) => r.id);
   return Object.entries(groups)
     .filter(([, rows]) => rows.length)
     .map(([kind, rows]) => [kind, strongFirst(rows)])

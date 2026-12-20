@@ -47,6 +47,7 @@
   import { t, tn, nameOf } from '../lib/i18n.svelte.js';
   import { Plus, X, Minus, Layers, ChevronRight, UserRound, Scale, ListChecks, Info, CloudRain, CloudSun, Route, MapPin, Hand, Zap, ZapOff, Star, CalendarDays, Waves, Sparkles, Eraser } from '@lucide/svelte';
   import Help from '../lib/ui/Help.svelte';
+  import Empty from '../lib/ui/Empty.svelte';
   import PathHead from '../lib/ui/PathHead.svelte';
   import ShareBar from '../lib/ui/ShareBar.svelte';
   import Section from '../lib/ui/Section.svelte';
@@ -64,6 +65,15 @@
   import GroupDeleteSheet from '../lib/ui/GroupDeleteSheet.svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { favDrift, takeDrift } from '../lib/favplus.js';
+  import { AUTOMATIK } from '../lib/nav.js';
+
+  /**
+   * «Packvorlagen auffindbar» Schritt 5 (Noah «Ja, so umsetzen» 19.12.2026): Bausteine shows only the blocks (their
+   * items and weight); when a block comes by itself (its rule, a rule with an end, where the app knows it from, how it
+   * looks in Packen) moved to the chip «Automatik» (#/blocks/automatik), the same page with `auto` on.
+   */
+  let { hash = '' } = $props();
+  const auto = $derived(AUTOMATIK.test(hash));
 
   const itemsQ = liveQuery(() => db.items.toArray());
   const setsQ = liveQuery(() => db.settings.get(SETS_KEY));
@@ -114,6 +124,10 @@
   const rules = $derived(rulesOf($setsQ?.value));
   const ownRain = $derived(addCards.filter((c) => !c.builtIn && RAIN_WORDS.test(c.name)));
   const sample = $derived(sitCards.find((c) => c.key === 'cold') ?? null);
+  // Automatik: the night blocks with a rule, the blocks whose stages have one, and your own blocks
+  const nightRules = $derived(nightCards.filter((c) => hasRule(c.key)));
+  const stageParents = $derived(cards.filter((c) => c.kind !== 'stage' && !BLOCK_GROUPS.situation.includes(c.key) && stagesOf(c.key).length));
+  const ownCards = $derived(cards.filter((c) => !c.builtIn && c.kind !== 'stage'));
   /** A folded group's line: what it does · its first three names … */
   const groupSub = (what, list) => [what, list.slice(0, 3).map(blockLabel).join(', ') + (list.length > 3 ? ' …' : ''), groupNew(list) ? tn(groupNew(list), '+{n} new item', '+{n} new items') : ''].filter(Boolean).join(' · ');
   let ruling = $state(null); // the key of the block whose rule sheet is open
@@ -273,7 +287,7 @@
     <span class="sm">
       <b><span class="nm" {id}>{name}</span>{#if s && (typeof s.minC === 'number' || typeof s.maxC === 'number')}{' '}<small class="quiet num">{tempRange(s.minC, s.maxC, t)}</small>{/if}{#if s && OUTDOOR.includes(s.key)}{' '}<small class="quiet">{t('outdoor|block')}</small>{/if}{#if s && !s.builtIn}{' '}<i class="nbadge">{t('own|block')}</i>{/if}</b>
       <small>{#if list.length}{namesOf(list, s).join(', ')}{:else}{t('still empty')}{/if}</small>
-      {#if s && FIXED_WHEN[s.key]}<span class="rchip"><Zap size={14} aria-hidden="true" />{t('comes along:')} <b>{t(FIXED_WHEN[s.key])}</b></span>{/if}
+      {#if auto && s && FIXED_WHEN[s.key]}<span class="rchip"><Zap size={14} aria-hidden="true" />{t('comes along:')} <b>{t(FIXED_WHEN[s.key])}</b></span>{/if}
     </span>
     <!-- Count and weight right in one column; an unknown weight is the scale, never 0 g. -->
     <span class="sv num" aria-hidden="true">{#if list.length}{list.length}{' · '}{#if sum.missing === list.length}<Scale size={16} class="scale" />{:else}{sum.missing ? '~' : ''}{formatWeight(sum.g)}{/if}{:else}–{/if}</span>
@@ -287,19 +301,19 @@
   {@const r = rules[s.key]}
   <!-- SN3+: one row per block «je nach Lage»: icon, names, when it comes; a tap opens its rule -->
   <!-- Impeccable (18.10.2026): an empty block says what it does not do and offers «+ Items» right there -->
-  <li class="blk" class:empty={!s.inventory.length} aria-labelledby="blk-{s.key}">
+  <li class="blk" class:empty={!auto && !s.inventory.length} aria-labelledby="blk-{s.key}">
     <button type="button" class="srow sitrow" aria-haspopup="dialog" onclick={() => (ruling = s.key)}>
       <span class="sib tone-{blockTone(s.key, s.name)}" aria-hidden="true"><Icon size={18} /></span>
       <span class="sm">
         <b><span class="nm" id="blk-{s.key}">{blockLabel(s)}</span>{#if s.key === firstNew}{' '}<i class="nbadge">{t('new|block')}</i>{/if}</b>
         <small>{#if s.inventory.length}{namesOf(s.inventory, s).join(', ')}{:else}{t('still empty: suggests nothing when packing')}{/if}</small>
-        <span class="rchip" class:off={!r.on}>{#if r.on}<Zap size={14} aria-hidden="true" />{t('comes along:')} <b>{ruleLine(s.key, r)}</b>{:else}<ZapOff size={14} aria-hidden="true" />{t('Suggestion off')} · {ruleLine(s.key, r)}{/if}</span>{#if byHand(s.key)}{' '}<span class="hchip"><Hand size={14} aria-hidden="true" />{t('still by hand')}</span>{/if}
+        {#if auto}<span class="rchip" class:off={!r.on}>{#if r.on}<Zap size={14} aria-hidden="true" />{t('comes along:')} <b>{ruleLine(s.key, r)}</b>{:else}<ZapOff size={14} aria-hidden="true" />{t('Suggestion off')} · {ruleLine(s.key, r)}{/if}</span>{#if byHand(s.key)}{' '}<span class="hchip"><Hand size={14} aria-hidden="true" />{t('still by hand')}</span>{/if}{/if}
       </span>
       {#if s.inventory.length}<span class="sv num" aria-hidden="true">{s.inventory.length}{' · '}{#if s.missing === s.inventory.length}<Scale size={16} class="scale" />{:else}{s.missing ? '~' : ''}{formatWeight(s.g)}{/if}</span>{/if}
       <span class="sr">{tn(s.inventory.length, '{n} item', '{n} items')}</span>
       <ChevronRight class="schev" size={20} aria-hidden="true" />
     </button>
-    {#if !s.inventory.length}<a class="btn sm addp" href={fillHref(s)} aria-label={t('Add items to {block}', { block: blockLabel(s) })}><Plus size={16} aria-hidden="true" />{t('Items|add')}</a>{/if}
+    {#if !auto && !s.inventory.length}<a class="btn sm addp" href={fillHref(s)} aria-label={t('Add items to {block}', { block: blockLabel(s) })}><Plus size={16} aria-hidden="true" />{t('Items|add')}</a>{/if}
     {@render extras(s)}
   </li>
 {/snippet}
@@ -311,7 +325,7 @@
     <ul class="stages" aria-label={t('Stages of {block}', { block: blockLabel(s) })}>
       {#each st as g (g.key)}
         {@const r = rules[g.key]}
-        <li><button type="button" class="stchip" class:off={!r.on} aria-haspopup="dialog" aria-label={blockLabel(g)} onclick={() => (ruling = g.key)}>{#if r.on}<Plus size={14} aria-hidden="true" />{:else}<ZapOff size={14} aria-hidden="true" />{/if}<span><b>{ruleLine(g.key, r)}</b>: {stageName(g)} · {tn(g.inventory.length, '{n} item', '{n} items')}{#if !r.on}{' '}· {t('Suggestion off')}{/if}</span></button></li>
+        <li><button type="button" class="stchip" class:off={auto && !r.on} aria-haspopup="dialog" aria-label={blockLabel(g)} onclick={() => (ruling = g.key)}>{#if r.on || !auto}<Plus size={14} aria-hidden="true" />{:else}<ZapOff size={14} aria-hidden="true" />{/if}<span>{#if auto}<b>{ruleLine(g.key, r)}</b>:{' '}{/if}{stageName(g)} · {tn(g.inventory.length, '{n} item', '{n} items')}{#if auto && !r.on}{' '}· {t('Suggestion off')}{/if}</span></button></li>
       {/each}
     </ul>
   {/if}
@@ -397,6 +411,54 @@
 {/snippet}
 
 <div class="blocks">
+  {#if auto}
+  <!-- «Packvorlagen auffindbar» Schritt 5: «Automatik», when a block comes by itself; the blocks themselves stay on Bausteine -->
+  <PathHead title={t('Automatic|tab')} extra={autoSub} />
+  <RulesOver hint />
+  <div class="groups" data-automatik>
+    <div class="gcol">
+      {@render situationGroup()}
+      {@render bathingGroup()}
+      <Section title={t('Night and stages')} sub={t('come with the night or as one stage of a block')} id="g-more">
+        <ul class="card slist">
+          {#each nightRules as s (s.key)}{@render sitRow(s)}{/each}
+          {#each stageParents as s (s.key)}{@render stageParent(s)}{/each}
+        </ul>
+      </Section>
+      <Section title={t('Your own building blocks')} sub={t('come along by their own rule, or when you choose them')} id="g-own">
+        {#if ownCards.length}
+          <ul class="card slist">
+            {#each ownCards as s (s.key)}{@render ownRow(s)}{/each}
+          </ul>
+        {:else}
+          <Empty size="klein" text={t('No own building block yet. Make one on Building blocks; it can then get its own rule here.')} action={{ label: t('To the building blocks'), href: '#/blocks' }} />
+        {/if}
+      </Section>
+    </div>
+    <div class="gcol aside">
+      <Section title={t('Where the app knows the situation from')} sub={t('only from what is already in the trip')} id="g-source">
+        <ul class="card slist">
+          <li class="srow"><span class="sib info" aria-hidden="true"><CloudSun size={20} /></span><span class="sm"><b>{t('Weather in Plan')}</b><small>{t('Cold, Heat, Rain · lowest and highest forecast over the days of the trip')}</small></span></li>
+          <li class="srow"><span class="sib" aria-hidden="true"><Route size={20} /></span><span class="sm"><b>{t('Route (GPX)')}</b><small>{t('Pass & climbing, Long ride · climbing, highest point, riding time')}</small></span></li>
+          <li class="srow"><span class="sib" aria-hidden="true"><MapPin size={20} /></span><span class="sm"><b>{t('Three buttons in Plan')}</b><small>{t('Pass, Abroad, Train · «Pass», the country, «Getting there: bike · train · car»')}</small></span></li>
+          <!-- v0.154.0: two more sources -->
+          <li class="srow"><span class="sib" aria-hidden="true"><CalendarDays size={20} /></span><span class="sm"><b>{t('Days and night of the trip')}</b><small>{t('Two nights, Sleep well · number of nights, tent or bivouac')}</small></span></li>
+          <li class="srow"><span class="sib" aria-hidden="true"><Waves size={20} /></span><span class="sm"><b>{t('Bathing in Plan')} <span class="hchip"><Hand size={14} aria-hidden="true" />{t('still by hand')}</span></b><small>{t('Quick swim, Sauna and bath, Cold water · «Lake or river», «Sauna or bath», «Cold water»')}</small></span></li>
+        </ul>
+      </Section>
+      {#if sample}
+        <Section title={t('How it looks in Pack')} sub={t('A block that fits comes as a dashed suggestion')} id="g-look">
+          <div class="card look">
+            <div class="lookbtn" inert aria-hidden="true">
+              <OptionButton size="lg" pressed={false} icon={blockIcon(sample.key, sample.name)} tone={blockTone(sample.key, sample.name)} label={blockLabel(sample)} sub={sample.inventory.length ? `${tn(sample.inventory.length, '{n} item', '{n} items')} · ${knownWeight(sample.g, sample.missing)}` : t('still empty')} badge={hitBadge({ kind: 'cold', c: 3 })} />
+            </div>
+            <p class="shint"><Hand size={16} aria-hidden="true" /><span>{t('One tap adds it, another tap takes it off again.')}</span></p>
+          </div>
+        </Section>
+      {/if}
+    </div>
+  </div>
+  {:else}
   <PathHead title={t('Blocks|tab')} extra={headSub}>
     <!-- v0.66.0 (Noah 4a): one block after the other, every item keep / out / elsewhere; SN3: a normal button -->
     <!-- Impeccable runde 2 (Bausteine 2): the button says what it checks; how many wait is the chip under the title -->
@@ -406,7 +468,8 @@
     <Btn icon={Eraser} label={t('Tidy up')} explain={t('Tidy up the packing list: what comes along by itself')} href="#/blocks/aufraeumen" />
     <Btn kind="hi" icon={Plus} label={t('New building block')} aria-expanded={adding} onclick={startNew} />
   </PathHead>
-  <RulesOver hint />
+  <!-- Schritt 5: where the line «Regel mit Ende» stood, one quiet line says where the rules are now -->
+  <p class="tp-small tp-muted toauto" data-head-auto><Zap size={16} aria-hidden="true" /><span><b>{t('Automatic|tab')}</b>: {t('when a building block comes along by itself, its rules and rules with an end.')} <a class="alink" href="#/blocks/automatik">{t('Look at it ›')}</a></span></p>
   <AreaIntro place="blocks" />
   {#if adding}
     <form class="newset card" onsubmit={create}>
@@ -419,8 +482,8 @@
 
   <!-- SN3+ «Bausteine je nach Lage» (mockup SN3e-a, answers 1a and «aufklappbar b»): only «Je nach Lage» is
        open; the other groups are one row each (name, the first names, the count), one tap opens them.
-       Right on a computer (under it on a phone): where the app knows the situation from, and the look in Packen. -->
-  <div class="groups">
+       Schritt 5 (19.12.2026): where the app knows the situation from and the look in Packen moved to «Automatik». -->
+  <div class="groups one">
     <div class="gcol">
       <!-- v0.154.0 (Gesamtliste, mockup SN3h): Übernachtung first; folded like before -->
       <Section fold={!OPEN_GROUPS.includes('night')} title={t('Overnight|group')} sub={groupSub(t('come with the night'), nightCards)} count={nightCards.length} id="g-night">
@@ -457,33 +520,9 @@
         </ul>
       </Section>
 
-      <Section title={t('Depending on the situation')} sub={`${t('come as a suggestion when the trip fits')} · ${tn(sitCards.length, '{n} building block', '{n} building blocks')}`} id="g-situation">
-        {#if sitFull.length}
-          <ul class="card slist">
-            {#each sitFull as s (s.key)}{#if hasRule(s.key)}{@render sitRow(s)}{:else}{@render blockCard(s)}{/if}{/each}
-          </ul>
-        {/if}
-        {#if sitEmpty}
-          <details class="emptyfold" data-empty-blocks ontoggle={(e) => e.currentTarget.open && (emptySeen = true)}>
-            <summary class="srow"><span class="sm"><b>{tn(sitEmpty, '{n} empty building block', '{n} empty building blocks')}</b><small>{t('Put in the items that should come along, for example in cold, heat or rain.')}</small></span><ChevronRight class="schev chev" size={20} aria-hidden="true" /></summary>
-            {#if emptySeen}
-              <ul class="card slist">
-                {#each sitEmptyCards as s (s.key)}{#if hasRule(s.key)}{@render sitRow(s)}{:else}{@render blockCard(s)}{/if}{/each}
-              </ul>
-            {/if}
-          </details>
-        {/if}
-        {#if ownRain.length}<p class="shint"><CloudRain size={16} aria-hidden="true" /><span>{t('Your own block {names} follows the rule of {rain} too.', { names: ownRain.map((c) => `«${c.name}»`).join(', '), rain: blockLabel(sitCards.find((c) => c.key === 'rain') ?? { name: t('Rain|block') }) })}</span></p>{/if}
-        <p class="shint"><Info size={16} aria-hidden="true" /><span>{t('Tap a block to change its rule, limit and items, or to switch the suggestion off. Never a must: in Pack it is dashed and can be left out.')}</span></p>
-      </Section>
+      {@render situationGroup()}
 
-      <!-- v0.154.0: «Baden», a new group, open (5a) -->
-      <Section title={t('Bathing|group')} sub={`${t('come as a suggestion when the trip fits')} · ${tn(bathCards.length, '{n} building block', '{n} building blocks')}`} id="g-bathing">
-        <ul class="card slist">
-          {#each bathCards as s (s.key)}{@render sitRow(s)}{/each}
-        </ul>
-        <p class="shint"><Info size={16} aria-hidden="true" /><span>{t('Lakes, rivers and saunas along the route are not known to the app yet: you tap them in Plan («still by hand»). The water of Lake Zurich is in Aktiv.')}</span></p>
-      </Section>
+      {@render bathingGroup()}
 
       <Section fold title={t('To add')} sub={groupSub(t('one tap when you make a trip'), addCards)} count={addCards.length} id="g-add" bind:open={addOpen}>
         <ul class="card slist">
@@ -504,31 +543,80 @@
         </Section>
       {/if}
     </div>
-
-    <div class="gcol aside">
-      <Section title={t('Where the app knows the situation from')} sub={t('only from what is already in the trip')} id="g-source">
-        <ul class="card slist">
-          <li class="srow"><span class="sib info" aria-hidden="true"><CloudSun size={20} /></span><span class="sm"><b>{t('Weather in Plan')}</b><small>{t('Cold, Heat, Rain · lowest and highest forecast over the days of the trip')}</small></span></li>
-          <li class="srow"><span class="sib" aria-hidden="true"><Route size={20} /></span><span class="sm"><b>{t('Route (GPX)')}</b><small>{t('Pass & climbing, Long ride · climbing, highest point, riding time')}</small></span></li>
-          <li class="srow"><span class="sib" aria-hidden="true"><MapPin size={20} /></span><span class="sm"><b>{t('Three buttons in Plan')}</b><small>{t('Pass, Abroad, Train · «Pass», the country, «Getting there: bike · train · car»')}</small></span></li>
-          <!-- v0.154.0: two more sources -->
-          <li class="srow"><span class="sib" aria-hidden="true"><CalendarDays size={20} /></span><span class="sm"><b>{t('Days and night of the trip')}</b><small>{t('Two nights, Sleep well · number of nights, tent or bivouac')}</small></span></li>
-          <li class="srow"><span class="sib" aria-hidden="true"><Waves size={20} /></span><span class="sm"><b>{t('Bathing in Plan')} <span class="hchip"><Hand size={14} aria-hidden="true" />{t('still by hand')}</span></b><small>{t('Quick swim, Sauna and bath, Cold water · «Lake or river», «Sauna or bath», «Cold water»')}</small></span></li>
-        </ul>
-      </Section>
-      {#if sample}
-        <Section title={t('How it looks in Pack')} sub={t('A block that fits comes as a dashed suggestion')} id="g-look">
-          <div class="card look">
-            <div class="lookbtn" inert aria-hidden="true">
-              <OptionButton size="lg" pressed={false} icon={blockIcon(sample.key, sample.name)} tone={blockTone(sample.key, sample.name)} label={blockLabel(sample)} sub={sample.inventory.length ? `${tn(sample.inventory.length, '{n} item', '{n} items')} · ${knownWeight(sample.g, sample.missing)}` : t('still empty')} badge={hitBadge({ kind: 'cold', c: 3 })} />
-            </div>
-            <p class="shint"><Hand size={16} aria-hidden="true" /><span>{t('One tap adds it, another tap takes it off again.')}</span></p>
-          </div>
-        </Section>
-      {/if}
-    </div>
   </div>
+  {/if}
 </div>
+
+{#snippet situationGroup()}
+      <Section title={t('Depending on the situation')} sub={`${t('come as a suggestion when the trip fits')} · ${tn(sitCards.length, '{n} building block', '{n} building blocks')}`} id="g-situation">
+        {#if sitFull.length}
+          <ul class="card slist">
+            {#each sitFull as s (s.key)}{#if hasRule(s.key)}{@render sitRow(s)}{:else}{@render blockCard(s)}{/if}{/each}
+          </ul>
+        {/if}
+        {#if sitEmpty}
+          <details class="emptyfold" data-empty-blocks ontoggle={(e) => e.currentTarget.open && (emptySeen = true)}>
+            <summary class="srow"><span class="sm"><b>{tn(sitEmpty, '{n} empty building block', '{n} empty building blocks')}</b><small>{t('Put in the items that should come along, for example in cold, heat or rain.')}</small></span><ChevronRight class="schev chev" size={20} aria-hidden="true" /></summary>
+            {#if emptySeen}
+              <ul class="card slist">
+                {#each sitEmptyCards as s (s.key)}{#if hasRule(s.key)}{@render sitRow(s)}{:else}{@render blockCard(s)}{/if}{/each}
+              </ul>
+            {/if}
+          </details>
+        {/if}
+        {#if auto && ownRain.length}<p class="shint"><CloudRain size={16} aria-hidden="true" /><span>{t('Your own block {names} follows the rule of {rain} too.', { names: ownRain.map((c) => `«${c.name}»`).join(', '), rain: blockLabel(sitCards.find((c) => c.key === 'rain') ?? { name: t('Rain|block') }) })}</span></p>{/if}
+        {#if auto}
+          <p class="shint"><Info size={16} aria-hidden="true" /><span>{t('Tap a block to change its rule, limit and items, or to switch the suggestion off. Never a must: in Pack it is dashed and can be left out.')}</span></p>
+        {:else}
+          <p class="shint" data-to-auto><Zap size={16} aria-hidden="true" /><span>{t('When a block comes by itself:')} <a class="tlink" href="#/blocks/automatik">{t('Automatic|tab')} ›</a></span></p>
+        {/if}
+      </Section>
+{/snippet}
+
+{#snippet bathingGroup()}
+      <!-- v0.154.0: «Baden», a new group, open (5a) -->
+      <Section title={t('Bathing|group')} sub={`${t('come as a suggestion when the trip fits')} · ${tn(bathCards.length, '{n} building block', '{n} building blocks')}`} id="g-bathing">
+        <ul class="card slist">
+          {#each bathCards as s (s.key)}{@render sitRow(s)}{/each}
+        </ul>
+        {#if auto}<p class="shint"><Info size={16} aria-hidden="true" /><span>{t('Lakes, rivers and saunas along the route are not known to the app yet: you tap them in Plan («still by hand»). The water of Lake Zurich is in Aktiv.')}</span></p>{/if}
+      </Section>
+{/snippet}
+
+{#snippet stageParent(s)}
+  {@const Icon = blockIcon(s.key, s.name)}
+  <!-- Automatik: a block whose stages have their own rule (Kochen, Laden, Erste Hilfe, Hygiene); a stage chip opens its rule -->
+  <li class="blk" aria-labelledby="blk-{s.key}">
+    <p class="srow"><span class="sib tone-{blockTone(s.key, s.name)}" aria-hidden="true"><Icon size={18} /></span><span class="sm"><b><span class="nm" id="blk-{s.key}">{blockLabel(s)}</span></b><small>{t('the block itself comes as before, its stages by their rule')}</small></span></p>
+    {@render extras(s)}
+  </li>
+{/snippet}
+
+{#snippet ownRow(s)}
+  {@const Icon = blockIcon(s.key, s.name)}
+  {@const r = ownRuleOf(s.rule)}
+  <!-- Automatik: an own block and its own rule (Paket H #260); one tap opens the rule -->
+  <li class="blk" aria-labelledby="own-{s.key}">
+    <button type="button" class="srow sitrow" aria-haspopup="dialog" onclick={() => (ruling = s.key)}>
+      <span class="sib tone-{blockTone(s.key, s.name)}" aria-hidden="true"><Icon size={18} /></span>
+      <span class="sm">
+        <b><span class="nm" id="own-{s.key}">{blockLabel(s)}</span></b>
+        {#if r}<span class="rchip" class:off={!r.on}>{#if r.on}<Zap size={14} aria-hidden="true" />{t('comes along:')} <b>{ruleLine('own', r)}</b>{:else}<ZapOff size={14} aria-hidden="true" />{t('Suggestion off')} · {ruleLine('own', r)}{/if}</span>{:else}<small>{t('No rule yet: it comes only when you choose it.')}</small>{/if}
+      </span>
+      <span class="sr">{r ? t('Change rule') : t('Add a rule')}</span>
+      <ChevronRight class="schev" size={20} aria-hidden="true" />
+    </button>
+  </li>
+{/snippet}
+
+{#snippet autoSub()}
+  <p class="bsub">{t('When a building block comes along by itself, as a dashed suggestion in Pack')}
+    <Help label={t('Automatic|tab')}>
+      <p>{t('A rule says when a building block fits a trip: by the weather, the route, the night or what you tapped in Plan. It is never a must: in Pack the block comes dashed and you take it or leave it.')}</p>
+      <p>{t('The items of a block are changed on Building blocks.')}</p>
+    </Help>
+  </p>
+{/snippet}
 
 {#snippet headSub()}
   <!-- v0.40.0 (design check, Noah 7a): one line instead of four, the rest behind "?" -->
@@ -606,6 +694,22 @@
   .tl {
     align-items: center;
   }
+  /* Schritt 5: the way to «Automatik» inside the head line, a plain link (no tall tap row in running text) */
+  .toauto {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    margin: 0 0 var(--sp-3);
+  }
+  .toauto :global(svg) {
+    flex: none;
+    margin-top: 2px;
+  }
+  .alink {
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   .tlink {
     display: inline-flex;
     align-items: center;
@@ -637,10 +741,14 @@
     gap: var(--sp-5);
   }
   @media (min-width: 1000px) {
-    .groups {
+    .groups:not(.one) {
       grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
       align-items: start;
     }
+  }
+  /* Schritt 5: Bausteine is one column of blocks, as wide as the left column was */
+  .groups.one {
+    max-width: var(--w-text);
   }
   .gcol {
     display: grid;

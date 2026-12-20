@@ -106,7 +106,7 @@ describe('whyLines', () => {
   it('names the block and its rule', () => {
     const lines = whyLines({ id: 'x', name: 'Cap' }, { parts: [{ kind: 'blocks', text: 'from Cold', keys: ['cold'] }] });
     expect(lines).toHaveLength(1);
-    expect(lines[0].href).toBe('#/blocks');
+    expect(lines[0].href).toBe('#/blocks/automatik'); // «Packvorlagen auffindbar» Schritt 5: a block with a rule leads to «Automatik»
     expect(lines[0].rule).toContain('5');
   });
 });

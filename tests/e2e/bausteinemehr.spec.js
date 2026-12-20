@@ -124,17 +124,32 @@ test('Bausteine: the five groups of the Gesamtliste, example parts in the new bl
   // 1a: a new block starts with its example parts; «noch von Hand» where the app does not know it yet
   const swim = bath.getByRole('listitem', { name: NAME('swim'), exact: true });
   for (const k of MORE.swim) await expect(swim).toContainText(DE_PART(k));
-  await expect(swim).toContainText(`${T('comes along:')} ${T('above|rule')} 22 °C ${T('and at a lake or river')}`);
-  await expect(swim).toContainText(T('still by hand'));
   await expect(swim).toContainText(T('{n} example items', { n: MORE.swim.length }));
-  // Licht and Rennen moved to «Je nach Lage» with their «kommt mit»
-  await expect(sit.getByRole('listitem', { name: NAME('lights'), exact: true })).toContainText(T('The ride goes into the dark'));
   // 4b: the Kälte stages inside Kälte, each one opens its own rule
   const cold = sit.getByRole('listitem', { name: NAME('cold'), exact: true });
   for (const k of ['coldHands', 'coldLayers', 'coldEvening']) await expect(cold.getByRole('button', { name: NAME(k), exact: true })).toBeVisible();
-  await expect(cold.getByRole('button', { name: NAME('coldHands'), exact: true })).toContainText(`${T('below|rule')} 8 °C`);
+  // «Packvorlagen auffindbar» Schritt 5 (Noah «Ja, so umsetzen» 19.12.2026): Bausteine names blocks and items; when they come is under «Automatik»
+  await expect(swim).not.toContainText(T('comes along:'));
+  await expect(cold.getByRole('button', { name: NAME('coldHands'), exact: true })).not.toContainText(`${T('below|rule')} 8 °C`);
   expect(await noSideways(page)).toBe(0);
   await shot(page, info, 'bausteine-gruppen');
+
+  await page.goto('./#/blocks/automatik');
+  const abath = main.getByRole('region', { name: T('Bathing|group') });
+  const aswim = abath.getByRole('listitem', { name: NAME('swim'), exact: true });
+  await expect(aswim).toContainText(`${T('comes along:')} ${T('above|rule')} 22 °C ${T('and at a lake or river')}`);
+  await expect(aswim).toContainText(T('still by hand'));
+  const asit = main.getByRole('region', { name: T('Depending on the situation') });
+  await openEmpty(asit, info);
+  // Licht and Rennen in «Je nach Lage» with their «kommt mit»
+  await expect(asit.getByRole('listitem', { name: NAME('lights'), exact: true })).toContainText(T('The ride goes into the dark'));
+  const acold = asit.getByRole('listitem', { name: NAME('cold'), exact: true });
+  await expect(acold.getByRole('button', { name: NAME('coldHands'), exact: true })).toContainText(`${T('below|rule')} 8 °C`);
+  // the stages of blocks outside «Je nach Lage» (Kochen, Laden, Erste Hilfe) say their rule too
+  const more = main.getByRole('region', { name: T('Night and stages') });
+  await expect(more.getByRole('button', { name: NAME('cookWarm'), exact: true })).toBeVisible();
+  expect(await noSideways(page)).toBe(0);
+  await page.goto('./#/blocks');
 
   // 3a: Standard first in «Auf jeder Fahrt»
   const every = main.getByRole('region', { name: T('On every ride') });
@@ -166,7 +181,8 @@ test('Bausteine: the five groups of the Gesamtliste, example parts in the new bl
 });
 
 test('the rule of Kurz ins Wasser: a second condition by hand, Nasses trocken halten follows; a stage rule can be switched off', async ({ page, context }, info) => {
-  const errors = await start(page, context, info, './#/blocks');
+  // «Packvorlagen auffindbar» Schritt 5: the rules live under «Automatik» (#/blocks/automatik)
+  const errors = await start(page, context, info, './#/blocks/automatik');
   const bath = page.locator('main').getByRole('region', { name: T('Bathing|group') });
   await tap(bath.getByRole('listitem', { name: NAME('swim'), exact: true }).getByRole('button').first(), info);
   const dlg = page.getByRole('dialog', { name: NAME('swim') });

@@ -692,8 +692,8 @@
     <!-- v0.66.0 (Noah 4a): «Bausteine prüfen», one block after the other -->
     <LazyPage load={PAGES.BlockCheck} />
   {:else if page === 'blocks'}
-    <!-- v0.26.0 (Noah 2a/2b): building blocks (item sets) you can see and make -->
-    <LazyPage load={PAGES.Blocks} />
+    <!-- v0.26.0 (Noah 2a/2b): building blocks (item sets) you can see and make; «Automatik» (#/blocks/automatik) shows their rules -->
+    <LazyPage load={PAGES.Blocks} {hash} />
   {:else if page === 'reminders' || page === 'push' || page === 'hinweise'}
     <!-- «Erinnerungen eine Seite» (Noah «2a» 19.12.2026): In der App, Aufs Handy and Hinweise are rows of this one page; their addresses stay -->
     <LazyPage load={PAGES.Erinnerungen} view={page === 'push' ? 'phone' : page === 'hinweise' ? 'alerts' : 'app'} {hash} />
