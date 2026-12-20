@@ -21,6 +21,7 @@
   import { sunTimes } from '../blockplan.js';
   import { seriesNear, wxNear, openLabel, rideHoursAcross, sleepStops, comfortOf, uvByDay, sundayDays, darkAt, forecastFrom } from './route-lib.js';
   import { raceHref } from './parts.js';
+  import { spreadPick } from '../vorschlaege/einkehr.js';
   import { t, tn, locale } from '../i18n.svelte.js';
 
   let { ctx } = $props();
@@ -84,6 +85,8 @@
   let foodKinds = $state(['shop', 'food', 'fuel']);
   let foodAll = $state(false);
   const foodList = $derived(pois.filter((p) => foodKinds.includes(p.kind)));
+  // the short list is spread along the whole race, not the first 25 by km (Noah «4a» 20.12.2026: a long route used to show only its start)
+  const foodShort = $derived(foodList.length > 25 ? spreadPick(foodList, 25, 0, km) : foodList);
   const next = $derived(nextSupply(pois, race.currentKm, eta));
   const foodGaps = $derived(pois.length ? biggestGaps(pois, km, ['shop', 'food'], 1) : []);
   const toggle = (list, k) => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
@@ -207,7 +210,7 @@
           {/each}
         </div>
         <ul class="rc-list">
-          {#each foodAll ? foodList : foodList.slice(0, 25) as p (p.id ?? `${p.kind}${p.km}`)}
+          {#each foodAll ? foodList : foodShort as p (p.id ?? `${p.kind}${p.km}`)}
             {@const s = openLabel(p.hours, eta ? eta(p.km) : null)}
             <li class="rc-row">
               <div class="rc-row-main">
