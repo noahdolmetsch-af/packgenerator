@@ -28,6 +28,8 @@ export function xText(t, v, ownName, key, cut) {
   if (key === 'hrv') return t('an HRV above {v}', { v: v(cut) });
   if (key === 'work') return cut ? t('more than {v} of work', { v: valOf(v, key, cut) }) : t('work');
   if (key === 'strain') return t('a demanding day (above {v})', { v: v(cut) });
+  if (key === 'eat') return t('eating well (above {v})', { v: v(cut) });
+  if (key === 'late') return t('a late meal the evening before');
   // own questions and activities keep the text the user typed (never through t())
   if (key.startsWith('own:')) return t('«{name}» above {v}', { name: ownName(key), v: v(cut) });
   if (key.startsWith('act:')) return ownName(key);

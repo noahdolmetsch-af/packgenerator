@@ -36,6 +36,7 @@
   import { readRueck, rejectedIds } from '../weiss/rueckmeldung.js';
   import { loadWork, addDays as addDaysW } from '../arbeit/arbeit.js';
   import ArbeitQuelle from '../arbeit/ArbeitQuelle.svelte';
+  import Jahresmuster from '../idealwoche/Jahresmuster.svelte';
   import '../abfragen/ab.css';
 
   let { compact = false, idp = 'ek' } = $props();
@@ -98,7 +99,7 @@
   /** The text of an own question or an activity as the user typed it (never through t()). */
   const ownName = (key) => (key.startsWith('act:') ? actName(($actsQ?.acts ?? []).find((a) => a.id === key.slice(4))) : (ownAll.find((q) => `own:${q.id}` === key)?.text ?? ''));
   const nameOf = (key) => (key.startsWith('own:') || key.startsWith('act:') ? ownName(key) : t(NAME[key]));
-  const NAME = { hrv: 'HRV', sleepH: 'Sleep (Fitbit)', sleepFelt: 'Sleep felt', battery: 'Battery', mood: 'Mood', sat: 'Satisfaction', km: 'Bike km', med: 'Meditation', steps: 'Steps', rhr: 'Resting pulse', azm: 'Active zone minutes', tmax: 'Daily high', sunH: 'Sunshine', lightH: 'Daylight', rainMm: 'Rain', evts: 'Appointments', work: 'Work|act', strain: 'Demanding day' };
+  const NAME = { hrv: 'HRV', sleepH: 'Sleep (Fitbit)', sleepFelt: 'Sleep felt', battery: 'Battery', mood: 'Mood', sat: 'Satisfaction', km: 'Bike km', med: 'Meditation', steps: 'Steps', rhr: 'Resting pulse', azm: 'Active zone minutes', tmax: 'Daily high', sunH: 'Sunshine', lightH: 'Daylight', rainMm: 'Rain', evts: 'Appointments', work: 'Work|act', strain: 'Demanding day', eat: 'Eating|insight', late: 'Late meal|insight' };
   const sentence = (x) => sentenceOf(t, v, ownName, x);
   const list = $derived(compact ? shown.slice(0, 3) : shown);
   const leverText = (x) => leverLine(t, v, ownName, x);
@@ -238,6 +239,7 @@
     </div>
   {/if}
   {#if !compact}<Muster {series} {today} />{/if}
+  {#if !compact}<Jahresmuster {today} />{/if}
   {#if !compact}
     <div class="card pad src" data-insights-sources>
       <b class="wh">{t('Also compared')}</b>

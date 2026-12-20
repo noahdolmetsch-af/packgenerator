@@ -37,6 +37,7 @@ export default {
   'f.yogaclasses': "Tap «Was there» right after the class, still on the mat; on the way home it is already forgotten.",
   'f.medlog': "The heat map shows your best time of day after about three weeks; before that it is mostly chance.",
   'f.insights': "Going together is not cause and effect: a link between sleep and rides is a hint to watch, not a rule.",
+  'f.idealwoche': 'The week is made from what went well for you, not from a rule book: it changes once a month with your newest data, and a rule with too few nights is left out.',
   'f.timer': "Name the timer before you start; after a break it tells you what it was running for.",
   'f.medopen': "Without an end you do not watch the clock: the gong every ten minutes tells you the time has passed, and the app counts for you.",
   'f.medaudio': "Put the file on the phone once; it plays without internet. A file is stored only here: on a new phone you choose it again.",

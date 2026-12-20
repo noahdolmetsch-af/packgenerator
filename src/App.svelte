@@ -433,6 +433,7 @@
     WochePlanen: () => import('./pages/WochePlanen.svelte'),
     WocheFerien: () => import('./pages/WocheFerien.svelte'),
     Erkenntnisse: () => import('./pages/Erkenntnisse.svelte'),
+    IdealWoche: () => import('./pages/IdealWoche.svelte'), // «Meine ideale Woche» (Noah «1-5a» 19.12.2026, Frage 5a): #/me/idealwoche
     Weiss: () => import('./pages/Weiss.svelte'), // «Was die App über dich weiss» (Datenfluss Schritt 3): #/me/weiss
     Features: () => import('./pages/Features.svelte'),
     Assistent: () => import('./pages/Assistent.svelte'),
@@ -886,6 +887,9 @@
   {:else if page === 'weight'}
     <!-- TR6/TR6b: Ich › Meine Daten › Gewicht, only on this device -->
     <LazyPage load={PAGES.Weight} />
+  {:else if page === 'idealwoche'}
+    <!-- «Meine ideale Woche» (Noah «1-5a» 19.12.2026, Frage 5a): Auswerten › Gut tut -->
+    <LazyPage load={PAGES.IdealWoche} />
   {:else if page === 'weiss'}
     <!-- «Was die App über dich weiss» (Datenfluss, Noah 03.12.2026 «1-5a»): Ich › Was die App weiss -->
     <LazyPage load={PAGES.Weiss} />
