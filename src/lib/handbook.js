@@ -1720,6 +1720,11 @@ const LISTED = {
     steps: ['Load the AI on this device once (Me › Appearance › Handling).', 'Search with two words or more.', 'Tap «Explain in words» under the results: two or three sentences sum up what was found.'],
     example: 'Example: «regen jacke packen» → a short summary of the jackets and the packing list found.',
   },
+  'f.sagseinfach': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['Write or say one sentence about a trip in the search.', 'Check «Understood like this»: day, kind, place, km, bike.', 'Tap «Create trip»: New trip opens with it filled in.'],
+    example: 'Example: «samstag skitour Piz Beverin» → Sat. · Ski touring · Piz Beverin · Day ride.',
+  },
   'f.aiprojects': {
     on: null,
     steps: ['Open Me › My AI projects.', 'Paste the address of a project or chat and give it a name.', 'Rename, delete or reorder it with the arrows or by dragging.'],

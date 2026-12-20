@@ -476,6 +476,10 @@ import unterwegs from './unterwegs.js';
 import hoerentipp from './hoerentipp.js'; // «Hör-Tipp» trifft «Hören» (Noah 17.12.2026)
 import hoerenplayer from './hoeren-player.js'; // «Hören»: Player und Favoriten-Sendungen (Noah 19.12.2026)
 import hoerenstoebern from './hoeren-stoebern.js'; // «Hören» › «Stöbern»: Links zu Podcast-Sammlungen (Noah 19.12.2026)
+import hoerenradio from './hoeren-radio.js'; // «Hören» › Radio live (Noah 19.12.2026)
+import hoerenbuecher from './hoeren-buecher.js'; // «Hören» › Hörbücher (Noah 19.12.2026)
+import hoerenvideos from './hoeren-videos.js'; // «Hören» › Videos (Noah 19.12.2026)
+import hoerenuebungen from './hoeren-uebungen.js'; // «Hören» › Übungen (Noah 19.12.2026)
 
 // Paket M «Aus Touren lernen» and «Neuland»
 import lernen from './lernen.js';
@@ -1022,6 +1026,10 @@ const ORDERED = [
   hoerentipp,
   hoerenplayer,
   hoerenstoebern,
+  hoerenradio,
+  hoerenbuecher,
+  hoerenvideos,
+  hoerenuebungen,
   lernen,
   lernenquiz,
   lernenrueckschau,

@@ -35,6 +35,13 @@ export const ITEM_PLACES = [
   { name: 'Podcast episodes (the page Hören)', file: 'src/pages/Hoeren.svelte', marker: 'EpisodeRow', verbs: [] },
   // Hören › «Browse» (Noah «1b 2a 3b 4a 5a» 19.12.2026): a built-in collection link can be hidden (it comes back with «Show hidden links again»); your own links: change the name, another address, delete with Undo
   { name: 'Links to podcast collections (Hören › Browse)', file: 'src/lib/hoeren/Stoebern.svelte', marker: 'ItemMenu', verbs: ['rename', 'replace', 'hide', 'remove'] },
+  // Hören › Radio (Noah «1a» 19.12.2026): every station under «My stations» has the menu (change the name, delete with Undo); the tab holds the list
+  { name: 'My radio stations (Hören › Radio)', file: 'src/lib/hoeren/RadioTab.svelte', marker: 'StationRow', verbs: ['rename', 'remove'] },
+  { name: 'Station row with its menu (Hören › Radio)', file: 'src/lib/hoeren/StationRow.svelte', marker: 'ItemMenu', verbs: [] },
+  { name: 'My audiobooks (Hören › Audiobooks)', file: 'src/lib/hoeren/BuecherTab.svelte', marker: 'BookRow', verbs: ['remove'] },
+  { name: 'Audiobook row with its menu (Hören › Audiobooks)', file: 'src/lib/hoeren/BookRow.svelte', marker: 'ItemMenu', verbs: [] },
+  { name: 'My videos (Hören › Videos)', file: 'src/lib/hoeren/VideoTab.svelte', marker: 'VideoRow', verbs: ['rename', 'remove'] },
+  { name: 'Video row with its menu (Hören › Videos)', file: 'src/lib/hoeren/VideoRow.svelte', marker: 'ItemMenu', verbs: [] },
   { name: 'Verbs of the own words (Aktiv, Meditation)', file: 'src/lib/ui/OwnWords.svelte', marker: 'verbs(', verbs: ['rename', 'replace', 'remove'] },
   // Wi gaht's (Noah «2a» 13.12.2026): «Bearbeiten» on the page of a round; every question has the menu, the arrows sort them
   { name: 'Questions on the page of a round (Wi gaht\'s)', file: 'src/lib/abfragen/RoundQuestions.svelte', marker: 'ItemMenu', verbs: ['rename', 'hide', 'remove'] },

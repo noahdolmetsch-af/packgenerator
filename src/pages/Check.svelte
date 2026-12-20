@@ -15,6 +15,7 @@
   import AbendTour from '../lib/lernen/AbendTour.svelte'; // Paket M #223
   import CheckTabs from '../lib/flow/check/CheckTabs.svelte';
   import Chips from '../lib/flow/check/Chips.svelte';
+  import GesternAbend from '../lib/abfragen/GesternAbend.svelte'; // «Und gestern Abend?» (Noah «1-5a» 19.12.2026, Frage 2a)
   import RoundQuestions from '../lib/abfragen/RoundQuestions.svelte'; // Noah 04.11.2026 «ein Fragebogen»: the same questions as the window
   import { liveQuery } from 'dexie';
   import { db } from '../lib/db.js';
@@ -200,6 +201,7 @@
 {#snippet morningQs()}
   <section class="card qs" aria-label={t('Morning check')}>
     <!-- Noah 04.11.2026 «ein Fragebogen»: sleep, battery, mood, the goal … are the questions of the window (Deine Abfragen) -->
+    <GesternAbend {today} sep />
     <RoundQuestions part="morning" {today} />
   </section>
 {/snippet}
