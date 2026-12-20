@@ -1,6 +1,6 @@
 # Quelle und Link bleiben bei der Route
 
-PR folgt · 20.12.2026 · Auftrag: Baustein E «Quellen» der Tourenplanung (Noah 17.12.2026 «1a und b 2a 3a 4b ja 5a»), Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2549 · 20.12.2026 · Auftrag: Baustein E «Quellen» der Tourenplanung (Noah 17.12.2026 «1a und b 2a 3a 4b ja 5a»), Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - Holst du eine Route über «Link von Ride with GPS» (Route einer Tour, «Route finden»), merkt sich die Route den Link (`route.origin`, ein neues, optionales Feld). Auf der Seite der eigenen Route («Wetter, Licht und Einkehr») steht dann der Knopf «Quelle: Ride with GPS», der die Route dort in einem neuen Tab öffnet.
