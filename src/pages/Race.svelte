@@ -4,7 +4,7 @@
    * The list of your races, a new race, and one race with its five parts (#/race/<tripId>/<part>).
    * A race is a trip; everything the race adds lives in the settings record 'races' (race.js).
    */
-  import { Flag, Plus, ChevronRight } from '@lucide/svelte';
+  import { Flag, Plus, ChevronRight, Upload } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import Crumb from '../lib/flow/kit/Crumb.svelte';
   import LazyPage from '../lib/nav/LazyPage.svelte';
@@ -52,17 +52,35 @@
   $effect(() => (where ? undefined : sayHere({ more: [t('A race is one of your trips. Here it gets five parts: strategy, prepare, along the route, race mode and after the race.'), t('Everything is a suggestion: every number can be changed, every list is yours.'), t('The data: your route files and stops, your rides (Strava), OpenStreetMap, Open-Meteo and the Swiss timetable. Free, and only when you tap.')].join(' ') })));
   let tab = $state('coming'); // «C mit A» (Noah 24.11.2026): Kommende | Rennliste | Erledigt, like Mein Tag
 
-  let draft = $state(null); // { title, startDate, days, bikeId }
+  let draft = $state(null); // { title, startDate, days, bikeId, files }
   let pick = $state('');
-  const openNew = () => (draft = { title: '', startDate: '', days: 7, bikeId: ($bikesQ ?? [])[0]?.id ?? '' });
+  const openNew = () => (draft = { title: '', startDate: '', days: 7, bikeId: ($bikesQ ?? [])[0]?.id ?? '', files: null });
+  const fileNames = $derived(draft?.files?.length ? [...draft.files].map((f) => f.name).join(', ') : '');
   async function create() {
     const title = draft.title.trim();
     if (!title) return t('Please give the race a name.');
+    // «Rennen anlegen, Strecke laden» (Noah 14.12.2026 «ok so», 20.12.2026 «ja»): the route can come with the new race; then the route book makes itself
+    let res = null;
+    if (draft.files?.length) {
+      const { readSectorFiles } = await import('../lib/race/files.js');
+      try {
+        res = await readSectorFiles(draft.files);
+      } catch (err) {
+        console.error(err);
+        return t('These files could not be read. Are they GPX files?');
+      }
+      if (!res?.route) return t('No track found in these files.');
+    }
     const bike = ($bikesQ ?? []).find((b) => b.id === draft.bikeId) ?? { id: '', name: '', setup: {} };
     const trip = newTrip({ title, startDate: draft.startDate || null, days: draft.days, bike }, await db.trips.toArray(), await db.items.toArray());
     await db.trips.add(trip);
     await saveRace(trip.id, { createdAt: new Date().toISOString() });
-    offerDone(t('Race «{name}» created.', { name: title }));
+    if (res) {
+      const [{ keepRouteFiles }, { bookAfterRoute }] = await Promise.all([import('../lib/race/routefiles.js'), import('../lib/routenbuch/autorun.svelte.js')]);
+      await keepRouteFiles(trip.id, title, res);
+      await bookAfterRoute(trip.id, res.route, title);
+    }
+    offerDone(res ? t('Race «{name}» created with its route ({km} km). The route book makes itself.|buch', { name: title, km: Math.round(res.route.km) }) : t('Race «{name}» created.', { name: title }));
     location.hash = raceHref(trip.id);
   }
   async function markRace() {
@@ -198,6 +216,13 @@
         </select>
       </label>
     {/if}
-    <p class="rc-note">{t('The race becomes a trip with a packing list from your last trip on this bike.')}</p>
+    <div class="rc-lab">{t('Route (GPX, optional)|buch')}
+      <label class="btn" data-race-new-route>
+        <Upload size={16} aria-hidden="true" />{fileNames ? t('Other route files|buch') : t('Choose the route files|buch')}
+        <input type="file" accept=".gpx" multiple hidden onchange={(e) => (draft.files = e.currentTarget.files?.length ? e.currentTarget.files : null)} />
+      </label>
+      {#if fileNames}<small class="rc-note" data-race-new-files>{fileNames}</small>{/if}
+    </div>
+    <p class="rc-note">{t('The race becomes a trip with a packing list from your last trip on this bike.')} {t('With the route, the route book makes itself at once; you can also load it later under «Prepare».|buch')}</p>
   </RaceSheet>
 {/if}
