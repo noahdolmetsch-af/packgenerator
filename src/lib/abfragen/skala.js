@@ -7,6 +7,7 @@
 export const ENDS_FIRST_LOW = new Set([
   'ziele.tempo', 'ziele.plan', 'sport.hart', 'sport.trainingslust', 'freunde.gesellschaft', 'visionen.fernweh', 'visionen.neues',
   'spass.verspielt', 'freunde.verbunden', 'erreicht.rueckenwind', 'erholung.lider',
+  'erholung.streng', // Noah «1-5a» 19.12.2026 (Frage 3a): «gemütlich oder Vollgas»
 ]);
 
 /**
