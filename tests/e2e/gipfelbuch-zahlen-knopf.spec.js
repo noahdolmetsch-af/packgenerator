@@ -40,7 +40,7 @@ test('Gipfelbuch: a sport link without places leaves no hidden filter, the tiles
   const tile = main.locator('.num').first();
   await expect(tile).toHaveText('2'); // 2 places, like «Alle · 2» in the chips
   await expect(main.getByRole('button', { name: /^Alle · 2$/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(main.locator('[data-gb-place]').first()).toBeVisible();
+  await expect(main.locator('[data-gb-card]').first()).toBeVisible(); // the album is the first view (Noah «1b» 19.12.2026)
 });
 
 test('Gipfelbuch: a real sport filter still narrows the key figures', async ({ page, context }) => {

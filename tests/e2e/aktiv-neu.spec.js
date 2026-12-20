@@ -46,7 +46,11 @@ async function open(page, context) {
 }
 async function go(page, hash) {
   await page.goto(`./${hash}`);
+  // a hash change is no new document: the page the test left may still change the address (CI 19.12., PR 2482: «[data-mw="sleep"]» not found after
+  // the tap on an activity row); wait for the new address before the reload, and check it again after the reload
+  await expect(page).toHaveURL((u) => u.hash === hash);
   await page.reload();
+  await expect(page).toHaveURL((u) => u.hash === hash);
   await ready(page);
 }
 async function fits(page, where) {

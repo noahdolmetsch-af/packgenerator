@@ -68,6 +68,7 @@ import challenge from './challenge.js';
 import material2 from './material2.js';
 import touren2 from './touren2.js';
 import etappenPlan from './etappen-plan.js';
+import etappenRennen from './etappen-rennen.js';
 import velo2 from './velo2.js';
 import packen2 from './packen2.js';
 import aktiv2 from './aktiv2.js';
@@ -771,6 +772,7 @@ import veloideen from './veloideen.js';
 import einheitenWoche from './einheiten-woche.js';
 import heuteAufraeumen from './heute-aufraeumen.js';
 import velosAufraeumen from './velos-aufraeumen.js';
+import vorlagenAufraeumen from './vorlagen-aufraeumen.js';
 import ichVierGruppen from './ich-vier-gruppen.js';
 import koerperBanner from './koerper-banner.js';
 import AUTO from './auto.gen.js';
@@ -839,6 +841,7 @@ const ORDERED = [
   material2,
   touren2,
   etappenPlan,
+  etappenRennen,
   velo2,
   packen2,
   aktiv2,
@@ -1208,6 +1211,7 @@ const ORDERED = [
   einheitenWoche,
   heuteAufraeumen,
   velosAufraeumen,
+  vorlagenAufraeumen,
   ichVierGruppen,
   koerperBanner,
   applehealth,

@@ -80,6 +80,7 @@
   import { missingOf, missingText } from '../touren/tourstep.js';
   // Klick-Rundgang H33 (parked until Noah's OK): an empty list offers a template's list in one tap
   import { tripFromTemplate, tplDomain, templateEntries } from '../templates.js';
+  import { tplChanges } from '../tpl/abweichung.js';
   import { domainOf } from '../domains.js';
   import { startersFor } from '../startlists.js';
   import { askStarters } from './starteroffen.svelte.js';
@@ -91,6 +92,7 @@
   import { containerWeight } from '../bikes.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { tourNext } from '../tourpfad/naechstes.js';
+  import SkiSchritte from './SkiSchritte.svelte'; // Skitour-Weg Frage 3a (Noah 19.12.2026 «1-5a»): the four ski steps on the tour page
   import Abschnitte from '../ui/Abschnitte.svelte'; // «Navigation verbessern» 5: «Abschnitte»-Knopf nach dem Scrollen
   import { loadTourExtra } from '../tourpfad/kontext.js';
   let { trip, stats, bike, bikeTrip, domainLabel, items, itemsById, trips, candidates, targets, templates, hasPhoto = false, power = false, openLayers, weatherBags = {}, canUndo, changeNote = '', ctxChanged = false, ctxRows = {}, reasons = {}, readyCount, readyTotal, over, fixed = false, phaseOpts = {}, carry = new Set(), q = $bindable(''), zoneKey = $bindable('seat'), review = $bindable(false), actions, settings, picker, moreWeights, preparation, lernt = null, shop = null, starters = null, jumpBefore = false, suggest = null, notice = null, made = false, onion = null, photo = null, edit = null, swapMemory = {}, onroute = null, onstages = null, prep = null, onprep = null, lessons = [], reminders = [], onlist = null, ampel = [], onampel = null, ampelOpen = false, onionLine = '', reicht = null, place = null } = $props();
@@ -176,6 +178,8 @@
     offerDone(t('List of «{name}» taken over.', { name: from.name }), () => onlist((cur) => ({ ...cur, ...before })));
   }
   const startText = $derived(tpl ? tpl.name : trip.copiedFrom ? t('Last trip') : t('Standard|block'));
+  // «Aus Vorlage» (Noah 19.12.2026): the trip says which template it came from, and what was changed against it can go back
+  const tplDiff = $derived(tpl && !fixed && !over && bikeTrip ? tplChanges(trip, tpl, items) : { n: 0 });
   const until = $derived(trip.startDate ? daysUntil(trip.startDate) : null);
   const whenText = $derived(until == null ? '' : until > 1 ? tn(until, 'in {n} day', 'in {n} days') : until === 1 ? t('tomorrow') : until === 0 ? t('today') : '');
   const kicker = $derived([bikeTrip ? t('Trip') : domainLabel, whenText, startText].filter(Boolean).join(' · '));
@@ -483,6 +487,8 @@
     <!-- Paket H (Noah 19.10.2026 «1a aber bitte in zukunft lösen»): on a phone held sideways the core line and its
          jump marks stand right under the band instead of in it, so the band stays compact (D6) -->
     {@render core(true)}
+    <!-- Skitour-Weg Frage 3a: the red thread of a ski tour comes first, before the sections and the rest of the page -->
+    {#if domainOf(trip) === 'ski' && !over}<SkiSchritte {trip} />{/if}
     <!-- «Abschnitte» (Noah «d» 08.12.2026): the same parts as the jump chips, a calm line right under the head; it scrolls away with the page -->
     <Abschnitte sections={jumps.map((j) => ({ key: j.key, label: j.label }))} onpick={(s) => jump(s.key)} />
     {@render notice?.()}
@@ -521,8 +527,11 @@
             <svelte:element this={fixed ? 'div' : 'button'} class="cell" class:ro={fixed} {...cellAct(() => show('conditions'))}><Mountain size={20} aria-hidden="true" /><span><small>{t('Per day')}</small>{perDay}</span></svelte:element>
             {:else if routeText}<svelte:element this={fixed ? 'div' : 'button'} class="cell" class:ro={fixed} {...cellAct(() => show('conditions'))}><Mountain size={20} aria-hidden="true" /><span><small>{t('Route')}</small>{routeText}</span></svelte:element>{/if}
             <svelte:element this={fixed ? 'div' : 'button'} class="cell" class:ro={fixed} {...cellAct(() => show('conditions'))}><CloudSun size={20} aria-hidden="true" /><span><small>{t('Weather')}</small>{wxText}</span></svelte:element>
-            <a class="cell" href="#/pack/templates"><Layers size={20} aria-hidden="true" /><span><small>{t('Start with')}</small>{startText}</span><span class="sr"> · {t('Templates')}</span></a>
+            <a class="cell" href={tpl ? `#/pack/templates/${tpl.id}` : '#/pack/templates'} data-tpl-from={tpl?.id ?? null}><Layers size={20} aria-hidden="true" /><span><small>{tpl ? t('From template') : t('Start with')}</small>{startText}</span><span class="sr"> · {tpl ? t('Open the template') : t('Templates')}</span></a>
           </div>
+          {#if tplDiff.n && actions.template}
+            <button type="button" class="tplsync" data-tpl-sync onclick={actions.template}><span>{tn(tplDiff.n, '{n} change against «{name}»', '{n} changes against «{name}»', { name: tpl.name })}</span><span class="r">{t('Save in the template')}<ChevronRight size={16} aria-hidden="true" /></span></button>
+          {/if}
           <!-- v0.42.0 (Noah 2): the onion check, one quiet line under the weather -->
           {@render onion?.((item) => (swapping = { entry: null, item }))}
         </section>
@@ -831,6 +840,11 @@
   .cell small { display: block; font-size: var(--fs-tiny); font-weight: 400; color: var(--ink-3); }
   @media (hover: hover) { .cell:hover { background: var(--paper-2); } }
   .cfoot { margin: 4px 10px 6px; }
+  /* «Aus Vorlage»: one quiet row under the conditions when the list differs from its template */
+  .tplsync { display: flex; width: 100%; align-items: center; gap: 10px; min-height: var(--row); margin-top: 4px; padding: 8px 10px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; background: none; color: var(--ink-2); font: 400 var(--fs-small)/1.3 var(--font-body); text-align: left; cursor: pointer; }
+  .tplsync > span:first-child { flex: 1; min-width: 0; overflow-wrap: break-word; }
+  .tplsync .r { display: inline-flex; align-items: center; gap: 2px; color: var(--hi); font-weight: 600; }
+  @media (hover: hover) { .tplsync:hover { background: var(--paper-2); } }
   /* v0.47.1 (Noah b): a day ride shows two or three cells; a lone last cell takes the whole row. */
   .cgrid.three .cell:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
   .cgrid.three .cell:nth-child(3) { grid-column: 1 / -1; border-bottom: 0; }

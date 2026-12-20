@@ -49,7 +49,8 @@ test('Live map: at the end of the route the arrival report shows, Later folds it
   const rep = page.locator('[data-live-report]');
   await expect(rep).toBeVisible({ timeout: 10_000 });
   await expect(rep.locator('[data-live-report-time]')).toBeVisible();
-  await expect(rep.locator('[data-live-report-dark]')).toContainText(/Front/); // the light used in the dark
+  // the report says in its own words when it has no «dark» part (CI 19.12., PR 2482: once not found): the failure then shows the whole report
+  await expect(rep.locator('[data-live-report-dark]'), `the report reads: ${(await rep.innerText()).replace(/\s+/g, ' ')}`).toContainText(/Front/); // the light used in the dark
   await page.screenshot({ path: info.outputPath('ankunft-bericht.png') });
   await tap(rep.locator('[data-live-report-later]'), info);
   await expect(rep).toHaveCount(0);

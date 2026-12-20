@@ -22,7 +22,7 @@
   import { MAERKTE_KEY, lies, titelName, reihenId } from './maerkte.js';
   import { aenderung, ANSICHTEN } from './liste.js';
 
-  let { reihen = {}, goldChf = [], referenz, onreferenz, arg = '' } = $props();
+  let { reihen = {}, goldChf = [], referenz, onreferenz, arg = '', onname } = $props();
 
   let st = $state.raw(lies(null));
   let geladen = $state(false);
@@ -41,6 +41,8 @@
     ...st.titel.map((x) => ({ id: x.id, name: titelName(x, answerOf(x)?.name, t), symbol: x.symbol, points: answerOf(x)?.points ?? null, answer: answerOf(x) })),
   ]);
   const selbst = $derived(kandidaten.find((k) => k.id === arg) ?? null);
+  // the page names the title in its big title (Kursblick aufräumen, Noah «1a» 19.12.2026): «Gold», «Nestlé» instead of «Today»
+  $effect(() => onname?.(selbst?.name ?? ''));
   const aktiv = $derived((wahl ?? []).map((id) => kandidaten.find((k) => k.id === id)).filter((k) => k?.points?.length >= 2));
   const namen = $derived(Object.fromEntries(kandidaten.map((k) => [k.id, k.name])));
   const ende = $derived(aktiv.reduce((m, k) => (k.points[k.points.length - 1][0] > m ? k.points[k.points.length - 1][0] : m), ''));

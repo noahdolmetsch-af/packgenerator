@@ -17,7 +17,7 @@ import { buildGraph, coreOf } from './ci-map.mjs';
  * catalogue that Heute also reads from (features.js, the question variants) belongs in the core; tests/e2e/de-start.spec.js finds a miss.
  */
 export const LATE_FILES = [
-  'src/lib/know/howto.js', // the how-to windows
+  // (src/lib/know/howto.js left the start on 19.12.2026: the search loads its help answers on first use, thread «App kleiner und schlanker machen»)
   'src/lib/guides.js', // the guide line of a page
   'src/lib/pageinfo.js', // the «?» window of a page
   'src/lib/inspect/items.js', // the bike check list

@@ -38,6 +38,10 @@ export const ITEM_PLACES = [
   { name: 'Verbs of the own words (Aktiv, Meditation)', file: 'src/lib/ui/OwnWords.svelte', marker: 'verbs(', verbs: ['rename', 'replace', 'remove'] },
   // Wi gaht's (Noah «2a» 13.12.2026): «Bearbeiten» on the page of a round; every question has the menu, the arrows sort them
   { name: 'Questions on the page of a round (Wi gaht\'s)', file: 'src/lib/abfragen/RoundQuestions.svelte', marker: 'ItemMenu', verbs: ['rename', 'hide', 'remove'] },
+  // Gipfelbuch als Sammelalbum (Noah «1b 2a 3a 4a 5a» 19.12.2026): every card of the album has the menu (Change opens the sheet, Delete asks and offers Undo); the page holds the verbs, the card the menu
+  { name: 'Cards of the summit book album', file: 'src/pages/flow/Gipfelbuch.svelte', marker: 'AlbumKarte', verbs: ['rename', 'remove'] },
+  { name: 'One card of the summit book album', file: 'src/lib/flow/AlbumKarte.svelte', marker: 'ItemMenu', verbs: [] },
+  { name: 'Pages of the collections (summit book album)', file: 'src/lib/flow/AlbumSeite.svelte', marker: 'AlbumKarte', verbs: [] },
 ];
 
 /** A file that draws a list and deletes things (the things a person made): it needs the menu. */

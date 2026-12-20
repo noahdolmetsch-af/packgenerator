@@ -44,7 +44,8 @@ test('Rueckblick antippen: chips on top, the rest below, Fertig', async ({ page,
   // v0.109.0 Design-Refresh P6: each bag has «Alle ✓ · Alle –» in the group now; the chips are the item buttons
   const chips = card.getByRole('group', { name: T('What did you not need?') }).locator('button.chip');
   await expect(chips).toHaveCount(items.length);
-  await expect(card.getByRole('status')).toHaveText(T('Nothing tapped: everything counts as used.'));
+  // «Hast du alles gebraucht?» (Noah «1a» 19.12.2026): nothing tapped is no answer any more, the trip does not count yet
+  await expect(card.getByRole('status')).toHaveText(T('Not answered yet: this trip does not count for what you need.'));
   // The first chip is the first thing of the long form: right after «Rückblick in 30 Sekunden» (Noah 05.11.2026, Touren 3b,
   // the short version stands in front), no other card between them.
   const kurz = await page.locator('[data-debrief-kurz]').boundingBox();

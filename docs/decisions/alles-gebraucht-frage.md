@@ -1,0 +1,10 @@
+# Hast du alles gebraucht? Nur beantwortete Touren zählen
+
+19.12.2026 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Unbenutztes Material nach Touren erkennen», Idee 5 aus dem Brainstorming «Nebenfunktionen ausbauen»)
+
+- **1a:** Der Rückblick fragt bei «Was hast du nicht gebraucht?» einmal «Hast du alles gebraucht?» («Nein, ich tippe an» oder «Ja, alles»). Nur eine Antwort zählt. Ein Rückblick ohne Antwort und ohne Markierung sagt nichts über das Material: Er wird in allen Rechnungen der Familie «3× nicht gebraucht» übersprungen (wie eine Tour ohne ihr Wetter) und zählt nie mehr als «alles gebraucht». Grund: In 24 von 30 echten Rückblicken war nichts angetippt, die App lernte daraus nichts. Ersetzt die Regel «Nichts angetippt: alles zählt als gebraucht» (v0.29.0, Noah 9a 2026).
+  - Neues freiwilliges Feld am Rückblick: `gearAnswer` (`'all'` | `'tapped'`). Ein Tipp auf eine Kachel oder einen Taschen-Link ist die Antwort «Nein, ich tippe an»; Markierungen aus dem Abendblick oder einer Sprachnotiz zählen ebenfalls als Antwort. Alte Rückblicke bleiben unverändert (keine Migration).
+  - Die eine Stelle ist `gearKnown` / `gearState` in `src/lib/neverused.js`. «Dabei» zählt weiter jede Tour, «gebraucht» und «nicht gebraucht» nur beantwortete; eine unbeantwortete Tour ist «offen» (gestrichelter Punkt, «dabei, ohne Antwort»).
+- **2a:** Im Rückblick steht jedes Teil als Kachel mit seinem Foto, ohne Foto mit dem Zeichen seiner Kategorie (wie «Was war dabei»). Ein Tipp: nicht gebraucht, langer Druck: kaputt.
+- **3a, 4a, 5a** (folgen im zweiten PR): Nach 3 Touren ohne Gebrauch fragt die App bei allen Teilen ausser Werkzeug, Erste Hilfe und Getragenem «Darf das daheim bleiben?» mit drei Knöpfen («Bleibt daheim», «Nur über Nacht» oder «bei Kälte», «Bleibt dabei», das nach 3 weiteren Touren wieder fragt); eine Zeile «Leichter geworden» und die Ansicht «Bleibt daheim» in Material.
+- Verworfen: «Kurz: Alles gut» auf Heute als «alles gebraucht» zu werten. «Alles gut» sagt nichts darüber, was in der Tasche blieb; es bleibt ohne Antwort zum Material.

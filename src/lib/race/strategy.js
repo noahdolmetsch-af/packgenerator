@@ -288,6 +288,13 @@ export function simulate({ km, profile = [], pois = [], start, way = 'hotel', as
       bed = 'bivy';
       late = false;
     }
+    // a bed you chose for this night on the map (Noah «1c 2a» 19.12.2026): { name, km, sub?, id? }; it counts only while it lies ahead of where the day began and before the finish
+    const pick = fixed[n];
+    if (pick && typeof pick === 'object' && Number.isFinite(pick.km) && pick.km > pos + 5 && pick.km < km - 5) {
+      place = { id: pick.id ?? null, name: String(pick.name ?? ''), km: pick.km, sub: pick.sub };
+      bed = bedKind(place) === 'camp' ? 'tent' : 'hotel';
+      late = false;
+    }
     let endKm = place ? place.km : k;
     if (place && place.km > k) {
       // a late hotel further on: ride on to it

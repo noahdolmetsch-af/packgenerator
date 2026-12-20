@@ -5,9 +5,11 @@
    * offline): the places you have in the summit book strong, the six nearest ones you do not have yet (the gaps, from your home
    * place) lighter, the rest grey. Under the map the gaps with the distance and «Tours toward it» from the tour suggestions
    * (read only when you ask). A tap on a dot shows it; nothing is a goal, nothing is written without a tap.
+   * «Zeitraffer» under the map (Noah «4a» 19.12.2026, docs/decisions/gipfelbuch-zeitraffer.md): ▶ fills the map year by
+   * year, a tap on a year shows it as it stood at the end of that year (src/lib/gipfelzeitraffer.js).
    */
   import { liveQuery } from 'dexie';
-  import { Mountain, MapPin, Check } from '@lucide/svelte';
+  import { Mountain, MapPin, Check, Play, Pause } from '@lucide/svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
   import Empty from '../../lib/ui/Empty.svelte';
   import Seg from '../../lib/ui/Seg.svelte';
@@ -22,6 +24,7 @@
   import { loadCatalog, COLLECTIONS, LISTS_KEY, listsOf } from '../../lib/gipfelkatalog.js';
   import { filterCatalog, mapRows, gapsList, toursToward } from '../../lib/gipfelkarte.js';
   import { homeOf } from '../../lib/dayride.js';
+  import { zrYears, bookUntil, zrLine, ZR_STEP_MS } from '../../lib/gipfelzeitraffer.js';
   import { localDay } from '../../lib/localday.js';
   import { t, tn, num } from '../../lib/i18n.svelte.js';
 
@@ -83,7 +86,39 @@
   let hiddenNames = $state(0);
   const pickedAll = $derived((grp.includes(sel) ? grp : sel ? [sel] : []).map((id) => rows.find((r) => r.id === id)).filter(Boolean));
   const picked = $derived(pickedAll[0] ?? null);
-  const points = $derived(rows.map((r) => ({ id: r.id, lat: r.it.lat, lon: r.it.lon, st: r.st === 'have' ? 'year' : r.st === 'near' ? 'old' : '', name: r.it.name })));
+  // the time lapse: null shows today's map; a year shows the map as it stood at the end of that year
+  const years = $derived(zrYears(book, today.slice(0, 4)));
+  let zrYear = $state(null);
+  let playing = $state(false);
+  const zrRows = $derived(zrYear ? mapRows(shown, bookUntil(book, zrYear), home).rows : rows);
+  const zr = $derived(zrYear ? zrLine(book, zrYear) : null);
+  const zrNames = $derived(zr ? [...zr.added, ...(zr.more ? [tn(zr.more, '{n} more', '{n} more')] : [])].join(', ') : '');
+  $effect(() => {
+    if (!playing) return;
+    const id = setInterval(() => {
+      const i = years.indexOf(zrYear);
+      if (i < 0 || i >= years.length - 1) {
+        playing = false;
+        return;
+      }
+      zrYear = years[i + 1];
+    }, ZR_STEP_MS);
+    return () => clearInterval(id);
+  });
+  function playYears() {
+    if (playing) {
+      playing = false;
+      return;
+    }
+    // from the start again unless it stands in the middle
+    if (!zrYear || zrYear === years[years.length - 1]) zrYear = years[0];
+    playing = true;
+  }
+  const pickYear = (y) => {
+    playing = false;
+    zrYear = y;
+  };
+  const points = $derived(zrRows.map((r) => ({ id: r.id, lat: r.it.lat, lon: r.it.lon, st: r.st === 'have' ? 'year' : r.st === 'near' ? 'old' : '', name: r.it.name })));
   // a wide screen gets a wide map, a phone a nearly square one
   const ratio = typeof matchMedia === 'function' && matchMedia('(min-width: 1000px)').matches ? 1.35 : 0.95;
   // «Um dich» zooms to the open places near you: wide enough for the farthest of them, never tighter than 0.3° or wider than 0.8°
@@ -186,6 +221,18 @@
             <span class="mk"><span class="k near" aria-hidden="true"></span>{t('open, near you')}</span>
           </p>
           </div>
+          {#if years.length}
+            <div class="zr" data-gk-zr>
+              <button type="button" class="play" onclick={playYears} aria-label={playing ? t('Pause') : t('Play the years')} data-gk-zr-play>{#if playing}<Pause size={16} aria-hidden="true" />{:else}<Play size={16} aria-hidden="true" />{/if}</button>
+              <div class="yrs" role="group" aria-label={t('Years')}>
+                {#each years as y (y)}<button type="button" class="yr" class:on={zrYear && y <= zrYear} aria-pressed={zrYear === y} onclick={() => pickYear(y)} data-gk-zr-year={y}>{y}</button>{/each}
+              </div>
+              <p class="zl" role="status" data-gk-zr-line>
+                {#if zr}<b>{tn(zr.total, 'By the end of {year}: {n} place', 'By the end of {year}: {n} places', { year: zrYear })}</b>{#if zr.n}{' · '}{t('New in {year}: {names}', { year: zrYear, names: zrNames })}{/if}{#if !playing}{' · '}<button type="button" class="link" onclick={() => (zrYear = null)} data-gk-zr-now>{t('Today')}</button>{/if}
+                {:else}{t('Tap ▶ and the map fills year by year.')}{/if}
+              </p>
+            </div>
+          {/if}
           {#if view === 'near' && hiddenNames}<p class="sub" role="status" data-gk-hidden>{tn(hiddenNames, '{n} name has no room on the map; tap its dot.', '{n} names have no room on the map; tap a dot to see one.')}</p>{/if}
         </div>
         <div class="side">
@@ -307,6 +354,62 @@
     top: var(--sp-2);
     right: var(--sp-2);
     max-width: calc(100% - 16px);
+  }
+  .zr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--sp-1) var(--sp-3);
+    align-items: center;
+    margin-top: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-3);
+    background: var(--paper);
+  }
+  .play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap);
+    height: var(--tap);
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--hi);
+    color: var(--hi-ink);
+    cursor: pointer;
+  }
+  .yrs {
+    display: flex;
+    gap: var(--sp-1);
+    overflow-x: auto;
+    min-width: 0;
+    border-bottom: 3px solid var(--line);
+  }
+  .yr {
+    flex: 1 0 auto;
+    min-height: var(--tap);
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    font: 500 var(--fs-small) / 1.2 var(--font-body);
+    cursor: pointer;
+  }
+  .yr.on {
+    color: var(--ink);
+  }
+  .yr[aria-pressed='true'] {
+    color: var(--hi);
+    font-weight: 700;
+  }
+  .zl {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .zl b {
+    color: var(--ink);
   }
   .legend {
     position: absolute;

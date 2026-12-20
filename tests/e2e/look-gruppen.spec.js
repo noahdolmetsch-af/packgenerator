@@ -4,6 +4,7 @@
 import { test, expect } from './clock.js';
 import DE from '../../src/lib/i18n/de/index.js';
 import { ready } from './settle.js';
+import { OPS_GROUPS } from '../../src/lib/bedienung.js';
 
 const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
 test.use({ cardsOpen: false }); // this spec looks at the closed lines themselves
@@ -19,7 +20,7 @@ test('Appearance: three groups of switches, one line each on a phone, all open o
   const groups = ['lk:eingabe', 'lk:anzeige', 'lk:ruhe'];
   if (!phone) {
     // a computer: every switch is there, each group with its small title
-    await expect(page.locator('[data-op-group]')).toHaveCount(3);
+    await expect(page.locator('[data-op-group]')).toHaveCount(OPS_GROUPS.length);
     await expect(page.locator('[data-op="keys"]')).toBeVisible();
     await expect(page.locator('[data-card-line^="lk:"]')).toHaveCount(0);
     return;

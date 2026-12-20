@@ -21,7 +21,7 @@ async function open(page, context, hash) {
 test('Gipfelbuch: ein Ort mit langem Namen und langer Notiz bleibt auf dem Bildschirm', async ({ page, context }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await open(page, context, '#/flow/gipfelbuch');
+  await open(page, context, '#/flow/gipfelbuch?view=list');
   await page.getByRole('button', { name: T('Enter a place by hand') }).first().click();
   const sheet = page.locator('dialog[open][data-place-sheet]');
   await sheet.locator('[data-gb-name]').fill(LONG_NAME);
@@ -35,6 +35,12 @@ test('Gipfelbuch: ein Ort mit langem Namen und langer Notiz bleibt auf dem Bilds
     const r = await page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().right);
     expect(r, sel).toBeLessThanOrEqual(cw);
   }
+  // the card of the album (Noah «1b» 19.12.2026) keeps the long name inside the screen too
+  await page.locator('[data-gb-views] [data-key="album"]').click();
+  const card = page.locator('[data-gb-card]').first();
+  await expect(card).toContainText('Wunderlangeswort');
+  expect(await card.evaluate((el) => el.getBoundingClientRect().right), 'album card').toBeLessThanOrEqual(cw);
+  expect(await wide(page), 'the album is not wider than the screen').toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
 

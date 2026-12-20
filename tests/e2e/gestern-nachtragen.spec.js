@@ -151,6 +151,7 @@ test('in the morning «Gestern nichts abgehakt? Nachtragen» opens the tick wind
   await save(sh).click();
   await expect(sh).toBeHidden();
   await expect.poll(async () => (await read(page, 'flowLog')).length).toBe(1); // saved before the page loads again
+  await page.waitForFunction(() => !history.state?.pgDialog); // the step back of the closing window is done, else it aborts the reload
   await page.reload();
   await ready(page);
   const hint = page.locator('[data-nachtrag]');
@@ -180,7 +181,9 @@ test('«Nicht heute» hides the hint for the day, also after a reload', async ({
   await chip(sh, T('Other day')).click();
   await sh.locator('[data-when-day]').fill('2026-11-07');
   await save(sh).click();
+  await expect(sh).toBeHidden();
   await expect.poll(async () => (await read(page, 'flowLog')).length).toBe(1);
+  await page.waitForFunction(() => !history.state?.pgDialog); // the step back of the closing window is done, else it aborts the reload
   await page.reload();
   await ready(page);
   await expect(page.locator('[data-nachtrag]')).toBeVisible();
