@@ -132,5 +132,6 @@ export function cardsById(book, ctx = {}) {
   return new Map(placeRows(book).map((row) => [row.place.id, cardOf(row, { ...ctx, stars })]));
 }
 
-/** How many open places a collection page shows before «Show all» (a page of 48 four-thousanders stays short). */
-export const SLOTS_FIRST = 24;
+/** How many open places a collection page shows before «Show all» (a page of 48 four-thousanders stays short;
+ * 24 made the phone page 4000 px long, design test 20.12.2026 F-18, Noah «ok»). */
+export const SLOTS_FIRST = 6;

@@ -45,3 +45,19 @@ export function withEntry(entries, day, kg) {
   const rest = entries.filter((e) => e.day !== day);
   return entriesOf({ entries: kg == null ? rest : [...rest, { day, kg }] });
 }
+
+/**
+ * «Gewicht der Uhr» (Noah «1-5a» 19.12.2026, Frage 4a, Thread «Lücken in meinen Daten erfassen»): the page Gewicht also shows the weights the
+ * Fitbit app or scale reports (healthDays: weightKg, else fitKg, the same order as weekmore.js), marked «Uhr». Your own entry of a day wins;
+ * nothing is copied into your entries (W/kg keeps reading only them). → [{ day, kg, src: 'own' | 'watch' }], oldest first.
+ */
+export function withWatch(entries = [], health = []) {
+  const by = new Map(entries.map((e) => [e.day, { day: e.day, kg: e.kg, src: 'own' }]));
+  for (const h of health) {
+    const day = String(h?.date ?? '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || by.has(day)) continue;
+    const kg = cleanKg(Number.isFinite(h?.weightKg) ? h.weightKg : h?.fitKg);
+    if (kg != null) by.set(day, { day, kg, src: 'watch' });
+  }
+  return [...by.values()].sort((a, b) => a.day.localeCompare(b.day));
+}

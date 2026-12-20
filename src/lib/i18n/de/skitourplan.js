@@ -32,7 +32,6 @@ export default {
   'Notes for the plan': 'Notizen zum Plan',
   'e.g. «key spot: the steep step below the saddle»': 'z. B. «Schlüsselstelle: die Steilstufe unter dem Sattel»',
   'Your morning': 'Dein Morgen',
-  'Only what helps you. Turnaround and last train are the same as in the start check.': 'Nur was dir hilft. Umkehrzeit und letzter Zug sind dieselben wie im Start-Check.',
   'The plan in numbers': 'Der Plan in Zahlen',
   'Metres climbed (planned)': 'Höhenmeter (geplant)',
   'Time moving (planned)': 'Zeit in Bewegung (geplant)',

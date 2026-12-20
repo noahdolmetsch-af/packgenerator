@@ -3,12 +3,14 @@
  * the watch recorded (Fitbit via Google Health, kept in healthDays.exercises) asks «How was it?» like a Strava activity: the same
  * three words, or «Later». Pure functions; the card is src/lib/training/plans/FeelAsk.svelte.
  * The answers live in ONE setting (training.healthfeel, in the backups) because a Fitbit workout has no row of its own:
- * { v: 1, map: { '<day>|<start>|<type>': { w: 'light'|'good'|'hard' } | { skip: true } } }. No new table, no schema change.
+ * { v: 1, map: { '<day>|<start>|<type>': { w: 'light'|'good'|'hard', joy?: 1|2|3 } | { skip: true } } }. No new table, no schema change.
+ * `joy` is the answer to «And the fun?» (Noah «1-5a» 19.12.2026, freude-sport.js); it stays when the word changes.
  * A workout that Strava has as well (rule: dieselbe.js, Garmin via Strava wins) is not asked twice: Strava's card asks. A plain walk of the
  * watch is never asked (Noah 27.11.2026), pieces of one workout are asked once.
  */
 import { WORD_FEEL } from '../training.js';
 import { coveredBy, fitFamily, isWalk, joinPieces, tooLong } from './dieselbe.js';
+import { joyWhole } from './freude-sport.js';
 
 export const HEALTH_FEEL_KEY = 'training.healthfeel';
 const MAX = 200;
@@ -20,7 +22,7 @@ export const exKey = (date, e) => `${date}|${e?.start ?? ''}|${e?.type ?? ''}`;
 /** The answers map of the stored setting value (anything else reads as none). */
 export function mapOf(value) {
   const m = value && typeof value === 'object' && value.map && typeof value.map === 'object' ? value.map : {};
-  return Object.fromEntries(Object.entries(m).filter(([, v]) => v && typeof v === 'object' && (v.w in WORD_FEEL || v.skip === true || v.fix > 0)));
+  return Object.fromEntries(Object.entries(m).filter(([, v]) => v && typeof v === 'object' && (v.w in WORD_FEEL || v.skip === true || v.fix > 0 || joyWhole(v.joy))));
 }
 
 /**
@@ -105,7 +107,9 @@ export const healthToAsk = (rows, acts, value, today, shift) => healthAllToAsk(r
  */
 export function withAnswer(value, key, answer) {
   const map = mapOf(value);
-  const fix = map[key]?.fix > 0 ? { fix: map[key].fix } : null; // the minutes given to a too long recording stay
+  // the minutes given to a too long recording and the answer «And the fun?» stay
+  const keep = { ...(map[key]?.fix > 0 ? { fix: map[key].fix } : {}), ...(joyWhole(map[key]?.joy) ? { joy: map[key].joy } : {}) };
+  const fix = Object.keys(keep).length ? keep : null;
   const put = (v) => (v || fix ? (map[key] = { ...(fix ?? {}), ...(v ?? {}) }) : delete map[key]);
   if (answer === 'later') put({ skip: true });
   else if (answer in WORD_FEEL) put(map[key]?.w === answer ? null : { w: answer });
@@ -113,6 +117,38 @@ export function withAnswer(value, key, answer) {
   const keys = Object.keys(map).sort();
   for (const k of keys.slice(0, Math.max(0, keys.length - MAX))) delete map[k];
   return { v: 1, map };
+}
+
+/** The answer «And the fun?» kept for a workout (1–3), or null. */
+export const joyOfEx = (value, date, e) => joyWhole(mapOf(value)[exKey(date, e)]?.joy);
+
+/**
+ * The new setting value after a tap on a face of «And the fun?» (Noah «1-5a» 19.12.2026): the face is kept next to the word; the same face
+ * again takes it back. The word, «Later» and the minutes stay.
+ */
+export function withJoy(value, key, n) {
+  const map = mapOf(value);
+  const v = joyWhole(n);
+  if (!v || !key) return { v: 1, map };
+  const cur = map[key] ?? {};
+  if (joyWhole(cur.joy) === v) {
+    const { joy, ...rest } = cur; // eslint-disable-line no-unused-vars
+    if (Object.keys(rest).length) map[key] = rest;
+    else delete map[key];
+  } else map[key] = { ...cur, joy: v };
+  return { v: 1, map };
+}
+
+/** Every kept «And the fun?» of the watch: [{ date, start, type, joy }] (the key says day, start and type). */
+export function joysOfWatch(value) {
+  const out = [];
+  for (const [k, v] of Object.entries(mapOf(value))) {
+    const joy = joyWhole(v?.joy);
+    if (!joy) continue;
+    const [date, start, type] = k.split('|');
+    out.push({ date, start: start || null, type: type || '', joy });
+  }
+  return out;
 }
 
 /**

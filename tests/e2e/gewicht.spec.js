@@ -90,3 +90,47 @@ test('Gewicht: enter, the two charts, hide one and bring it back', async ({ page
   // nothing about the weight went anywhere: no request left the device (all outside is blocked and the page has no errors)
   expect(errors).toEqual([]);
 });
+
+// Noah «1-5a» 19.12.2026 (Frage 4a): the weights of the watch (healthDays fitKg) stand on the days without an own entry, marked «Uhr»
+test('Gewicht: the weights of the watch show in the list and the curve, marked Uhr; a tap offers the value as an own entry', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => {
+    if (!localStorage.getItem('lang')) localStorage.setItem('lang', 'de');
+    if (!localStorage.getItem('whatsnew.seen')) localStorage.setItem('whatsnew.seen', '9.9.9');
+  });
+  await page.goto('./');
+  await ready(page);
+  await seedActivities(page, { acts: [], weight: { entries: [{ day: day(-10), kg: 72.4 }] } });
+  await page.evaluate(
+    (rows) =>
+      new Promise((ok, bad) => {
+        const r = indexedDB.open('pack-generator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['healthDays'], 'readwrite');
+          for (const x of rows) tx.objectStore('healthDays').put(x);
+          tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = () => bad(tx.error);
+        };
+      }),
+    [{ date: day(-6), fitKg: 72.1 }, { date: day(-2), fitKg: 71.9 }, { date: day(-10), fitKg: 75 }],
+  );
+  await page.goto('./#/me/weight');
+  await page.reload();
+  await ready(page);
+  const rows = page.locator('[data-weight-day]');
+  await expect(rows).toHaveCount(3);
+  await expect(page.locator('[data-weight-src="watch"]')).toHaveCount(2);
+  await expect(page.locator(`[data-weight-day="${day(-10)}"]`)).toContainText('72.4 kg'); // the own entry of a day wins over the watch
+  await expect(page.locator(`[data-weight-day="${day(-2)}"] [data-weight-watch]`)).toHaveText('Uhr');
+  await expect(page.locator('.pagehead')).toContainText('71.9 kg');
+  await expect(page.locator('[data-ana="wtime"]')).toContainText('Deine Einträge und die Gewichte der Uhr');
+  await page.locator(`[data-weight-day="${day(-2)}"]`).click();
+  const sheet = page.locator('[data-weight-sheet]');
+  await expect(sheet.locator('[data-weight-kg]')).toHaveValue('71.9');
+  await expect(sheet.getByRole('button', { name: 'Entfernen' })).toHaveCount(0); // nothing of yours to remove yet
+  await sheet.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.locator(`[data-weight-day="${day(-2)}"]`)).toHaveAttribute('data-weight-src', 'own');
+  expect(errors).toEqual([]);
+});
