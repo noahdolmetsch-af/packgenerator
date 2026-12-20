@@ -76,7 +76,7 @@ function perDay(rows, qid) {
  * ride or meditation counts as 0 (only days where the app was used at all).
  * acts: { acts, log } as Analyse counts them (Aktiv ticks plus the Strava sports without a tick), optional.
  */
-export function seriesOf({ rows = [], health = [], log = [], days = [], weather = {}, events = {}, own = [], acts = null, outdoor = {} } = {}) {
+export function seriesOf({ rows = [], health = [], log = [], days = [], weather = {}, events = {}, own = [], acts = null, outdoor = {}, work = null } = {}) {
   const used = new Set(days);
   const km = {};
   for (const r of rows) if (r?.kind === 'ride' && r.day && num(r.value) != null) km[r.day] = (km[r.day] ?? 0) + r.value;
@@ -105,9 +105,28 @@ export function seriesOf({ rows = [], health = [], log = [], days = [], weather 
     evts: events && typeof events === 'object' ? Object.fromEntries(Object.entries(events).filter(([, v]) => num(v) != null)) : {},
     // the minutes outdoors of the challenge (outdoor.js, the same as on Today): only the days the challenge counted
     outdoor: outdoor && typeof outdoor === 'object' ? Object.fromEntries(Object.entries(outdoor).filter(([, v]) => num(v) != null)) : {},
+    // «Arbeit» (Noah «1-5a» 19.12.2026, Frage 3a): the hours of work (arbeit/arbeit.js workDays) and the evening answer «Wie streng war dein Tag?»
+    work: workSeries(work, days, new Set([...answered, ...health.filter((r) => r?.date).map((r) => r.date)])),
+    strain: perDay(rows, STRAIN_Q),
     ...ownSeries(rows, own),
     ...actSeries(acts, days, new Set([...answered, ...health.filter((r) => r?.date).map((r) => r.date)])),
   };
+}
+
+/** The evening question «Wie streng war dein Tag?» (abfragen.js). */
+export const STRAIN_Q = 'erholung.streng';
+
+/**
+ * The hours of work per day (work: { days: { day: { min } }, has }). When there is a source of work at all (the activity, a fixed lesson,
+ * kept calendar minutes), a known day of the span without work counts as 0 hours; else only the days with work (nothing to compare).
+ */
+export function workSeries(work, days = [], known = new Set()) {
+  if (!work?.days) return {};
+  const span = new Set(days);
+  const out = {};
+  if (work.has) for (const d of known) if (span.has(d)) out[d] = 0;
+  for (const [d, r] of Object.entries(work.days)) if (span.has(d) && num(r?.min) != null) out[d] = round1(r.min / 60);
+  return out;
 }
 
 /**
@@ -237,6 +256,15 @@ export const PAIRS = [
   { id: 'rain-mood-next', x: 'rainMm', y: 'mood', lag: 1 },
   { id: 'km-battery-next', x: 'km', y: 'battery', lag: 1 },
   { id: 'km-mood-next', x: 'km', y: 'mood', lag: 1 },
+  // work (Noah «1-5a» 19.12.2026, Frage 3a): long and demanding days against the night after (sleep, HRV, resting pulse) and the mood
+  { id: 'work-sleep', x: 'work', y: 'sleepH', lag: 1 },
+  { id: 'work-hrv', x: 'work', y: 'hrv', lag: 1 },
+  { id: 'work-mood', x: 'work', y: 'mood', lag: 0 },
+  { id: 'work-battery', x: 'work', y: 'battery', lag: 0 },
+  { id: 'strain-sleep', x: 'strain', y: 'sleepH', lag: 1 },
+  { id: 'strain-sleepfelt', x: 'strain', y: 'sleepFelt', lag: 1 },
+  { id: 'strain-hrv', x: 'strain', y: 'hrv', lag: 1 },
+  { id: 'strain-rhr', x: 'strain', y: 'rhr', lag: 1 },
 ];
 
 /**
@@ -248,7 +276,8 @@ export const certaintyOf = (x) => (x?.shown ? (x.clear && x.n >= SURE_DAYS ? 'su
 
 /** The step a cut is rounded to, so that «more than 9.6 km» says «more than 10 km» and «5.46 h» says «5.5 h». */
 const stepOf = (key, v) => {
-  if (key === 'sleepH' || key === 'sunH' || key === 'lightH') return 0.5;
+  if (key === 'sleepH' || key === 'sunH' || key === 'lightH' || key === 'work') return 0.5;
+  if (key === 'strain') return 1;
   if (key === 'km') return v >= 20 ? 5 : 1;
   if (key === 'steps') return 500;
   if (key === 'med' || key === 'azm' || key === 'outdoor') return 5;
