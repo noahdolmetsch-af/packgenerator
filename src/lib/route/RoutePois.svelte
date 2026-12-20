@@ -8,6 +8,7 @@
    *
    * Props: trip (with route.line), fetcher (for tests).
    */
+  import { untrack } from 'svelte';
   import { db } from '../db.js';
   import GpxStops from './GpxStops.svelte';
   import { loadPois, readPois, fitsRoute, countKinds, osmUrl, AROUND_M, MAX_POIS } from './pois.js';
@@ -15,7 +16,10 @@
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { Droplet, Wrench, MapPin, RefreshCw, ExternalLink } from '@lucide/svelte';
 
-  let { trip, fetcher = undefined } = $props();
+  // onitems(items | null): the places found for this route (the profile and the map above show them); onpick(place, how): a row
+  // under the mouse ('hover') or its sign tapped ('tap') shows the place in the profile and on the map (Noah 20.12.2026
+  // «Höhenprofil und Karte gemeinsam bewegen», Schritt 2)
+  let { trip, fetcher = undefined, onitems = null, onpick = null } = $props();
 
   const FIRST = 20;
   let cache = $state(null);
@@ -40,6 +44,10 @@
 
   const fits = $derived(fitsRoute(cache, trip));
   const items = $derived(fits ? cache.items : null);
+  $effect(() => {
+    const list = items;
+    untrack(() => onitems?.(list));
+  });
   const count = $derived(countKinds(items));
   const shown = $derived((items ?? []).filter((p) => kinds.includes(p.kind)));
   const visible = $derived(all ? shown : shown.slice(0, FIRST));
@@ -102,9 +110,10 @@
         <ul class="rp-list">
           {#each visible as p (p.id)}
             {@const Icon = ICON[p.kind]}
-            <li>
+            <li onpointerenter={(e) => e.pointerType === 'mouse' && onpick?.(p, 'hover')}>
+              {#if onpick}<button type="button" class="rp-ic rp-jump {p.kind}" onclick={() => onpick(p, 'tap')} aria-label={t('Show km {km} on the map and in the profile', { km: kmOf(p.km) })} data-rp-jump={p.id}><Icon size={16} aria-hidden="true" /></button>{/if}
               <a class="rp-row" href={osmUrl(p.id)} target="_blank" rel="noopener noreferrer" data-kind={p.kind}>
-                <span class="rp-ic {p.kind}" aria-hidden="true"><Icon size={16} /></span>
+                {#if !onpick}<span class="rp-ic {p.kind}" aria-hidden="true"><Icon size={16} /></span>{/if}
                 <span class="rp-txt">
                   <span class="rp-main"><b class="num">km {kmOf(p.km)}</b>{' · '}{KIND[p.kind]()}{#if p.name}{' · '}<span class="rp-name">{p.name}</span>{/if}</span>
                   {#if p.off >= 50 || p.open}
@@ -223,6 +232,24 @@
   }
   .rp-list li + li {
     border-top: 1px solid var(--line);
+  }
+  .rp-list li:has(.rp-jump) {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .rp-list li:has(.rp-jump) .rp-row {
+    flex: 1;
+    min-width: 0;
+  }
+  .rp-ic.rp-jump {
+    width: var(--tap);
+    height: var(--tap);
+    border: 0;
+    cursor: pointer;
+  }
+  .rp-jump:hover {
+    outline: 2px solid var(--line-strong);
   }
   .rp-row {
     display: flex;

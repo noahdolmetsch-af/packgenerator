@@ -114,3 +114,59 @@ test('b) Rueckblick: the profile of the trip moves a dot on the drawn route', as
   }).toBeGreaterThan(10);
   expect(errors).toEqual([]);
 });
+
+// Schritt 2 (Noah 20.12.2026 «zudem sollen auch andere Tourenplanungstools wie Verpflegungsstopps etc damit gekoppelt sein»):
+// a planned place to eat and the fountains of the search stand in the profile and on the map; the cursor near a stop names it and
+// lights it on the map; a tap on a fountain's sign in the list jumps there.
+test('c) Planen: planned stops and fountains in the profile and on the map, the stop under the cursor lights up', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const ANSWER = { elements: [{ type: 'node', id: 9101, lat: line[10][0], lon: line[10][1], tags: { amenity: 'drinking_water', name: 'test_data_gtp_ Dorfbrunnen' } }] };
+  // a page route wins over the network block of the fixture (a context route): the fountain answer is made up
+  await page.route(/overpass/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ANSWER) }));
+  await context.route(/tile|openstreetmap|opentopomap/, (route) => route.abort());
+  const d = homeFixture();
+  d.tables.trips = [trip('Profil-Karte', day(4), { days: 1, route: ROUTE }), ...d.tables.trips.filter((x) => !/Herbstrunde|TEST-Runde/.test(x.title))];
+  await context.addInitScript((id) => localStorage.setItem('pack.currentTrip', id), PLAN);
+  await openHome(page, context, info, { data: d, hour: 9 });
+  // a planned place to eat at km about 31 (the shared places of the tour, as «Wo willst du einkehren?» keeps them)
+  const place = { id: 'gasthof-1', kind: 'food', sub: 'restaurant', name: 'test_data_gtp_ Gasthof', lat: line[30][0], lon: line[30][1], km: 31, offKm: 0, planned: true };
+  await page.evaluate(
+    ({ key, place }) =>
+      new Promise((ok, bad) => {
+        const r = indexedDB.open('pack-generator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction('meta', 'readwrite');
+          tx.objectStore('meta').put({ key, at: new Date().toISOString(), data: [place] });
+          tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = () => bad(tx.error);
+        };
+      }),
+    { key: `race-poi:${PLAN}`, place },
+  );
+  await page.goto('./#/pack');
+  const rc = page.locator('section.rc');
+  const map = rc.locator('.smap');
+  await expect(map).toBeVisible();
+  await expect(rc.locator('[data-route-climbs] [data-profile-stop="pl-gasthof-1"]')).toBeVisible();
+  await expect(map.locator('[data-map-stop="pl-gasthof-1"]')).toHaveCount(1);
+
+  // the cursor at km 31: the line names the place, the map lights it
+  const box = rc.locator('[data-route-climbs] [data-profile-box]');
+  await pointAt(page, box, 31 / km, info);
+  await expect(rc.locator('[data-profile-stopname]')).toContainText('test_data_gtp_ Gasthof');
+  await expect(map.locator('[data-map-stop="pl-gasthof-1"]')).toHaveAttribute('data-hot', '');
+
+  // the fountain search: the fountain stands as a dot in the profile and on the map; its sign in the list jumps there
+  await rc.locator('[data-route-pois]').getByRole('button', { name: 'Brunnen und Werkstätten suchen' }).click();
+  await expect(rc.locator('[data-route-climbs] [data-profile-poi="poi-node/9101"]')).toHaveCount(1);
+  await expect(map.locator('[data-map-stop="poi-node/9101"]')).toHaveCount(1);
+  const jump = rc.locator('[data-rp-jump="node/9101"]');
+  if (phone(info)) await jump.tap();
+  else await jump.click();
+  await expect(rc.locator('[data-profile-stopname]')).toContainText('test_data_gtp_ Dorfbrunnen');
+  await expect(map.locator('[data-map-stop="poi-node/9101"]')).toHaveAttribute('data-hot', '');
+  await expect(map.locator('[data-map-cursor]')).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  expect(errors).toEqual([]);
+});
