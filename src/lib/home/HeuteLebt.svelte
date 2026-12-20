@@ -36,6 +36,8 @@
 </script>
 
 <div class="lebt" data-heutelebt data-sky={sky} data-light={light ?? 'none'}>
+  <!-- the picture itself is hidden from screen readers (aria-hidden svg): this line says what it is; the sentence under it says what it shows -->
+  <p class="sr">{t('The picture knows')}: {t("Sky = the day's weather, light = last night.")}</p>
   <div class="bild {sky}" class:bright={light === 'good'} bind:clientWidth={w}>
     <svg viewBox="0 0 {W} {H}" aria-hidden="true" preserveAspectRatio="none">
       {#if sky === 'night'}
