@@ -92,6 +92,7 @@
   import { containerWeight } from '../bikes.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { tourNext } from '../tourpfad/naechstes.js';
+  import SkiSchritte from './SkiSchritte.svelte'; // Skitour-Weg Frage 3a (Noah 19.12.2026 «1-5a»): the four ski steps on the tour page
   import Abschnitte from '../ui/Abschnitte.svelte'; // «Navigation verbessern» 5: «Abschnitte»-Knopf nach dem Scrollen
   import { loadTourExtra } from '../tourpfad/kontext.js';
   let { trip, stats, bike, bikeTrip, domainLabel, items, itemsById, trips, candidates, targets, templates, hasPhoto = false, power = false, openLayers, weatherBags = {}, canUndo, changeNote = '', ctxChanged = false, ctxRows = {}, reasons = {}, readyCount, readyTotal, over, fixed = false, phaseOpts = {}, carry = new Set(), q = $bindable(''), zoneKey = $bindable('seat'), review = $bindable(false), actions, settings, picker, moreWeights, preparation, lernt = null, shop = null, starters = null, jumpBefore = false, suggest = null, notice = null, made = false, onion = null, photo = null, edit = null, swapMemory = {}, onroute = null, onstages = null, prep = null, onprep = null, lessons = [], reminders = [], onlist = null, ampel = [], onampel = null, ampelOpen = false, onionLine = '', reicht = null, place = null } = $props();
@@ -486,6 +487,8 @@
     <!-- Paket H (Noah 19.10.2026 «1a aber bitte in zukunft lösen»): on a phone held sideways the core line and its
          jump marks stand right under the band instead of in it, so the band stays compact (D6) -->
     {@render core(true)}
+    <!-- Skitour-Weg Frage 3a: the red thread of a ski tour comes first, before the sections and the rest of the page -->
+    {#if domainOf(trip) === 'ski' && !over}<SkiSchritte {trip} />{/if}
     <!-- «Abschnitte» (Noah «d» 08.12.2026): the same parts as the jump chips, a calm line right under the head; it scrolls away with the page -->
     <Abschnitte sections={jumps.map((j) => ({ key: j.key, label: j.label }))} onpick={(s) => jump(s.key)} />
     {@render notice?.()}

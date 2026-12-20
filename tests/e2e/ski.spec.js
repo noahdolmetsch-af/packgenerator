@@ -304,3 +304,20 @@ test('Skitouren page: the other planned tours stand under the next one (Auch gep
   await expect(also.locator(`[data-also="${PAST}"]`)).toHaveAttribute('href', `#/ski/plan/${PAST}`);
   await expect(page.locator('main .btn.hi:visible')).toHaveCount(1);
 });
+
+// Skitour-Weg Frage 3a (Noah «1-5a» 19.12.2026): the tour page of a ski tour shows the way in four ski steps, each leading to its ski page
+test('Tour page of a ski tour: four ski steps, each leads to its ski page', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript((id) => localStorage.setItem('pack.currentTrip', id), NEXT);
+  await open(page, context, info);
+  await page.goto('./#/pack');
+  const steps = page.locator('[data-ski-steps]');
+  await expect(steps.locator('[data-ski-step]')).toHaveCount(4);
+  await expect(steps.locator('[data-ski-step="ski-check"]')).toHaveAttribute('href', `#/ski/check/${NEXT}`);
+  await expect(steps.locator('[data-ski-step="ski-start"]')).toHaveAttribute('href', `#/ski/start/${NEXT}`);
+  await expect(steps).toContainText(T('Pack the backpack'));
+  await steps.locator('[data-ski-step="ski-plan"]').click();
+  await expect(page).toHaveURL(new RegExp(`#/ski/plan/${NEXT}$`));
+  expect(errors).toEqual([]);
+});

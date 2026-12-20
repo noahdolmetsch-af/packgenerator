@@ -50,6 +50,15 @@ export function rowWords(row) {
       return { title: t('Debrief'), line: s === 'done' ? t('Saved') : t('Not written yet') };
     case 'fahrt':
       return { title: t('Match the ride'), line: s === 'done' ? t('Ride matched') : t('Upload or match a ride') };
+    // Skitour-Weg Frage 3a: the four steps of a ski tour
+    case 'ski-tag':
+      return { title: t('Route and day|ski'), line: [f.peak, f.date ? when(f.date) : t('Set a start day')].filter(Boolean).join(' · ') };
+    case 'ski-plan':
+      return { title: t('Plan the tour'), line: s === 'done' ? t('Bulletin entered') : s === 'part' ? t('Times are there, the bulletin from the evening before') : t('Train, your morning, the evening before: bulletin') };
+    case 'ski-check':
+      return { title: t('Pack the backpack'), line: f.total ? t('{p} of {n} packed', { p: f.packed, n: f.total }) : t('The packing list is empty') };
+    case 'ski-start':
+      return { title: t('Start check'), line: s === 'later' ? t('At the car park on the tour day') : t('{p} of {n} done', { p: f.done, n: f.total }) };
     default:
       return { title: row.key, line: '' };
   }
