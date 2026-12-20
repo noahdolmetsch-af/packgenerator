@@ -103,4 +103,6 @@ export default {
     'Prüf jede Saison ein Backup, indem du es wirklich öffnest. Ein Backup, das nie jemand geöffnet hat, ist eine Hoffnung, kein Backup.',
   'One sentence right where it bothers you beats a long list later. Say what you saw, not how to fix it; the photo shows the rest.':
     'Ein Satz genau dort, wo es dich stört, ist besser als eine lange Liste später. Schreib, was du gesehen hast, nicht wie man es löst; das Foto zeigt den Rest.',
+  'The light speaks only about last night when Fitbit has delivered it; before that the sun stands as usual. Under your usual range is your own range of 12 months, never other people.':
+    'Das Licht sagt erst etwas über die letzte Nacht, wenn Fitbit sie geliefert hat; vorher steht die Sonne wie immer. Unter deinem Üblichen heisst: unter deinem eigenen Bereich der letzten 12 Monate, nie im Vergleich mit anderen.',
 };
