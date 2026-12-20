@@ -10,6 +10,7 @@ export default {
   'f.alerts': 'Few sources you trust beat many you skim. A warning for your region the evening before is worth more than ten news in the morning.',
   'f.searchmeaning': 'The model is about 120 MB: load it on Wi-Fi. It helps most when your words do not appear in the app at all.',
   'f.searchexplain': 'It needs the AI on this device (Me › Appearance › Handling). On a phone the first answer takes a few seconds.',
+  'f.sagseinfach': 'It needs the kind of trip (gravel, Skitour, wandern …) and one more thing: a day, km, nights or your bike. «Velo» alone is no trip.',
   'f.searchvoice': 'Short commands work best: «Regenjacke einpacken» beats a whole sentence. With wind on the mic, cup your hand around the phone.',
   'f.askgemini': 'Gemini does not know your data and Google may use free questions to improve its products: ask nothing private. When the free limit is used up for now, «Ask further at» still works.',
   'f.assistent': 'Ask about your own data, like «How many km did I ride in May?». General questions about the world are better in a search engine.',
