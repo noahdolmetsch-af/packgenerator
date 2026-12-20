@@ -29,6 +29,7 @@
   import { t, locale, lang } from '../i18n.svelte.js';
   import { Check, ChevronRight, Download, ExternalLink, EyeOff, Info, Mountain, Shuffle, SlidersHorizontal, Sparkles, TriangleAlert, Car, TrainFront, Sun, Snowflake, Wind } from '@lucide/svelte';
   import KartenVorschau from './KartenVorschau.svelte';
+  import Stimmen from '../vorschlaege/Stimmen.svelte';
   import AnstiegProfil from './AnstiegProfil.svelte';
   import SkiSteil from './SkiSteil.svelte';
   import SkiTempoSteil from './SkiTempoSteil.svelte'; // your time with the steepness of the route
@@ -443,6 +444,7 @@
   <LinkRow data-sv-whiterisk>
     {#each lawinenLinks(locale()) as l (l.key)}<a class="btn btn-link" href={l.url} target="_blank" rel="noopener noreferrer">{t(l.name)}</a>{/each}
   </LinkRow>
+  <Stimmen tour={r} sport="ski" />
   <p class="src">{t('Ski routes: © swisstopo and Swiss Alpine Club SAC. The route in the terrain depends on the conditions.')}</p>
 {:else if openId && routes}
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub="" />

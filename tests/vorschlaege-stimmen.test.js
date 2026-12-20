@@ -40,3 +40,15 @@ describe('links', () => {
     expect(stimmenOf({ line: [] })).toEqual([]);
   });
 });
+
+describe('ski tour suggestions', () => {
+  it('two links: Komoot for ski tours and the map, no Waymarked Trails', () => {
+    const l = stimmenOf(tour, 'ski');
+    expect(l.map((s) => s.id)).toEqual(['komoot', 'osmmap']);
+    expect(l[0].href).toContain('sport=skitour');
+    expect(l[1].href).toBe('https://www.openstreetmap.org/#map=13/47.38/8.54');
+  });
+  it('the start is rounded here too', () => {
+    for (const s of stimmenOf(tour, 'ski')) expect(s.href).not.toMatch(/47\.377|8\.5403/);
+  });
+});
