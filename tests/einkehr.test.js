@@ -1,7 +1,7 @@
 // Bereich: Packen
 // «Eine Einkehr unterwegs» der Tourvorschläge (Noah 06.12.2026): die Orte, die Lücken, die kurze Variante, das Merken. Erfundene Daten.
 import { describe, it, expect } from 'vitest';
-import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, starPlace, starredStops, closedStars, HUT_M, FAR_M, ROUND_M, farOnly, detourMin, loadFar, farKey, spreadCap, spreadPick, piecesOf, askPieces, SECTION_KM, BUCKET_KM, PER_BUCKET, VERSION, clustersOf, fitOf, stripOf, gapRowsOf, LUNCH_FROM } from '../src/lib/vorschlaege/einkehr.js';
+import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, starPlace, starredStops, closedStars, HUT_M, FAR_M, ROUND_M, farOnly, detourMin, loadFar, farKey, spreadCap, spreadPick, piecesOf, askPieces, SECTION_KM, BUCKET_KM, PER_BUCKET, VERSION, clustersOf, fitOf, stripOf, gapRowsOf, LUNCH_FROM, holesOnTour, inHoles } from '../src/lib/vorschlaege/einkehr.js';
 import { fetchOverpass } from '../src/lib/route/pois.js';
 import { originalOf } from '../src/lib/vorschlaege/planen.js';
 
@@ -415,10 +415,30 @@ describe('over the whole way (Noah 20.12.2026: «vor allem Orte am Anfang der St
     const a = await loadFood(db, { ...tour, id: 'cut' }, { fetcher: once, urls: ['u'] });
     expect(a.partial).toBe(1);
     expect(a.items.map((p) => p.name)).toEqual(['Café']);
+    // the first piece failed: its km on the tour are kept, so the page does not call it «nothing open»
+    expect(a.holes).toHaveLength(1);
+    expect(a.holes[0][0]).toBe(0);
+    expect(a.holes[0][1]).toBeGreaterThan(10);
+    expect(a.holes[0][1]).toBeLessThan(tour.km);
     const before = n;
     const b = await loadFood(db, { ...tour, id: 'cut' }, { fetcher: once, urls: ['u'] });
     expect(n).toBeGreaterThan(before);
     expect(b.partial).toBeUndefined();
+  });
+  it('a stretch in a piece that failed is not known: no warning there (live test 20.12.2026)', async () => {
+    let n = 0;
+    const some = async () => (++n === 2 ? { ok: false, status: 504 } : { ok: true, json: async () => ({ elements: [] }) });
+    const r = await askPieces(line, { fetcher: some, urls: ['u'] });
+    expect(r.holes).toHaveLength(1);
+    const [a, b] = r.holes[0];
+    expect(a).toBeGreaterThan(10);
+    expect(b).toBeGreaterThan(a);
+    expect(r.lineKm).toBeGreaterThan(40);
+    expect(holesOnTour([[10, 20]], 40, 44)).toEqual([[11, 22]]);
+    expect(holesOnTour([[10, 20]], 0, 44)).toEqual([[10, 20]]);
+    expect(inHoles({ fromKm: 0, toKm: 16 }, [[0, 15.3]])).toBe(true);
+    expect(inHoles({ fromKm: 16, toKm: 30 }, [[0, 15.3]])).toBe(false);
+    expect(inHoles({ fromKm: 16, toKm: 30 }, [])).toBe(false);
   });
   it('a server that ran out of time is no answer: the next one is asked', async () => {
     const urls = [];
