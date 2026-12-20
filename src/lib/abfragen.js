@@ -133,6 +133,8 @@ const BASE_QUESTIONS = [
   q('koerper', 'waage', 'What do the scales show today, without any judgement?', number('kg'), weekly(5, '08:00'), ['open'], 'Weight'),
   q('koerper', 'ruhepuls', 'How calmly does your heart beat in the morning?', number('bpm'), daily('07:00'), ['fitbit', 'hand'], 'Resting heart rate'),
   q('koerper', 'essen', 'How well did you eat: gourmet, petrol station or forgotten?', scale(), daily('20:00'), ['hand'], 'How well did you eat?'),
+  // «Spät gegessen» (Noah «1-5a» 19.12.2026, Frage 4a): asked in the morning about the evening before, so it stands on the same day as the night's sleep
+  q('koerper', 'spaet', 'Did you eat late yesterday, after 9 pm?', yesno([YES, NO]), daily('07:00'), ['hand']),
   q('koerper', 'wochenschlaf', 'How was your sleep this week overall?', scale(), weekly(0, '19:00'), ['hand'], 'Sleep of the week'),
   q('koerper', 'bildschirm', 'How many hours did a screen look at you today?', number('h'), daily('20:00'), ['only'], 'own question «Screen time»'),
 ];
@@ -226,6 +228,8 @@ export const ON_AT_START = new Set([
   'ziele.ziel', 'ziele.liegen',
   'erreicht.zufrieden', 'erreicht.ziel', 'erreicht.stolz',
   'koerper.waage', 'koerper.ruhepuls',
+  // Noah «1-5a» 19.12.2026 (Frage 4a, Thread «Lücken in meinen Daten erfassen»): the food of the day and a late dinner
+  'koerper.essen', 'koerper.spaet',
 ]);
 
 /**

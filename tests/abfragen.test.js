@@ -24,11 +24,11 @@ describe('the 50 questions', () => {
   it('10 areas with 5 questions each (Paket P adds 4 evening questions), every one with an answer form and an interval', () => {
     expect(AREAS).toHaveLength(10);
     // Noah 20.10.2026: plus 50 sample questions, 5 per area, all off at the start
-    expect(QUESTIONS).toHaveLength(106);
-    expect(AREAS.map((a) => QUESTIONS.filter((q) => q.area === a.key).length)).toEqual([12, 10, 10, 10, 12, 10, 11, 11, 10, 10]);
+    expect(QUESTIONS).toHaveLength(107); // Noah «1-5a» 19.12.2026: «Spät gegessen» (koerper.spaet)
+    expect(AREAS.map((a) => QUESTIONS.filter((q) => q.area === a.key).length)).toEqual([12, 10, 10, 10, 12, 10, 11, 11, 10, 11]);
     expect(AREAS.map((a) => QUESTIONS.filter((q) => q.area === a.key && q.sample).length)).toEqual(Array(10).fill(5));
     expect(QUESTIONS.filter((q) => q.sample).some((q) => ON_AT_START.has(q.id))).toBe(false);
-    expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(106);
+    expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(107);
     for (const q of QUESTIONS) {
       expect(['scale', 'chips', 'yesno', 'number', 'text']).toContain(q.form.kind);
       if (q.form.kind === 'chips' || q.form.kind === 'yesno') expect(q.form.options.length).toBeGreaterThan(1);
@@ -48,12 +48,12 @@ describe('the 50 questions', () => {
     expect(DE['How happy are you with the day: the best of both worlds?']).toBe('Wie zufrieden bist du mit dem Tag: Fünfer und Weggli?');
   });
 
-  it('19 are on at the start (AB5 and Paket P, minus the six that ask the same, minus the twelve that come as «Frage des Tages»); the others can be switched on', () => {
-    expect(ON_AT_START.size).toBe(19);
+  it('21 are on at the start (AB5 and Paket P, minus the six that ask the same, minus the twelve that come as «Frage des Tages», plus food and late dinner since 19.12.2026); the others can be switched on', () => {
+    expect(ON_AT_START.size).toBe(21);
     for (const id of ON_AT_START) expect(QUESTION[id]).toBeTruthy();
     const n = counts(null);
-    expect(n).toMatchObject({ all: 106, on: 19 });
-    expect(AREAS.map((a) => n.per[a.key].on)).toEqual([4, 2, 1, 1, 0, 1, 3, 2, 3, 2]);
+    expect(n).toMatchObject({ all: 107, on: 21 });
+    expect(AREAS.map((a) => n.per[a.key].on)).toEqual([4, 2, 1, 1, 0, 1, 3, 2, 3, 4]);
     expect(settingOf(null, QUESTION['erholung.sofa']).on).toBe(false); // AB5: Sofa oder Sattel is off
     // Noah 04.11.2026 «3a»: one question per topic: the merged ones are off at the start, the one they merge into is on
     expect(Object.keys(MERGED_INTO)).toHaveLength(26); // 6 since 04.11.2026, 20 more since 13.12.2026 (Noah «3a»)
@@ -79,10 +79,10 @@ describe('switching and intervals', () => {
     let c = configOf({ since: `${d(-10)}T08:00` });
     c = setOn(c, 'spass.gelacht', true, `${D0}T20:30`);
     expect(settingOf(c, QUESTION['spass.gelacht'])).toMatchObject({ on: true, since: `${D0}T20:30` });
-    expect(counts(c).on).toBe(20);
+    expect(counts(c).on).toBe(22);
     c = setOn(c, 'erholung.akku', false, `${D0}T09:00`);
     expect(settingOf(c, QUESTION['erholung.akku']).on).toBe(false);
-    expect(counts(c).on).toBe(19);
+    expect(counts(c).on).toBe(21);
   });
 
   it('own interval per question, several times a day sorted and without doubles', () => {
@@ -121,7 +121,7 @@ describe('own questions (AB2)', () => {
     expect(own).toMatchObject({ text: 'Kaffee', area: 'eigene', form: { kind: 'number', unit: 'Tassen' }, own: true, src: ['only'] });
     let c = putOwn(null, own, `${D0}T10:00`);
     expect(c.own).toHaveLength(1);
-    expect(counts(c)).toMatchObject({ all: 107, on: 20 });
+    expect(counts(c)).toMatchObject({ all: 108, on: 22 });
     expect(settingOf(c, c.own[0])).toMatchObject({ on: true, since: `${D0}T10:00`, every: { kind: 'times', times: ['12:00', '18:00'] } });
     c = putOwn(c, { ...own, text: 'Espresso', every: { kind: 'off' } }, `${D0}T11:00`);
     expect(c.own[0].text).toBe('Espresso');
@@ -197,7 +197,7 @@ describe('WG: the two fixed rounds 07:00 and 20:30', () => {
     expect(dueList(c, [], `${D0}T20:30`).find((x) => x.q.id === 'erreicht.zufrieden').slot).toBe(`${D0}T20:30`);
     // switched off: the own times again
     const offC = setRounds(c, { on: false });
-    expect(ids(`${D0}T07:00`, offC)).toEqual(['erholung.schlaf', 'erholung.traum', 'koerper.ruhepuls']);
+    expect(ids(`${D0}T07:00`, offC)).toEqual(['erholung.schlaf', 'erholung.traum', 'koerper.ruhepuls', 'koerper.spaet']);
     expect(dueList(offC, [], `${D0}T20:00`).find((x) => x.q.id === 'erreicht.zufrieden').slot).toBe(`${D0}T20:00`);
   });
 
