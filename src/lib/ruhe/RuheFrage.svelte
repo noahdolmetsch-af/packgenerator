@@ -10,6 +10,7 @@
   import { toast } from '../flow/ui.svelte.js';
   import { tplName } from '../flow/hobby/words.js';
   import { noteHelped, RUHE_KEY } from './anlass.js';
+  import { guidedOf, guidedKey } from './gefuehrt.js';
   import { t, num } from '../i18n.svelte.js';
 
   /** actId: the meditation; row: yesterday's row of the record; rec: the whole record; onhas(bool): the line shows. */
@@ -20,7 +21,8 @@
       const list = await db.flowSessions.where('day').equals(row.day).filter((s) => s.actId === actId).toArray();
       const s = list.sort((a, b) => (b.min ?? 0) - (a.min ?? 0))[0] ?? null;
       const tpl = s?.tplId ? await db.flowTemplates.get(s.tplId) : null;
-      return s ? { min: Math.round(Number(s.min) || 0), name: tpl ? tplName(tpl) : '' } : null;
+      const g = s?.guided ? guidedOf(guidedKey(s.guided)) : null; // a guided exercise of Hören (Schritt 3)
+      return s ? { min: Math.round(Number(s.min) || 0), name: tpl ? tplName(tpl) : g ? t(g.name) : '' } : null;
     }),
   );
   const s = $derived($q ?? null);

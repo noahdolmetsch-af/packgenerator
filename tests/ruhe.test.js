@@ -4,6 +4,8 @@ import { describe, it, expect } from 'vitest';
 import { ruheAnlass, bodySigns, markDay, ruheOf, shownBefore, PER_WEEK, helpAsk, noteHelped } from '../src/lib/ruhe/anlass.js';
 import { learned, rankFor, pickUebung, exKey, LEARN_MIN, ruheRows } from '../src/lib/ruhe/uebung.js';
 import { ruheDaysOf } from '../src/lib/ruhe/push.js';
+import { guidedTpls, guidedOf, guidedKey, RUHE_GUIDED_KINDS } from '../src/lib/ruhe/gefuehrt.js';
+import { GUIDED } from '../src/lib/hoeren/uebungen.js';
 import { dailyItems, DAILY } from '../src/lib/push/taeglich.js';
 import { tageslage } from '../src/lib/tag/tageslage.js';
 import { seedTemplates3 } from '../src/lib/flowmed.js';
@@ -216,5 +218,51 @@ describe('the reminder at 6:45 on a calm day (Noah «5b»)', () => {
     const by = Object.fromEntries(items.map((x) => [x.day, x.body]));
     expect(by['2026-10-10']).toBe('Today 10 minutes of calm fit.');
     expect(by['2026-10-11']).toBe('early morning sitting 15 mins - ERLEDIGT?');
+  });
+});
+
+describe('the guided exercises of Hoeren join the choice (Schritt 3)', () => {
+  const own = [{ id: 'tpl-breath3', name: 'Breath 3', minutes: 3 }, { id: 'tpl-scan10', name: 'Body scan 10', minutes: 10 }, { id: 'tpl-walk15', name: 'Walk 15', minutes: 15 }];
+  const g = guidedTpls();
+  it('only breathing and meditation, each with its address on Hoeren', () => {
+    expect(g.length).toBe(GUIDED.filter((x) => RUHE_GUIDED_KINDS.includes(x.kind)).length);
+    expect(g.every((x) => x.id.startsWith('guided:') && x.href.startsWith('#/hoeren?tab=uebungen&play=') && x.minutes > 0)).toBe(true);
+    expect(g.some((x) => x.guided === 'velo')).toBe(false); // stretching is no calm exercise
+    expect(guidedOf(guidedKey('box'))).toMatchObject({ id: 'box', kind: 'breath' });
+    expect(guidedOf('tpl-breath3')).toBe(null);
+    expect(guidedTpls((s) => `de:${s}`)[0].name.startsWith('de:')).toBe(true);
+  });
+  it('every exercise named in PREFER exists', () => {
+    const ids = new Set([...own.map((x) => x.id), ...g.map((x) => x.id)]);
+    for (const k of ['night', 'hrv', 'pulse', 'akku', 'week', 'tour']) for (const x of rankFor(k, [...own, ...g]).slice(0, 3)) expect(ids.has(x.tpl.id)).toBe(true);
+  });
+  it('a short night: own short ones first, then the calm breathing of Hoeren', () => {
+    expect(rankFor('night', [...own, ...g]).slice(0, 3).map((x) => x.tpl.id)).toEqual(['tpl-breath3', 'tpl-scan10', 'guided:ruhig']);
+  });
+  it('a session entered from Hoeren counts for its exercise; two yes answers make it learned without a depth', () => {
+    expect(exKey({ guided: 'box', tplId: null, art: 'guided' })).toBe('guided:box');
+    let r = null;
+    r = noteHelped(markDay(r, '2026-09-01', 'night', 'guided:box'), '2026-09-01', 'yes');
+    r = noteHelped(markDay(r, '2026-09-04', 'night', 'guided:box'), '2026-09-04', 'yes');
+    const sessions = [
+      { id: 'a', day: '2026-09-01', art: 'guided', guided: 'box', min: 4 },
+      { id: 'b', day: '2026-09-04', art: 'guided', guided: 'box', min: 4 },
+    ];
+    const stats = learned({ rec: r, sessions });
+    expect(stats.get('night').get('guided:box')).toMatchObject({ n: 2, yes: 2, asked: 2, dN: 0 });
+    const p = pickUebung({ kind: 'night', tpls: [...own, ...g], stats });
+    expect(p.tpl.id).toBe('guided:box');
+    expect(p.learned).toBe(true);
+  });
+  it('a guided exercise that did not help goes last', () => {
+    let r = null;
+    r = noteHelped(markDay(r, '2026-09-01', 'night', 'guided:ruhig'), '2026-09-01', 'no');
+    r = noteHelped(markDay(r, '2026-09-04', 'night', 'guided:ruhig'), '2026-09-04', 'no');
+    const sessions = [
+      { id: 'a', day: '2026-09-01', art: 'guided', guided: 'ruhig', min: 5 },
+      { id: 'b', day: '2026-09-04', art: 'guided', guided: 'ruhig', min: 5 },
+    ];
+    const list = rankFor('night', [...own, ...g], learned({ rec: r, sessions }));
+    expect(list.at(-1).tpl.id).toBe('guided:ruhig');
   });
 });

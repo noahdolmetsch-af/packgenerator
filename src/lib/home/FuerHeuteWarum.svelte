@@ -28,8 +28,9 @@
       id: tpl.id,
       name: tplName(tpl),
       sub: stat?.n ? tn(stat.n, ...AFTER[ruhe.kind]) : t('not tried yet on such a day'),
-      value: stat?.dN >= 2 ? t('Depth {d}', { d: num(stat.depth) }) : stat?.n ? t('{n} of {m}', { n: num(stat.dN), m: num(2) }) : '',
-      small: stat?.dN >= 2 ? (stat.drop != null ? t('Pulse −{n}', { n: num(Math.round(stat.drop)) }) : '') : stat?.n ? t('still learning') : '',
+      // a guided exercise of Hören (Schritt 3) has no depth: it shows the answers of the next morning instead
+      value: stat?.dN >= 2 ? t('Depth {d}', { d: num(stat.depth) }) : tpl.guided ? (stat?.asked ? t('helped {y} of {n}', { y: num(stat.yes), n: num(stat.asked) }) : '') : stat?.n ? t('{n} of {m}', { n: num(stat.dN), m: num(2) }) : '',
+      small: stat?.dN >= 2 ? (stat.drop != null ? t('Pulse −{n}', { n: num(Math.round(stat.drop)) }) : '') : stat?.n && !(tpl.guided && stat.asked) ? t('still learning') : '',
       on: tpl.id === ruhe.uebung.tpl.id,
     })),
   );
@@ -90,7 +91,7 @@
         </li>
       {/each}
     </ul>
-    <p class="hint">{t('At most twice a week. The app learns from the depth after a session and the pulse of your watch, never from others.')}</p>
+    <p class="hint">{t('At most twice a week. The app learns from the depth after a session, the pulse of your watch and your answer the next morning, never from others.')}</p>
   {/if}
   <p class="hint">{t('This is a look at your numbers, no diagnosis. It is only a suggestion: you decide.')}</p>
 

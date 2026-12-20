@@ -3,3 +3,4 @@
 export { RUHE_KEY, ruheAnlass, markDay, dayIn, helpAsk } from './anlass.js';
 export { pickUebung, learned } from './uebung.js';
 export { readRows } from '../flow/medpuls.js';
+export { guidedTpls } from './gefuehrt.js';
