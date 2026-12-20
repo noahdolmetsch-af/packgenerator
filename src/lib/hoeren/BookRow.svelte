@@ -14,6 +14,8 @@
   import { clock } from './player.js';
   import { chapterItems, hoursOf } from './buecher.js';
   import { chaptersOf } from './buecher-api.js';
+  import NextButton from './NextButton.svelte';
+  import { fromItem } from './queue.js';
 
   let { b, mine = false, onstar, verbs = null, at = 0, open = $bindable(false) } = $props();
   let items = $state.raw(null);
@@ -71,11 +73,12 @@
       {#each items as c (c.id)}
         {@const cOn = pl.e?.id === c.id}
         <li class:on={cOn} data-chapter={c.chapter}>
-          <button type="button" class="ch" onclick={() => play(c)} aria-label={cOn && pl.playing ? t('Pause') : t('Play «{what}»', { what: c.title })}>
+          <button type="button" class="ch" onclick={() => play(c)} data-chapter-play aria-label={cOn && pl.playing ? t('Pause') : t('Play «{what}»', { what: c.title })}>
             {#if cOn && pl.playing}<Pause size={16} aria-hidden="true" />{:else}<Play size={16} aria-hidden="true" />{/if}
             <span class="ct">{c.title}</span>
             {#if c.sec}<span class="num len">{clock(c.sec)}</span>{/if}
           </button>
+          <NextButton q={fromItem(c)} />
         </li>
       {/each}
     </ol>
@@ -91,6 +94,7 @@
   .chs { display: grid; gap: 2px; margin: 0 0 var(--sp-3); padding: 0 0 0 calc(36px + var(--sp-3)); list-style: none; max-height: 360px; overflow: auto; }
   .ch { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: var(--tap); padding: 0 var(--sp-2); border: 0; border-radius: var(--r-3); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
   .ch:hover { background: var(--line); }
+  .chs li { display: flex; align-items: center; gap: 2px; }
   .chs li.on .ch { background: var(--accent-soft, var(--bg-soft)); font-weight: 600; }
   .ct { flex: 1; min-width: 0; overflow-wrap: break-word; }
   .len { flex: none; color: var(--ink-2); font-size: var(--fs-small); }
