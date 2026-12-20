@@ -113,7 +113,7 @@ test.describe('Hoeren Weiterhoeren nach Update', () => {
     await page.goto('./#/hoeren?tab=buecher');
     const book = page.locator('[data-book="erfundene_bergfahrt_librivox"]').first();
     await book.locator('[data-book-chapters]').click();
-    await book.locator('[data-book-list] [data-chapter="2"] button').click();
+    await book.locator('[data-book-list] [data-chapter="2"] [data-chapter-play]').click();
     const card = page.locator('[data-podcast-player]');
     await expect(card.locator('[data-podcast-chapter]')).toHaveText('Kapitel 2 von 3');
     await expect.poll(() => timeOf(page), { timeout: 8000 }).toBeGreaterThan(0);
