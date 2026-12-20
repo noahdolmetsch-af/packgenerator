@@ -187,7 +187,7 @@
     </div>
 
     {#if days >= 2}
-      <label class="start"><span class="dl">{t('Start of the day')}</span><input class="inp num" type="time" bind:value={startHm} data-etf-start /></label>
+      <label class="start"><span class="dl">{t('Every day starts at')}</span><input class="inp num" type="time" bind:value={startHm} data-etf-start /></label>
     {/if}
 
     {#if days < 2}

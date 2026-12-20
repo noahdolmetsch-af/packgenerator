@@ -11,7 +11,7 @@ export default {
   ],
   test: [
     'Open a trip of two or more days with a route, tab «Plan». Tap the map under «Route» and then the dark dot N1.',
-    'The window «Plan the stages» opens at day 1. Under «Start of the day» set 07:00: the arrival times of all days move by an hour.',
+    'The window «Plan the stages» opens at day 1. Under «Every day starts at» set 07:00: the arrival times of all days move by an hour.',
     'Tap «Search beds at the end of each day»: light dots with a B appear on the map. Tap one: it is marked and becomes the place of the night.',
   ],
   since: [],
@@ -24,7 +24,7 @@ export default {
     'Every day shows about when you arrive: your start (08:00, you can change it in the window) plus the riding time at your pace plus the stops': 'Jeder Tag zeigt, wann du etwa ankommst: dein Start (08:00, im Fenster änderbar) plus die Fahrzeit in deinem Tempo plus die Pausen.',
     'On a trip of several days: tab «Plan», card «Route»: the big map and «Plan the stages».': 'Auf einer Tour mit mehreren Tagen: Reiter «Planen», Karte «Strecke»: die grosse Karte und «Etappen planen».',
     'Open a trip of two or more days with a route, tab «Plan». Tap the map under «Route» and then the dark dot N1.': 'Öffne eine Tour mit zwei oder mehr Tagen und Strecke, Reiter «Planen». Tippe auf die Karte unter «Strecke» und dann auf den dunklen Punkt N1.',
-    'The window «Plan the stages» opens at day 1. Under «Start of the day» set 07:00: the arrival times of all days move by an hour.': 'Das Fenster «Etappen planen» öffnet sich bei Tag 1. Stelle unter «Start jeden Tag um» 07:00 ein: Die Ankunftszeiten aller Tage rücken um eine Stunde vor.',
+    'The window «Plan the stages» opens at day 1. Under «Every day starts at» set 07:00: the arrival times of all days move by an hour.': 'Das Fenster «Etappen planen» öffnet sich bei Tag 1. Stelle unter «Start jeden Tag um» 07:00 ein: Die Ankunftszeiten aller Tage rücken um eine Stunde vor.',
     'Tap «Search beds at the end of each day»: light dots with a B appear on the map. Tap one: it is marked and becomes the place of the night.': 'Tippe auf «Betten am Ende jedes Tages suchen»: Helle Punkte mit einem B erscheinen auf der Karte. Tippe auf einen: Er ist markiert und wird zum Ort der Nacht.',
   },
 };
