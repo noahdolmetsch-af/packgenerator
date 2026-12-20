@@ -76,9 +76,35 @@ export function kindOf(tags = {}) {
 }
 
 /** Cumulative km of the line's points: [0, …, sum]. */
-function cumKm(pts) {
+export function cumKm(pts) {
   const out = [0];
   for (let i = 1; i < pts.length; i++) out.push(out[i - 1] + distKm({ lat: pts[i - 1][0], lon: pts[i - 1][1] }, { lat: pts[i][0], lon: pts[i][1] }));
+  return out;
+}
+
+export const SECTION_KM = 15; // a longer line is asked in pieces of this length: one question for a whole tour ran out of time in a town (Bern, 20.12.2026)
+/**
+ * The pieces a tour is asked in: [[lat, lon], …] lines of about SECTION_KM each, a little over each other (300 m) so nothing at a seam is lost.
+ * A tour up to 1.5 × SECTION_KM is one piece. Every piece is thinned on its own, so a long tour keeps its detail.
+ */
+export function piecesOf(line = [], len = SECTION_KM) {
+  const pts = (line ?? []).filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  if (pts.length < 2) return [];
+  const cum = cumKm(pts);
+  const total = cum.at(-1);
+  if (total <= len * 1.5) return [pts];
+  const n = Math.ceil(total / len);
+  const step = total / n;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const a = i * step - 0.3;
+    const b = (i + 1) * step + 0.3;
+    const first = Math.max(0, cum.findIndex((c) => c >= a) - 1);
+    let last = cum.findIndex((c) => c >= b);
+    if (last < 0) last = pts.length - 1;
+    const piece = pts.slice(first, last + 1);
+    if (piece.length >= 2) out.push(piece);
+  }
   return out;
 }
 
@@ -158,6 +184,9 @@ export function lineHash(line, km = 0) {
   return (h >>> 0).toString(36);
 }
 
+/** Did the server give up (ran out of time or memory)? Its answer is then empty or cut, never the whole truth. */
+export const gaveUp = (json) => /runtime error|timed out|out of memory/i.test(String(json?.remark ?? ''));
+
 /** Asks Overpass (each server in turn). → the JSON answer; throws when all fail (err.why: whyFailed). */
 export function fetchOverpass(query, opts = {}) {
   return queued(() => askOverpass(query, opts));
@@ -177,6 +206,8 @@ async function askOverpass(query, { fetcher = (...a) => fetch(...a), urls = OVER
       if (!res?.ok) throw new Error(`overpass ${res?.status}`);
       const json = await res.json();
       if (!Array.isArray(json?.elements)) throw new Error('overpass: no elements');
+      // a server that ran out of time answers 200 with no places and a «runtime error» remark: that is no answer (else «no place known» is kept for 30 days)
+      if (gaveUp(json)) throw new Error('overpass timeout: gave up');
       return json;
     } catch (err) {
       errors.push(err);

@@ -17,7 +17,10 @@ import { rechne, bewerteRechnung } from '../../src/lib/kurse/journal.js';
 import { vortag } from '../../src/lib/kurse/liste.js';
 import { woche, wochenZeilen, bewegt, gemeinsamesEnde } from '../../src/lib/kurse/woche.js';
 import { wochenKette } from '../../src/lib/kurse/wochensatz.js';
-import { goldChfKg, verkaufswert, vergleich, verglichenMit, einkaufWert, GOLD_ZEILEN, PERIODS } from '../../src/lib/kurse/rechnen.js';
+import { goldChfKg, verkaufswert, vergleich, verglichenMit, einkaufWert, GOLD_ZEILEN, PERIODS, closeOnOrBefore } from '../../src/lib/kurse/rechnen.js';
+import { rueckschlag, frankenEffekt, gleichesGeld, treue } from '../../src/lib/kurse/analysen.js';
+import { addMonths } from '../../src/lib/kurse/rechnen.js';
+import { monatsAnfaenge } from '../../src/lib/kurse/signale.js';
 
 const T = (en, vars) => {
   const text = DE[en] ?? en.replace(/\|[a-z0-9]+$/, '');
@@ -260,6 +263,156 @@ test('Kursblick Titel-Seite: Kursverlauf mit Referenztag, Schieber, Linien, «Al
   await expect(page.locator('[data-rechner]')).toBeVisible();
   await page.goto('./#/kurse/titel/gibtsnicht');
   await expect(page.getByText(T('This title is not in your list'))).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Analysen: groesster Rueckschlag und Franken-Effekt auf der Titel-Seite, gleiches Geld im Index, Treue zur Regel', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 1500 : 2600 });
+  const eins = (v) => digits(Math.abs(v).toFixed(1));
+  // the page of gold: the biggest setback in 10 years, then 20, and the franc effect of the dollar (Noah «1a» 19.12.2026, Ideen 9 und 10)
+  await page.goto('./#/kurse/titel/gold');
+  const an = page.locator('[data-analysen]');
+  await expect(an.locator('h2')).toHaveText(T('Analyses: {name}', { name: 'Gold' }));
+  const r10 = rueckschlag(GOLD, 10);
+  await expect.poll(async () => digits(await an.locator('[data-rueckschlag-pct]').innerText())).toBe(eins(r10.pct));
+  await expect(an.locator('[data-erholung]')).toBeVisible();
+  const r20 = rueckschlag(GOLD, 20);
+  await an.locator('[data-rueckschlag] button', { hasText: T('{n} years', { n: 20 }) }).click();
+  await expect.poll(async () => digits(await an.locator('[data-rueckschlag-pct]').innerText())).toBe(eins(r20.pct));
+  const f = frankenEffekt(FIXTURE.gold.points, FIXTURE.usdchf.points, 12);
+  await expect.poll(async () => digits(await an.locator('[data-in-franken]').innerText())).toBe(eins(f.chf));
+  await expect(an.locator('[data-franken] dt').first()).toHaveText(T('In {cur}', { cur: 'USD' }));
+  await frame(page, '[data-analysen]');
+  await shot(page, info, 'kursblick-analysen');
+  // a title in francs has no franc effect
+  await page.goto('./#/kurse/titel/std-nesn');
+  await expect(an.locator('[data-rueckschlag]')).toBeVisible();
+  await expect(an.locator('[data-franken]')).toHaveCount(0);
+
+  // a real portfolio with gold bought on the first trading day of five months and one share; the rule says CHF 500 a month
+  const anfaenge = monatsAnfaenge(GOLD, 6).map((i) => GOLD[i][0]).slice(0, 5);
+  const betraege = [500, 500, 500, 300, 500];
+  const eintraege = anfaenge.map((tag, k) => {
+    const preis = closeOnOrBefore(GOLD, tag)[1] / 1000;
+    return { id: `e${k}`, art: 'kauf', titel: 'gold', tag, menge: Math.round((betraege[k] / preis) * 1000) / 1000, preis: Math.round(preis * 100) / 100, gebuehr: 0 };
+  });
+  eintraege.push({ id: 'e9', art: 'kauf', titel: 'NESN.SW', tag: anfaenge[0], menge: 10, preis: 80, gebuehr: 5 });
+  const journal = { depots: [{ id: 'd1', name: 'Mein Depot', art: 'echt', eintraege }] };
+  const regel = { grundbetrag: 500, rot: 1, teuer: 1 };
+  await page.evaluate(([j, r]) => new Promise((ok) => {
+    const rq = indexedDB.open('pack-generator');
+    rq.onsuccess = () => {
+      const tx = rq.result.transaction('settings', 'readwrite');
+      tx.objectStore('settings').put({ key: 'kurse.journal', value: j });
+      tx.objectStore('settings').put({ key: 'kurse.regeln', value: { gold: r } });
+      tx.oncomplete = () => { rq.result.close(); ok(); };
+    };
+  }), [journal, regel]);
+
+  // under the portfolio: the same money on the same days in the SMI and the world fund (Idee 15)
+  await page.goto('./#/kurse/anlagen/depot');
+  const di = page.locator('[data-depot-index]');
+  await expect(di.locator('h2')).toHaveText(T('The same money in the index'));
+  const smi = gleichesGeld(eintraege, (tag) => closeOnOrBefore(FIXTURE.smi.points, tag)?.[1] ?? null, FIXTURE.smi.points.at(-1)[0]);
+  await expect(di.locator('[data-di-zeile="smi"] dd')).toContainText(num(smi.wert));
+  await expect(di.locator('[data-di-zeile="welt"]')).toBeVisible();
+  await frame(page, '[data-depot-index]');
+  await shot(page, info, 'kursblick-depot-index');
+
+  // in the decision for gold: how often the own purchases followed the rule (Idee 20)
+  await page.goto('./#/kurse/gold');
+  const tr = treue(GOLD, eintraege, regel);
+  const tv = page.locator('[data-treue]');
+  await expect(tv.locator('[data-treue-satz]')).toHaveText(T('In {k} of the last {n} months you bought about what the rule said (within a quarter of the amount).', { k: tr.treu, n: tr.monate }));
+  expect([tr.treu, tr.monate]).toEqual([4, 5]);
+  await tv.locator('summary').click();
+  await expect(tv.locator('[data-treue-monat]')).toHaveCount(5);
+  await frame(page, '[data-treue]');
+  await shot(page, info, 'kursblick-treue');
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Leitsatz: Warum ich das beobachte, Satz warum bei Kauf mit was danach kam, Wunsch-Kasse; privat auf dem Geraet', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 1500 : 2600 });
+  const settings = (key) => page.evaluate((k) => new Promise((ok) => {
+    const rq = indexedDB.open('pack-generator');
+    rq.onsuccess = () => { const q = rq.result.transaction('settings').objectStore('settings').get(k); q.onsuccess = () => { rq.result.close(); ok(q.result?.value ?? null); }; };
+  }), key);
+  const put = (pairs) => page.evaluate((list) => new Promise((ok) => {
+    const rq = indexedDB.open('pack-generator');
+    rq.onsuccess = () => { const tx = rq.result.transaction('settings', 'readwrite'); for (const [key, value] of list) tx.objectStore('settings').put({ key, value }); tx.oncomplete = () => { rq.result.close(); ok(); }; };
+  }), pairs);
+
+  // Idee 30: the own reason of a title, written on the page of gold, kept on the device
+  await page.goto('./#/kurse/titel/gold');
+  const nz = page.locator('[data-notiz]');
+  await nz.locator('[data-notiz-neu]').click();
+  await nz.locator('[data-notiz-feld]').fill('Schutz fuer schlechte Zeiten');
+  await nz.locator('[data-notiz-save]').click();
+  await expect(nz.locator('[data-notiz-text]')).toHaveText('Schutz fuer schlechte Zeiten');
+  await expect.poll(() => settings('kurse.notizen').then((v) => v?.gold?.text ?? null)).toBe('Schutz fuer schlechte Zeiten');
+  // delete with Undo
+  await nz.getByRole('button', { name: T('More for {name}', { name: T('Why I watch this') }) }).click();
+  await page.locator('[role="menuitem"][data-menu="remove"]').first().click();
+  await expect(nz.locator('[data-notiz-text]')).toHaveCount(0);
+  await expect(page.getByText(T('Your reason for {name} is deleted.', { name: 'Gold' }))).toBeVisible();
+  await page.getByRole('button', { name: T('Undo') }).first().click();
+  await expect(nz.locator('[data-notiz-text]')).toBeVisible();
+  // a reason older than a year asks quietly; «Still true» keeps it and asks again in a year
+  await put([['kurse.notizen', { gold: { text: 'Alter Grund', tag: '2024-01-15' } }]]);
+  await page.reload();
+  await expect(nz.locator('[data-notiz-frage]')).toBeVisible();
+  await nz.locator('[data-notiz-stimmt]').click();
+  await expect(nz.locator('[data-notiz-frage]')).toHaveCount(0);
+  await expect(nz.locator('[data-notiz-text]')).toHaveText('Alter Grund');
+  await frame(page, '[data-notiz]');
+  await shot(page, info, 'kursblick-notiz');
+
+  // Idee 37: a buy with its sentence why; under the portfolio the price 3 and 12 months later against the own price
+  const tag = '2025-06-02';
+  const preis = Math.round((closeOnOrBefore(GOLD, tag)[1] / 1000) * 100) / 100;
+  const journal = { depots: [{ id: 'd1', name: 'Mein Depot', art: 'echt', eintraege: [{ id: 'e1', art: 'kauf', titel: 'gold', tag, menge: 10, preis, gebuehr: 0, warum: 'Der Preis war tief' }] }] };
+  await put([['kurse.journal', journal]]);
+  await page.goto('./#/kurse/anlagen/depot');
+  await expect(page.locator('[data-eintrag="e1"] [data-eintrag-warum-text]')).toHaveText('«Der Preis war tief»');
+  const tb = page.locator('[data-tagebuch]');
+  await expect(tb.locator('h2')).toHaveText(T('Your reasons and what came after'));
+  const nach = (m) => (closeOnOrBefore(GOLD, addMonths(tag, m))[1] / 1000 / preis - 1) * 100;
+  await expect.poll(async () => digits(await tb.locator('[data-nach-3]').innerText())).toBe(digits(Math.abs(nach(3)).toFixed(1)));
+  await expect.poll(async () => digits(await tb.locator('[data-nach-12]').innerText())).toBe(digits(Math.abs(nach(12)).toFixed(1)));
+  await frame(page, '[data-tagebuch]');
+  await shot(page, info, 'kursblick-tagebuch');
+  // the window of a buy has the field, and what is typed there is kept
+  await page.locator('[data-eintrag="e1"]').getByRole('button', { name: /Mehr zu/ }).click();
+  await page.locator('[role="menuitem"]').first().click();
+  const sheet = page.locator('[data-eintrag-sheet]');
+  await expect(sheet.locator('[data-eintrag-warum]')).toHaveValue('Der Preis war tief');
+  await sheet.locator('[data-eintrag-warum]').fill('Nachgekauft nach dem Rueckgang');
+  await sheet.locator('[data-eintrag-save]').click();
+  await expect(page.locator('[data-eintrag="e1"] [data-eintrag-warum-text]')).toHaveText('«Nachgekauft nach dem Rueckgang»');
+
+  // Idee 33: a wish fund under My numbers, with a goal and how far it is; delete with Undo
+  await page.goto('./#/kurse/anlagen/zahlen');
+  const wk = page.locator('[data-wunschkasse]');
+  await wk.getByRole('button', { name: T('Save for a wish') }).click();
+  await wk.locator('[data-kasse-name]').fill('Neues Gravelvelo');
+  await wk.locator('[data-kasse-ziel]').fill('3000');
+  await wk.locator('[data-kasse-gespart]').fill('1200');
+  await wk.locator('[data-kasse-save]').click();
+  await expect(wk.locator('[data-kasse-stand]')).toContainText(num(1800));
+  const saved = await settings('kurse.wunschkasse');
+  expect(saved.kassen).toHaveLength(1);
+  expect(saved.kassen[0]).toMatchObject({ name: 'Neues Gravelvelo', ziel: 3000, gespart: 1200 });
+  await frame(page, '[data-wunschkasse]');
+  await shot(page, info, 'kursblick-wunschkasse');
+  await wk.getByRole('button', { name: T('More for {name}', { name: 'Neues Gravelvelo' }) }).click();
+  await page.locator('[role="menuitem"][data-menu="remove"]').first().click();
+  await expect(wk.locator('[data-kasse]')).toHaveCount(0);
+  await expect(page.getByText(T('«{what}» is deleted.|kasse', { what: 'Neues Gravelvelo' }))).toBeVisible();
+  await page.getByRole('button', { name: T('Undo') }).first().click();
+  await expect(wk.locator('[data-kasse]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

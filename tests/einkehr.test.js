@@ -1,7 +1,8 @@
 // Bereich: Packen
 // «Eine Einkehr unterwegs» der Tourvorschläge (Noah 06.12.2026): die Orte, die Lücken, die kurze Variante, das Merken. Erfundene Daten.
 import { describe, it, expect } from 'vitest';
-import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, starPlace, starredStops, closedStars, HUT_M, FAR_M, ROUND_M, farOnly, detourMin, loadFar, farKey } from '../src/lib/vorschlaege/einkehr.js';
+import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, starPlace, starredStops, closedStars, HUT_M, FAR_M, ROUND_M, farOnly, detourMin, loadFar, farKey, spreadCap, spreadPick, piecesOf, askPieces, SECTION_KM, BUCKET_KM, PER_BUCKET, VERSION } from '../src/lib/vorschlaege/einkehr.js';
+import { fetchOverpass } from '../src/lib/route/pois.js';
 import { originalOf } from '../src/lib/vorschlaege/planen.js';
 
 // a straight tour north from (47, 8): 0.01° of latitude is about 1.11 km, 40 points over about 44 km
@@ -170,9 +171,10 @@ describe('asking and keeping', () => {
     const b = await loadFood(db, tour, { fetcher: f, now: NOW + 29 * 864e5 });
     expect(b.items).toHaveLength(1);
     const callsAfterKept = calls;
-    expect(callsAfterKept).toBe(1);
+    const pieces = piecesOf(line).length; // one question per piece of the tour
+    expect(callsAfterKept).toBe(pieces);
     await loadFood(db, tour, { fetcher: f, now: NOW + 31 * 864e5 });
-    expect(calls).toBe(2);
+    expect(calls).toBe(2 * pieces);
   });
   it('on an error the kept answer comes back as stale, without one the error says why', async () => {
     const stale = await loadFood(db, tour, { fetcher: down, now: NOW + 90 * 864e5 });
@@ -230,8 +232,8 @@ describe('shops and fountains (Noah 1b/2a 06.12.2026)', () => {
     let asked = 0;
     const f = async () => { asked++; return { ok: true, status: 200, json: async () => ({ elements: [] }) }; };
     const r = await loadFood(db, { ...tour, id: 'old-v1' }, { fetcher: f });
-    expect(asked).toBe(1);
-    expect(r.v).toBe(2);
+    expect(asked).toBe(piecesOf(line).length);
+    expect(r.v).toBe(VERSION);
   });
 });
 
@@ -336,7 +338,7 @@ describe('further places beside the tour', () => {
     expect(store.has(farKey('t1'))).toBe(true);
     expect(store.has(cacheKey('t1'))).toBe(false);
     await loadFar(db, tour, { fetcher: f, now: NOW + 864e5 });
-    expect(calls).toBe(1);
+    expect(calls).toBe(piecesOf(line).length); // one question per piece, and none the day after
     const down = async () => {
       throw new TypeError('Failed to fetch');
     };
@@ -366,5 +368,76 @@ describe('the star on a place (Noah «Stern 1-5» 13.12.2026)', () => {
     const stops = [st('a', 9, 'cafe', { state: 'closed' }), st('b', 3, 'cafe', { state: 'closed' }), st('c', 4, 'cafe', { state: 'open' })];
     expect(closedStars(stops, (s) => s.id !== 'c').map((s) => s.id)).toEqual(['b', 'a']);
     expect(starredStops(stops, (s) => s.id === 'c').map((s) => s.id)).toEqual(['c']);
+  });
+});
+
+describe('over the whole way (Noah 20.12.2026: «vor allem Orte am Anfang der Strecke»)', () => {
+  const town = (n, km0 = 0.2) => Array.from({ length: n }, (_, i) => el(1000 + i, km0 + (i % 40) * 0.1, { amenity: 'restaurant', name: `Stadtbeiz ${i}` }, (i % 7) * 0.00005));
+  it('a town at the start never pushes out the places further on', () => {
+    const els = [...town(80), el(1, 22, { amenity: 'restaurant', name: 'Gasthaus Mitte' }), el(2, 41, { amenity: 'cafe', name: 'Café Ende' })];
+    const out = parseFood({ elements: els }, line, 44);
+    expect(out.map((p) => p.name)).toContain('Gasthaus Mitte');
+    expect(out.map((p) => p.name)).toContain('Café Ende');
+    expect(out.filter((p) => p.km < BUCKET_KM).length).toBe(PER_BUCKET.sit);
+  });
+  it('in a full stretch the hut, then the place with hours, then the nearest stays', () => {
+    const ps = Array.from({ length: 10 }, (_, i) => ({ id: `n${i}`, kind: 'restaurant', name: `R${i}`, km: 1 + i * 0.1, off: 400 - i * 10, open: '' }));
+    ps.push({ id: 'h', kind: 'hut', name: 'Hütte', km: 2, off: 450, open: '' }, { id: 'o', kind: 'restaurant', name: 'Mit Zeiten', km: 2.1, off: 480, open: 'Mo-Su 08:00-20:00' });
+    const kept = spreadCap(ps).map((p) => p.id);
+    expect(kept).toHaveLength(PER_BUCKET.sit);
+    expect(kept).toContain('h');
+    expect(kept).toContain('o');
+    expect(kept).toContain('n9'); // the nearest to the line
+    expect(kept).not.toContain('n0'); // the farthest
+  });
+  it('a long tour is asked in pieces that overlap, a short one in one', () => {
+    expect(piecesOf(line.slice(0, 15))).toHaveLength(1); // about 15.5 km
+    const ps = piecesOf(line);
+    expect(ps.length).toBe(Math.ceil(44.4 / SECTION_KM));
+    expect(ps[0][0]).toEqual(line[0]);
+    expect(ps.at(-1).at(-1)).toEqual(line.at(-1));
+    for (let i = 1; i < ps.length; i++) expect(ps[i][0][0]).toBeLessThanOrEqual(ps[i - 1].at(-1)[0]); // the seams lie over each other
+    expect(piecesOf([])).toEqual([]);
+  });
+  it('a piece that fails leaves the others, every piece failing is an error', async () => {
+    let n = 0;
+    const some = async () => (++n === 2 ? { ok: false, status: 504 } : { ok: true, json: async () => ({ elements: [el(n, n * 12, { amenity: 'cafe', name: `Café ${n}` }), el(99, 30, { amenity: 'cafe', name: 'Überall' })] }) });
+    const r = await askPieces(line, { fetcher: some, urls: ['u'] });
+    expect(r.failed).toBe(1);
+    expect(r.elements.filter((e) => e.id === 99)).toHaveLength(1); // the same place of two pieces once
+    await expect(askPieces(line, { fetcher: async () => ({ ok: false, status: 504 }), urls: ['u'] })).rejects.toThrow();
+  });
+  it('a cut answer is kept and shown, but asked again next time', async () => {
+    const store = new Map();
+    const db = { meta: { get: async (k) => (store.has(k) ? { key: k, value: store.get(k) } : undefined), put: async (r) => void store.set(r.key, r.value) } };
+    let n = 0;
+    const once = async () => (++n === 1 ? { ok: false, status: 504 } : { ok: true, json: async () => ({ elements: [el(5, 30, { amenity: 'cafe', name: 'Café' })] }) });
+    const a = await loadFood(db, { ...tour, id: 'cut' }, { fetcher: once, urls: ['u'] });
+    expect(a.partial).toBe(1);
+    expect(a.items.map((p) => p.name)).toEqual(['Café']);
+    const before = n;
+    const b = await loadFood(db, { ...tour, id: 'cut' }, { fetcher: once, urls: ['u'] });
+    expect(n).toBeGreaterThan(before);
+    expect(b.partial).toBeUndefined();
+  });
+  it('a server that ran out of time is no answer: the next one is asked', async () => {
+    const urls = [];
+    const f = async (u) => (urls.push(u), u === 'a' ? { ok: true, json: async () => ({ elements: [], remark: 'runtime error: Query timed out in "query" at line 5 after 26 seconds.' }) } : { ok: true, json: async () => ({ elements: [{ id: 1 }] }) });
+    const j = await fetchOverpass('Q', { fetcher: f, urls: ['a', 'b'] });
+    expect(urls).toEqual(['a', 'b']);
+    expect(j.elements).toHaveLength(1);
+    await expect(fetchOverpass('Q', { fetcher: async () => ({ ok: true, json: async () => ({ elements: [], remark: 'runtime error: Query timed out' }) }), urls: ['a'] })).rejects.toThrow();
+  });
+  it('the closed list takes one place from every part of the way, the best of each', () => {
+    const st = (id, km, extra = {}) => ({ id, km, kind: 'restaurant', off: 100, state: 'unknown', ...extra });
+    const list = [...Array.from({ length: 20 }, (_, i) => st(`a${i}`, 0.1 * i)), st('m', 20), st('m2', 21, { state: 'open' }), st('e', 40), st('f', 43, { kind: 'shop' })];
+    const out = spreadPick(list, 6, 0, 44).map((s) => s.id);
+    expect(out).toHaveLength(6);
+    expect(out).toContain('m2'); // open beats unknown in its part
+    expect(out).toContain('e');
+    expect(out.filter((x) => x.startsWith('a')).length).toBeLessThanOrEqual(3);
+    expect(spreadPick(list.slice(0, 4), 6, 0, 44)).toHaveLength(4);
+    const star = spreadPick(list, 6, 0, 44, { isStar: (s) => s.id === 'a7' }).map((s) => s.id);
+    expect(star).toContain('a7');
   });
 });

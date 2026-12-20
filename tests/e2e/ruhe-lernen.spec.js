@@ -100,6 +100,18 @@ test('Hat es geholfen: the morning after a calm day with a meditation, Yes notes
   expect(errors).toEqual([]);
 });
 
+test('Hat es geholfen: a guided exercise of Hoeren yesterday is named by its name', async ({ page, context }, info) => {
+  const g = session(Y, 'test_data_ru_g', 5, null, null);
+  g.s = { ...g.s, art: 'guided', guided: 'ruhig', depth: null };
+  const errors = await open(page, context, info, { days: [{ day: Y, kind: 'night', ex: 'guided:ruhig' }], sessions: [g] });
+  const q = page.locator(`[data-ruhe-frage="${Y}"]`);
+  await expect(q).toBeVisible({ timeout: 20_000 });
+  await expect(q).toContainText(T('Yesterday: «{name}», {min} min of calm. Did it help?', { name: T('Calm breathing'), min: 5 }));
+  await press(q.locator('[data-ruhe-helped="yes"]'), info);
+  await expect.poll(async () => (await readRec(page))?.days?.[0]?.helped).toBe('yes');
+  expect(errors).toEqual([]);
+});
+
 test('Hat es geholfen: no meditation on the calm day, no question', async ({ page, context }, info) => {
   const errors = await open(page, context, info, { days: [{ day: Y, kind: 'night', ex: TPL.id }] });
   await expect(page.locator('[data-fuer-heute]').first()).toBeAttached({ timeout: 20_000 });

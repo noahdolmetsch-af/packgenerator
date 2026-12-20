@@ -13,18 +13,22 @@
   import { db } from '../db.js';
   import { t } from '../i18n.svelte.js';
   import { ampel, lage, regelVorschlag, rueckblick, liesRegeln, liesRegel, REGELN_KEY, FAKTOREN, MITTEL_KURZ, MITTEL_LANG } from './signale.js';
-  import { zahl, anzahl, vorzeichen, tagKurz } from './format.js';
+  import { zahl, anzahl, vorzeichen, tagKurz, tagMitte } from './format.js';
+  import { JOURNAL_KEY, lies as liesJournal, echteEintraege } from './journal.js';
+  import { treue } from './analysen.js';
 
   let { goldChf = [] } = $props();
 
   const ID = 'gold';
   let regeln = $state.raw({});
   let geladen = $state(false);
+  let eintraege = $state.raw([]); // the entries of the real portfolios (Treue zur eigenen Regel, Idee 20)
   const regel = $derived(liesRegel(regeln[ID]));
 
   onMount(async () => {
     try {
       regeln = liesRegeln((await db.settings.get(REGELN_KEY))?.value);
+      eintraege = echteEintraege(liesJournal((await db.settings.get(JOURNAL_KEY))?.value));
     } catch {
       /* nothing saved: no rule yet */
     }
@@ -45,6 +49,8 @@
   const stand = $derived(lage(goldChf));
   const vorschlag = $derived(goldChf.length ? regelVorschlag(goldChf, letzter, regel) : null);
   const rueck = $derived(rueckblick(goldChf, regel));
+  // Treue zur eigenen Regel (Noah «1a» 19.12.2026, Idee 20): the own gold purchases of the real portfolios against the rule
+  const tr = $derived(rueck ? treue(goldChf, eintraege, regel) : null);
   const tag = $derived(goldChf.length ? goldChf[letzter][0] : '');
 
   const SATZ = {
@@ -152,6 +158,28 @@
         {:else}{t('The rule paid {d} more per kilogram on average.', { d: chf(-rueck.unterschied) })}{/if}
       </p>
     {/if}
+    <div class="treue" data-treue>
+      <p class="treue-kopf"><b>{t('Did you follow your rule?')}</b></p>
+      {#if tr}
+        <p data-treue-satz>{t('In {k} of the last {n} months you bought about what the rule said (within a quarter of the amount).', { k: tr.treu, n: tr.monate })}</p>
+        {#if tr.eigenSchnitt != null && tr.regelSchnitt != null}
+          <p class="muted small" data-treue-preis>{t('Your average price: {a} per kg. The rule in the same months: {b} per kg.', { a: chf(tr.eigenSchnitt), b: chf(tr.regelSchnitt) })}</p>
+        {/if}
+        <details class="monate">
+          <summary>{t('Your months against the rule')}</summary>
+          <table class="tab">
+            <thead><tr><th>{t('Month|kurs')}</th><th class="r">{t('The rule')}</th><th class="r">{t('You bought')}</th></tr></thead>
+            <tbody>
+              {#each tr.zeilen as z (z.monat)}
+                <tr data-treue-monat={z.monat}><th scope="row">{tagMitte(`${z.monat}-15`, true)}</th><td class="r num">{zahl(z.regel, 0)}</td><td class="r num">{zahl(z.eigen, 0)}{' '}<span class={z.treu ? 'up' : 'muted'}>{z.treu ? '✓' : '–'}</span></td></tr>
+              {/each}
+            </tbody>
+          </table>
+        </details>
+      {:else}
+        <p class="muted small" data-treue-leer>{t('Write down your gold purchases in a real portfolio, and Kursblick shows here how often you followed your rule.')} <a href="#/kurse/anlagen/depot">{t('To the portfolio')}</a></p>
+      {/if}
+    </div>
     <details class="monate">
       <summary>{t('Month by month')}</summary>
       <table class="tab">
@@ -307,5 +335,11 @@
   }
   .hinweis {
     padding: 0 var(--sp-1);
+  }
+  .treue {
+    display: grid;
+    gap: var(--sp-1);
+    border-top: 1px solid var(--line);
+    padding-top: var(--sp-2);
   }
 </style>
