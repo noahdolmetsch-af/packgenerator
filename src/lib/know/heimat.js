@@ -266,7 +266,7 @@ const LISTED_HOME = {
   'trend': '#/debrief',
   'f.breakdown': '#/debrief/:trip',
   // Paket «Touren b» (996 Ideen 50–58): a one-line hint where the part shows only in its situation, jump chips on long pages
-  'f.ruleuntil': '#/blocks',
+  'f.ruleuntil': '#/blocks/automatik',
   'f.itemstories': '#/pack?day',
   'f.intent': '#/pack?new',
   'f.checklater': '#/ride',
@@ -498,6 +498,7 @@ const LISTED_HOME = {
   'f.suggestoff': '#/me/look',
   'f.tipweek': '#/',
   'f.heutelebt': '#/',
+  'f.wochengeschichte': '#/auswerten/woche',
   'f.comeback': '#/',
   'f.helpsearch': '#/',
   'f.news': '#/me/news',

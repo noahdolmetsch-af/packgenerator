@@ -34,6 +34,7 @@ export default {
     "Antworte innerhalb einer Stunde nach der Fahrt. Später fühlt sich jede Fahrt entweder heldenhaft oder leicht an.",
   "Compare power over weeks, not single rides: wind, heat and a full stomach move the numbers a lot.":
     "Vergleich die Leistung über Wochen, nicht einzelne Fahrten: Wind, Hitze und ein voller Bauch verschieben die Zahlen stark.",
+  "The pictures only show what your week already says; «What does you good» comes from your last 90 days and says how sure it is.": 'Die Bilder zeigen nur, was deine Woche schon sagt; «Was dir guttut» kommt aus deinen letzten 90 Tagen und sagt, wie sicher es ist.',
   "Read it on Sunday evening with the plan for next week open; one small change is enough.":
     "Lies ihn am Sonntagabend mit dem Plan der nächsten Woche offen. Eine kleine Änderung reicht.",
   "Readiness is an observation, not an order. If the number and your legs disagree, the legs know more.":

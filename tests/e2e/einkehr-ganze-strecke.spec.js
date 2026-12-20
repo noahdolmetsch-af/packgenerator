@@ -15,13 +15,17 @@ test('A stop on the way: places over the whole tour, not only the town at the st
   page.on('pageerror', (e) => errors.push(e.message));
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
-  // a town at the start: 30 restaurants in the first two percent of the way, one place near the end
+  // a town at the start: 30 restaurants in the first two percent of the way (one village), single places along the way, an open café near the end
   const town = Array.from({ length: 30 }, (_, i) => {
     const p = at(0.0005 * i);
-    return { type: 'node', id: 100 + i, lat: p[0] + (i % 5) * 0.00001, lon: p[1], tags: { amenity: 'restaurant', name: `Stadtbeiz ${i + 1}` } };
+    return { type: 'node', id: 100 + i, lat: p[0] + (i % 5) * 0.00001, lon: p[1], tags: { amenity: 'restaurant', name: `Stadtbeiz ${i + 1}`, 'addr:city': 'Fiktivstadt' } };
   });
-  const end = at(0.9);
-  const els = [...town, { type: 'node', id: 900, lat: end[0], lon: end[1], tags: { amenity: 'cafe', name: 'Café Ende' } }];
+  const singles = [0.15, 0.28, 0.4, 0.52, 0.64, 0.76, 0.86].map((f, i) => {
+    const p = at(f);
+    return { type: 'node', id: 500 + i, lat: p[0], lon: p[1], tags: { amenity: 'restaurant', name: `Gasthaus ${i + 1}` } };
+  });
+  const end = at(0.95);
+  const els = [...town, ...singles, { type: 'node', id: 900, lat: end[0], lon: end[1], tags: { amenity: 'cafe', name: 'Café Ende', opening_hours: 'Mo-Su 00:00-24:00' } }];
   await context.route(/overpass/, (r) => {
     if (!(r.request().postData() ?? '').includes('alpine_hut')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: els }) });
@@ -29,17 +33,20 @@ test('A stop on the way: places over the whole tour, not only the town at the st
   await page.goto(`./#/trips/vorschlaege/${TOUR.id}`);
   await ready(page);
   const ek = page.locator('[data-vs-einkehr]');
-  // closed: six rows, and the place near the end is one of them (before, the six of the town came first)
-  await expect(ek.locator('[data-vs-ek-stop]')).toHaveCount(6);
+  const rows = ek.locator('[data-vs-ek-list] > li:not(.gaprow)');
+  // closed: six rows over the whole tour; the town is one row (a village, Noah «1a»), the open café near the end is one of them
+  await expect(rows).toHaveCount(6);
+  await expect(ek.locator('[data-vs-ek-town]')).toHaveCount(1);
+  await expect(ek.locator('[data-vs-ek-town]')).toContainText('Fiktivstadt');
   await expect(ek.locator('[data-vs-ek-list]')).toContainText('Café Ende');
-  // «Show all»: every kept place by km, the town is cut to the limit of its stretch, the place at the end is last
+  // the village opens to its places, cut to the limit of its stretch
+  await ek.locator('[data-vs-ek-town] summary').first().click();
+  await expect(ek.locator('[data-vs-ek-town-list] > li')).toHaveCount(8);
+  // «Show all»: every row by km, the café at the end is last
   const more = ek.locator('[data-vs-ek-more]');
-  await expect(more).toBeVisible();
   await more.click();
-  const names = await ek.locator('[data-vs-ek-stop] b').allInnerTexts();
-  expect(names.at(-1)).toBe('Café Ende');
-  expect(names.length).toBeGreaterThan(6);
-  expect(names.length).toBeLessThan(31);
+  await expect(rows).toHaveCount(9);
+  await expect(rows.last()).toContainText('Café Ende');
   await expect(more).toHaveText(T('Show fewer'));
   expect(errors).toEqual([]);
 });

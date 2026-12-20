@@ -21,7 +21,7 @@ export default {
   'Beds come from OpenStreetMap and the SAC huts of the app. Only the places where the days end go to the free map servers, and only after your tap. The app books nothing and shows no prices.': 'Die Betten kommen von OpenStreetMap und aus den SAC-Hütten der App. Nur die Orte, an denen die Tage enden, gehen an die freien Kartenserver, und erst nach deinem Tipp. Die App bucht nichts und zeigt keine Preise.',
   'Use one day': 'Einen Tag übernehmen',
   'Use this plan': 'Plan übernehmen',
-  'Drag to move, pinch or wheel to zoom. Every day has its own colour; the diamonds are the nights.': 'Zum Verschieben ziehen, zum Zoomen mit zwei Fingern oder dem Mausrad. Jeder Tag hat seine eigene Farbe, die Rauten sind die Nächte.',
+  'Drag to move, pinch or wheel to zoom. Every day has its own colour; the dark dots N1, N2 are the nights.': 'Zum Verschieben ziehen, zum Zoomen mit zwei Fingern oder dem Mausrad. Jeder Tag hat seine eigene Farbe, die dunklen Punkte N1, N2 sind die Nächte.',
   'Drag to move, pinch or wheel to zoom.': 'Zum Verschieben ziehen, zum Zoomen mit zwei Fingern oder dem Mausrad.',
   'A tap on a number opens the climb.': 'Ein Tipp auf eine Zahl öffnet den Anstieg.',
   'Map of the route: drag to move, pinch or wheel to zoom': 'Karte der Strecke: ziehen zum Verschieben, zwei Finger oder Mausrad zum Zoomen',

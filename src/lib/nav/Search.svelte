@@ -30,6 +30,7 @@
   import { arrange, splitOwn, FILTERS, TOPICS, gearContext, saysGear } from '../suche/ordnung.js';
   import { readLearn, writeLearn, noteOpen, prefersGear, forgetWord } from '../suche/lernen.js'; // «Die Suche lernt von dir» (Noah 24.11.2026 «1-4a»): only on this device // «Klügere Suche» (Noah 24.11.2026 «1-5a»): pages first, gear only where it makes sense
   import { findFeatures, FEATURE, FEATURES, FEATURE_GROUPS, featureHref } from '../features.js';
+  import { familyFeatures } from '../suche/vorlagenfamilie.js';
   import { wegText } from './seiten.js';
   import { goFeature } from '../know/featureRun.js';
   import { isQuestion } from '../clear/frage.js';
@@ -111,7 +112,7 @@
   // «Suche versteht Sätze» (Noah «1b 2b» 19.12.2026): the terms of the search (small words out, stems, everyday words); a sentence that finds no function word for word is searched by them
   const und = $derived(q.trim().length >= 2 ? termsOf(q) : null);
   const featsFound = $derived(q.trim().length >= 2 && !isQuestion(q) ? (() => {
-    const plain = findFeatures(q, t);
+    const plain = familyFeatures(findFeatures(q, t), q); // «Packvorlagen auffindbar» Schritt 5: «Vorlage» finds no note templates
     return plain.length || !und?.changed ? { rows: plain, said: null } : { rows: findFeatures(q, t, und.terms), said: und.said };
   })() : { rows: [], said: null });
   const feats = $derived(q.trim().length >= 2 && !isQuestion(q) ? featsFound.rows.filter((f) => !groups.some((g) => (g.kind === 'page' || g.kind === 'setting') && g.rows.some((r) => r.title === f.title))).sort((a, b) => Number(fold(b.title) === fold(q.trim())) - Number(fold(a.title) === fold(q.trim()))).slice(0, 3).map((f) => ({ ...f, sub: wegText(featureHref(FEATURE[f.featureId]), t, f.sub) })) : []);
