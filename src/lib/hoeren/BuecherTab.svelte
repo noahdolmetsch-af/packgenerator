@@ -131,7 +131,7 @@
     {/each}
   {/if}
 
-  <p class="quiet">{t('The audiobooks are read by volunteers of LibriVox; the texts are free of copyright. They come from the free Internet Archive (archive.org); only your search words go out.')}</p>
+  <p class="quiet">{t('Read by LibriVox volunteers, free of copyright, from the Internet Archive (archive.org). Only your search words go out.')}</p>
 </div>
 
 <style>

@@ -29,8 +29,8 @@ export default {
   'Video podcasts: {topic}': 'Video-Podcasts: {topic}',
   'Search on YouTube': 'Auf YouTube suchen',
   'Opens YouTube; copy the link of a video you like and paste it above': 'Öffnet YouTube; kopiere den Link eines Videos, das dir gefällt, und füge ihn oben ein',
-  'YouTube videos play in YouTube’s embedded player; YouTube sees what you watch, only after your tap. Video podcasts come from Apple’s free directory.':
-    'YouTube-Videos spielen im eingebetteten Player von YouTube; YouTube sieht, was du schaust, erst nach deinem Tipp. Video-Podcasts kommen aus Apples kostenlosem Verzeichnis.',
+  'YouTube videos play in YouTube’s player; YouTube sees them only after your tap. Video podcasts come from Apple’s directory.':
+    'YouTube-Videos spielen im Player von YouTube; YouTube sieht sie erst nach deinem Tipp. Video-Podcasts kommen aus Apples Verzeichnis.',
   'Rename video': 'Video umbenennen',
   'The link stays as it is.': 'Der Link bleibt, wie er ist.',
   'The video needs a name.': 'Das Video braucht einen Namen.',

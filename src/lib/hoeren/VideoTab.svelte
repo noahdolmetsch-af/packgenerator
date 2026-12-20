@@ -195,7 +195,7 @@
     </ul>
   </Section>
 
-  <p class="quiet">{t('YouTube videos play in YouTube’s embedded player; YouTube sees what you watch, only after your tap. Video podcasts come from Apple’s free directory.')}</p>
+  <p class="quiet">{t('YouTube videos play in YouTube’s player; YouTube sees them only after your tap. Video podcasts come from Apple’s directory.')}</p>
 </div>
 
 {#if renaming}

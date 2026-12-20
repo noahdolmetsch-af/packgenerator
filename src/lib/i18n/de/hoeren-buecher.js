@@ -27,8 +27,8 @@ export default {
   'My audiobooks': 'Meine Hörbücher',
   'The audiobooks could not be loaded. Probably there is no connection right now.': 'Die Hörbücher liessen sich nicht laden. Wahrscheinlich fehlt gerade die Verbindung.',
   'No connection. These are the audiobooks from the last time.': 'Keine Verbindung. Das sind die Hörbücher vom letzten Mal.',
-  'The audiobooks are read by volunteers of LibriVox; the texts are free of copyright. They come from the free Internet Archive (archive.org); only your search words go out.':
-    'Die Hörbücher lesen Freiwillige von LibriVox; die Texte sind frei von Urheberrecht. Sie kommen aus dem kostenlosen Internet Archive (archive.org); nur deine Suchwörter gehen hinaus.',
+  'Read by LibriVox volunteers, free of copyright, from the Internet Archive (archive.org). Only your search words go out.':
+    'Gelesen von Freiwilligen bei LibriVox, frei von Urheberrecht, aus dem Internet Archive (archive.org). Nur deine Suchwörter gehen hinaus.',
   '{n} audiobook': '{n} Hörbuch',
   '{n} audiobooks': '{n} Hörbücher',
   'Chapter {n} of {m}': 'Kapitel {n} von {m}',
