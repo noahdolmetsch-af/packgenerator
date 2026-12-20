@@ -1,6 +1,6 @@
 # Weitere Stimmen auch bei Skitouren
 
-PR folgt · 20.12.2026 · Auftrag: Noah 20.12.2026 «ich sehe weitere stimmen nicht» (Skitouren-Vorschläge), Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2575 · 20.12.2026 · Auftrag: Noah 20.12.2026 «ich sehe weitere stimmen nicht» (Skitouren-Vorschläge), Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - Auf der Seite einer Skiroute (Touren › Tourenvorschläge › Skitouren, Route antippen) steht am Ende die Zeile «Weitere Stimmen» mit zwei Links: Komoot (Skitouren in der Nähe des Starts) und die OpenStreetMap-Karte um den Start. Sie öffnen sich in einem neuen Tab.
