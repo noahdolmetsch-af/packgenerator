@@ -18,7 +18,7 @@
   import { gpxString, saveGpx } from '../gpxout.js';
   import EdgeKurs from '../route/EdgeKurs.svelte';
   import { osmUrl } from '../route/pois.js';
-  import { loadFood, loadFar, farOnly, detourMin, FAR_M, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, starPlace, closedStars, reachHours, winterMonth, KINDS, BITE, SIT } from './einkehr.js';
+  import { loadFood, loadFar, farOnly, detourMin, FAR_M, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, starPlace, closedStars, reachHours, winterMonth, spreadPick, KINDS, BITE, SIT } from './einkehr.js';
   import { openAt, zurichMs, localParts } from './oeffnung.js';
 
   /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; startAt, changed: bound, the start moment and whether the person changed it; stops: bound, the places of the tour (for the map) */
@@ -101,9 +101,11 @@
   $effect(() => {
     stops = list;
   });
-  const shown = $derived(all ? visible : visible.slice(0, SHOW));
+  // closed, the list shows SHOW places spread over the whole tour (Noah 20.12.2026: not only the places of the start); «Show all» gives every place by km
+  const spread = (items, from, to) => spreadPick(items, SHOW, from, to, { isStar, liked: (s) => rated[String(s.id)]?.thumb === 'up' });
+  const shown = $derived(all ? visible : spread(visible, 0, tour.km));
   // several days: the stops stand under their day (the first SHOW of every day until «Show all»)
-  const groups = $derived(multi ? ranges.map((r) => { const own = visible.filter((s) => s.day === r.day); const open = openDays.includes(r.day); return { ...r, count: own.length, nOpen: own.filter((x) => x.state === 'open').length, open, items: open ? own : own.slice(0, SHOW), farItems: farList.filter((s) => s.day === r.day && (picked === 'all' ? BITE.includes(s.kind) : s.kind === picked) && !(onlyOpen && s.state === 'closed')) }; }) : []);
+  const groups = $derived(multi ? ranges.map((r) => { const own = visible.filter((s) => s.day === r.day); const open = openDays.includes(r.day); return { ...r, count: own.length, nOpen: own.filter((x) => x.state === 'open').length, open, items: open ? own : spread(own, r.from, r.to), farItems: farList.filter((s) => s.day === r.day && (picked === 'all' ? BITE.includes(s.kind) : s.kind === picked) && !(onlyOpen && s.state === 'closed')) }; }) : []);
   const farVisible = $derived(farList.filter((s) => (picked === 'all' ? BITE.includes(s.kind) : s.kind === picked) && !(onlyOpen && s.state === 'closed')));
   const toggleDay = (d) => (openDays = openDays.includes(d) ? openDays.filter((x) => x !== d) : [...openDays, d]);
   const askFar = (day, force = false) => {
