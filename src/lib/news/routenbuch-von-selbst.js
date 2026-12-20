@@ -3,7 +3,7 @@ const PREP = { href: '#/race', where: 'In a single race under Trips › Races: t
 const NEW = { href: '#/race', where: 'Trips › Races, button «New race»: the field «Route (GPX, optional)».' };
 export default {
   ohneBild: 'The route book is made inside a single race from a route file, which the picture tool cannot choose.',
-  title: 'The route book makes itself',
+  title: 'Load the route, the book is made',
   lead: 'Load the route of a race and its route book is made at once, without a button.',
   points: [
     { text: 'As soon as you load a route under «Prepare», the route book makes itself from it and loads the places along the way', go: PREP },
@@ -20,7 +20,7 @@ export default {
     'In a single race under Trips › Races: tab «Prepare», box «Route and stops».': 'In einem einzelnen Rennen unter Touren › Rennen: Reiter «Vorbereiten», Box «Route und Stopps».',
     'Trips › Races, button «New race»: the field «Route (GPX, optional)».': 'Touren › Rennen, Knopf «Neues Rennen»: das Feld «Strecke (GPX, freiwillig)».',
     'The route book is made inside a single race from a route file, which the picture tool cannot choose.': 'Das Routenbuch entsteht in einem einzelnen Rennen aus einer Streckendatei, die das Bilder-Werkzeug nicht wählen kann.',
-    'The route book makes itself': 'Das Routenbuch baut sich von selbst',
+    'Load the route, the book is made': 'Strecke laden, das Buch entsteht',
     'Load the route of a race and its route book is made at once, without a button.': 'Lade die Strecke eines Rennens, und sein Routenbuch entsteht sofort, ohne Knopf.',
     'As soon as you load a route under «Prepare», the route book makes itself from it and loads the places along the way': 'Sobald du unter «Vorbereiten» eine Strecke lädst, baut sich das Routenbuch daraus und lädt die Orte am Weg',
     'A new race can get its route right in the window «New race»; then the book is already being made when the race opens': 'Ein neues Rennen bekommt seine Strecke gleich im Fenster «Neues Rennen»; dann baut sich das Buch schon, wenn das Rennen aufgeht',
