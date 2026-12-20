@@ -13,7 +13,7 @@ export const START_FOLDED = ['gd:pack', 'gd:trips', 'gd:bikes', 'gd:gear', 'gd:m
   // Auswerten › Woche (Fund F-14 des täglichen Laufs, 01.12.2026): ab der zweiten Karte eine Zeile, sonst ist die Seite 12'700 px lang
   'wo:verlauf', 'wo:hinweise', 'wo:gefuehl', 'wo:zeitraum', 'wo:mehr',
   // Tourenvorschläge, eine Tour (Noah «3a» 13.12.2026, thread «Lange Seiten einklappen»): die Teile unter der Einkehr, auf der Tour-Seite sonst 3 Bildschirme mehr
-  'vs:schlafen', 'vs:hoehe', 'vs:anstiege', 'vs:anreise', 'vs:neuland',
+  'vs:schlafen', 'vs:hoehe', 'vs:anstiege', 'vs:anreise', 'vs:neuland', 'vs:stimmen',
   // Ich › Darstellung (Noah «4a» 13.12.2026): die Schalter der Bedienung in drei Gruppen, die Vorschläge als eine Zeile; sonst 4'900 px am Handy
   'lk:eingabe', 'lk:anzeige', 'lk:ruhe', 'lk:probe', 'lk:vorschlaege', 'lk:diktat', 'lk:ki',
   // Ich › Wi gaht's? (Noah 14.12.2026, Frage 3a): die Einstellungen unter den Fragen als eine Zeile; sonst 4'800 px am Handy

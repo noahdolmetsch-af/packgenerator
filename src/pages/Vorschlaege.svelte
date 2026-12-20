@@ -45,6 +45,7 @@
   import { MASS, massOf, withStep, massCount, massFn, massCounts, massNames } from '../lib/vorschlaege/mass.js';
   import { anstiegeOfTour } from '../lib/vorschlaege/anstiege.js';
   import Technik from '../lib/vorschlaege/Technik.svelte';
+  import Stimmen from '../lib/vorschlaege/Stimmen.svelte';
   import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
   import Einkehr from '../lib/vorschlaege/Einkehr.svelte';
   import { tourOfTrip, isOwnId, tripIdOf } from '../lib/route/eigene.js'; // «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026)
@@ -900,6 +901,10 @@
           {/if}
         </div>
       </section>
+    </CardFold>
+
+    <CardFold id="vs:stimmen" label={t('More voices')} hint={t('Komoot, Waymarked Trails and the map')} keep keepMounted>
+      <Stimmen tour={open} />
     </CardFold>
 
     {#if !isOwn}
