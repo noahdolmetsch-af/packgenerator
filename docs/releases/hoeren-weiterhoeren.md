@@ -16,7 +16,7 @@
 - nichts. Die Player-Karte steht nach einem Start nur da, wenn vorher etwas lief und nicht geschlossen wurde.
 
 ## Selbst entschieden
-- Gemerkt wird auf dem Gerät (`db.meta` `hoeren.last`, nicht im Backup, wie die Stellen): nur Titel, Sendung, Klangadresse und beim Hörbuch Buch und Kapitel.
+- Gemerkt wird auf dem Gerät (localStorage `hoeren.last`, sofort geschrieben, weil die Datenbank vor dem Neuladen zu langsam war; nicht im Backup, wie die Stellen): nur Titel, Sendung, Klangadresse und beim Hörbuch Buch und Kapitel.
 - Beim Zurückkommen wird nichts geladen und nichts spielt von selbst (Autoplay würde der Browser ohnehin verbieten); erst «Abspielen».
 - Kleine Leiste nur 24 Stunden, damit nicht tagelang ein altes Kapitel auf jeder Seite steht; auf Hören kommt es immer zurück (bis 90 Tage, wie die Stellen).
 - Selbsterklärend, nichts überladen, nichts schlechter: eine kurze Zeile in der Karte, die beim Abspielen verschwindet.
