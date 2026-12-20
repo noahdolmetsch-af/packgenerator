@@ -17,8 +17,10 @@ import { isInventory, isWish, isConsumable } from '../gear.js';
 import { isClothing } from '../wardrobe.js';
 import { t, tn } from '../i18n.svelte.js';
 import { NEVER_USED_MIN, gearState } from '../neverused.js';
+import { leaveHome } from '../blocks2026.js';
 
-export const VIEWS = ['all', 'most', 'proven', 'fav', 'never', 'unweighed', 'wish'];
+// «Bleibt daheim» (Noah «5a» 19.12.2026): the items marked «Stays at home», after «Never used».
+export const VIEWS = ['all', 'most', 'proven', 'fav', 'never', 'home', 'unweighed', 'wish'];
 /** Nie gebraucht: taken at least this often and never used (the approved design: «ab 3× dabei»; v0.144.0 RE: the shared number). */
 export const NEVER_AFTER = NEVER_USED_MIN;
 /** Bewährt: taken at least this often … */
@@ -104,6 +106,8 @@ export function inView(view, item, u = none, n = 0) {
       return !!item.favorite;
     case 'never':
       return u.unused >= NEVER_AFTER && u.used === 0;
+    case 'home':
+      return leaveHome(item);
     case 'unweighed':
       return item.weightG == null;
     default:
@@ -111,7 +115,7 @@ export function inView(view, item, u = none, n = 0) {
   }
 }
 
-/** How many items each view shows: { all, most, proven, fav, never, unweighed, wish }. */
+/** How many items each view shows: { all, most, proven, fav, never, home, unweighed, wish }. */
 export function viewCounts(items = [], stats) {
   const out = Object.fromEntries(VIEWS.map((v) => [v, 0]));
   for (const item of items) for (const v of VIEWS) if (inView(v, item, usageOf(stats, item.id), stats?.n ?? 0)) out[v]++;

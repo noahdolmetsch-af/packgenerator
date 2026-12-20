@@ -70,6 +70,9 @@
   import FeelScale from '../lib/tourenc/FeelScale.svelte'; // Touren c 70
   import ReachChips from '../lib/tourenc/ReachChips.svelte'; // Touren c 65
   import MengenFold from '../lib/debrief/MengenFold.svelte'; // Packen lernt Mengen
+  import DaheimFrage from '../lib/debrief/DaheimFrage.svelte'; // «Darf das daheim bleiben?» (Noah «2a-5a» 19.12.2026)
+  import { homeAsks } from '../lib/daheim.js';
+  import { own } from '../lib/ownlive.svelte.js';
   import VoiceDebrief from '../lib/tourenc/VoiceDebrief.svelte'; // Touren c 68
   import LearnCard from '../lib/tourlernen/LearnCard.svelte'; // Paket Z
   import Spaeter from '../lib/review/Spaeter.svelte'; // R1: three questions again after 1 day, 1 week, 1 month
@@ -323,7 +326,17 @@
   const counts = $derived(d && trip ? debriefCounts(d, trip, items) : null);
   // v0.29.0 (Noah 8a): a quick note that is already an answer ("not needed", "was missing") is not a learning of its own.
   const freeNotes = $derived(wayNotes.filter((n) => !n.kind));
-  const sugg = $derived(d && trip ? suggestions({ ...d, rideNotes: freeNotes }, trip, items, learnings, templates, debriefs).filter((s) => !d.applied.includes(s.id)) : []);
+  // «Darf das daheim bleiben?» (Noah «3a» 19.12.2026): the items along 3 times in a row and never used, asked under the tiles;
+  // their old «leave at home» and «only below» suggestions are left out, so an item is asked once.
+  const asks = $derived(d && trip ? homeAsks(trip, d, items, trips, debriefs) : []);
+  // An answered item leaves homeAsks; it stays left out here (askSeen keeps every id the question showed on this page).
+  let askSeen = $state([]);
+  $effect(() => {
+    const fresh = asks.map((a) => a.item.id).filter((id) => !askSeen.includes(id));
+    if (fresh.length) askSeen = [...askSeen, ...fresh];
+  });
+  const askedOut = (id) => /^(optional|cold):/.test(id) && askSeen.includes(id.slice(id.indexOf(':') + 1));
+  const sugg = $derived(d && trip ? suggestions({ ...d, rideNotes: freeNotes }, trip, items, learnings, templates, debriefs).filter((s) => !d.applied.includes(s.id) && !askedOut(s.id)) : []);
   // The one suggestion for next time, with its reason: leave at home first, then the learnings.
   const RANK = { home: 0, learn: 1, wish: 2, template: 3 };
   // v0.30.1 (Noah C3): a suggestion answered "No" makes room for the next one (it stays unticked under "More").
@@ -617,6 +630,7 @@
                 {/each}
               </div>
               <p class="tally" role="status">{#if unusedN}<b>{tn(unusedN, '{n} not used', '{n} not used')}</b>{#if unusedG > 0}{' · '}{t('{weight} less next time?', { weight: formatWeight(unusedG) })}{/if}{:else if d.gearAnswer === 'all'}{t('Everything used. The app learns it for next time.')}{:else if known}{t('Tap what stayed in the bag.')}{:else}{t('Not answered yet: this trip does not count for what you need.')}{/if}</p>
+              <DaheimFrage {asks} {trip} {items} coldC={own.v.coldC} />
               <ReachChips rows={chips} {d} onchange={(list) => set('reach', list)} />
               <MengenFold rows={chips} {d} onchange={(map) => set('amounts', map)} onunused={(id) => mark(id, 'used')} />
             </div>
