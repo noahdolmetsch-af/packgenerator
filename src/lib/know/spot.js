@@ -15,7 +15,7 @@ export const SPOT = {
   'f.tripbike': [{ aria: 'Bike: {value}. Change' }, { text: 'Compare bikes' }],
   'f.namesde': [{ sel: '#names-h' }],
   'f.fitbitold': [{ sel: '#fi-h' }],
-  'f.merge': [{ sel: 'main h2 > button', unless: 'main li[data-item] button.main' }, { sel: 'main li[data-item] button.main' }, { sel: 'details[data-fold="more"] > summary' }, { text: 'Merge with …' }],
+  'f.merge': [{ sel: 'main h2 > button', unless: 'main li[data-item] button.main' }, { sel: 'main li[data-item] button.main' }, { sel: 'details[data-fold="extra"] > summary', unless: 'details[data-fold="extra"][open]' }, { sel: 'details[data-fold="more"] > summary' }, { text: 'Merge with …' }],
   'f.noteformats': [{ text: 'New note' }],
   // «Add material» is a text button on a computer and a + in the head on the phone: both carry data-add-mat
   'f.blockeffect': [{ sel: '[data-add-mat]' }, { text: 'Before adding: see the effect' }],

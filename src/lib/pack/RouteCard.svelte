@@ -29,6 +29,7 @@
   import { db } from '../db.js';
   import { minOf, climbMarks, planClimbs } from '../route/routeclimbs.js';
   import { distKm } from '../route.js';
+  import { kmPoints, spotAt, stretchOf } from '../map/profilkarte.js';
   import { ChevronRight, Upload, Maximize2 } from '@lucide/svelte';
 
   // onplan: opens «Plan the stages» (the window lives in CalmPack and is shared with the card of the stages)
@@ -42,6 +43,12 @@
   const names = $derived([plan[0]?.from, ...plan.map((s) => s.to)].filter(Boolean));
   // the climbs of the list under the map (RouteClimbs tells which ones it shows): one numbered dot each, a tap opens it
   let climbList = $state.raw([]);
+  // «Höhenprofil und Karte gemeinsam bewegen» (Noah 20.12.2026): the mouse or the finger in the profile moves a dot on the map, a zoomed stretch shows on the map too
+  let profKm = $state(null);
+  let profView = $state.raw(null);
+  const kmPts = $derived(route?.line?.length > 1 ? kmPoints(route) : []);
+  const mapCursor = $derived(spotAt(kmPts, profKm));
+  const mapPart = $derived(stretchOf(kmPts, profView));
   let climbTap = $state(null);
   const marks = $derived.by(() => {
     if (!route) return [];
@@ -121,7 +128,7 @@
 
 {#snippet climbs()}
   {#if route.profile?.length > 1 || route.profileFine}
-    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} pick={climbTap} onclimbs={(l) => (climbList = l)} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
+    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} pick={climbTap} onclimbs={(l) => (climbList = l)} oncursor={route?.line?.length > 1 ? (k) => (profKm = k) : null} onstretch={(v) => (profView = v)} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
   {/if}
 {/snippet}
 
@@ -137,7 +144,7 @@
     {#if route?.line?.length > 1}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="mapbox" data-route-map onclick={(e) => !e.target.closest('.mk, button, a') && (bigMap = true)}>
-        <StaticMap line={route.line} {marks} h={phone.matches ? 400 : 280} fit onmark={(m) => (climbTap = { key: m.key, at: Date.now() })} label={t('Map of {name}', { name: route.name || trip.title })} />
+        <StaticMap line={route.line} {marks} cursor={mapCursor} part={mapPart} h={phone.matches ? 400 : 280} fit onmark={(m) => (climbTap = { key: m.key, at: Date.now() })} label={t('Map of {name}', { name: route.name || trip.title })} />
         <button type="button" class="big btn icon" aria-label={t('Open the map big')} onclick={() => (bigMap = true)} data-route-map-big><Maximize2 size={16} aria-hidden="true" /></button>
       </div>
       {@render figures()}
