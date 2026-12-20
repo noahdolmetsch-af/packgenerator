@@ -13,12 +13,19 @@ import { termsOf, fitScore, fitsForm } from '../suche/verstehen.js';
 // they load with the first question in the search (loadHowto). Until then a function is found by its title, text and words alone.
 let HOWTO = {};
 let howtoLoad = null;
-/** Load the steps once (the search calls it when you start typing); resolves to true. */
+/** Load the steps once (the search calls it when you start typing); resolves to true, or false when the file cannot be loaded now. */
 export const loadHowto = () =>
-  (howtoLoad ??= import('../know/howto.js').then((m) => {
-    HOWTO = m.HOWTO;
-    return true;
-  }));
+  (howtoLoad ??= import('../know/howto.js').then(
+    (m) => {
+      HOWTO = m.HOWTO;
+      return true;
+    },
+    // offline before the file was kept (or a new version on the server): no error, the search works without the steps and asks again next time
+    () => {
+      howtoLoad = null;
+      return false;
+    },
+  ));
 /** Are the steps there? */
 export const howtoReady = () => howtoLoad !== null && Object.keys(HOWTO).length > 0;
 

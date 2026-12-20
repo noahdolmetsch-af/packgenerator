@@ -115,7 +115,7 @@
   // «Start kleiner» (19.12.2026): the «So geht's» steps load with the first letters typed; the answers count again once they are there
   let howtoRev = $state(howtoReady() ? 1 : 0);
   $effect(() => {
-    if (q.trim().length >= 2 && !howtoRev) loadHowto().then(() => (howtoRev = 1));
+    if (q.trim().length >= 2 && !howtoRev) loadHowto().then((ok) => ok && (howtoRev = 1));
   });
   const help = $derived(howtoRev >= 0 && isQuestion(q) ? helpAnswers(q, t) : []);
   // «Ähnliche Treffer» (Noah «2b» 19.12.2026): a search of two words or more that finds little shows the functions that fit a part of its words
