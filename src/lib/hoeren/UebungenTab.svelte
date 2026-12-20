@@ -17,6 +17,8 @@
   import { ue, startExercise, pauseExercise, stopExercise, setVoice, canSpeak, ranSeconds } from './uebung.svelte.js';
   import { hasMeditation, enterAsMeditation } from './uebung-med.js';
   import { isExFav, withExFav } from './favoriten.js';
+  import NextButton from './NextButton.svelte';
+  import { fromExercise } from './queue.js';
 
   let { hash = '', st = null, onput = null } = $props();
   // the star keeps an exercise in the tab «Favourites» (Noah 20.12.2026, favoriten.js); a second tap takes it off again (nothing is deleted)
@@ -108,6 +110,7 @@
                 {@const fav = isExFav(st, ex.id)}
                 <button type="button" class="favstar" class:is={fav} onclick={() => star(ex, !fav)} aria-pressed={fav} aria-label={fav ? t('«{what}» is one of your favourites. Tap to remove.', { what: t(ex.name) }) : t('Keep «{what}» under Favourites', { what: t(ex.name) })} data-explain={fav ? t('One of your favourites. Tap to remove.') : t('Keeps the exercise in the tab «Favourites»')} data-uebung-star><Star size={20} fill={fav ? 'currentColor' : 'none'} aria-hidden="true" /></button>
               {/if}
+              <NextButton q={fromExercise(ex, t(ex.name))} />
             </span>
           </li>
         {/each}

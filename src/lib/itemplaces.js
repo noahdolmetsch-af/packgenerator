@@ -42,6 +42,8 @@ export const ITEM_PLACES = [
   { name: 'Audiobook row with its menu (Hören › Audiobooks)', file: 'src/lib/hoeren/BookRow.svelte', marker: 'ItemMenu', verbs: [] },
   { name: 'My videos (Hören › Videos)', file: 'src/lib/hoeren/VideoTab.svelte', marker: 'VideoRow', verbs: ['rename', 'remove'] },
   { name: 'Video row with its menu (Hören › Videos)', file: 'src/lib/hoeren/VideoRow.svelte', marker: 'ItemMenu', verbs: [] },
+  // «Als Nächstes» (Noah 20.12.2026 «4a»): the list of what comes next in Hören; drag or Move up / down / To the very top, Delete with Undo
+  { name: 'Next up (Hören)', file: 'src/lib/hoeren/AlsNaechstes.svelte', marker: 'ItemMenu', verbs: ['up', 'down', 'top', 'remove'] },
   { name: 'Verbs of the own words (Aktiv, Meditation)', file: 'src/lib/ui/OwnWords.svelte', marker: 'verbs(', verbs: ['rename', 'replace', 'remove'] },
   // Wi gaht's (Noah «2a» 13.12.2026): «Bearbeiten» on the page of a round; every question has the menu, the arrows sort them
   { name: 'Questions on the page of a round (Wi gaht\'s)', file: 'src/lib/abfragen/RoundQuestions.svelte', marker: 'ItemMenu', verbs: ['rename', 'hide', 'remove'] },
