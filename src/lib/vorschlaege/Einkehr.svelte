@@ -18,7 +18,7 @@
   import { gpxString, saveGpx } from '../gpxout.js';
   import EdgeKurs from '../route/EdgeKurs.svelte';
   import { osmUrl } from '../route/pois.js';
-  import { loadFood, loadFar, farOnly, detourMin, FAR_M, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, starPlace, closedStars, reachHours, winterMonth, spreadPick, KINDS, BITE, SIT } from './einkehr.js';
+  import { loadFood, loadFar, farOnly, detourMin, FAR_M, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, starPlace, closedStars, reachHours, winterMonth, spreadPick, clustersOf, fitOf, stripOf, gapRowsOf, KINDS, BITE, SIT } from './einkehr.js';
   import { openAt, zurichMs, localParts } from './oeffnung.js';
 
   /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; startAt, changed: bound, the start moment and whether the person changed it; stops: bound, the places of the tour (for the map) */
@@ -80,8 +80,10 @@
   const multi = $derived(ranges.length > 1);
   const withTimes = (s) => {
     const day = multi ? dayOfKm(tour, s.km) : 1;
-    const arrive = multi ? startAt + (day - 1) * 864e5 + reachInDay(tour, s.km, pace) * 36e5 : startAt + reachHours(tour, s.km, pace) * 36e5;
-    return { ...s, day, arrive, ...(s.open ? openAt(s.open, arrive) : { state: 'unknown', today: '' }) };
+    const ride = multi ? reachInDay(tour, s.km, pace) : reachHours(tour, s.km, pace);
+    const arrive = startAt + (multi ? (day - 1) * 864e5 : 0) + ride * 36e5;
+    const out = { ...s, day, arrive, ...(s.open ? openAt(s.open, arrive) : { state: 'unknown', today: '' }) };
+    return { ...out, fit: fitOf(out, localParts(arrive).min, ride) }; // «Good for lunch», «Good for a coffee» (Noah «2a» 20.12.2026)
   };
   const list = $derived(raw.map(withTimes));
   // «Further places»: beside the way (up to FAR_M), shown apart, never part of the gaps and the GPX
@@ -101,11 +103,30 @@
   $effect(() => {
     stops = list;
   });
-  // closed, the list shows SHOW places spread over the whole tour (Noah 20.12.2026: not only the places of the start); «Show all» gives every place by km
-  const spread = (items, from, to) => spreadPick(items, SHOW, from, to, { isStar, liked: (s) => rated[String(s.id)]?.thumb === 'up' });
-  const shown = $derived(all ? visible : spread(visible, 0, tour.km));
-  // several days: the stops stand under their day (the first SHOW of every day until «Show all»)
-  const groups = $derived(multi ? ranges.map((r) => { const own = visible.filter((s) => s.day === r.day); const open = openDays.includes(r.day); return { ...r, count: own.length, nOpen: own.filter((x) => x.state === 'open').length, open, items: open ? own : spread(own, r.from, r.to), farItems: farList.filter((s) => s.day === r.day && (picked === 'all' ? BITE.includes(s.kind) : s.kind === picked) && !(onlyOpen && s.state === 'closed')) }; }) : []);
+  // closed, the list shows SHOW places spread over the whole tour (Noah 20.12.2026: not only the places of the start); «Show all» gives every place by km.
+  // A village (several places close together, Noah «1a» 20.12.2026) is one row that opens to its places, and takes one turn of the spread.
+  const opts = { isStar, liked: (s) => rated[String(s.id)]?.thumb === 'up', fits: (s) => !!s.fit };
+  const unitsOf = (items, from, to, spreadOn) => {
+    const units = clustersOf(items);
+    if (!spreadOn || units.length <= SHOW) return units;
+    const rep = new Map(units.map((u) => [u, u.places.length > 1 ? spreadPick(u.places, 1, u.from, u.to, opts)[0] : u.places[0]]));
+    const keep = new Set(spreadPick([...rep.values()], SHOW, from, to, opts));
+    return units.filter((u) => keep.has(rep.get(u)));
+  };
+  // the strip (Noah «3a»): a dot for every place along the tour; a tap on a part shows only the places there
+  let sect = $state(null);
+  const strip = $derived(stripOf(visible, 0, tour.km));
+  const part = $derived(sect != null ? (strip[sect] ?? null) : null);
+  const flat = $derived(!multi || !!part); // a part of a tour of several days is one list
+  const flatItems = $derived(part ? part.places : visible);
+  const shownUnits = $derived(unitsOf(flatItems, part?.a ?? 0, part?.b ?? tour.km, !all && !part));
+  const allUnits = $derived(clustersOf(flatItems));
+  // the warning before a long stretch without an open place (Noah «5a»), in the list where it begins; only for the places to eat
+  const warnsOf = (from, to) => (picked === 'all' ? gapRowsOf(usable, from, to).filter((g) => !part || (g.toKm > part.a && g.fromKm < part.b)) : []);
+  const rowsOf = (units, warns) => [...units.map((u) => ({ key: u.key, at: u.km, u })), ...warns.map((g) => ({ key: `gap-${g.fromKm}`, at: g.fromKm + 0.001, g }))].sort((a, b) => a.at - b.at);
+  const flatRows = $derived(rowsOf(shownUnits, warnsOf(0, tour.km)));
+  // several days: the stops stand under their day (SHOW of every day, spread, until «Show all»)
+  const groups = $derived(multi ? ranges.map((r) => { const own = visible.filter((s) => s.day === r.day); const open = openDays.includes(r.day); const units = unitsOf(own, r.from, r.to, !open); return { ...r, count: own.length, nOpen: own.filter((x) => x.state === 'open').length, open, more: clustersOf(own).length > SHOW, rows: rowsOf(units, warnsOf(r.from, r.to)), farItems: farList.filter((s) => s.day === r.day && (picked === 'all' ? BITE.includes(s.kind) : s.kind === picked) && !(onlyOpen && s.state === 'closed')) }; }) : []);
   const farVisible = $derived(farList.filter((s) => (picked === 'all' ? BITE.includes(s.kind) : s.kind === picked) && !(onlyOpen && s.state === 'closed')));
   const toggleDay = (d) => (openDays = openDays.includes(d) ? openDays.filter((x) => x !== d) : [...openDays, d]);
   const askFar = (day, force = false) => {
@@ -148,7 +169,7 @@
           <span class="sl">
             <Icon size={16} aria-hidden="true" />
             <span class="body">
-              <span class="nm"><b>{s.name || t(KIND[s.kind])}</b>{#if s.sac}<span class="tag">{t('SAC hut')}</span>{:else}<span class="tag soft">{t(KIND[s.kind])}</span>{/if}{#if mine?.thumb === 'up'}<ThumbsUp class="th" size={14} aria-label={t('You liked it here.|mine')} />{:else if mine?.thumb === 'down'}<ThumbsDown class="th" size={14} aria-label={t('You would not stop here again.|mine')} />{/if}</span>
+              <span class="nm"><b>{s.name || t(KIND[s.kind])}</b>{#if s.sac}<span class="tag">{t('SAC hut')}</span>{:else}<span class="tag soft">{t(KIND[s.kind])}</span>{/if}{#if s.fit}<span class="tag fit" data-vs-ek-fit={s.fit}>{s.fit === 'lunch' ? t('Good for lunch|ek') : t('Good for a coffee|ek')}</span>{/if}{#if mine?.thumb === 'up'}<ThumbsUp class="th" size={14} aria-label={t('You liked it here.|mine')} />{:else if mine?.thumb === 'down'}<ThumbsDown class="th" size={14} aria-label={t('You would not stop here again.|mine')} />{/if}</span>
               <span class="mt num">{#each parts as pc, i (i)}<span class="pc">{pc}{i < parts.length - 1 ? ' ·' : ''}</span>{' '}{/each}</span>
               {#if s.kind === 'fountain'}<span class="st" data-vs-ek-state="fountain"><Droplet size={14} aria-hidden="true" />{t('Drinking water: look for the sign at the fountain.')}</span>{:else if s.state === 'open'}<span class="st ok" data-vs-ek-state="open"><Check size={14} aria-hidden="true" />{t('Open when you get there (about {time})', { time: clock(s.arrive) })}</span>{:else if s.state === 'closed'}<span class="st bad" data-vs-ek-state="closed"><TriangleAlert size={14} aria-hidden="true" />{s.today ? t('Closed when you get there (about {time}). That day: {h}', { time: clock(s.arrive), h: s.today }) : t('Closed on this day (you get there about {time}).', { time: clock(s.arrive) })}</span>{:else}<span class="st" data-vs-ek-state="unknown"><Clock size={14} aria-hidden="true" />{t('Hours unknown|ek')}</span>{/if}
             </span>
@@ -168,6 +189,41 @@
       </details>
       <StarButton place={starPlace(s)} value={$starsQ} />
     </li>
+  {/snippet}
+
+  {#snippet unitRow(row)}
+    {#if row.g}
+      {@const g = row.g}
+      <li class="gaprow" data-vs-ek-gap={g.fromKm}>
+        <TriangleAlert size={16} aria-hidden="true" />
+        <span>{g.last ? t('From km {a} to km {b} ({km} km) no open place. Last chance: {name}.|ek', { a: num(g.fromKm), b: num(g.toKm), km: num(g.km), name: g.last.name || t(KIND[g.last.kind]) }) : t('From the start to km {b} ({km} km) no open place: take food with you.|ek', { b: num(g.toKm), km: num(g.km) })}</span>
+      </li>
+    {:else if row.u.places.length === 1}
+      {@render stopRow(row.u.places[0])}
+    {:else}
+      {@const u = row.u}
+      {@const nOpenU = u.places.filter((x) => x.state === 'open').length}
+      {@const fitU = u.places.find((x) => x.fit === 'lunch') ?? u.places.find((x) => x.fit)}
+      <li class="vrow" data-vs-ek-town={u.key}>
+        <details class="sd">
+          <KlappZeile class="sdz">
+            <span class="sl">
+              <MapPin size={16} aria-hidden="true" />
+              <span class="body">
+                <span class="nm"><b>{u.town || t('Places near km {a}|ek', { a: num(u.from) })}</b><span class="tag soft">{tn(u.places.length, '{n} place', '{n} places', {})}</span>{#if fitU}<span class="tag fit">{fitU.fit === 'lunch' ? t('Good for lunch|ek') : t('Good for a coffee|ek')}</span>{/if}</span>
+                <span class="mt num"><span class="pc">{u.to - u.from >= 0.1 ? t('km {a}–{b}', { a: num(u.from), b: num(u.to) }) : t('km {a}', { a: num(u.from) })} ·</span> <span class="pc">{t('there after about {time}', { time: timeAt(u.places[0]) })}</span></span>
+                {#if nOpenU}<span class="st ok" data-vs-ek-state="open"><Check size={14} aria-hidden="true" />{t('{n} open|ek', { n: nOpenU })}</span>{/if}
+              </span>
+            </span>
+          </KlappZeile>
+          <ul class="stops inner" data-vs-ek-town-list>
+            {#each u.places as s (s.id)}
+              {@render stopRow(s)}
+            {/each}
+          </ul>
+        </details>
+      </li>
+    {/if}
   {/snippet}
 
   {#snippet farBlock(day, items)}
@@ -211,38 +267,49 @@
         <div class="kinds" data-vs-ek-kinds>
           {#if chips.length > 1}
             <span class="wl">{t('Kind of place')}</span>
-            {#each chips as k (k)}<button type="button" class="chip" aria-pressed={picked === k} data-vs-ek-kind={k} onclick={() => { kindPick = k; all = false; }}>{t(CHIP[k])}{#if k !== 'all'}{' '}<span class="n">{k === 'mine' ? nMine : k === 'star' ? nStar : count[k]}</span>{/if}</button>{/each}
+            {#each chips as k (k)}<button type="button" class="chip" aria-pressed={picked === k} data-vs-ek-kind={k} onclick={() => { kindPick = k; all = false; sect = null; }}>{t(CHIP[k])}{#if k !== 'all'}{' '}<span class="n">{k === 'mine' ? nMine : k === 'star' ? nStar : count[k]}</span>{/if}</button>{/each}
           {/if}
           {#if nClosed}<button type="button" class="chip" aria-pressed={onlyOpen} data-vs-ek-onlyopen onclick={() => (onlyOpen = !onlyOpen)}>{t('Only open when I get there')}</button>{/if}
         </div>
       {/if}
+      {#if visible.length >= 3 && strip.length}
+        <div class="strip" role="group" aria-label={t('Places along the tour|ek')} data-vs-ek-strip>
+          {#each strip as p (p.i)}
+            <button type="button" class="seg" class:empty={!p.places.length} aria-pressed={sect === p.i} aria-label={t('km {a}–{b}: {n} places|ek', { a: num(p.a), b: num(p.b), n: p.places.length })} data-vs-ek-seg={p.i} onclick={() => { sect = sect === p.i ? null : p.i; all = false; }}>
+              <span class="ln" aria-hidden="true"></span>
+              {#each p.places as s (s.id)}<i class="dot {s.state}" class:fit={!!s.fit} style:left="{Math.round(((s.km - p.a) / Math.max(0.1, p.b - p.a)) * 92 + 4)}%" aria-hidden="true"></i>{/each}
+            </button>
+          {/each}
+        </div>
+        <div class="skm num"><span>{t('km {a}', { a: 0 })}</span>{#if part}<button type="button" class="chip" aria-pressed="true" onclick={() => (sect = null)} data-vs-ek-seg-off>{t('km {a}–{b}', { a: num(part.a), b: num(part.b) })} · {t('Whole tour|ek')}</button>{/if}<span>{t('km {a}', { a: num(tour.km) })}</span></div>
+      {/if}
       {#if starWarn.length}<p class="note warn" data-vs-ek-star-warn><Star size={14} aria-hidden="true" />{t('Your star is closed when you get there: {names}. Ask before you go or change the start.|ek', { names: starWarn.map((x) => x.name || t(KIND[x.kind])).join(', ') })}</p>{/if}
-      {#if multi}
+      {#if !flat}
         {#each groups as g (g.day)}
           <details class="day" open={g.day === 1} data-vs-ek-day-fold={g.day}>
             <KlappZeile><span class="dh" data-vs-ek-dayh={g.day}>{t('Day {n} · km {a}–{b}|ek', { n: g.day, a: num(g.from), b: num(g.to) })}</span><small class="num">{tn(g.count, '{n} place', '{n} places', {})}{#if g.nOpen}{' · '}{t('{n} open|ek', { n: g.nOpen })}{/if}</small></KlappZeile>
-            {#if g.items.length}
+            {#if g.rows.length}
               <ul class="stops" data-vs-ek-list>
-                {#each g.items as s (s.id)}
-                  {@render stopRow(s)}
+                {#each g.rows as row (row.key)}
+                  {@render unitRow(row)}
                 {/each}
               </ul>
             {:else}
               <p class="mt" data-vs-ek-dayempty>{t('No place for a stop is known on this day.')}</p>
             {/if}
-            {#if g.count > SHOW}<button type="button" class="btn sm more" onclick={() => toggleDay(g.day)} data-vs-ek-daymore={g.day}>{g.open ? t('Show fewer') : t('Show {n} more of day {d}', { n: g.count - SHOW, d: g.day })}</button>{/if}
+            {#if g.more}<button type="button" class="btn sm more" onclick={() => toggleDay(g.day)} data-vs-ek-daymore={g.day}>{g.open ? t('Show fewer') : t('Show {n} more of day {d}', { n: g.count - SHOW, d: g.day })}</button>{/if}
             {@render farBlock(g.day, g.farItems)}
           </details>
         {/each}
         <p class="note" data-vs-ek-multinote><Info size={14} aria-hidden="true" />{t('On a tour of several days every day starts at the same time as the first.')}</p>
       {:else}
         <ul class="stops" data-vs-ek-list>
-          {#each shown as s (s.id)}
-            {@render stopRow(s)}
+          {#each flatRows as row (row.key)}
+            {@render unitRow(row)}
           {/each}
         </ul>
       {/if}
-      {#if !multi && visible.length > SHOW}<button type="button" class="btn sm more" onclick={() => (all = !all)} data-vs-ek-more>{all ? t('Show fewer') : t('Show all {n}', { n: visible.length })}</button>{/if}
+      {#if flat && !part && allUnits.length > SHOW}<button type="button" class="btn sm more" onclick={() => (all = !all)} data-vs-ek-more>{all ? t('Show fewer') : t('Show all {n}', { n: flatItems.length })}</button>{/if}
       {#if !multi && !visible.length}<p class="note" data-vs-ek-empty><Info size={14} aria-hidden="true" />{onlyOpen ? t('No place is open when you get there. Switch the filter off to see all.') : t('No place of this kind on the tour.')}</p>{/if}
       {#if !multi}{@render farBlock(1, farVisible)}{/if}
     {:else if !loading}
@@ -325,6 +392,20 @@
   .st.ok { color: var(--ok); font-weight: 600; }
   .st.bad { color: var(--warn); font-weight: 600; }
   .more, .ek > .btn { justify-self: start; }
+  .tag.fit { color: var(--ok); border-color: var(--ok); }
+  .stops.inner { padding-inline-start: 26px; }
+  .gaprow { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; color: var(--warn); font-size: var(--fs-small); font-weight: 600; }
+  .gaprow :global(svg) { flex: none; margin-top: 2px; }
+  .strip { display: flex; gap: 2px; }
+  .seg { position: relative; flex: 1; min-width: 0; min-height: var(--tap); padding: 0; border: 0; border-radius: var(--radius); background: none; cursor: pointer; }
+  .seg[aria-pressed='true'] { background: var(--paper); outline: 2px solid var(--ink); }
+  .seg .ln { position: absolute; inset-inline: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--line); }
+  .seg.empty .ln { background: repeating-linear-gradient(90deg, var(--warn) 0 4px, transparent 4px 8px); opacity: 0.6; }
+  .dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--ink-2); border: 2px solid var(--paper); }
+  .dot.open { background: var(--ok); }
+  .dot.closed { background: var(--warn); }
+  .dot.fit { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+  .skm { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: -6px; font-size: var(--fs-small); color: var(--ink-2); }
   .far { display: grid; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
   .far.plain { padding: 0; background: none; border: 0; }
   .fh { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-body); }
