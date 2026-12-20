@@ -11,7 +11,7 @@ export default {
   'Change|kurs': 'Veränderung',
   'Unit|kurs': 'Einheit',
   'Back by|kurs': 'Zurück um',
-  'Prices of the day before, nothing more': 'Die Preise vom Vortag, mehr nicht',
+  'Prices, gold and your investments. Only observations.': 'Kurse, Gold und deine Anlagen. Nur Beobachtungen.',
   'Fetching prices …': 'Kurse werden geholt …',
   'No prices right now': 'Gerade keine Kurse',
   'The price service does not answer and nothing is saved on this device yet. Try again in a moment.': 'Der Kursdienst antwortet nicht und auf diesem Gerät ist noch nichts gespeichert. Versuch es gleich nochmals.',
