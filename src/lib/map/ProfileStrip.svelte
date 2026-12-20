@@ -18,14 +18,18 @@
    * follow (bindable) with canFollow: the «Follow map» switch, meKm: your place (live page),
    * withMap: false where no map is next to it (the route of a planned tour, «Tour planen mit GPX»),
    * upWhole: the ascent of the whole route when it is known better than the profile (Strava's Hm of a ride).
+   * stops [{ id, km, kind, label, planned }] (map/profilkarte.js stopsOf): planned stops stand as a small sign on the
+   * line, the fountains and bike shops as dots at the bottom; near the cursor the line below names the stop and
+   * onstop(stop | null) tells the map, which lights it up (Noah 20.12.2026 «Höhenprofil und Karte gemeinsam bewegen»).
    * Touch: one finger scrolls the page up and down (touch-action pan-y) and moves sideways; two fingers zoom.
    */
-  import { Plus, Minus, Maximize2, ScanLine, Link2 } from '@lucide/svelte';
+  import { Plus, Minus, Maximize2, ScanLine, Link2, Droplet, Wrench, Utensils, Coffee, ShoppingBasket } from '@lucide/svelte';
+  import { nearStop } from './profilkarte.js';
   import { fineOf, slice, segments, heightAt, gradeAt, rangeOf, gainOf, nextTurn, niceTicks, minSpan, clampView, zoomView, panView, STEEPNESS } from './fineprofile.js';
   import { zoomFactor } from './zoomfactor.js';
   import { hhmm } from '../race/race.js';
   import { t, locale } from '../i18n.svelte.js';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { createRide } from '../touren/abfahren.svelte.js';
 
   let {
@@ -47,6 +51,8 @@
     upWhole = null,
     fog = null, // «Nebel auf der Tour-Route» (Noah 05.11.2026): { top (m), hour } draws the fog band up to the fog line
     ride: rideOnOpen = false,
+    stops = [],
+    onstop = null,
   } = $props();
 
   // «Höhenprofil wird abgefahren» (Paket E, Idee 13): with `ride`, a dot rides the whole profile once when it appears
@@ -112,6 +118,15 @@
   const num = (n) => Math.round(n).toLocaleString(locale());
   const pctX = (km) => `${(((km - vf) / span) * 100).toFixed(2)}%`;
   const pctY = (m) => `${((y(m) / H) * 100).toFixed(2)}%`;
+
+  /* ---------- the stops (Schritt 2 «Höhenprofil und Karte gemeinsam bewegen») ---------- */
+  const STOP_ICON = { water: Droplet, shop: Wrench, repair: Wrench, food: Utensils, cafe: Coffee, store: ShoppingBasket };
+  const stopsIn = $derived((stops ?? []).filter((s) => s.km >= vf && s.km <= vt));
+  const near = $derived(at && stops?.length ? nearStop(stops, at.km, Math.max(0.15, span * 0.012)) : null);
+  $effect(() => {
+    const s = near;
+    untrack(() => onstop?.(s));
+  });
 
   /* ---------- changing the view ---------- */
   let timer = null;
@@ -308,6 +323,14 @@
         </svg>
  {#if fogY != null && fog.top < yr.hi}<span class="ps-fogtag" style:top={pctY(fog.top)} data-profile-fog>{t('Fog up to about {m} m at {h} h', { m: Math.round(fog.top).toLocaleString(locale()), h: fog.hour })}</span>{/if}
  {#if ride.running && f}<span class="ps-dot" style:left={pctX(vf + ride.p * span)} style:top={pctY(heightAt(f, vf + ride.p * span))} aria-hidden="true" data-ride-dot></span>{/if}
+        {#each stopsIn as s (s.id)}
+          {#if s.planned}
+            {@const Icon = STOP_ICON[s.kind] ?? Utensils}
+            <span class="ps-stop {s.kind}" class:hot={near?.id === s.id} style:left={pctX(s.km)} style:top={pctY(heightAt(f, s.km))} aria-hidden="true" data-profile-stop={s.id}><Icon size={14} /></span>
+          {:else}
+            <span class="ps-poi {s.kind}" class:hot={near?.id === s.id} style:left={pctX(s.km)} aria-hidden="true" data-profile-poi={s.id}></span>
+          {/if}
+        {/each}
         {#if curIn}<span class="ps-dot" style:left={pctX(at.km)} style:top={pctY(at.m)} aria-hidden="true"></span>{/if}
         {#if meIn}<span class="ps-dot ps-me" style:left={pctX(meKm)} style:top={pctY(heightAt(f, meKm))} aria-hidden="true" data-profile-me></span>{/if}
       </div>
@@ -323,6 +346,7 @@
         <span class:ps-steep={Math.abs(at.grade) >= 8} title={t('Gradient of the 100 m here')}>{at.grade > 0 ? '+' : ''}{at.grade} %</span>
         {#if turn}<span data-profile-turn>{turn.kind === 'summit' ? t('summit in {d} km ({m} m)', { d: fmtKm(turn.distKm), m: num(turn.m) }) : t('valley in {d} km ({m} m)', { d: fmtKm(turn.distKm), m: num(turn.m) })}</span>{/if}
         {#if eta}<span>{t('there {when}', { when: when(eta) })}</span>{/if}
+        {#if near}<span class="ps-stopname" data-profile-stopname>{near.label}</span>{/if}
       {:else}
         {withMap ? t('Tap or drag on the profile: the map shows the place.') : t('Tap or drag on the profile: you see the height and the gradient there.')}
       {/if}
@@ -578,6 +602,58 @@
   .ps-cur {
     stroke: var(--hi);
     stroke-width: 2;
+  }
+  .ps-stop {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin: -30px 0 0 -11px;
+    border: 2px solid var(--paper);
+    border-radius: 50%;
+    background: var(--warn);
+    color: var(--paper);
+    pointer-events: none;
+  }
+  .ps-stop.water {
+    background: var(--info-soft);
+    color: var(--ink);
+  }
+  .ps-stop.shop,
+  .ps-stop.repair {
+    background: var(--ok);
+  }
+  .ps-stop.hot {
+    outline: 2px solid var(--ink);
+  }
+  .ps-poi {
+    position: absolute;
+    top: 100%;
+    width: 8px;
+    height: 8px;
+    margin: -11px 0 0 -4px;
+    border: 1.5px solid var(--paper);
+    border-radius: 50%;
+    background: var(--ink-2);
+    pointer-events: none;
+  }
+  .ps-poi.water {
+    background: var(--info-soft);
+    border-color: var(--ink-2);
+  }
+  .ps-poi.shop,
+  .ps-poi.repair {
+    background: var(--ok);
+  }
+  .ps-poi.hot {
+    width: 12px;
+    height: 12px;
+    margin: -13px 0 0 -6px;
+    border-color: var(--ink);
+  }
+  .ps-stopname {
+    font-weight: 600;
   }
   .ps-dot {
     position: absolute;
