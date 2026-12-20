@@ -35,6 +35,7 @@
   import { PERIODS, REFERENZ_STANDARD, ABSCHLAG_STANDARD, FORMEN, goldChfKg, verkaufswert, backBy, ab, zeile } from '../lib/kurse/rechnen.js';
   import { zahl, tagText, tagKurz, stundeText } from '../lib/kurse/format.js';
   import { quellName } from '../lib/kurse/quellen.js';
+  import Cols from '../lib/ui/Cols.svelte';
   import '../lib/ich/ich.css';
 
   let { sub = '', arg = '' } = $props();
@@ -45,15 +46,20 @@
   const ALT = { portfolio: 'depot', wunschliste: 'wunschliste', bestand: 'zahlen' };
   const view = $derived(sub === 'titel' ? 'titel' : sub === 'gold' || sub === 'entscheidung' ? 'gold' : sub === 'quellen' ? 'quellen' : sub === 'ideen' ? 'ideen' : sub === 'maerkte' ? 'maerkte' : sub === 'anlagen' || Object.hasOwn(ALT, sub) ? 'anlagen' : 'heute');
   const teil = $derived(Object.hasOwn(ALT, sub) ? ALT[sub] : Object.hasOwn(TEILE, arg) ? arg : 'depot');
-  // the tab that is lit: a title and the markets belong to Start
-  const tab = $derived(view === 'titel' || view === 'maerkte' ? 'heute' : view);
+  // the tab that is lit: a title, the markets and the sources belong to Start. Four tabs (Kursblick aufräumen, Noah «1a» 19.12.2026): the sources have
+  // no tab of their own any more, the line «Fetched … · Sources» at the end of every view leads there, and #/kurse/quellen stays valid
+  const tab = $derived(view === 'titel' || view === 'maerkte' || view === 'quellen' ? 'heute' : view);
+  // the big title: the view's name, on a title's page the title itself («Gold», «Nestlé»); «Kursblick» stays in the path
+  const titel = $derived(view === 'heute' ? t('Kursblick') : view === 'titel' && titelName ? titelName : t(VIEW_NAME[view]));
   const inMini = typeof location !== 'undefined' && !!miniAppOf(location.pathname);
   const NAMES = { gold: 'Gold', smi: 'SMI', usdchf: 'USD/CHF' };
 
   let reihen = $state({}); // id → answer
   let fehler = $state(false);
   let laedt = $state(true);
-  let zeitraum = $state(PERIODS[0]);
+  // the line at the end of the start page begins with a year (Kursblick aufräumen, Noah «1a» 19.12.2026): a line over one day is two dots
+  let zeitraum = $state(PERIODS.find((p) => p.key === 'year') ?? PERIODS[0]);
+  let titelName = $state(''); // the name of the title whose page is open (#/kurse/titel/<id>), for the big title
   let chart = $state('gold');
   let goldZeile = $state(zeile(1, 'm')); // the row of the gold table whose line is drawn
   let referenz = $state(REFERENZ_STANDARD);
@@ -119,13 +125,13 @@
   }
 </script>
 
-<div class="ich-page kurse" data-kurse>
+<div class="ich-page kurse" class:breit={view === 'heute' || view === 'gold'} data-kurse>
   <!-- Test «App aus einem Guss» F2: the big title names the view («Gold», «Märkte»), Kursblick stands in the path and in the browser tab -->
-  <VeloHead crumbs={inMini || view === 'heute' ? [] : [{ label: t('Kursblick'), href: '#/kurse' }]} title={view === 'heute' ? t('Kursblick') : t(VIEW_NAME[view])} here={view === 'heute' ? t('Kursblick') : t(VIEW_NAME[view])} tabName={view === 'heute' ? undefined : `${t(VIEW_NAME[view])} · ${t('Kursblick')}`} sub={t('Prices of the day before, nothing more')} />
+  <VeloHead crumbs={inMini || view === 'heute' ? [] : [{ label: t('Kursblick'), href: '#/kurse' }]} title={titel} here={titel} tabName={view === 'heute' ? undefined : `${titel} · ${t('Kursblick')}`} sub={t('Prices, gold and your investments. Only observations.')} />
 
   {#if !inMini}
     <div class="kseg">
-      <Seg label={t('View')} value={tab} options={[{ key: 'heute', name: t('Today|kurs') }, { key: 'gold', name: t('Gold') }, { key: 'anlagen', name: t('My investments|kurs') }, { key: 'ideen', name: t('Ideas|kurs') }, { key: 'quellen', name: t('Sources|kurs') }]} onchange={(k) => go(k === 'heute' ? '#/kurse' : `#/kurse/${k}`)} />
+      <Seg label={t('View')} value={tab} options={[{ key: 'heute', name: t('Today|kurs') }, { key: 'gold', name: t('Gold') }, { key: 'anlagen', name: t('My investments|kurs') }, { key: 'ideen', name: t('Ideas|kurs') }]} onchange={(k) => go(k === 'heute' ? '#/kurse' : `#/kurse/${k}`)} />
     </div>
   {/if}
 
@@ -149,61 +155,71 @@
   {:else if fehler && !wert}
     <Empty icon={TrendingUp} title={t('No prices right now')} text={t('The price service does not answer and nothing is saved on this device yet. Try again in a moment.')} action={{ label: t('Try again'), onclick: () => lade(true) }} />
   {:else if view === 'heute'}
-    <Wochensatz {reihen} {goldChf} {referenz} />
-
-    <Liste {reihen} {goldChf} {referenz} onreferenz={setReferenz} />
-
-    <Wochenblick {reihen} {goldChf} />
-
-    <Meins modus="heute" {reihen} />
-
-    <section class="k-zeit">
-      <h2 class="h2">{t('Compare with')}</h2>
-      <Zeitraum value={zeitraum} onchange={(p) => (zeitraum = p)} />
-      <div class="kseg">
-        <Seg label={t('Chart')} value={chart} options={[{ key: 'gold', name: t('Gold') }, { key: 'smi', name: t('SMI') }]} onchange={(k) => (chart = k)} />
+    <!-- On a computer two columns (Kursblick aufräumen, Noah «1a» 19.12.2026): the sentence and the list on the left, the week in numbers,
+         the goals and the line on the right; on a phone one column in the same order. The reference value stands on the Gold tab only. -->
+    <Cols min={420} gap="var(--sp-4)" rowGap="var(--sp-4)" data-spalten>
+      <div class="k-spalte">
+        <Wochensatz {reihen} {goldChf} {referenz} />
+        <Liste {reihen} {goldChf} {referenz} />
       </div>
-      <Verlauf points={chartPoints} label={chart === 'gold' ? t('Gold in CHF per kg') : t('SMI')} dec={0} />
-    </section>
+      <div class="k-spalte">
+        <Wochenblick {reihen} {goldChf} />
+        <Meins modus="heute" {reihen} />
+        <section class="k-zeit">
+          <h2 class="h2">{t('Compare with')}</h2>
+          <Zeitraum value={zeitraum} onchange={(p) => (zeitraum = p)} />
+          <div class="kseg">
+            <Seg label={t('Chart')} value={chart} options={[{ key: 'gold', name: t('Gold') }, { key: 'smi', name: t('SMI') }]} onchange={(k) => (chart = k)} />
+          </div>
+          <Verlauf points={chartPoints} label={chart === 'gold' ? t('Gold in CHF per kg') : t('SMI')} dec={0} />
+        </section>
+      </div>
+    </Cols>
   {:else if view === 'titel'}
-    <Titel {reihen} {goldChf} {referenz} onreferenz={setReferenz} {arg} />
+    <Titel {reihen} {goldChf} {referenz} onreferenz={setReferenz} {arg} onname={(n) => (titelName = n)} />
   {:else if view === 'gold'}
-    <Referenzwert {goldChf} {referenz} onreferenz={setReferenz} />
+    <!-- On a computer two columns: the value, the table and its line on the left, the sale, inflation and the decision on the right -->
+    <Cols min={420} gap="var(--sp-4)" rowGap="var(--sp-4)" data-spalten>
+      <div class="k-spalte">
+        <Referenzwert {goldChf} {referenz} onreferenz={setReferenz} />
 
-    <GoldTabelle {goldChf} value={goldZeile} onchange={(p) => (goldZeile = p)} />
+        <GoldTabelle {goldChf} value={goldZeile} onchange={(p) => (goldZeile = p)} />
 
-    <section class="k-zeit" data-gold-verlauf>
-      <h2 class="h2">{t('Line over {p}', { p: goldName })}</h2>
-      <Verlauf points={ab(goldChf, goldStart)} label={t('Gold in CHF per kg')} />
-    </section>
-
-    <section class="card k-card" data-rechner>
-      <h2>{t('What a sale brings')}</h2>
-      <p class="big num" data-netto>CHF {zahl(netto, 0)}</p>
-      <p class="muted">{t('Gold at the close of {day}: CHF {p} per kg', { day: tagText(wert[0]), p: zahl(wert[1], 0) })}</p>
-      <div class="kseg">
-        <Seg label={t('Form')} value={form} options={[{ key: 'bar', name: t('Bar') }, { key: 'coin', name: t('Coins') }, { key: 'scrap', name: t('Scrap gold') }]} onchange={setForm} />
+        <section class="k-zeit" data-gold-verlauf>
+          <h2 class="h2">{t('Line over {p}', { p: goldName })}</h2>
+          <Verlauf points={ab(goldChf, goldStart)} label={t('Gold in CHF per kg')} />
+        </section>
       </div>
-      <p class="muted small">{t('The deduction is a suggestion for the form; change it to what your dealer says.')}</p>
-      <div class="felder">
-        <label>{t('Amount in grams')} <input class="inp num" type="number" inputmode="decimal" min="0" bind:value={menge} /></label>
-        <label>{t('Dealer deduction in %')} <input class="inp num" type="number" inputmode="decimal" min="0" max="50" step="0.5" value={abschlag} onchange={(e) => setAbschlag(e.currentTarget.value)} data-abschlag /></label>
-        <label>{t('Fee in CHF')} <input class="inp num" type="number" inputmode="decimal" min="0" bind:value={gebuehr} /></label>
+      <div class="k-spalte">
+        <section class="card k-card" data-rechner>
+          <h2>{t('What a sale brings')}</h2>
+          <p class="big num" data-netto>CHF {zahl(netto, 0)}</p>
+          <p class="muted">{t('Gold at the close of {day}: CHF {p} per kg', { day: tagText(wert[0]), p: zahl(wert[1], 0) })}</p>
+          <div class="kseg">
+            <Seg label={t('Form')} value={form} options={[{ key: 'bar', name: t('Bar') }, { key: 'coin', name: t('Coins') }, { key: 'scrap', name: t('Scrap gold') }]} onchange={setForm} />
+          </div>
+          <p class="muted small">{t('The deduction is a suggestion for the form; change it to what your dealer says.')}</p>
+          <div class="felder">
+            <label>{t('Amount in grams')} <input class="inp num" type="number" inputmode="decimal" min="0" bind:value={menge} /></label>
+            <label>{t('Dealer deduction in %')} <input class="inp num" type="number" inputmode="decimal" min="0" max="50" step="0.5" value={abschlag} onchange={(e) => setAbschlag(e.currentTarget.value)} data-abschlag /></label>
+            <label>{t('Fee in CHF')} <input class="inp num" type="number" inputmode="decimal" min="0" bind:value={gebuehr} /></label>
+          </div>
+          <dl class="rech">
+            <div><dt>{t('Value at the exchange')}</dt><dd class="num">CHF {zahl(boerse, 0)}</dd></div>
+            <div><dt>{t('Dealer deduction')}</dt><dd class="num">− CHF {zahl(boerse * (abschlag / 100), 0)}</dd></div>
+            {#if Number(gebuehr) > 0}<div><dt>{t('Fee')}</dt><dd class="num">− CHF {zahl(Number(gebuehr), 0)}</dd></div>{/if}
+            <div class="sum"><dt>{t('A sale brings')}</dt><dd class="num">CHF {zahl(netto, 0)}</dd></div>
+          </dl>
+        </section>
+
+        <GoldReal {goldChf} />
+
+        <div id="entscheidung" data-entscheidung>
+          <h2 class="h2 k-teil">{t('Decision|kurs')}</h2>
+          <Entscheidung {goldChf} />
+        </div>
       </div>
-      <dl class="rech">
-        <div><dt>{t('Value at the exchange')}</dt><dd class="num">CHF {zahl(boerse, 0)}</dd></div>
-        <div><dt>{t('Dealer deduction')}</dt><dd class="num">− CHF {zahl(boerse * (abschlag / 100), 0)}</dd></div>
-        {#if Number(gebuehr) > 0}<div><dt>{t('Fee')}</dt><dd class="num">− CHF {zahl(Number(gebuehr), 0)}</dd></div>{/if}
-        <div class="sum"><dt>{t('A sale brings')}</dt><dd class="num">CHF {zahl(netto, 0)}</dd></div>
-      </dl>
-    </section>
-
-    <GoldReal {goldChf} />
-
-    <div id="entscheidung" data-entscheidung>
-      <h2 class="h2 k-teil">{t('Decision|kurs')}</h2>
-      <Entscheidung {goldChf} />
-    </div>
+    </Cols>
   {:else}
     <section class="card k-card" data-quellen>
       <h2>{t('Where the prices come from')}</h2>
@@ -235,7 +251,17 @@
   .kurse {
     display: grid;
     gap: var(--sp-4);
-    max-width: 720px;
+    max-width: var(--w-text);
+  }
+  /* Start and Gold fill a wide window with two columns (Cols); the other views stay as wide as a text */
+  .kurse.breit {
+    max-width: none;
+  }
+  .k-spalte {
+    display: grid;
+    gap: var(--sp-4);
+    align-content: start;
+    min-width: 0;
   }
   .kseg {
     margin: var(--sp-2) 0;

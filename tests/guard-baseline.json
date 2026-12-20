@@ -1742,9 +1742,6 @@
     "src/pages/Karte.svelte": {
       "breite": 1
     },
-    "src/pages/Kurse.svelte": {
-      "breite": 1
-    },
     "src/pages/Lend.svelte": {
       "dichte": 1
     },
