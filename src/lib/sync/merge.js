@@ -123,8 +123,33 @@ export function mergeIdList(newer, older) {
   return { ...newer, value: [...a, ...rest] };
 }
 
+/**
+ * «Deine Abfragen» (setting abfragen; Noah 20.12.2026: his choices were gone in every backup since 22.11., the list stood on the
+ * standard twice, 22.11. and 18.12.): a device whose list was just made new (ensureConfig: only `since`) must never replace the list
+ * another device really changed. Per question the newer one wins, the questions and own questions only one side has stay, the
+ * start time is the older one, and a new list (nothing changed) gives way completely.
+ */
+export function mergeAbfragen(newer, older) {
+  const a = obj(newer?.value);
+  const b = obj(older?.value);
+  const sameKeys = (k) => ({ ...obj(b[k]), ...obj(a[k]) });
+  const own = [...list(a.own)];
+  for (const x of list(b.own)) if (x && !own.some((y) => y?.id === x.id)) own.push(x);
+  const value = { ...b, ...a, q: sameKeys('q'), own };
+  for (const k of ['names', 'moved', 'areaNames']) if (Object.keys(sameKeys(k)).length) value[k] = sameKeys(k);
+  const gone = [...new Set([...list(a.gone), ...list(b.gone)])];
+  if (gone.length) value.gone = gone;
+  for (const k of ['order', 'roundOrder']) value[k] = Object.keys(obj(a[k])).length ? a[k] : (b[k] ?? a[k]);
+  for (const k of ['rounds', 'areaOrder', 'ownAreas']) if (a[k] == null && b[k] != null) value[k] = b[k];
+  const since = [a.since, b.since].filter((x) => typeof x === 'string' && x).sort()[0];
+  if (since) value.since = since;
+  for (const k of Object.keys(value)) if (value[k] === undefined) delete value[k];
+  return { ...newer, value };
+}
+
 const RULES = {
   trips: mergeTrip,
+  'settings:abfragen': mergeAbfragen,
   'settings:training.weeklog': mergeWeeklog,
   'settings:routine': mergeRoutine,
   'settings:wardrobe.everydayKeep': mergeIdList,
