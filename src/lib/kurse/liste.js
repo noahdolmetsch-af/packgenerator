@@ -84,3 +84,17 @@ export function zeilen({ gold = [], smi = [], titel = [], gruppe = '' }) {
   }
   return out;
 }
+
+/**
+ * Your titles first (Kursblick Hintergrund, Befund K5, Noah «1a» 19.12.2026): under «All» the list shows gold, the SMI,
+ * every title you added yourself and every title you hold; the suggestions of the app that you never touched wait in a
+ * closed row below. A filter by group shows all its titles. Up to `rest` suggestions stay in the list (no fold for 3 rows).
+ * in: the rows of zeilen(), gehalten: Set of symbols in your holdings, gruppe: '' (all) | id → { oben, vorschlaege }
+ */
+export function teilen(rows = [], { gehalten = new Set(), gruppe = '', rest = 3 } = {}) {
+  if (gruppe) return { oben: rows, vorschlaege: [] };
+  const vorschlag = (r) => r.kind === 'titel' && String(r.id).startsWith('std-') && !gehalten.has(r.symbol);
+  const vorschlaege = rows.filter(vorschlag);
+  if (vorschlaege.length <= rest) return { oben: rows, vorschlaege: [] };
+  return { oben: rows.filter((r) => !vorschlag(r)), vorschlaege };
+}

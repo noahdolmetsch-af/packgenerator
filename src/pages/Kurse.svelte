@@ -171,7 +171,7 @@
           <div class="kseg">
             <Seg label={t('Chart')} value={chart} options={[{ key: 'gold', name: t('Gold') }, { key: 'smi', name: t('SMI') }]} onchange={(k) => (chart = k)} />
           </div>
-          <Verlauf points={chartPoints} label={chart === 'gold' ? t('Gold in CHF per kg') : t('SMI')} dec={0} />
+          <Verlauf points={chartPoints} label={chart === 'gold' ? t('Gold in CHF per kg') : t('SMI')} dec={0} geschichte />
         </section>
       </div>
     </Cols>
@@ -187,7 +187,7 @@
 
         <section class="k-zeit" data-gold-verlauf>
           <h2 class="h2">{t('Line over {p}', { p: goldName })}</h2>
-          <Verlauf points={ab(goldChf, goldStart)} label={t('Gold in CHF per kg')} />
+          <Verlauf points={ab(goldChf, goldStart)} label={t('Gold in CHF per kg')} geschichte />
         </section>
       </div>
       <div class="k-spalte">

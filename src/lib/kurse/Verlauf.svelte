@@ -7,11 +7,13 @@
    * most 240 points (duenn() keeps the lowest and the highest of every stretch). The period shown is the period chosen.
    */
   import LineChart from '../charts/LineChart.svelte';
+  import Geschichte from './Geschichte.svelte';
+  import { marken as markenVon } from './geschichte.js';
   import { t } from '../i18n.svelte.js';
   import { duenn } from './rechnen.js';
   import { zahl, tagKurz, tagText, tagMitte, vorzeichen } from './format.js';
 
-  let { points = [], label = '', dec = 0, unit = '' } = $props();
+  let { points = [], label = '', dec = 0, unit = '', geschichte = false } = $props();
   const draw = $derived(duenn(points, 240));
   const n = $derived(draw.length);
   const days = $derived(draw.map((p) => p[0]));
@@ -26,6 +28,8 @@
       x: i === 0 ? tagKurz(p[0]) : i === n - 1 ? tagKurz(p[0]) : n > 8 && i === Math.floor((n - 1) / 2) ? tagMitte(p[0], long) : '',
     })),
   );
+  // a few days of market history the line crosses (Kursblick Hintergrund, Idee 4), numbered on the line and explained below
+  const marken = $derived(geschichte ? markenVon(days) : []);
   const series = $derived([{ key: 'k', color: up ? 'var(--accent)' : 'var(--bad)', v: draw.map((p) => p[1]) }]);
   const text = (v) => `${zahl(v, dec)}${unit}`;
   const readout = (i) => {
@@ -44,7 +48,8 @@
 {#if n >= 2}
   <figure class="verlauf" data-verlauf>
     <figcaption class="kv-sr">{t('{label}: from {a} {from} to {b} {to}, lowest {lo}, highest {hi}', { label, a: tagKurz(days[0]), from: zahl(draw[0][1], dec), b: tagKurz(days[n - 1]), to: zahl(draw[n - 1][1], dec), lo: zahl(lo, dec), hi: zahl(hi, dec) })}</figcaption>
-    <LineChart id="kurs" {cols} {series} {readout} {table} {label} height={200} topText={(v) => zahl(v, dec)} hint={t('Point at the line, or touch it and slide, to read the day and the price.')} />
+    <LineChart id="kurs" {cols} {series} {readout} {table} {label} height={200} topText={(v) => zahl(v, dec)} hint={t('Point at the line, or touch it and slide, to read the day and the price.')} marks={marken} />
+    <Geschichte {marken} />
   </figure>
 {/if}
 
