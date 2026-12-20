@@ -7,8 +7,12 @@
   import { Headphones, Pause, Play } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
   import { timer } from '../timer/run.svelte.js';
-  import { pl, toggle } from './player.svelte.js';
-  import { clock } from './player.js';
+  import { onMount } from 'svelte';
+  import { pl, toggle, restoreLast } from './player.svelte.js';
+  import { clock, LAST_FLOAT_HOURS } from './player.js';
+
+  // «Weiterhören, wo ich war» (Noah 20.12.2026): after an update or a new start the item of the last hours comes back, paused at its place
+  onMount(() => void restoreLast({ maxHours: LAST_FLOAT_HOURS }));
 </script>
 
 {#if pl.e}

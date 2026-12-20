@@ -47,7 +47,8 @@
     open = !open;
     if (open) await load();
   }
-  const label = $derived(playing ? t('Pause') : on ? t('Go on') : at > 1 ? t('Go on at chapter {n}', { n: at }) : t('Listen'));
+  // brought back after a new start (pl.restored): it still names the chapter, like before the start
+  const label = $derived(playing ? t('Pause') : on && pl.restored && pl.e.chapter > 1 ? t('Go on at chapter {n}', { n: pl.e.chapter }) : on ? t('Go on') : at > 1 ? t('Go on at chapter {n}', { n: at }) : t('Listen'));
 </script>
 
 <li class="bk" data-book={b.id} data-on={on ? '' : undefined}>
