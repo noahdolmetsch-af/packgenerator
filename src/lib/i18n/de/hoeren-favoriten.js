@@ -11,7 +11,6 @@ export default {
   'Opens the exercise in the tab Exercises; Start begins it': 'Öffnet die Übung im Reiter Übungen; «Start» beginnt sie',
   'Everything you star in Hören lands here. It is part of your backup; the episodes themselves are not.': 'Alles, was du in Hören mit ☆ markierst, landet hier. Es ist im Backup; die Folgen selbst nicht.',
   '«{what}» is no longer under Favourites.': '«{what}» ist nicht mehr unter Favoriten.',
-  '«{what}» is now under Favourites.': '«{what}» ist jetzt unter Favoriten.',
   '«{what}» is one of your favourites. Tap to remove.': '«{what}» ist einer deiner Favoriten. Tippen zum Entfernen.',
   'Keep «{what}» under Favourites': '«{what}» unter Favoriten behalten',
   'One of your favourites. Tap to remove.': 'Einer deiner Favoriten. Tippen zum Entfernen.',
