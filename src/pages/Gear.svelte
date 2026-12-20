@@ -2839,6 +2839,11 @@
   .gmore[open] .gmenu {
     z-index: 80;
   }
+  /* Nachtlauf 20.12.2026: a closed menu takes no space at all. Chrome keeps the content of a closed <details> laid out
+     (::details-content, content-visibility: hidden), and the closed «View» panel then sat outside the phone screen. */
+  .gmore:not([open]) > .gmenu {
+    display: none;
+  }
   .vpanel {
     width: min(380px, calc(100vw - 32px));
     max-height: min(78vh, 640px);
