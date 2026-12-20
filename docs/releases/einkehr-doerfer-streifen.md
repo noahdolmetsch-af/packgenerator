@@ -1,6 +1,6 @@
 # Einkehr: Dörfer, Kaffee und Mittag, ein Streifen entlang der Tour
 
-PR #… · 20.12.2026 · Auftrag: Noah «1-5a» (Thread «Einkehr entlang der ganzen Strecke zeigen»)
+PR #2558 · 20.12.2026 · Auftrag: Noah «1-5a» (Thread «Einkehr entlang der ganzen Strecke zeigen»)
 
 ## Was ist neu
 - Streifen unter den Chips: ein Punkt je Ort entlang der Tour; Tipp auf ein Stück zeigt nur dessen Orte.
