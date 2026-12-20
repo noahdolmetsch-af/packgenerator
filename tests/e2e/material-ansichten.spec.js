@@ -1,6 +1,7 @@
 // Bereich: Material
 // «Material-Ansichten» (Noah 6a-9a): seven fixed views with counts, «Nie gebraucht» in one
 // sentence, the desktop detail column, the item's year on tour; no sideways scroll, 44 px on the phone.
+import { lookButton, pickLook } from './gear-look.js';
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
 import { materialFixture, COUNTS } from './material0472-fixture.js';
@@ -136,8 +137,9 @@ test('the item: its year on tour, the learned rule, the last trips, the lighter 
 test('desktop: cards with the chosen one in the detail column, Cards or List', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'desktop', 'the detail column is for the computer');
   await openGear(page, context, info);
-  // Impeccable runde 2 (Material 2, changed on purpose): no card is chosen at the start; a calm card says what a tap shows
-  await expect(page.getByRole('complementary', { name: 'Teil antippen' })).toBeVisible();
+  // Impeccable runde 2 (Material 2, changed on purpose): no card is chosen at the start
+  // Material einfacher (Noah «1a» 20.12.2026, changed on purpose): no dashed card «Teil antippen» any more, only «Springen zu»
+  await expect(page.getByRole('complementary', { name: 'Teil antippen' })).toHaveCount(0);
   await expect(page.getByRole('complementary', { name: 'Bike computer' })).toHaveCount(0);
   await page.locator('.mcard[data-id="RA01"] .mopen').click();
   const rj = page.getByRole('complementary', { name: 'Rain jacket' });
@@ -148,11 +150,12 @@ test('desktop: cards with the chosen one in the detail column, Cards or List', a
   await expect(page.locator('dialog[open]').getByRole('heading', { name: 'Rain jacket' })).toBeVisible();
   await page.keyboard.press('Escape');
   // the list shows the categories as before; the choice stays after a reload
-  await page.getByRole('group', { name: 'Zeigen als' }).getByRole('button', { name: 'Liste' }).click();
+  // (Material einfacher 20.12.2026, changed on purpose: «Zeigen als» lives in «Sortieren und filtern» on a computer too)
+  await pickLook(page, 'Zeigen als', 'Liste');
   await expect(page.locator('.cards')).toHaveCount(0);
   await expect(page.locator('section.cat').first()).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('group', { name: 'Zeigen als' }).getByRole('button', { name: 'Liste' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(await lookButton(page, 'Zeigen als', 'Liste')).toHaveAttribute('aria-pressed', 'true');
 });
 
 for (const width of [320, 390]) {

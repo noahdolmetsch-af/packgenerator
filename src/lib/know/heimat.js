@@ -497,6 +497,7 @@ const LISTED_HOME = {
   'f.hintquiet': '#/me/look',
   'f.suggestoff': '#/me/look',
   'f.tipweek': '#/',
+  'f.heutelebt': '#/',
   'f.comeback': '#/',
   'f.helpsearch': '#/',
   'f.news': '#/me/news',

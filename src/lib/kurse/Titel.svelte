@@ -16,6 +16,7 @@
   import { t } from '../i18n.svelte.js';
   import Linien from './Linien.svelte';
   import Hintergrund from './Hintergrund.svelte';
+  import Analysen from './Analysen.svelte';
   import { aufHundertAn, umschalten, wirklicherZeitraum, VERLAUF_ZEITRAEUME, MAX_LINIEN } from './vergleich.js';
   import { ladeReihe } from './laden.js';
   import { backBy } from './rechnen.js';
@@ -186,6 +187,8 @@
         {#if voll}<p class="muted small" role="status">{t('At most {n} titles can be compared at once.', { n: MAX_LINIEN })}</p>{/if}
       </div>
     </section>
+
+    <Analysen titel={selbst} {reihen} />
 
     <Hintergrund titel={selbst} {smi} gold={goldChf} />
 

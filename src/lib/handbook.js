@@ -2012,6 +2012,11 @@ const LISTED = {
     steps: ["Open Me › Appearance › Suggestions.", "Switch off an area you do not want.", "A kind (ideas to buy, performance tips, ideas for free time, fitting tools): Me › Calm and personal › Hidden and switched off."],
     example: "Example: «Ideas in Active» off → Active shows no suggested actions.",
   },
+  'f.heutelebt': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['Open Today: the picture stands under the greeting.', 'Sky = the day\'s weather, light = last night.', 'Tap «Weather» or «Night» for the numbers.'],
+    example: 'Example: grey sky with rain, low sun → rain today after a short night.',
+  },
   'f.tipweek': {
     on: null,
     steps: ["Look at the tile «Tip of the week» on Today.", "Tap its button to try it; next Monday a new tip comes."],

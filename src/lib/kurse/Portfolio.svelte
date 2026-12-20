@@ -27,6 +27,7 @@
   import DepotVergleich from './DepotVergleich.svelte';
   import Kosten from './Kosten.svelte';
   import WunschIndex from './WunschIndex.svelte';
+  import DepotIndex from './DepotIndex.svelte';
   import { wunschDepot } from './wunsch.js';
   import Verteilung from './Verteilung.svelte';
   import { meldung } from './meldungen.js';
@@ -344,7 +345,7 @@
     </section>
   {/if}
 
-  {#if wunsch}<WunschIndex {depot} {basis} />{/if}
+  {#if wunsch}<WunschIndex {depot} {basis} />{:else}<DepotIndex {depot} {basis} {wert} />{/if}
 
   <Kosten {depot} />
 

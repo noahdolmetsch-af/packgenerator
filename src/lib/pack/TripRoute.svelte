@@ -12,6 +12,7 @@
    */
   import { SPEED_KMH, CLIMB_MH } from '../route.js';
   import { readRouteFile, routeFromGpx, splitRoute } from '../route/fromgpx.js'; // «Neue Quellen» 20.10.2026: with the GPX waypoints
+  import { rwgpsSource } from '../route/quelle.js';
   import RouteCheck from '../route/RouteCheck.svelte';
   import RouteKnown from '../route/RouteKnown.svelte'; // S3 «Route kennt deine Erfahrung»
   import RwgpsLink from '../sources/RwgpsLink.svelte';
@@ -81,7 +82,7 @@
   // The route start becomes the weather place when there is none yet.
   const useRoute = (route) => onchange((tr) => ({ route, ...(tr.place ? {} : { place: { name: route.name ? t('Start of {name}', { name: route.name }) : t('Route start'), ...route.start } }) }));
   // «Neue Quellen» 20.10.2026: the GPX of a Ride with GPS link, read like a file (RwgpsLink shows a thrown message)
-  const fromLink = (text, file) => ((routeMsg = ''), offer(routeFromGpx(text, file)));
+  const fromLink = (text, file, ref) => ((routeMsg = ''), offer(routeFromGpx(text, file, rwgpsSource(ref))));
   // Touren-Ideen 41 «Route prüfen»: jumps, loops or missing heights → the hints first, the person decides
   let pending = $state.raw(null); // { route, check }
   function offer(r) {

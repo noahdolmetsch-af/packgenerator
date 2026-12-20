@@ -207,6 +207,7 @@ const LISTED = {
   'f.hintquiet': ['Tap «Not today» under a hint on three different days.', 'Answer «Make this hint quieter?» with «Yes, quieter» or «Keep it».', 'Switch a kind back on later under Me › Look › Suggestions.'],
   'f.suggestoff': ["Open Me › Appearance.", "Go to «Suggestions».", "Switch off an area; kinds: under Hidden and switched off."],
   'f.tipweek': ["Open Today.", "Look at «Tip of the week».", "Tap its button to try it."],
+  'f.heutelebt': ['Open Today: the picture stands under the greeting.', 'Sky = the day\'s weather, light = last night.', 'Tap «Weather» or «Night» for the numbers.'],
   'f.comeback': ["Come back after three weeks away.", "Read «Welcome back».", "Tap a line to go there."],
   'f.tripalert': ["Plan a trip with its start place.", "From five days before it, a warning for its days and place shows as a line on the trip.", "Tap «Read more» for the details."],
   'f.helpsearch': ["Open the search.", "Type your question in your own words.", "Under «Fits your question» tap the function, or the meaning you mean."],
