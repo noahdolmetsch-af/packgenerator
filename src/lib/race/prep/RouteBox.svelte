@@ -7,7 +7,10 @@
   import { Upload, MapPin, CloudDownload, Trash2 } from '@lucide/svelte';
   import RaceBox from '../RaceBox.svelte';
   import { db } from '../../db.js';
-  import { readSectorFiles, sectorCheckpoints, parseWaypoints, ownPois, tripRouteOf, biggestGaps } from '../files.js';
+  import { readSectorFiles, parseWaypoints, ownPois, biggestGaps } from '../files.js';
+  import { keepRouteFiles, isUserCheckpoint as isUser } from '../routefiles.js';
+  import { runs, bookAfterRoute } from '../../routenbuch/autorun.svelte.js';
+  import { raceHref } from '../parts.js';
   import { fetchPois, POI_KINDS } from '../outside.js';
   import { keepRoute, ALL_KM } from '../../orte/strecke.js';
   import { putRace } from '../store.js';
@@ -34,7 +37,9 @@
     bike: 'No bike shop for {km} km: km {from}–{to}',
   };
   const holes = $derived(ctx.route?.km && ctx.pois.length ? biggestGaps(ctx.pois, ctx.route.km).filter((g) => g.km >= 40) : []);
-  const isUser = (c) => !String(c.id ?? '').startsWith('sec');
+  // the route book makes itself from a route you load here (Noah 20.12.2026 «ja»): 'started' | 'own' (your own book file stays)
+  let book = $state('');
+  const run = $derived(runs[ctx.trip.id]);
 
   async function loadRoute(e) {
     const input = e.currentTarget;
@@ -49,14 +54,9 @@
         return;
       }
       gaps = res.gaps;
-      const oldTrip = ctx.trip.route ?? null;
-      const id = ctx.trip.id;
-      const before = await ctx.save((s) => ({ ...s, route: res.route, checkpoints: [...sectorCheckpoints(res.route), ...(s.checkpoints ?? []).filter(isUser)] }));
-      await db.trips.update(id, { route: tripRouteOf(res.route, ctx.trip.title) });
-      offerDone(tn(files.length, 'Route loaded from {n} file: {km} km.', 'Route loaded from {n} files: {km} km.', { km: num(Math.round(res.route.km)) }), async () => {
-        await putRace(id, before);
-        await db.trips.update(id, { route: oldTrip });
-      });
+      const undo = await keepRouteFiles(ctx.trip.id, ctx.trip.title, res);
+      offerDone(tn(files.length, 'Route loaded from {n} file: {km} km.', 'Route loaded from {n} files: {km} km.', { km: num(Math.round(res.route.km)) }), undo);
+      book = await bookAfterRoute(ctx.trip.id, res.route, ctx.trip.title);
     } catch (err) {
       console.error(err);
       msg = t('These files could not be read. Are they GPX files?');
@@ -175,6 +175,14 @@
         </table>
       </div>
       <p class="rc-note">{t('Each sector end is a checkpoint (see Strategy). Your own checkpoints stay.')}</p>
+    {/if}
+    {#if book === 'started' && run}
+      <p class="rc-note" role="status" data-race-book-auto>
+        {run.running ? t('The route book makes itself from this route: places part {n} of {m}.|buch', { n: num(Math.min(run.done + 1, run.total || 1)), m: num(run.total || 1) }) : run.error ? t('The route book has height, climbs and time plan. The places follow with «Load the rest» in the route book.|buch') : t('The route book is made from this route.|buch')}
+        <a href={raceHref(ctx.trip.id, 'routenbuch')}>{t('To the route book|buch')}</a>
+      </p>
+    {:else if book === 'own'}
+      <p class="rc-note" data-race-book-own>{t('Your own route book file stays as it is.|buch')} <a href={raceHref(ctx.trip.id, 'routenbuch')}>{t('To the route book|buch')}</a></p>
     {/if}
     {#each gaps as g, i (i)}
       <p class="rc-warn">{t('Gap of {km} km after «{name}»: the next file does not start where this one ends.', { km: num(g.km), name: g.after })}</p>
