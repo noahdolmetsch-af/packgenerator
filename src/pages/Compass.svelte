@@ -15,7 +15,7 @@
   import { liveQuery } from 'dexie';
   import AreaIntro from '../lib/intro/AreaIntro.svelte'; // «Anleitungen überall»: the guide of this page (lib/guides.js)
   import { db } from '../lib/db.js';
-  import { COMPASS_KEY, compassOf, boxName, addBox, renameBox, deleteBox, entriesOf, addEntry, editEntry, removeEntry, moveEntry, newGoal, entryToGoal } from '../lib/compass.js';
+  import { COMPASS_KEY, compassOf, boxName, addBox, renameBox, deleteBox, entriesOf, addEntry, editEntry, removeEntry, moveEntry, newGoal, entryToGoal, jobGoal, JOB_WEEKS } from '../lib/compass.js';
   import { sortable } from '../lib/ui/sortable.js';
   import SortGrip from '../lib/ui/SortGrip.svelte';
   import SortArrows from '../lib/ui/SortArrows.svelte';
@@ -23,6 +23,8 @@
   import GroupDeleteSheet from '../lib/ui/GroupDeleteSheet.svelte';
   import DateInput from '../lib/ui/DateInput.svelte';
   import { askDelete, deleteWithUndo } from '../lib/ui/ask.js';
+  import { offerDone } from '../lib/ui/rename.svelte.js';
+  import { localDay } from '../lib/localday.js';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import GoalCard from '../lib/compass/GoalCard.svelte';
   import GoalCheck from '../lib/compass/GoalCheck.svelte';
@@ -48,6 +50,13 @@
     await save({ ...c, goals: [newGoal({ title: goalTitle, due: goalDue }), ...c.goals] });
     goalTitle = '';
     goalDue = '';
+  }
+  // «Jobsuche» as a ready goal (Noah «1-5a» 19.12.2026, Frage 3a): one tap, then it is your goal like any other (Undo for 8 seconds)
+  const hasJob = $derived(c.goals.some((g) => !g.done && g.title === t('Find a new job')));
+  async function addJob() {
+    const g = jobGoal(localDay(), t);
+    await save({ ...c, goals: [g, ...c.goals] });
+    offerDone(t('"{name}" added.', { name: g.title }), () => save({ ...c, goals: c.goals.filter((x) => x.id !== g.id) }));
   }
   const putGoal = (g) => save({ ...c, goals: c.goals.some((x) => x.id === g.id) ? c.goals.map((x) => (x.id === g.id ? g : x)) : [g, ...c.goals] });
   async function removeGoal(id) {
@@ -104,6 +113,7 @@
       <button type="submit" class="btn hi"><Plus size={16} aria-hidden="true" />{t('Add goal')}</button>
       {#if goalMsg}<p class="err" role="alert">{goalMsg}</p>{/if}
     </form>
+    {#if !hasJob}<p class="ich-hs tpl"><button type="button" class="btn btn-link" onclick={addJob} data-goal-job>{t('Ready goal: job search ({n} weeks, 2 applications a week)', { n: JOB_WEEKS })}</button></p>{/if}
     <div class="goals">
       {#each openGoals as g (g.id)}<GoalCard goal={g} onchange={putGoal} onremove={removeGoal} />{/each}
     </div>

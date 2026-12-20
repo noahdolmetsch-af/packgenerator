@@ -35,7 +35,7 @@
   import { loadWerte, saveZones } from '../review/actdata.js';
   import { loadReview } from '../review/load.js';
   import { tripFacts } from '../review/rueckblick.js';
-  import { homeTrips } from '../home/heute.js';
+  import { listTrips } from '../touren/aufraeumen.js';
   import { plannedRidden, monthly, withUploads, usualSurface, surfaceName, surfaceOf, SURFACES } from '../review/werte.js';
   import { updateEntry } from '../kmbookdb.js';
   import PaceGrid from './PaceGrid.svelte';
@@ -67,7 +67,7 @@
   /* ---- SN2+ SN2h/SN2i: bikes, surfaces, planned and ridden, the months ---- */
   const werteQ = liveQuery(async () => ({ ...(await loadWerte(db)), review: await loadReview(db) }));
   const W = $derived($werteQ ?? null);
-  const facts = $derived(W ? tripFacts({ ...W.review, trips: homeTrips(W.review.trips), today: localDay() }) : []);
+  const facts = $derived(W ? tripFacts({ ...W.review, trips: listTrips(W.review.trips), today: localDay() }) : []);
   const pr = $derived(plannedRidden(facts));
   const months = $derived(W ? monthly({ rides: withUploads(W.rides, W.review.rides), entries: W.entries, bounds: W.zones?.bounds ?? null, today: localDay() }) : []);
   const bikeById = $derived(Object.fromEntries((W?.bikes ?? []).map((b) => [b.id, b])));

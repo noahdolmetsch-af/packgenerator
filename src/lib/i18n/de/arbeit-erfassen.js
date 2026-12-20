@@ -1,0 +1,28 @@
+// Arbeit erfassen (Noah «1-5a» 19.12.2026, Frage 3a, Thread «Lücken in meinen Daten erfassen»)
+export default {
+  'Work|act': 'Arbeit',
+  'Briefcase|icon': 'Mappe',
+  'Demanding day': 'Strenger Tag',
+  'more than {v} of work': 'mehr als {v} Arbeit',
+  work: 'Arbeit',
+  'a demanding day (above {v})': 'einem strengen Tag (über {v})',
+  'Your hours of work are compared with the sleep, HRV and resting pulse of the night after and with your mood and battery: the ticks of the activity «Work», appointments whose title holds one of your words, and your fixed tennis lessons.':
+    'Deine Arbeitszeit wird mit Schlaf, HFV und Ruhepuls der Nacht danach und mit Stimmung und Akku verglichen: die Haken der Aktivität «Arbeit», Termine, deren Titel eines deiner Wörter enthält, und deine festen Tennis-Lektionen.',
+  'Last 7 days: {d} on {n}': 'Letzte 7 Tage: {d} an {n}',
+  '{n} day|work': '{n} Tag',
+  '{n} days|work': '{n} Tagen',
+  'ticks {d}': 'Haken {d}',
+  'calendar {d}': 'Kalender {d}',
+  'lessons {d}': 'Lektionen {d}',
+  'No hours of work in the last 7 days yet.': 'In den letzten 7 Tagen noch keine Arbeitszeit.',
+  'Your fixed tennis lesson counts on its weekday.': 'Deine feste Tennis-Lektion zählt an ihrem Wochentag.',
+  'Your {n} fixed tennis lessons count on their weekday.': 'Deine {n} festen Tennis-Lektionen zählen an ihrem Wochentag.',
+  'Words in the calendar, separated by commas': 'Wörter im Kalender, mit Komma getrennt',
+  'Words in the calendar: {w}': 'Wörter im Kalender: {w}',
+  'Tick work in Aktiv, with its duration ›': 'Arbeit in Aktiv abhaken, mit Dauer ›',
+  'New activity «Work»': 'Neue Aktivität «Arbeit»',
+  'Find a new job': 'Neue Stelle finden',
+  'Update the CV and the profile': 'Lebenslauf und Profil aktualisieren',
+  'Send 2 applications (week {n})': '2 Bewerbungen schicken (Woche {n})',
+  'Ready goal: job search ({n} weeks, 2 applications a week)': 'Fertiges Ziel: Jobsuche ({n} Wochen, 2 Bewerbungen pro Woche)',
+};

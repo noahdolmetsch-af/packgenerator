@@ -434,6 +434,7 @@
       <a class="btn btn-link sm" href="#/flow/training" data-wp-to-training>{t('To your week in Training')}<ChevronRight size={16} aria-hidden="true" /></a>
       <a class="btn btn-link sm" href="#/flow" data-wp-to-goals>{t('Your week goals on Active')}<ChevronRight size={16} aria-hidden="true" /></a>
       <a class="btn btn-link sm" href="#/week" data-wp-to-week>{t('Plan the week with the weather')}<ChevronRight size={16} aria-hidden="true" /></a>
+      <a class="btn btn-link sm" href="#/me/idealwoche" data-wp-to-ideal>{t('My ideal week from my data')}<ChevronRight size={16} aria-hidden="true" /></a>
     </nav>
   {/if}
 </div>

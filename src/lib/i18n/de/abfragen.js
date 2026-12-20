@@ -84,6 +84,7 @@ export default {
   'How calmly does your heart beat in the morning?': 'Wie ruhig schlägt dein Herz am Morgen?',
   'How well did you eat: gourmet, petrol station or forgotten?': 'Wie gut hast du gegessen: Gourmet, Tankstelle oder vergessen?',
   'Did you eat late yesterday, after 9 pm?': 'Hast du gestern spät gegessen, nach 21 Uhr?',
+  'How demanding was your day: easy-going or full throttle?': 'Wie streng war dein Tag: gemütlich oder Vollgas?',
   'How was your sleep this week overall?': 'Wie war dein Schlaf diese Woche insgesamt?',
   'How many hours did a screen look at you today?': 'Wie viele Stunden hat dich heute ein Bildschirm angeschaut?',
 

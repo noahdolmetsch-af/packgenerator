@@ -81,7 +81,7 @@
       case 'check':
         return r.state === 'empty' ? t('No answer yet') : [r.last ? t('last answer {day}', { day: when(r.last) }) : '', tn(r.n, '{n} answer', '{n} answers')].filter(Boolean).join(' · ');
       case 'touren':
-        return r.state === 'empty' ? t('No tour yet') : [tn(r.n, '{n} tour', '{n} tours'), t('{n} with a debrief', { n: r.n - r.gap.without })].join(' · ');
+        return r.state === 'empty' ? t('No tour yet') : [tn(r.n, '{n} tour in total', '{n} tours in total'), t('{n} with a debrief', { n: r.n - r.gap.without })].join(' · ');
       case 'velos':
         return r.state === 'empty' ? t('No bike yet') : [tn(r.n, '{n} bike', '{n} bikes'), tn(r.gap.maintenance, '{n} care entry', '{n} care entries')].join(' · ');
       case 'wetter':

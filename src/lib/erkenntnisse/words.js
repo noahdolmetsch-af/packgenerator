@@ -1,7 +1,7 @@
 import { dauer } from '../dauer.js';
 
 /** Values that are hours (sleep, sunshine, daylight) are written like every time of the app: «5 h 30», never «5.5 h» (dauer.js). */
-const HOURS = new Set(['sleepH', 'sunH', 'lightH']);
+const HOURS = new Set(['sleepH', 'sunH', 'lightH', 'work']);
 export const isHours = (key) => HOURS.has(key);
 /** A value of `key` as the page writes it: hours through dauer(), the rest through the caller's number format. */
 export const valOf = (v, key, x) => (HOURS.has(key) ? dauer(Number(x) * 60) : v(x));
@@ -26,6 +26,10 @@ export function xText(t, v, ownName, key, cut) {
   if (key === 'rainMm') return cut ? t('more than {v} mm of rain', { v: v(cut) }) : t('rain');
   if (key === 'evts') return cut ? t('more than {v} appointments', { v: v(cut) }) : t('appointments');
   if (key === 'hrv') return t('an HRV above {v}', { v: v(cut) });
+  if (key === 'work') return cut ? t('more than {v} of work', { v: valOf(v, key, cut) }) : t('work');
+  if (key === 'strain') return t('a demanding day (above {v})', { v: v(cut) });
+  if (key === 'eat') return t('eating well (above {v})', { v: v(cut) });
+  if (key === 'late') return t('a late meal the evening before');
   // own questions and activities keep the text the user typed (never through t())
   if (key.startsWith('own:')) return t('«{name}» above {v}', { name: ownName(key), v: v(cut) });
   if (key.startsWith('act:')) return ownName(key);

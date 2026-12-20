@@ -318,6 +318,7 @@ const LISTED = {
   'f.people': ['Open Me › Everyday life › Not seen for a while.', 'Tap «Add a person» and choose how often.', 'After you met: «Seen today».'],
   'f.abroad': ['Open a trip, Plan, and choose its country.', 'Below the country: emergency numbers, travel insurance and the currency.', 'Tap «Change» to set your own numbers for that country.'],
   'f.insights': ['Open Me › Insights.', 'Read the sentences: what goes together in your last 90 days.', 'Pairs with fewer than 14 days say «still collecting days».'],
+  'f.idealwoche': ['Open Auswerten › Good for you › My ideal week.', 'Read your week day by day and under «Why like this» the numbers behind it.', 'Tap «Into my week plan»; Undo brings the old plan back.'],
   'f.timer': ['Open «What the app can do» › Timer, or search «Timer».', 'Choose a kind and a time, tap «Start».', 'Open «Log» to add a note.'],
   // v0.136.0 «Inhalte Flow» + «Wusstest du» (HOWTO added in Paket 2; the PR came before «So geht's»)
   'f.pagetips': ['Open Aktiv › Heute: the tip of the day is under the title.', 'Tap «All tips ›» to switch single tips on or off.', 'At the page end, open «What the app can do here».'],

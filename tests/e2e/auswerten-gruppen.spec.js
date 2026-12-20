@@ -44,8 +44,9 @@ test('AG-1 Auswerten has five tabs (Stand, Wochenblick, Verlauf, Gut tut, Erreic
   await expect(chips.locator('a[data-sub]')).toHaveCount(5); // Verlauf: Verlauf, Form, Körperwerte, Gewicht, Eigenes Diagramm (Noah «2a» 13.12.2026: five instead of ten)
   await expect(chips.locator('a[data-sub="verlauf"]')).toHaveAttribute('aria-current', 'page');
   await page.goto('./#/me/wohl');
-  await expect(chips.locator('a[data-sub]')).toHaveCount(6); // Gut tut: Was mir gut tut, Zusammenhänge, Was die App weiss, Ideen, Wi gaht's?, Antworten ausgewertet
+  await expect(chips.locator('a[data-sub]')).toHaveCount(7); // Gut tut: Was mir gut tut, Ideale Woche (Noah «1-5a» 19.12.2026), Zusammenhänge, Was die App weiss, Ideen, Wi gaht's?, Antworten ausgewertet
   await expect(chips.locator('a[data-sub="weiss"]')).toHaveCount(1);
+  await expect(chips.locator('a[data-sub="idealwoche"]')).toHaveCount(1);
   await expect(chips.locator('a[data-sub="wohl"]')).toHaveAttribute('aria-current', 'page');
   await noSideScroll(page);
   expect(errors).toEqual([]);

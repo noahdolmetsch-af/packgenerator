@@ -118,13 +118,13 @@ describe('Auswerten in five tabs by question', () => {
     expect(subs.start).toEqual(['heute', 'fragen', 'quellen']); // «Auswerten neu» (Noah 24.11.2026): «Heute» is the first chip; «3a» 13.12.2026: data sources instead of the Overview
     expect(subs.rides).toEqual(['woche', 'sportjahr', 'rides']);
     expect(subs.verlauf).toEqual(['verlauf', 'form', 'body', 'weight', 'analyse']); // «2a» 13.12.2026: five chips instead of ten
-    expect(subs.good).toEqual(['wohl', 'insights', 'weiss', 'ideen', 'history', 'ticks']);
+    expect(subs.good).toEqual(['wohl', 'idealwoche', 'insights', 'weiss', 'ideen', 'history', 'ticks']); // «Meine ideale Woche» (Noah «1-5a» 19.12.2026)
     expect(subs.reached).toEqual(['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap', 'learned']); // «Vereinfachen» 2 (Noah 01.12.2026)
   });
   it('no page of the old eighteen tabs is lost or stands twice', () => {
     const shown = all.flatMap((x) => x.subs.map((s) => s.key));
     expect(new Set(shown).size).toBe(shown.length);
-    expect([...shown].sort()).toEqual(['analyse', 'fragen', 'form', 'body', 'rides', 'ticks', 'history', 'wohl', 'weiss', 'ideen', 'insights', 'weight', 'milestones', 'heatmap', 'neuland', 'gipfel', 'learned', 'year', 'quellen', 'sportjahr', 'challenges', 'heute', 'woche', 'verlauf'].sort());
+    expect([...shown].sort()).toEqual(['analyse', 'fragen', 'form', 'body', 'rides', 'ticks', 'history', 'wohl', 'weiss', 'ideen', 'insights', 'weight', 'milestones', 'heatmap', 'neuland', 'gipfel', 'learned', 'year', 'quellen', 'sportjahr', 'challenges', 'heute', 'woche', 'verlauf', 'idealwoche'].sort()); // + «Meine ideale Woche» (Noah «1-5a» 19.12.2026)
     // the Overview has no chip any more, but its address still belongs to the tab Stand (it is lit there)
     expect(all[0].match('#/auswerten/uebersicht')).toBe(true);
   });
@@ -152,6 +152,8 @@ describe('Auswerten: Heute is the start, the old overview moved', () => {
     // «Gut tut» (Noah «2a» 13.12.2026)
     expect(subOf('analysis', '#/me/wohl')?.key).toBe('wohl');
     expect(PLACE_TABS.analysis.find((x) => x.match('#/me/wohl'))?.key).toBe('good');
+    expect(subOf('analysis', '#/me/idealwoche')?.key).toBe('idealwoche');
+    expect(PLACE_TABS.analysis.find((x) => x.match('#/me/idealwoche'))?.key).toBe('good');
     expect(PLACE_TABS.analysis.find((x) => x.key === 'rides').href).toBe('#/auswerten/woche');
     const tab = PLACE_TABS.analysis[0];
     expect(tab.href).toBe('#/auswerten');

@@ -1173,6 +1173,11 @@ const LISTED = {
     steps: ['Tap a row of «What does me good» on Today to tick it off; a second tap takes it back.', '«Change list» adds, renames, sorts or deletes items, with their days and a time.'],
     example: 'Example: «A walk» ticked 12 days in a row → the tile shows the flame with 12 days.',
   },
+  'f.idealwoche': {
+    on: 'Nothing to switch on; it needs a few months of nights from your watch and your recorded sports.',
+    steps: ['Open Auswerten › Good for you › My ideal week.', 'Read the seven days and under «Why like this» each rule with «Where does the number come from?».', 'Tap «Into my week plan»: the rest day becomes a fixed day, the long ride your first wish for «Bike outdoors»; Undo goes back.'],
+    example: 'Example: «In bed by 22:30: you slept 7 h 40 min; on your latest nights only 5 h 50 min.»',
+  },
   'f.insights': {
     on: null,
     steps: ['Open Me › Insights: every pair with at least 14 days of both values says in one sentence what goes together.', 'Me › Your questions › Analysis shows the strongest three and leads to all of them.', 'Weather, calendar appointments and own number questions are compared too; each own question can be switched off.'],

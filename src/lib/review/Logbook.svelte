@@ -21,7 +21,7 @@
   import { loadReview } from './load.js';
   import { tripFacts } from './rueckblick.js';
   import { logEntries, logYears, logAreas, logFilter } from './logbook.js';
-  import { homeTrips } from '../home/heute.js';
+  import { listTrips } from '../touren/aufraeumen.js';
   import { rideTime, n0, temps, dates, rainText, DASH } from './fmt.js';
   import { domainName } from '../domains.js';
   import { openTrip } from '../nav.js';
@@ -49,7 +49,7 @@
   const today = localDay();
   const dataQ = liveQuery(async () => ({ ...(await loadReview(db)), events: await db.events.toArray(), notes: await db.notes.toArray() }));
   const data = $derived($dataQ ?? null);
-  const facts = $derived(data ? tripFacts({ ...data, trips: homeTrips(data.trips), today }) : []);
+  const facts = $derived(data ? tripFacts({ ...data, trips: listTrips(data.trips), today }) : []);
   const entries = $derived(data ? logEntries({ facts, events: data.events, debriefs: data.debriefs, notes: data.notes }) : []);
   // SN2: the state of every trip row, the chips per state and the missing debriefs
   const states = $derived(data ? factStates(facts, { debriefs: data.debriefs, rides: data.rides, today }) : {});

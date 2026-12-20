@@ -4,6 +4,8 @@
    * «Soll ich dich in Zukunft erinnern?» on top of the next page, in the page so it never covers a button (1a). The time comes from the
    * history (3a); «Nein danke» asks again after 30 days (2a), «Nie fragen» never. Everything is a
    * suggestion: each chip can be deselected, and Ich › Erinnerungen changes or switches it off later.
+   * Quiet (Noah 20.12.2026, find B10 of the ski click test «Content first»): the card is one short block, the question and the times it would
+   * set in one line, the answers under it; the chips to change the times open only with «Change the times».
    */
   import { Bell, Check, X } from '@lucide/svelte';
   import { t, locale } from '../i18n.svelte.js';
@@ -22,6 +24,7 @@
   let times = $state({});
   // ER2 care: one way
   let way = $state('km');
+  let edit = $state(false); // the chips to change the times are closed until asked for
   let saved = $state(null); // { undo } for «Rückgängig»
   let savedTimer;
 
@@ -38,13 +41,14 @@
     picked = Object.fromEntries((o.steps ?? []).map((s) => [s.key, true]));
     times = Object.fromEntries((o.steps ?? []).map((s) => [s.key, s.at]));
     way = 'km';
+    edit = false;
   });
 
   const dayName = (wd) => new Date(Date.UTC(2026, 9, 12 + wd, 12)).toLocaleDateString(locale(), { weekday: 'short', timeZone: 'UTC' });
   const dayOf = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'short', timeZone: 'UTC' });
   const rhythmLabel = (r) => (r.every === 'day' ? t('Every day {time}', { time: r.at }) : t('Every {day} {time}', { day: dayName(r.weekday), time: r.at }));
   const why = (r, name) =>
-    r.every === 'day' ? t('You did {name} on {n} of the last 7 days.', { name, n: r.seen }) : r.seen >= 2 ? t('You did {name} on {n} {day}s in the last 3 weeks.', { name, n: r.seen, day: dayName(r.weekday) }) : t('A suggestion: change the time as you like.');
+    r.every === 'day' ? t('You did {name} on {n} of the last 7 days.', { name, n: r.seen }) : r.seen >= 2 ? t('You did {name} on {n} {day}s in the last 3 weeks.', { name, n: r.seen, day: dayName(r.weekday) }) : '';
   const STEP = { pack: 'Pack', charge: 'Charge', weather: 'Weather' };
   const STEP_TEXT = {
     pack: (n) => t('{trip}: pack', { trip: n }),
@@ -56,6 +60,14 @@
     ['month', 'Every month'],
     ['rain', 'After rain'],
   ];
+
+  /** What a «Yes» would set, in one line (the times the chips below would change). */
+  const summary = (o) =>
+    o.kind === 'activity'
+      ? other && time ? rhythmLabel({ ...o.rhythm, at: time }) : earlier ? `${rhythmLabel(o.rhythm)} · ${t('1 h before')} ${hourBefore(o.rhythm.at)}` : rhythmLabel(o.rhythm)
+      : o.kind === 'trip'
+        ? o.steps.filter((s) => picked[s.key]).map((s) => `${t(STEP[s.key])} ${dayOf(s.day)} ${times[s.key]}`).join(' · ')
+        : t(WAYS.find((w) => w[0] === way)?.[1] ?? 'After 300 km');
 
   async function yes() {
     const today = localDay();
@@ -85,11 +97,13 @@
         <span class="ib" aria-hidden="true"><Bell size={20} /></span>
         <span class="tx">
           <b id="rmc-h">{o.kind === 'trip' ? t('Shall I remind you before the trip?') : o.kind === 'care' ? t('Remind you again when it is due?') : t('Shall I remind you in future?')}</b>
-          <small>{o.kind === 'activity' ? why(o.rhythm, o.act.name) : o.kind === 'trip' ? t('Pack, charge, check the weather.') : t('Lube the chain: every 300 km or after a ride in the rain.')}</small>
+          {#if o.kind !== 'activity' || why(o.rhythm, o.act.name)}<small>{o.kind === 'activity' ? why(o.rhythm, o.act.name) : o.kind === 'trip' ? t('Pack, charge, check the weather.') : t('Lube the chain: every 300 km or after a ride in the rain.')}</small>{/if}
+          <small class="sum" data-rmc-sum>{summary(o)}</small>
         </span>
         <button type="button" class="x" onclick={closeOffer} aria-label={t('Close')}><X size={20} aria-hidden="true" /></button>
       </div>
 
+      {#if edit}
       <div class="chips">
         {#if o.kind === 'activity'}
           <button type="button" class="chip" aria-pressed={!other} onclick={() => (other = false)}>{rhythmLabel(o.rhythm)}</button>
@@ -110,6 +124,9 @@
           {#each o.steps.filter((s) => picked[s.key]) as s (s.key)}<label><span>{t(STEP[s.key])}</span><input class="inp time" type="time" bind:value={times[s.key]} /></label>{/each}
         </div>
       {/if}
+      <p class="why">{o.kind === 'trip' ? t('All are chosen, each one can be deselected.') : o.kind === 'care' ? t('The km come from Strava or your counter.') : t('The app asks this once per thing. Change or switch it off under Me › Reminders.')}</p>
+      <button type="button" class="lnk start" onclick={() => declineOffer('never')}>{t('Never ask')}</button>
+      {/if}
 
       {#if saved}
         <p class="done" role="status"><Check size={16} aria-hidden="true" />{t('Reminder saved.')} <button type="button" class="lnk" onclick={undoSaved}>{t('Undo')}</button></p>
@@ -118,10 +135,9 @@
           <!-- Paket E CI: the card sits on top of another page, whose main button stays the only orange one (guard rule) -->
           <button type="button" class="btn" onclick={yes}>{t('Yes, remind me')}</button>
           <button type="button" class="lnk" onclick={() => declineOffer('no')}>{t('No thanks')}</button>
-          <button type="button" class="lnk" onclick={() => declineOffer('never')}>{t('Never ask')}</button>
+          <button type="button" class="lnk" aria-expanded={edit} data-rmc-edit onclick={() => (edit = !edit)}>{edit ? t('Close the times') : t('Change the times')}</button>
         </div>
       {/if}
-      <p class="why">{o.kind === 'trip' ? t('All are chosen, each one can be deselected.') : o.kind === 'care' ? t('The km come from Strava or your counter.') : t('The app asks this once per thing. Change or switch it off under Me › Reminders.')}</p>
     </section>
   {/key}
 {:else if saved}
@@ -165,7 +181,12 @@
     font-size: var(--fs-sub);
   }
   .tx small {
+    display: block;
     color: var(--ink-2);
+  }
+  .tx small.sum {
+    color: var(--ink);
+    font-weight: 600;
   }
   .x {
     display: grid;
@@ -236,6 +257,9 @@
     font: inherit;
     text-decoration: underline;
     cursor: pointer;
+  }
+  .start {
+    align-self: flex-start;
   }
   .why {
     margin: 0;

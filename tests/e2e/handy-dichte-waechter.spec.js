@@ -16,6 +16,8 @@ const ADRESSEN = [
   '#/', '#/week', '#/trips', '#/auswerten', '#/bikes', '#/quick', '#/pack', '#/gear', '#/me', '#/flow', '#/wetter',
   // die schlechtesten laut Messung vom 06.12.2026 (Ich › Telefon, Tourenpass, Ich › Tennis, Blöcke, Velo-Inspektion)
   '#/me/phone', '#/debrief/tourenpass', '#/me/tennis', '#/blocks', '#/bikes?tab=care&view=inspect',
+  // «Meine ideale Woche» (Noah «1-5a» 19.12.2026)
+  '#/me/idealwoche',
 ];
 const BREITEN = [390, 330];
 const BASIS_DATEI = new URL('../handy-dichte-basis.json', import.meta.url);
