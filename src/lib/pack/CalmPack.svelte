@@ -128,6 +128,8 @@
   let itemMenu = $state(null);
   let sheet = $state(null);
   let etappenOpen = $state(false); // «Plan the stages» (the days of the tour by riding time, beds at the end of each day)
+  let etappenFocus = $state(null); // the night a tap on the big map came from: the window shows its day
+  const openEtappen = (n) => ((etappenFocus = typeof n === 'number' ? n : null), (etappenOpen = true));
   let sheetEl = $state();
   let menuEl = $state();
   let note = $state('');
@@ -503,7 +505,7 @@
       <div class="plan-top plan-first">
         <div class="pcol">
           {#if ev}<EventStart {trip} prep={prep?.prep} open={prep?.open ?? []} onopen={onprep} />{/if}
-          {#if showRoute}<RouteCard {trip} onchange={edit ? onroute : null} onplan={edit && !trip.nonstop ? () => (etappenOpen = true) : null} />{/if}
+          {#if showRoute}<RouteCard {trip} onchange={edit ? onroute : null} onplan={edit && !trip.nonstop ? openEtappen : null} />{/if}
           {#if camps && !ev}<TripWeather {trip} kind="camps" />{/if}
         </div>
         <div class="pcol">
@@ -721,7 +723,7 @@
       <div class="plan-top plan-rest">
         <div class="pcol">
           {#if trip.entries.length}<WeightCard {trip} {stats} {itemsById} onweigh={fixed ? null : weighNow} ongoal={fixed ? null : actions.goal} onlighter={fixed ? null : actions.lighter} />{/if}
-          {#if hasStages(trip)}<StagesCard {trip} onchange={edit ? onstages : null} onplan={edit && !trip.nonstop ? () => (etappenOpen = true) : null} />{/if}
+          {#if hasStages(trip)}<StagesCard {trip} onchange={edit ? onstages : null} onplan={edit && !trip.nonstop ? openEtappen : null} />{/if}
           <!-- the rest of the planning cards sit in the groups of «More about this trip» below the packing list (PackMore) -->
           <!-- Planungs-Notizen (IS 246–249): what comes to mind while planning; «Daraus wird …» -->
           <PlanNotesCard {trip} {bike} {fixed} />
@@ -796,7 +798,7 @@
   </dialog>
 {/if}
 
-{#if etappenOpen && trip.route?.km}<EtappenFenster {trip} onchange={onroute} onclose={() => (etappenOpen = false)} />{/if}
+{#if etappenOpen && trip.route?.km}<EtappenFenster {trip} onchange={onroute} focus={etappenFocus} onclose={() => (etappenOpen = false)} />{/if}
 
 <style>
   .left, .right { min-width: 0; }

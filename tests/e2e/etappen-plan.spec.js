@@ -56,7 +56,7 @@ test('The big map: a tap on the small map opens it with zoom, the nights and the
   await expect(big).toBeVisible();
   await expect(big.locator('[data-kg-map] svg.over')).toBeVisible();
   await expect(big.locator('[data-tour-fit]')).toBeVisible(); // «whole tour», the zoom buttons of the map
-  await expect(big.locator('[data-map-spot^="night-"]')).toHaveCount(1); // two days: one night
+  await expect(big.locator('button.dot.night')).toHaveCount(1); // two days: one night, a dark dot N1 (a tap on it: tests/e2e/etappen-punkte.spec.js)
   const dayLines = await big.locator('[data-kg-map] path.line').count();
   expect(dayLines).toBe(2); // one coloured line per day
   await big.locator('[data-kg-map] .ctl button').first().click(); // «+»: zooming works and does not break the map

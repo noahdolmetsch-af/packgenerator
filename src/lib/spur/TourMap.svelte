@@ -204,7 +204,7 @@
     {#if mark}<circle cx={mark.x} cy={mark.y} r="8" class="here" data-map-marker />{/if}
   </svg>
   {#each dots as p (p.id)}
-    <button type="button" class="dot {p.kind} {p.cls ?? ''}" style:left="{p.s.x}px" style:top="{p.s.y}px" aria-label={p.kind === 'friend' ? p.text : p.kind === 'tour' ? t('Open the tour {text}', { text: p.text || '' }) : p.kind === 'place' ? t('Place: {text}', { text: p.text || t('I am here') }) : p.kind === 'photo' ? t('Photo: {text}', { text: p.text || '' }) : t('Note: {text}', { text: p.text || '' })} onclick={() => pick(p)}>
+    <button type="button" class="dot {p.kind} {p.cls ?? ''}" style:left="{p.s.x}px" style:top="{p.s.y}px" aria-label={p.kind === 'friend' ? p.text : p.kind === 'tour' ? t('Open the tour {text}', { text: p.text || '' }) : p.kind === 'place' ? t('Place: {text}', { text: p.text || t('I am here') }) : p.kind === 'photo' ? t('Photo: {text}', { text: p.text || '' }) : p.kind === 'night' ? t('Night of the plan: {text}', { text: p.text || '' }) : p.kind === 'bed' ? t('Bed: {text}', { text: p.text || '' }) : t('Note: {text}', { text: p.text || '' })} onclick={() => pick(p)}>
       {#if p.photo}<img src={p.photo} alt="" />{:else}<span>{p.n ?? ''}</span>{/if}
     </button>
   {/each}
@@ -394,6 +394,21 @@
   }
   .dot.note {
     background: var(--l2);
+  }
+  /* «Etappen» (Noah 20.12.2026 «ja»): the night at the end of a day (dark) and the beds around it (light, filled when chosen) */
+  .dot.night {
+    background: var(--ink);
+  }
+  .dot.bed {
+    width: 28px;
+    height: 28px;
+    border-width: 2px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .dot.bed.on {
+    background: var(--brand);
+    color: var(--tm-white);
   }
   /* Gruppen-Live-Karte: the members of a group ride (initials; you in the brand colour; old places pale) */
   .dot.friend {
