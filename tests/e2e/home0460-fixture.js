@@ -60,7 +60,15 @@ export async function mockWeather(context) {
 }
 
 /** Today at 09:00 on D0, the language set, the data imported through "Your data". */
-export async function openHome(page, context, info, { lang = 'de', data = homeFixture(), hour = 9, palette = null, mode = null, weather = null } = {}) {
+export async function openHome(page, context, info, { lang = 'de', data = homeFixture(), hour = 9, palette = null, mode = null, weather = null, stripOnly = false } = {}) {
+  // «Runden-Zeile» (Noah «3a» 20.12.2026): while a round is open the line on top stands in place of the single question under the greeting;
+  // a spec of that question (the strip) switches the fixed rounds off, so the strip stands as before
+  if (stripOnly) {
+    const rows = data.tables.settings ?? (data.tables.settings = []);
+    const old = rows.find((r) => r.key === 'abfragen');
+    if (old) old.value = { ...old.value, rounds: { on: false } };
+    else rows.push({ key: 'abfragen', value: { density: 'low', since: `${D0}T00:00`, q: {}, own: [], rounds: { on: false } } });
+  }
   await context.route(/^https?:\/\/(?!localhost[:/])(?!.*open-meteo)/, (route) => route.abort());
   await mockWeather(context);
   if (weather) await weather(context); // a spec's own forecast, set before Today first loads (a later route wins over the plain one above)

@@ -42,9 +42,9 @@ describe('Mittagsrunde', () => {
     expect(DAILY.find((e) => e.kind === 'qmidday').std).toBe('13:00');
     const base = { today: day, nowHm: '05:00', ahead: 2, tr, data: { settings: {} } };
     expect(dailyItems({ ...base, on: () => false })).toEqual([]);
-    const items = dailyItems({ ...base, on: (k) => k === 'qmidday' });
+    const items = dailyItems({ ...base, on: (k) => k === 'qmidday' }).filter((x) => !x.key.startsWith('follow:'));
     expect(items.map((x) => x.hm)).toEqual(['13:00', '13:00', '13:00']);
-    const done = dailyItems({ ...base, on: (k) => k === 'qmidday', data: { settings: {}, qmiddayDone: true } });
+    const done = dailyItems({ ...base, on: (k) => k === 'qmidday', data: { settings: {}, qmiddayDone: true } }).filter((x) => !x.key.startsWith('follow:'));
     expect(done.map((x) => x.day)).toEqual(['2026-12-15', '2026-12-16']);
   });
 });

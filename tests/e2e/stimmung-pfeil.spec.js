@@ -11,7 +11,7 @@ const SHOTS = process.env.SHOTS || '';
 test('the five mood buttons fit at 320 px: no word is cut off', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'phone', 'phone width only');
   await page.setViewportSize({ width: 320, height: 700 });
-  await openHome(page, context, info, { data: homeFixture(), hour: 9 });
+  await openHome(page, context, info, { stripOnly: true, data: homeFixture(), hour: 9 });
   await unfoldMoment(page);
   const five = page.locator('[data-moment] [data-quick-scale]');
   await expect(five).toBeVisible();
