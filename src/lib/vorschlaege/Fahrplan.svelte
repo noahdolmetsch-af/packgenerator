@@ -112,7 +112,7 @@
           {#if nearState === 'error'}<p class="note" data-vs-near-error>{t('The timetable did not answer.')}</p>{/if}
           {#if near.length}
             <ul class="found" data-vs-near-found>
-              {#each near as n (n.name)}<li><button type="button" class="btn" onclick={() => choose(n.name)} data-vs-near-pick>{n.name}{n.m !== null ? ` · ${t('{m} m away', { m: num(n.m) })}` : ''}</button></li>{/each}
+              {#each near as n, i (`${i}|${n.name}`)}<li><button type="button" class="btn" onclick={() => choose(n.name)} data-vs-near-pick>{n.name}{n.m !== null ? ` · ${t('{m} m away', { m: num(n.m) })}` : ''}</button></li>{/each}
             </ul>
           {/if}
         {/if}
@@ -121,7 +121,7 @@
         {#if searching}<p class="note" role="status">{t('Searching …')}</p>{/if}
         {#if found.length}
           <ul class="found" data-vs-home-found>
-            {#each found as n (n)}<li><button type="button" class="btn" onclick={() => choose(n)} data-vs-home-pick>{n}</button></li>{/each}
+            {#each found as n, i (`${i}|${n}`)}<li><button type="button" class="btn" onclick={() => choose(n)} data-vs-home-pick>{n}</button></li>{/each}
           </ul>
         {/if}
         {#if editing}<button type="button" class="btn" onclick={() => (editing = false)}>{t('Cancel')}</button>{/if}
@@ -140,7 +140,7 @@
           {:else}
             <h3>{t('There, from {time}', { time: '07:00' })}</h3>
             <ul class="conn" data-vs-fp-out>
-              {#each rec.out as c (c.dep)}<li><b class="num">{c.dep} → {c.arr}</b> <span class="num">{c.min !== null ? minText(c.min) : ''}{c.changes !== null ? ` · ${changes(c.changes)}` : ''}</span></li>{/each}
+              {#each rec.out as c, i (`${i}|${c.dep}`)}<li><b class="num">{c.dep} → {c.arr}</b> <span class="num">{c.min !== null ? minText(c.min) : ''}{c.changes !== null ? ` · ${changes(c.changes)}` : ''}</span></li>{/each}
             </ul>
           {/if}
           {#if stops.to && !rec.same}
@@ -148,7 +148,7 @@
             {#if rec.back.length}
               <h3>{t('Back, from {time}', { time: rec.time })}</h3>
               <ul class="conn" data-vs-fp-back>
-                {#each rec.back as c (c.dep)}<li><b class="num">{c.dep} → {c.arr}</b> <span class="num">{c.min !== null ? minText(c.min) : ''}{c.changes !== null ? ` · ${changes(c.changes)}` : ''}</span></li>{/each}
+                {#each rec.back as c, i (`${i}|${c.dep}`)}<li><b class="num">{c.dep} → {c.arr}</b> <span class="num">{c.min !== null ? minText(c.min) : ''}{c.changes !== null ? ` · ${changes(c.changes)}` : ''}</span></li>{/each}
               </ul>
             {/if}
           {/if}
