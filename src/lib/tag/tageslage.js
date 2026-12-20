@@ -80,7 +80,13 @@ function morgen({ plan, dryNext, tour }) {
   return { kind: 'next-open', title: 'Tomorrow is open', body: 'Nothing is planned yet.', mainLabel: 'Show the week', mainHref: '#/week', text: 'Tomorrow is open.', href: '#/week' };
 }
 
-export function tageslage({ day, hour = 12, level = null, mut = 'normal', passt = [], azm = null, hfv = false, dry = null, dryNext = null, ruf = null, plan = [], planNext = [], tourNext = null } = {}) {
+/**
+ * «Ruhe» (Noah 19.12.2026 «1a 2a 3a 4b 5b», ruhe/anlass.js): on a day with a clear reason for calm the card names a few minutes of calm
+ * instead; the exercise and its sentence are filled in by the card (ruhe/uebung.js). In the evening only the evening before a tour.
+ */
+export const ruheCard = (ruhe, phase) => ({ kind: 'ruhe', ruhe, text: 'A few minutes of calm fit today.', href: '#/flow/act/meditation', title: phase === 'tomorrow' ? 'Tonight: {n} minutes of calm' : 'Today: {n} minutes of calm' });
+
+export function tageslage({ day, hour = 12, level = null, mut = 'normal', passt = [], azm = null, hfv = false, dry = null, dryNext = null, ruf = null, plan = [], planNext = [], tourNext = null, ruhe = null } = {}) {
   const phase = phaseOf(hour);
   const stepMut = mutOf(mut) === 'careful' ? -1 : mutOf(mut) === 'bold' ? 1 : 0;
   const stepLearned = learnedShift(passt, day);
@@ -88,6 +94,7 @@ export function tageslage({ day, hour = 12, level = null, mut = 'normal', passt 
   const mine = openPlan(plan, day);
   const base = { day, phase, base: level, level: shifted, shift: { mut: stepMut, learned: stepLearned }, plan: mine, clash: false };
   if (phase === 'gone') return { ...base, card: null };
+  if (ruhe && (phase === 'today' || ruhe.kind === 'tour')) return { ...base, card: ruheCard(ruhe, phase) };
   if (phase === 'tomorrow') return { ...base, card: morgen({ plan: openPlan(planNext, shiftDays(day, 1)), dryNext, tour: tourNext }) };
   // 4a: on a wet or tired day there is always something concrete; a day with no value or nothing special is «go as planned»
   const card = tagesSatz({ level: shifted, azm, hfv, dry, ruf }) ?? (dry === false ? WET : STEADY);

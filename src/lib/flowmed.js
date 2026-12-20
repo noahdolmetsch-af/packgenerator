@@ -21,6 +21,7 @@ export const SOUND_KEY = 'flow.medSound';
 export const CHALLENGE_KEY = 'flow.medChallenge';
 export const MED_SEED_KEY = 'flow.medSeed';
 export const MED_SEED2_KEY = 'flow.medSeed2';
+export const MED_SEED3_KEY = 'flow.medSeed3';
 
 /* ---------- kinds (Arten) ---------- */
 /** Twelve kinds as a start (names in English, German via t()). */
@@ -80,6 +81,17 @@ export const SEED_TEMPLATES_2 = [
   { id: 'tpl-open10', name: 'No end · every 10', nameDe: 'Ohne Ende · alle 10', open: true, minutes: 20, bowl: { mode: 'every', every: 10, start: true }, sound: 'bowlLow', clock: { view: 'digits' } },
 ];
 export const seedTemplates2 = (actId = 'meditation') => SEED_TEMPLATES_2.map((x) => tplOf({ ...x, actId }, actId));
+/**
+ * Three short ones for the calm suggestion on Heute (Noah 19.12.2026 «3a», src/lib/ruhe/): breathing with the breath clock, a body scan and
+ * a walking meditation outside (a finished one counts for the challenge «Outdoors», flowdb.js saveSession). They come once (marker
+ * MED_SEED3_KEY), deletable and changeable like the others.
+ */
+export const SEED_TEMPLATES_3 = [
+  { id: 'tpl-breath3', name: 'Breathing 3', nameDe: 'Atem 3', art: 'count', minutes: 3, bowl: { mode: 'none', start: true }, sound: 'bowlLow', clock: { view: 'breath' } },
+  { id: 'tpl-scan10', name: 'Body scan 10', nameDe: 'Body Scan 10', art: 'bodyscan', minutes: 10, bowl: { mode: 'none', start: true }, sound: 'bowlLow' },
+  { id: 'tpl-walk15', name: 'Walking outside 15', nameDe: 'Gehmeditation draussen 15', art: 'walking', minutes: 15, bowl: { mode: 'every', every: 5, start: true }, sound: 'bowlHigh', clock: { view: 'digits' } },
+];
+export const seedTemplates3 = (actId = 'meditation') => SEED_TEMPLATES_3.map((x) => tplOf({ ...x, actId }, actId));
 /** The «Vorlauf» (seconds before the first sound, to sit down) offered; 0 = off. */
 export const LEADS = [0, 10, 20, 30];
 export const leadOf = (v) => (LEADS.includes(Number(v)) ? Number(v) : 0);

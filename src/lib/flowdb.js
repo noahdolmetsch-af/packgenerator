@@ -5,7 +5,8 @@
 import { seedActs, normAct, newEntry, SEED_KEY } from './flow.js';
 import { QUESTIONS_KEY, SEED_QUESTIONS } from './flowcheck.js';
 import { SEED2_KEY, seed2Plan } from './flowtiles.js';
-import { MED_SEED_KEY, MED_SEED2_KEY, seedTemplates, seedTemplates2 } from './flowmed.js';
+import { MED_SEED_KEY, MED_SEED2_KEY, MED_SEED3_KEY, seedTemplates, seedTemplates2, seedTemplates3 } from './flowmed.js';
+import { OUTDOOR_KEY, outdoorOf, addMin, runningToday } from './outdoor.js';
 import { deviceKind } from './quick/quicklinks.js';
 import { tickMedUnit } from './training/medtick.js'; // a meditation ticks the unit «Meditation» of its day in the weekly plan
 
@@ -203,6 +204,14 @@ export async function ensureMedSeed2(db, actId = 'meditation') {
     await db.settings.put({ key: MED_SEED2_KEY, value: true });
   });
 }
+/** The three short templates for the calm suggestion (Noah «3a» 19.12.2026), once. */
+export async function ensureMedSeed3(db, actId = 'meditation') {
+  await db.transaction('rw', db.flowTemplates, db.settings, async () => {
+    if (await db.settings.get(MED_SEED3_KEY)) return;
+    for (const tpl of seedTemplates3(actId)) if (!(await db.flowTemplates.get(tpl.id))) await db.flowTemplates.put(JSON.parse(JSON.stringify(tpl)));
+    await db.settings.put({ key: MED_SEED3_KEY, value: true });
+  });
+}
 export const saveTemplate = (db, tpl) => db.flowTemplates.put(JSON.parse(JSON.stringify(tpl)));
 export const deleteTemplate = (db, id) => db.flowTemplates.delete(id);
 /**
@@ -222,6 +231,19 @@ export async function saveSession(db, { entry, session }) {
     }
   });
   if (fresh) await tickMedUnit(db, entry); // only the first save: a tick taken away stays away
+  if (fresh) await walkOutdoors(db, session);
+}
+/**
+ * A walking meditation counts for the challenge «Outdoors» (Noah «3a» 19.12.2026, the template «Walking outside 15»): its minutes are added
+ * like «+30 min» on the card, once, only while the challenge runs on that day. «Undo» on the card takes them away like any added minutes.
+ */
+export async function walkOutdoors(db, session) {
+  if (session?.art !== 'walking' || !(Number(session.min) >= 1)) return;
+  await db.transaction('rw', db.settings, async () => {
+    const rec = outdoorOf((await db.settings.get(OUTDOOR_KEY))?.value);
+    if (!rec || !runningToday(rec, session.day)) return;
+    await db.settings.put({ key: OUTDOOR_KEY, value: JSON.parse(JSON.stringify(addMin(rec, session.day, Math.round(Number(session.min))))) });
+  });
 }
 /** Delete a session: its log entry and its details. */
 export async function deleteSession(db, id) {

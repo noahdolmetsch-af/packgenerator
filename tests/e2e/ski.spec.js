@@ -321,3 +321,25 @@ test('Tour page of a ski tour: four ski steps, each leads to its ski page', asyn
   await expect(page).toHaveURL(new RegExp(`#/ski/plan/${NEXT}$`));
   expect(errors).toEqual([]);
 });
+
+// Skitour-Weg Frage 4a (Noah «1-5a» 19.12.2026): on the day of a ski tour it stands on top of Today, with your times and the start check; «My tour» gives way for it
+test('Today on the tour day: the ski tour stands on top with your times and the start check, once', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page, context, info);
+  await patchTrip(page, NEXT, { startDate: D0, ski: { turnAt: '12:30', plan: { leaveAt: '07:12', ascentAt: '08:20', level: 2 } } });
+  await page.goto('./#/');
+  await page.reload(); // the raw write above is not seen by the live queries of the open page
+  const card = page.locator(`[data-ski-tourtag="${NEXT}"]`);
+  await expect(card).toBeVisible();
+  await expect(card.locator('[data-tourtag-row="leaveAt"]')).toContainText('07:12');
+  await expect(card.locator('[data-tourtag-row="turnAt"]')).toContainText('12:30');
+  await expect(card.locator('[data-tourtag-row="danger"]')).toContainText('2');
+  await expect(card.locator('[data-tourtag-row="pack"]')).toContainText(T('{packed} of {total}|tourtag', { packed: 3, total: ITEMS.length }));
+  // the tour is named once on Today: the card «My tour» gives way on this day
+  await expect(page.locator('main').getByText('test_data_gtp_ Piz Beispiel', { exact: true })).toHaveCount(1);
+  await expect(card.locator('[data-tourtag-go="start"]')).toHaveAttribute('href', `#/ski/start/${NEXT}`);
+  await card.locator('[data-tourtag-go="start"]').click();
+  await expect(page).toHaveURL(new RegExp(`#/ski/start/${NEXT}$`));
+  expect(errors).toEqual([]);
+});
