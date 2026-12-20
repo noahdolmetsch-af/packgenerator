@@ -1,6 +1,6 @@
 # Ruhe-Tage: geführte Übungen aus Hören
 
-PR #… · 20.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» (Thread «Meditation merkt, wann Ruhe guttut»), «3a»: «später geführte aus Hören»; Schritt 3, nach den Schritten 1 und 2 und dem Hören-Ausbau.
+PR #2551 · 20.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» (Thread «Meditation merkt, wann Ruhe guttut»), «3a»: «später geführte aus Hören»; Schritt 3, nach den Schritten 1 und 2 und dem Hören-Ausbau.
 
 ## Was ist neu
 - An einem Ruhe-Tag kann die Karte «Für heute» neben deinen eigenen Vorlagen auch eine geführte Atem- oder Meditationsübung aus Hören nennen («Ruhig atmen», «Box-Atmung», «4-7-8», «Ankommen», «Body-Scan», «Abend»). Zu jedem Anlass passt eine davon nach den kurzen Vorlagen (zum Beispiel nach einer kurzen Nacht «Ruhig atmen», am Abend vor einer Tour «Abend»). «Andere Übung» zeigt sie.
