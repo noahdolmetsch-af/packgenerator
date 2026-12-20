@@ -1,6 +1,6 @@
 # Touren-Übersicht: die Strecke bleibt am Tourtag sichtbar
 
-PR #<Nummer> · 20.12.2026 · Auftrag: Noah «karten nicht mehr sichtbar» (Thread «Karten auf der Touren-Übersicht reparieren»)
+PR #2566 · 20.12.2026 · Auftrag: Noah «karten nicht mehr sichtbar» (Thread «Karten auf der Touren-Übersicht reparieren»)
 
 ## Was ist neu
 - Eine Tour an ihrem Tag («Unterwegs · Tag 1») zeigt in «Geplant» wieder ihre Strecke (Form, Profil wenn vorhanden).
