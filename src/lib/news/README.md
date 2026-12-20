@@ -44,7 +44,7 @@ that opens a window) and lets the last one glow 3 s, with the line «New here: �
   without a fixed place: the page where it shows up and a line when (English key, German in `de`); `play`
   adds «Show it in the example» (a day of `play.js` DAYS). With `steps` too, the line shows only when a step is
   missing.
-- `go: null`: no button (it is gone, or a fix without a place).
+- `go: null`: no button (it is gone, or a fix without a place). Since 19.12.2026 a news file needs at least one point with a target (a page `go: { href: '#/…' }` is the least; steps or `where` land on the exact spot) or the line `// Ohne Stelle: <reason>` under its first line (a test, a page that is gone, nothing visible); `tests/newsgo.test.js` checks it. After the tap a line «New here: …» always shows.
 
 `small` lines may have `go` as well. `tests/e2e/ausprobieren.spec.js` taps every line with a `go` once.
 

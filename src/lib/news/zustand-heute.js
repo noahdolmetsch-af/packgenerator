@@ -2,7 +2,7 @@
 export default {
   title: 'Today says when something is not right',
   lead: 'Little space, data the browser may delete, a failed sync: one quiet line on Today with its button. Nothing shows when all is well.',
-  points: [{ text: 'Today shows a line when space runs low, the browser does not keep your data yet, or the sync failed', go: null }],
+  points: [{ text: 'Today shows a line when space runs low, the browser does not keep your data yet, or the sync failed', go: { href: '#/' } }],
   small: [],
   test: [
     'Open Today: when all is well there is no extra line.',

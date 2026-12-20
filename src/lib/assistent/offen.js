@@ -45,3 +45,16 @@ export function saveOpen(list, storage = globalThis.localStorage) {
     /* private mode or full: the list just does not stay */
   }
 }
+
+/**
+ * «Fragen ohne Antwort» (Noah «5a» 19.12.2026): the quiet line in Ich › Suche. The questions of the last
+ * `days` days (from the search and the assistant) that the app could not answer, the most asked first,
+ * at most `max`. So the person (and a later version of the app) sees what is missing.
+ */
+export function recentOpen(list, today, { days = 30, max = 3 } = {}) {
+  const from = Date.parse(`${today}T00:00:00Z`) - days * 864e5; // calendar days in UTC, no clock involved
+  return (list ?? [])
+    .filter((e) => e.day && Date.parse(`${e.day}T00:00:00Z`) > from)
+    .sort((a, b) => b.n - a.n || String(b.day).localeCompare(String(a.day)))
+    .slice(0, max);
+}

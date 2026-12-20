@@ -5,9 +5,10 @@
    *   words, a language and words to leave out (Noah «1b»); the episodes come from Apple's free podcast directory (no account, no server of ours).
    *   Shows you choose yourself can be added to a topic.
    * - The topic that fits today comes first (low recovery value: calm; a trip is near: races; evening: recovery; else outdoors). Only a suggestion (Noah «5b»).
-   * - «Listen» opens the episode in your podcast app. Marks: saved for later, heard, do not show again (all with Undo); they teach the page what to leave out.
+   * - «Play» plays the episode right here (player card on top; it goes on in the background and on other pages, Noah 19.12.2026). The star makes a show a favourite;
+   *   the favourites have their own block with their newest episodes. Marks: saved for later, heard, do not show again (all with Undo); they teach the page what to leave out.
    * - Topics and shows are yours: add, rename, delete (Themen-Fenster), also switch off the line «Listen today» on Heute.
-   * Content first: the page starts with the episodes, help is the closed line at the end. Playing inside the app and saving offline come later (needs a small go-between in api/).
+   * Content first: the page starts with the episodes (the player card only while an episode is on), help is the closed line at the end. Saving offline comes later (needs a small go-between in api/).
    */
   import { untrack } from 'svelte';
   import { liveQuery } from 'dexie';
@@ -27,7 +28,8 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   import Btn from '../lib/ui/Btn.svelte';
     import EpisodeRow from '../lib/hoeren/EpisodeRow.svelte';
   import ThemenSheet from '../lib/hoeren/ThemenSheet.svelte';
-  import { HOEREN_KEY, stateOf, shelfEpisodes, savedEpisodes, todayShelf, keep, sigOf } from '../lib/hoeren/hoeren.js';
+  import PlayerCard from '../lib/hoeren/PlayerCard.svelte';
+  import { HOEREN_KEY, stateOf, shelfEpisodes, savedEpisodes, todayShelf, keep, sigOf, isFav, withFav, favEpisodes } from '../lib/hoeren/hoeren.js';
   import { episodesFor, loadDeeper } from '../lib/hoeren/api.js';
 
   const today = localDay();
@@ -37,7 +39,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   const st = $derived(stateOf($stQ?.v, t));
   const trips = $derived(homeTrips($tripsQ ?? []));
   // what the directory is asked for: changes when a topic gets other words or another show
-  const askKey = $derived(JSON.stringify(st.shelves.map((s) => [s.id, sigOf(s), s.shows.map((x) => x.id)])));
+  const askKey = $derived(JSON.stringify([st.shelves.map((s) => [s.id, sigOf(s), s.shows.map((x) => x.id)]), st.favs.map((f) => f.id)]));
   let level = $state(null);
   shownLevel(today).then((l) => (level = l)).catch(() => {});
 
@@ -121,18 +123,22 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     else delete marks[e.id];
     return save({ ...st, marks }, m ? t(TEXT[m]) : t('Mark removed.'));
   }
+  function onfav(e, on) {
+    return save(withFav(st, e.showId, e.show, on), on ? t('«{what}» is now a favourite.', { what: e.show }) : t('«{what}» is no longer a favourite.', { what: e.show }));
+  }
+  const favs = $derived(favEpisodes(st, cache, 6, { today }));
   const whyText = (f) => (f.why === 'Your trip «{name}» is coming up' ? t(f.why, { name: f.name }) : t(f.why));
   const count = (s) => (s.terms.length ? s.terms.join(', ') : tn(s.shows.length, '{n} show', '{n} shows'));
 </script>
 
 {#snippet rows(list)}
   <ul class="card slist" data-hoeren-list>
-    {#each list as e (e.id)}<EpisodeRow {e} mark={st.marks[e.id]?.s} {today} {onmark} />{/each}
+    {#each list as e (e.id)}<EpisodeRow {e} mark={st.marks[e.id]?.s} {today} {onmark} fav={isFav(st, e.showId)} {onfav} />{/each}
   </ul>
 {/snippet}
 
 <div class="hoeren">
-  <PageHead title={t('Listen|place')} text={t('New episodes for the topics of your app. A tap opens one in your podcast app.')} />
+  <PageHead title={t('Listen|place')} text={t('New episodes for the topics of your app. Play one right here, also in the background.')} />
 
   {#if !loaded || (!cache && !failed)}
     <Skeleton kind="list" rows={5} />
@@ -140,6 +146,16 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     <Empty icon={WifiOff} text={t('The episodes could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => load(true) }} />
   {:else}
     {#if stale}<p class="quiet" data-hoeren-stale><WifiOff size={14} aria-hidden="true" /> {t('No connection. These are the episodes from the last time.')}</p>{/if}
+
+    <PlayerCard />
+
+    {#if favs.length}
+      <div data-hoeren-favs>
+        <Section title={t('Favourite shows')} sub={tn(st.favs.length, '{n} show', '{n} shows')}>
+          {@render rows(favs)}
+        </Section>
+      </div>
+    {/if}
 
     {#if saved.length}
       <Section title={t('Saved for later')} sub={tn(saved.length, '{n} episode', '{n} episodes')}>
@@ -175,7 +191,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
 
     <div class="foot">
       <Btn icon={Settings2} label={t('Topics and shows')} explain={t('Add, rename or delete topics, change search words, language and your own shows')} onclick={() => (sheet = true)} data-hoeren-manage />
-      <p class="quiet">{t('The episodes come from the free Apple Podcasts directory. Nothing is saved here except your marks.')}</p>
+      <p class="quiet">{t('The episodes come from the free Apple Podcasts directory. Nothing is saved here except your marks. When you play one, your device loads it straight from the show.')}</p>
     </div>
   {/if}
 </div>

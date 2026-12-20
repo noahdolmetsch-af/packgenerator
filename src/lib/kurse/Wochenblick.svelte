@@ -10,19 +10,16 @@
   import { onMount } from 'svelte';
   import { t } from '../i18n.svelte.js';
   import Spur from './Spur.svelte';
-  import { ladeReihe } from './laden.js';
+  import { ladeWochenReihen } from './wochenreihen.js';
   import { spur } from './liste.js';
   import { zahl, vorzeichen, tagKurz } from './format.js';
-  import { WOCHE_EXTRA, wochenZeilen, wochenSpanne, grosseBewegungen, WOCHE_SCHWELLE } from './woche.js';
+  import { wochenZeilen, wochenSpanne } from './woche.js';
 
   let { reihen = {}, goldChf = [] } = $props();
   let extra = $state.raw({}); // 'y:SYMBOL' → points, or null when it did not come
 
   onMount(async () => {
-    const res = await Promise.allSettled(WOCHE_EXTRA.map((id) => ladeReihe(id)));
-    const next = {};
-    res.forEach((r, i) => (next[WOCHE_EXTRA[i]] = r.status === 'fulfilled' ? r.value.points : null));
-    extra = next;
+    extra = await ladeWochenReihen();
   });
 
   const punkte = $derived({
@@ -33,7 +30,6 @@
   });
   const rows = $derived(wochenZeilen(punkte));
   const spanne = $derived(wochenSpanne(rows));
-  const gross = $derived(grosseBewegungen(rows));
   const tone = (w) => (!w || !w.pct ? '' : w.pct > 0 ? 'up' : 'down');
   const preis = (r) => (r.points.length ? zahl(r.points[r.points.length - 1][1], r.id === 'usdchf' ? 4 : r.id === 'smi' ? 0 : 2) : '');
 </script>
@@ -42,9 +38,6 @@
   <section class="card w-karte" data-wochenblick>
     <h2>{t('The week in numbers|kurs')}</h2>
     <p class="muted small" data-woche-spanne>{t('Close of {to} against a week earlier ({from}).', { to: tagKurz(spanne.bis), from: tagKurz(spanne.von) })}</p>
-    {#if gross.length}
-      <p class="w-gross" data-woche-gross>{t('More than {n} % in the week: {names}.', { n: WOCHE_SCHWELLE, names: gross.map((r) => `${t(r.name)} ${vorzeichen(r.w.pct, 1)} %`).join(', ') })}</p>
-    {/if}
     <ul class="w-zeilen">
       {#each rows as r (r.id)}
         <li data-woche-zeile={r.id} data-bewegt={r.bewegt ? '' : undefined}>
@@ -60,7 +53,7 @@
         </li>
       {/each}
     </ul>
-    <p class="muted small">{t('Only numbers, no advice. The sentence on top names moves of more than {n} %.', { n: WOCHE_SCHWELLE })}</p>
+    <p class="muted small">{t('Only numbers, no advice. Friday against the Friday before; the sentence at the top of Kursblick sums up the week.')}</p>
   </section>
 {/if}
 
@@ -98,13 +91,6 @@
   }
   .w-pct {
     text-align: right;
-  }
-  .w-gross {
-    margin: 0;
-    padding: var(--sp-2) var(--sp-3);
-    border-radius: var(--r-ctl);
-    background: var(--paper-2);
-    color: var(--ink);
   }
   [data-bewegt] .w-pct {
     text-decoration: underline;

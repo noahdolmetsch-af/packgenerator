@@ -19,7 +19,7 @@
    * debriefs suggest, then a quiet line how often it was used.
    */
   import { liveQuery } from 'dexie';
-  import { Pencil, Link2, Plus, Minus, X, ChevronRight, Route, Copy, Archive, Undo2, Trash2, Bike, Backpack, CalendarDays, ListChecks, Star, History } from '@lucide/svelte';
+  import { Pencil, Link2, Plus, Minus, X, ChevronRight, Compass, Route, Copy, Archive, Undo2, Trash2, Bike, Backpack, CalendarDays, ListChecks, Star, History } from '@lucide/svelte';
   import PathHead from '../lib/ui/PathHead.svelte';
   import Section from '../lib/ui/Section.svelte';
   import Btn from '../lib/ui/Btn.svelte';
@@ -31,7 +31,13 @@
   import { activeBlocks } from '../lib/context.js';
   import { tripStateInfo } from '../lib/tripstate.js';
   import { db } from '../lib/db.js';
-  import { TEMPLATES_KEY, updateTemplate, saveTemplates, templateUse, tplByBike, tplDomain, duplicateTemplate, freeName, isLinked, linkTemplate } from '../lib/templates.js';
+  import { TEMPLATES_KEY, updateTemplate, saveTemplates, templateUse, tplByBike, tplDomain, duplicateTemplate, freeName, isLinked, linkTemplate, templatesWith } from '../lib/templates.js';
+  import { assignSet } from '../lib/gear/assign.js';
+  import { kindChoices, kindLabel, kindKey, withKind } from '../lib/tpl/kinds.js';
+  import BlockTools from '../lib/tpl/BlockTools.svelte';
+  import BlockItemsSheet from '../lib/tpl/BlockItemsSheet.svelte';
+  import RenameSheet from '../lib/ui/RenameSheet.svelte';
+  import { offer as offerToast } from '../lib/tpl/toast.svelte.js';
   import { SETS_KEY } from '../lib/sets.js';
   import { STANDARD } from '../lib/blocks2026.js';
   import { nightName } from '../lib/context.js';
@@ -75,6 +81,8 @@
   const blocks = $derived(tpl ? blockRows(tpl, items, setsValue) : []);
   const extras = $derived(tpl ? extraRows(tpl, items, setsValue) : []);
   const more = $derived(tpl ? blockChoices(items, setsValue, tplDomain(tpl)).filter((b) => !tpl.blocks?.includes(b.key)) : []);
+  const allBlocks = $derived(tpl ? blockChoices(items, setsValue, tplDomain(tpl)) : []);
+  const usesOf = (key) => templatesWith(list, key).length;
   const use = $derived(tpl ? templateUse(tpl, trips, today) : { n: 0, last: null, trips: [] });
   const bike = $derived(tpl?.bikeId ? bikes.find((b) => b.id === tpl.bikeId) ?? null : null);
 
@@ -148,7 +156,7 @@
   const subOf = (b) => [tn(b.n, '{n} item', '{n} items'), weightOf(b), b.without ? tn(b.without, 'without {n}', 'without {n}|plural') : ''].filter(Boolean).join(' · ');
   const leftOut = $derived(blocks.reduce((n, b) => n + b.without, 0));
   function addBlock(key) {
-    edit((x) => {
+    return edit((x) => {
       const members = new Set(blockChoices(items, setsValue, tplDomain(x)).find((b) => b.key === key)?.members.map((i) => i.id) ?? []);
       return { ...x, blocks: [...(x.blocks ?? []), key], extras: (x.extras ?? []).filter((e) => !members.has(e.itemId)) };
     });
@@ -170,6 +178,23 @@
       return { ...x, without };
     });
   }
+
+  /* ---------- «Bausteine in der Vorlage» (Noah 19.12.2026): a block is made, renamed, filled and deleted here ---------- */
+  let makingBlock = $state(false);
+  let itemsFor = $state(null); // { key, name }: the new block, filled right away
+  const MORE_OPEN = 8; // up to 8 blocks to add stay in sight, more fold away
+  let moreOpen = $state(false);
+  async function makeBlock(value) {
+    const name = value.trim();
+    if (!name) return t('Give the building block a name.');
+    const res = await assignSet(db, [], null, { newName: name });
+    if (res.error) return res.error === 'taken' ? t('There is already a building block "{name}".', { name }) : t('Give the building block a name.');
+    offerToast(t('Building block "{name}" made.', { name }), res.snap);
+    await addBlock(res.key);
+    membersOpen = true;
+    itemsFor = { key: res.key, name };
+  }
+  const othersOf = (key) => allBlocks.filter((b) => b.key !== key).map((b) => ({ key: b.key, name: b.name }));
 
   /* ---------- extras ---------- */
   let openExtra = $state(null);
@@ -208,7 +233,11 @@
   const logTrips = (x) => (x.trips ?? []).map((tid, n) => tripTitle[tid] ?? x.tripTitles?.[n] ?? tid).join(', ');
   const weight = (g, missing, n = 1) => (n ? knownWeight(g, missing) : '–');
   // SN3: the head line «4 Bausteine · 14 Teile · 2.21 kg · Gravel Grinder» and the last use with its state.
-  const headLine = $derived(tpl && sum ? [tn(blocks.length, '{n} building block', '{n} building blocks'), tn(sum.n, '{n} item', '{n} items'), weight(sum.g, sum.missing, sum.n), byBike ? (bike?.name ?? '') : t(domainName(tplDomain(tpl)))].filter(Boolean).join(' · ') : '');
+  // Noah 19.12.2026: the sport of the template (Cycling, Gravel, Hiking …), else its area.
+  const kinds = $derived(kindChoices(trips, tpl ? kindKey(tpl) : null));
+  const kindNow = $derived(tpl ? kinds.find((c) => c.key === kindKey(tpl)) ?? null : null);
+  const kindText = $derived(kindNow ? kindLabel(kindNow, t) : tpl ? t(domainName(tplDomain(tpl))) : '');
+  const headLine = $derived(tpl && sum ? [tn(blocks.length, '{n} building block', '{n} building blocks'), tn(sum.n, '{n} item', '{n} items'), weight(sum.g, sum.missing, sum.n), byBike ? (bike?.name ?? '') : kindText].filter(Boolean).join(' · ') : '');
   const lastTrip = $derived(use.trips[0] ?? null);
   const lastState = $derived(lastTrip ? tripStateInfo(lastTrip, { debrief: ($debriefsQ ?? []).find((d) => d.tripId === lastTrip.id) ?? null, rides: $ridesQ ?? [], today }).state : null);
 </script>
@@ -225,16 +254,22 @@
 
     <div class="dgrid">
       <div class="dcol">
-        <Section title={t('Building blocks')} sub={t('tap to add or leave out')} id="h-blocks">
+        <Section title={t('Building blocks')} sub={t('Groups of items that come along together, for example Tent. Tap to add or leave out.')} id="h-blocks">
           <div class="card bcard">
             <div class="ogrid" role="group" aria-labelledby="h-blocks">
               {#each blocks as b (b.key)}
                 <OptionButton size="lg" pressed icon={blockIcon(b.key, b.name)} tone={blockTone(b.key, b.name)} label={b.name} sub={subOf(b)} explain={b.key === STANDARD ? t('Standard is in every template') : t('Leaves {block} out of this template', { block: b.name })} explainSub={b.members.filter((m) => m.on).map((m) => nameOf(m.item)).join(' · ')} onclick={() => (b.key === STANDARD ? (membersOpen = true) : removeBlock(b.key))} />
               {/each}
-              {#each more as b (b.key)}
-                <OptionButton size="lg" pressed={false} icon={blockIcon(b.key, b.name)} tone={blockTone(b.key, b.name)} label={b.name} sub={subOf({ ...b, without: 0 })} badge={hintOf[b.key] ? t('on {n} of {of} trips', hintOf[b.key]) : ''} explain={t('Adds {block} to this template', { block: b.name })} explainSub={b.members.map((m) => nameOf(m)).join(' · ')} onclick={() => addBlock(b.key)} />
-              {/each}
+              {#if more.length <= MORE_OPEN}{#each more as b (b.key)}{@render moreBtn(b)}{/each}{/if}
             </div>
+            {#if more.length > MORE_OPEN}
+              <Fold label={t('More building blocks')} summary={String(more.length)} bind:open={moreOpen}>
+                <div class="ogrid" role="group" aria-label={t('More building blocks')}>
+                  {#each more as b (b.key)}{@render moreBtn(b)}{/each}
+                </div>
+              </Fold>
+            {/if}
+            <div class="newb"><Btn icon={Plus} label={t('Building block')} onclick={() => (makingBlock = true)} /></div>
             <Fold label={t('Single items of the blocks')} summary={leftOut ? tn(leftOut, '{n} left out', '{n} left out') : t('all in it')} bind:open={membersOpen}>
               {#if long && blocks.length}{@render foldBar(blockKeys, t('Tap a building block to open it.'))}{/if}
               {#each blocks as b (b.key)}
@@ -244,6 +279,7 @@
                   <p class="mh">{b.name}</p>
                 {/if}
                 {#if !long || isOpen(`b:${b.key}`)}
+                <BlockTools block={{ key: b.key, name: b.name, n: b.members.length }} {tpl} {items} {setsValue} others={othersOf(b.key)} uses={usesOf(b.key)} />
                 <ul class="members" id={long ? `fold-b:${b.key}` : undefined}>
                   {#each b.members as m (m.item.id)}
                     <li>
@@ -291,11 +327,26 @@
       <div class="dcol">
         <Section title={t('Frame|template')} sub={t('comes into every new trip, changeable there')} id="h-frame">
           <ul class="card slist info">
+            <li>
+              <button type="button" class="srow irow" aria-expanded={openMore === 'kind'} onclick={() => toggleMore('kind')} data-tpl-kind>
+                <span class="sib" aria-hidden="true"><Compass size={20} /></span>
+                <span class="sm"><b>{kindText}</b><small>{t('Sport')}</small></span>
+                <ChevronRight class="schev chev" size={20} aria-hidden="true" />
+              </button>
+              {#if openMore === 'kind'}
+                <div class="inner">
+                  <div class="kinds" role="group" aria-label={t('Sport')}>
+                    {#each kinds as c (c.key)}<button type="button" class="chip" aria-pressed={kindNow?.key === c.key} onclick={() => edit((x) => withKind(x, c))}>{kindLabel(c, t)}</button>{/each}
+                  </div>
+                </div>
+              {/if}
+            </li>
             {#if byBike}
               <li>
-                <button type="button" class="srow irow" aria-expanded={openMore === 'bike'} onclick={() => toggleMore('bike')}>
+                <!-- «Velo und Taschen» (Noah «5a» 19.12.2026): the bike and its bags for this template, also reached from «My setup» -->
+                <button type="button" class="srow irow" aria-expanded={openMore === 'bike'} onclick={() => toggleMore('bike')} data-tpl-bike>
                   <span class="sib" aria-hidden="true"><Bike size={20} /></span>
-                  <span class="sm"><b>{bike ? bike.name : t('Without bike')}</b><small>{bike ? tn(Object.values(tpl.setup ?? {}).filter(Boolean).length, '{n} bag', '{n} bags') : t('chosen with the trip')}</small></span>
+                  <span class="sm"><b>{t('Bike and bags')}</b><small>{bike ? `${bike.name} · ${tn(Object.values(tpl.setup ?? {}).filter(Boolean).length, '{n} bag', '{n} bags')}` : `${t('Without bike')} · ${t('chosen with the trip')}`}</small></span>
                   <ChevronRight class="schev chev" size={20} aria-hidden="true" />
                 </button>
                 {#if openMore === 'bike'}<div class="inner"><BagSplit {tpl} {items} {setsValue} {bags} {bikes} onchange={edit} /></div>{/if}
@@ -379,6 +430,17 @@
     </div>
   {/if}
 </div>
+
+{#if makingBlock}
+  <RenameSheet kicker={t('Building block')} title={t('New building block')} value="" hint={t('A group of items that come along together. You fill it next.')} onsave={makeBlock} onclose={() => (makingBlock = false)} />
+{/if}
+{#if itemsFor}
+  <BlockItemsSheet block={itemsFor} {tpl} {items} {setsValue} onclose={() => (itemsFor = null)} />
+{/if}
+
+{#snippet moreBtn(b)}
+  <OptionButton size="lg" pressed={false} icon={blockIcon(b.key, b.name)} tone={blockTone(b.key, b.name)} label={b.name} sub={subOf({ ...b, without: 0 })} badge={hintOf[b.key] ? t('on {n} of {of} trips', hintOf[b.key]) : ''} explain={t('Adds {block} to this template', { block: b.name })} explainSub={b.members.map((m) => nameOf(m)).join(' · ')} onclick={() => addBlock(b.key)} />
+{/snippet}
 
 {#snippet extraRow(e)}
   <li class="extra">
@@ -721,6 +783,14 @@
   }
   .inner {
     padding: 4px 0 12px;
+  }
+  .kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .newb {
+    margin-top: 10px;
   }
   .hl {
     padding: 0;

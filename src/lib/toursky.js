@@ -24,7 +24,9 @@ export const LOOP_KM = 1.5;
 const nameOf = (i) => `${i?.name ?? ''} ${i?.nameDe ?? ''}`;
 export const WORDS = {
   // a reflective strip or vest is no lamp (Noah 29.11.2026: «Leuchtstreifen Arm» stood twice, as the lamp and as the vest)
-  lamp: (i) => !WORDS.vest(i) && (i?.category === 'light' || /stirnlampe|headlamp|velolicht|bike light|rücklicht|ruecklicht|frontlicht|lampe\b|lamp\b/i.test(nameOf(i))),
+  // a mount for a lamp gives no light (Skitour «planen bis Abfahrt» 19.12.2026: «Halterung Frontlicht» stood as the lamp of a ski tour)
+  lamp: (i) => !WORDS.vest(i) && !/halterung|\bmount\b|\bholder\b|adapter/i.test(nameOf(i)) && (i?.category === 'light' || /stirnlampe|headlamp|velolicht|bike light|rücklicht|ruecklicht|frontlicht|lampe\b|lamp\b/i.test(nameOf(i))),
+  headlamp: (i) => /stirnlampe|stirnleuchte|headlamp|head torch/i.test(nameOf(i)),
   vest: (i) => /reflex|reflective|warnweste|leuchtweste|leuchtstreifen|reflektor|hi-?vis|safety vest/i.test(nameOf(i)),
   // the yellow glasses for riding in the dark (Noah 30.11.2026 «3a»): one more line in the night hint, whatever category they sit in
   nightglasses: (i) => /nachtbrille|night glasses|night-?riding glasses|gelbe brille|yellow glasses|klare brille/i.test(nameOf(i)),
@@ -33,12 +35,15 @@ export const WORDS = {
   glacier: (i) => /gletscherbrille|glacier glasses|glacier goggles|kategorie 4|category 4|cat\.? ?4/i.test(nameOf(i)),
 };
 
-/** For each wanted kind: the first own item of that kind, and whether it is on the list already. */
+/** For each wanted kind: the first own item of that kind (on a ski tour a head torch first), and whether it is on the list already. */
 function wants(kinds, trip, items) {
   const on = new Set((trip?.entries ?? []).map((e) => e.itemId));
   const own = (items ?? []).filter((i) => isInventory(i));
+  const ski = domainOf(trip) === 'ski';
   return kinds.map((kind) => {
-    const all = own.filter(WORDS[kind]);
+    const found = own.filter(WORDS[kind]);
+    // on a ski tour the head torch comes before the bike lights (the order of the material stays otherwise)
+    const all = ski && kind === 'lamp' ? [...found.filter(WORDS.headlamp), ...found.filter((i) => !WORDS.headlamp(i))] : found;
     const packed = all.find((i) => on.has(i.id));
     return { kind, item: packed ?? all[0] ?? null, onList: !!packed };
   });

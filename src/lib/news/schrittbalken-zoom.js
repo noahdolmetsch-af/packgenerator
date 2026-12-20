@@ -2,7 +2,7 @@
 export default {
   title: 'Trip steps stay readable at large zoom',
   lead: 'With a big zoom the names of the five trip steps are no longer cut in the middle of the word.',
-  points: [{ text: '«Vorbereiten», «Unterwegs» and «Auswertung» stay in one piece when the window is narrow', go: null }],
+  points: [{ text: '«Vorbereiten», «Unterwegs» and «Auswertung» stay in one piece when the window is narrow', go: { href: '#/trips' } }],
   small: [],
   test: ['Open a trip and zoom the page to 200 % (Ctrl and +, or the window narrower than 1000 px).', 'The five steps stand in one row; every name is whole, the number circles are gone while it is narrow.'],
   since: [],

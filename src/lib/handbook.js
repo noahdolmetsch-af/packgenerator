@@ -1225,7 +1225,7 @@ const LISTED = {
   },
   'f.hoeren': {
     on: null,
-    steps: ['Open Me › Listen.', 'Tap «Listen» at an episode: it opens in your podcast app. «Other suggestions» shows more of the topic.', 'Tap «Topics and shows» to change the search words, the language and the words to leave out, or to add a topic.'],
+    steps: ['Open Me › Listen.', 'Tap «Play» at an episode: it plays in the app, in the background too. The star keeps the show.', 'Tap «Topics and shows» to change the search words, the language and the words to leave out, or to add a topic.'],
     example: 'Example: in the topic «Recovery and sleep» put «Golf» under «Leave out», and the page stops showing golf.',
   },
   'f.contracts': {
@@ -1710,6 +1710,16 @@ const LISTED = {
     steps: ['Tap the microphone next to the magnifier and say what you want.', 'One command that fits runs at once; «Undo» takes it back.', 'A question gets the app\'s answer; when the app knows nothing, you ask further at Claude or ChatGPT.'],
     example: 'Example: say «note brake squeaks» → the note is in the Inbox. If the microphone stops, the words so far stay in the field.',
   },
+  'f.searchmeaning': {
+    on: 'Off until you switch it on in Me › Search; then «Fits by meaning» shows under a search that finds little.',
+    steps: ['Open Me › Search and switch on «Search by meaning» (best on Wi-Fi).', 'Wait until it says «Loaded»; from then on it works without internet.', 'Search in your own words: when the words find little, «Fits by meaning» names up to three functions.'],
+    example: 'Example: «ich bin kaputt» → «Form and recovery».',
+  },
+  'f.searchexplain': {
+    on: 'A button under the results of a search of two words or more, when the AI on this device is loaded.',
+    steps: ['Load the AI on this device once (Me › Appearance › Handling).', 'Search with two words or more.', 'Tap «Explain in words» under the results: two or three sentences sum up what was found.'],
+    example: 'Example: «regen jacke packen» → a short summary of the jackets and the packing list found.',
+  },
   'f.aiprojects': {
     on: null,
     steps: ['Open Me › My AI projects.', 'Paste the address of a project or chat and give it a name.', 'Rename, delete or reorder it with the arrows or by dragging.'],
@@ -1830,6 +1840,16 @@ const LISTED = {
     on: 'Plan of a trip with a GPX route, in the route card under the map.',
     steps: ['Add a GPX route to the trip.', 'Search once while online; the list then stays on this device, also offline.', 'After changing the route, search again; «Load again» refreshes the list.'],
     example: 'Example: km 23 · Fountain · Village fountain, 80 m beside the route.',
+  },
+  'f.packstack': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['On the packing day open the trip and tap «Pack as a card stack» above the bike.', 'Swipe right: in the bag. Left: stays at home. Up: another bag.', 'Undo takes the last card back; «Done» shows the bags again.'],
+    example: 'Example: 7 cards later the saddle bag is full, the chair stayed at home, the rain jacket went into the frame bag.',
+  },
+  'f.bikeweights': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['Open the trip on the packing day (Vorbereiten).', 'Look at the bike: each bag shows its weight under it.', 'The bar under the bike shows how much weight is front and rear.'],
+    example: 'Example: saddle bag 2.1 kg, front roll 1.5 kg: front 38 %, rear 62 %. The stove moves to the front roll.',
   },
   'f.bagweigh': {
     on: 'Nothing to switch on; the numbers belong to the trip and are in the backup.',

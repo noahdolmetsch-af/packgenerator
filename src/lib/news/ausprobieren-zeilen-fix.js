@@ -2,7 +2,7 @@
 export default {
   title: 'An update line gets a place text',
   lead: 'An older line about Analysis now says where to look when there is no data yet.',
-  points: [{ text: 'The line about the overview tiles in Analysis names its place even before there is data', go: null }],
+  points: [{ text: 'The line about the overview tiles in Analysis names its place even before there is data', go: { href: '#/auswerten' } }],
   small: [],
   test: [
     'Open Ich › Was ist neu and find «Analysis: clearer periods»: tap its second line, the place is named.',

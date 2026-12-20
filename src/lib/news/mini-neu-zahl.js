@@ -2,7 +2,7 @@
 export default {
   title: 'New answers at a glance',
   lead: 'In your Mini tools list a question shows «1 new» when someone answered since you last looked.',
-  points: [{ text: 'Open Me › Mini tools: «{n} new» shows next to the answers', go: null }],
+  points: [{ text: 'Open Me › Mini tools: «{n} new» shows next to the answers', go: { href: '#/me/mini' } }],
   small: [],
   test: [
     'Make a question and let someone answer it with the link.',

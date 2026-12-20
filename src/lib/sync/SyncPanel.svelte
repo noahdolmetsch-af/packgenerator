@@ -51,6 +51,8 @@
   let linkCode = $state('');
   let message = $state('');
   let busy = $state(false);
+  // «Das darf nicht wieder passieren» (Noah «2a» 19.12.2026): after pairing, the code is offered as a file outside the app
+  let offerCode = $state('');
   let pairing = $state(false); // begin() runs: snapshot, switch on, the first round
 
   const when = (iso) => new Date(iso).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -240,6 +242,7 @@
       const err = await lastError();
       view = '';
       message = err ? errText(err) : `${t('Paired. From now on both devices keep the same data.')} ${doneText(r)}`;
+      if (!err) offerCode = c;
     } catch (e) {
       view = '';
       message = errText(e?.code);
@@ -284,6 +287,7 @@
   }
   // Noah 22.11.2026 «4a»: the code can be kept on the computer, for a phone that starts empty one day
   function saveCode(code) {
+    offerCode = '';
     try {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([codeFileText(code, t)], { type: 'text/plain' }));
@@ -293,6 +297,21 @@
       message = t('Code saved as a file. Keep it somewhere safe.');
     } catch {
       /* not allowed */
+    }
+  }
+  // «Choose code file» (Noah «2a» 19.12.2026): the saved file «pack-generator-code.txt» fills the code field
+  async function pickCodeFile(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const c = findCode(await file.text());
+      if (c) {
+        typed = c;
+        message = t('Code found in the file. Tap «Pair».');
+      } else message = t('No code found in this file.');
+    } catch {
+      message = t('This file could not be read.');
     }
   }
   async function copyCode(code) {
@@ -323,6 +342,7 @@
       <input id="sync-code" class="codein" bind:value={typed} autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-…" />
       <div class="ich-acts">
         <button type="button" class="btn" onclick={() => (view = '')}>{t('Back')}</button>
+        <label class="btn" data-sync-codefile>{t('Choose code file')}<input type="file" accept=".txt,text/plain" hidden onchange={pickCodeFile} /></label>
         <button type="button" class="btn hi" disabled={busy || !typed.trim()} onclick={() => pairWith(typed)}>{t('Pair')}</button>
       </div>
     {:else}
@@ -430,6 +450,15 @@
         </div>
       </div>
     {:else}
+      {#if offerCode}
+        <div class="confirm" role="group" aria-label={t('Keep the code outside the app')} data-sync-offercode>
+          <p><b>{t('Keep the code outside the app')}</b> {t('If this device ever loses its data, the file brings it back in a minute: choose it under «I have a code». Keep the file to yourself, for example in your Google Drive.')}</p>
+          <div class="ich-acts">
+            <button type="button" class="btn" onclick={() => (offerCode = '')}>{t('Not now')}</button>
+            <button type="button" class="btn hi" onclick={() => saveCode(offerCode)} data-sync-savecode><Download size={16} aria-hidden="true" />{t('Save code as file')}</button>
+          </div>
+        </div>
+      {/if}
       <div class="ich-acts">
         <button type="button" class="btn hi" disabled={sync.running || !!$demoQ} onclick={syncButton}><RefreshCw size={16} aria-hidden="true" />{t('Sync now')}</button>
         <button type="button" class="btn" onclick={() => (view = 'pair')}>{t('Pair another device')}</button>

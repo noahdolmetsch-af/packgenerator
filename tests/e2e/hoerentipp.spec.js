@@ -11,7 +11,7 @@ const JURA = 'test_data_gtp_Jura-Wochenende';
 const eps = [
   { id: '9001', showId: '5001', show: 'Testsendung Velo', title: 'Testfolge Nachtfahrt', min: 42, date: day(-2) },
   { id: '9002', showId: '5002', show: 'Testsendung Weit', title: 'Testfolge Passstrasse', min: 35, date: day(-5) },
-].map((e) => ({ ...e, text: '', link: `https://podcasts.apple.com/podcast/id${e.showId}?i=${e.id}`, genres: ['Sports'], src: 'search' }));
+].map((e) => ({ ...e, text: '', link: `https://podcasts.apple.com/podcast/id${e.showId}?i=${e.id}`, audio: '', genres: ['Sports'], src: 'search' }));
 
 async function open(page, context, info) {
   await context.addInitScript((id) => localStorage.setItem('pack.currentTrip', id), JURA);

@@ -3,7 +3,7 @@ export default {
   title: 'Tidy-up after removing the AI helper',
   lead: 'Old texts and notes of the removed AI functions are gone. Nothing changes on screen.',
   points: [
-    { text: 'Old German texts of the AI helper and the Gemini answers are removed from the app', go: null },
+    { text: 'Old German texts of the AI helper and the Gemini answers are removed from the app', go: { href: '#/me/look' } },
   ],
   small: [],
   test: [

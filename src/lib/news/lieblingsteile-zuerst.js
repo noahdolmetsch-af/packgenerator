@@ -2,7 +2,7 @@
 export default {
   title: 'Your favourites come first',
   lead: 'When two pieces fit the weather, the one you marked with a star is suggested first.',
-  points: [{ text: 'In «Onion», in «Swap» and in «What do I wear today?» your favourite piece comes first and says «Your favourite»', go: null }],
+  points: [{ text: 'In «Onion», in «Swap» and in «What do I wear today?» your favourite piece comes first and says «Your favourite»', go: { href: '#/wardrobe' } }],
   test: ['Mark a piece of clothing with a star in your wardrobe (for example one of two rain jackets).', 'Open the packing list of a tour with cold weather and the line «Onion»: where a gap shows, the starred piece is the one offered, with «★ Your favourite».', 'Tap a worn piece to swap it: the starred pieces that fit stand first.'],
   de: {
     'Your favourites come first': 'Deine Lieblingsteile kommen zuerst',

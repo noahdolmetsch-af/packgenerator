@@ -4,7 +4,7 @@
  * Nothing new is stored and nothing is guessed by an AI: everything is computed from the trip, your gear and your earlier trips.
  * Pure; PackVorschlag.svelte draws it. Tested in tests/pack-vorschlag.test.js.
  */
-import { orderedSteps, stepOfCategory } from './schritte.js';
+import { orderedSteps, stepOfCategory, stepName } from './schritte.js';
 
 const byIdOf = (items) => new Map(items.map((i) => [i.id, i]));
 const qtyOf = (e) => Number(e?.qty) || 1;
@@ -21,7 +21,7 @@ export function offerOf(trip, items = [], order = []) {
       const mine = entries.filter((e) => stepOfCategory(byId.get(e.itemId).category) === s.key);
       const g = mine.reduce((a, e) => a + (byId.get(e.itemId).weightG ?? 0) * qtyOf(e), 0);
       const heavy = [...mine].sort((a, b) => (byId.get(b.itemId).weightG ?? 0) - (byId.get(a.itemId).weightG ?? 0) || a.itemId.localeCompare(b.itemId));
-      return { key: s.key, name: s.name, n: mine.length, g, ids: heavy.slice(0, 3).map((e) => e.itemId) };
+      return { key: s.key, name: stepName(s.key, trip), n: mine.length, g, ids: heavy.slice(0, 3).map((e) => e.itemId) };
     })
     .filter((s) => s.n);
   return {

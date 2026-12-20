@@ -3,7 +3,7 @@ export default {
   title: 'Two small links are easier to tap',
   lead: 'Two links on Me were thinner than a thumb; they now have a full tap area.',
   points: [
-    { text: 'The links «Find a date with others» and «More switches by area» are easier to hit', go: null },
+    { text: 'The links «Find a date with others» and «More switches by area» are easier to hit', go: { href: '#/me/freunde' } },
   ],
   small: [],
   test: [

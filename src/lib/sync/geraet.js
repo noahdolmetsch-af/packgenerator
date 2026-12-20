@@ -166,5 +166,6 @@ export const GERAET_DATEIEN = {
   'pages/analyse/Muster.svelte': 'ansicht',
   'pages/analyse/Vergleiche.svelte': 'ansicht',
   'pages/analyse/Zusammenhang.svelte': 'ansicht',
+  'pages/flow/Gipfelbuch.svelte': 'ansicht', // the view of the summit book you chose last (Album, List, Collections)
   'start.js': 'gemerkt',
 };

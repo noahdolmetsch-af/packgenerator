@@ -8,6 +8,7 @@
  */
 import { FEATURES, FEATURE_GROUPS } from '../features.js';
 import { HOWTO } from '../know/howto.js';
+import { termsOf, fitScore, fitsForm } from '../suche/verstehen.js';
 
 const fold = (s) =>
   String(s ?? '')
@@ -44,26 +45,36 @@ const fits = (hay, w) => hay.includes(w) || (w.length >= 7 && hay.includes(w.sli
  * At least half of the topic words (one at least) must fit.
  */
 export function helpAnswers(q, tr = (s) => s, max = 3) {
-  const words = topicWords(q);
+  // «Suche versteht Sätze» (Noah «1b» 19.12.2026): each topic word with its forms (stem, a split verb joined, the app's word for an everyday word)
+  const words = termsOf(q).terms.filter((x) => x.word.length >= 3 && !STOP.has(x.word));
   if (!words.length) return [];
   const need = Math.max(1, Math.ceil(words.length / 2));
-  return FEATURES.map((f) => {
+  const texts = FEATURES.map((f) => {
     const steps = HOWTO[f.id] ?? [];
-    const head = fold([f.title, tr(f.title), f.words].join(' '));
-    const body = fold([f.text, tr(f.text), ...steps, ...steps.map((s) => tr(s))].join(' '));
+    return { f, steps, head: fold([f.title, tr(f.title), f.words].join(' ')), body: fold([f.text, tr(f.text), ...steps, ...steps.map((s) => tr(s))].join(' ')) };
+  });
+  // a form of the word fits like in the top search; the loose start (7+ letters) only for the typed word, never for a word of the same meaning («datensicherung» is no «daten»)
+  const hit = (hay, w) => w.alts.some((a) => fitsForm(hay, a)) || fits(hay, w.word);
+  // a rare word says more than a common one («sichern» more than «Daten», «Englisch» more than «App»)
+  const weight = new Map(words.map((w) => [w, Math.log(1 + texts.length / (1 + texts.filter((x) => hit(` ${x.head} ${x.body} `, w)).length))]));
+  return texts.map(({ f, steps, head, body }) => {
     let score = 0;
     let n = 0;
     for (const w of words) {
-      if (fits(` ${head} `, w)) (score += 2), n++;
-      else if (fits(` ${body} `, w)) (score += 1), n++;
+      // the typed word before a word of the same meaning, the start of a word before its inside (suche/verstehen.js fitScore)
+      const inHead = hit(` ${head} `, w) ? 2 * Math.max(0.25, fitScore(` ${head} `, w)) : 0;
+      const inBody = hit(` ${body} `, w) ? Math.max(0.25, fitScore(` ${body} `, w)) : 0;
+      if (inHead || inBody) (score += Math.max(inHead, inBody) * weight.get(w)), n++;
     }
     return { f, steps, score, n };
   })
     .filter((x) => x.n >= need)
     .sort((a, b) => b.score - a.score || b.n - a.n)
     .slice(0, max)
-    .map(({ f, steps, score }) => ({
+    .map(({ f, steps, score, n }) => ({
       id: `help-${f.id}`,
+      n,
+      of: words.length,
       featureId: f.id,
       title: tr(f.title),
       sub: steps[0] ? tr(steps[0]) : tr(FEATURE_GROUPS.find((g) => g.key === f.group)?.label ?? ''),

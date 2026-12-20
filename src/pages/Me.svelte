@@ -43,7 +43,7 @@
   import Seg from '../lib/ui/Seg.svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import HomePlaceSheet from '../lib/ich/HomePlaceSheet.svelte';
-  import { Hourglass, Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, TriangleAlert, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, ListTree, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Headphones, MapPin, Search as SearchIcon } from '@lucide/svelte';
+  import { Hourglass, Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, TriangleAlert, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Headphones, MapPin, Search as SearchIcon } from '@lucide/svelte';
   import { wide } from '../lib/media.svelte.js';
   import QuickLinks from '../lib/ui/QuickLinks.svelte';
   import { WHATS_NEW, shortVersion } from '../lib/whatsnew.js';
@@ -165,7 +165,7 @@
       folderFail = err?.name !== 'AbortError';
     }
   }
-  const stateRows = $derived(zustandRows({ storage: space, keep, hasData: !!$waitQ?.hasData, folder: { supported: folderBackupSupported, state: $waitQ?.folder ? 'on' : 'off', phone: onPhone } }, { keepNow: async () => (keep = await askKeep()), folderNow: pickFolder }).filter((r) => r.key === 'z:space' || r.key === 'z:keep' || r.key === 'z:folder'));
+  const stateRows = $derived(zustandRows({ storage: space, keep, hasData: !!$waitQ?.hasData, folder: { supported: folderBackupSupported, state: $waitQ?.folder ? 'on' : 'off', phone: onPhone } }, { keepNow: async () => (keep = await askKeep()), folderNow: pickFolder }).filter((r) => r.key === 'z:low' || r.key === 'z:space' || r.key === 'z:keep' || r.key === 'z:folder'));
   const waits = $derived.by(() => {
     const w = $waitQ;
     if (!w) return [];
@@ -381,18 +381,11 @@
           <li>
             <a class="ich-row" href="#/features">
               <span class="ich-ib"><Info size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('Help and functions')}</b><small>{t('What the app can do, handbook, keyboard shortcuts, how it decides')}</small></span>
+              <span class="ich-m"><b>{t('Help and functions')}</b><small>{t('What the app can do, steps, map, keyboard shortcuts, how it decides')}</small></span>
               <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
             </a>
           </li>
-          <li>
-            <!-- «Karte der App» (Noah 28.10.2026 «1a und c und d alle»): every place with its functions and their path -->
-            <a class="ich-row" href="#/me/karte" data-me-row="karte">
-              <span class="ich-ib"><ListTree size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('Map of the app')}</b><small>{t('Every place and what lives there')}</small></span>
-              <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
-            </a>
-          </li>
+          <!-- «Karte der App» (Noah 28.10.2026): since «Funktionsverzeichnis eine Seite» (Noah «1a» 19.12.2026) a view of «Help and functions» -->
           <li>
             <!-- v0.110.0 Design-Refresh P10 (I11): Ich › Was ist neu -->
             <a class="ich-row" href="#/me/news">

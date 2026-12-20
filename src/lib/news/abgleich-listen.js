@@ -3,8 +3,8 @@ export default {
   title: 'Your lists meet on both devices',
   lead: 'The list «What does me good» is now the same on the phone and on the computer. No picture: nothing new to see, the lists just stop replacing each other.',
   points: [
-    { text: 'Entries you added or renamed on one device show up on the other, ticks of both devices stay', go: null },
-    { text: 'Ich › Data and backup › «What is synced?» explains what goes to the other device and what stays', go: null },
+    { text: 'Entries you added or renamed on one device show up on the other, ticks of both devices stay', go: { href: '#/me/data' } },
+    { text: 'Ich › Data and backup › «What is synced?» explains what goes to the other device and what stays', go: { href: '#/me/data' } },
   ],
   small: [],
   test: [

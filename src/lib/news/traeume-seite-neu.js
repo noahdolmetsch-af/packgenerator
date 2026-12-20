@@ -2,8 +2,8 @@
 export default {
   title: 'A calmer Dreams page',
   lead: 'Dreams is shorter: one sentence, your list in the centre, map and year as views.',
-  points: [{ text: 'Trips › Dreams: choose «List», «Map» or «Year» instead of scrolling past every block', href: '#/trips/dreams', go: null }],
-  small: [{ box: 'new', text: 'A dream shows its state as a small tag: «Fits now, dry Thu–Sat», «Fulfilled in October», «Planned as a trip»', go: null }],
+  points: [{ text: 'Trips › Dreams: choose «List», «Map» or «Year» instead of scrolling past every block', href: '#/trips/dreams', go: { href: '#/trips/dreams' } }],
+  small: [{ box: 'new', text: 'A dream shows its state as a small tag: «Fits now, dry Thu–Sat», «Fulfilled in October», «Planned as a trip»', go: { href: '#/trips/dreams' } }],
   test: [
     'Open Trips › Dreams: a short sentence, then the field for a new dream.',
     'Tap «Map» and then «Year» above your dreams: the view changes.',

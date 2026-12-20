@@ -14,7 +14,8 @@ const bikes = [
 
 describe('search settings', () => {
   it('defaults follow Noah: mic always, commands at once, read aloud at once, every source on', () => {
-    expect(SUCHE_DEFAULTS).toEqual({ mic: true, run: true, read: 'auto', app: true, links: true, chrome: true, local: true, learn: true });
+    // «3a 4b» 19.12.2026: the meaning search stays off until switched on (it loads a model), «Explain in words» is on (only a button)
+    expect(SUCHE_DEFAULTS).toEqual({ mic: true, run: true, read: 'auto', app: true, links: true, chrome: true, local: true, learn: true, meaning: false, explain: true });
     expect(READ_MODES.map((m) => m.key)).toEqual(['auto', 'tap']);
   });
   it('a stored value wins, unknown values fall back', () => {

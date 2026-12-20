@@ -3,9 +3,9 @@ export default {
   title: 'A better outfit for cold days, and a tidier wardrobe',
   lead: 'The outfit suggestion no longer guesses in the cold, and the wardrobe tidies up by suggestion.',
   points: [
-    { text: 'In the cold the suggestion only takes pieces that say what they are made for; where nothing fits, it says so', go: null },
-    { text: '«Tidy up» in the wardrobe: pieces without a temperature range, everyday pieces on the bike list and doubles, each with a tap and Undo', go: null },
-    { text: 'Wishes stand apart under the layers; a strange weight says «check?»; «What do I wear today?» is offered once', go: null },
+    { text: 'In the cold the suggestion only takes pieces that say what they are made for; where nothing fits, it says so', go: { href: '#/wardrobe' } },
+    { text: '«Tidy up» in the wardrobe: pieces without a temperature range, everyday pieces on the bike list and doubles, each with a tap and Undo', go: { href: '#/wardrobe' } },
+    { text: 'Wishes stand apart under the layers; a strange weight says «check?»; «What do I wear today?» is offered once', go: { href: '#/wardrobe' } },
   ],
   test: ['Open the wardrobe: the dark card «Today» now lists pieces with a range for cold and rain, and a gap («nothing warm enough») instead of a piece that says nothing.', 'Open «Tidy up» under «To sort»: tap the suggested range of a piece, then «Undo» in the message; the piece is as before.', 'Look under the layers: wishes stand in their own list «Wishlist»; a piece with 1 g or exactly 1 kg shows «check?».'],
   de: {

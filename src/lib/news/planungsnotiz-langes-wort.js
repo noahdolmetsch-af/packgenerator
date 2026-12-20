@@ -2,7 +2,7 @@
 export default {
   title: 'Planning notes: a long word stays in its row',
   lead: 'A planning note with a very long word no longer makes the Pack page wider than the screen.',
-  points: [{ text: 'Planning notes: long words break inside the row; the × and «Alles gepackt» stay in view', go: { href: '#/pack' } }],
+  points: [{ text: 'Planning notes: long words break inside the row; the × and «Alles gepackt» stay in view', go: { href: '#/pack', where: 'Open a trip › Pack and type a planning note with one very long word, then «Add».' } }],
   small: [],
   test: ['Open a trip › Pack and type a planning note with one very long word, then «Add».', 'The note breaks into lines inside its row; the page does not move sideways and the × stays on the right.'],
   since: [],

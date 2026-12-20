@@ -107,7 +107,7 @@ const LISTED_MOMENTS = {
     'f.ballast', 'f.tripbike', 'f.switch', 'f.blockcheck', 'f.packcleanup', 'f.planb', 'f.daysports',
     'f.unclear', 'f.border', 'f.ruleuntil', 'f.itemstories', 'f.intent', 'f.checkin', 'f.packtwo',
     'f.laundry', 'f.morninglist', 'f.packtime', 'f.rwgps', 'f.routeknown', 'f.starters', 'f.packside', 'f.ownrules',
-    'f.forgotten', 'f.newpack', 'f.power', 'f.packphoto', 'f.bagphoto', 'f.bagweigh', 'f.baglabel', 'f.tourhints', 'f.routepois', 'f.tripalert',
+    'f.forgotten', 'f.newpack', 'f.power', 'f.packphoto', 'f.bagphoto', 'f.bagweigh', 'f.packstack', 'f.bikeweights', 'f.baglabel', 'f.tourhints', 'f.routepois', 'f.tripalert',
     'f.quiz', 'f.probe', 'f.blockeffect', 'f.needs', 'f.weightsure', 'f.sharepreview', 'bags', 'share',
     'f.tripcheck', 'f.readytomorrow', 'f.readaloud', 'f.offlinesave', 'f.labels', 'f.lightpush', 'f.skicheck',
   ],
@@ -165,7 +165,7 @@ const LISTED_MOMENTS = {
   // App, Daten und Hilfe
   app: [
     'f.lists', 'f.editall', 'f.decides', 'f.pagetips', 'backup', 'install', 'lang', 'demo', 'f.namesde',
-    'f.search', 'f.quicklinks', 'f.pinmarks', 'f.localai', 'f.askfurther', 'f.searchvoice', 'f.startfresh', 'f.sync', 'f.autosync',
+    'f.search', 'f.quicklinks', 'f.pinmarks', 'f.localai', 'f.askfurther', 'f.searchvoice', 'f.searchmeaning', 'f.searchexplain', 'f.startfresh', 'f.sync', 'f.autosync',
     'f.account', 'f.appmap', 'f.privacy', 'f.camera', 'f.autobackup', 'f.tidy', 'f.tour', 'f.firststart',
     'f.playground', 'f.shortcuts', 'f.ownvalues', 'f.ownreminders', 'f.listsmore', 'f.push',
     'f.theme', 'f.uisize', 'f.custompage', 'f.explain', 'f.connections', 'f.owncal', 'f.notestasks',

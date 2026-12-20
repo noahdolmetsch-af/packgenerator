@@ -101,6 +101,8 @@ test('Skitouren page: the tab, the next tour with its check, three rows, more', 
   await expect(card.locator('.chk')).toContainText(T('{n} of {m}', { n: 3, m: 7 }));
   await expect(card.getByRole('link', { name: T('Open the backpack check') })).toHaveClass(/btn hi/);
   await expect(page.locator('main .btn.hi:visible')).toHaveCount(1);
+  // finding a new tour stands on top (Noah «1-5a» 19.12.2026, Frage 1a), a plain button
+  await expect(page.locator('[data-to="find"]')).toHaveAttribute('href', '#/trips/vorschlaege/ski');
   // the rows: Start-Check, Saison-Pflege with what is due (5 start tasks, the transceiver is done), Nach der Tour
   await expect(page.locator('[data-row="start"]')).toContainText(T('Start check at the car park'));
   await expect(page.locator('[data-row="care"] .pill')).toHaveText(T('{n} due', { n: 6 }));
@@ -288,5 +290,34 @@ test('Planen und Unterwegs: last time here, daylight, train → turnaround, deci
   await page.goto(`./#/ski/after/${NEXT}`);
   await expect(page.locator('[data-after-points]')).toContainText(`Sattel · ${T('reached at {time}', { time: '09:00' })}`);
   await expect(page.locator('[data-after-points]')).toContainText(`Grat · ${T('not reached')}`);
+  expect(errors).toEqual([]);
+});
+
+test('Skitouren page: the other planned tours stand under the next one (Auch geplant)', async ({ page, context }, info) => {
+  await open(page, context, info);
+  await expect(page.locator('[data-also-planned]')).toHaveCount(0);
+  await patchTrip(page, PAST, { startDate: day(8), ski: { plan: { hm: 1250 } } });
+  await page.reload();
+  const also = page.locator('[data-also-planned]');
+  await expect(also).toContainText('test_data_gtp_ Muster-Gipfel');
+  await expect(also).toContainText('1’250 m');
+  await expect(also.locator(`[data-also="${PAST}"]`)).toHaveAttribute('href', `#/ski/plan/${PAST}`);
+  await expect(page.locator('main .btn.hi:visible')).toHaveCount(1);
+});
+
+// Skitour-Weg Frage 3a (Noah «1-5a» 19.12.2026): the tour page of a ski tour shows the way in four ski steps, each leading to its ski page
+test('Tour page of a ski tour: four ski steps, each leads to its ski page', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.addInitScript((id) => localStorage.setItem('pack.currentTrip', id), NEXT);
+  await open(page, context, info);
+  await page.goto('./#/pack');
+  const steps = page.locator('[data-ski-steps]');
+  await expect(steps.locator('[data-ski-step]')).toHaveCount(4);
+  await expect(steps.locator('[data-ski-step="ski-check"]')).toHaveAttribute('href', `#/ski/check/${NEXT}`);
+  await expect(steps.locator('[data-ski-step="ski-start"]')).toHaveAttribute('href', `#/ski/start/${NEXT}`);
+  await expect(steps).toContainText(T('Pack the backpack'));
+  await steps.locator('[data-ski-step="ski-plan"]').click();
+  await expect(page).toHaveURL(new RegExp(`#/ski/plan/${NEXT}$`));
   expect(errors).toEqual([]);
 });

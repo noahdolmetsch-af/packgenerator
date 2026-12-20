@@ -55,7 +55,7 @@ export function materialFixture() {
     createdAt: `${date}T08:00:00.000Z`,
   }));
   T.debriefs = TRIPS.map(([id, date]) => ({
-    tripId: `${P}${id}`, status: 'done', weather: 'planned', amount: 'right', bags: 'fine', note: '',
+    tripId: `${P}${id}`, status: 'done', gearAnswer: 'tapped', weather: 'planned', amount: 'right', bags: 'fine', note: '', // gearAnswer: answered (Noah «1a» 19.12.2026)
     items: Object.fromEntries((UNUSED[id] ?? []).map((x) => [x, 'unused'])), missing: [], applied: [], km: 60, kmApplied: 0, doneAt: `${date}T18:00:00.000Z`,
   }));
   return data;

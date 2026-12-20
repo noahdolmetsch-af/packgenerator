@@ -3,7 +3,7 @@ export default {
   title: 'Typed notes survive a reload',
   lead: 'A note you are writing stays when the page reloads, until you save it.',
   points: [
-    { text: 'The new note in Notizen and the new planning note in Packen keep what you typed when the page reloads or the browser restarts the tab; saving it clears it', go: null },
+    { text: 'The new note in Notizen and the new planning note in Packen keep what you typed when the page reloads or the browser restarts the tab; saving it clears it', go: { href: '#/notes' } },
   ],
   small: [],
   test: [

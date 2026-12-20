@@ -7,10 +7,11 @@ import { start, tr, day } from './gesamttest/lib.js';
 import { settle } from './settle.js';
 import { NEWS, NEWS_DE } from '../../src/lib/news/index.gen.js';
 import { GO } from '../../src/lib/know/newsgo-map.js';
-import { WHATS_NEW } from '../../src/lib/whatsnew-full.js';
+import { WHATS_NEW, DE_OLDER } from '../../src/lib/whatsnew-full.js';
 
 const T0 = tr('de');
-const T = (en) => NEWS_DE[en] ?? T0(en);
+// the hand-numbered versions (0.1 to 0.234) bring their German with the list of all versions (whatsnew-all.js addDe)
+const T = (en) => NEWS_DE[en] ?? DE_OLDER[en] ?? T0(en);
 const exact = (g) => g !== null && g !== undefined && (typeof g === 'string' || g.steps?.length || g.where);
 // every line with an exact target: [version, text, go]
 const ROWS = WHATS_NEW.flatMap((e) =>

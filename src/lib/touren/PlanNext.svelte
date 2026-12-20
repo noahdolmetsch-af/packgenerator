@@ -13,7 +13,7 @@
   import { openTrip } from '../nav.js';
   import { packCards } from '../pack/packkarten.js';
   import { loadTourNext } from '../tourpfad/naechstes.js';
-  import { SETTING, STEP, cleanChoice } from '../pack/schritte.js';
+  import { SETTING, cleanChoice, stepName } from '../pack/schritte.js';
   import { raceHref } from '../race/parts.js';
   import ActionRow from '../ui/ActionRow.svelte';
 
@@ -58,7 +58,7 @@
     {#if nx}
       <button type="button" class="pk-go" onclick={goNext} data-pack-continue data-next-key={nx.key}>{nx.button}</button>
     {:else if card.kind === 'continue'}
-      <button type="button" class="pk-go" onclick={() => go(card.step)} data-pack-continue>{t('Continue with {step}', { step: t(STEP[card.step].name) })}</button>
+      <button type="button" class="pk-go" onclick={() => go(card.step)} data-pack-continue>{t('Continue with {step}', { step: t(stepName(card.step, trip)) })}</button>
     {:else if card.kind === 'start'}
       <button type="button" class="pk-go" onclick={() => go()} data-pack-continue>{t('Start the packing list')}</button>
     {:else}

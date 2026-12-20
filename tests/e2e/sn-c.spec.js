@@ -97,6 +97,8 @@ test('SN3 Vorlage bearbeiten: blocks as option buttons, a tap adds or leaves one
   const blocks = page.getByRole('region', { name: T('Building blocks') });
   await expect(blocks.getByRole('button', { name: /^Standard/ })).toHaveAttribute('aria-pressed', 'true');
   const before = (await templates(page)).find((x) => x.id === 'tpl-jura').blocks;
+  // «Ein Editor» (Noah 19.12.2026): more than 8 blocks to add fold away under «More building blocks».
+  await blocks.locator('details summary', { hasText: T('More building blocks') }).click();
   const add = blocks.locator('button[aria-pressed="false"]').first();
   const label = (await add.locator('b').textContent()).trim();
   await add.click();
@@ -118,7 +120,7 @@ test('SN3 Bausteine: grouped sections of rows, «Prüfen» and «Neuer Baustein�
   const errors = await load(page, context, TPL);
   await page.goto('./#/blocks');
   await openGroups(page);
-  await expect(page.getByRole('heading', { level: 1, name: T('Take along|tab') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Blocks|tab') })).toBeVisible();
   // v0.154.0 «Bausteine mehr»: the groups of the Gesamtliste
   for (const name of [T('Overnight|group'), T('On every ride'), T('Depending on the situation'), T('Bathing|group'), T('To add')]) await expect(page.getByRole('region', { name })).toBeVisible();
   expect(await page.locator('details.edit > summary.srow').count()).toBeGreaterThanOrEqual(5);

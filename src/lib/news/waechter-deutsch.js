@@ -1,4 +1,5 @@
 // «Wächter Fehlendes Deutsch» (Frontend-Durchklick Etappe 1, Noah 05.11.2026 «1a»): nur eine Prüfung, keine Änderung in der App
+// Ohne Stelle: ein Test für fehlendes Deutsch, an der App ändert sich nichts
 export default {
   title: 'A check for missing German',
   lead: 'A test now stops a change that brings a text without German into the app.',

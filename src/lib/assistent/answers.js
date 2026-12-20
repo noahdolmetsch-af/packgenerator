@@ -13,13 +13,16 @@
 import { fold } from '../search.js';
 import { t, tn, num, nameOf } from '../i18n.svelte.js';
 import { tripEnd, tripState } from '../tripstate.js';
-import { BAG } from '../gear.js';
+import { BAG, weightText } from '../gear.js';
+import { entriesWeight } from '../sets.js';
 import { trainAnswer } from './trainfragen.js';
 import { zahlenAnswer } from './zahlenfragen.js';
 import { sportAnswer } from './sportfragen.js';
 import { asksNights, asksShop, nightsAnswer, shopAnswer } from './luecken.js';
 
 const has = (q, words) => words.some((w) => q.includes(w));
+/** A whole word or phrase («neu» in «neuer Reifen» and «neu», not in «Pneu»). */
+const hasWord = (q, words) => words.some((w) => ` ${q.replace(/[^a-z0-9]+/g, ' ')} `.includes(` ${w} `));
 const addDays = (iso, d) => new Date(Date.parse(`${iso}T00:00:00Z`) + d * 864e5).toISOString().slice(0, 10);
 const dmy = (iso) => (iso ? `${+iso.slice(8, 10)}.${+iso.slice(5, 7)}.${iso.slice(0, 4)}` : '');
 
@@ -86,6 +89,59 @@ export function lastTrip(trips, today) {
 
 const tripLine = (x) => [x.title, dmy(x.startDate), x.days > 1 ? tn(x.days, '{n} day', '{n} days') : '', x.route?.km ? `${num(Math.round(x.route.km))} km` : ''].filter(Boolean).join(' · ');
 
+const WEATHER_WORDS = ['regen', 'rain', 'kalt', 'cold', 'wetter', 'weather', 'nass', 'wet'];
+/** Places and passes are in the Gipfelbuch, not in the km of a period. */
+const PLACE_WORDS = ['paesse', 'gipfel', 'wo war', 'where'];
+
+/* ---------- «Suche versteht Sätze» (Noah «1b» 19.12.2026): questions that found nothing or the wrong card ---------- */
+
+/** «Welches Velo hat am meisten km?», «km pro Velo». */
+export const asksBikeKm = (q) =>
+  /(welche[sm]?|which)\s+(velo|bike|rad|fahrrad)|\b(velo|bike|rad|fahrrad)s?\b.*(am meisten|most)|\b(pro|je|per)\s+(velo|bike)/.test(q) && /(km|kilometer|gefahren|meisten|most|distance)/.test(q);
+/** «Was ist meine längste Tour?», «weiteste Fahrt». */
+export const asksLongest = (q) => /(laengste|weiteste|groesste|longest)/.test(q) && /(tour|fahrt|ausfahrt|ride|runde)/.test(q);
+/** «Wie schwer ist mein Gepäck?», «Packgewicht». */
+export const asksLuggage = (q) => /(gepaeck|packgewicht|luggage|baggage)/.test(q) || (has(q, ['wie schwer', 'wiegt', 'gewicht', 'weight']) && /(packliste|alles zusammen)/.test(q));
+
+/**
+ * km per bike: without a period the bike's whole km (the same number as on its card, bike.km); with a period the rides of the
+ * ledger in it (the same sum as «Wie viele km diesen Monat?», rideSums).
+ */
+export function bikeKmAnswer(q, data = {}) {
+  const bikes = data.bikeList ?? [];
+  if (!bikes.length) return { kind: 'bikekm', title: t('No bikes yet.'), lines: [], link: { label: t('Add a bike'), href: '#/bikes' } };
+  const p = periodOf(q, data.today);
+  const rows = bikes.map((b) => ({ b, km: p ? rideSums((data.book ?? []).filter((e) => e.bikeId === b.id), p).km : Math.round(Number(b.km) || 0) })).sort((a, b) => b.km - a.km);
+  if (!rows[0].km) return { kind: 'bikekm', title: p ? t('No rides {period}.', { period: p.label }) : t('No km recorded on your bikes yet.'), lines: [], link: { label: t('Open the ride log'), href: '#/debrief/ride' } };
+  const top = rows[0];
+  return {
+    kind: 'bikekm',
+    title: p ? t('{period}: the {bike} has the most km, {km} km.', { period: p.label, bike: top.b.name, km: num(top.km) }) : t('The {bike} has the most km: {km} km.', { bike: top.b.name, km: num(top.km) }),
+    lines: rows.slice(0, 5).map((r) => `${r.b.name}: ${num(r.km)} km`),
+    link: { label: t('Open the bike'), href: `#/bikes?bike=${encodeURIComponent(top.b.id)}` },
+  };
+}
+
+/** The longest rides of the ledger (in the period the question names, else all), longest first. */
+export function longestAnswer(q, data = {}) {
+  const p = periodOf(q, data.today);
+  const rides = (data.book ?? []).filter((e) => e && e.state !== 'removed' && (e.kind ?? 'ride') === 'ride' && Number(e.km) > 0 && typeof e.date === 'string' && (!p || (e.date >= p.from && e.date <= p.to)));
+  if (!rides.length) return { kind: 'longest', title: p ? t('No rides {period}.', { period: p.label }) : t('No rides recorded yet.'), lines: [], link: { label: t('Open the ride log'), href: '#/debrief/ride' } };
+  const top = [...rides].sort((a, b) => Number(b.km) - Number(a.km)).slice(0, 3);
+  const line = (e) => [e.name || t('Ride'), `${num(Math.round(Number(e.km)))} km`, Number(e.hm) > 0 ? `${num(Math.round(Number(e.hm)))} m` : '', dmy(e.date)].filter(Boolean).join(' · ');
+  return { kind: 'longest', title: t('Your longest ride: {km} km on {date}.', { km: num(Math.round(Number(top[0].km))), date: dmy(top[0].date) }), lines: top.map(line), link: { label: t('Open the ride log'), href: '#/debrief/ride' } };
+}
+
+/** The weight of the next trip's packing list (entriesWeight, the same honest sum as the pack page: unknown weights stay unknown). */
+export function luggageAnswer(data = {}) {
+  const x = nextTrip(data.trips, data.today);
+  if (!x) return { kind: 'luggage', title: t('No trip is planned.'), lines: [], link: { label: t('Plan a trip'), href: '#/assistent/plan' } };
+  const entries = x.entries ?? [];
+  if (!entries.length) return { kind: 'luggage', title: t('The packing list of {trip} is still empty.', { trip: x.title }), lines: [], link: { label: t('Open the trip'), tripId: x.id } };
+  const { g, missing } = entriesWeight(entries, data.items ?? []);
+  return { kind: 'luggage', title: t('Your luggage for {trip}: {w}.', { trip: x.title, w: weightText(g, missing) }), lines: [tn(entries.length, '{n} thing on the list', '{n} things on the list')], link: { label: t('Open the trip'), tripId: x.id } };
+}
+
 /** The answer to a question, or null. */
 export function answerFor(question, data = {}) {
   const q = fold(String(question ?? '')).replace(/\s+/g, ' ').trim();
@@ -111,6 +167,11 @@ export function answerFor(question, data = {}) {
     if (z) return z;
   }
 
+  // «Suche versteht Sätze» (Noah «1b» 19.12.2026): which bike has the most km, the longest ride, the weight of the luggage
+  if (asksBikeKm(q)) return bikeKmAnswer(q, data);
+  if (asksLongest(q)) return longestAnswer(q, data);
+  if (asksLuggage(q)) return luggageAnswer(data);
+
   // Klick-Rundgang 22.10.2026 H25: «Wann muss ich die Kette wechseln?» from the own wear data (wear.js)
   const parts = wearKeys(q);
   if (parts.length && data.wear) return wearAnswer(parts, data.wear);
@@ -128,8 +189,8 @@ export function answerFor(question, data = {}) {
     return { kind: 'care', title: tn(lines.length, '{n} thing is due on your bikes.', '{n} things are due on your bikes.'), lines: lines.slice(0, 6), link: { label: t('Open bike care'), href: due[0].href ?? '#/bikes?tab=care' } };
   }
 
-  // what is still to pack
-  if (has(q, PACK)) {
+  // what is still to pack (not «Was muss ich bei Regen einpacken?»: that asks for the rain things, the functions answer it)
+  if (has(q, PACK) && !has(q, WEATHER_WORDS)) {
     const x = nextTrip(data.trips, today);
     if (!x) return { kind: 'pack', title: t('No trip is planned.'), lines: [], link: { label: t('Plan a trip'), href: '#/assistent/plan' } };
     const byId = new Map((data.items ?? []).map((i) => [i.id, i]));
@@ -141,7 +202,7 @@ export function answerFor(question, data = {}) {
 
   // km / climbing / rides of a period
   const period = periodOf(q, today);
-  if (has(q, STAT) || (period && has(q, ['wie viel', 'wieviel', 'how much', 'how many', 'wie oft']))) {
+  if ((has(q, STAT) || (period && has(q, ['wie viel', 'wieviel', 'how much', 'how many', 'wie oft']))) && !has(q, PLACE_WORDS)) {
     const p = period ?? periodOf('monat', today);
     const s = rideSums(data.book, p);
     if (!s.n) return { kind: 'stats', title: t('No rides {period}.', { period: p.label }), lines: [], link: { label: t('Open the ride log'), href: '#/debrief/ride' } };
@@ -209,7 +270,8 @@ const KEYS_OF = { pads: ['padsF', 'padsR'], rotor: ['rotorF', 'rotorR'] };
 /** The wear part keys a question is about: [] when it is not a wear question; null part = all parts. */
 export function wearKeys(q) {
   const hit = PART_WORDS.find(([, ws]) => has(q, ws));
-  if (hit && (has(q, CHANGE_WORDS) || has(q, WEAR_WORDS) || has(q, DUE))) return KEYS_OF[hit[0]] ?? [hit[0]];
+  // the change words as whole words: «Pneu» alone is no question about a change (it holds «neu»)
+  if (hit && (hasWord(q, CHANGE_WORDS) || has(q, WEAR_WORDS) || has(q, DUE))) return KEYS_OF[hit[0]] ?? [hit[0]];
   if (has(q, WEAR_WORDS)) return ['*'];
   return [];
 }

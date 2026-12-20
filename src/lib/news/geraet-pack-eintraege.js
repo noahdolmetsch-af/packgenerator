@@ -1,4 +1,5 @@
 // Reparatur zu #1514 (Main wieder grün): three pack files keep a wish or the last trip in the browser storage and are now named in the device map
+// Ohne Stelle: nichts Sichtbares, nur die Liste der Gerätedaten
 export default {
   title: 'Nothing visible: device map completed',
   lead: 'Nothing changes for you. The three new packing files are now listed in the map of what stays on the device, so the tests are green again.',

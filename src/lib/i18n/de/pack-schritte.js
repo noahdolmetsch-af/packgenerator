@@ -5,6 +5,8 @@ export default {
   'Tech and charging': 'Technik und Laden',
   'Bike and repair': 'Velo und Reparatur',
   'Check': 'Prüfen',
+  'Care and first aid': 'Pflege und Erste Hilfe',
+  'Gear and repair': 'Ausrüstung und Reparatur',
   'Move step up: {name}': 'Schritt nach oben: {name}',
   'Move step down: {name}': 'Schritt nach unten: {name}',
   'Next: {step}': 'Weiter: {step}',

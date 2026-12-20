@@ -15,6 +15,12 @@
   import { ENGINES, speechApi, voiceApi } from '../lib/speak.js';
   import { SERVICES, SERVICE_KEYS, shownServices } from '../lib/assistent/elsewhere.js';
   import { aiStatus } from '../lib/kisuche/chromeAi.js';
+  import { meaning, refreshMeaning, downloadMeaning, dropMeaning } from '../lib/localai/bedeutung.svelte.js';
+  import { MEANING } from '../lib/suche/bedeutung.js';
+  import { local, refreshLocal } from '../lib/localai/localai.svelte.js';
+  import { canRunLocal } from '../lib/localai/models.js';
+  import { loadOpen, recentOpen } from '../lib/assistent/offen.js';
+  import { localDay } from '../lib/localday.js';
 
   const hasBrowser = !!speechApi();
   const canRead = !!voiceApi();
@@ -26,6 +32,22 @@
   function toggleService(key, on) {
     setDict('others', SERVICE_KEYS.filter((k) => (k === key ? on : shown.includes(k))).join(','));
   }
+  // «Suche versteht mehr» (Noah «3a 4b 5a» 19.12.2026): the meaning model, «In Worten erklären», the questions without an answer
+  const able = canRunLocal();
+  if (able) {
+    refreshMeaning();
+    if (!local.checked) refreshLocal();
+  }
+  const mb = (b) => Math.max(1, Math.round(b / 1e6));
+  async function meaningSwitch(on) {
+    setSuche('meaning', on);
+    if (on && !meaning.ready && !meaning.busy) await downloadMeaning();
+  }
+  async function removeMeaning() {
+    await dropMeaning();
+    setSuche('meaning', false);
+  }
+  const openQs = recentOpen(loadOpen(), localDay());
   const SOURCES = [
     { key: 'app', name: 'The app, from your data', text: 'Free, on this device. Answers questions like «How many km this week?» or «When is the next service?».' },
     { key: 'links', name: 'Ask further at …', text: 'Buttons that open Claude, ChatGPT and others in a new tab with your question. Free with your normal account.' },
@@ -76,6 +98,34 @@
           <li><label><input type="checkbox" checked={shown.includes(s.key)} onchange={(e) => toggleService(s.key, e.currentTarget.checked)} data-suche-service={s.key} /><span><b>{s.key === 'google' ? t(s.name) : s.name}</b> <small>{t(s.what)}</small></span></label></li>
         {/each}
       </ul>
+    {/if}
+  </section>
+  <section class="card su-card" aria-labelledby="su-more" data-suche-ki>
+    <h2 id="su-more">{t('Understands more')}</h2>
+    <p class="note">{t('The search already understands whole sentences and everyday words. Two more helpers work only on this device and only when you want.')}</p>
+    <ul class="su-sw">
+      <li>
+        <label><span><b>{t('Search by meaning')}</b><small>{t('A small model finds functions that mean the same, even without a common word («I am worn out» finds «Form and recovery»). Loads once, {size}, then works without internet.', { size: t(MEANING.size) })}</small>
+          {#if !able}<small>{t('Not on this device.')}</small>{/if}
+        </span><input type="checkbox" role="switch" checked={suche.meaning} disabled={!able || meaning.busy} onchange={(e) => meaningSwitch(e.currentTarget.checked)} data-suche="meaning" /></label>
+        {#if meaning.busy}
+          <p class="note" role="status" data-meaning-load>{t('Loading the meaning search: {p} %', { p: meaning.pct ?? 0 })}</p>
+        {:else if meaning.fail}
+          <p class="note" role="status">{t('Loading did not work. Is there internet? Switch it on again to retry.')}</p>
+        {:else if suche.meaning && meaning.ready}
+          <p class="note" data-meaning-ready>{t('Loaded, {mb} MB on this device.', { mb: mb(meaning.bytes) })} <button type="button" class="btn btn-link" onclick={removeMeaning} data-meaning-remove>{t('Remove from this device')}</button></p>
+        {:else if suche.meaning && meaning.checked}
+          <button type="button" class="btn sm" onclick={downloadMeaning} data-meaning-get>{t('Load ({size})', { size: t(MEANING.size) })}</button>
+        {/if}
+      </li>
+      <li>
+        <label><span><b>{t('Explain in words')}</b><small>{t('Under the results a button: the AI on this device sums up in two or three sentences what was found. Only on a tap.')}</small>
+          {#if able && local.checked && !local.ready}<small><a href="#/me/look">{t('AI without internet: load it once (Me › Appearance › Handling)')}</a></small>{/if}
+        </span><input type="checkbox" role="switch" checked={suche.explain} onchange={(e) => setSuche('explain', e.currentTarget.checked)} data-suche="explain" /></label>
+      </li>
+    </ul>
+    {#if openQs.length}
+      <p class="note" data-suche-open>{t('Asked in the last 30 days without an answer:')} {#each openQs as e, i (e.key)}{i ? ', ' : ''}«{e.q}»{#if e.n > 1}{' '}({e.n}×){/if}{/each}. <a href="#/assistent">{t('All open questions')} ›</a></p>
     {/if}
   </section>
   <section class="card su-card" aria-labelledby="su-learn">

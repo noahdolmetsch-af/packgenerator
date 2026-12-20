@@ -8,20 +8,24 @@
    * The bags in the drawing are a pointer shortcut only: on a phone they are smaller than a 44 px tap target, so
    * they are no buttons; the tiles below are the real buttons (keyboard and screen reader use those).
    * steps: packSteps(); cur: the open step's key; onpick(key).
+   * «Gewicht am Velo-Bild» (Noah «1-5a» 19.12.2026, docs/decisions/ux-mutiger.md, trial switch ops.velogewicht): kg { key: '0.6 kg' }
+   * (the text of the bag's line below the drawing) puts each bag's weight under it, split (trips.js axleSplit, the one place of that number) adds the front / rear share below the bike.
    */
   import { SLOT } from '../bikes.js';
   import { t } from '../i18n.svelte.js';
 
-  let { steps = [], cur = null, onpick = () => {} } = $props();
+  let { steps = [], cur = null, onpick = () => {}, kg = null, split = null } = $props();
 
   const bags = $derived(steps.filter((s) => SLOT[s.key]?.box && !SLOT[s.key].worn && s.entries.length));
   // the drawing starts just above the highest bag (no empty band on top)
   const top = $derived(Math.max(0, Math.min(60, ...bags.map((s) => SLOT[s.key].box.y - 12))));
+  // with weights a bag's label sits under it: the lowest bag may need a little more room at the bottom
+  const bottom = $derived(kg ? Math.max(420, ...bags.map((s) => SLOT[s.key].box.y + SLOT[s.key].box.h + 44)) : 420);
   const share = (s) => (s.entries.length ? s.done / s.entries.length : 0);
 </script>
 
 {#if bags.length}
-  <svg class="pkbike" viewBox="0 {top} 720 {420 - top}" role="img" aria-label={t('Your bike with the bags of this trip')} data-pack-bike>
+  <svg class="pkbike" viewBox="0 {top} 720 {bottom - top}" role="img" aria-label={t('Your bike with the bags of this trip')} data-pack-bike>
     <g class="frame" aria-hidden="true">
       <circle cx="150" cy="300" r="104" /><circle cx="590" cy="300" r="104" />
       <path d="M150 300 L330 300 L300 140 Z" /><path d="M300 145 L545 128 L560 178 L330 300" /><path d="M560 178 L590 300" />
@@ -41,7 +45,22 @@
         <text class="no num" x={b.x + b.w / 2} y={b.y + b.h / 2 + 8} text-anchor="middle" font-size="26" aria-hidden="true">{full ? '✓' : `${s.done}/${s.entries.length}`}</text>
       </g>
     {/each}
+    {#if kg}
+      <g aria-hidden="true">
+        {#each bags as s (s.key)}
+          {@const b = SLOT[s.key].box}
+          {#if kg[s.key]}<text class="kg num" x={b.x + b.w / 2} y={b.y + b.h + 34} text-anchor="middle" font-size="28" data-bike-bag-kg={s.key}>{kg[s.key]}</text>{/if}
+        {/each}
+      </g>
+    {/if}
   </svg>
+  {#if split}
+    <div class="split" data-bike-split>
+      <span class="num">{t('front|load')} {split.estimate ? '~' : ''}{split.front} %</span>
+      <span class="sbar" aria-hidden="true"><span style:--f={split.front / 100}></span></span>
+      <span class="num">{t('rear|load')} {split.estimate ? '~' : ''}{split.rear} %</span>
+    </div>
+  {/if}
 {/if}
 
 <style>
@@ -51,6 +70,39 @@
     max-width: 440px;
     height: auto;
     margin: 4px auto 12px;
+  }
+  .kg {
+    fill: var(--ink-2);
+    /* a halo in the page colour keeps the number readable where it crosses a tube of the frame */
+    paint-order: stroke;
+    stroke: var(--tint, var(--ground));
+    stroke-width: 8px;
+    stroke-linejoin: round;
+    font-family: var(--font-body);
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .split {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 440px;
+    margin: -4px auto 12px;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .sbar {
+    flex: 1;
+    height: 8px;
+    border-radius: var(--r-pill);
+    background: var(--hi);
+    overflow: hidden;
+  }
+  .sbar span {
+    display: block;
+    height: 100%;
+    width: calc(var(--f) * 100%);
+    background: var(--brand);
   }
   .frame {
     fill: none;

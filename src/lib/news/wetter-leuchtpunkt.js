@@ -2,7 +2,7 @@
 export default {
   title: 'Weather news: where to look',
   lead: 'Three lines about the weather page now say where to look when the forecast has not arrived yet.',
-  points: [{ text: 'Without a forecast the tips of the weather page say where the answer shows later', go: null }],
+  points: [{ text: 'Without a forecast the tips of the weather page say where the answer shows later', go: { href: '#/wetter' } }],
   test: ['Open Me › What is new and tap a line about the weather page: it opens Weather and lights the place, or says where it shows once the forecast is there.', 'Open Weather: nothing changed on the page itself.'],
   de: {
     'Weather news: where to look': 'Wetter-Neuigkeiten: wo man hinschaut',

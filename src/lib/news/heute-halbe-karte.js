@@ -3,7 +3,7 @@ export default {
   title: 'No half-empty rows on Today',
   lead: 'On the phone a small card of Today no longer sits alone with an empty half beside it.',
   points: [
-    { text: 'A card like «Today\'s check» fills the whole row when no other small card stands beside it', go: null },
+    { text: 'A card like «Today\'s check» fills the whole row when no other small card stands beside it', go: { href: '#/' } },
   ],
   small: [{ box: 'fixed', text: 'Its text no longer wraps into a narrow column' }],
   test: [

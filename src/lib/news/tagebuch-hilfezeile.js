@@ -2,7 +2,7 @@
 export default {
   title: 'Diary: the help line is back',
   lead: 'The line «What you can do here» stands under the diary title again, closed, like on every other page.',
-  points: [{ text: 'Under the title of the diary: «What you can do here», one line, a tap opens the help', go: null }],
+  points: [{ text: 'Under the title of the diary: «What you can do here», one line, a tap opens the help', go: { href: '#/tagebuch' } }],
   small: [],
   test: [
     'Open Plan › Notes › Diary: under the title stands the closed line «What you can do here».',

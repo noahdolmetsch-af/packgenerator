@@ -3,7 +3,7 @@ export default {
   title: 'Start without network: a second try',
   lead: 'If the app does not open at the first try without network, it tries once more by itself.',
   points: [
-    { text: 'When the app cannot load its main file at the start (seen now and then without network), it starts once again by itself, instead of staying on an empty screen', go: null },
+    { text: 'When the app cannot load its main file at the start (seen now and then without network), it starts once again by itself, instead of staying on an empty screen', go: { href: '#/' } },
   ],
   small: [],
   test: [

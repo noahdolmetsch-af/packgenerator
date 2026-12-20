@@ -2,8 +2,8 @@
 export default {
   title: 'Catalogue names as on the page',
   lead: 'Four entries in «What the app can do» now carry the name you see on the page.',
-  points: [{ text: '«My sports», «All tips», «New note» and «Debrief» are named as on their page', href: '#/features', go: null }],
-  small: [{ box: 'nicer', text: 'Catalogue and page now use the same words', go: null }],
+  points: [{ text: '«My sports», «All tips», «New note» and «Debrief» are named as on their page', href: '#/features', go: { href: '#/me/news?all' } }],
+  small: [{ box: 'nicer', text: 'Catalogue and page now use the same words', go: { href: '#/me/news?all' } }],
   test: ['Open «What the app can do» and search «All tips».', 'Tap the entry: it opens Velos › Pflege; further down, the box «Good to know» has «All tips ›».'],
   since: [],
   de: {

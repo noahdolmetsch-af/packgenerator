@@ -3,8 +3,8 @@
 export default {
   title: 'A tidier catalogue',
   lead: 'Four functions you said no to are gone from «What the app can do».',
-  // gone from the catalogue: nothing to show (know/newsgo.js go: null)
-  points: [{ text: 'Shop, invoices, bills and offers no longer stand in the catalogue', href: '#/features', go: null }],
+  // gone from the catalogue: nothing to show (know/newsgo.js go: { href: '#/me/news?all' })
+  points: [{ text: 'Shop, invoices, bills and offers no longer stand in the catalogue', href: '#/features', go: { href: '#/me/news?all' } }],
   small: [],
   test: ['Open «What the app can do» and search «Shop».', 'No entry «Shop without fees» appears; «Invoices» and «Offers» are gone too.'],
   since: [],

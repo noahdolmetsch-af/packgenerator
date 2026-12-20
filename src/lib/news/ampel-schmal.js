@@ -2,7 +2,7 @@
 export default {
   title: 'Ready to go? fits narrow phones again',
   lead: 'On a small phone the card «Ready to go?» no longer pushes the page sideways.',
-  points: [{ text: 'The title line of the card wraps when the signs do not fit next to the title', go: null }],
+  points: [{ text: 'The title line of the card wraps when the signs do not fit next to the title', go: { href: '#/pack' } }],
   test: ['Open a planned trip in Pack on a narrow phone: the card «Ready to go?» is closed and the page does not move sideways.', 'Open the card: the lines are as wide as the page.'],
   since: [],
   de: {

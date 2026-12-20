@@ -17,6 +17,7 @@
   import { newPackTrip, readyKey } from '../domains.js';
   import { touched } from '../trips.js';
   import { dateOfChoice } from '../vorschlaege/wetter.js';
+  import SkiTagSheet from './SkiTagSheet.svelte';
   import { sunTimes, offsetFor } from '../blockplan.js';
   import { gpxString, saveGpx } from '../gpxout.js';
   import { localDay } from '../localday.js';
@@ -247,15 +248,21 @@
         location.hash = `#/ski/plan/${have.id}`;
         return;
       }
-      const [items, all, ready] = await Promise.all([db.items.toArray(), db.trips.toArray(), db.settings.get(readyKey('ski'))]);
-      const base = newPackTrip({ title: r.peak, startDate: null, days: r.kind === 'hut' ? 2 : 1, domain: 'ski', readyStandard: ready?.value ?? null }, all, items);
-      const trip = tripFromRoute(r, base, dateOfChoice('weekend', today));
-      await db.trips.put(touched(trip));
-      offerDone(t('Tour planned for {day}. The day can be changed on the next page.', { day: longDay(trip.startDate) }), () => deleteTrip(db, trip.id));
-      location.hash = `#/ski/plan/${trip.id}`;
+      /* Skitour-Weg Frage 2a (Noah 19.12.2026 «1-5a»): first the day, in a small window; the tour is made only then */
+      dayFor = r;
     } finally {
       busy = false;
     }
+  }
+  // raw: the route goes into the trip as it is (a $state proxy cannot be stored by IndexedDB)
+  let dayFor = $state.raw(null);
+  async function makeTrip(r, day) {
+    const [items, all, ready] = await Promise.all([db.items.toArray(), db.trips.toArray(), db.settings.get(readyKey('ski'))]);
+    const base = newPackTrip({ title: r.peak, startDate: null, days: r.kind === 'hut' ? 2 : 1, domain: 'ski', readyStandard: ready?.value ?? null }, all, items);
+    const trip = tripFromRoute(r, base, day);
+    await db.trips.put(touched(trip));
+    offerDone(t('Tour planned for {day}.', { day: longDay(trip.startDate) }), () => deleteTrip(db, trip.id));
+    location.hash = `#/ski/plan/${trip.id}`;
   }
   async function gpx(r) {
     await saveGpx(gpxString({ name: gpxName(r), line: r.line.map((p) => [p[0], p[1]]) }), r.peak);
@@ -288,6 +295,7 @@
 </script>
 
 {#if homeOpen}<HomePlaceSheet current={null} onclose={() => (homeOpen = false)} />{/if}
+{#if dayFor}<SkiTagSheet name={dayFor.peak} {today} onsave={(d) => makeTrip(dayFor, d)} onclose={() => (dayFor = null)} />{/if}
 
 {#snippet dayRow(d)}
   <div>
