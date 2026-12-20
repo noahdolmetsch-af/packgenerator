@@ -7,7 +7,7 @@ import { openHome, homeFixture } from './home0460-fixture.js';
 
 test('Heute-Check: Kachel zeigt die Zahl und fuehrt zu den Analysen, die Analysen sind einen Tipp entfernt', async ({ page, context }, info) => {
   const d = homeFixture();
-  d.tables.settings.push({ key: 'abfragen', value: { since: '2026-10-08T19:00', q: {}, own: [] } });
+  d.tables.settings.push({ key: 'abfragen', value: { density: 'low', since: '2026-10-08T19:00', q: {}, own: [] } });
   await openHome(page, context, info, { data: d });
   // since 24.11.2026 the round's window opens only when asked: the tile is there at once
   const tile = page.locator('[data-section="heutecheck"]');
