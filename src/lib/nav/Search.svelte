@@ -113,9 +113,16 @@
   // Paket Q Zusatz 2 (Noah «1-3 alle a»): a whole question («Wo stelle ich das Backup-Passwort ein?») that no
   // function fits word for word finds the functions that answer it, with their first step (instead of «Functions»).
   // the answers (help.js with the how-to texts) load when the search is first opened or used, not with the start (thread «App kleiner und schlanker machen», 19.12.2026)
+  // without internet and without the stored app (a browser test with the service worker off) the import fails: no help rows then, no error,
+  // and the next use of the search tries again
   let helpMod = $state(null);
+  let helpAsk = null;
   $effect(() => {
-    if ((open || focused || q) && !helpMod) import('../clear/help.js').then((m) => (helpMod = m));
+    if ((open || focused || q) && !helpMod && !helpAsk)
+      helpAsk = import('../clear/help.js')
+        .then((m) => (helpMod = m))
+        .catch(() => {})
+        .finally(() => (helpAsk = null));
   });
   const help = $derived(isQuestion(q) && helpMod ? helpMod.helpAnswers(q, t) : []);
   // «Ähnliche Treffer» (Noah «2b» 19.12.2026): a search of two words or more that finds little shows the functions that fit a part of its words
