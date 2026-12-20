@@ -77,10 +77,11 @@ export function lastFrom(e, now = Date.now(), t = null, d = null) {
   if (!e?.id || !/^https:\/\//.test(e.audio ?? '')) return null;
   const x = { id: String(e.id).slice(0, 200), title: String(e.title ?? '').slice(0, 200), show: String(e.show ?? '').slice(0, 160), audio: e.audio, link: typeof e.link === 'string' ? e.link : '' };
   if (e.live) x.live = true;
+  if (e.loop) x.loop = true; // a calm sound (klaenge.js): plays in a loop, no place
   if (e.min) x.min = Number(e.min) || 0;
   if (e.book) for (const k of BOOK_FIELDS) x[k] = e[k];
   const out = { e: x, at: now };
-  if (!e.live && Number(t) > 0) {
+  if (!e.live && !e.loop && Number(t) > 0) {
     out.t = Math.round(Number(t));
     out.d = Math.round(Number(d) || 0);
   }
