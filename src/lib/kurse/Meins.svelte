@@ -9,6 +9,7 @@
    * sync; the price server only hears the symbols of titles. No advice: only numbers.
    * reihen: what the page has loaded (gold, usdchf, smi).
    */
+  import WunschKasse from './WunschKasse.svelte';
   import { onMount, untrack } from 'svelte';
   import { Plus, Wallet, Target, ArrowUp, ArrowDown, Pencil, Trash2, Check } from '@lucide/svelte';
   import Empty from '../ui/Empty.svelte';
@@ -269,6 +270,8 @@
         <div class="m-top"><button type="button" class="btn hi" onclick={() => (zielEdit = { neu: true })} data-ziel-neu><Plus size={16} aria-hidden="true" /> {t('Add a goal')}</button></div>
       {/if}
     </section>
+
+    <WunschKasse />
 
     <p class="muted small">{t('Only numbers, no advice. Your holdings and goals stay on your devices and never go to the price service.')}</p>
   </div>

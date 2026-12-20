@@ -30,7 +30,7 @@ export default {
   'Depth {d}': 'Tiefe {d}',
   'Pulse −{n}': 'Puls −{n}',
   'still learning': 'lernt noch',
-  'At most twice a week. The app learns from the depth after a session and the pulse of your watch, never from others.': 'Höchstens zweimal pro Woche. Die App lernt aus der Tiefe nach der Sitzung und dem Puls deiner Uhr, nie aus Vergleichen mit anderen.',
+  'At most twice a week. The app learns from the depth after a session, the pulse of your watch and your answer the next morning, never from others.': 'Höchstens zweimal pro Woche. Die App lernt aus der Tiefe nach der Sitzung, dem Puls deiner Uhr und deiner Antwort am nächsten Morgen, nie aus Vergleichen mit anderen.',
   // Schritt 2 (Noah «4b», «5b»): the question of the next morning, «Was dir hilft» per reason, the sentence of the reminder at 6:45
   'Yesterday: «{name}», {min} min of calm. Did it help?': 'Gestern: «{name}», {min} Min. Ruhe. Hat es geholfen?',
   'Yesterday: {min} min of calm. Did it help?': 'Gestern: {min} Min. Ruhe. Hat es geholfen?',

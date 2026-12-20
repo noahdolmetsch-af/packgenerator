@@ -141,7 +141,9 @@
   // «Andere Übung» names the next one; the choice is saved for the day, so a reload keeps it (and never moves on by itself)
   let chosen = $state(null);
   const stats = $derived(anlass && md ? R.learned({ rec: r0.rec, sessions: md.sessions, pulse: pq2 ? ($pq2 ?? []) : [] }) : new Map());
-  const uebung = $derived(anlass && md && seeded ? R.pickUebung({ kind: anlass.kind, tpls: medTemplates(md), stats, from: chosen ?? R.dayIn(r0.rec, today)?.ex ?? null }) : null);
+  // the own templates, then the guided exercises of Hören (Schritt 3, ruhe/gefuehrt.js): «Jetzt starten» opens those on Hören
+  const ruheTpls = $derived(R && md ? [...medTemplates(md), ...R.guidedTpls(t)] : []);
+  const uebung = $derived(anlass && md && seeded ? R.pickUebung({ kind: anlass.kind, tpls: ruheTpls, stats, from: chosen ?? R.dayIn(r0.rec, today)?.ex ?? null }) : null);
   const ruhe = $derived(anlass && uebung ? { ...anlass, uebung, stats } : null);
 
   const lage = $derived(show && loaded ? tageslage({ day: today, hour, level: base, mut, passt, azm, hfv: !!$hfvq, dry, dryNext, ruf, plan: sessions, planNext: sessions, tourNext: tourTomorrow, ruhe }) : null);
@@ -237,8 +239,12 @@
     {/if}
     <p class="acts">
       {#if isRuhe}
-        <button type="button" class="btn sm hi" onclick={startRuhe} data-fh-go data-ruhe-start={ruhe.uebung.tpl.id}>{running ? t('Open the running session') : t('Start now · {n} min', { n: num(ruhe.uebung.tpl.minutes) })}</button>
-        <button type="button" class="btn btn-link" onclick={() => (chosen = R.pickUebung({ kind: ruhe.kind, tpls: medTemplates(md), stats, from: ruhe.uebung.tpl.id, skip: 1 })?.tpl.id ?? null)} data-ruhe-other>{t('Other exercise')}</button>
+        {#if ruhe.uebung.tpl.href}
+          <a class="btn sm hi" href={ruhe.uebung.tpl.href} data-fh-go data-ruhe-start={ruhe.uebung.tpl.id}>{t('Start now · {n} min', { n: num(ruhe.uebung.tpl.minutes) })}</a>
+        {:else}
+          <button type="button" class="btn sm hi" onclick={startRuhe} data-fh-go data-ruhe-start={ruhe.uebung.tpl.id}>{running ? t('Open the running session') : t('Start now · {n} min', { n: num(ruhe.uebung.tpl.minutes) })}</button>
+        {/if}
+        <button type="button" class="btn btn-link" onclick={() => (chosen = R.pickUebung({ kind: ruhe.kind, tpls: ruheTpls, stats, from: ruhe.uebung.tpl.id, skip: 1 })?.tpl.id ?? null)} data-ruhe-other>{t('Other exercise')}</button>
       {:else}
         <a class="btn sm hi" href={line.mainHref ?? line.href} data-fh-go>{t(line.mainLabel ?? 'Open')}</a>
       {/if}

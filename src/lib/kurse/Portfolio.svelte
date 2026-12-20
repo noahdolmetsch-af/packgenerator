@@ -28,6 +28,7 @@
   import Kosten from './Kosten.svelte';
   import WunschIndex from './WunschIndex.svelte';
   import DepotIndex from './DepotIndex.svelte';
+  import Tagebuch from './Tagebuch.svelte';
   import { wunschDepot } from './wunsch.js';
   import Verteilung from './Verteilung.svelte';
   import { meldung } from './meldungen.js';
@@ -347,6 +348,8 @@
 
   {#if wunsch}<WunschIndex {depot} {basis} />{:else}<DepotIndex {depot} {basis} {wert} />{/if}
 
+  <Tagebuch {depot} {basis} />
+
   <Kosten {depot} />
 
   {#if jr.depots.length > 1 && !wunsch}<DepotVergleich {jr} {basis} aId={depot.id} />{/if}
@@ -368,6 +371,7 @@
             <div class="j-text">
               <b>{tagKurz(e.tag)}{' · '}{t(ART[e.art])}{' · '}{nameOf(e.titel)}{#if e.eroeffnung}{' '}<small class="badge">{t('Opening')}</small>{/if}</b>
               <small class="muted num">{eintragText(e)}</small>
+              {#if e.warum}<small class="j-warum" data-eintrag-warum-text>«{e.warum}»</small>{/if}
               {#if e.id in rechnung.zuviel}<small class="warn" data-zuviel>{t('More sold than held that day ({n}). Check the entries.', { n: anzahl(rechnung.zuviel[e.id], 4) })}</small>{/if}
               {#if e.ohneTag}<small class="muted">{t('The day of the purchase was not known: it counts from this day.')}</small>{/if}
             </div>
@@ -522,6 +526,10 @@
     display: grid;
     gap: 2px;
     min-width: 0;
+  }
+  .j-warum {
+    font-style: italic;
+    color: var(--ink-2);
   }
   .hinweis {
     padding: 0 var(--sp-1);

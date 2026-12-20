@@ -9,18 +9,18 @@ import { ruheOf, KINDS } from './anlass.js';
 
 /** The short templates that suit a reason first (ids of flowmed.js SEED_TEMPLATES_3). */
 export const PREFER = {
-  night: ['tpl-breath3', 'tpl-scan10'],
-  hrv: ['tpl-scan10', 'tpl-breath3'],
-  pulse: ['tpl-breath3', 'tpl-scan10'],
-  akku: ['tpl-walk15', 'tpl-breath3'],
-  week: ['tpl-scan10', 'tpl-walk15'],
-  tour: ['tpl-scan10', 'tpl-breath3'],
+  night: ['tpl-breath3', 'tpl-scan10', 'guided:ruhig'],
+  hrv: ['tpl-scan10', 'tpl-breath3', 'guided:koerper'],
+  pulse: ['tpl-breath3', 'tpl-scan10', 'guided:ruhig'],
+  akku: ['tpl-walk15', 'tpl-breath3', 'guided:ankommen'],
+  week: ['tpl-scan10', 'tpl-walk15', 'guided:koerper'],
+  tour: ['tpl-scan10', 'tpl-breath3', 'guided:abend'],
 };
 /** Sessions with a depth an exercise needs before it counts as learned for a reason. */
 export const LEARN_MIN = 2;
 
-/** The exercise of a session: its template, else its kind. */
-export const exKey = (s) => (s?.tplId ? String(s.tplId) : s?.art ? `art:${s.art}` : null);
+/** The exercise of a session: the guided exercise of Hören (ruhe/gefuehrt.js, Schritt 3), else its template, else its kind. */
+export const exKey = (s) => (s?.guided ? `guided:${s.guided}` : s?.tplId ? String(s.tplId) : s?.art ? `art:${s.art}` : null);
 
 const mean = (l) => (l.length ? Math.round((l.reduce((a, b) => a + b, 0) / l.length) * 10) / 10 : null);
 
@@ -67,7 +67,12 @@ export function rankFor(kind, tpls = [], stats = new Map()) {
   const all = tpls.filter((t) => t?.id && !t.open).map((t) => ({ tpl: t, stat: statOf(t) }));
   // an exercise that did not help by your answers (at least LEARN_MIN answers, fewer than half «yes») goes last
   const no = (x) => x.stat?.asked >= LEARN_MIN && x.stat.yes * 2 < x.stat.asked;
-  const known = all.filter((x) => x.stat?.dN >= LEARN_MIN && !no(x)).sort((a, b) => b.stat.depth - a.stat.depth || (b.stat.drop ?? 0) - (a.stat.drop ?? 0));
+  // learned: LEARN_MIN sessions with a depth, or (a guided exercise has no depth, Schritt 3) LEARN_MIN answers, at least half «yes»
+  const yes = (x) => x.stat?.asked >= LEARN_MIN && x.stat.yes * 2 >= x.stat.asked;
+  const rate = (x) => (x.stat?.asked ? x.stat.yes / x.stat.asked : 0);
+  const known = all
+    .filter((x) => (x.stat?.dN >= LEARN_MIN || yes(x)) && !no(x))
+    .sort((a, b) => (b.stat.depth ?? 0) - (a.stat.depth ?? 0) || rate(b) - rate(a) || (b.stat.drop ?? 0) - (a.stat.drop ?? 0));
   const pref = (PREFER[kind] ?? []).map((id) => all.find((x) => x.tpl.id === id)).filter((x) => x && !known.includes(x) && !no(x));
   const rest = all.filter((x) => !known.includes(x) && !pref.includes(x));
   return [...known, ...pref, ...rest.filter((x) => !no(x)), ...rest.filter(no)];
@@ -83,7 +88,7 @@ export function pickUebung({ kind, tpls = [], stats = new Map(), skip = 0, from 
   const at = Math.max(0, list.findIndex((x) => x.tpl.id === from));
   const i = at + skip;
   const x = list[((i % list.length) + list.length) % list.length];
-  return { ...x, learned: x.stat?.dN >= LEARN_MIN, list };
+  return { ...x, learned: x.stat?.dN >= LEARN_MIN || (x.stat?.asked >= LEARN_MIN && x.stat.yes * 2 >= x.stat.asked), list };
 }
 
 /**

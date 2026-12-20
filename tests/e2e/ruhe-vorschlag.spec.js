@@ -92,6 +92,33 @@ test('Ruhe: Why says why this exercise, Start opens the session', async ({ page,
   expect(errors).toEqual([]);
 });
 
+test('Ruhe: the guided exercises of Hoeren join, Start opens the exercise on Hoeren', async ({ page, context }, info) => {
+  const errors = await open(page, context, info);
+  const card = page.locator('[data-say-day]');
+  await expect(card).toHaveAttribute('data-kind', 'ruhe', { timeout: 20_000 });
+  await press(card.locator('[data-ruhe-other]'), info);
+  await expect(card.locator('[data-ruhe-start]')).toHaveAttribute('data-ruhe-start', 'tpl-scan10');
+  await press(card.locator('[data-ruhe-other]'), info);
+  const start = card.locator('[data-ruhe-start]');
+  await expect(start).toHaveAttribute('data-ruhe-start', 'guided:ruhig');
+  await expect(card.locator('[data-fh-title]')).toHaveText(T('Today: {n} minutes of calm', { n: 5 }));
+  await expect(card.locator('[data-ruhe-text]')).toContainText(T('Today «{name}» fits.', { name: T('Calm breathing') }));
+  await expect(start).toHaveAttribute('href', '#/hoeren?tab=uebungen&play=ruhig');
+  await shot(page, info, 'gefuehrt', '[data-say-day]');
+  // Why lists it with the other two
+  await press(card.locator('[data-fh-why]'), info);
+  const why = page.locator('dialog[open][data-fuerheute-why]');
+  await expect(why.locator('[data-ruhe-row="guided:ruhig"]')).toHaveClass(/on/);
+  await expect(why.locator('[data-ruhe-row="guided:ruhig"]')).toContainText(T('Calm breathing'));
+  await shot(page, info, 'gefuehrt-warum', '[data-ruhe-rows]');
+  await press(why.locator('[data-fuerheute-done]'), info);
+  await expect(why).toHaveCount(0);
+  await press(start, info);
+  await expect(page).toHaveURL(/#\/hoeren\?tab=uebungen&play=ruhig/);
+  await expect(page.locator('[data-uebung-wanted="ruhig"]')).toBeVisible({ timeout: 20_000 });
+  expect(errors).toEqual([]);
+});
+
 test('Ruhe: at most twice in 7 days, and never after a meditation today', async ({ page, context }, info) => {
   const two = { key: 'ruhe', value: { days: [{ day: addDays(TODAY, -2), kind: 'night', ex: 'tpl-breath3' }, { day: addDays(TODAY, -4), kind: 'week', ex: 'tpl-scan10' }] } };
   const errors = await open(page, context, info, { settings: [two] });

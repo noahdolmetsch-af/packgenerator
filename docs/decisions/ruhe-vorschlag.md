@@ -23,6 +23,7 @@
 ## Schritte
 1. Vorschlag auf Heute mit «Warum?», die drei kurzen Übungen, Gehmeditation zählt für «Draussen» (dieser PR).
 2. «Was dir hilft» im Meditations-Rückblick pro Anlass, die Frage «Hat es geholfen?» am nächsten Morgen (4b), die Erinnerung 6:45 an Ruhe-Tagen (5b) (PR «ruhe-lernen», Noah 19.12.2026 22:24 «kannst du damit schon beginnen?»).
+3. Die geführten Übungen aus Hören als Vorschläge (PR «ruhe-gefuehrt», eigene Datei `docs/decisions/ruhe-gefuehrt.md`).
 
 ## Schritt 2: Entscheide
 - **Die Frage am Morgen danach** steht als eine Zeile in der Karte «Für heute» (kein neuer Block), nur wenn am Ruhe-Tag eine Meditation war, einmal; die Antwort («ja» / «nein») steht am Tag im Record `ruhe` (Feld `helped`), Rückgängig in der Meldung.
