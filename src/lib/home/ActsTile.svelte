@@ -13,7 +13,6 @@
   import { Flame, ChevronRight } from '@lucide/svelte';
   import Empty from '../ui/Empty.svelte';
   import TickGrid from '../flow/TickGrid.svelte';
-  import MedStartSheet from '../flow/MedStartSheet.svelte';
   import { flowQuery, seedIfNeeded } from '../flow/data.svelte.js';
   import { flowStates } from '../flow.js';
   import { phone } from '../media.svelte.js';
@@ -65,7 +64,7 @@
   <NextStars {today} />
   <a class="lk" href="#/auswerten/analyse" data-acts-all title={t('All your values and activities in charts')}>{t('More|acts tile')}<ChevronRight size={16} aria-hidden="true" /></a>
 </section>
-{#if medSt}<MedStartSheet st={medSt} {today} onclose={() => (medFor = null)} />{/if}
+{#if medSt}{#await import('../flow/MedStartSheet.svelte') then { default: MedStartSheet }}<MedStartSheet st={medSt} {today} onclose={() => (medFor = null)} />{/await}{/if}
 
 <style>
   .ak {

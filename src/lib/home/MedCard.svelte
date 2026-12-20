@@ -10,7 +10,6 @@
    * meditation activity (actId); the pencil (onpick) opens «Which habits on top?».
    */
   import { Timer as TimerIcon, Check, Flower2, Pencil } from '@lucide/svelte';
-  import MedStartSheet from '../flow/MedStartSheet.svelte';
   import { medQuery, seedMed, flowQuery } from '../flow/data.svelte.js';
   import { flowStates } from '../flow.js';
   import { actName, clockState } from '../flow/ui.svelte.js';
@@ -64,7 +63,7 @@
       <button type="button" class="l" onclick={() => (sheet = true)} data-med-card-other>{t('Other duration')}</button>
     </span>
   </section>
-  {#if sheet}<MedStartSheet {st} {today} onclose={() => (sheet = false)} />{/if}
+  {#if sheet}{#await import('../flow/MedStartSheet.svelte') then { default: MedStartSheet }}<MedStartSheet {st} {today} onclose={() => (sheet = false)} />{/await}{/if}
 {/if}
 
 <style>

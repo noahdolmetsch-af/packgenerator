@@ -6,7 +6,6 @@
    * Nothing is shown when the activity is not due this week by your own rhythm, or already ticked or planned there.
    */
   import { CalendarPlus } from '@lucide/svelte';
-  import PlanSheet from '../ui/PlanSheet.svelte';
   import { weekQuery, putWeek } from '../woche/load.js';
   import { titleOf, subOf, dayName } from '../woche/words.js';
   import { buildWeek, takeSuggestion } from '../woche.js';
@@ -59,7 +58,7 @@
     <CalendarPlus size={16} aria-hidden="true" />{t('Plan this week')}
   </button>
   {#if open}
-    <PlanSheet
+    {#await import('../ui/PlanSheet.svelte') then { default: PlanSheet }}<PlanSheet
       title={titleOf(sugg)}
       {days}
       day={sugg.day ?? ''}
@@ -68,7 +67,7 @@
       {fit}
       onsave={({ day, time, mins }) => take(day, { time, mins })}
       onclose={() => (open = false)}
-    />
+    />{/await}
   {/if}
 {/if}
 

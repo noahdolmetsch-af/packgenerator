@@ -7,10 +7,8 @@
    * opens that view again.
    */
   import { Pause, Play, Check, Bell, X, ChevronRight } from '@lucide/svelte';
-  import TickSheet from './TickSheet.svelte';
   import TimerSheet from './TimerSheet.svelte';
   import UnitDoneSheet from './UnitDoneSheet.svelte';
-  import SessionView from './hobby/SessionView.svelte';
   import StarWindow from './hobby/StarWindow.svelte';
   import { flowQuery } from './data.svelte.js';
   import { ui, clockState, clockHide, togglePause, openTimer, runUndo, closeToast, actName, pauseFlowToast, resumeFlowToast } from './ui.svelte.js';
@@ -39,12 +37,15 @@
   const openClock = () => (tm?.session ? (ui.sessionOpen = true) : openTimer());
 </script>
 
+<!-- the tick sheet and the session view load on first use (thread «App kleiner und schlanker machen», 19.12.2026: room in the start) -->
+{#if data && tickState}
+  {#await import('./TickSheet.svelte') then { default: TickSheet }}<TickSheet st={tickState} log={data.log} />{/await}
+{/if}
 {#if data}
-  <TickSheet st={tickState} log={data.log} />
   <TimerSheet {states} bowl={data.bowl} />
 {/if}
 <UnitDoneSheet st={ui.unit} />
-<SessionView acts={data?.acts ?? []} />
+{#if tm?.session}{#await import('./hobby/SessionView.svelte') then { default: SessionView }}<SessionView acts={data?.acts ?? []} />{/await}{/if}
 <StarWindow />
 
 {#if tm && !ui.timerOpen && !ui.sessionOpen}
