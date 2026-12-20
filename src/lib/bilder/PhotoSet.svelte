@@ -9,7 +9,6 @@
    */
   import { Crop, X, FileText, ImagePlus, ChevronRight } from '@lucide/svelte';
   import CameraButton from '../ui/CameraButton.svelte';
-  import CropSheet from './CropSheet.svelte';
   import Lightbox from '../ui/Lightbox.svelte';
   import DrawOn from '../draw/DrawOn.svelte';
   import { pruneInks } from '../draw/ink.js';
@@ -111,7 +110,7 @@
 
 {#if cropAt != null && photos[cropAt]}
   {@const i = cropAt}
-  <CropSheet src={photos[i]} onsave={(src) => cropped(i, src)} onclose={() => (cropAt = null)} />
+  {#await import('./CropSheet.svelte') then { default: CropSheet }}<CropSheet src={photos[i]} onsave={(src) => cropped(i, src)} onclose={() => (cropAt = null)} />{/await}
 {/if}
 {#if shown != null && photos.length}
   <Lightbox list={photos.map((src, n) => ({ src, name: t('Photo {n}', { n: n + 1 }), sub: '' }))} start={shown} onclose={() => (shown = null)} />

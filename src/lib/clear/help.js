@@ -34,8 +34,8 @@ export const STOP = new Set(
 /** The words of a question that carry its topic (folded, without the small words, at least 3 letters). */
 export const topicWords = (q) => [...new Set(fold(q).split(' ').filter((w) => w.length >= 3 && !STOP.has(w)))];
 
-/** Does a question look like a question (a «?», or four words or more)? */
-export const isQuestion = (q) => /\?\s*$/.test(String(q ?? '')) || String(q ?? '').trim().split(/\s+/).length >= 4;
+/** Does a question look like a question (a «?», or four words or more)? (frage.js, so the search bar needs no help.js at the start) */
+export { isQuestion } from './frage.js';
 
 /** A word fits the text: as it is, or its start (5 letters) for longer words («passworts», «sicherungen»). */
 const fits = (hay, w) => hay.includes(w) || (w.length >= 7 && hay.includes(w.slice(0, 5)));

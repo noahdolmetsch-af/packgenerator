@@ -5,7 +5,6 @@
    * starts like last time. Without a meditation activity the tile leads to Aktiv.
    */
   import SmallTile from './SmallTile.svelte';
-  import MedStartSheet from '../flow/MedStartSheet.svelte';
   import { flowQuery } from '../flow/data.svelte.js';
   import { flowStates } from '../flow.js';
   import { isMedAct } from '../flow/hobby/medstart.js';
@@ -21,7 +20,7 @@
 
 {#if st}
   <SmallTile tile={TILE.meditation} {size} hot {isnew} sub={st.todayDone ? t('Done today ✓') : t('▷ like last time')} onclick={() => (open = true)} />
-  {#if open}<MedStartSheet {st} {today} onclose={() => (open = false)} />{/if}
+  {#if open}{#await import('../flow/MedStartSheet.svelte') then { default: MedStartSheet }}<MedStartSheet {st} {today} onclose={() => (open = false)} />{/await}{/if}
 {:else}
   <SmallTile tile={TILE.meditation} {size} hot {isnew} sub={t('In Active')} href="#/flow" />
 {/if}
