@@ -1,4 +1,4 @@
-// Bereich: Auswerten
+// Bereich: Auswerten und Analyse
 // «Deine Woche als Geschichte» (Probe 4 von «Mutiger bedienen», Noah «1-5a» 19.12.2026, docs/decisions/wochengeschichte.md): the week as pictures to tap
 // through, opened by one line in the week card on Heute (Sunday from 17:00) and by a button in the Wochenblick. Fictional data only; the clock stands on
 // Sunday 15 November 2026, 18:30 (Zürich), like tests/e2e/wochenkarte.spec.js.

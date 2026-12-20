@@ -1,6 +1,6 @@
 # Deine Woche als Geschichte: fünf Bilder statt Zahlen
 
-PR #(folgt) · 20.12.2026 · Auftrag: Noah «1-5a» (Thread «User Experience mutiger und unkonventioneller machen»), Probe 4
+PR #2556 · 20.12.2026 · Auftrag: Noah «1-5a» (Thread «User Experience mutiger und unkonventioneller machen»), Probe 4
 
 ## Was ist neu
 - Deine Woche als etwa fünf Bilder zum Durchtippen, wie die Jahres-Geschichte: Stunden, km und Einheiten; draussen an n von m Tagen (oder Tage in Bewegung); deine Tour der Woche mit Strecke (oder die längste Aktivität); «Was dir guttut» mit wie sicher; «Was nimmst du mit?» mit einem Ziel für nächste Woche und «Nächste Woche planen».

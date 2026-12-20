@@ -1,7 +1,7 @@
-// Bereich: Auswerten
+// Bereich: Auswerten und Analyse
 // «Deine Woche als Geschichte» (UX mutiger, Probe 4, Noah «1-5a» 19.12.2026): which week, which pictures, from which numbers.
 import { describe, it, expect } from 'vitest';
-import { storyMonday, storyHref, wantsStory, weekOver, outdoorDots, tripOfWeek, weekStory } from '../src/lib/woche/geschichte.js';
+import { storyMonday, storyHref, wantsStory, withoutStory, weekOver, outdoorDots, tripOfWeek, weekStory } from '../src/lib/woche/geschichte.js';
 
 const MON = '2026-12-14';
 
@@ -17,6 +17,10 @@ describe('the week of the story', () => {
     expect(wantsStory('#/auswerten/woche?geschichte')).toBe(true);
     expect(wantsStory('#/auswerten/woche?w=2026-12-14')).toBe(false);
     expect(wantsStory('#/auswerten/woche?geschichten=1')).toBe(false);
+  });
+  it('closing takes the word out of the address and keeps the week', () => {
+    expect(withoutStory(storyHref(MON))).toBe('#/auswerten/woche?w=2026-12-14');
+    expect(withoutStory('#/auswerten/woche?geschichte')).toBe('#/auswerten/woche');
   });
   it('the week is over from its Sunday on', () => {
     expect(weekOver(MON, '2026-12-19')).toBe(false);

@@ -61,7 +61,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { stravaName } from '../stravanames.js';
   import { ops } from '../bedienung.svelte.js'; // «Deine Woche als Geschichte» (UX mutiger, Probe 4): a trial behind its switch
-  import { wantsStory, STORY_PARAM } from '../woche/geschichte.js';
+  import { wantsStory, withoutStory } from '../woche/geschichte.js';
   import { BookOpen } from '@lucide/svelte';
 
   // week: the Monday the page's one period switch shows (Auswerten › Woche); without it the week of ?w= or the default
@@ -97,11 +97,8 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   function closeStory() {
     storyOpen = false;
     if (typeof location === 'undefined' || !wantsStory(location.hash)) return;
-    const [path, q = ''] = location.hash.split('?');
-    const rest = new URLSearchParams(q);
-    rest.delete(STORY_PARAM);
     try {
-      history.replaceState(history.state, '', `${path}${rest.toString() ? `?${rest}` : ''}`);
+      history.replaceState(history.state, '', withoutStory(location.hash));
     } catch {
       /* the address stays */
     }

@@ -219,7 +219,7 @@
               </div>
               {#if kept}<p class="ok" role="status" data-wg-kept>{t('Kept. It waits in the review of week {kw}.', { kw: isoWeek(s.next) })}</p>{/if}
             </form>
-            <a class="btn-story" href="#/week" onclick={close} data-wg-plan><CalendarCheck size={18} aria-hidden="true" />{t('Plan next week')}</a>
+            <a class="btn-story" href="#/week" onclick={close} data-wg-plan><CalendarCheck size={16} aria-hidden="true" />{t('Plan next week')}</a>
             <button type="button" class="lnk q" onclick={close} data-wg-review>{t('Back to the review')}</button>
           {/if}
         </div>

@@ -27,6 +27,13 @@ export const storyHref = (monday) => `#/auswerten/woche?w=${monday}&${STORY_PARA
 /** Whether an address asks for the story (…?geschichte or …&geschichte=1). */
 export const wantsStory = (hash = '') => new RegExp(`[?&]${STORY_PARAM}(=|&|$)`).test(String(hash));
 
+/** The same address without the word that opens the story (after closing it, a reload shows the Wochenblick). */
+export function withoutStory(hash = '') {
+  const [path, q = ''] = String(hash).split('?');
+  const rest = q.split('&').filter((x) => x && x.split('=')[0] !== STORY_PARAM);
+  return rest.length ? `${path}?${rest.join('&')}` : path;
+}
+
 /** Whether the week is over for the look ahead: from its Sunday on (the story is told on Sunday evening). */
 export const weekOver = (monday, today) => shiftDay(monday, 6) <= today;
 
