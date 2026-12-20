@@ -22,7 +22,7 @@ test('Touren: der Zaehler zeigt nie kurz 0 gefahren', async ({ page, context }, 
   await page.waitForTimeout(500);
   const seen = await page.evaluate(() => window.__seen);
   expect(seen.length).toBeGreaterThan(0);
-  const zero = new RegExp(`(^|\\s)0 ${T('{n} ridden').replace('{n} ', '')}`);
+  const zero = new RegExp(`(^|\\s)0 ${T('{n} trips ridden in 12 months').replace('{n} ', '').split(' ')[0]}`);
   expect(seen.filter((s) => zero.test(s)), `the line read «0 gefahren» while loading: ${JSON.stringify(seen)}`).toEqual([]);
   expect(errors).toEqual([]);
 });

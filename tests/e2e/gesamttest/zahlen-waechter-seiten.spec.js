@@ -195,13 +195,17 @@ async function readTours(page) {
     const m = txt.match(re);
     return m ? Number(m[1] ?? m[2]) : 0;
   };
-  const trips = await main('./#/trips', /\d+ geplant · \d+ gefahren/);
+  const trips = await main('./#/trips', /\d+ geplant · \d+ Touren? gefahren/);
+  const ridden12 = /(\d+) Touren? gefahren in 12 Monaten/;
+  out['Touren «gefahren in 12 Monaten»'] = num(trips, ridden12);
   out['Touren «warten auf deinen Rückblick»'] = num(trips, /(\d+) (?:Touren? )?(?:warten|wartet) auf deinen Rückblick|(\d+) Touren? noch ohne Rückblick/);
   const review = await main('./#/review', /Abgeschlossen\s*·?\s*\d+[\s\S]*Bewertet\s*·?\s*\d+/);
   out['Rückblick «Abgeschlossen»'] = num(review, /Abgeschlossen\s*·?\s*(\d+)/);
+  out['Rückblick «gefahren in 12 Monaten»'] = num(review, ridden12);
   out['Rückblick «Bewertet»'] = num(review, /Bewertet\s*·?\s*(\d+)/);
   const past = await main('./#/pack/past', /in 12 Monaten/);
   out['Vergangene Touren «ohne Rückblick»'] = num(past, /(\d+) ohne Rückblick/);
+  out['Vergangene Touren «gefahren in 12 Monaten»'] = num(past, ridden12);
   const log = await main('./#/debrief/logbook', /\d+ Einträge?/);
   out['Tourenbuch «Bewertet»'] = num(log, /Bewertet\s*·?\s*(\d+)/);
   out['Tourenbuch «Rückblicke fehlen»'] = num(log, /(\d+) ohne Rückblick/);
@@ -234,6 +238,8 @@ test('Zahlen-Waechter: Touren zaehlen wartet-auf-Rueckblick und bewertet ueberal
   info.annotations.push({ type: 'vorher', description: JSON.stringify(before.out) }, { type: 'nachher', description: JSON.stringify(after.out) });
   // von Hand: drei geplante Touren mit vergangenem Datum in den letzten zwölf Monaten warten auf ihren Rückblick: jede Seite mit Zeitraum «12 Monate» zählt +3
   same('touren-warten-alle', 'Touren, die auf den Rückblick warten (drei neue in den letzten 12 Monaten)', { 'von Hand: +3': 3, Touren: d(WAIT), 'Rückblick «Abgeschlossen»': d('Rückblick «Abgeschlossen»'), 'Vergangene Touren «ohne Rückblick»': d('Vergangene Touren «ohne Rückblick»') });
+  // Zahlen-Abgleich 20.12.2026 (Noah «ja»): «Touren gefahren in 12 Monaten» heisst auf Touren, Rückblick und Vergangene Touren dasselbe (nur Touren, ohne hochgeladene Fahrten, ohne die Beispiel-Touren)
+  same('touren-gefahren-12m', 'Touren «gefahren in 12 Monaten»', { Touren: after.out['Touren «gefahren in 12 Monaten»'], Rückblick: after.out['Rückblick «gefahren in 12 Monaten»'], 'Vergangene Touren': after.out['Vergangene Touren «gefahren in 12 Monaten»'] });
   // Tourenbuch zaehlt alle Jahre, Touren und Rueckblick die letzten 12 Monate (Noah «1a» 07.12.2026): beide Zeitraeume sind verschieden und die Seite nennt ihren.
   // Eine Zahl ohne Zeitraum waere der Fund; darum: das Tourenbuch sagt «in allen Jahren», und seine Zahlen sind nie kleiner als die der 12 Monate.
   expect(after.log, 'Tourenbuch nennt den Zeitraum seiner Zahlen').toMatch(/\d+ Einträge? in allen Jahren/);

@@ -8,6 +8,7 @@ import { t, tn, num } from '../i18n.svelte.js';
 import { BIKEPACKING_URL, STRAVA_URL, GOTCOURTS_URL, meteoUrl, schweizMobilUrl } from './links.js';
 import { toDebrief, nextTrip } from '../debrief.js';
 import { homeTrips } from '../home/heute.js';
+import { listTrips } from '../touren/aufraeumen.js';
 import { favouriteCounts } from '../gear.js';
 import { bikeCare } from '../readiness.js';
 import { withVisits } from '../workshop.js';
@@ -111,8 +112,11 @@ export function hintsFor(page, data = {}, today) {
   const learnings = data.learnings ?? [];
   const bikes = sortBikes(activeBikes(data.bikes ?? []));
   const settings = Object.fromEntries((data.settings ?? []).map((r) => [r.key, r.value]));
-  const done = trips.filter((x) => x.startDate && x.startDate <= today);
-  const open = toDebrief(trips, debriefs, today);
+  // «Touren neu ordnen» (Zahlen-Abgleich 20.12.2026): the counts use the same trips as the Rückblick and Touren (listTrips: no made-up examples once there is a real trip)
+  const counted = listTrips(data.trips ?? []);
+  const done = counted.filter((x) => x.startDate && x.startDate <= today);
+  // toDebrief: only trips packed in the app want a debrief; the words say so (the Rückblick pill counts every completed row)
+  const open = toDebrief(counted, debriefs, today);
   const next = nextTrip(trips, today);
   const nextLine = next ? (() => {
     const n = daysBetween(today, next.startDate);
@@ -147,7 +151,7 @@ export function hintsFor(page, data = {}, today) {
   h.tpl = { text: Array.isArray(tpls) && tpls.length ? tn(tpls.length, '{n} template', '{n} templates') : t('Make one from a trip') };
   h.templates = h.tpl;
   h.pace = { text: t('Your speed in motion') };
-  h.past = { text: [tn(done.length, '{n} trip', '{n} trips'), open.length ? t('{n} without a debrief', { n: open.length }) : ''].filter(Boolean).join(' · ') };
+  h.past = { text: [`${tn(done.length, '{n} trip', '{n} trips')} ${t('in all years')}`, open.length ? t('{n} packed without a debrief', { n: open.length }) : ''].filter(Boolean).join(' · ') };
   h.packnext = next ? { text: nextLine } : { quiet: t('no trip planned') };
   h.pack = next ? { text: nextLine } : { quiet: t('no trip planned') };
   if (data.kmBook) {
@@ -199,6 +203,6 @@ export function hintsFor(page, data = {}, today) {
   h.week = { text: t('Fixed dates and suggestions') };
   h.trophies = { text: t('All your stars') };
   h.hepa = { text: t('How much exercise per week?') };
-  h.lookback = { text: open.length ? t('{n} without a debrief', { n: open.length }) : tn(done.length, '{n} trip', '{n} trips') };
+  h.lookback = { text: open.length ? t('{n} packed without a debrief', { n: open.length }) : `${tn(done.length, '{n} trip', '{n} trips')} ${t('in all years')}` };
   return h;
 }

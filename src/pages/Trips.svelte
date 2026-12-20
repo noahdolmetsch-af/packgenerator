@@ -88,7 +88,7 @@
   // SN4g: the rows, their values and the filters
   import { loadReview } from '../lib/review/load.js';
   import { tripFacts, periodOf, withActs } from '../lib/review/rueckblick.js';
-  import { factStates, factCounts, matchesState, waitingCount } from '../lib/review/state.js';
+  import { factStates, factCounts, matchesState, waitingCount, ridesLine } from '../lib/review/state.js';
   import { testTrips } from '../lib/home/heute.js';
 import { listTrips, hiddenExamples, findDoubles, joinedGroups, extraCount, shortTimeS, testLooking } from '../lib/touren/aufraeumen.js';
 import DoppelteSheet from '../lib/touren/DoppelteSheet.svelte';
@@ -314,7 +314,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   let st = $state('all');
   let filter = $state(emptyFilter());
   const ctx = $derived({ bikeOf: (r) => bikeOfRow(r, vals), wattsOf: (r) => !!vals[r.id]?.watts });
-  const stCounts = $derived({ ...factCounts(inPeriod, states), done: waitingCount(inPeriod, states) });
+  // «Touren neu ordnen» (Noah «a» 14.12.2026, Zahlen-Abgleich 20.12.): «gefahren in 12 Monaten» zählt Touren, wie Rückblick und Tabelle (ridesLine in review/state.js); hochgeladene Fahrten ohne Tour stehen in der Liste, zählen hier nicht mit
+  const stCounts = $derived({ ...factCounts(inPeriod, states), done: waitingCount(inPeriod, states), trips: inPeriod.filter((r) => r.kind === 'trip').length });
   // «Touren-Liste aufräumen»: the open debriefs stand once at the top. On a computer that is the tile «Offene Rückblicke»;
   // while it is hidden, and on a phone, the line under the title is the way (no button on every row any more).
   const openTop = $derived(!phone.matches && !normState($tilesQ?.value).hidden.includes('o2'));
@@ -564,7 +565,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       {:else}
       <h1 class="title"><AreaTile place="trips" />{t('Trips|place')}</h1>
       <!-- 0.161.0 B1 (Noah 2a): completed and rated count the chosen period, as the chips, and say which -->
-      {#if counts && $dataQ}<p class="cnt num" data-counts>{[tn(counts.plan, '{n} planned', '{n} planned'), `${tn(stCounts.all, '{n} ridden', '{n} ridden')} ${periodWords}`].join(' · ')}{#if stCounts.done && !openTop}<span class="cntsep">{' · '}</span><!-- UI-Prüfung T2: the number is a way: it shows the trips that wait for a Rückblick --><button type="button" class="btn btn-link cntgo" onclick={showWaiting} data-waiting-go>{tn(stCounts.done, '{n} waits for your review', '{n} wait for your review')}<ChevronRight size={14} aria-hidden="true" /></button>{/if}</p>{/if}
+      {#if counts && $dataQ}<p class="cnt num" data-counts>{[tn(counts.plan, '{n} planned', '{n} planned'), ridesLine({ mode: yearSel ? 'year' : mode, n: stCounts.trips, year: yearSel || year })].join(' · ')}{#if stCounts.done && !openTop}<span class="cntsep">{' · '}</span><!-- UI-Prüfung T2: the number is a way: it shows the trips that wait for a Rückblick --><button type="button" class="btn btn-link cntgo" onclick={showWaiting} data-waiting-go>{tn(stCounts.done, '{n} waits for your review', '{n} wait for your review')}<ChevronRight size={14} aria-hidden="true" /></button>{/if}</p>{/if}
       {#if hiddenTests}<p class="cnt tests" data-hidden-tests>{tn(hiddenTests, '{n} test trip hidden', '{n} test trips hidden')} · <button type="button" class="btn btn-link" onclick={() => (tidyOpen = true)}>{t('Clean up test data')}</button></p>{/if}
       {/if}
     </div>
@@ -779,7 +780,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                   {@const bike = rowBike(r)}
                   {@const stats = statsOf(r)}
                   {@const isOpen = openRows.has(r.id)}
-                  <li class="tr st-{s?.state}" class:open={isOpen} data-row={r.id} data-state={s?.state}>
+                  <li class="tr st-{s?.state}" class:open={isOpen} data-row={r.id} data-kind={r.kind} data-state={s?.state}>
                     <span class="ric" aria-hidden="true">{#if s?.state === 'rated'}<Star size={20} fill="currentColor" />{:else}<Flag size={20} />{/if}</span>
                     <div class="rm">
                       <div class="rt"><a class="rn" href={rowHref(r)} onclick={() => openRow(r)}>{r.title}</a>{#if r.live}<LiveLabel />{/if}<TripState state={s?.state} extra={stateExtraText(s?.extra, { list: true })} /></div>
