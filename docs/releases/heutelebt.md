@@ -1,6 +1,6 @@
 # Das Heutebild weiss es: Heute ohne Zahlenzeile
 
-PR #? · 20.12.2026 · Auftrag: Noah «1-5a» (Thread «User Experience mutiger und unkonventioneller machen»), Probe 3
+PR #2540 · 20.12.2026 · Auftrag: Noah «1-5a» (Thread «User Experience mutiger und unkonventioneller machen»), Probe 3
 
 ## Was ist neu
 - Auf Heute steht unter dem Gruss ein gezeichnetes Bild anstelle der Zeile mit Datum und Wetter. Der Himmel ist das Wetter des Tages, das Licht die letzte Nacht (tiefe Sonne nach einer Nacht unter deinem Üblichen, helle Sonne nach einer üblichen).
