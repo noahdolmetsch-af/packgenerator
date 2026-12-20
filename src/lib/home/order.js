@@ -12,7 +12,7 @@
 export const ORDER_KEY = 'homeOrder';
 
 /** Blocks that are no parts of the list: warnings and questions of the app itself stay where they are, and the km line belongs to the trip card. */
-export const FIXED_BLOCKS = ['AppWartet', 'StravaFragen', 'WarnZeile', 'KmZeile', 'SkiTourtag']; // SkiTourtag: the ski tour on its day stays on top (Noah 19.12.2026 «1-5a»)
+export const FIXED_BLOCKS = ['RundenZeile', 'AppWartet', 'StravaFragen', 'WarnZeile', 'KmZeile', 'SkiTourtag']; // SkiTourtag: the ski tour on its day stays on top (Noah 19.12.2026 «1-5a»)
 
 /** The tiles of the wall that a block draws (the block stands at the place of the tile). */
 export const TILE_BLOCK = { haken: 'AbhakenOben', pins: 'FavoritenOben' };

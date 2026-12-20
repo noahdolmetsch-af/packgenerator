@@ -128,7 +128,8 @@
   import { WALL_KEY, TILE, wallOf, wallRecord, addTile, removeTile, isNew, REMOVED_TILES, hideTiles, tripUp, resizeTile, HEAD_0155 } from '../lib/home/tiles.js';
   import { tourNear } from '../lib/home/heuteneu.js';
   import RowsSheet from '../lib/home/RowsSheet.svelte';
-  import { ROWS_KEY, isHidden, putOff } from '../lib/home/rows.js';
+  import { ROWS_KEY, isHidden, putOff, kindOf } from '../lib/home/rows.js';
+  import { IMMER_KEY, noteLater, withRoom } from '../lib/immerso/zaehlen.js'; // «Immer so?» (UX mutiger, Probe 5): counts «later» per kind of row
   import { HABITS_KEY } from '../lib/home/habits.js';
   import TagesKarte from '../lib/home/TagesKarte.svelte';
   import AktivTile from '../lib/home/AktivTile.svelte';
@@ -817,7 +818,9 @@
       .filter((r) => !seen.has(r.key) && seen.add(r.key))
       .filter((r) => r.tone === 'party' || !isHidden(r, S[ROWS_KEY], today))
       .map((r) => (r.tone === 'quiet' && !r.later ? { ...r, later: () => laterRow(r) } : r));
-    return uniq.map((r, i) => ({ r, i })).sort((a, b) => rank[a.r.tone] - rank[b.r.tone] || a.i - b.i).map((x) => x.r);
+    // «Immer so?» (UX mutiger, Probe 5): a question (ask) comes right after the urgent rows, so it is seen and not behind «Show all»
+    const rk = (r) => (r.ask ? 2.5 : rank[r.tone]);
+    return uniq.map((r, i) => ({ r, i })).sort((a, b) => rk(a.r) - rk(b.r) || a.i - b.i).map((x) => x.r);
   });
   // Gesamttest 20.10.2026 (Noah «5a»): milestones and challenges are a quiet line of their own;
   // «Heute wichtig» keeps only what is to be done
@@ -867,6 +870,7 @@
   async function laterRow(r) {
     const before = $state.snapshot(S[ROWS_KEY] ?? null);
     await db.settings.put({ key: ROWS_KEY, value: putOff(before, r, today) });
+    if (ops.immerso) await db.settings.put({ key: IMMER_KEY, value: noteLater((await db.settings.get(IMMER_KEY))?.value, kindOf(r), today) });
     say(t('Hidden for a week: {text}', { text: String(r.short ?? r.text).slice(0, 60) }), () => db.settings.put({ key: ROWS_KEY, value: before }));
   }
 
@@ -904,7 +908,8 @@
   // «Jetzt dran» (Noah 05.11.2026 «3a»): only what is red, amber or blue is «up now» and counted; the calm hints
   // («Kette wachsen …», «3 Velos wägen», «183 Teile …») wait in their own folded line «Good to know»
   const calmRows = $derived(hereRows.filter((r) => r.tone === 'quiet'));
-  const upRows = $derived([...nowRows, ...hereRows.filter((r) => r.tone !== 'quiet')]);
+  // «Immer so?» (Probe 5): the question stands only where there is room, never in front of a to-do that would slide behind «Show all»
+  const upRows = $derived(withRoom([...nowRows, ...hereRows.filter((r) => r.tone !== 'quiet')]));
   // the personal sentence under the greeting: the next trip and how much is up today
   const daysTo = (day) => Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 864e5);
   // Impeccable: a title that ends with a full stop gets no second one («Heute: Tour..»)

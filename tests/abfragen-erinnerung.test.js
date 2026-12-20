@@ -81,7 +81,8 @@ describe('the phone message', () => {
     expect(l.items[0].key).toBe('moment:2026-10-20');
     expect(l.items[0].at).toBe(atMs('2026-10-20', '20:15'));
     expect(l.items[0].url).toBe('#/');
-    expect(l.items).toHaveLength(14); // the 15th 20:15 is past 14 days from 10:00
+    // the follow-up («Runde noch offen», 90 minutes later) has its own rows (key follow:…); here only the message of the evening itself counts
+    expect(l.items.filter((i) => !String(i.key).startsWith('follow:'))).toHaveLength(14); // the 15th 20:15 is past 14 days from 10:00
   });
   it('leaves a day out that is answered already, and sends nothing when switched off', () => {
     expect(buildList(only({ data: { momentDone: true } })).items[0].key).toBe('moment:2026-10-21');

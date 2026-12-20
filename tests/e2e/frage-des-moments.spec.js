@@ -30,7 +30,7 @@ async function shot(page, info, name) {
 test('morning: one question, one tap saves it, the next follows, then thanks and More questions', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const T = await openHome(page, context, info, { data: homeFixture(), hour: 9 });
+  const T = await openHome(page, context, info, { stripOnly: true, data: homeFixture(), hour: 9 });
   // phone: nothing answered yet, so the question stands open at once, above «Letzte Aktivität» (Noah «1» 07.12.2026)
   await expect(page.locator('[data-moment-fold]')).toHaveCount(0);
   const strip = page.locator('section[data-moment]');
@@ -82,7 +82,7 @@ test('morning: one question, one tap saves it, the next follows, then thanks and
 });
 
 test('Not today puts the questions away and the strip is gone', async ({ page, context }, info) => {
-  await openHome(page, context, info, { data: homeFixture(), hour: 9 });
+  await openHome(page, context, info, { stripOnly: true, data: homeFixture(), hour: 9 });
   const strip = page.locator('[data-moment]');
   await expect(strip).toBeVisible();
   await strip.locator('[data-moment-not]').click();
@@ -92,7 +92,7 @@ test('Not today puts the questions away and the strip is gone', async ({ page, c
 });
 
 test('evening: mood first, saved with one tap', async ({ page, context }, info) => {
-  await openHome(page, context, info, { data: homeFixture(), hour: 19 });
+  await openHome(page, context, info, { stripOnly: true, data: homeFixture(), hour: 19 });
   // the evening sheet «Bereit für morgen?» opens once at this hour and stands in front of the page: put it away first
   const prep = page.getByRole('dialog');
   await prep.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
@@ -126,7 +126,7 @@ test('evening: after three evenings the strip offers a reminder, No thanks puts 
   const data = homeFixture();
   const row = (qid, n, hm) => ({ id: `ab-kern-${qid}-${D0}-${n}`, qid, area: 'x', day: `2026-10-0${n}`, at: `2026-10-0${n}T${hm}`, slot: null, kind: 'scale', value: 6, note: null, unit: null });
   data.tables.abAnswers = [row('spass.stimmung', 5, '20:40'), row('spass.stimmung', 6, '20:50'), row('spass.stimmung', 7, '21:10')];
-  await openHome(page, context, info, { data, hour: 19 });
+  await openHome(page, context, info, { stripOnly: true, data, hour: 19 });
   const prep = page.getByRole('dialog');
   await prep.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
   if (await prep.isVisible()) {

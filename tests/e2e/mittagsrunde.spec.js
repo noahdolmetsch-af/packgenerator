@@ -77,3 +77,21 @@ test('a question can be hidden right in the round, Undo brings it back, and it s
   await expect(card.locator('[data-evening-step]')).toHaveText('Frage 1 von 2');
   expect(errors).toEqual([]);
 });
+
+test('the line on top of Heute names the open round, counts down, and the single question under the greeting stays away', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openHome(page, context, info, { data: withWall(homeFixture()), hour: 13 });
+  const line = page.locator('[data-runden-zeile]');
+  await expect(line).toBeVisible();
+  await expect(line).toContainText('Runde Mittag');
+  await expect(line).toContainText('2 Fragen warten');
+  await expect(page.locator('[data-moment]')).toHaveCount(0);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/runden-zeile-${info.project.name === 'phone' ? 390 : 1440}.png` });
+  const card = page.locator('[data-daycard] [data-round-part="midday"]');
+  await card.locator('[data-step="8"]').click();
+  await expect(line).toContainText('1 Frage wartet');
+  await card.locator('[data-step="8"]').click();
+  await expect(line).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

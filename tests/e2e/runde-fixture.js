@@ -27,8 +27,11 @@ export async function unfoldMoment(page) {
 export async function openRound(page) {
   await unfoldMoment(page);
   const more = page.locator('[data-moment-more]');
-  await expect(more).toBeVisible();
-  await more.click();
+  // «Runden-Zeile» (Noah «3a» 20.12.2026): while a round is open the line on top stands in place of the strip; its tap opens the window (morning round)
+  const line = page.locator('[data-runden-zeile]');
+  await expect(more.or(line).first()).toBeVisible();
+  if (!(await more.first().isVisible().catch(() => false))) await line.click();
+  else await more.first().click();
   await expect(page.locator(WINDOW)).toBeVisible();
   return page.locator(WINDOW);
 }
@@ -36,7 +39,7 @@ export async function openRound(page) {
 /** Like openRound, but without a failure when the door is not there (night, questions off): returns null then. */
 export async function openRoundIfDue(page) {
   await unfoldMoment(page);
-  const more = page.locator('[data-moment-more]');
+  const more = page.locator('[data-moment-more], [data-runden-zeile]').first();
   await more.waitFor({ state: 'visible', timeout: 6000 }).catch(() => {});
   if (!(await more.isVisible().catch(() => false))) return null;
   return openRound(page);

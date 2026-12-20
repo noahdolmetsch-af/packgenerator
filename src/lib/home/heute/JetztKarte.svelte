@@ -8,10 +8,11 @@
   import WesentlichHint from '../WesentlichHint.svelte';
   import ImpulseHint from '../ImpulseHint.svelte';
   import { heute } from './kontext.js';
+  import { UP_ROOM } from '../../immerso/zaehlen.js'; // the same number decides where «Immer so?» has room
 
   const h = heute();
   let { line = false } = $props();
-  const UP_N = 4;
+  const UP_N = UP_ROOM;
   let allRows = $state(false);
   let openHints = $state({}); // a row's longer explanation («More»), by the row's key
   const act = h.act;
