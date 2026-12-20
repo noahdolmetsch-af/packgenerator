@@ -12,7 +12,7 @@ test('Your moment: packing the day before a trip, the steps, the button opens th
   // 17.11.2026 (changed on purpose, «Tour nur einmal»): while «My tour» stands, «Your moment» about the trip is away; here the tour card is off the wall
   const d = homeFixture();
   d.tables.settings.push({ key: 'homeWall', value: wallRecord(READY.filter((x) => x.id !== 'meinetour')) });
-  const T = await openHome(page, context, info, { data: d, hour: 9 });
+  const T = await openHome(page, context, info, { stripOnly: true, data: d, hour: 9 });
   const card = page.locator('[data-section="moment"]');
   await card.scrollIntoViewIfNeeded();
   await expect(card).toHaveAttribute('data-moment', 'packen');
