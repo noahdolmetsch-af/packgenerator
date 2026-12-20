@@ -475,6 +475,7 @@ import verpflegung from './verpflegung.js';
 import unterwegs from './unterwegs.js';
 import hoerentipp from './hoerentipp.js'; // «Hör-Tipp» trifft «Hören» (Noah 17.12.2026)
 import hoerenplayer from './hoeren-player.js'; // «Hören»: Player und Favoriten-Sendungen (Noah 19.12.2026)
+import hoerenstoebern from './hoeren-stoebern.js'; // «Hören» › «Stöbern»: Links zu Podcast-Sammlungen (Noah 19.12.2026)
 
 // Paket M «Aus Touren lernen» and «Neuland»
 import lernen from './lernen.js';
@@ -1020,6 +1021,7 @@ const ORDERED = [
   unterwegs,
   hoerentipp,
   hoerenplayer,
+  hoerenstoebern,
   lernen,
   lernenquiz,
   lernenrueckschau,
