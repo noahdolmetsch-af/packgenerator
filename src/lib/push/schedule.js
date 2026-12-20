@@ -108,6 +108,8 @@ export const KINDS = [
   // «Wi gaht's»-Frage (Noah 30.11.2026 «1-5a», Datenanalyse Teil D): one message a day at your time, off until switched on
   // «Täglich» (Noah 13.12.2026 «4a»): the morning message at 6:45, off until switched on; the switches of «Täglich» sit in their own card on the page
   { key: 'qmorning', label: 'Morning questions', hint: 'Every morning at the time you set (6:45 at the start): one tap, how did you sleep? Not on a day you already answered.' },
+  // «Mittagsrunde» (Noah «1a» 20.12.2026): the 13:00 message of the third round, off until switched on, in the card «Täglich»
+  { key: 'qmidday', label: 'Midday questions', hint: 'Every day at the time you set (13:00 at the start): the questions of the middle of the day, one tap each. Not on a day you already answered at noon.' },
   { key: 'meditation', label: 'Meditation reminder', hint: 'Every morning at the time you set (6:45 at the start): a quiet reminder to sit. Not on a day you already meditated.' },
   { key: 'weekplan', label: 'Weekly plan reminder', hint: 'Every Sunday at the time you set (18:00 at the start): plan the next week. Not when it is planned already.' },
   { key: 'weigh', label: 'Weigh-in reminder', hint: 'Every Sunday at the time you set (8:00 at the start): step on the scale. Not when the last 7 days have a weight.' },
@@ -144,7 +146,7 @@ export const PUSH_GROUPS = [
   { key: 'tour', label: 'Around the tour', keys: ['eve', 'shop', 'race', 'atlaswake', 'eat'] },
   { key: 'weather', label: 'Weather and light', keys: ['weather', 'ice', 'wxwatch', 'dark', 'rainsoon', 'air', 'fog', 'night'] },
   { key: 'bike', label: 'Bikes and gear', keys: ['wetchain', 'wear', 'workshop', 'supply', 'lend'] },
-  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'qmorning', 'meditation', 'moment', 'weekplan', 'weigh', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv', 'best', 'bestweek'] },
+  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'qmorning', 'qmidday', 'meditation', 'moment', 'weekplan', 'weigh', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv', 'best', 'bestweek'] },
 ];
 /** Paket H (#90): the shopping and charging reminder comes this many days before the trip. */
 export const SHOP_BEFORE = 2;

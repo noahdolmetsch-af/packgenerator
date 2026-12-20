@@ -236,6 +236,25 @@ test('Daily morning: off at the start, switched on it shows 6:45 and the chosen 
   await expect(page.locator('#ps-at-morning')).toHaveValue('07:15');
 });
 
+test('Daily midday: off at the start, switched on it shows 13:00 and the chosen time is kept', async ({ page, context }) => {
+  await context.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'default' }));
+  await open(page, context);
+  await page.goto('./#/me/push');
+  await settle(page);
+  const daily = page.locator('[data-push-page] [data-push-daily]');
+  await expect(daily.locator('[data-push-kind="qmidday"] [role="switch"]')).not.toBeChecked();
+  await daily.locator('[data-push-kind="qmidday"]').getByRole('switch').check();
+  await expect.poll(() => stored(page, 'push')).toMatchObject({ kinds: { qmidday: true } });
+  const time = page.locator('#ps-at-midday');
+  await expect(time).toHaveValue('13:00');
+  if (process.env.SHOTS) await daily.screenshot({ path: `${process.env.SHOTS}/taeglich-mittag-${page.viewportSize().width <= 500 ? 390 : 1440}.png` });
+  await time.fill('12:40');
+  await expect.poll(() => stored(page, 'qmiddayRemind')).toMatchObject({ at: '12:40' });
+  await page.reload();
+  await settle(page);
+  await expect(page.locator('#ps-at-midday')).toHaveValue('12:40');
+});
+
 test('Daily meditation: off at the start, switched on it shows 6:45 and the chosen time is kept', async ({ page, context }) => {
   await context.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'default' }));
   await open(page, context);

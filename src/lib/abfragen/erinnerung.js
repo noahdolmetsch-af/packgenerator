@@ -18,6 +18,8 @@ export const PUSH_RECORD = 'push';
 export const EVENING_IDS = ['spass.stimmung', 'erreicht.zufrieden'];
 /** The morning core questions (the same as CORE.morning in kern.js, checked by tests/abfragen-erinnerung.test.js): one answer of them and the morning message stays away. */
 export const MORNING_IDS = ['erholung.schlaf', 'erholung.akku'];
+/** The midday round's questions that count as «answered at noon» for the 13:00 message (Noah «1a» 20.12.2026). */
+export const MIDDAY_IDS = ['spass.stimmung', 'erholung.akku'];
 export const MIN_EVENINGS = 3;
 export const AGAIN_DAYS = 30;
 /** The message never comes before this time (minutes), and the offer proposes at most this late. */

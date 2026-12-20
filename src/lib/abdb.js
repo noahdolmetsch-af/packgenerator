@@ -99,7 +99,8 @@ export async function ensureConfig(now = stampOf()) {
   });
 }
 // `auto` (questions the app does not ask right now, e.g. «How long outdoors?» while the challenge runs) is never stored
-export const saveConfig = (cfg) => db.settings.put({ key: AB_KEY, value: plain((({ auto, ...rest }) => rest)(configOf(cfg))) });
+// `density` is stored only once it was chosen (a list that never chose must not replace another device's choice when the lists meet)
+export const saveConfig = (cfg) => db.settings.put({ key: AB_KEY, value: plain((({ auto, density, ...rest }) => ({ ...rest, ...(density ? { density } : {}) }))(configOf(cfg))) });
 export const saveDataCfg = (value) => db.settings.put({ key: DATA_KEY, value: plain(value ?? {}) });
 export const saveSnooze = (snooze) => db.settings.put({ key: AB_SNOOZE_KEY, value: plain(snooze ?? {}) });
 
