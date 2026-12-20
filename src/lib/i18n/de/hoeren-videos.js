@@ -38,4 +38,5 @@ export default {
   '{n} video': '{n} Video',
   '{n} videos': '{n} Videos',
   'Shows the video here on top of the tab': 'Zeigt das Video hier oben im Reiter',
+  'Paste a link': 'Link einfügen',
 };

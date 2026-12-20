@@ -64,6 +64,8 @@
   let busy = $state(false);
   let searchFailed = $state(false);
   let wrongLink = $state(false);
+  let field = $state(null);
+  const toField = () => { field?.focus(); field?.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   async function submit(ev) {
     ev?.preventDefault();
     wrongLink = false;
@@ -135,7 +137,7 @@
 
   <form class="find" onsubmit={submit}>
     <div class="row">
-      <input type="search" bind:value={q} placeholder={t('YouTube link or a word, e.g. Bikepacking')} aria-label={t('YouTube link or search word')} enterkeyhint="go" maxlength="300" data-videos-q />
+      <input type="search" bind:this={field} bind:value={q} placeholder={t('YouTube link or a word, e.g. Bikepacking')} aria-label={t('YouTube link or search word')} enterkeyhint="go" maxlength="300" data-videos-q />
       <Btn icon={isLink ? Plus : Search} label={isLink ? t('Add') : busy ? t('Searching …') : t('Search')} explain={isLink ? t('Keeps the video under «My videos» and shows it') : t('Searches video podcasts in Apple’s free directory; only the word goes out')} onclick={submit} disabled={busy || (isLink ? !linkOk : q.trim().length < 2)} data-videos-go />
     </div>
     {#if isLink}
@@ -149,7 +151,7 @@
     <p class="quiet" role="alert" data-videos-failed><WifiOff size={14} aria-hidden="true" /> {t('The podcast directory does not answer right now. Probably there is no connection.')}</p>
   {:else if found}
     <Section title={t('Video podcasts for «{q}»', { q: asked })} sub={tn(found.length, '{n} video', '{n} videos')}>
-      {#if found.length}{@render pods(found, 'data-videos-found')}{:else}<Empty size="klein" text={t('No video podcast found. Try another word, or paste a YouTube link.')} />{/if}
+      {#if found.length}{@render pods(found, 'data-videos-found')}{:else}<Empty size="klein" text={t('No video podcast found. Try another word, or paste a YouTube link.')} action={{ label: t('Search again'), onclick: toField }} />{/if}
     </Section>
   {/if}
 
@@ -168,7 +170,7 @@
         {/each}
       </ul>
     {:else}
-      <Empty size="klein" text={t('No videos of yours yet. In YouTube tap Share › Copy link and paste it in the field above: it plays right here.')} />
+      <Empty size="klein" text={t('No videos of yours yet. In YouTube tap Share › Copy link and paste it in the field above: it plays right here.')} action={{ label: t('Paste a link'), onclick: toField }} />
     {/if}
   </Section>
 

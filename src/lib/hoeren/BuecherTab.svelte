@@ -53,6 +53,8 @@
   let found = $state.raw(null);
   let busy = $state(false);
   let searchFailed = $state(false);
+  let field = $state(null);
+  const toField = () => { field?.focus(); field?.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   async function search(ev) {
     ev?.preventDefault();
     const query = searchQuery(q);
@@ -88,7 +90,7 @@
 
 <div class="books" data-hoeren-books>
   <form class="find" role="search" onsubmit={search}>
-    <input type="search" bind:value={q} placeholder={t('Title or author, e.g. Jules Verne')} aria-label={t('Search audiobooks')} enterkeyhint="search" maxlength="60" data-books-q />
+    <input type="search" bind:this={field} bind:value={q} placeholder={t('Title or author, e.g. Jules Verne')} aria-label={t('Search audiobooks')} enterkeyhint="search" maxlength="60" data-books-q />
     <Btn icon={Search} label={busy ? t('Searching …') : t('Search')} explain={t('Searches the free audiobooks of LibriVox; only the words go out')} onclick={search} disabled={busy || !searchQuery(q)} data-books-search />
   </form>
   <Seg small options={[{ key: 'deu', name: t('German') }, { key: 'eng', name: t('English') }]} value={lang} onchange={(v) => (lang = v)} label={t('Language of the audiobooks')} full={false} />
@@ -97,7 +99,7 @@
     <p class="quiet" role="alert" data-books-failed><WifiOff size={14} aria-hidden="true" /> {t('The archive does not answer right now. Probably there is no connection.')}</p>
   {:else if found}
     <Section title={t('Audiobooks for «{q}»', { q: asked })} sub={tn(found.length, '{n} audiobook', '{n} audiobooks')}>
-      {#if found.length}{@render list(found, 'data-books-found')}{:else}<Empty size="klein" text={t('No audiobook found. Try another word or the other language.')} />{/if}
+      {#if found.length}{@render list(found, 'data-books-found')}{:else}<Empty size="klein" text={t('No audiobook found. Try another word or the other language.')} action={{ label: t('Search again'), onclick: toField }} />{/if}
     </Section>
   {/if}
 

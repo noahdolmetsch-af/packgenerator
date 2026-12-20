@@ -26,6 +26,8 @@
   let found = $state.raw(null);
   let busy = $state(false);
   let failed = $state(false);
+  let field = $state(null);
+  const toField = () => { field?.focus(); field?.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   let renaming = $state(null);
 
   async function change(next, text) {
@@ -69,7 +71,7 @@
 
 <div class="radio" data-hoeren-radio>
   <form class="find" role="search" onsubmit={search}>
-    <input type="search" bind:value={q} placeholder={t('Search stations, e.g. Jazz or Radio 24')} aria-label={t('Search stations')} enterkeyhint="search" maxlength="60" data-radio-q />
+    <input type="search" bind:this={field} bind:value={q} placeholder={t('Search stations, e.g. Jazz or Radio 24')} aria-label={t('Search stations')} enterkeyhint="search" maxlength="60" data-radio-q />
     <Btn icon={Search} label={busy ? t('Searching …') : t('Search')} explain={t('Searches the open station directory; only the word goes out')} onclick={search} disabled={busy || q.trim().length < 2} data-radio-search />
   </form>
 
@@ -82,7 +84,7 @@
           {#each found as s (s.id)}<StationRow {s} show={showOf(s)} mine={isMine(st, s.id)} onstar={star} />{/each}
         </ul>
       {:else}
-        <Empty size="klein" text={t('No station with a safe stream found. Try another word.')} />
+        <Empty size="klein" text={t('No station with a safe stream found. Try another word.')} action={{ label: t('Search again'), onclick: toField }} />
       {/if}
     </Section>
   {/if}
