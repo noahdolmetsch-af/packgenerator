@@ -132,6 +132,7 @@
   }
   const tabs = $derived(dayTabs(trip));
   let day = $state(null);
+  let profKm = $state(null); // «Höhenprofil und Karte gemeinsam bewegen» (Noah 20.12.2026): the km under the mouse in the profile, a dot on the map above
   const dayF = $derived.by(() => {
     const f = day != null && row ? dayFacts(row, day) : null;
     return f && row.fromActs ? withActs(f, actsOn(acts, f.date)) : f;
@@ -503,8 +504,8 @@
             <section class="rv-sec" aria-labelledby="rt-h" data-route>
               <div class="rv-h"><div><h2 id="rt-h">{t('Route|review')}</h2><p class="rv-sub">{day != null ? t('Day {n} dark, the other days pale', { n: day + 1 }) : [trip.route?.name ?? '', routeKm ? `${n0(routeKm)} km` : '', trip.route?.gainM ? `${n0(trip.route.gainM)} Hm` : '', cuts.length ? t('one stroke per day') : ''].filter(Boolean).join(' · ')}</p></div></div>
               <div class="rv-box pad">
-                {#if line.length}<TourMap {line} km={routeKm} marks={dayMarks} {cuts} {day} />{/if}
-                {#if profile}<div class="prof"><!-- v0.151.0 HP2 (F13): the ridden GPX profile, the planned route dashed over it --><Profile detail points={row?.rideProfile ?? profile} plan={row?.rideProfile ? row.planProfile : null} label={row?.rideProfile ? 'Elevation of the ride' : 'Elevation profile'} marks={dayMarks} cuts={cuts.map((k, i) => ({ km: k, label: t('Day {n}', { n: i + 2 }) }))} from={day != null ? (day === 0 ? 0 : cuts[day - 1] ?? null) : null} to={day != null ? (cuts[day] ?? profile.at(-1)[0]) : null} /></div>{/if}
+                {#if line.length}<TourMap {line} km={routeKm} marks={dayMarks} {cuts} {day} cursorKm={profKm} />{/if}
+                {#if profile}<div class="prof"><!-- v0.151.0 HP2 (F13): the ridden GPX profile, the planned route dashed over it --><Profile detail onat={(k) => (profKm = k)} points={row?.rideProfile ?? profile} plan={row?.rideProfile ? row.planProfile : null} label={row?.rideProfile ? 'Elevation of the ride' : 'Elevation profile'} marks={dayMarks} cuts={cuts.map((k, i) => ({ km: k, label: t('Day {n}', { n: i + 2 }) }))} from={day != null ? (day === 0 ? 0 : cuts[day - 1] ?? null) : null} to={day != null ? (cuts[day] ?? profile.at(-1)[0]) : null} /></div>{/if}
                 <p class="rv-note pm"><MapIc size={16} aria-hidden="true" /><span>{t('Background only hinted · numbers as in the timeline')}</span></p>
               </div>
             </section>
