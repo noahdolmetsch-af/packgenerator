@@ -9,7 +9,8 @@ import { openViews, openSortSheet } from './gearmenu.js';
 import { openRow } from './teil-fenster.js';
 
 // Impeccable (18.10.2026): «Favoriten» (one word), and the wishlist is the tab «Einkauf», no row in «Ansichten»
-const NAMES = { all: 'Alle', most: 'Meist genutzt', proven: 'Bewährt', fav: 'Favoriten', never: 'Nie gebraucht', unweighed: 'Ungewogen' };
+// Material einfacher (Noah «1-5a» 20.12.2026, Schritt 3, changed on purpose): «Meist genutzt» is part of «Bewährt»
+const NAMES = { all: 'Alle', proven: 'Bewährt', fav: 'Favoriten', never: 'Nie gebraucht', unweighed: 'Ungewogen' };
 
 async function openGear(page, context, info, hash = '#/gear') {
   await openHome(page, context, info, { data: materialFixture() });
@@ -46,11 +47,17 @@ test('the views: counts on the buttons, each filters the cards and stays in the 
   await page.goto('./#/gear');
   // the right items in the views
   await openViews(page);
-  await views(page).getByRole('button', { name: /^Meist genutzt/ }).click();
-  await expect(cards(page).locator('.nm')).toHaveText(['Bike computer', 'Power bank 10000 mAh', 'Rain jacket']);
-  await openViews(page);
   await views(page).getByRole('button', { name: /^Bewährt/ }).click();
-  await expect(cards(page).locator('.nm')).toHaveText(['Bike computer', 'Power bank 10000 mAh']);
+  await expect(cards(page).locator('.nm')).toHaveText(['Bike computer', 'Power bank 10000 mAh', 'Rain jacket']);
+  // the old address of «Meist genutzt» opens «Bewährt»
+  await page.goto('./#/gear?view=most');
+  await openViews(page);
+  await expect(views(page).getByRole('button', { name: /^Bewährt/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(views(page).getByRole('button', { name: /^Meist genutzt/ })).toHaveCount(0);
+  // «View» holds only the views of this list: the wishlist, supplies and lending list are their chips, the analysis is in «…»
+  await expect(views(page).locator('a')).toHaveCount(0);
+  await expect(views(page).getByRole('button', { name: /^Gewicht nach Kategorie/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
   // a reload keeps the view; the old addresses open the matching view
   await page.reload();
   await openViews(page);

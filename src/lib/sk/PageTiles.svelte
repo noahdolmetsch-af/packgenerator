@@ -28,7 +28,9 @@
   import { t, lang } from '../i18n.svelte.js';
 
   // extrasHint (Impeccable 18.10.2026, Velos 1): a quiet line that more tiles wait under «Add a tile»
-  let { page, extrasHint = false } = $props();
+  // line: the tiles as quiet chips in one row (Material einfacher, Noah «1-5a» 20.12.2026: the page end of Material is one line);
+  // the «…» of a chip opens with a right click or a long press, and «Customise this page» still changes the tiles
+  let { page, extrasHint = false, line = false } = $props();
 
   const today = localDay();
   // svelte-ignore state_referenced_locally
@@ -101,6 +103,13 @@
     }, 550);
   }
   const up = () => clearTimeout(timer);
+  /** A right click: on a phone nothing (the long press opens the menu); as a chip on a computer it opens the chip's «…». */
+  function menuKey(e, d) {
+    if (phone.matches) return e.preventDefault();
+    if (!line) return;
+    e.preventDefault();
+    menus[d.id]?.show();
+  }
   const actions = (d, i) => [
     { name: t('Hide'), explain: t('Comes back via «Adjust tiles»'), icon: EyeOff, run: () => hide(d) },
     ...(i > 0 ? [{ name: t('To the front'), explain: t('Stays there (pinned)'), icon: ArrowUpLeft, run: () => change((s) => pin(s, d.id, 0)) }] : []),
@@ -114,25 +123,25 @@
 
 <!-- drawn once the data is there: a «quiet» tile leaves the grid then, so the order does not jump under a tap -->
 {#if SK_PAGES[page] && $dataQ}
-  <section class="sk" data-sk={page} aria-label={t('More pages')}>
+  <section class="sk" class:line data-sk={page} aria-label={t('More pages')}>
     <ul class="sk-grid">
       {#each arr.shown as d, i (d.id)}
         {@const Icon = skIcon(d.icon)}
         <li class="sk-t" data-sk-tile={d.id}>
           <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <a class="sk-a" href={hrefOf(d)} target={d.url ? '_blank' : null} rel={d.url ? 'noopener noreferrer' : null} onclick={(e) => open(e, d)} onpointerdown={(e) => down(e, d)} onpointerup={up} onpointercancel={up} onpointerleave={up} oncontextmenu={(e) => phone.matches && e.preventDefault()}>
+          <a class="sk-a" href={hrefOf(d)} target={d.url ? '_blank' : null} rel={d.url ? 'noopener noreferrer' : null} onclick={(e) => open(e, d)} onpointerdown={(e) => down(e, d)} onpointerup={up} onpointercancel={up} onpointerleave={up} oncontextmenu={(e) => menuKey(e, d)}>
             <span class="sk-ic" aria-hidden="true"><Icon size={18} /></span>
             <span class="sk-lb"><span class="sk-w">{#each soft(label(d)) as p, n (n)}<span>{p.replace(/\.(?=\w)/g, '.\u200b')}</span>{/each}</span>{#if d.url}<ExternalLink class="sk-ext" size={14} aria-hidden="true" /><span class="sr">{t('(opens elsewhere)')}</span>{/if}</span>
             {#if sub(d)}<span class="sk-su">{sub(d)}</span>{/if}
           </a>
           <span class="sk-tools">
             {#if Number.isInteger(cur.pins[d.id])}<span class="sk-pin" title={t('Pinned|tile')}><Pin size={14} aria-hidden="true" /><span class="sr">{t('Pinned|tile')}</span></span>{/if}
-            <MoreActions bind:this={menus[d.id]} title={label(d)} label={t('More for {what}', { what: label(d) })} actions={actions(d, i)} />
+            <MoreActions bind:this={menus[d.id]} title={label(d)} label={t('More for {what}', { what: label(d) })} actions={actions(d, i)} quiet={line} />
           </span>
         </li>
       {/each}
     </ul>
-    <div class="sk-foot">
+    {#if !line}<div class="sk-foot">
       <p class="sk-quiet">
         {#if extrasHint && arr.extras.length}<span data-sk-extras>{t('More tiles are under «Customise this page».')}</span>{/if}
         {#each arr.quiet as q (q.tile.id)}<span data-sk-quiet={q.tile.id}><CircleDashed size={14} aria-hidden="true" />{t('{name}: {what} · comes back by itself', { name: label(q.tile), what: q.text })}</span>{/each}
@@ -141,7 +150,7 @@
         {#if arr.byUse}<span class="sk-by"><ArrowDownWideNarrow size={14} aria-hidden="true" />{t('sorted by your use')}</span>{/if}
         {#if arr.hidden.length}<button type="button" class="sk-n" data-sk-hidden onclick={() => (sheet = 'edit')}>{t('{n} hidden', { n: arr.hidden.length })}</button>{/if}
       </p>
-    </div>
+    </div>{/if}
   </section>
   {#if sheet}<TileSheet {name} {arr} state={cur} {hints} mode={sheet} onchange={change} onclose={() => (sheet = null)} />{/if}
   {#if editOwn}{@const d = editOwn}<OwnLinkSheet title={t('Change link')} context={name} value={{ url: d.url, name: d.label }} onsave={(l) => saveOwn(d, l)} onremove={() => hide(d)} onclose={() => (editOwn = null)} />{/if}
@@ -256,6 +265,36 @@
     display: inline-grid;
     place-items: center;
     color: var(--ink-3);
+  }
+  /* line: chips in the row of the page (display: contents puts them beside the other chips of that row) */
+  .sk.line,
+  .sk.line .sk-grid,
+  .sk.line .sk-tools {
+    display: contents;
+  }
+  .sk.line .sk-t {
+    display: inline-flex;
+  }
+  .sk.line .sk-a {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    height: auto;
+    min-height: var(--tap);
+    padding: 0 14px;
+    border-color: var(--line);
+    border-radius: 999px;
+    box-shadow: none;
+  }
+  .sk.line .sk-ic,
+  .sk.line .sk-su,
+  .sk.line .sk-pin {
+    display: none;
+  }
+  .sk.line .sk-lb {
+    margin-top: 0;
+    font-size: var(--fs-small);
+    font-weight: 500;
   }
   .sk-foot {
     display: flex;

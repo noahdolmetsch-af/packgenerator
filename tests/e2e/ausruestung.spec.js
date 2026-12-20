@@ -6,6 +6,7 @@
 import { test, expect } from '@playwright/test';
 import DE from '../../src/lib/i18n/de/index.js';
 import { TODAY, D0, addDays, put } from './aktiv-fixture.js';
+import { openExtra } from './teil-fenster.js';
 
 const T = (en, vars) => {
   const s = DE[en] ?? en.replace(/\|[a-z]+$/, '');
@@ -130,6 +131,8 @@ test('Ausrüstung: Material item window marks an item as main equipment', async 
   await put(page, { items });
   await page.goto('./#/gear?item=test_au_cushion');
   await page.reload();
+  // changed on purpose (Noah «1-5a» 20.12.2026, Material einfacher Schritt 2): the link sits under «Mehr Angaben»
+  await openExtra(page.locator('dialog[aria-labelledby="item-h"]'));
   const mark = page.locator('[data-main-gear]').filter({ visible: true }).first();
   await expect(mark).toHaveText(T('Make it main equipment'));
   await mark.click();
