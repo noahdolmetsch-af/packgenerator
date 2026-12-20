@@ -29,7 +29,8 @@
 
   // onhas(true|false): the card «Für heute» hides its frame while this line has nothing to show
   // level: the answer of the day (readiness: 'rest' | 'easy' | 'normal' | 'hard' | null); with a weak one «Today only 30 min» is offered (Noah 03.12.2026 «1-5a»)
-  let { today, onhas = null, level = null } = $props();
+  // hideMed: the card «For today» names a calm exercise itself today (ruhe/), so the meditation row does not say it a second time
+  let { today, onhas = null, level = null, hideMed = false } = $props();
 
   /* the challenge */
   const oq = $derived(
@@ -125,7 +126,7 @@
   const main = $derived(ls ? ls.start : tpls[0] ? tplStart(tpls[0]) : null);
   const start = $derived(main ? (done ? { ...main, minutes: 10 } : main) : null);
   const clock = $derived(!!clockState.tm);
-  const showMed = $derived(!!mst && !!data);
+  const showMed = $derived(!!mst && !!data && !hideMed);
   $effect(() => {
     onhas?.(!!(running || showMed));
   });
