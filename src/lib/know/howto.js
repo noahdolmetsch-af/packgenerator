@@ -429,7 +429,7 @@ const LISTED = {
   'f.quiz': ['Open the quiz from «Packed» the evening before, or search «Quiz».', 'Tap an answer, then «Next».', 'Add your own questions under «Your questions».'],
   'f.observations': ['Open Auswerten › Woche › Week in review.', 'On Sunday the 3 observations are at the top.', '«All numbers behind it» opens the numbers and how they were worked out.'],
   'f.chronik': ['Open Trips › Look back › Chronicle.', 'Choose a filter, then a month.', 'Tap an entry to open it.'],
-  'f.immerso': ['Do the same thing three times; Today then asks «Always like this?».', 'Tap «Yes, always» to keep it, «No» and it never asks again.', 'Your rules: Auswerten › Erreicht › Erkenntnisse, at the end.'],
+  'f.immerso': ['Do the same thing three times; Today then asks «Always like this?».', 'Tap «Yes, always» to keep it, «No, thanks» and it never asks again.', 'Your rules: Auswerten › Erreicht › Erkenntnisse, at the end.'],
   'f.gelernt': ['Open Trips › Look back › What the app learned.', 'Choose «Month» or «Year» and use the arrows.', 'In «Year»: «Print» or «Share» the letter.'],
   'f.jahr': ['Open Trips › Look back › Your year as pictures.', 'Tap right to go on, left to go back; or swipe.', 'Escape or × closes; the last picture leads to the year letter.'],
   'f.ridepage': ['Tap a Strava activity in any list.', 'Read the values at the top, then laps, splits per km and segment times.', '«…» on a card hides or moves it.'],

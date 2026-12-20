@@ -2090,7 +2090,7 @@ const LISTED = {
   },
   'f.immerso': {
     on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
-    steps: ['Do the same thing three times; Today then asks «Always like this?».', 'Tap «Yes, always» to keep it, «No» and it never asks again.', 'Your rules: Auswerten › Erreicht › Erkenntnisse, at the end.'],
+    steps: ['Do the same thing three times; Today then asks «Always like this?».', 'Tap «Yes, always» to keep it, «No, thanks» and it never asks again.', 'Your rules: Auswerten › Erreicht › Erkenntnisse, at the end.'],
     example: 'Example: 3 times the rain jacket in the saddle bag → «In the saddle bag from now on?» → Yes.',
   },
   'f.gelernt': {

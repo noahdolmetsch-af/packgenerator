@@ -30,7 +30,7 @@ test('Immer so: after three times later the row asks once, Yes keeps the rule, t
   await expect(row).toContainText('Immer so?');
   await expect(row).toContainText('«Fahr-Idee für heute» ganz weglassen'); // rows in their order: the idea was counted first
   await expect(row.getByRole('button', { name: 'Ja, immer so' })).toBeVisible();
-  await expect(row.getByRole('button', { name: 'Nein' })).toBeVisible();
+  await expect(row.getByRole('button', { name: 'Nein, danke' })).toBeVisible();
   await shot(page, info, 'immerso-frage');
 
   await row.getByRole('button', { name: 'Ja, immer so' }).click();
@@ -66,7 +66,7 @@ test('Immer so: No never asks again; later waits a week', async ({ page, context
   // the other kind may ask now (put off is not an answer), but never the same one
   const first = await page.locator('[data-row="immerso"]').count();
   if (first) {
-    await page.locator('[data-row="immerso"]').getByRole('button', { name: 'Nein' }).click();
+    await page.locator('[data-row="immerso"]').getByRole('button', { name: 'Nein, danke' }).click();
     await expect(page.getByText('Gut, die App fragt das nicht mehr.')).toBeVisible();
   }
   await expect(page.locator('[data-row="immerso"]')).toHaveCount(0);

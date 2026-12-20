@@ -59,7 +59,7 @@ export function questionRows(st, today) {
       text: w.text,
       hint: w.hint,
       act: { label: t('Yes, always'), run: yes },
-      act2: { label: t('No|immerso'), run: no, quiet: true },
+      act2: { label: t('No, thanks'), run: no, quiet: true },
       later,
     },
   ];

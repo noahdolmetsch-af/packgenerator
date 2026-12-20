@@ -5,7 +5,7 @@ export default {
   since: ['f.immerso'],
   points: [
     { text: 'An item you keep putting into another bag, a care you do at another distance, a row of «Up now» you keep putting off: one question on Today', go: { href: '#/' } },
-    { text: '«Yes, always» makes it the rule, «No» never asks again, «later» waits a week', go: { href: '#/' } },
+    { text: '«Yes, always» makes it the rule, «No, thanks» never asks again, «later» waits a week', go: { href: '#/' } },
     { text: 'Your rules stand on «What the app learned»; deleting one puts the thing back as it was; the switch is under Me › Appearance › To try out', go: { href: '#/gelernt', where: 'Auswerten › Erreicht › Erkenntnisse, at the end: «Always like this?».' } },
   ],
   test: [
@@ -19,7 +19,7 @@ export default {
       'Zum Ausprobieren: Wenn du dreimal dasselbe tust, fragt Heute einmal, ob es immer so sein soll. Höchstens eine Frage am Tag.',
     'An item you keep putting into another bag, a care you do at another distance, a row of «Up now» you keep putting off: one question on Today':
       'Ein Teil, das du immer in eine andere Tasche packst, eine Pflege, die du in einem anderen Abstand machst, eine Zeile von «Jetzt dran», die du immer wegschiebst: eine Frage auf Heute',
-    '«Yes, always» makes it the rule, «No» never asks again, «later» waits a week': '«Ja, immer so» macht es zur Regel, «Nein» fragt nie mehr, «später» wartet eine Woche',
+    '«Yes, always» makes it the rule, «No, thanks» never asks again, «later» waits a week': '«Ja, immer so» macht es zur Regel, «Nein, danke» fragt nie mehr, «später» wartet eine Woche',
     'Your rules stand on «What the app learned»; deleting one puts the thing back as it was; the switch is under Me › Appearance › To try out':
       'Deine Regeln stehen unter «Was die App gelernt hat»; löschst du eine, ist es wieder wie vorher; der Schalter steht unter Ich › Darstellung › Zum Ausprobieren',
     'Auswerten › Erreicht › Erkenntnisse, at the end: «Always like this?».': 'Auswerten › Erreicht › Erkenntnisse, am Schluss: «Immer so?».',

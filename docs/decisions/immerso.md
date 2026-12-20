@@ -2,7 +2,7 @@
 
 20.12.2026 · Auftrag: Noah «1-5a» am 19.12.2026 (Thread «User Experience mutiger und unkonventioneller machen», Idee 6), weitergebaut nach Probe 4 (Projekt-Anweisung 20.12.2026: Threads machen nach jedem Schritt selbst weiter).
 
-- **5a** «Immer so?» meldet sich selbst, höchstens eine Frage am Tag: eine Zeile in «Jetzt dran» auf Heute mit «Ja, immer so», «Nein» und «später» (eine Woche).
+- **5a** «Immer so?» meldet sich selbst, höchstens eine Frage am Tag: eine Zeile in «Jetzt dran» auf Heute mit «Ja, immer so», «Nein, danke» und «später» (eine Woche).
 - **1a** Packen zuerst: Taschen-Fragen kommen vor Pflege-Fragen, diese vor Zeilen-Fragen.
 - **2a** Zuerst zum Ausprobieren: Schalter `immerso` unter Ich › Darstellung › Zum Ausprobieren (an). Nach zwei Wochen entscheidet Noah.
 

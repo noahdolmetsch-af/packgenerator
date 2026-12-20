@@ -4,7 +4,7 @@ PR #2570 · 20.12.2026 · Auftrag: Noah «1-5a» (Thread «User Experience mutig
 
 ## Was ist neu
 - Wenn du dreimal dasselbe tust, fragt Heute in «Jetzt dran» einmal «Immer so?»: ein Teil, das du immer in eine andere Tasche packst, eine Pflege, die du in einem anderen Abstand machst, eine Zeile, die du immer auf später schiebst.
-- «Ja, immer so» macht es zur Regel (mit Rückgängig), «Nein» fragt nie mehr, «später» wartet eine Woche; höchstens eine Frage am Tag.
+- «Ja, immer so» macht es zur Regel (mit Rückgängig), «Nein, danke» fragt nie mehr, «später» wartet eine Woche; höchstens eine Frage am Tag.
 - Auf «Was die App gelernt hat» steht am Schluss «Immer so?» mit deinen Regeln; ⋯ › Löschen macht es wieder wie vorher.
 - Neuer Schalter «Immer so?» in Ich › Darstellung › Zum Ausprobieren (an).
 
