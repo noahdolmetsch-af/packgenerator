@@ -14,6 +14,9 @@
    * walk of the watch is never asked, pieces of one workout are asked once (dieselbe.js).
    * Noah 27.11.2026 «2a 3b»: the open ones stand as a small list (the first three, then «Show n more»), and every answer shows
    * «Kept: …» with Undo for 8 seconds (offerDone) instead of just vanishing.
+   * Noah «1-5a» 19.12.2026 (Thread «Lücken in meinen Daten erfassen», 1a, docs/decisions/freude-wie-wars.md): after a word the row asks once
+   * «And the fun?» with three faces (a little, good, a lot) or «Skip»; the answer is kept as `joy` (Strava) or next to the word (watch,
+   * healthfeel.js). It stays optional: the row goes after one tap, and a page reload asks no more (the word is already kept).
    */
   import { liveQuery } from 'dexie';
   import { Gauge } from '@lucide/svelte';
@@ -25,7 +28,8 @@
   import { localDay } from '../../localday.js';
   import { t, num } from '../../i18n.svelte.js';
   import { stravaName } from '../../stravanames.js';
-  import { HEALTH_FEEL_KEY, healthAllToAsk, withAnswer } from '../../flow/healthfeel.js';
+  import { HEALTH_FEEL_KEY, healthAllToAsk, withAnswer, withJoy } from '../../flow/healthfeel.js';
+  import { JOY_FACES, joyPatch } from '../../flow/freude-sport.js';
   import { stravaFacts, healthFacts } from '../../flow/actfacts.js';
   import { actName } from '../../flow/ui.svelte.js';
   import { offerDone } from '../../ui/rename.svelte.js';
@@ -39,11 +43,16 @@
   const sq = liveQuery(() => db.settings.get(HEALTH_FEEL_KEY));
   const myActsQ = liveQuery(() => db.flowActs.toArray());
   let all = $state(false);
+  /** The rows answered with a word on this visit: each asks «And the fun?» once (newest first). */
+  let joyRows = $state([]);
+  const joyIds = $derived(new Set(joyRows.map((r) => r.id)));
   const items = $derived(
     [
       ...feelAllToAsk($q ?? [], today).map((a) => ({ id: `s${a.id}`, watch: false, a, sort: `${a.day} ${a.time ?? ''}` })),
       ...healthAllToAsk($hq ?? [], $q ?? [], $sq?.value ?? null, today, shiftDay).map((a) => ({ id: `w${a.key}`, watch: true, a, sort: `${a.date} ${a.start ?? ''}` })),
-    ].sort((x, y) => y.sort.localeCompare(x.sort)),
+    ]
+      .filter((it) => !joyIds.has(it.id))
+      .sort((x, y) => y.sort.localeCompare(x.sort)),
   );
   const rows = $derived(all ? items : items.slice(0, SHOWN));
   const hidden = $derived(items.length - rows.length);
@@ -56,24 +65,68 @@
   /** Writes the answer and offers Undo (8 s): `word` is light/good/hard, or 'later'. */
   async function answer(it, word) {
     const a = it.a;
+    const msg = word === 'later' ? t('Not asked again.') : t('Kept: {word}.', { word: t(FEEL_KEY[word]) });
+    // after a word the same row asks «And the fun?» once; Undo takes that question away again
+    const ask = () => {
+      if (word !== 'later') joyRows = [{ ...it, word }, ...joyRows.filter((r) => r.id !== it.id)];
+    };
+    const unask = () => (joyRows = joyRows.filter((r) => r.id !== it.id));
     if (it.watch) {
       const before = $sq?.value ?? null;
       await db.settings.put({ key: HEALTH_FEEL_KEY, value: withAnswer(before, a.key, word) });
-      offerDone(word === 'later' ? t('Not asked again.') : t('Kept: {word}.', { word: t(FEEL_KEY[word]) }), () => db.settings.put({ key: HEALTH_FEEL_KEY, value: before }));
+      ask();
+      offerDone(msg, async () => {
+        unask();
+        await db.settings.put({ key: HEALTH_FEEL_KEY, value: before });
+      });
       return;
     }
     const before = { feelWord: a.feelWord ?? null, feel: a.feel ?? null, feelSkip: a.feelSkip ?? false };
     await db.activities.update(a.id, word === 'later' ? { feelSkip: true } : feelPatch(a, word));
-    offerDone(word === 'later' ? t('Not asked again.') : t('Kept: {word}.', { word: t(FEEL_KEY[word]) }), () => db.activities.update(a.id, before));
+    ask();
+    offerDone(msg, async () => {
+      unask();
+      await db.activities.update(a.id, before);
+    });
+  }
+
+  /** «And the fun?»: keeps a face (1–3) or, with 'skip', only lets the question go. Undo (8 s) takes the face back. */
+  async function joy(it, n) {
+    joyRows = joyRows.filter((r) => r.id !== it.id);
+    if (n === 'skip') return;
+    const face = JOY_FACES.find((f) => f.n === n);
+    const msg = t('Kept: fun «{word}».', { word: t(face.key) });
+    if (it.watch) {
+      const before = (await db.settings.get(HEALTH_FEEL_KEY))?.value ?? null;
+      await db.settings.put({ key: HEALTH_FEEL_KEY, value: withJoy(before, it.a.key, n) });
+      offerDone(msg, () => db.settings.put({ key: HEALTH_FEEL_KEY, value: before }));
+      return;
+    }
+    const row = await db.activities.get(it.a.id);
+    const before = { joy: row?.joy ?? null };
+    await db.activities.update(it.a.id, joyPatch(row, n));
+    offerDone(msg, () => db.activities.update(it.a.id, before));
   }
 </script>
 
-{#if rows.length}
+{#if rows.length || joyRows.length}
   <section class="card fa" aria-labelledby="feel-h" data-section="feel-ask">
     <span class="fi" aria-hidden="true"><Gauge size={20} /></span>
     <div class="fc">
       <h2 id="feel-h" class="fh">{t('How was it?')}</h2>
       <ul class="fl">
+        {#each joyRows as it (it.id)}
+          <li class="fr" data-joy-row>
+            <p class="fn">{title(it)} · {t('Kept: {word}.', { word: t(FEEL_KEY[it.word]) })}</p>
+            <div class="fw" role="group" aria-label={`${t('And the fun?')} ${title(it)}`}>
+              <span class="jq">{t('And the fun?')}</span>
+              {#each JOY_FACES as f (f.n)}
+                <button type="button" class="fb jb" onclick={() => joy(it, f.n)} data-joy={f.n}><span aria-hidden="true">{f.face}</span> {t(f.key)}</button>
+              {/each}
+              <button type="button" class="btn btn-link sm" onclick={() => joy(it, 'skip')} data-joy-skip>{t('Skip|fun')}</button>
+            </div>
+          </li>
+        {/each}
         {#each rows as it (it.id)}
           <li class="fr" data-feel-row>
             <p class="fn">{it.watch ? t('New from Fitbit|feel') : t('New from Strava|feel')} · {when(it)}</p>
@@ -111,5 +164,7 @@
   .fnote { margin: 10px 0 0; }
   .fmore { margin-top: 6px; }
   .fw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .jq { flex-basis: 100%; color: var(--ink); font: 600 var(--fs-small) var(--font-body); }
+  .jb { padding: 0 14px; }
   .fb { min-height: var(--tap); padding: 0 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); cursor: pointer; }
 </style>

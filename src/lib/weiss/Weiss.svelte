@@ -21,7 +21,13 @@
   import { GROUPS, usualLines, leverLines, fuerHeuteLines } from './weiss.js';
   import { readRueck, setRueck } from './rueckmeldung.js';
   import Empty from '../ui/Empty.svelte';
-  import { toast } from '../flow/ui.svelte.js';
+  import { toast, actName } from '../flow/ui.svelte.js';
+  import { readLite } from '../actlite.js';
+  import { actFor as stravaAct } from '../stravaticks.js';
+  import { typeKey } from '../training.js';
+  import { HEALTH_FEEL_KEY, joysOfWatch } from '../flow/healthfeel.js';
+  import { watchTitle } from '../flow/uhrkurve.js';
+  import { joyLines } from '../flow/freude-sport.js';
 
   const today = localDay();
   const healthQ = liveQuery(() => db.healthDays.toArray());
@@ -34,7 +40,19 @@
   const levers = $derived($hint ? leversOf(insights(series, today)) : []);
   const tq = tableQuery(); // the rides with their answer «light / good / hard» (Noah «2a» 08.12.2026)
   const rides = $derived($tq ? fahrtenLines(rideDays($tq, today), t, (x) => num(x)) : []);
-  const lines = $derived([...usualLines(table, today, t, num), ...leverLines(levers, t, (x) => num(x)), ...fuerHeuteLines(readMut(), readPasst(), today, t), ...rides]);
+  // «And the fun?» after a workout (Noah «1-5a» 19.12.2026): a Strava activity is named like the activity it ticks, a watch workout like on the card
+  const joyActsQ = liveQuery(() => readLite(db, (T) => T.filter((a) => !!a.joy).toArray()));
+  const myActsQ = liveQuery(() => db.flowActs.toArray());
+  const feelQ = liveQuery(() => db.settings.get(HEALTH_FEEL_KEY));
+  const stravaSport = (a, acts) => {
+    const id = stravaAct(a, acts);
+    return actName(acts.find((x) => x.id === id)) || t(typeKey(a.type));
+  };
+  const joyItems = $derived([
+    ...($joyActsQ ?? []).map((a) => ({ sport: stravaSport(a, $myActsQ ?? []), joy: a.joy })),
+    ...joysOfWatch($feelQ?.value ?? null).map((w) => ({ sport: watchTitle(w, $myActsQ ?? [], actName, t('Workout|feel')).title, joy: w.joy })),
+  ]);
+  const lines = $derived([...usualLines(table, today, t, num), ...leverLines(levers, t, (x) => num(x)), ...fuerHeuteLines(readMut(), readPasst(), today, t), ...rides, ...joyLines(joyItems, t, (x) => num(x))]);
   const wrong = $derived(lines.filter((l) => answers[l.id]?.a === 'no'));
   const listed = $derived(lines.filter((l) => answers[l.id]?.a !== 'no'));
   const groups = $derived(GROUPS.map((g) => ({ ...g, lines: listed.filter((l) => l.group === g.key) })).filter((g) => g.lines.length));
