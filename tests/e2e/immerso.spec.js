@@ -11,9 +11,12 @@ const shot = async (page, info, name) => {
   await page.screenshot({ path: `${SHOTS}/${name}-${info.project.name === 'phone' ? 390 : 1440}.png` });
 };
 
-// the row «Fahr-Idee für heute» was put off on three days, the wear outlook on three days too; no question about bags (all items on the list «do not ask again»)
-function data() {
+// The row «Fahr-Idee für heute» was put off on three days, the wear outlook on three days too; no question about bags (all items on the list «do not ask again»)
+// The chains of Scale and Spark were just lubed, so «Jetzt dran» has room for the question (the question never pushes a to-do behind «Alle zeigen»)
+const fresh = (b) => (b.parts ? { ...b, parts: b.parts.map((p) => (p.key === 'chain' ? { ...p, history: p.history.map((h) => ({ ...h, km: b.km })) } : p)) } : b);
+function data({ room = true } = {}) {
   const d = homeFixture();
+  if (room) d.tables.bikes = d.tables.bikes.map(fresh);
   d.tables.settings.push(
     { key: 'immerSo', value: { seen: { 'later:idea': [day(-20), day(-10), day(-2)], 'later:wear': [day(-15), day(-8), day(-1)] } } },
     { key: 'bagLearnOff', value: d.tables.items.map((i) => i.id) },
@@ -81,3 +84,14 @@ test('Immer so: switched off, Today asks nothing and the list is gone', async ({
   await expect(page.locator('main h1')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('[data-immerso-liste]')).toHaveCount(0);
 });
+
+test('Immer so: on a full day the question waits, the to-dos stay in front', async ({ page, context }, info) => {
+  await openHome(page, context, info, { data: data({ room: false }) });
+  const up = page.getByRole('region', { name: 'Jetzt dran' });
+  // four to-dos: the idea, two chains and the quick check at the bike; the question would be the fifth row
+  await expect(up).toContainText('Kurzcheck am Velo', { timeout: 20_000 });
+  await expect(up.locator(':scope > ul > li')).toHaveCount(4);
+  await expect(up.locator('button.more')).toHaveCount(0);
+  await expect(page.locator('[data-row="immerso"]')).toHaveCount(0);
+});
+
