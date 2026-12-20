@@ -1,6 +1,6 @@
 # Einkehr entlang der ganzen Tour, nicht nur am Anfang
 
-PR #… · 20.12.2026 · Auftrag: Noah 20.12.2026 «vor allem Orte am Anfang der Strecke … an anderen sinnvollen Stellen entlang der Strecke» (Thread «Einkehr entlang der ganzen Strecke zeigen»)
+PR #2554 · 20.12.2026 · Auftrag: Noah 20.12.2026 «vor allem Orte am Anfang der Strecke … an anderen sinnvollen Stellen entlang der Strecke» (Thread «Einkehr entlang der ganzen Strecke zeigen»)
 
 ## Was ist neu
 - «Eine Einkehr unterwegs» fragt die freien Kartenserver in Stücken von etwa 15 km und behält je 5 km die besten Orte. Eine Stadt am Start verdrängt die Orte weiter hinten nicht mehr.
