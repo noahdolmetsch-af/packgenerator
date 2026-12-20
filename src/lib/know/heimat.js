@@ -386,6 +386,7 @@ const LISTED_HOME = {
   'f.challenges': '#/flow/challenges',
   'f.routine': '#/me',
   'f.insights': '#/me/insights',
+  'f.idealwoche': '#/me/idealwoche',
   'f.frei': '#/me/frei',
   'f.journal': '#/tagebuch',
   'f.impulse': '#/flow/impulse',

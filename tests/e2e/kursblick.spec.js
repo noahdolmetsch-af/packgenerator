@@ -95,14 +95,20 @@ test('Kursblick: gold with reference and sale value, the SMI, periods, the calcu
   await expect(goldZeile.locator('[data-aend]')).toContainText('–');
   await expect(liste.locator('[data-einkauf-leer]')).toBeVisible();
   await liste.locator('[data-ansicht] [data-key="vortag"]').click();
-  // a title of the standard is a row, a group chip shows only its titles
+  // your titles first: a title of the standard that you never touched waits in the closed row «Suggestions of the app»
+  // (Kursblick Hintergrund, Befund K5); a group chip shows all its titles
+  await expect(liste.locator('[data-zeile="NESN.SW"]')).toBeHidden();
+  await liste.locator('[data-vorschlaege] summary').click();
   await expect(liste.locator('[data-zeile="NESN.SW"]')).toBeVisible();
+  await liste.locator('[data-vorschlaege] summary').click();
   await liste.locator('[data-gruppen] [data-gruppe="aktien"]').click();
   await expect(liste.locator('[data-zeile="NESN.SW"]')).toBeVisible();
   await expect(goldZeile).toHaveCount(0);
   await liste.locator('[data-gruppe-alle]').click();
   await expect(goldZeile).toBeVisible();
   await expect(page.locator('[data-stand-zeit]')).toBeVisible();
+  // one clear row leads to sorting and discovering titles (Befund K7)
+  await expect(liste.locator('[data-ordnen-entdecken]')).toHaveAttribute('href', '#/kurse/maerkte');
   // on a computer two columns: the week in numbers stands right of the list; on a phone below it (Kursblick aufräumen, Noah «1a» 19.12.2026)
   const boxL = await liste.boundingBox();
   const boxW = await page.locator('[data-wochenblick]').boundingBox();
@@ -126,6 +132,15 @@ test('Kursblick: gold with reference and sale value, the SMI, periods, the calcu
   const first = await page.locator('[data-chart="kurs"] [data-readout]').innerText();
   await plot.click({ position: { x: 200, y: 40 } });
   await expect(page.locator('[data-chart="kurs"] [data-readout]')).not.toHaveText(first);
+
+  // a long line names a few days of market history, numbered; the closed row under it explains them (Kursblick Hintergrund, Noah «2a» 19.12.2026)
+  await expect(page.locator('.k-zeit [data-geschichte]')).toHaveCount(0);
+  await page.locator('[data-zeitraum]').getByRole('button', { name: T('20 years'), exact: true }).click();
+  await expect(page.locator('[data-chart="kurs"] [data-mark-nr]')).toHaveCount(5);
+  await page.locator('.k-zeit [data-geschichte] summary').click();
+  const schock = page.locator('[data-ereignis="2015-01-15"]');
+  await expect(schock).toContainText(T('SNB ends the minimum rate (franc shock)'));
+  await expect(schock.locator('a')).toHaveAttribute('href', /^https:\/\//);
 
   // an own period of 45 days for the chart
   await page.locator('[data-zeitraum]').getByRole('button', { name: T('Year'), exact: true }).click();
@@ -184,7 +199,8 @@ test('Kursblick Titel-Seite: Kursverlauf mit Referenztag, Schieber, Linien, «Al
   const errors = await start(page, context);
   if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 1500 : 2600 });
   await page.goto('./#/kurse');
-  // a row of the list opens the page of its title
+  // a row of the list opens the page of its title (the suggestions of the app wait in their closed row)
+  await page.locator('[data-vorschlaege] summary').click();
   await page.locator('[data-zeile="NESN.SW"] a').click();
   await expect(page).toHaveURL(/#\/kurse\/titel\/std-nesn$/);
   const seite = page.locator('[data-titel-seite]');
@@ -197,6 +213,16 @@ test('Kursblick Titel-Seite: Kursverlauf mit Referenztag, Schieber, Linien, «Al
   await expect(seite.locator('[data-schieber] label')).toContainText(T('All lines are 100 on {day}.', { day: '' }).split('{')[0].trim().slice(0, 14));
   await frame(page, '[data-titel-kopf]', '[data-kursverlauf]');
   await shot(page, info, 'kursblick-titel');
+
+  // the background: what the title is, what often moves it, what your own prices show, links to read on (Noah «2a» 19.12.2026)
+  const hg = seite.locator('[data-hintergrund]');
+  await expect(hg.locator('h2')).toHaveText(T('Background: {name}', { name: 'Nestlé' }));
+  await expect(hg.locator('[data-bewegt] li')).toHaveCount(3);
+  await expect(hg.locator('[data-bei-dir]')).toContainText(T('The past, not a forecast.'));
+  await expect(hg.locator('[data-hg-links] a').last()).toHaveAttribute('href', 'https://finance.yahoo.com/quote/NESN.SW/');
+  await expect(hg.locator('[data-hg-links] a').first()).toHaveAttribute('target', '_blank');
+  await frame(page, '[data-hintergrund]');
+  await shot(page, info, 'kursblick-hintergrund');
 
   // a period: 3 months keeps the reference day in view, 12 months is the standard
   await expect(seite.locator('[data-kursverlauf] [aria-pressed="true"]').first()).toHaveText(T('12 months'));

@@ -7,7 +7,7 @@ import { loadReview } from '../review/load.js';
 import { loadActs } from '../review/actdata.js';
 import { tripFacts } from '../review/rueckblick.js';
 import { factStates } from '../review/state.js';
-import { homeTrips } from '../home/heute.js';
+import { listTrips } from './aufraeumen.js';
 import { tourRows, actRow, bikeMap } from './aktivitaeten.js';
 import { activitiesForTrip, ftpEstimate } from '../training.js';
 import { parseKey, rowWithOwn, groupOf, TOUR_GROUPS_KEY } from './tour.js';
@@ -22,7 +22,7 @@ export async function loadTour(db, key, { today, bounds = null } = {}) {
   if (!k) return { missing: true };
   const [review, acts, kmBook, groupsRec] = await Promise.all([loadReview(db), loadActs(db), db.kmBook.toArray(), db.settings.get(TOUR_GROUPS_KEY)]);
   const groups = Array.isArray(groupsRec?.value) ? groupsRec.value : [];
-  const facts = tripFacts({ ...review, trips: homeTrips(review.trips), today });
+  const facts = tripFacts({ ...review, trips: listTrips(review.trips), today });
   const states = factStates(facts, { debriefs: review.debriefs, rides: review.rides, today });
   const packed = facts.filter((r) => r.kind === 'trip' && r.trip && (states[r.id]?.state === 'done' || states[r.id]?.state === 'rated')).map((r) => ({ trip: r.trip, state: states[r.id].state }));
   const ftp = ftpEstimate(acts, today);

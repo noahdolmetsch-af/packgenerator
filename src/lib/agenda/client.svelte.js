@@ -16,6 +16,7 @@ import { localDay } from '../localday.js';
 import { syncOwn, savePrefs as saveOwn } from '../googleown.js';
 import { AGENDA_KEY, BACK_DAYS, AHEAD_DAYS, prefsOf, calsToFetch, addDays } from '../agenda.js';
 import { keepDayEvents } from '../daydata.js';
+import { keepDayWork } from '../arbeit/arbeit.js';
 import { FETCH_LIMIT_MS } from '../ui/connstatus.js';
 
 export const AGENDA_HASH = '#/me/agenda';
@@ -103,6 +104,8 @@ export function fetchNow({ db = appDb, c = call, today = localDay(), limitMs = F
         await keepEvents(db, events);
         // «Erkenntnisse» (Noah 19.10.2026 «3a»): the appointments per day, kept beyond the 7 days of the copy
         await keepDayEvents(db, events, from, to, today).catch(() => {});
+        // «Arbeit» (Noah «1-5a» 19.12.2026, Frage 3a): the minutes of the appointments with your work words, kept like the count
+        await keepDayWork(db, events, from, to, today).catch(() => {});
       }
       if (p.tasks) {
         stop();

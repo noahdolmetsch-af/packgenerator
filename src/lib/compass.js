@@ -125,6 +125,18 @@ export function newGoal({ title, due = '' }, { id = `goal-${Date.now().toString(
 }
 
 /**
+ * «Jobsuche» as a goal with steps (Noah «1-5a» 19.12.2026, Frage 3a, Thread «Lücken in meinen Daten erfassen»): a ready goal of 8 weeks,
+ * first the CV, then two applications each week; the steps get their dates like typed ones and the weekly «Wie läuft's?» asks as for any goal.
+ * tr: the app's t() (the words are written in the shown language and are then the person's own text, changeable like any step).
+ */
+export const JOB_WEEKS = 8;
+export function jobGoal(today, tr, opts = {}) {
+  const due = iso(D(today) + JOB_WEEKS * 7 * 864e5);
+  const lines = [tr('Update the CV and the profile'), ...Array.from({ length: JOB_WEEKS }, (_, i) => tr('Send 2 applications (week {n})', { n: i + 1 }))];
+  return addSteps(newGoal({ title: tr('Find a new job'), due }, opts), lines.join('\n'), today, opts);
+}
+
+/**
  * Steps typed one per line (5a) added to a goal; the open steps without a date get their dates spread
  * from today to the goal's day. Steps you dated yourself keep their date.
  */

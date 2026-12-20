@@ -41,6 +41,7 @@ export default {
   'GPX file': 'GPX-Datei',
   // Vergangene Touren
   '{n} without a debrief': '{n} ohne Rückblick',
+  '{n} packed without a debrief': '{n} gepackte ohne Rückblick',
   'Year in review': 'Jahresrückblick',
   'Your {year}: {trips}, {km} km, {rain}': 'Dein {year}: {trips}, {km} km, {rain}',
   '{n} with rain': '{n} mit Regen',
