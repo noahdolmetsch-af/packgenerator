@@ -1,6 +1,6 @@
 # Reparatur Einkehr: nicht geladen heisst nicht leer
 
-PR #… · 20.12.2026 · Fund beim Live-Test von Schritt 2 (Thread «Einkehr entlang der ganzen Strecke zeigen»)
+PR #2563 · 20.12.2026 · Fund beim Live-Test von Schritt 2 (Thread «Einkehr entlang der ganzen Strecke zeigen»)
 
 ## Was ist neu
 - Fällt beim Laden ein Stück der Tour aus (Kartenserver besetzt), steht dort keine Warnung «nichts Offenes» mehr und die «Längste Strecke ohne offene Einkehr» zählt es nicht; eine Zeile «Noch nicht geladen: km a–b» mit «Nochmals suchen» sagt es.
