@@ -1,0 +1,4 @@
+# Einkehr: nicht geladen heisst nicht leer
+
+- 20.12.2026, Fund beim Live-Test von Schritt 2 («Interlaken → Adelboden», Laptop): das erste Stück (km 0–16) bekam keine Antwort vom Server, und die Liste warnte «Vom Start bis km 16 (16 km) nichts Offenes: Nimm Essen mit», obwohl dort Interlaken mit über 50 Orten liegt. Die Kopfzeile sagte «Längste Strecke ohne offene Einkehr: 16 km (km 0–16)».
+- Selbst entschieden (Reparatur): `askPieces` merkt sich die km der Stücke, die scheitern; `loadFood` legt sie als `holes` (km auf der Tour) neben `partial`. Die Warnzeilen und die längste Strecke lassen jede Strecke weg, die ein solches Stück berührt (`inHoles`). Eine Zeile «Noch nicht geladen (die Kartenserver waren besetzt): km a–b. Die App fragt beim nächsten Öffnen der Tour nach.» und der bestehende Knopf «Nochmals suchen» stehen unter der Liste.

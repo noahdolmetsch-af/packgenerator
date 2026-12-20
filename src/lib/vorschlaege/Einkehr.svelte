@@ -18,7 +18,7 @@
   import { gpxString, saveGpx } from '../gpxout.js';
   import EdgeKurs from '../route/EdgeKurs.svelte';
   import { osmUrl } from '../route/pois.js';
-  import { loadFood, loadFar, farOnly, detourMin, FAR_M, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, starPlace, closedStars, reachHours, winterMonth, spreadPick, clustersOf, fitOf, stripOf, gapRowsOf, KINDS, BITE, SIT } from './einkehr.js';
+  import { loadFood, loadFar, farOnly, detourMin, FAR_M, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, variantsOf, variantTour, starPlace, closedStars, reachHours, winterMonth, spreadPick, clustersOf, fitOf, stripOf, gapRowsOf, inHoles, KINDS, BITE, SIT } from './einkehr.js';
   import { openAt, zurichMs, localParts } from './oeffnung.js';
 
   /** tour: the open tour; pace: paceOf; month: 1–12; hoursText(h): «3 h 40»; startMs: the start the page suggests (best weather), or null; startAt, changed: bound, the start moment and whether the person changed it; stops: bound, the places of the tour (for the map) */
@@ -122,7 +122,9 @@
   const shownUnits = $derived(unitsOf(flatItems, part?.a ?? 0, part?.b ?? tour.km, !all && !part));
   const allUnits = $derived(clustersOf(flatItems));
   // the warning before a long stretch without an open place (Noah «5a»), in the list where it begins; only for the places to eat
-  const warnsOf = (from, to) => (picked === 'all' ? gapRowsOf(usable, from, to).filter((g) => !part || (g.toKm > part.a && g.fromKm < part.b)) : []);
+  // a piece of the tour the servers did not answer for (20.12.2026): no warning «nothing open» there, a line says it is not loaded yet
+  const holes = $derived(Array.isArray(food?.holes) ? food.holes : []);
+  const warnsOf = (from, to) => (picked === 'all' ? gapRowsOf(usable, from, to).filter((g) => !inHoles(g, holes) && (!part || (g.toKm > part.a && g.fromKm < part.b))) : []);
   const rowsOf = (units, warns) => [...units.map((u) => ({ key: u.key, at: u.km, u })), ...warns.map((g) => ({ key: `gap-${g.fromKm}`, at: g.fromKm + 0.001, g }))].sort((a, b) => a.at - b.at);
   const flatRows = $derived(rowsOf(shownUnits, warnsOf(0, tour.km)));
   // several days: the stops stand under their day (SHOW of every day, spread, until «Show all»)
@@ -135,7 +137,7 @@
     farBusy = true;
     loadFar(db, tour, { force }).then((r) => (far = r)).catch(() => (far = { items: null, error: 'failed' })).finally(() => (farBusy = false));
   };
-  const gaps = $derived(multi ? gapsByDay(tour, usable) : gapsOf(usable, tour.km));
+  const gaps = $derived((multi ? gapsByDay(tour, usable) : gapsOf(usable, tour.km)).filter((g) => !inHoles(g, holes)));
   const longest = $derived(gaps[0] ?? null);
   const variants = $derived(variantsOf(tour, usable.filter((s) => SIT.includes(s.kind)), pace, { starIds }));
   const short = $derived(variants.find((v) => v.key === 'short') ?? null);
@@ -319,7 +321,8 @@
       <p class="note" data-vs-ek-loading><Info size={14} aria-hidden="true" />{t('Looking for places along the tour …')}</p>
     {/if}
     {#if food?.error && list.length}<p class="note warn" data-vs-ek-err><TriangleAlert size={14} aria-hidden="true" />{errText} {food.stale ? t('Shown: what the app kept last time.') : ''}</p>{/if}
-    {#if food?.error}<button type="button" class="btn sm" onclick={() => (tick += 1)} data-vs-ek-retry><RotateCw size={16} aria-hidden="true" />{t('Search again')}</button>{/if}
+    {#if holes.length && !food?.error}<p class="note warn" data-vs-ek-holes><TriangleAlert size={14} aria-hidden="true" />{t('Not loaded yet (the map servers were busy): {parts}. The app asks again the next time you open the tour.|ek', { parts: holes.map(([a, b]) => t('km {a}–{b}', { a: num(a), b: num(b) })).join(', ') })}</p>{/if}
+    {#if food?.error || holes.length}<button type="button" class="btn sm" onclick={() => (tick += 1)} data-vs-ek-retry><RotateCw size={16} aria-hidden="true" />{t('Search again')}</button>{/if}
     {#if winterMonth(month) && list.length}<p class="note" data-vs-ek-winter><Info size={14} aria-hidden="true" />{t('From November to April many huts and mountain restaurants are closed. Call before you go.')}</p>{/if}
 
     {#if variants.length > 1 && !multi}

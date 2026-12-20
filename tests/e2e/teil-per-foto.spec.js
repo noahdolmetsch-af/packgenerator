@@ -1,10 +1,12 @@
 // Bereich: Material
-// «Teil per Foto» (Noah 17.12.2026 «1a 2b 3a 4a 5a»): «Mit Foto» in Material starts a new item with a photo. The photo is kept
-// small (600 px), the fields are only suggestions, only the name is a must, a thing you may own already is named, and
-// «Speichern, nächstes Teil» starts again. Fictional data (material0472-fixture.js), German UI.
+// «Teil per Foto» (Noah 17.12.2026 «1a 2b 3a 4a 5a»): a new item starts with a photo. The photo is kept small (600 px), the
+// fields are only suggestions, only the name is a must, a thing you may own already is named, and «Speichern, nächstes Teil»
+// starts again. Changed on purpose (Noah «1-5a» 20.12.2026, V3): the photo is the first field of the window «+ Teil», the
+// own window «Teil per Foto» and its button «Mit Foto» are gone. Fictional data (material0472-fixture.js), German UI.
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
 import { materialFixture } from './material0472-fixture.js';
+import { openRow } from './teil-fenster.js';
 
 async function openGear(page, context, info) {
   await openHome(page, context, info, { data: materialFixture() });
@@ -38,27 +40,31 @@ const photo = (page) =>
     const b = await new Promise((r) => c.toBlob(r, 'image/png'));
     return Array.from(new Uint8Array(await b.arrayBuffer()));
   });
-const dlg = (page) => page.locator('dialog[data-foto-teil]');
+const dlg = (page) => page.locator('dialog[open]');
+const openNew = async (page) => {
+  await page.locator('main .addb').click();
+  await expect(dlg(page).locator('[data-item-photo]')).toBeVisible();
+};
 
 test('a photo starts a new item: small photo, only the name is a must, saved with source photo', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openGear(page, context, info);
-  await page.locator('[data-gear-foto]').click();
-  await expect(dlg(page)).toBeVisible();
-  await expect(dlg(page).getByRole('heading', { name: 'Teil per Foto' })).toBeVisible();
-  await dlg(page).locator('[data-foto-file]').setInputFiles({ name: 'teil.png', mimeType: 'image/png', buffer: Buffer.from(await photo(page)) });
-  await expect(dlg(page).locator('img.ft-photo')).toBeVisible();
+  await openNew(page);
+  await expect(dlg(page).getByRole('heading', { name: 'Neues Teil' })).toBeVisible();
+  await dlg(page).locator('[data-item-photo-file]').setInputFiles({ name: 'teil.png', mimeType: 'image/png', buffer: Buffer.from(await photo(page)) });
+  await expect(dlg(page).locator('[data-item-photo] img')).toBeVisible();
   await expect(dlg(page).locator('[data-foto-read]')).toBeVisible({ timeout: 30_000 });
-  // no name: a calm message, nothing saved
-  await dlg(page).locator('[data-foto-save]').click();
-  await expect(dlg(page).getByRole('alert')).toContainText('Name');
-  await dlg(page).locator('[data-foto-name]').fill('test_data_gtp_ Stirnlampe');
-  await dlg(page).locator('[data-foto-brand]').fill('test_data_gtp_ Lumo');
-  await dlg(page).locator('[data-foto-artno]').fill('X-100');
-  await dlg(page).locator('[data-foto-cat]').selectOption({ index: 1 });
+  // no name: a calm message at the name, nothing saved
+  await dlg(page).getByRole('button', { name: 'Speichern', exact: true }).click();
+  await expect(dlg(page).locator('[data-field=it-name] .fieldmsg')).toContainText('Name');
+  await dlg(page).locator('#it-name').fill('test_data_gtp_ Stirnlampe');
+  await dlg(page).locator('#it-cat').selectOption({ index: 1 });
+  // brand and item number sit under «Mehr Angaben» › «Status, Marke, Notiz» (opened before each field: the row may fold while the item saves itself)
+  await (await openRow(dlg(page), 'details')).locator('#it-brand').fill('test_data_gtp_ Lumo');
+  await (await openRow(dlg(page), 'details')).locator('#it-artno').fill('X-100');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-  await dlg(page).locator('[data-foto-save]').click();
+  await dlg(page).getByRole('button', { name: 'Speichern', exact: true }).click();
   await expect(dlg(page)).toHaveCount(0);
   const made = (await allItems(page)).find((i) => i.name === 'test_data_gtp_ Stirnlampe');
   expect(made).toBeTruthy();
@@ -97,16 +103,18 @@ test('a thing you may own already is named, and Save next item starts again', as
   );
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Material' })).toBeVisible();
-  await page.locator('[data-gear-foto]').click();
-  await dlg(page).locator('[data-foto-file]').setInputFiles({ name: 'teil.png', mimeType: 'image/png', buffer: Buffer.from(await photo(page)) });
-  await expect(dlg(page).locator('[data-foto-name]')).toBeVisible();
-  await dlg(page).locator('[data-foto-brand]').fill(first.brand);
-  await dlg(page).locator('[data-foto-model]').fill(first.model);
-  await expect(dlg(page).locator('[data-foto-dup]')).toContainText(first.name);
-  await dlg(page).locator('[data-foto-name]').fill('test_data_gtp_ Zweites Teil');
+  await openNew(page);
+  await dlg(page).locator('[data-item-photo-file]').setInputFiles({ name: 'teil.png', mimeType: 'image/png', buffer: Buffer.from(await photo(page)) });
+  await expect(dlg(page).locator('[data-foto-read]')).toBeVisible({ timeout: 30_000 });
+  await (await openRow(dlg(page), 'details')).locator('#it-brand').fill(first.brand);
+  await (await openRow(dlg(page), 'details')).locator('#it-model').fill(first.model);
+  await dlg(page).locator('#it-name').fill('test_data_gtp_ Zweites Teil');
+  // brand and model are the same as an item you own: the window names it
+  await expect(dlg(page).locator('[data-foto-dup]')).toContainText('Hilfsteil');
   await dlg(page).locator('[data-foto-next]').click();
-  await expect(dlg(page).locator('[data-foto-done]')).toContainText('Zweites Teil');
-  await expect(dlg(page).locator('[data-foto-file]')).toHaveCount(1);
+  // a fresh window for the next item: empty name, no photo yet
+  await expect(dlg(page).locator('#it-name')).toHaveValue('');
+  await expect(dlg(page).locator('[data-item-photo] img')).toHaveCount(0);
   expect((await allItems(page)).some((i) => i.name === 'test_data_gtp_ Zweites Teil')).toBe(true);
 });
 

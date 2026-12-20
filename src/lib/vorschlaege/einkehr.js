@@ -8,7 +8,7 @@
  * Pure parts (tested in tests/einkehr.test.js): the query, the parsing, the merge with the huts, the gaps, the variants.
  */
 import { distKm } from '../route.js';
-import { thinLine, projectKm, piecesOf, fetchOverpass, overpassUrls, MAX_PTS, TIMEOUT_MS, SECTION_KM } from '../route/pois.js';
+import { thinLine, projectKm, piecesOf, fetchOverpass, overpassUrls, MAX_PTS, TIMEOUT_MS, SECTION_KM, cumKm } from '../route/pois.js';
 
 export { piecesOf, SECTION_KM };
 import { hoursOf } from './regeln.js';
@@ -118,6 +118,11 @@ export async function askPieces(line, { around = ROUND_M, fetcher, urls } = {}) 
   const elements = [];
   let failed = 0;
   let last = null;
+  // where a piece that failed lies (km along the line, from its first to its last point): no place known there is not «nothing there»
+  const pts = (line ?? []).filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  const cum = cumKm(pts);
+  const kmAt = (p) => cum[pts.indexOf(p)] ?? 0;
+  const holes = [];
   for (const piece of pieces) {
     const query = buildFoodQuery(piece, { around });
     if (!query) continue;
@@ -130,10 +135,11 @@ export async function askPieces(line, { around = ROUND_M, fetcher, urls } = {}) 
     } catch (err) {
       failed++;
       last = err;
+      holes.push([kmAt(piece[0]), kmAt(piece.at(-1))]);
     }
   }
   if (pieces.length && failed === pieces.length) throw last;
-  return { elements, failed };
+  return { elements, failed, holes, lineKm: cum.at(-1) ?? 0 };
 }
 
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9äöüéèà]+/g, '');
@@ -280,6 +286,14 @@ export function variantsOf(tour, stops = [], pace = null, { starIds = [] } = {})
 export const cacheKey = (tourId) => `${CACHE_PREFIX}${tourId}`;
 const isFresh = (rec, now) => !!rec?.fetchedAt && rec.v === VERSION && !rec.partial && now - Date.parse(rec.fetchedAt) < FRESH_DAYS * 864e5;
 
+/** The km [a, b] of the pieces that failed, scaled from the line to the tour's km (one decimal). */
+export const holesOnTour = (holes = [], lineKm = 0, tourKm = 0) => {
+  const f = lineKm > 0 && tourKm > 0 ? tourKm / lineKm : 1;
+  return holes.map(([a, b]) => [Math.round(a * f * 10) / 10, Math.round(b * f * 10) / 10]);
+};
+/** True when a stretch {fromKm, toKm} touches a part of the tour whose places could not be loaded: a gap there is not known (20.12.2026). */
+export const inHoles = (g, holes = []) => holes.some(([a, b]) => g.fromKm < b && g.toKm > a);
+
 /**
  * The places of OpenStreetMap along a tour: { items, fetchedAt, stale?, error? }. The kept answer when it is fresh (unless force), else a new
  * question to the free servers (kept). On an error the kept answer (stale) or { items: null, error }. Nothing is asked without a line.
@@ -291,9 +305,9 @@ export async function loadFood(db, tour, { fetcher, force = false, now = Date.no
   if (kept && !force && isFresh(kept, now)) return kept;
   if (!buildFoodQuery(tour.line)) return { items: [], fetchedAt: null };
   try {
-    const { elements, failed } = await askPieces(tour.line, { fetcher, urls });
-    // a piece that failed: what came is shown and kept, and the next opening asks again (partial is never fresh)
-    const next = { v: VERSION, items: parseFood({ elements }, tour.line, tour.km), fetchedAt: new Date(now).toISOString(), ...(failed ? { partial: failed } : {}) };
+    const { elements, failed, holes, lineKm } = await askPieces(tour.line, { fetcher, urls });
+    // a piece that failed: what came is shown and kept, and the next opening asks again (partial is never fresh); `holes` are its km on the tour
+    const next = { v: VERSION, items: parseFood({ elements }, tour.line, tour.km), fetchedAt: new Date(now).toISOString(), ...(failed ? { partial: failed, holes: holesOnTour(holes, lineKm, tour.km) } : {}) };
     await db.meta.put({ key, value: next });
     return next;
   } catch (err) {
