@@ -717,12 +717,28 @@ export function lastTab(place) {
   }
 }
 
-/** Remember the tab of a place (the App calls it whenever a tab shows). */
-export function keepTab(place, key) {
+/**
+ * Remember the tab of a place (the App calls it whenever a tab shows). With the address, a tab with chips also remembers its chip
+ * (Reparatur Nachtlauf 20.12.2026): «Vorlagen» starts at Vorlagen (Noah «Ja, Vorlagen zuerst»), but who was on Bausteine comes back to Bausteine.
+ */
+export function keepTab(place, key, hash = '') {
   try {
     localStorage.setItem(`${TAB_KEY}.${place}`, key);
+    const tab = (PLACE_TABS[place] ?? []).find((x) => x.key === key);
+    const sub = hash && tab?.subs && tab.chips !== false ? tab.subs.find((x) => x.match(hash)) : null;
+    if (sub) localStorage.setItem(`${TAB_KEY}.${place}.${key}`, sub.key);
   } catch {
     /* private mode: a place opens at its first tab */
+  }
+}
+
+/** The address of a tab opened last: its chip opened last, or the tab's own address. */
+function lastHref(place, tab) {
+  try {
+    const key = localStorage.getItem(`${TAB_KEY}.${place}.${tab.key}`);
+    return (tab.chips !== false && tab.subs?.find((x) => x.key === key)?.href) || tab.href;
+  } catch {
+    return tab.href;
   }
 }
 
@@ -741,7 +757,7 @@ export function placeHref(p, current = null, hash = '') {
   if (p.key === current) return shownTabs(p.key)[0]?.href ?? p.href;
   const shown = shownTabs(p.key);
   const last = lastTab(p.key);
-  if (last && shown.includes(last)) return last.href;
+  if (last && shown.includes(last)) return lastHref(p.key, last);
   // the place's own address, unless you hid the tab it opens
   const home = tabs.find((x) => x.match(p.href));
   return home && !shown.includes(home) ? (shown[0]?.href ?? p.href) : p.href;
