@@ -146,6 +146,8 @@
       </div>
     </div>
   {:else if part === 'day'}
+    <!-- «Mittagsrunde» (Noah «1a» 20.12.2026): the questions of the middle of the day, one after the other; empty (hidden) when none is on -->
+    <div class="c round midr" data-cell="round"><AbendRunde {today} part="midday" /></div>
     <div class="grid gt">
       <div class="c" data-cell="idea">
         <div class="ch"><Zap size={16} aria-hidden="true" />{t('Idea for today|card')}{#if wx}<small>{wx.text}</small>{/if}</div>
@@ -304,6 +306,12 @@
   }
   .c.s2 {
     grid-column: span 2;
+  }
+  .c.midr {
+    margin-bottom: 12px;
+  }
+  .c.midr:empty {
+    display: none;
   }
   .c.round :global(.rt) {
     padding: 0;

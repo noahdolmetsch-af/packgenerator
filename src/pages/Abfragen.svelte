@@ -34,10 +34,11 @@
   import SpellHint from '../lib/abfragen/SpellHint.svelte';
   import { abQuery, ensureConfig, saveConfig, saveDataCfg } from '../lib/abdb.js';
   import { MAX_PER_DAY, DATA_QUESTIONS, VALUES, ruleList, moveRule, ruleName, setRuleName, dropRule, restoreRule, goneRules, ruleOn, setRule, ruleVal, setVal, ruleText, setText, resetRule, ruleChanged, ruleGap, GAP_DAYS, randomOn, setRandom, neverCount, bringBack as bringNeverBack } from '../lib/datenfragen.js'; // 03.11.2026 «Fragen aus deinen Daten»
-  import { OWN_AREA, QUESTION, allQuestions, MERGED_INTO, configOf, settingOf, setOn, setEvery, putOwn, newOwn, counts, stampOf, setRounds, setMainOnly, timeOf, perDay, BUSY_DAY, areasOf, questionsIn, renameQuestion, moveToArea, deleteQuestion, restoreQuestion, goneQuestions, moveQuestion, renameArea, addArea, deleteArea, moveArea, listChanged, resetList } from '../lib/abfragen.js';
+  import { OWN_AREA, QUESTION, allQuestions, MERGED_INTO, configOf, settingOf, setOn, setEvery, putOwn, newOwn, counts, setDensity, densityOf, stampOf, setRounds, setMainOnly, timeOf, perDay, BUSY_DAY, areasOf, questionsIn, renameQuestion, moveToArea, deleteQuestion, restoreQuestion, goneQuestions, moveQuestion, renameArea, addArea, deleteArea, moveArea, listChanged, resetList } from '../lib/abfragen.js';
   import { qText, areaName, everyText, kindLabel, kindExtra, srcText } from '../lib/abfragen/words.js';
   import { localDay } from '../lib/localday.js';
   import { t } from '../lib/i18n.svelte.js';
+  import Seg from '../lib/ui/Seg.svelte';
   import '../lib/ich/ich.css';
   import '../lib/abfragen/ab.css';
 
@@ -50,8 +51,10 @@
   const cfg = $derived(configOf(data?.cfg));
   const n = $derived(counts(cfg));
   const day = $derived(perDay(cfg));
+  // «Fragedichte» (Noah «2c» 20.12.2026): how many questions are on without a choice of your own; each step shows how many it would be
+  const densities = $derived([{ key: 'low', name: t('Few') }, { key: 'more', name: t('More') }, { key: 'all', name: t('All|density') }].map((o) => ({ ...o, n: counts(setDensity(cfg, o.key)).on })));
   const headLine = $derived(
-    [t('{on} questions on', { on: n.on }), cfg.rounds.on ? t('about {n} times a day, in 2 rounds ({a} and {b})', { n: day, a: cfg.rounds.morning, b: cfg.rounds.evening }) : t('about {n} times a day', { n: day })].join(' · ') +
+    [t('{on} questions on', { on: n.on }), cfg.rounds.on ? t('about {n} times a day, in 3 rounds ({a}, {b} and {c})', { n: day, a: cfg.rounds.morning, b: cfg.rounds.midday, c: cfg.rounds.evening }) : t('about {n} times a day', { n: day })].join(' · ') +
       (day > BUSY_DAY ? `. ${t('A lot? Switch single questions off or set them to «weekly».')}` : ''),
   );
   // Noah 20.10.2026: the groups as the person has them (renamed, own ones, deleted ones gone, own order); «Eigene» last
@@ -453,17 +456,26 @@
     <div class="ich-side">
       <!-- «Einstellungen der Fragen» (Noah 14.12.2026, Frage 3a): rounds, words, the buttons of the greeting and where the answers go start as one line on a phone -->
       <CardFold id="ab:einstellungen" label={t('Settings of the questions')} hint={t('Rounds, words, buttons of the greeting')}>
+        <!-- «Fragedichte» (Noah «2c» 20.12.2026): how many questions are on; your own switches stay -->
+        <section class="ich-sec" aria-labelledby="ab-dens-h" data-density>
+          <div class="ich-h"><div><h2 id="ab-dens-h">{t('How many questions?')}</h2><p class="ich-hs">{t('spread over the three rounds')}</p></div></div>
+          <div class="card side">
+            <Seg options={densities} value={densityOf(cfg)} onchange={(k) => save(setDensity(cfg, k))} label={t('How many questions?')} chips />
+            <p class="eh">{t('Questions you switched on or off yourself stay as you set them. Hide a question right in the round and bring it back here under the group.')}</p>
+          </div>
+        </section>
         <!-- WG: «Feste Runden», a suggestion: on by default, can be switched off, both times changeable -->
         <section class="ich-sec" aria-labelledby="ab-rounds-h" data-rounds>
           <div class="ich-h"><div><h2 id="ab-rounds-h">{t('Fixed rounds')}</h2><p class="ich-hs">{t('a suggestion, can be switched off')}</p></div></div>
           <div class="card side">
             <div class="rsw">
-              <span class="rm"><b>{t('Ask in two rounds')}</b><small>{t('Questions before 11:00 come in the morning round, all others in the evening round.')}</small></span>
-              <label class="ab-sw"><span class="sr">{t('Ask in two rounds')}</span><input type="checkbox" role="switch" checked={cfg.rounds.on} onchange={(e) => save(setRounds(cfg, { on: e.currentTarget.checked }))} /></label>
+              <span class="rm"><b>{t('Ask in rounds')}</b><small>{t('Questions before 11:00 come in the morning round, from 11:00 to 17:59 in the midday round, all others in the evening round.')}</small></span>
+              <label class="ab-sw"><span class="sr">{t('Ask in rounds')}</span><input type="checkbox" role="switch" checked={cfg.rounds.on} onchange={(e) => save(setRounds(cfg, { on: e.currentTarget.checked }))} /></label>
             </div>
             {#if cfg.rounds.on}
               <div class="rtimes">
                 <label><span>{t('Morning round')}</span><input class="inp num" type="time" value={cfg.rounds.morning} onchange={(e) => setTime('morning', e.currentTarget.value)} data-round="morning" /></label>
+                <label><span>{t('Midday round')}</span><input class="inp num" type="time" value={cfg.rounds.midday} onchange={(e) => setTime('midday', e.currentTarget.value)} data-round="midday" /></label>
                 <label><span>{t('Evening round')}</span><input class="inp num" type="time" value={cfg.rounds.evening} onchange={(e) => setTime('evening', e.currentTarget.value)} data-round="evening" /></label>
               </div>
             {/if}

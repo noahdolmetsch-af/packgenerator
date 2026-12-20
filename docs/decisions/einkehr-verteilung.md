@@ -1,0 +1,9 @@
+# Einkehr: dieselbe Verteilung beim Planen, beim Rennen und bei «Rast suchen»
+
+- 20.12.2026, Noah «1-5a» auf die fünf Fragen im Thread «Einkehr entlang der ganzen Strecke zeigen»; Punkt 4a: «Dieselbe Verteilung auch beim Planen («Wo willst du einkehren?»), im Routenbuch und bei «Rast suchen».»
+- Befund: «Wo willst du einkehren?» (Fenster «Als Tour planen» und Packliste «Essen für unterwegs») zeigte jeden gefundenen Ort als Haken-Zeile; seit Schritt 1 sind das bei einer Stadttour leicht 50 und mehr. Beim Rennen zeigte «Essen entlang der Strecke» die ersten 25 Orte nach km, bei 1000 km also nur den Start. «Rast suchen» nahm die drei mit dem kürzesten Umweg, oft drei Türen im selben Dorf. Das Routenbuch selbst lädt schon die ganze Strecke in 40-km-Stücken und fasst Orte zu Stopps zusammen; sein Buch zeigt alle 5 km die nächsten Stopps: dort war nichts zu ändern.
+- Selbst entschieden:
+  - `EinkehrAuswahl.svelte`: ab 11 Orten stehen die angehakten und 8 weitere über die ganze Tour verteilt da (`spreadPick`, Stern zuerst), «Alle n zeigen» zeigt alle; die kurze Liste wird nur neu gebaut, wenn neue Orte kommen, damit ein Haken keine Zeile wegspringen lässt.
+  - `AlongRoute.svelte`: die ersten 25 sind jetzt 25 über das ganze Rennen verteilt (`spreadPick` von 0 bis zur Länge der Strecke); «Alle n zeigen» wie bisher.
+  - `live/rast.js`: `spreadRows` nimmt in der bisherigen Reihenfolge (zu hinten, Stern, geplant, Umweg, Abstand) zuerst offene Orte, die mindestens 2 km (`REST_SPREAD_KM`) von den schon genommenen liegen, und füllt dann in derselben Reihenfolge auf; ein geschlossener Ort verdrängt nie einen offenen.
+  - Kein neuer Text ausser dem bekannten «Alle n zeigen» / «Weniger zeigen». Seite erklärt sich selbst, nichts überladen (die Listen werden kürzer), nichts schlechter (jeder Ort bleibt mit einem Tipp erreichbar).

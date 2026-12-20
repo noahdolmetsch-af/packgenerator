@@ -149,7 +149,8 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         // v0.41.0: the small handler for the shared file (POST), loaded before Workbox's own routes.
         // Erinnerungen aufs Handy (Web-Push): show the messages of api/push.js and open the app on a tap.
-        importScripts: ['update-sw.js', 'share-target.js', 'push-sw.js', 'offline-map-sw.js'],
+        // «Offline hören» (Noah 20.12.2026): hoeren-offline-sw.js plays the episodes and chapters kept on the phone.
+        importScripts: ['update-sw.js', 'share-target.js', 'push-sw.js', 'offline-map-sw.js', 'hoeren-offline-sw.js'],
         // 19.10.2026: the server project «packgen» serves this app too; its service worker must never answer
         // /api/… (the Google and Strava logins come back to /api/…/callback and would land in the app instead).
         navigateFallbackDenylist: [/^\/api\//],

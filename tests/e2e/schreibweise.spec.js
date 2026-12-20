@@ -7,7 +7,7 @@ import { QUESTIONS, ON_AT_START } from '../../src/lib/abfragen.js';
 function data() {
   const d = homeFixture();
   const q = Object.fromEntries(QUESTIONS.filter((x) => ON_AT_START.has(x.id)).map((x) => [x.id, { on: false }]));
-  d.tables.settings.push({ key: 'abfragen', value: { since: `${day(-1)}T19:00`, q, own: [] } });
+  d.tables.settings.push({ key: 'abfragen', value: { density: 'low', since: `${day(-1)}T19:00`, q, own: [] } });
   d.tables.healthDays = [...Array.from({ length: 20 }, (_, i) => ({ date: day(-(i + 1)), restingHr: 51 + (i % 3) })), { date: day(0), restingHr: 52 }];
   return d;
 }

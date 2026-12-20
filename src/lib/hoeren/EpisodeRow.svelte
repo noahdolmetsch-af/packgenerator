@@ -4,17 +4,35 @@
    * sound address of its own has «Listen» instead, which opens it in your podcast app (Apple's page offers Spotify, Apple, Google and others).
    * The star makes the show a favourite (Noah 19.12.2026 «Podcast Vorschläge als Favoriten markieren»). The «…» holds «Open in podcast app», «Save for later»,
    * «Heard» and «Do not show again»; each mark can be taken back (the page offers Undo).
-   * e: the episode (hoeren.js episodeFrom); mark: 'saved' | 'heard' | 'hidden' | undefined; today: 'YYYY-MM-DD'; onmark(e, mark | null); fav: is its show a favourite; onfav(e, on).
+   * «Save to phone» in the «…» (Noah 20.12.2026 «Offline hören»): keeps the episode on this phone for a ride without the internet (offline.js); a kept one
+   * says so in its line and the «…» takes it off again (with Undo).
+   * e: the episode (hoeren.js episodeFrom); mark: 'saved' | 'heard' | 'hidden' | undefined; today: 'YYYY-MM-DD'; onmark(e, mark | null); fav: is its show a favourite; onfav(e, on);
+   * kept: is it on this phone.
    */
-  import { Headphones, ExternalLink, Bookmark, BookmarkCheck, Check, EyeOff, Play, Pause, Star } from '@lucide/svelte';
+  import { Headphones, ExternalLink, Bookmark, BookmarkCheck, Check, EyeOff, Play, Pause, Star, Download, Smartphone } from '@lucide/svelte';
   import Btn from '../ui/Btn.svelte';
   import MoreActions from '../ui/MoreActions.svelte';
   import { t, tn } from '../i18n.svelte.js';
   import { daysSince, lengthOf } from './hoeren.js';
 
   import { pl, play } from './player.svelte.js';
+  import { keepOffline, dropOffline, restoreOffline, canKeep } from './offline.js';
+  import { offerDone } from '../ui/rename.svelte.js';
 
-  let { e, mark = undefined, today, onmark, fav = false, onfav = undefined } = $props();
+  let { e, mark = undefined, today, onmark, fav = false, onfav = undefined, kept = false } = $props();
+  let saving = $state(-1); // -1: not saving; else the share 0…1
+  let note = $state('');
+  async function keep() {
+    saving = 0;
+    note = '';
+    const r = await keepOffline({ url: e.audio, id: e.id, title: e.title, show: e.show, min: e.min, kind: 'ep' }, { onProgress: (p) => (saving = p) });
+    saving = -1;
+    note = r === 'blocked' ? t('Its server does not allow saving it. It plays with the internet.') : r === 'failed' ? t('Could not be saved. Probably the phone is full or there is no connection.') : '';
+  }
+  async function unkeep() {
+    const back = await dropOffline([e.audio]);
+    offerDone(t('«{what}» is no longer on this phone.', { what: e.title }), () => restoreOffline(back));
+  }
   const on = $derived(pl.e?.id === e.id);
   const playing = $derived(on && pl.playing);
   const label = $derived(playing ? t('Pause') : on ? t('Go on') : t('Play'));
@@ -32,7 +50,8 @@
   <span class="sib info" aria-hidden="true"><Headphones size={20} /></span>
   <span class="sm">
     <b>{e.title}</b>
-    <small class="num">{e.show} · {lengthOf(e.min)} · {age}</small>
+    <small class="num">{e.show} · {lengthOf(e.min)} · {age}{#if kept}{' · '}<span class="kept" data-episode-kept><Smartphone size={14} aria-hidden="true" /> {t('on this phone')}</span>{:else if saving >= 0}{' · '}<span data-episode-saving>{t('saving {p} %', { p: Math.round(saving * 100) })}</span>{/if}</small>
+    {#if note}<small class="txt" role="alert" data-episode-note>{note}</small>{/if}
     {#if e.text}<small class="txt">{e.text}</small>{/if}
   </span>
   <span class="rowacts">
@@ -49,6 +68,8 @@
       label={t('More for «{what}»', { what: e.title })}
       actions={[
         ...(e.audio ? [{ name: t('Podcast app'), explain: t('Opens the episode in your podcast app'), icon: ExternalLink, run: () => globalThis.open(e.link, '_blank', 'noopener,noreferrer') }] : []),
+        ...(e.audio && kept ? [{ name: t('On this phone'), explain: t('Takes it off this phone again'), icon: Smartphone, run: unkeep, current: true }] : []),
+        ...(e.audio && !kept && saving < 0 && canKeep() ? [{ name: t('Save to phone'), explain: t('Keeps it on this phone, to listen without the internet'), icon: Download, run: keep }] : []),
         mark === 'saved'
           ? { name: t('Saved|episode'), explain: t('Take it off your saved list'), icon: BookmarkCheck, run: () => onmark(e, null), current: true }
           : { name: t('Save for later'), explain: t('Keeps it at the top of this page'), icon: Bookmark, run: () => onmark(e, 'saved') },
@@ -61,6 +82,7 @@
 
 <style>
   .ep.on { background: var(--accent-soft, var(--bg-soft)); }
+  .kept { display: inline-flex; align-items: center; gap: 2px; color: var(--accent-ink, var(--brand)); }
   .favstar { display: grid; place-items: center; flex: none; width: var(--tap-sq); height: var(--tap-sq); border: 0; border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; }
   .favstar:hover { background: var(--line); }
   .favstar.is { color: var(--accent-ink, var(--brand)); }

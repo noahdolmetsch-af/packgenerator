@@ -136,44 +136,45 @@ describe('own questions (AB2)', () => {
 // WG «Wi gaht's?» takes over the daily check (Noah 14.10.2026 «a) ja, alle drei übernehmen»): the two fixed rounds
 describe('WG: the two fixed rounds 07:00 and 20:30', () => {
   it('on by default with 07:00 and 20:30; a stored record keeps them, broken values fall back', () => {
-    expect(ROUNDS).toEqual({ on: true, morning: '07:00', evening: '20:30' });
+    expect(ROUNDS).toEqual({ on: true, morning: '07:00', midday: '13:00', evening: '20:30' });
     expect(configOf({}).rounds).toEqual(ROUNDS);
     expect(configOf({ since: null, q: {}, own: [] }).rounds).toEqual(ROUNDS); // a record of before
-    expect(roundsOf({ on: false, morning: '6:30', evening: '21:00' })).toEqual({ on: false, morning: '06:30', evening: '21:00' });
+    expect(roundsOf({ on: false, morning: '6:30', evening: '21:00' })).toEqual({ on: false, morning: '06:30', midday: '13:00', evening: '21:00' });
     expect(roundsOf({ on: 'yes', morning: '25:00', evening: 'x' })).toEqual(ROUNDS);
     const c = setRounds({ since: `${d(-1)}T06:00` }, { evening: '21:15' });
-    expect(c.rounds).toEqual({ on: true, morning: '07:00', evening: '21:15' });
-    expect(setRounds(c, { on: false }).rounds).toEqual({ on: false, morning: '07:00', evening: '21:15' });
+    expect(c.rounds).toEqual({ on: true, morning: '07:00', midday: '13:00', evening: '21:15' });
+    expect(setRounds(c, { on: false }).rounds).toEqual({ on: false, morning: '07:00', midday: '13:00', evening: '21:15' });
     expect(c.since).toBe(`${d(-1)}T06:00`);
   });
 
   // v0.144.0 RE «Eine Tagesuhr»: the borders of the one day clock (the morning ends at 11:00, was 12:00)
   // Noah 21.10.2026 «1a 2a» (changed on purpose): from 11:00 the evening time; no window at noon any more
-  it('the boundaries: before 11:00 the morning time, from 11:00 the evening time', () => {
+  // Noah «1a» 20.12.2026: a third round at 13:00 for what asks between 11:00 and 17:59
+  it('the boundaries: before 11:00 the morning time, 11:00 to 17:59 the midday time, from 18:00 the evening time', () => {
     expect(roundTime('08:00', ROUNDS)).toBe('07:00');
     expect(roundTime('10:59', ROUNDS)).toBe('07:00');
-    expect(roundTime('11:00', ROUNDS)).toBe('20:30');
-    expect(roundTime('11:59', ROUNDS)).toBe('20:30');
-    expect(roundTime('12:00', ROUNDS)).toBe('20:30');
-    expect(roundTime('17:59', ROUNDS)).toBe('20:30');
+    expect(roundTime('11:00', ROUNDS)).toBe('13:00');
+    expect(roundTime('11:59', ROUNDS)).toBe('13:00');
+    expect(roundTime('12:00', ROUNDS)).toBe('13:00');
+    expect(roundTime('17:59', ROUNDS)).toBe('13:00');
     expect(roundTime('18:00', ROUNDS)).toBe('20:30');
     expect(roundTime('23:30', ROUNDS)).toBe('20:30');
     expect(roundTime('05:00', ROUNDS)).toBe('07:00');
   });
 
   it('switched off every question keeps its own time; own round times move them there', () => {
-    const off = { on: false, morning: '07:00', evening: '20:30' };
+    const off = { on: false, morning: '07:00', midday: '13:00', evening: '20:30' };
     expect(roundTime('08:00', off)).toBe('08:00');
     expect(roundTime('20:00', off)).toBe('20:00');
-    const own = { on: true, morning: '06:15', evening: '21:45' };
+    const own = { on: true, morning: '06:15', midday: '12:30', evening: '21:45' };
     expect(roundTime('09:00', own)).toBe('06:15');
     expect(roundTime('19:00', own)).toBe('21:45');
-    expect(roundTime('13:00', own)).toBe('21:45');
+    expect(roundTime('13:00', own)).toBe('12:30');
   });
 
   it('daily, several times, weekly and monthly alike; off stays off', () => {
     expect(roundEvery({ kind: 'daily', time: '08:00' }, ROUNDS)).toEqual({ kind: 'daily', time: '07:00' });
-    expect(roundEvery({ kind: 'times', times: ['08:00', '13:00', '20:00'] }, ROUNDS)).toEqual({ kind: 'times', times: ['07:00', '20:30'] });
+    expect(roundEvery({ kind: 'times', times: ['08:00', '13:00', '20:00'] }, ROUNDS)).toEqual({ kind: 'times', times: ['07:00', '13:00', '20:30'] });
     // two morning times become one: asked once
     expect(roundEvery({ kind: 'times', times: ['08:00', '09:00'] }, ROUNDS)).toEqual({ kind: 'daily', time: '07:00' });
     expect(roundEvery({ kind: 'weekly', dow: 0, time: '19:00' }, ROUNDS)).toEqual({ kind: 'weekly', dow: 0, time: '20:30' });
@@ -189,10 +190,10 @@ describe('WG: the two fixed rounds 07:00 and 20:30', () => {
     expect(ids(`${D0}T06:59`)).toEqual([]);
     expect(ids(`${D0}T07:00`)).toEqual(expect.arrayContaining(['erholung.schlaf', 'erholung.akku', 'ziele.ziel']));
     expect(dueList(c, [], `${D0}T07:00`).every((x) => x.slot === `${D0}T07:00`)).toBe(true);
-    // 13:00 (Noah 21.10.2026 «2a») and 20:00 wait for 20:30: nothing at noon
-    expect(dueList(c, [{ qid: 'erholung.akku', at: `${D0}T07:05` }], `${D0}T13:00`).find((x) => x.q.id === 'erholung.akku')).toBeUndefined();
-    expect(dueList(c, [{ qid: 'erholung.akku', at: `${D0}T07:05` }], `${D0}T20:30`).find((x) => x.q.id === 'erholung.akku').slot).toBe(`${D0}T20:30`);
-    expect(ids(`${D0}T13:41`)).toEqual(ids(`${D0}T07:00`));
+    // 13:00 is the midday round now (Noah «1a» 20.12.2026): the battery asks again at 13:00; 20:00 waits for 20:30
+    expect(dueList(c, [{ qid: 'erholung.akku', at: `${D0}T07:05` }], `${D0}T13:00`).find((x) => x.q.id === 'erholung.akku').slot).toBe(`${D0}T13:00`);
+    expect(dueList(c, [{ qid: 'erholung.akku', at: `${D0}T07:05` }], `${D0}T20:30`).find((x) => x.q.id === 'erholung.akku').slot).toBe(`${D0}T13:00`); // missed at noon: it stays until answered
+    expect(ids(`${D0}T13:41`)).toEqual([...ids(`${D0}T07:00`), 'spass.stimmung']); // the mood asks at the midday round
     expect(ids(`${D0}T20:29`)).not.toContain('erreicht.zufrieden');
     expect(dueList(c, [], `${D0}T20:30`).find((x) => x.q.id === 'erreicht.zufrieden').slot).toBe(`${D0}T20:30`);
     // switched off: the own times again
@@ -204,9 +205,10 @@ describe('WG: the two fixed rounds 07:00 and 20:30', () => {
   it('the part of an answer and the evening round', () => {
     expect(partOf({ slot: `${D0}T07:00`, at: `${D0}T09:10` }, ROUNDS)).toBe('morning');
     expect(partOf({ slot: `${D0}T20:30`, at: `${D0}T21:00` }, ROUNDS)).toBe('evening');
-    expect(partOf({ slot: `${D0}T13:00` }, ROUNDS)).toBe('day');
+    expect(partOf({ slot: `${D0}T13:00` }, ROUNDS)).toBe('midday');
+    expect(partOf({ slot: `${D0}T14:30` }, ROUNDS)).toBe('day'); // a time of its own between the rounds
     expect(partOf({ at: `${D0}T19:00` }, ROUNDS)).toBe('evening'); // no question time: the time it was given
-    expect(partOf({ slot: `${D0}T17:30` }, { on: true, morning: '07:00', evening: '17:30' })).toBe('evening');
+    expect(partOf({ slot: `${D0}T17:30` }, { on: true, morning: '07:00', midday: '13:00', evening: '17:30' })).toBe('evening');
     expect(partOf({}, ROUNDS)).toBe(null);
     expect(isEveningRound(`${D0}T20:29`, ROUNDS)).toBe(false);
     expect(isEveningRound(`${D0}T20:30`, ROUNDS)).toBe(true);
