@@ -117,6 +117,13 @@
   $effect(() => {
     if (r0?.actId && !R && !rFail) import('../ruhe/heute.js').then((m) => (R = m)).catch(() => (rFail = true));
   });
+  // «Hat es geholfen?» (Noah «4b»): the morning after a calm day, once; the line loads with import() (ruhe/RuheFrage.svelte)
+  const frage = $derived(R && r0?.actId && phase0 === 'today' ? R.helpAsk(r0.rec, today) : null);
+  let RF = $state(null);
+  let hasQ = $state(false);
+  $effect(() => {
+    if (frage && !RF) import('../ruhe/RuheFrage.svelte').then((m) => (RF = m.default)).catch(() => {});
+  });
   const ruheArgs = $derived(r0?.actId ? { today, phase: phase0, parts: ready?.parts ?? [], low: lowToday(r0.answers, today), azm, tour: tourTomorrow, rec: r0.rec } : null);
   const maybe = $derived(R && ruheArgs ? R.ruheAnlass(ruheArgs) : null);
   const mq = $derived(maybe ? medQuery(r0.actId, today) : null);
@@ -211,7 +218,7 @@
   const planText = $derived(lage?.plan && !tomorrow ? t('In your week: {name}, {min} min.', { name: lage.plan.name || t('Training|fh'), min: num(lage.plan.mins) }) : '');
 </script>
 
-<section class="fh" class:solo={!line} class:empty={!line && !hasCl} aria-labelledby={line ? 'fh-h' : undefined} data-say-day={line ? '' : undefined} data-kind={line?.kind} data-fuer-heute data-phase={lage?.phase}>
+<section class="fh" class:solo={!line} class:empty={!line && !hasCl && !(frage && hasQ)} aria-labelledby={line ? 'fh-h' : undefined} data-say-day={line ? '' : undefined} data-kind={line?.kind} data-fuer-heute data-phase={lage?.phase}>
   {#if line}
     <h2 id="fh-h" class="k"><Sparkles size={14} aria-hidden="true" />{tomorrow ? t('For tomorrow') : t('For today')}</h2>
     {#if isRuhe}
@@ -241,6 +248,7 @@
       <NichtJetzt id="fuerHeute" {today} />
     </p>
   {/if}
+  {#if show && frage && RF}<RF actId={r0.actId} row={frage} rec={r0.rec} onhas={(v) => (hasQ = v)} />{/if}
   {#if show}<ChallengeLine {today} level={base} hideMed={isRuhe} onhas={(v) => (hasCl = v)} />{/if}
 </section>
 

@@ -22,7 +22,13 @@
 
 ## Schritte
 1. Vorschlag auf Heute mit «Warum?», die drei kurzen Übungen, Gehmeditation zählt für «Draussen» (dieser PR).
-2. «Was dir hilft» im Meditations-Rückblick pro Anlass, die Frage «Hat es geholfen?» am nächsten Morgen (4b), die Erinnerung 6:45 an Ruhe-Tagen (5b).
+2. «Was dir hilft» im Meditations-Rückblick pro Anlass, die Frage «Hat es geholfen?» am nächsten Morgen (4b), die Erinnerung 6:45 an Ruhe-Tagen (5b) (PR «ruhe-lernen», Noah 19.12.2026 22:24 «kannst du damit schon beginnen?»).
+
+## Schritt 2: Entscheide
+- **Die Frage am Morgen danach** steht als eine Zeile in der Karte «Für heute» (kein neuer Block), nur wenn am Ruhe-Tag eine Meditation war, einmal; die Antwort («ja» / «nein») steht am Tag im Record `ruhe` (Feld `helped`), Rückgängig in der Meldung.
+- **Lernen aus der Antwort:** Eine Übung mit mindestens 2 Antworten und weniger als der Hälfte «Ja» kommt zuletzt (auch hinter die kurzen, die zum Anlass passen).
+- **«Was dir hilft»** im Rückblick: pro Anlass eine Zeile mit der Übung mit den meisten «Ja», dann der grössten Tiefe; nur Beobachtung.
+- **Erinnerung 6:45:** Das Handy baut seine Erinnerungen meist am Abend davor. Darum kennt die Nachricht nur, was dann schon feststeht: eine aktive Woche oder ein Tag, den die Karte schon als Ruhe-Tag genannt hat. Eine kurze Nacht oder eine tiefe HFV desselben Morgens kann sie nicht kennen; sie nennt nie einen Wert.
 
 ## Start-Grenze (19.12.2026)
 - Noah tippte «Ja, auf 5,1 MB anheben» (Karte im Thread): `MAX_START_JS_BYTES` in `scripts/size-guard.mjs` 5,0 → 5,1 MB. Grund: `main` allein lag auf der Prüfung bei etwa 5,00 MB; die Ruhe-Karte bringt nach dem Auslagern per `import()` noch etwa 7 KB. Platz schaffen geht im Thread «App kleiner und schlanker machen» weiter (PR 2515).

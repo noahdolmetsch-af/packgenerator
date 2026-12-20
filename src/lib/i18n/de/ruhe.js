@@ -31,4 +31,17 @@ export default {
   'Pulse −{n}': 'Puls −{n}',
   'still learning': 'lernt noch',
   'At most twice a week. The app learns from the depth after a session and the pulse of your watch, never from others.': 'Höchstens zweimal pro Woche. Die App lernt aus der Tiefe nach der Sitzung und dem Puls deiner Uhr, nie aus Vergleichen mit anderen.',
+  // Schritt 2 (Noah «4b», «5b»): the question of the next morning, «Was dir hilft» per reason, the sentence of the reminder at 6:45
+  'Yesterday: «{name}», {min} min of calm. Did it help?': 'Gestern: «{name}», {min} Min. Ruhe. Hat es geholfen?',
+  'Yesterday: {min} min of calm. Did it help?': 'Gestern: {min} Min. Ruhe. Hat es geholfen?',
+  'After a short night': 'Nach einer kurzen Nacht',
+  'On days with a low HRV': 'An Tagen mit tiefer HFV',
+  'On days with a high resting pulse': 'An Tagen mit hohem Ruhepuls',
+  'On days with a low battery': 'An Tagen mit leerem Akku',
+  'After a busy week': 'Nach einer aktiven Woche',
+  'The evening before a tour': 'Am Abend vor einer Tour',
+  '«{name}» · {n}×': '«{name}» · {n}×',
+  '{n}×|ruhe': '{n}×',
+  'helped {y} of {n}': 'geholfen {y} von {n}',
+  'Today 10 minutes of calm fit.': 'Heute passen 10 Minuten Ruhe.',
 };

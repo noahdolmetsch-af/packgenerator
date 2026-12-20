@@ -28,14 +28,16 @@ export const KEEP = 400;
 /** The reasons in their order: the body first, then the answers, the week, the evening before a tour. */
 export const KINDS = ['night', 'hrv', 'pulse', 'akku', 'week', 'tour'];
 
+/** The answers to «Hat es geholfen?» (Noah «4b»). */
+export const HELPED = ['yes', 'no'];
 const isDay = (x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
 const fin = (n) => (Number.isFinite(Number(n)) && n !== null && n !== '' ? Number(n) : null);
 
-/** The stored record made safe: { days: [{ day, kind, ex }] }, newest last, one row per day. */
+/** The stored record made safe: { days: [{ day, kind, ex, helped? }] }, newest last, one row per day (helped: 'yes' | 'no', the answer of the next morning). */
 export function ruheOf(v) {
   const list = Array.isArray(v?.days) ? v.days : [];
   const by = new Map();
-  for (const d of list) if (d && isDay(d.day) && KINDS.includes(d.kind)) by.set(d.day, { day: d.day, kind: d.kind, ex: typeof d.ex === 'string' && d.ex ? d.ex.slice(0, 80) : null });
+  for (const d of list) if (d && isDay(d.day) && KINDS.includes(d.kind)) by.set(d.day, { day: d.day, kind: d.kind, ex: typeof d.ex === 'string' && d.ex ? d.ex.slice(0, 80) : null, ...(HELPED.includes(d.helped) ? { helped: d.helped } : {}) });
   return { days: [...by.values()].sort((a, b) => a.day.localeCompare(b.day)).slice(-KEEP) };
 }
 
@@ -51,7 +53,24 @@ export function shownBefore(rec, today) {
 /** Note the day (or change its exercise): a new record. */
 export function markDay(rec, day, kind, ex = null) {
   const r = ruheOf(rec);
-  return ruheOf({ days: [...r.days.filter((d) => d.day !== day), { day, kind, ex }] });
+  const old = r.days.find((d) => d.day === day);
+  return ruheOf({ days: [...r.days.filter((d) => d.day !== day), { ...(old?.helped ? { helped: old.helped } : {}), day, kind, ex }] });
+}
+
+/**
+ * «Hat es geholfen?» (Noah «4b» 19.12.2026): the morning after a calm day the card asks once. → yesterday's row when it has no answer yet, else null.
+ * Whether a session happened that day decides the caller (only then the question comes).
+ */
+export function helpAsk(rec, today) {
+  const d = dayIn(rec, shiftDays(today, -1));
+  return d && !d.helped ? d : null;
+}
+
+/** Note the answer of the morning after: a new record (a day not in the record stays as it is). */
+export function noteHelped(rec, day, helped) {
+  const r = ruheOf(rec);
+  if (!HELPED.includes(helped) || !r.days.some((d) => d.day === day)) return r;
+  return ruheOf({ days: r.days.map((d) => (d.day === day ? { ...d, helped } : d)) });
 }
 
 /** Which body values stand out: { strong: [kinds], soft: [kinds] } from the parts of «Für heute» ({ key, v, span: { lo, hi, median } }). */
