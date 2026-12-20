@@ -1,6 +1,6 @@
 # Immer so? Die App lernt, statt Einstellungen zu verlangen
 
-PR #(neu) · 20.12.2026 · Auftrag: Noah «1-5a» (Thread «User Experience mutiger und unkonventioneller machen»), Probe 5
+PR #2570 · 20.12.2026 · Auftrag: Noah «1-5a» (Thread «User Experience mutiger und unkonventioneller machen»), Probe 5
 
 ## Was ist neu
 - Wenn du dreimal dasselbe tust, fragt Heute in «Jetzt dran» einmal «Immer so?»: ein Teil, das du immer in eine andere Tasche packst, eine Pflege, die du in einem anderen Abstand machst, eine Zeile, die du immer auf später schiebst.
