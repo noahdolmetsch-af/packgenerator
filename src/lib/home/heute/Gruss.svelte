@@ -6,6 +6,8 @@
   import RaceLine from '../../race/RaceLine.svelte'; // Paket U «3b»: «Race in X days»
   import HomePlaceForm from '../../know/HomePlaceForm.svelte';
   import Bausteine from './Bausteine.svelte';
+  import HeuteLebt from '../HeuteLebt.svelte'; // «Das Heutebild weiss es» (Probe 3, Noah «1-5a» 19.12.2026): the picture in place of the date and weather line
+  import { ops } from '../../bedienung.svelte.js';
   import { heute } from './kontext.js';
   import { strava } from '../../strava/client.svelte.js';
   import { phone } from '../../media.svelte.js';
@@ -27,7 +29,7 @@
       {#if h.night}<h1 id="hello-h" class="hello">{h.hello}</h1>{:else}<HelloSheet name={h.userName} label={h.hello} />{/if}
       <!-- «Handy: Seitenanfang» (Noah «1-5a» 05.12.2026, Frage 2a): date, weather and the next race stand in one row, not three -->
       <div class="meta">
-        <p class="dl">{phone.matches ? h.shortDate : h.dateLine}{#if h.wx}<span aria-hidden="true">{' · '}</span><a class="wxa" href="#/wetter" title={t('Weather at your home place')} data-weather-home><span class="sr">{t('Weather at your home place')}: </span><span class="wx" data-weather>{h.wx.text}</span>{#if h.wx.hi != null}{' '}<span class="wxr" data-weather-range>{t('↑{hi}° ↓{lo}°', { hi: h.wx.hi, lo: h.wx.lo })}</span>{/if}{' ›'}</a>{:else if h.ready}<span aria-hidden="true">{' · '}</span><a class="wxa" href="#/wetter" data-weather-home>{t('Weather at your home place')}{' ›'}</a>{/if}{#if h.ready}<span aria-hidden="true">{' · '}</span><button type="button" class="wearq" onclick={h.openWear} data-wear-open>{t('What do I wear?')}</button>{/if}{#if strava.changes.length}<span aria-hidden="true">{' · '}</span><span data-strava-questions>{tn(strava.changes.length, '{n} question from Strava', '{n} questions from Strava')}</span>{/if}</p>
+        {#if ops.heutelebt && h.wx}<HeuteLebt />{:else}<p class="dl">{phone.matches ? h.shortDate : h.dateLine}{#if h.wx}<span aria-hidden="true">{' · '}</span><a class="wxa" href="#/wetter" title={t('Weather at your home place')} data-weather-home><span class="sr">{t('Weather at your home place')}: </span><span class="wx" data-weather>{h.wx.text}</span>{#if h.wx.hi != null}{' '}<span class="wxr" data-weather-range>{t('↑{hi}° ↓{lo}°', { hi: h.wx.hi, lo: h.wx.lo })}</span>{/if}{' ›'}</a>{:else if h.ready}<span aria-hidden="true">{' · '}</span><a class="wxa" href="#/wetter" data-weather-home>{t('Weather at your home place')}{' ›'}</a>{/if}{#if h.ready}<span aria-hidden="true">{' · '}</span><button type="button" class="wearq" onclick={h.openWear} data-wear-open>{t('What do I wear?')}</button>{/if}{#if strava.changes.length}<span aria-hidden="true">{' · '}</span><span data-strava-questions>{tn(strava.changes.length, '{n} question from Strava', '{n} questions from Strava')}</span>{/if}</p>{/if}
         {#if h.loaded}<RaceLine today={h.today} />{/if}
       </div>
       {#if h.mundart}<p class="mundart" data-mundart lang="gsw">{h.mundart}</p>{/if}

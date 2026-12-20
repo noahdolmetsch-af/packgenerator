@@ -12,6 +12,8 @@ const noSideways = async (page) => expect(await page.evaluate(() => document.doc
 test('Heute in the new look: header, trip card, light tiles, new tiles, New by area', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  // this test checks the classic date and weather line; the trial «Das Heutebild weiss es» (picture in place of the line) is tested in heutelebt.spec.js
+  await context.addInitScript(() => localStorage.setItem('ops.heutelebt', '0'));
   const T = await openHome(page, context, info);
   await withoutMeineTour(page); // «My tour» off the wall: the big trip card stands (Noah 30.11.2026 «2a»)
   const phone = info.project.name === 'phone';
