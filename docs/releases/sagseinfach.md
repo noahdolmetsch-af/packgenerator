@@ -1,6 +1,6 @@
 # Sag’s einfach: ein Satz wird zur Tour
 
-PR #? · 20.12.2026 · Auftrag: Noah «1-5a» (Thread «User Experience mutiger und unkonventioneller machen»), Probe 2
+PR #2533 · 20.12.2026 · Auftrag: Noah «1-5a» (Thread «User Experience mutiger und unkonventioneller machen»), Probe 2
 
 ## Was ist neu
 - In der Suche zeigt ein Satz zu einer Tour («morgen 80 km gravel albis mit dem grauen», «samstag skitour Piz Beverin», «wandern am Sonntag rigi mit Übernachtung») oben die Karte «So verstanden»: Tag, Art, Ort, km, Velo, Nächte, Regen.
