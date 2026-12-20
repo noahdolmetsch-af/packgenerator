@@ -178,7 +178,7 @@ const LISTED_HOME = {
   'f.races': '#/trips/dreams',
   'f.starters': '#/pack',
   'f.packside': '#/pack',
-  'f.ownrules': '#/blocks/automatik',
+  'f.ownrules': '#/blocks',
   'f.decides': '#/me/regeln',
   'f.forgotten': '#/pack?day',
   'f.newpack': '#/pack',
