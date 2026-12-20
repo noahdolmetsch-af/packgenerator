@@ -39,4 +39,13 @@ export default {
   '{n} videos': '{n} Videos',
   'Shows the video here on top of the tab': 'Zeigt das Video hier oben im Reiter',
   'Paste a link': 'Link einfügen',
+  'From YouTube for you': 'Von YouTube für dich',
+  'Suggestions for the topics of Hören, found with your own key': 'Vorschläge zu den Themen von Hören, gefunden mit deinem eigenen Schlüssel',
+  'YouTube has answered enough for today. Tomorrow there are new suggestions.': 'YouTube hat für heute genug geantwortet. Morgen gibt es neue Vorschläge.',
+  'The suggestions could not be loaded. Probably there is no connection right now.': 'Die Vorschläge liessen sich nicht laden. Wahrscheinlich gibt es gerade keine Verbindung.',
+  'YouTube has no video for this topic right now.': 'YouTube hat zu diesem Thema gerade kein Video.',
+  '«{what}» is under My videos': '«{what}» steht unter Meine Videos',
+  'Keep «{what}» under My videos': '«{what}» unter Meine Videos behalten',
+  'Already under «My videos»': 'Steht schon unter «Meine Videos»',
+  'Keeps the video under «My videos»': 'Behält das Video unter «Meine Videos»',
 };

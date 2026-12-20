@@ -35,6 +35,7 @@ export const DAY_CAPS = {
   group: 1500, // Gruppen-Live-Karte 25.10.2026: the group map of a ride (api/sync.js ?action=group)
   mini: 600, // Mini-Tools 28.10.2026: questions shared by link and their answers (api/sync.js ?action=mini)
   ask: 150, // «Frag Gemini» 23.11.2026: the free tier of Gemini must not be used up by one day (api/ask.js)
+  youtube: 80, // Video-Vorschläge 20.12.2026: one search costs 100 of YouTube's 10 000 free units a day (api/lake.js ?action=youtube; Vercel's cache keeps an answer a day)
   ov: 1500, // stops and departures (api/lake.js ?action=ov-…; Vercel's cache answers most)
 };
 /**
