@@ -14,7 +14,7 @@
   import { backClose } from '../ui/backclose.js';
   import { t } from '../i18n.svelte.js';
   import { localDay } from '../localday.js';
-  import { titelKey } from './journal.js';
+  import { titelKey, WARUM_MAX } from './journal.js';
   import { zahl, tagKurz } from './format.js';
   import '../bikes/velo-dlg.css';
 
@@ -36,6 +36,8 @@
   let betrag = $state(eintrag?.betrag != null ? String(eintrag.betrag) : '');
   // svelte-ignore state_referenced_locally
   let faktor = $state(eintrag?.faktor != null ? String(eintrag.faktor) : '');
+  // svelte-ignore state_referenced_locally
+  let warum = $state(eintrag?.warum ?? '');
   let error = $state('');
   let busy = $state(false);
   let dialog;
@@ -86,7 +88,7 @@
     busy = true;
     error = '';
     try {
-      const problem = await onsave?.({ art, titel: wahl, tag, menge, preis, gebuehr, betrag, faktor });
+      const problem = await onsave?.({ art, titel: wahl, tag, menge, preis, gebuehr, betrag, faktor, warum });
       if (problem) return (error = problem);
       dialog.close();
     } finally {
@@ -121,6 +123,8 @@
           </p>
         {/if}
         <label>{t('Fee in CHF')} <input class="inp num" type="text" inputmode="decimal" bind:value={gebuehr} autocomplete="off" placeholder={t('Optional')} data-eintrag-gebuehr /></label>
+        <!-- Entscheidungs-Tagebuch (Noah «1a» 19.12.2026, Idee 37): one sentence why; after 3 and 12 months Kursblick shows what happened -->
+        <label>{art === 'verkauf' ? t('Why do you sell? One sentence') : t('Why do you buy? One sentence')} <input class="inp" type="text" maxlength={WARUM_MAX} bind:value={warum} autocomplete="off" placeholder={t('Optional')} data-eintrag-warum /></label>
       {:else if art === 'dividende'}
         <label>{t('Amount received, CHF')} <input class="inp num" type="text" inputmode="decimal" bind:value={betrag} autocomplete="off" data-eintrag-betrag /></label>
       {:else}

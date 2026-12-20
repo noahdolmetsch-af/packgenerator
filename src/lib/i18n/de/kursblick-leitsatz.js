@@ -1,0 +1,36 @@
+// «Kursblick» Leitsatz (Noah «1a» 19.12.2026, Ideen 30, 33, 37): Warum ich das beobachte, Wunsch-Kasse, Entscheidungs-Tagebuch
+export default {
+  // Idee 30
+  'Why I watch this': 'Warum ich das beobachte',
+  'For example: the company I trust most in Switzerland; buy more if it gets cheaper.': 'Zum Beispiel: die Firma, der ich in der Schweiz am meisten traue; nachkaufen, wenn sie günstiger wird.',
+  'Does your reason still hold?': 'Stimmt dein Grund noch?',
+  'You wrote it on {day}.': 'Du hast ihn am {day} aufgeschrieben.',
+  'Still true': 'Stimmt noch',
+  'Written on {day}. In a year Kursblick asks whether it still holds.': 'Geschrieben am {day}. In einem Jahr fragt Kursblick, ob er noch stimmt.',
+  'Your reason for {name} is deleted.': 'Dein Grund für {name} ist gelöscht.',
+  // Idee 37
+  'Why do you buy? One sentence': 'Warum kaufst du? Ein Satz',
+  'Why do you sell? One sentence': 'Warum verkaufst du? Ein Satz',
+  'Your reasons and what came after': 'Deine Gründe und was danach kam',
+  'The price of the title 3 and 12 months after a buy or a sale, against the price you wrote down.': 'Der Kurs des Titels 3 und 12 Monate nach einem Kauf oder Verkauf, gegenüber dem Preis, den du eingetragen hast.',
+  'after 3 months': 'nach 3 Monaten',
+  'after 12 months': 'nach 12 Monaten',
+  'on {day}|danach': 'am {day}',
+  // Idee 33
+  'Wish fund': 'Wunsch-Kasse',
+  'No wish fund yet': 'Noch keine Wunsch-Kasse',
+  'Set money aside for a wish of «Dreams and wishes», a new bike or the start fee of a race, and see how far you are.': 'Leg Geld für einen Wunsch aus «Träume und Wünsche» beiseite, ein neues Velo oder das Startgeld eines Rennens, und sieh, wie weit du bist.',
+  'Save for a wish': 'Für einen Wunsch sparen',
+  'A wish of «Dreams and wishes», or your own words': 'Ein Wunsch aus «Träume und Wünsche» oder eigene Worte',
+  'Amount needed in CHF': 'Betrag, den du brauchst, in CHF',
+  'Set aside already in CHF': 'Schon beiseite in CHF',
+  'Write what the money is for.': 'Schreib, wofür das Geld ist.',
+  'Write the amount you need, in francs.': 'Schreib den Betrag, den du brauchst, in Franken.',
+  'Write what is set aside already as a number, or leave it empty.': 'Schreib als Zahl, was schon beiseite ist, oder lass das Feld leer.',
+  'Wish fund added.': 'Wunsch-Kasse angelegt.',
+  '«{what}» is deleted.|kasse': '«{what}» ist gelöscht.',
+  '{p} % of the goal': '{p} % des Ziels',
+  'Reached: {have} of {goal}.': 'Erreicht: {have} von {goal}.',
+  '{have} of {goal}, {missing} still missing.': '{have} von {goal}, es fehlen noch {missing}.',
+  'To the wish': 'Zum Wunsch',
+};
