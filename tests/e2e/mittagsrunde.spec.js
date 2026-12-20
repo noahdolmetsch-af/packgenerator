@@ -84,7 +84,7 @@ test('the line on top of Heute names the open round, counts down, and the single
   await openHome(page, context, info, { data: withWall(homeFixture()), hour: 13 });
   const line = page.locator('[data-runden-zeile]');
   await expect(line).toBeVisible();
-  await expect(line).toContainText('Mittags-Runde');
+  await expect(line).toContainText('Runde Mittag');
   await expect(line).toContainText('2 Fragen warten');
   await expect(page.locator('[data-moment]')).toHaveCount(0);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/runden-zeile-${info.project.name === 'phone' ? 390 : 1440}.png` });

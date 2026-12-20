@@ -11,5 +11,8 @@ export default {
   '{n} question waits': '{n} Frage wartet',
   '{n} questions wait': '{n} Fragen warten',
   'Round still open|reminder': 'Runde noch offen',
+  'Round morning|line': 'Runde Morgen',
+  'Round midday|line': 'Runde Mittag',
+  'Round evening|line': 'Runde Abend',
   'Your round is still waiting. One or two taps, then it is done.': 'Deine Runde wartet noch. Ein, zwei Tipps, dann ist sie geschafft.',
 };

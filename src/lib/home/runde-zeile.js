@@ -7,7 +7,8 @@
 import { configOf, partOf, roundsOf, isQuiet } from '../abfragen.js';
 import { eveningItems } from './AbendRunde.svelte';
 
-export const ROUND_NAME = { morning: 'Morning round', midday: 'Midday round', evening: 'Evening round' };
+// Noah's own words «Runde Mittag» (not «Mittags-Runde»): the entry «Morgen-Runde» of the day card must stay the only one of that name on Heute
+export const ROUND_NAME = { morning: 'Round morning|line', midday: 'Round midday|line', evening: 'Round evening|line' };
 
 export function roundLine({ now, today, cfg = null, answers = [], checks = [], snooze = {} } = {}) {
   if (!now || !today) return null;
