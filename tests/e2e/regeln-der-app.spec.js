@@ -6,6 +6,7 @@ import { test, expect } from './clock.js';
 import { openHome, homeFixture, trip, entries, day } from './home0460-fixture.js';
 import { AWAY_MS, SEEN_KEY } from '../../src/lib/bedienung.js';
 import { openSortSheet } from './gearmenu.js';
+import { openExtra } from './teil-fenster.js';
 
 const noErrors = (page) => {
   const errors = [];
@@ -38,6 +39,8 @@ test('C b: on the phone a tap on an item opens it to edit', async ({ page, conte
   await page.getByText('Bike computer').first().click();
   const dlg = page.locator('dialog[aria-labelledby="item-h"]');
   await expect(dlg).toBeVisible();
+  // changed on purpose (Noah «1-5a» 20.12.2026, Material einfacher Schritt 2): the row sits under «Mehr Angaben»
+  await openExtra(dlg);
   await dlg.getByText(T('For weather and riding time')).first().click();
   await expect(dlg.getByLabel(T('From this ride on'))).toBeVisible();
   await expect(dlg.getByRole('button', { name: T('Save') })).toBeVisible();

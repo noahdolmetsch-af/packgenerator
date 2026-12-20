@@ -25,8 +25,10 @@
   import { t, tn, locale } from '../i18n.svelte.js';
 
   // pick: { key, at } from a tap on a numbered dot of the map (pack/RouteCard.svelte) opens that climb; onclimbs(list): tells the
-  // card which climbs are shown ([{ n, key, fromKm }]), so the map draws the same ones
-  let { trip, pick = null, onclimbs = null } = $props();
+  // card which climbs are shown ([{ n, key, fromKm }]), so the map draws the same ones; oncursor(km | null) and
+  // onstretch({ from, to } | null): the spot under the mouse or finger and the zoomed stretch, so the map above
+  // moves with the profile (Noah 20.12.2026 «Höhenprofil und Karte gemeinsam bewegen»)
+  let { trip, pick = null, onclimbs = null, oncursor = null, onstretch = null } = $props();
 
   const route = $derived(trip.route ?? null);
   const f = $derived(route ? fineOf(route.profileFine ?? null, route.profile ?? []) : null);
@@ -43,6 +45,14 @@
 
   let view = $state(null);
   let cursorKm = $state(null);
+  $effect(() => {
+    const k = cursorKm;
+    untrack(() => oncursor?.(k));
+  });
+  $effect(() => {
+    const vw = view;
+    untrack(() => onstretch?.(vw ? { from: vw.from, to: vw.to } : null));
+  });
   let minGain = $state(untrack(() => minOf(trip)));
   let sortBy = $state('order');
   let open = $state(null); // key of the open climb
@@ -144,7 +154,7 @@
   <div class="rcl" data-route-climbs>
     <div class="rcl-strip" bind:this={strip}>
       <h3 class="rcl-h">{t('Elevation profile')}</h3>
-      <ProfileStrip profile={route.profile ?? []} fine={route.profileFine ?? null} bind:view bind:cursorKm withMap={false} fog={fogBand} marks={climbs.map((c) => ({ km: c.fromKm }))} />
+      <ProfileStrip profile={route.profile ?? []} fine={route.profileFine ?? null} bind:view bind:cursorKm withMap={!!oncursor} fog={fogBand} marks={climbs.map((c) => ({ km: c.fromKm }))} />
     </div>
 
     <section class="rcl-list" aria-labelledby="rcl-h-{trip.id}">
