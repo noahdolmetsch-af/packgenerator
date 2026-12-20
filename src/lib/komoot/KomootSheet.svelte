@@ -18,6 +18,7 @@
   import DateInput from '../ui/DateInput.svelte';
   import Profile from '../ui/Profile.svelte';
   import StaticMap from '../ui/StaticMap.svelte';
+  import { kmPoints, spotAt } from '../map/profilkarte.js';
   import { parseGpx, routeStats, GPX_MAX_MB } from '../route.js';
   import { SHARE_CACHE, SHARE_KEY } from '../gpx.js';
   import { PACE_KEY, paceOf } from '../pace.js';
@@ -45,6 +46,9 @@
   let dialog;
   let linkInput = $state();
   let route = $state(null);
+  // «Höhenprofil und Karte gemeinsam bewegen» (Noah 20.12.2026): the mouse or the finger in the profile moves a dot on the map
+  let profKm = $state(null);
+  const kmPts = $derived(route?.line?.length > 1 ? kmPoints(route) : []);
   let error = $state('');
   let loading = $state(true);
   let busy = $state(false);
@@ -157,13 +161,13 @@
       <div class="km-foot"><button type="button" class="btn" onclick={cancel}>{t('Close')}</button></div>
     {:else}
       <div class="km-card">
-        {#if route.line?.length > 1}<div class="km-map"><StaticMap line={route.line} marks={[{ ...route.start, kind: 'start' }]} label={route.name} /></div>{/if}
+        {#if route.line?.length > 1}<div class="km-map"><StaticMap line={route.line} marks={[{ ...route.start, kind: 'start' }]} cursor={spotAt(kmPts, profKm)} label={route.name} /></div>{/if}
         <div class="km-sum">
           <b class="km-name">{route.name || t('Tour from komoot')}</b>
           <span class="num">{num(route.km)} km · ↑ {num(route.gainM)} m{#if minutes}{` · ${t('about {time}', { time: hoursText(minutes) })}`}{/if}</span>
           {#if sport}<small>{t(sport.name)}</small>{/if}
         </div>
-        {#if route.profile?.length > 1}<div class="km-prof"><Profile points={route.profile} /></div>{/if}
+        {#if route.profile?.length > 1}<div class="km-prof"><Profile detail points={route.profile} onat={(k) => (profKm = k)} /></div>{/if}
       </div>
 
       <label class="km-f"><span class="km-lbl">{t('Name')}</span><input class="inp" bind:value={title} placeholder={route.name || t('Tour from komoot')} autocomplete="off" /></label>

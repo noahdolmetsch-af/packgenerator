@@ -52,6 +52,7 @@
   import { GROUNDS, SWISS_OVERLAYS } from '../lib/map/sources.js';
   import { chooseGround } from '../lib/map/groundpref.svelte.js';
   import { stretch } from '../lib/map/maplib.js';
+  import { spotAt } from '../lib/map/profilkarte.js';
   import { fineOf, heightAt, gradeAt } from '../lib/map/fineprofile.js';
   import { zoomFactor } from '../lib/map/zoomfactor.js';
   import { navZoom, LIVE_TILES, TILE, MAX_TILES, tilesOf, toggleTile, moveTile, tileValues, gainStep, headingOf, aheadLine, gradeLines, sheetSnaps, nearestSnap } from '../lib/live/livemap.js';
@@ -1065,6 +1066,8 @@
   $effect(() => {
     if (km != null) profileKm = km;
   });
+  // «Höhenprofil und Karte gemeinsam bewegen» (Noah 20.12.2026): a finger or the mouse elsewhere in the profile puts a dot there on the map (your own place keeps its blue dot)
+  const profileSpot = $derived(profileKm != null && (km == null || Math.abs(profileKm - km) > 0.05) ? spotAt(pts, profileKm) : null);
   // «Whole route»: everything on one screen (the way to the goal, else the loaded route); the map stops following
   const showWhole = () => {
     follow = false;
@@ -1533,6 +1536,7 @@
             line={route?.line ?? []}
             points={allPoints}
             me={meOnMap}
+            cursor={profileSpot}
             {done}
             {grades}
             way={detour ? { line: wayLine, done: wayDone, colour: DETOUR_COLOUR } : null}

@@ -29,6 +29,10 @@
   import { db } from '../db.js';
   import { minOf, climbMarks, planClimbs } from '../route/routeclimbs.js';
   import { distKm } from '../route.js';
+  import { kmPoints, spotAt, stretchOf, stopsOf, STOP_NAMES } from '../map/profilkarte.js';
+  import { readPois, fitsRoute } from '../route/pois.js';
+  import { readRoute } from '../orte/strecke.js';
+  import { tick } from 'svelte';
   import { ChevronRight, Upload, Maximize2 } from '@lucide/svelte';
 
   // onplan: opens «Plan the stages» (the window lives in CalmPack and is shared with the card of the stages)
@@ -42,6 +46,39 @@
   const names = $derived([plan[0]?.from, ...plan.map((s) => s.to)].filter(Boolean));
   // the climbs of the list under the map (RouteClimbs tells which ones it shows): one numbered dot each, a tap opens it
   let climbList = $state.raw([]);
+  // «Höhenprofil und Karte gemeinsam bewegen» (Noah 20.12.2026): the mouse or the finger in the profile moves a dot on the map, a zoomed stretch shows on the map too
+  let profKm = $state(null);
+  let profView = $state.raw(null);
+  const kmPts = $derived(route?.line?.length > 1 ? kmPoints(route) : []);
+  const mapCursor = $derived(spotAt(kmPts, profKm));
+  const mapPart = $derived(stretchOf(kmPts, profView));
+  // Schritt 2: the stops of the tour (planned places to eat, the fuel plan, fountains and bike shops) in the profile and on the map;
+  // the one near the cursor, or the row under the mouse, lights up on the map; a tap on a row's sign jumps there
+  let pois = $state.raw(null);
+  let places = $state.raw([]);
+  let hotStop = $state.raw(null);
+  let jump = $state.raw(null);
+  let mapEl = $state();
+  $effect(() => {
+    const mine = trip;
+    const id = mine?.id;
+    if (!id) return;
+    readPois(db, id).then((c) => mine === trip && (pois = fitsRoute(c, mine) ? c.items : null)).catch(() => (pois = null));
+    readRoute(id).then((l) => mine === trip && (places = l)).catch(() => (places = []));
+  });
+  const stopLabel = (kind, name) => [t(STOP_NAMES[kind] ?? STOP_NAMES.food), name].filter(Boolean).join(' · ');
+  const stops = $derived(route?.line?.length > 1 ? stopsOf({ pois, places, label: stopLabel }).map((s) => (s.planned ? { ...s, label: t('{what} (planned)', { what: s.label }) } : s)) : []);
+  const stopMarks = $derived(stops.map((s) => ({ lat: s.lat, lon: s.lon, kind: 'stop', key: s.id, group: s.kind, planned: s.planned, hot: hotStop?.id === s.id })));
+  async function pickPoi(p, how) {
+    const s = stops.find((x) => x.id === `poi-${p.id}`);
+    if (!s) return;
+    hotStop = s;
+    jump = { km: s.km, at: Date.now() };
+    if (how === 'tap') {
+      await tick();
+      mapEl?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
   let climbTap = $state(null);
   const marks = $derived.by(() => {
     if (!route) return [];
@@ -121,7 +158,7 @@
 
 {#snippet climbs()}
   {#if route.profile?.length > 1 || route.profileFine}
-    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} pick={climbTap} onclimbs={(l) => (climbList = l)} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
+    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} pick={climbTap} onclimbs={(l) => (climbList = l)} oncursor={route?.line?.length > 1 ? (k) => (profKm = k) : null} onstretch={(v) => (profView = v)} {stops} onstop={(st) => (hotStop = st)} {jump} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
   {/if}
 {/snippet}
 
@@ -136,15 +173,15 @@
   <div class="card body">
     {#if route?.line?.length > 1}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="mapbox" data-route-map onclick={(e) => !e.target.closest('.mk, button, a') && (bigMap = true)}>
-        <StaticMap line={route.line} {marks} h={phone.matches ? 400 : 280} fit onmark={(m) => (climbTap = { key: m.key, at: Date.now() })} label={t('Map of {name}', { name: route.name || trip.title })} />
+      <div class="mapbox" bind:this={mapEl} data-route-map onclick={(e) => !e.target.closest('.mk, button, a') && (bigMap = true)}>
+        <StaticMap line={route.line} marks={[...stopMarks, ...marks]} cursor={mapCursor} part={mapPart} h={phone.matches ? 400 : 280} fit onmark={(m) => (climbTap = { key: m.key, at: Date.now() })} label={t('Map of {name}', { name: route.name || trip.title })} />
         <button type="button" class="big btn icon" aria-label={t('Open the map big')} onclick={() => (bigMap = true)} data-route-map-big><Maximize2 size={16} aria-hidden="true" /></button>
       </div>
       {@render figures()}
       {#if foot}<p class="foot">{foot}</p>{/if}
       <RouteKnown {route} />
       {@render climbs()}
-      {#if !isSki}<RoutePois {trip} />{/if}
+      {#if !isSki}<RoutePois {trip} onitems={(l) => (pois = l)} onpick={pickPoi} />{/if}
       <!-- Verpflegung (Noah 19.10.2026 «1a»): the food and water plan of this trip -->
       <!-- «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026): the page of a suggestion for this route (start by weather, light, places to eat, doable day) -->
       <LinkRow data-route-links>

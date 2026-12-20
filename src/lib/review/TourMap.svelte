@@ -6,11 +6,13 @@
    * that day is dark and the others pale.
    * line: [[lat, lon], …]; km: the route's km; marks: [{ km, n }] (km from the trip's start);
    * cuts: the km where each day ends (all but the last); day: the chosen day (0-based) or null.
+   * cursorKm: the km under the finger or the mouse in the profile below, a dot on the line (Noah 20.12.2026
+   * «Höhenprofil und Karte gemeinsam bewegen»).
    */
   import { t } from '../i18n.svelte.js';
   import { distKm } from '../route.js';
 
-  let { line = [], km = null, marks = [], cuts = [], day = null } = $props();
+  let { line = [], km = null, marks = [], cuts = [], day = null, cursorKm = null } = $props();
   const W = 600;
   const H = 300;
   const PAD = 22;
@@ -43,6 +45,16 @@
     if (i < 0) i = pts.length - 1;
     return view(pts[i]);
   };
+  // the spot at k km, between two points of the line
+  const spot = (k) => {
+    const i = at.findIndex((v) => v >= k);
+    if (i <= 0) return view(pts[i < 0 ? pts.length - 1 : 0]);
+    const f = at[i] > at[i - 1] ? (k - at[i - 1]) / (at[i] - at[i - 1]) : 0;
+    const a = view(pts[i - 1]);
+    const b = view(pts[i]);
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  };
+  const cur = $derived(cursorKm != null && Number.isFinite(cursorKm) && pts.length > 1 ? spot(cursorKm) : null);
   // one path per day (the whole trip is one day without cuts)
   const days = $derived.by(() => {
     const ends = [...cuts, Infinity];
@@ -74,6 +86,7 @@
         {@const p = xy(m.km)}
         <g class="mk" class:first={m.n === 1}><circle cx={p[0]} cy={p[1]} r="9" /><text x={p[0]} y={p[1] + 3.5}>{m.n}</text></g>
       {/each}
+      {#if cur}<circle class="cursor" cx={cur[0]} cy={cur[1]} r="8" data-map-cursor />{/if}
     </svg>
   </div>
   {#if cuts.length}
@@ -121,6 +134,11 @@
     stroke: var(--ink);
     stroke-width: 4;
     stroke-dasharray: none;
+  }
+  .cursor {
+    fill: var(--hi);
+    stroke: var(--paper);
+    stroke-width: 3;
   }
   .camp rect {
     fill: var(--paper);
