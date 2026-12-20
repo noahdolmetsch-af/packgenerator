@@ -10,12 +10,15 @@
  * after a pause starts the stream anew, so you hear what is on now. The sleep timer works the same.
  * A chapter of an audiobook (buecher.js chapterItems: `book`, `after`) keeps its place like an episode; the chapter you are at is kept per book
  * (db.meta BOOKPOS_KEY) and at its end the next chapter starts by itself. A chapter is never marked as heard.
+ * An item with `after` (a chapter, the list «Für die Fahrt») goes on with that one. A file kept on the phone (offline.js) plays from there through
+ * the service worker part public/hoeren-offline-sw.js, with the same address; its end notes the day, so it goes after a few days.
  */
 import { db } from '../db.js';
 import { localDay } from '../localday.js';
 import { own, stopOwn } from '../med/ownaudio.svelte.js';
 import { HOEREN_KEY, stateOf, savedEpisodes } from './hoeren.js';
 import { BOOKPOS_KEY, keepBookPos } from './buecher.js';
+import { noteHeard } from './offline.js';
 import { POS_KEY, RATE_KEY, RATES, JUMP_BACK, JUMP_FWD, END_OF_EPISODE, clampPos, resumeAt, keepPos, sleepLeft, finished } from './player.js';
 
 export const pl = $state({ e: null, playing: false, loading: false, failed: false, t: 0, d: 0, rate: 1, sleepEnd: 0, sleepEpisode: false, sleepIn: 0, next: null, heardNote: '' });
@@ -95,7 +98,8 @@ function positionState() {
 }
 
 async function computeNext() {
-  if (pl.e?.live || pl.e?.book) {
+  // a chain (an audiobook, the list «Für die Fahrt», fahrt.js `chained`) says itself what comes next
+  if (pl.e?.live || pl.e?.book || pl.e?.after !== undefined) {
     pl.next = pl.e?.after ?? null;
     return setSession();
   }
@@ -173,6 +177,7 @@ async function onEnded() {
   if (e.live) return void (pl.playing = false); // a stream that ends has gone off the air
   await savePlace(true);
   if (!e.book) await markHeard(e);
+  noteHeard(e.audio).catch(() => {}); // a file kept on the phone goes after a few days (offline.js)
   if (pl.sleepEpisode) {
     cancelSleep();
     return stop(false);

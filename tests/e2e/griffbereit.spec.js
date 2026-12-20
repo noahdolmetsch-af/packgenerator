@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { openData, settle } from './settle.js';
+import { openRow } from './teil-fenster.js';
 
 const T = (en, vars) => {
   const text = DE[en] ?? en.replace(/\|[a-z]+$/, '');
@@ -112,7 +113,7 @@ test('Within reach: a thing you said no to has no line, and the row in the item 
   await page.goto('./#/gear?item=RA01');
   const dlg = page.locator('dialog.sheet[aria-labelledby="item-h"]');
   await expect(dlg).toBeVisible();
-  await dlg.locator('[data-fold="where"] summary').click();
+  await openRow(dlg, 'where'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   const field = dlg.locator('[data-reach-field] select');
   await expect(field).toHaveValue('no');
   await field.selectOption('yes');

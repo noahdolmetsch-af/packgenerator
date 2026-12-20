@@ -6,6 +6,7 @@ import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
 import { materialFixture, COUNTS } from './material0472-fixture.js';
 import { openViews, openSortSheet } from './gearmenu.js';
+import { openRow } from './teil-fenster.js';
 
 // Impeccable (18.10.2026): «Favoriten» (one word), and the wishlist is the tab «Einkauf», no row in «Ansichten»
 const NAMES = { all: 'Alle', most: 'Meist genutzt', proven: 'Bewährt', fav: 'Favoriten', never: 'Nie gebraucht', unweighed: 'Ungewogen' };
@@ -120,7 +121,7 @@ test('the item: its year on tour, the learned rule, the last trips, the lighter 
   await expect(dlg).toContainText('2 J. 6 M.');
   await expect(dlg).toContainText('87.25 CHF');
   // v0.72.0 (Noah 2a): the lighter alternative sits in the row «Gewicht», not in the history
-  await dlg.locator('details.fold[data-fold="weight"] > summary').click();
+  await openRow(dlg, 'weight'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   await expect(dlg.locator('details.fold[data-fold="weight"]')).toContainText('Leichteste Alternative: Wind vest, 112 g weniger');
   // an item without price, purchase day or alternative shows none of these
   await page.keyboard.press('Escape');

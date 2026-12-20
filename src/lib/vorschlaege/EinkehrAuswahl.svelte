@@ -6,16 +6,30 @@
    * star: true on a place the person starred (shared list, Noah «Stern 1-5» 13.12.2026): a small filled star stands by its name;
    * picked: the ticked ids (bound); onchange(ids) after every tap (the packing list saves at once).
    * The state is only shown when the page knows the time you get there (state is set); on the packing list the hours text of the place stands instead.
+   * A long list (a tour through towns, 20.12.2026) shows the ticked places and SHOW more spread along the whole tour (spreadPick, Noah «4a»), the rest behind «Show all».
    */
+  import { untrack } from 'svelte';
   import { t, num, locale } from '../i18n.svelte.js';
   import { Check, Star, TriangleAlert } from '@lucide/svelte';
   import MeineLine from '../orte/MeineLine.svelte';
+  import { spreadPick } from './einkehr.js';
 
   let { places = [], picked = $bindable([]), onchange = undefined } = $props();
 
   const KIND = { hut: 'Mountain hut|poi', restaurant: 'Restaurant', cafe: 'Café|poi', shop: 'Shop or bakery|ek' };
   const clock = (ms) => new Date(ms).toLocaleTimeString(locale(), { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit' });
   const isOn = (id) => picked.includes(id);
+  const SHOW = 8;
+  let all = $state(false);
+  // the short list is made once from the ticks there were (a tap must not make a row jump away); new places make it again
+  const few = $derived.by(() => {
+    if (places.length <= SHOW + 2) return null;
+    const on = untrack(() => new Set(picked));
+    const rest = places.filter((s) => !on.has(s.id));
+    const ids = new Set([...on, ...spreadPick(rest, Math.max(3, SHOW - on.size), 0, null, { isStar: (s) => !!s.star }).map((s) => s.id)]);
+    return places.filter((s) => ids.has(s.id));
+  });
+  const list = $derived(all || !few ? places : few);
   function flip(id) {
     picked = isOn(id) ? picked.filter((x) => x !== id) : [...picked, id];
     onchange?.(picked);
@@ -23,7 +37,7 @@
 </script>
 
 <ul class="ea" data-ea-list>
-  {#each places as s (s.id)}
+  {#each list as s (s.id)}
     <li>
       <label class="row" class:closed={s.state === 'closed'}>
         <input type="checkbox" checked={isOn(s.id)} onchange={() => flip(s.id)} data-ea-place={s.id} />
@@ -44,6 +58,7 @@
     </li>
   {/each}
 </ul>
+{#if few}<button type="button" class="btn sm more" onclick={() => (all = !all)} data-ea-all>{all ? t('Show fewer') : t('Show all {n}', { n: places.length })}</button>{/if}
 
 <style>
   .ea {
@@ -98,4 +113,5 @@
     font-weight: 600;
   }
   .stern { color: var(--accent); vertical-align: -1px; }
+  .more { margin-top: 6px; }
 </style>

@@ -48,7 +48,7 @@
   import { changeTemplates } from '../lib/tpl/toast.svelte.js';
   import { newTrip } from '../lib/nav.js';
   import { localDay } from '../lib/localday.js';
-  import { blockRows, extraRows, blockChoices, summary, blockHints, FOLD_FROM, extraGroups } from '../lib/tpl/view.js';
+  import { blockRows, extraRows, blockChoices, sportFit, summary, blockHints, FOLD_FROM, extraGroups } from '../lib/tpl/view.js';
   import { catIcon } from '../lib/gear/caticon.js';
   import ItemPicker from '../lib/tpl/ItemPicker.svelte';
   import BagSplit from '../lib/tpl/BagSplit.svelte';
@@ -80,7 +80,10 @@
   const sum = $derived(tpl ? summary(tpl, items, setsValue) : null);
   const blocks = $derived(tpl ? blockRows(tpl, items, setsValue) : []);
   const extras = $derived(tpl ? extraRows(tpl, items, setsValue) : []);
-  const more = $derived(tpl ? blockChoices(items, setsValue, tplDomain(tpl)).filter((b) => !tpl.blocks?.includes(b.key)) : []);
+  // Schritt 6 (Packvorlagen auffindbar): only the blocks that fit the sport are in sight, the others fold away below
+  const split = $derived(tpl ? sportFit(blockChoices(items, setsValue, tplDomain(tpl)).filter((b) => !tpl.blocks?.includes(b.key)), items, tplDomain(tpl), list) : { fit: [], other: [] });
+  const more = $derived(split.fit);
+  const otherSport = $derived(split.other);
   const allBlocks = $derived(tpl ? blockChoices(items, setsValue, tplDomain(tpl)) : []);
   const usesOf = (key) => templatesWith(list, key).length;
   const use = $derived(tpl ? templateUse(tpl, trips, today) : { n: 0, last: null, trips: [] });
@@ -184,6 +187,7 @@
   let itemsFor = $state(null); // { key, name }: the new block, filled right away
   const MORE_OPEN = 8; // up to 8 blocks to add stay in sight, more fold away
   let moreOpen = $state(false);
+  let otherOpen = $state(false);
   async function makeBlock(value) {
     const name = value.trim();
     if (!name) return t('Give the building block a name.');
@@ -266,6 +270,14 @@
               <Fold label={t('More building blocks')} summary={String(more.length)} bind:open={moreOpen}>
                 <div class="ogrid" role="group" aria-label={t('More building blocks')}>
                   {#each more as b (b.key)}{@render moreBtn(b)}{/each}
+                </div>
+              </Fold>
+            {/if}
+            {#if otherSport.length}
+              <Fold label={t('For other sports')} summary={String(otherSport.length)} bind:open={otherOpen}>
+                <p class="note" data-other-sport>{t('These building blocks hold mostly items for another sport. You can still add them.')}</p>
+                <div class="ogrid" role="group" aria-label={t('For other sports')}>
+                  {#each otherSport as b (b.key)}{@render moreBtn(b)}{/each}
                 </div>
               </Fold>
             {/if}

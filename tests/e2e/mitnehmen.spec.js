@@ -23,10 +23,10 @@ test('Vorlagen: Vorlagen, Bausteine and Taschen under one tab, the main equipmen
   await expect(tabs.locator(TAB_LIT)).toHaveText('Material');
   await expect(page.locator('main').getByRole('heading', { level: 1 })).toHaveText('Hauptausrüstung');
 
-  // «Vorlagen» (Noah «1a» 18.12.2026, before «Mitnehmen»): Vorlagen, Bausteine, Taschen (the Vorlagen page is the same as under Touren; the tab stays lit)
+  // «Vorlagen» (Noah «1a» 18.12.2026, before «Mitnehmen»): Vorlagen, Bausteine, Automatik (Schritt 5, 20.12.2026), Taschen (the Vorlagen page is the same as under Touren; the tab stays lit)
   await tabs.locator('a[href="#/pack/templates?von=mitnehmen"]').click();
   await expect(page).toHaveURL(/#\/pack\/templates\?von=mitnehmen/);
-  await expect(chips.locator('a[data-sub]')).toHaveText(['Vorlagen', 'Bausteine', 'Taschen']);
+  await expect(chips.locator('a[data-sub]')).toHaveText(['Vorlagen', 'Bausteine', 'Automatik', 'Taschen']);
   await chips.locator('a[data-sub="blocks"]').click();
   await expect(page).toHaveURL(/#\/blocks/);
   await expect(tabs.locator(TAB_LIT)).toHaveText('Vorlagen');
