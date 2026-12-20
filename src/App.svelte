@@ -185,7 +185,7 @@
   // v0.78.0 «Fünf Orte» 2 (Noah O2.2a): each place remembers the tab opened last (nav.js placeHref).
   const tab = $derived(place ? tabOf(place, hash) : null);
   $effect(() => {
-    if (place && tab) keepTab(place, tab);
+    if (place && tab) keepTab(place, tab, hash);
   });
   // v0.76.0 «Fünf Orte» 1: the place tints the page and colours the bars (app.css --pc, --tint).
   $effect(() => {

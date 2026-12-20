@@ -18,6 +18,19 @@ describe('the last tab of each place (O2.2a)', () => {
     expect(placeHref(place('bikes'), 'trips')).toBe('#/bikes?tab=care');
   });
 
+  it('a tab with chips comes back at its chip opened last (Reparatur Nachtlauf 20.12.2026)', () => {
+    const tab = PLACE_TABS.bikes.find((x) => x.key === 'sets');
+    const blocks = tab.subs.find((x) => x.key === 'blocks');
+    keepTab('bikes', 'sets', blocks.href);
+    expect(placeHref(place('bikes'), 'trips')).toBe(blocks.href);
+    keepTab('bikes', 'sets', tab.href);
+    expect(placeHref(place('bikes'), 'trips')).toBe(tab.href);
+    // a tab without a row of chips opens at its own address
+    const bikesTab = PLACE_TABS.bikes.find((x) => x.chips === false);
+    keepTab('bikes', bikesTab.key, bikesTab.subs.at(-1).href);
+    expect(placeHref(place('bikes'), 'trips')).toBe(bikesTab.href);
+  });
+
   it('a tap on the place you are on goes to its first tab', () => {
     keepTab('bikes', 'care');
     expect(placeHref(place('bikes'), 'bikes')).toBe(PLACE_TABS.bikes[0].href);
