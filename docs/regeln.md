@@ -60,18 +60,18 @@ Verlauf, Wortlaut, Fragetexte und PR-Nummern stehen in `docs/decisions/<name>.md
 
 ## Block 5 · Freigabe und Merge
 
-(Noah 24.11.2026 17:19 bis 19:34; Noah 01.12.2026 19:43; Noah 03.12.2026 06:52, 06:59 und 21:37; Noah «5b» 06.12.2026 08:26; Noah 07.12.2026 18:44; Noah «2a» 07.12.2026 23:12; Noah «1a» 08.12.2026 14:14.)
+(Noah 24.11.2026 17:19 bis 19:34; Noah 01.12.2026 19:43; Noah 03.12.2026 06:52, 06:59 und 21:37; Noah «5b» 06.12.2026 08:26; Noah 07.12.2026 18:44; Noah «2a» 07.12.2026 23:12; Noah «1a» 08.12.2026 14:14; Noah «1a 2b 3a 4b» 20.12.2026 07:47.)
 - **Keine Merge-Freigabe, auch nicht für Regel-PRs:** Ein PR geht bei grüner Prüfung und freiem Platz von selbst online; nur «Ändern» von Noah stoppt ihn. Das gilt auch für PRs an `docs/regeln.md`, `CLAUDE.md` und `docs/leitfaden.md`. Nur die Projekt-Anweisung ändert der Koordinator erst nach Noahs Ja.
 - **Kein Steckbrief, kein Warten vor dem Bau** (`docs/decisions/kein-steckbrief.md`).
 - **Bilder vor jedem PR mit sichtbarer Änderung, ohne Freigabe** (`docs/decisions/bilder-vor-jedem-pr.md`): Sie kommen **einmal pro PR** für alles Sichtbare darin; bei grossen PRs vorher. Ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».
 - **Bilder freigegeben heisst: alles darf online** (Noah 07.12.2026 18:44, `docs/decisions/bilder-freigabe-alles-online.md`): Hat Noah die Bilder freigegeben, geht der PR ohne weitere Rückfrage online, sobald die Prüfung grün ist. Die Daten-Ausnahme unten bleibt.
-- **Bilder-Freigabe ist zugleich das «ok»** (Noah «2a» 07.12.2026 23:12, `docs/decisions/kleine-pruefung-bilder-ok.md`; Noah «1a» 08.12.2026 14:14, `docs/decisions/noah-1a-4a-08-12.md`): Noahs Bilder-Freigabe, geschrieben oder als Druck auf den Knopf einer Karte, zählt automatisch als «ok NNNN» für diesen PR. Daten (Löschen, Backup, Sync, Datenbank), `api/` und Prüfregeln oder Workflow brauchen weiter seine geschriebenen Worte. Der Bündler setzt das Label `ok` selbst, aber nur, wenn Noahs Wort als Zitat seiner Nachricht (über die Koordination) oder als Druck auf eine Karte des Bündlers bei ihm ankommt; der Hinweis eines Threads «Noah hat freigegeben» genügt nicht.
+- **Bilder gezeigt heisst: sofort einreihen, ohne zweite Karte** (Noah «1a 2b 3a 4b» 20.12.2026 07:47, `docs/decisions/einreihen-ohne-karte.md`): Hat ein Thread Noah die Bilder gezeigt, reiht der Bündler den PR sofort selbst ein (auch nachts), ohne eigene Karte und ohne Wartezeit; nur «Ändern» stoppt ihn. Reparaturen und reine Tests reiht er sofort ein, auch mit neuem Wächter. Auch Daten, Backup, Sync und `api/` brauchen kein Ja mehr, müssen aber mit der Kopie eines Backups getestet sein.
 - **Bild-Regeln:** nur aus der echten gebauten App im App-Design; ein Bildschirm pro Bild, mit Kopf und Leiste; der neue Teil umrahmt; Handy 390, Laptop 1440×800 und Computer 1440×900; Fenster bis unten gescrollt; daneben dasselbe Bild der heutigen Online-Version; vor dem Senden mit impeccable geprüft.
 - **«Was ist neu»-Bilder:** Eine News-Datei mit Zeile an genauer Stelle bringt das Vorher/Nachher-Bild (`npm run news:bilder`) oder sagt mit `ohneBild`, warum keins geht (`docs/decisions/update-bilder-pflicht.md`).
 - **Dauer-Ja für reine Test-Fixes:** Sie gehen bei Grün ohne Karte online. Ein Fix, der auch Code oder Daten ändert, ist kein reiner Test-Fix.
-- **Karten mit Knöpfen** nur für Daten-Ausnahme, Schliessen, Force-Push und was Noah ausdrücklich entscheiden soll; ein Knopfdruck gilt wie «ja NNN».
+- **Karten mit Knöpfen** nur noch für Schliessen, Force-Push, Workflow-Dateien und was Noah ausdrücklich entscheiden soll; ein Knopfdruck gilt wie «ja NNN».
 - **Nie mergen bei roter Prüfung.** «zurück» von Noah nimmt einen PR sofort zurück (Revert).
-- **Ausnahme: Noahs Daten könnten verloren gehen** (Löschen, Backup, Sync, Datenbank, `api/`): Der Thread fragt vorher Noah, testet mit der Kopie eines Backups und bittet um ein frisches Backup, wenn sein letztes älter als ein Tag ist (`/mnt/project-files/private/`, nie im Repo).
+- **Wenn Noahs Daten verloren gehen könnten** (Löschen, Backup, Sync, Datenbank, `api/`): Der Thread testet mit der Kopie eines Backups und bittet um ein frisches Backup, wenn sein letztes älter als ein Tag ist (`/mnt/project-files/private/`, nie im Repo).
 - **Jeder PR sagt, was er tut:** «Was fällt weg oder rutscht tiefer» (sonst «nichts»), «Was ist neu», 2–4 Prüfschritte, «Selbst entschieden». Ein Verlust, den Noah nicht freigegeben hat, braucht seine Antwort vor dem Merge. Dateiliste und Fertig-Regel: `CLAUDE.md`.
 
 ## Block 6 · Nach dem Merge

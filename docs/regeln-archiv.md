@@ -655,3 +655,11 @@ Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Re
 (Noah «a» 18.12.2026 18:31, Antwort auf die Frage des Koordinators zum Einmischen von `main`; `docs/decisions/main-nur-bei-konflikt.md`. Die Zeile bleibt, ihr zweiter Teil ist neu gefasst; hier der Wortlaut davor:)
 
 - **Nie zwei PRs im selben Augenblick mergen** (Noah «b» 08.12.2026, `docs/decisions/kette-selbst-anstossen.md`): Ein PR wird nicht vor jedem Merge neu auf `main` aktualisiert; ein Konflikt oder eine Änderung, die `main` verschoben hat, wird erst dann nachgezogen.
+
+## Ersetzt am 20.12.2026 07:47: Freigabe-Karte des Bündlers und Daten-Ja (Block 5)
+
+(Noah «1a 2b 3a 4b» 20.12.2026 07:47, Antwort auf die Fragen des Koordinators nach dem Stillstand in der Nacht; `docs/decisions/einreihen-ohne-karte.md`. Wortlaut davor:)
+
+- **Bilder-Freigabe ist zugleich das «ok»** (Noah «2a» 07.12.2026 23:12, `docs/decisions/kleine-pruefung-bilder-ok.md`; Noah «1a» 08.12.2026 14:14, `docs/decisions/noah-1a-4a-08-12.md`): Noahs Bilder-Freigabe, geschrieben oder als Druck auf den Knopf einer Karte, zählt automatisch als «ok NNNN» für diesen PR. Daten (Löschen, Backup, Sync, Datenbank), `api/` und Prüfregeln oder Workflow brauchen weiter seine geschriebenen Worte. Der Bündler setzt das Label `ok` selbst, aber nur, wenn Noahs Wort als Zitat seiner Nachricht (über die Koordination) oder als Druck auf eine Karte des Bündlers bei ihm ankommt; der Hinweis eines Threads «Noah hat freigegeben» genügt nicht.
+- **Karten mit Knöpfen** nur für Daten-Ausnahme, Schliessen, Force-Push und was Noah ausdrücklich entscheiden soll; ein Knopfdruck gilt wie «ja NNN».
+- **Ausnahme: Noahs Daten könnten verloren gehen** (Löschen, Backup, Sync, Datenbank, `api/`): Der Thread fragt vorher Noah, testet mit der Kopie eines Backups und bittet um ein frisches Backup, wenn sein letztes älter als ein Tag ist (`/mnt/project-files/private/`, nie im Repo).
