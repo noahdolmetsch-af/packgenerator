@@ -31,7 +31,7 @@ test('Touren b: a rule that held for one tour asks whether it stays', async ({ p
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const T = await openHome(page, context, info, { data: data() });
-  await page.goto('./#/blocks');
+  await page.goto('./#/blocks/automatik'); // «Packvorlagen auffindbar» Schritt 5: the rules live under «Automatik»
   const card = page.locator('[data-rules-over]');
   await expect(card).toContainText(T('Should the rule stay?'));
   await expect(card.locator('[data-rule-over="rain"]')).toContainText(T('held only for {trip}', { trip: 'test_data_gtp_ Jura' }));

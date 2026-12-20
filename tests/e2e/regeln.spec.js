@@ -108,12 +108,12 @@ test('RE1: one rain limit, Pack names it and the rain jacket, a new limit counts
   const hint = main.locator('[data-rain-limit]');
   await expect(hint).toBeVisible();
   await expect(hint).toContainText(T('Rain from {limit} %', { limit: RAIN_LIMIT }));
-  await expect(hint.getByRole('link', { name: T('Change rule') })).toHaveAttribute('href', '#/blocks');
+  await expect(hint.getByRole('link', { name: T('Change rule') })).toHaveAttribute('href', '#/blocks/automatik');
   expect(await noSideways(page)).toBeLessThanOrEqual(0);
   await shot(page, info, 'packen-bausteine');
 
-  // Bausteine › Regen: the box says the limit counts everywhere
-  await page.goto('./#/blocks');
+  // Automatik › Regen («Packvorlagen auffindbar» Schritt 5: where «Regel ändern» leads): the box says the limit counts everywhere
+  await page.goto('./#/blocks/automatik');
   const rainRow = main.locator('button.sitrow', { has: page.locator('#blk-rain') });
   // Impeccable 0.174: empty blocks wait in a fold «n leere Bausteine»; open it when Regen is in there
   // the fold builds its cards only when opened (Tempo-Runde 4), so open it first

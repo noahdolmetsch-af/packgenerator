@@ -52,7 +52,7 @@ describe('the pages under each place', () => {
     expect(placeOf(pageOf('#/trips'))).toBe('trips');
     expect(tabOf('trips', '#/trips/dreams')).toBe('dreams');
     // V5 (Noah 21.11.2026): Material is the tab «Material» of Velos und Material, its pages are chips
-    for (const [h, tab, chip] of [['#/gear?tab=weigh', 'gear', 'all'], ['#/favorites', 'gear', 'all'], ['#/wardrobe', 'gear', 'clothes'], ['#/blocks/check', 'sets', 'blocks'], ['#/gear?view=wish', 'gear', 'wish'], ['#/gear?view=never', 'gear', 'all'], ['#/gear/supplies', 'gear', 'supplies'], ['#/gear/lend', 'gear', 'lend'], ['#/equipment', 'gear', 'sets'], ['#/pack/templates?von=mitnehmen', 'sets', 'templates'], ['#/blocks', 'sets', 'blocks'], ['#/bikes', 'bikes', 'overview'], ['#/bikes?tab=rig', 'bikes', 'rig'], ['#/bikes?tab=compare', 'bikes', 'fit'], ['#/bikes?tab=care', 'care', 'care'], ['#/care', 'care', 'care'], ['#/bikes?tab=shop', 'care', 'shop']]) {
+    for (const [h, tab, chip] of [['#/gear?tab=weigh', 'gear', 'all'], ['#/favorites', 'gear', 'all'], ['#/wardrobe', 'gear', 'clothes'], ['#/blocks/check', 'sets', 'blocks'], ['#/gear?view=wish', 'gear', 'wish'], ['#/gear?view=never', 'gear', 'all'], ['#/gear/supplies', 'gear', 'supplies'], ['#/gear/lend', 'gear', 'lend'], ['#/equipment', 'gear', 'sets'], ['#/pack/templates?von=mitnehmen', 'sets', 'templates'], ['#/blocks', 'sets', 'blocks'], ['#/blocks/automatik', 'sets', 'auto'], ['#/bikes', 'bikes', 'overview'], ['#/bikes?tab=rig', 'bikes', 'rig'], ['#/bikes?tab=compare', 'bikes', 'fit'], ['#/bikes?tab=care', 'care', 'care'], ['#/care', 'care', 'care'], ['#/bikes?tab=shop', 'care', 'shop']]) {
       expect(tabOf('bikes', h), h).toBe(tab);
       expect(subOf('bikes', h)?.key, h).toBe(chip);
     }
