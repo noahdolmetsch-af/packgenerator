@@ -1,6 +1,6 @@
 # Ruhe-Tage: die App fragt nach und lernt
 
-PR #… · 19.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» (Thread «Meditation merkt, wann Ruhe guttut»), Schritt 2 von 2; Noah 19.12.2026 22:24 «kannst du damit schon beginnen?»
+PR #… · 20.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» (Thread «Meditation merkt, wann Ruhe guttut»), Schritt 2 von 2; Noah 19.12.2026 22:24 «kannst du damit schon beginnen?»
 
 ## Was ist neu
 - Am Morgen nach einem Ruhe-Tag mit Meditation fragt die Karte «Für heute» einmal «Gestern: «Atem 3», 3 Min. Ruhe. Hat es geholfen?» mit «Ja» und «Eher nicht» (Rückgängig in der Meldung). Was laut deinen Antworten nicht geholfen hat, schlägt die App danach zuletzt vor.
@@ -13,14 +13,14 @@ PR #… · 19.12.2026 · Auftrag: Noah «1a 2a 3a 4b 5b» (Thread «Meditation m
 ## Selbst entschieden
 - Prüfregel: die Seite erklärt sich selbst (eine Frage, zwei Antworten), nichts kommt dazu (eine Zeile in der bestehenden Karte, eine Zeile pro Anlass im bestehenden «Was dir hilft»), nichts wird schlechter (ohne Ruhe-Tag bleibt alles gleich).
 - Die Erinnerung kennt nur, was beim Planen der Erinnerungen schon feststeht (aktive Woche, oder der Tag stand schon auf der Karte); eine kurze Nacht desselben Morgens kommt zu spät dafür.
-- Die Frage und die Rechnung für die Erinnerung laden mit `import()` (der Start ist bei 4,98 von 5,0 MB).
+- Die Frage und die Rechnung für die Erinnerung laden mit `import()` (der Start bleibt klein: 4,81 von 5,1 MB).
 - Fertig-Regel: keine neue Seite, keine neue Funktion in `features.js` (Ausbaustufe von «Für heute» und dem Rückblick).
 
 ## Entscheide (eigene Datei `docs/decisions/ruhe-vorschlag.md`)
 - Schritt 2 ergänzt.
 
 ## Stand im Plan
-- Später: die geführten Übungen aus Hören (`GUIDED`) als Vorschläge, sobald sie da sind.
+- Als Nächstes (Schritt 3): die geführten Übungen aus Hören (`GUIDED`, seit dem Hören-Ausbau online) als Vorschläge an Ruhe-Tagen.
 
 ## Prüfschritte (nach dem Merge auf der echten Seite)
 1. Am Morgen nach einem Ruhe-Tag, an dem du meditiert hast, Heute öffnen: die Karte fragt «Hat es geholfen?»; «Ja» tippen, die Zeile ist weg.
