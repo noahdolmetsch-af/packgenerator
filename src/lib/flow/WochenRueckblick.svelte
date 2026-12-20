@@ -60,6 +60,9 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   import GoalCheck from '../compass/GoalCheck.svelte'; // Paket N #1047: «Wie läuft's?» for your goals, this week only
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { stravaName } from '../stravanames.js';
+  import { ops } from '../bedienung.svelte.js'; // «Deine Woche als Geschichte» (UX mutiger, Probe 4): a trial behind its switch
+  import { wantsStory, withoutStory } from '../woche/geschichte.js';
+  import { BookOpen } from '@lucide/svelte';
 
   // week: the Monday the page's one period switch shows (Auswerten › Woche); without it the week of ?w= or the default
   // between: something that asks for an answer (a snippet), between «This week» and «More on it»
@@ -88,6 +91,18 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   const share = $derived(data?.weekData ? weekShareOf(data.weekData, monday, today) : null); // «x von y geplanten Einheiten», the one place wochenzahlen.js
 
   let whereOpen = $state(false);
+  /* «Deine Woche als Geschichte» (UX mutiger, Probe 4, Noah «1-5a» 19.12.2026): the week as about five pictures over this page;
+     the week card on Heute opens it with ?geschichte (woche/geschichte.js), the button in the head any time */
+  let storyOpen = $state(typeof location !== 'undefined' && wantsStory(location.hash));
+  function closeStory() {
+    storyOpen = false;
+    if (typeof location === 'undefined' || !wantsStory(location.hash)) return;
+    try {
+      history.replaceState(history.state, '', withoutStory(location.hash));
+    } catch {
+      /* the address stays */
+    }
+  }
   const monday = $derived(week ?? weekParam(params.get('w'), today));
   const sunday = $derived(shiftDay(monday, 6));
   const fmt = (d, o) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', ...o });
@@ -229,7 +244,11 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
     <h2 id="wr-title" class="wr-h">{running ? t('This week') : t('Week {n}', { n: isoWeek(monday) })}</h2>
     <p class="wlabel num" data-week={monday}>{t('Wk {n}', { n: isoWeek(monday) })} · {range}{#if running}{' · '}{t('until today')}{/if}</p>
     {#if detail}<div class="dg" data-wr-detail><Seg options={LEVEL_NAMES} value={levelNow()} onchange={setDetail} label={t('Level of detail')} small /></div>{/if}
+    {#if ops.wochengeschichte && data}<button type="button" class="wg-open" onclick={() => (storyOpen = true)} data-wg-open><BookOpen size={16} aria-hidden="true" />{t('Your week as a story')}</button>{/if}
   </header>
+  {#if storyOpen && data}
+    {#await import('../woche/WocheGeschichte.svelte') then g}<g.default {data} {monday} {today} onclose={closeStory} />{/await}
+  {/if}
 
   {#if running}<GoalCheck link />{/if}
 
@@ -427,6 +446,21 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   .dg {
     margin-top: var(--sp-2);
     max-width: 22rem;
+  }
+  .wg-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    min-height: var(--tap);
+    margin-top: var(--sp-2);
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 600 var(--fs-small) var(--font-body);
+    cursor: pointer;
   }
   .mini {
     display: flex;

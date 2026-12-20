@@ -25,7 +25,7 @@ export const BUCKET_KM = 5;
 export const PER_BUCKET = { sit: 8, shop: 4, fountain: 6 };
 export const FOUNTAIN_M = 250; // a fountain is only a stop when it is almost on the way
 export const OUT_MAX = 1500; // places one piece may answer (a town centre has a few hundred)
-export const VERSION = 3; // 2: shops and fountains; 3: asked in pieces and kept over the whole tour (an older kept answer is shown but asked again)
+export const VERSION = 4; // 2: shops and fountains; 3: asked in pieces and kept over the whole tour; 4: the village of a place (an older kept answer is shown but asked again)
 export const GAP_KM = 15; // a stretch without a stop that is worth a word
 
 // the kinds a person chooses (Noah «2a» 06.12.2026): restaurant, café, hut, shop or bakery, fountain
@@ -78,7 +78,8 @@ export function parseFood(json, line, totalKm, { reach = ROUND_M } = {}) {
     const { km, off } = projectKm(line, lat, lon, totalKm);
     if (off > (kind === 'hut' ? HUT_M : kind === 'fountain' ? FOUNTAIN_M + 50 : reach + 50)) continue;
     const alt = Number(tags.ele);
-    out.push({ id, src: 'osm', kind, name, lat: r5(lat), lon: r5(lon), km, off, open: String(tags.opening_hours ?? '').trim(), phone: String(tags.phone ?? tags['contact:phone'] ?? '').trim(), web: String(tags.website ?? tags['contact:website'] ?? '').trim(), alt: Number.isFinite(alt) ? Math.round(alt) : null });
+    const town = String(tags['addr:city'] ?? tags['addr:place'] ?? tags['addr:village'] ?? tags['addr:hamlet'] ?? '').trim();
+    out.push({ id, src: 'osm', kind, name, lat: r5(lat), lon: r5(lon), km, off, open: String(tags.opening_hours ?? '').trim(), phone: String(tags.phone ?? tags['contact:phone'] ?? '').trim(), web: String(tags.website ?? tags['contact:website'] ?? '').trim(), alt: Number.isFinite(alt) ? Math.round(alt) : null, ...(town ? { town } : {}) });
   }
   out.sort((a, b) => a.km - b.km || a.id.localeCompare(b.id));
   const kept = [];
@@ -408,14 +409,14 @@ export const closedStars = (stops = [], isStar = () => false) => starredStops(st
 const STATE_RANK = { open: 0, unknown: 1, closed: 2 };
 /**
  * The places the closed list shows: at most n, spread over the stretch from `from` to `to` (km). The stretch is cut into n equal parts and
- * each part gives its best place (a star first, then a thumb up, open when you get there, a place to sit before a shop, the nearest to the line);
+ * each part gives its best place (a star first, then a thumb up, open when you get there, good for coffee or lunch, a place to sit before a shop, the nearest to the line);
  * parts without a place leave their turn to the places farthest from the ones taken. → the places, by km. With n or fewer places: all of them.
  */
-export function spreadPick(list = [], n = 6, from = 0, to = null, { isStar = () => false, liked = () => false } = {}) {
+export function spreadPick(list = [], n = 6, from = 0, to = null, { isStar = () => false, liked = () => false, fits = () => false } = {}) {
   if (list.length <= n) return [...list];
   const end = Number.isFinite(to) && to > from ? to : Math.max(...list.map((s) => s.km));
   const size = Math.max(1e-6, (end - from) / n);
-  const rank = (s) => [isStar(s) ? 0 : 1, liked(s) ? 0 : 1, STATE_RANK[s.state] ?? 1, SIT.includes(s.kind) ? 0 : 1, s.off ?? 0, s.km];
+  const rank = (s) => [isStar(s) ? 0 : 1, liked(s) ? 0 : 1, STATE_RANK[s.state] ?? 1, fits(s) ? 0 : 1, SIT.includes(s.kind) ? 0 : 1, s.off ?? 0, s.km];
   const byRank = (a, b) => {
     const x = rank(a);
     const y = rank(b);
@@ -438,4 +439,79 @@ export function spreadPick(list = [], n = 6, from = 0, to = null, { isStar = () 
     picked.push(rest.splice(at, 1)[0]);
   }
   return picked.sort((a, b) => a.km - b.km);
+}
+
+
+// ---- step 2 (Noah «1-5a» 20.12.2026): villages, coffee and lunch, the strip, the warning before a long stretch ----
+
+/** A village (Noah «1a»): places that follow each other on the way at most CLUSTER_GAP_KM apart, at least CLUSTER_MIN of them, over at most CLUSTER_SPAN_KM. */
+export const CLUSTER_GAP_KM = 0.8;
+export const CLUSTER_MIN = 3;
+export const CLUSTER_SPAN_KM = 2.5;
+/**
+ * The list in units: a place alone, or a village of several places close together. → [{ key, places, km, from, to, town }] by km.
+ * town: the name most places of the village carry in their address (OpenStreetMap), else ''.
+ */
+export function clustersOf(list = [], { gap = CLUSTER_GAP_KM, min = CLUSTER_MIN, span = CLUSTER_SPAN_KM } = {}) {
+  const sorted = [...list].sort((a, b) => a.km - b.km);
+  const runs = [];
+  for (const s of sorted) {
+    const run = runs.at(-1);
+    if (run && s.km - run.at(-1).km <= gap && s.km - run[0].km <= span) run.push(s);
+    else runs.push([s]);
+  }
+  const out = [];
+  for (const run of runs) {
+    if (run.length >= min) out.push(unitOf(run));
+    else for (const s of run) out.push(unitOf([s]));
+  }
+  return out;
+}
+function unitOf(places) {
+  const n = {};
+  for (const p of places) if (p.town) n[p.town] = (n[p.town] ?? 0) + 1;
+  const town = Object.entries(n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? '';
+  return { key: places.length > 1 ? `v:${places[0].id}` : String(places[0].id), places, km: places[0].km, from: places[0].km, to: places.at(-1).km, town };
+}
+
+/**
+ * Coffee or lunch (Noah «2a»): a place to sit down where you arrive between LUNCH_FROM and LUNCH_TO is good for lunch; one you reach after
+ * COFFEE_FROM to COFFEE_TO hours of riding (of that day) is good for a coffee (a café, a hut, a restaurant or a bakery). → 'lunch' | 'coffee' | null.
+ * arriveMin: the minute of the day you get there; hours: the riding hours from the start of the day. A place closed when you come fits nothing.
+ */
+export const LUNCH_FROM = 11 * 60 + 30;
+export const LUNCH_TO = 13 * 60 + 30;
+export const COFFEE_FROM = 1.5;
+export const COFFEE_TO = 2.5;
+export function fitOf(s, arriveMin, hours) {
+  if (!s || s.state === 'closed' || s.kind === 'fountain') return null;
+  if (SIT.includes(s.kind) && arriveMin >= LUNCH_FROM && arriveMin <= LUNCH_TO) return 'lunch';
+  if (hours >= COFFEE_FROM && hours <= COFFEE_TO) return 'coffee';
+  return null;
+}
+
+/**
+ * The strip (Noah «3a»): the tour in equal parts, each with its places. → [{ i, a, b, places }]. Between 4 and 10 parts of about 8 km.
+ * from/to: the km of the stretch (the whole tour).
+ */
+export function stripOf(list = [], from = 0, to = 0) {
+  const len = Math.max(0, to - from);
+  if (!(len > 0)) return [];
+  const n = Math.max(4, Math.min(10, Math.round(len / 8)));
+  const size = len / n;
+  return Array.from({ length: n }, (_, i) => {
+    const a = r1(from + i * size);
+    const b = r1(i === n - 1 ? to : from + (i + 1) * size);
+    return { i, a, b, places: list.filter((s) => s.km >= (i === 0 ? -Infinity : from + i * size) && (i === n - 1 ? true : s.km < from + (i + 1) * size)) };
+  });
+}
+
+/**
+ * The warning rows (Noah «5a»): every stretch of at least `min` km without an open place for a bite, with the last place before it.
+ * usable: the places for a bite that are not closed when you come; from/to: the km of the stretch (a day). → [{ fromKm, toKm, km, last }] by km.
+ */
+export function gapRowsOf(usable = [], from = 0, to = 0, min = GAP_KM) {
+  return gapsOf(usable.filter((s) => s.km > from && s.km <= to), to, min, from)
+    .map((g) => ({ ...g, last: g.fromKm > from ? [...usable].filter((s) => s.km <= g.fromKm + 0.05).sort((a, b) => b.km - a.km)[0] ?? null : null }))
+    .sort((a, b) => a.fromKm - b.fromKm);
 }
