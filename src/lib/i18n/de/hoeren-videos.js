@@ -48,4 +48,15 @@ export default {
   'Keep «{what}» under My videos': '«{what}» unter Meine Videos behalten',
   'Already under «My videos»': 'Steht schon unter «Meine Videos»',
   'Keeps the video under «My videos»': 'Behält das Video unter «Meine Videos»',
+  // Video-Vorschläge an der Tour und bei der Velopflege (Noah 20.12.2026 «3a»)
+  'Videos: {what}': 'Videos: {what}',
+  'Bikepacking tips': 'Tipps fürs Bikepacking',
+  'Ski touring tips': 'Tipps für Skitouren',
+  'Hiking tips': 'Tipps fürs Wandern',
+  'Bike tour tips': 'Tipps für Velotouren',
+  'Video: how to, {part}': 'Video: so geht’s, {part}',
+  'More in Hören ›': 'Mehr in Hören ›',
+  'YouTube has answered enough for today.': 'YouTube hat für heute genug geantwortet.',
+  'No connection right now.': 'Gerade keine Verbindung.',
+  'YouTube has no video for this right now.': 'YouTube hat dazu gerade kein Video.',
 };

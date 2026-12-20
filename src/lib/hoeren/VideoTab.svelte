@@ -5,6 +5,7 @@
    * the name and Delete with Undo in their «…»), «Video podcasts» for the topics of Hören, and «Search on YouTube» (links that open YouTube).
    * A video and the player of Hören never play together: a video pauses the player, the player closes the video.
    * Rules: videos.js; the directory: videos-api.js. st: the state of Hören; onput(next): saves it; this part offers the Undo.
+   * hash: the address; `yt=<word>` (from the tour or the bike care, ytthemen.js videosHref) puts that word first among the suggestions.
    */
   import { untrack } from 'svelte';
   import { Search, Plus, X, ExternalLink, WifiOff } from '@lucide/svelte';
@@ -21,8 +22,9 @@
   import { ytOf, looksLikeYoutube, newVideo, withVideo, withVideoRenamed, withoutVideo, ytStage, podStage, ytSearchUrl, videoTopics } from './videos.js';
   import { topicVideos, findVideoEpisodes } from './videos-api.js';
   import { ytSuggest, asVideo } from './yt-api.js';
+  import { termFromHash } from './ytthemen.js';
 
-  let { st, onput } = $props();
+  let { st, onput, hash = '' } = $props();
   const mine = $derived(st.videos ?? []);
   const topics = $derived(videoTopics(st));
 
@@ -54,10 +56,12 @@
     untrack(() => loadTopics(false));
   });
   // suggestions from YouTube (with Noah's key on the server): one topic at a time, the first one at the start
+  const fromHash = $derived(termFromHash(hash));
+  const ytTopics = $derived(fromHash ? [{ id: 'asked', name: fromHash, term: fromHash }, ...topics] : topics);
   let ytTopic = $state('');
   let yt = $state.raw(null); // { items, state } of the chosen topic, null while it loads
   let ytTick = $state(0); // «Try again»
-  const ytTerm = $derived(topics.find((x) => x.id === ytTopic)?.term ?? topics[0]?.term ?? '');
+  const ytTerm = $derived(ytTopics.find((x) => x.id === ytTopic)?.term ?? ytTopics[0]?.term ?? '');
   $effect(() => {
     const term = ytTerm;
     void ytTick;
@@ -194,12 +198,12 @@
     {/if}
   </Section>
 
-  {#if yt?.state !== 'off' && topics.length}
+  {#if yt?.state !== 'off' && ytTopics.length}
     <div data-videos-suggest>
       <Section title={t('From YouTube for you')} sub={t('Suggestions for the topics of Hören, found with your own key')}>
         <ul class="chips" data-videos-suggest-topics>
-          {#each topics as x, i (x.id)}
-            <li><button type="button" class="chip" class:on={(ytTopic || topics[0]?.id) === x.id} aria-pressed={(ytTopic || topics[0]?.id) === x.id} onclick={() => (ytTopic = x.id)} data-suggest-topic={x.id}>{x.name}</button></li>
+          {#each ytTopics as x (x.id)}
+            <li><button type="button" class="chip" class:on={(ytTopic || ytTopics[0]?.id) === x.id} aria-pressed={(ytTopic || ytTopics[0]?.id) === x.id} onclick={() => (ytTopic = x.id)} data-suggest-topic={x.id}>{x.name}</button></li>
           {/each}
         </ul>
         {#if !yt}
