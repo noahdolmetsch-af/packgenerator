@@ -482,6 +482,7 @@ import hoerenbuecher from './hoeren-buecher.js'; // «Hören» › Hörbücher (
 import hoerenvideos from './hoeren-videos.js'; // «Hören» › Videos (Noah 19.12.2026)
 import hoerenuebungen from './hoeren-uebungen.js'; // «Hören» › Übungen (Noah 19.12.2026)
 import hoerenoffline from './hoeren-offline.js'; // «Hören»: Für die Fahrt und Offline hören (Noah 20.12.2026)
+import hoerenfavoriten from './hoeren-favoriten.js'; // «Hören» › Favoriten (Noah 20.12.2026)
 
 // Paket M «Aus Touren lernen» and «Neuland»
 import lernen from './lernen.js';
@@ -1034,6 +1035,7 @@ const ORDERED = [
   hoerenvideos,
   hoerenuebungen,
   hoerenoffline,
+  hoerenfavoriten,
   lernen,
   lernenquiz,
   lernenrueckschau,

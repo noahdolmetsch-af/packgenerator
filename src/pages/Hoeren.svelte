@@ -43,6 +43,8 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   import BuecherTab from '../lib/hoeren/BuecherTab.svelte';
   import VideoTab from '../lib/hoeren/VideoTab.svelte';
   import UebungenTab from '../lib/hoeren/UebungenTab.svelte';
+  import FavoritenTab from '../lib/hoeren/FavoritenTab.svelte';
+  import { favCounts } from '../lib/hoeren/favoriten.js';
   import AufDemHandy from '../lib/hoeren/AufDemHandy.svelte';
   import { OFFLINE_KEY, indexOf } from '../lib/hoeren/offline.js';
   import ReiterLinks from '../lib/ui/ReiterLinks.svelte';
@@ -83,7 +85,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     }
   }
   $effect(() => {
-    if (loaded && tab === 'podcasts') untrack(() => load(false));
+    if (loaded && (tab === 'podcasts' || (tab === 'favoriten' && st.favs.length))) untrack(() => load(false));
   });
   // a show or search word changed in the window is asked for when the window closes: ask again only then
   let lastAsk = '';
@@ -103,12 +105,15 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   });
-  const TAB_KEYS = ['podcasts', 'radio', 'videos', 'buecher', 'uebungen'];
+  const TAB_KEYS = ['favoriten', 'podcasts', 'radio', 'videos', 'buecher', 'uebungen'];
   const tab = $derived.by(() => {
     const m = hash.match(/[?&]tab=([a-z]+)/);
     return m && TAB_KEYS.includes(m[1]) ? m[1] : 'podcasts';
   });
+  // «Favoriten» (Noah 20.12.2026 «einen Ort schaffen, an dem die Favoriten landen»): first, with the number of favourites; Podcasts stays the start
+  const favN = $derived(favCounts(st).all);
   const tabs = $derived([
+    { key: 'favoriten', name: favN ? t('Favourites ({n})', { n: favN }) : t('Favourites'), href: '#/hoeren?tab=favoriten' },
     { key: 'podcasts', name: t('Podcasts'), href: '#/hoeren' },
     { key: 'radio', name: t('Radio'), href: '#/hoeren?tab=radio' },
     { key: 'videos', name: t('Videos'), href: '#/hoeren?tab=videos' },
@@ -172,17 +177,19 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
 
 <div class="hoeren">
   <PageHead title={t('Listen|place')} text={t('Podcasts for the topics of your app, live radio, videos, free audiobooks and guided exercises. Everything plays right here.')} />
-  <ReiterLinks options={tabs} value={tab} label={t('What to listen to')} />
+  <div class="tabs6"><ReiterLinks options={tabs} value={tab} label={t('What to listen to')} /></div>
 
   <PlayerCard />
   {#if tab === 'podcasts'}<AufDemHandy off={offline} />{/if}
 
-  {#if tab === 'radio'}
+  {#if tab === 'favoriten'}
+    {#if loaded}<FavoritenTab {st} onput={(v) => save(v)} {rows} {saved} favEps={favs} loading={!cache && !failed && st.favs.length > 0} />{:else}<Skeleton kind="list" rows={5} />{/if}
+  {:else if tab === 'radio'}
     {#if loaded}<RadioTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'videos'}
-    {#if loaded}<VideoTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
+    {#if loaded}<VideoTab {st} onput={(v) => save(v)} {hash} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'uebungen'}
-    <UebungenTab {hash} />
+    <UebungenTab {hash} {st} onput={(v) => save(v)} />
   {:else if tab === 'buecher'}
     {#if loaded}<BuecherTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if !loaded || (!cache && !failed)}
@@ -244,6 +251,12 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
 {#if sheet}<ThemenSheet {st} onsave={save} onclose={() => (sheet = false)} />{/if}
 
 <style>
+  /* six tabs (Favoriten 20.12.2026): on the phone three and three, not five and one alone */
+  @media (max-width: 719px) {
+    .tabs6 :global(.rl > a) {
+      flex-basis: 30%;
+    }
+  }
   .hoeren {
     display: grid;
     gap: var(--sp-4);
