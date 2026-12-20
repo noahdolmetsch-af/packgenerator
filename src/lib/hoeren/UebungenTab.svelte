@@ -17,15 +17,11 @@
   import { ue, startExercise, pauseExercise, stopExercise, setVoice, canSpeak, ranSeconds } from './uebung.svelte.js';
   import { hasMeditation, enterAsMeditation } from './uebung-med.js';
   import { isExFav, withExFav } from './favoriten.js';
-  import { offerDone } from '../ui/rename.svelte.js';
 
   let { hash = '', st = null, onput = null } = $props();
-  // the star keeps an exercise in the tab «Favourites» (Noah 20.12.2026, favoriten.js); with Undo
-  async function star(ex, on) {
-    if (!st || !onput) return;
-    const before = JSON.parse(JSON.stringify(st));
-    await onput(withExFav(st, ex.id, on));
-    offerDone(on ? t('«{what}» is now under Favourites.', { what: t(ex.name) }) : t('«{what}» is no longer under Favourites.', { what: t(ex.name) }), () => onput(before));
+  // the star keeps an exercise in the tab «Favourites» (Noah 20.12.2026, favoriten.js); a second tap takes it off again (nothing is deleted)
+  function star(ex, on) {
+    if (st && onput) onput(withExFav(st, ex.id, on));
   }
   const wanted = $derived.by(() => {
     const m = hash.match(new RegExp(`[?&]${PLAY_PARAM}=([\\w-]+)`));
