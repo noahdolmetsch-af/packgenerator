@@ -2,7 +2,8 @@
   // «Runden-Zeile» (Noah «3a» 20.12.2026, Thread «Wi gaht's + Datenanalyse»): ONE fixed line on top of Heute («Mittags-Runde: 5 Fragen warten ›») while a
   // round of «Wi gaht's?» is open; it leads to the round. When it stands, the single question under the greeting (FrageDesMoments) stays away.
   export const slot = 'gruss';
-  export const order = 0.5;
+  export const order = 8; // a free number for the guard test; the place is the one of orderOf
+  export const orderOf = () => 0.4; // under «Abschnitte», before the ski day (0.5) and the question of the moment
   export const show = (h) => h.ready && !h.emptyDevice;
 </script>
 
