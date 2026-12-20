@@ -258,12 +258,12 @@ export const SHARED_PARTS = [
     ],
     probe: /\.sheet\b|sheet-|daumen|form-foot/,
   },
-  { name: 'stil', files: [/^src\/app\.css$/], probe: null },
+  { name: 'stil', files: [/^src\/app\.css$/, /^src\/lib\/unterwegs\/handschuh\.css$/], probe: null },
 ];
 /** The Wächter that look at every page and window: they run with every shared part. */
 export const SHARED_WAECHTER = [
   'tests/e2e/fenster-nie-abgeschnitten.spec.js', 'tests/e2e/wege-waechter.spec.js', 'tests/e2e/a11y.spec.js',
-  'tests/e2e/daumen.spec.js', 'tests/e2e/seitengroesse.spec.js', 'tests/e2e/bedienregeln.spec.js', 'tests/e2e/dichte-waechter.spec.js',
+  'tests/e2e/daumen.spec.js', 'tests/e2e/seitengroesse.spec.js', 'tests/e2e/bedienregeln.spec.js', 'tests/e2e/dichte-waechter.spec.js', 'tests/e2e/kopfleiste-breite.spec.js',
 ];
 
 /**

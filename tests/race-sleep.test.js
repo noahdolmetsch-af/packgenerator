@@ -137,6 +137,8 @@ describe('1139 · hotels late', () => {
     expect(eveningTarget({ km: 100, now: msOf('2026-07-01T22:30'), kmh: 20 })).toMatchObject({ km: 120 });
     expect(isAfternoon(msOf('2026-07-01T12:00'))).toBe(true);
     expect(isAfternoon(msOf('2026-07-01T11:59'))).toBe(false);
+    expect(isAfternoon(msOf('2026-07-01T00:15'))).toBe(true); // after midnight you still look for a bed
+    expect(isAfternoon(msOf('2026-07-01T05:00'))).toBe(false);
   });
   it('the hotels near the target with the arrival and the reception', () => {
     const now = msOf('2026-07-01T15:00');

@@ -6,6 +6,7 @@
    * calls or writes by itself: a tap opens your phone or mail app.
    */
   import { Phone, Mail, Copy } from '@lucide/svelte';
+  import PlanB from './PlanB.svelte';
   import { eveningTarget, isAfternoon, hotelsToCall, langAt, lateText, telOf, LANG_NAME } from '../sleep.js';
   import { pointAt, hhmm } from '../race.js';
   import { t, num } from '../../i18n.svelte.js';
@@ -80,6 +81,7 @@
         {/each}
       </div>
     </div>
+    <PlanB {ctx} {target} {km} {now} open={!list.length} />
   {/if}
 </div>
 

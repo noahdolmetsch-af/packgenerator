@@ -12,19 +12,68 @@ self.addEventListener('push', (event) => {
     msg = { body: event.data ? event.data.text() : '' };
   }
   const base = self.registration.scope;
+  const url = typeof msg.url === 'string' && msg.url.startsWith('#/') ? msg.url : '#/';
   event.waitUntil(
     self.registration.showNotification(msg.title || 'Pack Generator', {
       body: msg.body || '',
       tag: msg.tag || undefined,
       icon: `${base}icons/app-192.png`,
       badge: `${base}icons/app-192.png`,
-      data: { url: typeof msg.url === 'string' && msg.url.startsWith('#/') ? msg.url : '#/' },
+      data: { url },
+      ...(url === MORNING_URL ? { actions: quickActions() } : {}),
     }),
   );
 });
 
+/*
+ * «Zwei Knöpfe in der Morgen-Mitteilung» (Noah «1-5a» 19.12.2026, Frage 2a, Thread «Lücken in meinen Daten erfassen»): the morning message
+ * (url #/check/morning, push/taeglich.js) carries «Gut» and «Müde». A tap on one keeps the battery of this morning (erholung.akku, 7 or 3 of 10)
+ * WITHOUT opening the app: it waits in the small database `pg-inbox` until the app opens and saves it like an answer in the strip
+ * (src/lib/push/inbox.js). The words follow the language of the phone (the worker cannot read the app's setting).
+ */
+const MORNING_URL = '#/check/morning';
+const INBOX_DB = 'pg-inbox';
+const QUICK = { 'akku-gut': 7, 'akku-muede': 3 };
+function quickActions() {
+  const de = String(self.navigator?.language ?? '').toLowerCase().startsWith('de');
+  return [
+    { action: 'akku-gut', title: de ? 'Gut' : 'Good' },
+    { action: 'akku-muede', title: de ? 'Müde' : 'Tired' },
+  ];
+}
+const p2 = (n) => String(n).padStart(2, '0');
+function stampNow() {
+  const d = new Date();
+  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+}
+function keepQuick(value) {
+  return new Promise((ok, bad) => {
+    const r = indexedDB.open(INBOX_DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('answers', { keyPath: 'id' });
+    r.onerror = () => bad(r.error);
+    r.onsuccess = () => {
+      const at = stampNow();
+      const tx = r.result.transaction('answers', 'readwrite');
+      tx.objectStore('answers').put({ id: `akku-${at.slice(0, 10)}`, qid: 'erholung.akku', value, at });
+      tx.oncomplete = () => (r.result.close(), ok());
+      tx.onerror = () => (r.result.close(), bad(tx.error));
+    };
+  });
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  if (event.action && QUICK[event.action]) {
+    event.waitUntil(
+      (async () => {
+        await keepQuick(QUICK[event.action]);
+        // an open app takes it at once
+        const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const w of wins) w.postMessage({ type: 'pg-inbox' });
+      })(),
+    );
+    return;
+  }
   const target = `${self.registration.scope}${event.notification.data?.url ?? '#/'}`;
   event.waitUntil(
     (async () => {
