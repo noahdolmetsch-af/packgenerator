@@ -398,6 +398,9 @@ test('S5 empty app, gear import step 1, merge, step 2, first trip', async ({ pag
     const dlg = page.locator('dialog[open]');
     await expect(dlg).toBeVisible();
     // v0.102.0 Design-Refresh P3: «Merge with …» moved into the last row «More» of the item window
+    // changed on purpose (Noah «1-5a» 20.12.2026): «More» sits under «Mehr Angaben»
+    const extra = dlg.locator('details[data-fold="extra"]');
+    if (!(await extra.evaluate((d) => d.open))) await extra.locator('> summary').click();
     const more = dlg.locator('details.fold[data-fold="more"]');
     if (!(await more.evaluate((d) => d.open))) await more.locator('> summary').click();
     await dlg.getByRole('button', { name: T('Merge with …') }).click();

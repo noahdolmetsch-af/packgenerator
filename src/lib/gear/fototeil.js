@@ -3,7 +3,7 @@
  * photo on the device (bar code, printed text) and only SUGGESTS: brand, model, item number, battery size,
  * category. Nothing is set that the person did not see; every field stays editable.
  * Pure functions, tested in tests/fototeil.test.js. The reading itself (BarcodeDetector, tesseract) lives
- * in FotoTeil.svelte, so this file has no browser parts.
+ * in fotolesen.js, so this file has no browser parts.
  */
 import { newItem } from '../gearimport.js';
 import { cleanCode, itemsWithCode } from '../tools/barcode.js';

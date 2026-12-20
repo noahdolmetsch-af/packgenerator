@@ -3,14 +3,14 @@
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
 import { tap, noSideways, rows, data, day } from './einzelideen-fixture.js';
+import { openRow } from './teil-fenster.js';
 
 test('Wish: borrow first, then a reasoned decision', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openHome(page, context, info, { data: data() });
   await page.goto('./#/gear?item=test_data_gtp_wish');
-  const fold = page.locator('details[data-fold="trial"]');
-  await fold.locator('summary').click();
+  const fold = await openRow(page.locator('dialog[open]'), 'trial'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   await fold.locator('[data-trial-from]').fill('test_data_gtp_ Verleih');
   await fold.locator('[data-trial-until]').fill(day(3));
   await tap(fold.locator('[data-trial-start]'), info);
