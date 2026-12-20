@@ -1,0 +1,9 @@
+# Einkehr: Dörfer, Kaffee und Mittag, Streifen, Warnzeile
+
+- 20.12.2026 15:31, Noah «1-5a» auf die fünf Fragen im Thread «Einkehr entlang der ganzen Strecke zeigen»: 1a Orte eines Dorfes bündeln, 2a Zeichen «Passt fürs Mittagessen» / «Passt für einen Kaffee», 3a Streifen mit einem Punkt je Ort (Tipp zeigt nur dieses Stück), 4a dieselbe Verteilung auch beim Planen, im Routenbuch und bei «Rast suchen» (eigener Schritt 3), 5a Warnzeile in der Liste vor einer langen Strecke ohne offenen Ort.
+- Selbst entschieden (Schritt 2, Tourenseite):
+  - Dorf = mindestens 3 Orte, die auf der Strecke höchstens 0,8 km auseinander liegen, über höchstens 2,5 km (`clustersOf`). Name aus der Adresse in OpenStreetMap (`addr:city`, `addr:place` …, die häufigste), sonst «Orte bei km …». Ein Dorf ist eine Zeile, die sich zu ihren Orten öffnet, und zählt in der verteilten Liste als ein Platz.
+  - Mittag = Ankunft 11:30 bis 13:30 an einem Ort zum Sitzen; Kaffee = 1,5 bis 2,5 h Fahrzeit (des Tages) an einem Ort zum Essen; ein Ort, der bei Ankunft zu ist, bekommt nichts (`fitOf`). Feste Zeiten statt gelernt: die App kennt deine Essenszeiten noch nicht; das kann später aus «Mein Tag» kommen. In der verteilten Liste kommen passende Orte nach Stern, «Gut» und «offen bei Ankunft» zuerst.
+  - Streifen: 4 bis 10 gleiche Stücke von etwa 8 km, Punkte grün (offen), rot (zu), grau (unbekannt), grösser bei Kaffee/Mittag; ein Stück ohne Ort ist rot gestrichelt. Tipp zeigt alle Orte dieses Stücks (ohne Verteilung), der Chip «km a–b · ganze Tour» holt alles zurück. Kein Speichern.
+  - Warnzeile ab der Lücke von 15 km (`GAP_KM`, wie «Längste Strecke ohne offene Einkehr»), nur bei «Zum Essen», an der Stelle in der Liste, wo die Lücke beginnt, mit dem letzten offenen Ort davor (`gapRowsOf`).
+  - Gemerkte Antworten Version 4 (die Adresse des Dorfes kommt neu mit), werden einmal neu gefragt.

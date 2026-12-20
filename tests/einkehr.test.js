@@ -1,7 +1,7 @@
 // Bereich: Packen
 // «Eine Einkehr unterwegs» der Tourvorschläge (Noah 06.12.2026): die Orte, die Lücken, die kurze Variante, das Merken. Erfundene Daten.
 import { describe, it, expect } from 'vitest';
-import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, starPlace, starredStops, closedStars, HUT_M, FAR_M, ROUND_M, farOnly, detourMin, loadFar, farKey, spreadCap, spreadPick, piecesOf, askPieces, SECTION_KM, BUCKET_KM, PER_BUCKET, VERSION } from '../src/lib/vorschlaege/einkehr.js';
+import { buildFoodQuery, kindOfTags, parseFood, hutsNear, mergeStops, gapsOf, gapsByDay, dayRanges, dayOfKm, reachInDay, climbTo, lineTo, variantsOf, reachHours, loadFood, cacheKey, winterMonth, suggestPicks, starPlace, starredStops, closedStars, HUT_M, FAR_M, ROUND_M, farOnly, detourMin, loadFar, farKey, spreadCap, spreadPick, piecesOf, askPieces, SECTION_KM, BUCKET_KM, PER_BUCKET, VERSION, clustersOf, fitOf, stripOf, gapRowsOf, LUNCH_FROM } from '../src/lib/vorschlaege/einkehr.js';
 import { fetchOverpass } from '../src/lib/route/pois.js';
 import { originalOf } from '../src/lib/vorschlaege/planen.js';
 
@@ -439,5 +439,48 @@ describe('over the whole way (Noah 20.12.2026: «vor allem Orte am Anfang der St
     expect(spreadPick(list.slice(0, 4), 6, 0, 44)).toHaveLength(4);
     const star = spreadPick(list, 6, 0, 44, { isStar: (s) => s.id === 'a7' }).map((s) => s.id);
     expect(star).toContain('a7');
+  });
+});
+
+describe('step 2 (Noah «1-5a» 20.12.2026): villages, coffee and lunch, the strip, the warning', () => {
+  const st = (id, km, extra = {}) => ({ id, km, kind: 'restaurant', off: 50, state: 'unknown', ...extra });
+  it('three or more places close together are one village, named after their address', () => {
+    const list = [st('a', 1), st('b', 1.3, { town: 'Fiktivdorf' }), st('c', 1.9, { town: 'Fiktivdorf' }), st('d', 2.2, { town: 'Nachbarort' }), st('e', 9), st('f', 9.4)];
+    const units = clustersOf(list);
+    expect(units.map((u) => u.places.length)).toEqual([4, 1, 1]);
+    expect(units[0].town).toBe('Fiktivdorf');
+    expect(units[0]).toMatchObject({ from: 1, to: 2.2, km: 1 });
+    expect(units[1].key).toBe('e');
+  });
+  it('a village never stretches over more than a few km', () => {
+    const chain = Array.from({ length: 12 }, (_, i) => st(`p${i}`, i * 0.7));
+    const units = clustersOf(chain);
+    expect(units.every((u) => u.to - u.from <= 2.5)).toBe(true);
+    expect(units.reduce((n, u) => n + u.places.length, 0)).toBe(12);
+  });
+  it('lunch between half past eleven and half past one at a place to sit, coffee after about two hours', () => {
+    expect(fitOf(st('a', 10), LUNCH_FROM + 30, 3)).toBe('lunch');
+    expect(fitOf(st('a', 10, { kind: 'shop' }), LUNCH_FROM + 30, 2)).toBe('coffee'); // a bakery is no lunch, but a coffee
+    expect(fitOf(st('a', 10), 10 * 60, 2)).toBe('coffee');
+    expect(fitOf(st('a', 10), 10 * 60, 1)).toBe(null);
+    expect(fitOf(st('a', 10, { state: 'closed' }), LUNCH_FROM + 30, 2)).toBe(null);
+    expect(fitOf(st('a', 10, { kind: 'fountain' }), LUNCH_FROM + 30, 2)).toBe(null);
+  });
+  it('the strip cuts the tour in parts of about 8 km, each with its places', () => {
+    const parts = stripOf([st('a', 1), st('b', 20), st('c', 44)], 0, 44);
+    expect(parts.length).toBe(Math.round(44 / 8));
+    expect(parts.reduce((n, p) => n + p.places.length, 0)).toBe(3);
+    expect(parts[0].a).toBe(0);
+    expect(parts.at(-1).b).toBe(44);
+    expect(parts.at(-1).places.map((s) => s.id)).toEqual(['c']);
+    expect(stripOf([], 0, 10)).toHaveLength(4);
+    expect(stripOf([], 0, 0)).toEqual([]);
+  });
+  it('the warning names the last open place before a long stretch, and the start', () => {
+    const rows = gapRowsOf([st('a', 20, { name: 'Café Fiktiv' }), st('b', 50)], 0, 60);
+    expect(rows.map((g) => [g.fromKm, g.toKm])).toEqual([[0, 20], [20, 50]]);
+    expect(rows[0].last).toBe(null);
+    expect(rows[1].last.name).toBe('Café Fiktiv');
+    expect(gapRowsOf([st('a', 5), st('b', 14)], 0, 20)).toEqual([]);
   });
 });
