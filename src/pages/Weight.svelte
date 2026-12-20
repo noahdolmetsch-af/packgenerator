@@ -24,7 +24,7 @@
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { db } from '../lib/db.js';
   import { weight, saveWeight } from '../lib/weight.svelte.js';
-  import { cleanKg, latestOf } from '../lib/weight.js';
+  import { cleanKg, latestOf, withWatch } from '../lib/weight.js';
   import TypoZeile from '../lib/typo/TypoZeile.svelte';
   import { mean7, wkgWeeks } from '../lib/weightcharts.js';
   import { phone } from '../lib/media.svelte.js';
@@ -34,9 +34,13 @@
   const today = localDay();
   const actsQ = liveQuery(() => readLite(db, (T) => T.toArray()));
   const entries = $derived(weight.entries);
-  const last = $derived(latestOf(entries));
+  // «Gewicht der Uhr» (Noah «1-5a» 19.12.2026): the weights of the Fitbit app or scale on days without your own entry, marked «Uhr»
+  const healthQ = liveQuery(() => db.healthDays.filter((h) => Number.isFinite(h?.weightKg) || Number.isFinite(h?.fitKg)).toArray());
+  const all = $derived(withWatch(entries, $healthQ ?? []));
+  const last = $derived(latestOf(all));
+  const watchOf = (day) => all.find((x) => x.day === day)?.src === 'watch';
   const short = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', day: 'numeric', month: 'short' });
-  const sub = $derived([last ? `${num(last.kg)} kg · ${short(last.day)}` : t('No entry yet'), t('only on this device')].join(' · '));
+  const sub = $derived([last ? `${num(last.kg)} kg · ${short(last.day)}${last.src === 'watch' ? ` · ${t('Watch|weight')}` : ''}` : t('No entry yet'), t('only on this device')].join(' · '));
   const keys = $derived(keysOf(ana, 'weight'));
 
   const long = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
@@ -58,8 +62,8 @@
 
   // the weight: one column per day from the first to the last entry, the entries as dots, the mean over 7 days as the line
   const wt = $derived.by(() => {
-    if (entries.length < 2) return null;
-    const m = mean7(entries);
+    if (all.length < 2) return null;
+    const m = mean7(all);
     const byDay = new Map(m.map((e) => [e.day, e]));
     const days = [];
     for (let d = m[0].day; d <= m.at(-1).day; d = shiftDay(d, 1)) days.push(d);
@@ -74,9 +78,9 @@
       ],
       readout: (i) => {
         const e = byDay.get(days[i]);
-        return { title: long(days[i]), items: e ? [{ label: t('Weight|place'), value: `${num(e.kg)} kg`, color: 'var(--ink-3)' }, { label: t('Mean 7 days'), value: `${num(e.mean)} kg`, color: 'var(--hi)' }] : [{ label: t('No entry'), value: '–' }] };
+        return { title: long(days[i]), items: e ? [{ label: watchOf(days[i]) ? t('Weight of the watch') : t('Weight|place'), value: `${num(e.kg)} kg`, color: 'var(--ink-3)' }, { label: t('Mean 7 days'), value: `${num(e.mean)} kg`, color: 'var(--hi)' }] : [{ label: t('No entry'), value: '–' }] };
       },
-      table: { head: [t('Day'), t('Weight|place'), t('Mean 7 days')], rows: [...m].reverse().map((e) => ({ key: e.day, cells: [short(e.day), `${num(e.kg)} kg`, `${num(e.mean)} kg`] })) },
+      table: { head: [t('Day'), t('Weight|place'), t('Mean 7 days')], rows: [...m].reverse().map((e) => ({ key: e.day, cells: [short(e.day), `${num(e.kg)} kg${watchOf(e.day) ? ` (${t('Watch|weight')})` : ''}`, `${num(e.mean)} kg`] })) },
       sentences: changeSentence(m.map((e) => ({ label: short(e.day), v: roundKg(e.mean) })), (v) => `${num(roundKg(v))} kg`),
       now: m.at(-1),
     };
@@ -110,8 +114,8 @@
   let left = $state(false); // the weight field was left: the quiet question may show
   const own = $derived(entries.map((x) => x.kg));
   function openForm(day = today) {
-    const e = entries.find((x) => x.day === day);
-    form = { day, kg: e ? num(e.kg) : last ? num(last.kg) : '', had: !!e };
+    const e = entries.find((x) => x.day === day) ?? all.find((x) => x.day === day); // a weight of the watch is offered as the value
+    form = { day, kg: e ? num(e.kg) : last ? num(last.kg) : '', had: e?.src !== 'watch' && !!e };
     err = '';
     left = false;
     dialog?.showModal();
@@ -147,13 +151,13 @@
     <button type="button" class="btn hi" onclick={() => openForm()} data-weight-add><Plus size={20} aria-hidden="true" />{t('Enter weight')}</button>
   </div>
 
-  {#if entries.length > 1}<AnaHead id="wt-h" title={t('Over time|weight')} groups={['weight']} />{/if}
+  {#if all.length > 1}<AnaHead id="wt-h" title={t('Over time|weight')} groups={['weight']} />{/if}
   {#each keys as k (k)}
     {#if k === 'wtime' && wt}
       <AnaCard key="wtime" sub={t('Dots = entries · line = mean over 7 days')}>
         <LineChart id="weight" cols={wt.cols} series={wt.series} readout={wt.readout} sentences={wt.sentences} unit="kg" bridge onopen={(i) => (dayOpen = wt.days[i])} table={wt.table} hint={t('Point at a day for its numbers, tap it to change or add the entry.')} label={t('Weight, mean over 7 days now {c} kg', { c: num(wt.now.mean) })} />
         <p class="lg"><span><i class="lsw ln"></i>{t('Mean 7 days')}</span><span><i class="lsw dt"></i>{t('Entry')}</span></p>
-        <p class="cap">{t('Only your entries. No goal, no rating.')}</p>
+        <p class="cap">{all.some((x) => x.src === 'watch') ? t('Your entries and the weights of the watch. No goal, no rating.') : t('Only your entries. No goal, no rating.')}</p>
       </AnaCard>
     {:else if k === 'wkgtime' && wk}
       <AnaCard key="wkgtime" sub={t('FTP estimated ÷ weight, per week')}>
@@ -165,14 +169,14 @@
       </AnaCard>
     {/if}
   {/each}
-  {#if entries.length < 2}<p class="hint">{entries.length ? t('From the second entry on a curve shows here.') : t('Enter your weight once; with more entries a curve shows here.')}</p>{/if}
+  {#if all.length < 2}<p class="hint">{all.length ? t('From the second entry on a curve shows here.') : t('Enter your weight once; with more entries a curve shows here.')}</p>{/if}
 
-  {#if entries.length}
+  {#if all.length}
     <section class="list" aria-labelledby="wt-list-h">
       <h2 id="wt-list-h">{t('Entries')}</h2>
       <ul class="card">
-        {#each [...entries].reverse().slice(0, 12) as e (e.day)}
-          <li><button type="button" class="row" onclick={() => openForm(e.day)} data-weight-day={e.day}><span>{short(e.day)}</span><b class="num">{num(e.kg)} kg</b></button></li>
+        {#each [...all].reverse().slice(0, 12) as e (e.day)}
+          <li><button type="button" class="row" onclick={() => openForm(e.day)} data-weight-day={e.day} data-weight-src={e.src}><span>{short(e.day)}{#if e.src === 'watch'}<small class="uhr" data-weight-watch>{t('Watch|weight')}</small>{/if}</span><b class="num">{num(e.kg)} kg</b></button></li>
         {/each}
       </ul>
     </section>
@@ -198,13 +202,13 @@
 </dialog>
 {#if dayOpen && wt}
   {@const i = wt.days.indexOf(dayOpen)}
-  {@const e = entries.find((x) => x.day === dayOpen)}
+  {@const e = all.find((x) => x.day === dayOpen)}
   <ChartSheet kicker={t('Weight|place')} title={long(dayOpen)} onclose={() => (dayOpen = null)} onprev={i > 0 ? () => (dayOpen = wt.days[i - 1]) : null} onnext={i < wt.days.length - 1 ? () => (dayOpen = wt.days[i + 1]) : null} prevLabel={t('Day before')} nextLabel={t('Next day')}>
     <ul class="shl" data-weight-chart-sheet>
-      <li><span>{t('Weight|place')}</span><b class="num">{e ? `${num(e.kg)} kg` : '–'}</b></li>
-      {#if e}<li><span>{t('Mean 7 days')}</span><b class="num">{num(mean7(entries).find((x) => x.day === dayOpen)?.mean)} kg</b></li>{/if}
+      <li><span>{e?.src === 'watch' ? t('Weight of the watch') : t('Weight|place')}</span><b class="num">{e ? `${num(e.kg)} kg` : '–'}</b></li>
+      {#if e}<li><span>{t('Mean 7 days')}</span><b class="num">{num(mean7(all).find((x) => x.day === dayOpen)?.mean)} kg</b></li>{/if}
     </ul>
-    <button type="button" class="btn" onclick={() => { const d = dayOpen; dayOpen = null; openForm(d); }} data-weight-chart-edit>{e ? t('Change the entry') : t('Add an entry for this day')}</button>
+    <button type="button" class="btn" onclick={() => { const d = dayOpen; dayOpen = null; openForm(d); }} data-weight-chart-edit>{e && e.src !== 'watch' ? t('Change the entry') : t('Add an entry for this day')}</button>
   </ChartSheet>
 {/if}
 {#if wkOpen != null && wk?.list?.[wkOpen]}
@@ -253,6 +257,14 @@
     background: var(--hi-soft, var(--line));
     color: var(--hi);
     flex: none;
+  }
+  .uhr {
+    margin-left: 8px;
+    padding: 1px 6px;
+    border-radius: var(--r-pill);
+    background: var(--line);
+    color: var(--ink-2);
+    font: 600 var(--fs-tiny) / 1.3 var(--font-body);
   }
   .lg {
     display: flex;

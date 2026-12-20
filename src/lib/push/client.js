@@ -19,6 +19,8 @@ import { outdoorActs } from '../outdoorquelle.js';
 import { REMIND_KEY, EVENING_IDS, MORNING_IDS } from '../abfragen/erinnerung.js';
 import { fetchForecast } from '../weather.js';
 import { savedDay } from './abend.js';
+import { WEIGHT_KEY, entriesOf } from '../weight.js';
+import { addDays } from '../flow.js';
 
 export const PUSH_URL = 'https://packgen-three.vercel.app/api/push';
 const TOKEN_KEY = 'push.token';
@@ -93,12 +95,12 @@ export async function abendForecasts(trips, { push, homePlace }, now = new Date(
 
 /** The data schedule.js needs, read from this device. */
 export async function readData() {
-  const [trips, repairs, bikes, settings, meta, items, visits, kmBook, notes] = await Promise.all([db.trips.toArray(), db.maintenance.toArray(), db.bikes.toArray(), db.settings.bulkGet([PUSH_KEY, 'ownValues', 'merken', 'homePlace', 'air', 'lends', 'eatRemind', 'outdoor', 'challengeask', 'tagesziele', 'rennatlas', BUDGET_KEY, CALM_KEY, REMIND_KEY, 'qmorningRemind', 'meditationRemind', 'weekplanRemind', 'week.planned']), db.table('meta').get(LAST_BACKUP), db.items.toArray(), db.visits.toArray(), db.kmBook.toArray(), db.notes.filter((n) => !!n.remind?.at && !n.remind.done).toArray()]);
+  const [trips, repairs, bikes, settings, meta, items, visits, kmBook, notes] = await Promise.all([db.trips.toArray(), db.maintenance.toArray(), db.bikes.toArray(), db.settings.bulkGet([PUSH_KEY, 'ownValues', 'merken', 'homePlace', 'air', 'lends', 'eatRemind', 'outdoor', 'challengeask', 'tagesziele', 'rennatlas', BUDGET_KEY, CALM_KEY, REMIND_KEY, 'qmorningRemind', 'meditationRemind', 'weekplanRemind', 'week.planned', 'weighRemind', WEIGHT_KEY]), db.table('meta').get(LAST_BACKUP), db.items.toArray(), db.visits.toArray(), db.kmBook.toArray(), db.notes.filter((n) => !!n.remind?.at && !n.remind.done).toArray()]);
   // Paket VG 1128: the rain of the ride cells (inspect/rain.js) and the switch
   // Idee A1: the appointments of the next days (Google, kept on this device) for the morning message
   const from = localDay();
   const [rain, griff, events] = await Promise.all([db.meta.get(INSPECT_RAIN), db.settings.get(GRIFF_PREFS), Promise.resolve().then(() => db.gEvents.where('day').aboveOrEqual(from).limit(400).toArray()).catch(() => [])]);
-  const [push, ownValues, merken, homePlace, air, lends, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind, meditationRemind, weekplanRemind, weekPlanned] = settings.map((r) => r?.value ?? null);
+  const [push, ownValues, merken, homePlace, air, lends, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind, meditationRemind, weekplanRemind, weekPlanned, weighRemind, weightRec] = settings.map((r) => r?.value ?? null);
   // «Draussen» PR 2: today's activities (the daily reminder is left out once the day is reached)
   const todayActs = outdoor ? await outdoorActs(db, from, from).catch(() => []) : [];
   // «Draussen» (Noah 03.12.2026 «1-5a»): the home forecast (saved copy) gives the reminder its dry window
@@ -115,9 +117,12 @@ export async function readData() {
   const qmorningDone = push?.on && push?.kinds?.qmorning ? await db.abAnswers.where('day').equals(from).filter((a) => MORNING_IDS.includes(a.qid)).count().catch(() => 0) : 0;
   // Meditation reminder (Noah 13.12.2026): not on a day with a session of the meditation
   const meditationDone = push?.on && push?.kinds?.meditation ? await db.flowLog.where('actId').equals('meditation').and((l) => l.day === from).count().catch(() => 0) : 0;
+  // «Sonntag wiegen» (Noah «1-5a» 19.12.2026, Frage 4a): the newest weight day, your own entry or the watch's (last 8 days), so a week already weighed gets no message
+  const watchKg = push?.on && push?.kinds?.weigh ? await db.healthDays.where('date').aboveOrEqual(addDays(from, -8)).filter((h) => Number.isFinite(h?.weightKg) || Number.isFinite(h?.fitKg)).toArray().catch(() => []) : [];
+  const lastWeigh = [...entriesOf(weightRec).map((e) => e.day), ...watchKg.map((h) => h.date)].sort().at(-1) ?? null;
   // Paket H: supplies (items with a best-before date) and lent things (settings 'lends')
   const abendForecast = await abendForecasts(trips, { push, homePlace }).catch(() => ({}));
-  return { abendForecast, gearItems: items, hfvLimit, bestRows, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, outdoorFc, medToday, momentDone: momentDone > 0, qmorningDone: qmorningDone > 0, meditationDone: meditationDone > 0, weekPlanned: typeof weekPlanned === 'string' ? weekPlanned : null, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind, meditationRemind, weekplanRemind }, lastBackup: meta?.at ?? null, now: new Date() };
+  return { abendForecast, gearItems: items, hfvLimit, bestRows, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, outdoorFc, medToday, momentDone: momentDone > 0, qmorningDone: qmorningDone > 0, meditationDone: meditationDone > 0, weekPlanned: typeof weekPlanned === 'string' ? weekPlanned : null, lastWeigh, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind, meditationRemind, weekplanRemind, weighRemind }, lastBackup: meta?.at ?? null, now: new Date() };
 }
 
 /** The subscription of this phone (made when missing). Throws { code } when it cannot. */
