@@ -19,6 +19,7 @@ import { woche, wochenZeilen, bewegt, gemeinsamesEnde } from '../../src/lib/kurs
 import { wochenKette } from '../../src/lib/kurse/wochensatz.js';
 import { goldChfKg, verkaufswert, vergleich, verglichenMit, einkaufWert, GOLD_ZEILEN, PERIODS, closeOnOrBefore } from '../../src/lib/kurse/rechnen.js';
 import { rueckschlag, frankenEffekt, gleichesGeld, treue } from '../../src/lib/kurse/analysen.js';
+import { addMonths } from '../../src/lib/kurse/rechnen.js';
 import { monatsAnfaenge } from '../../src/lib/kurse/signale.js';
 
 const T = (en, vars) => {
@@ -329,6 +330,89 @@ test('Kursblick Analysen: groesster Rueckschlag und Franken-Effekt auf der Titel
   await expect(tv.locator('[data-treue-monat]')).toHaveCount(5);
   await frame(page, '[data-treue]');
   await shot(page, info, 'kursblick-treue');
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Leitsatz: Warum ich das beobachte, Satz warum bei Kauf mit was danach kam, Wunsch-Kasse; privat auf dem Geraet', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 1500 : 2600 });
+  const settings = (key) => page.evaluate((k) => new Promise((ok) => {
+    const rq = indexedDB.open('pack-generator');
+    rq.onsuccess = () => { const q = rq.result.transaction('settings').objectStore('settings').get(k); q.onsuccess = () => { rq.result.close(); ok(q.result?.value ?? null); }; };
+  }), key);
+  const put = (pairs) => page.evaluate((list) => new Promise((ok) => {
+    const rq = indexedDB.open('pack-generator');
+    rq.onsuccess = () => { const tx = rq.result.transaction('settings', 'readwrite'); for (const [key, value] of list) tx.objectStore('settings').put({ key, value }); tx.oncomplete = () => { rq.result.close(); ok(); }; };
+  }), pairs);
+
+  // Idee 30: the own reason of a title, written on the page of gold, kept on the device
+  await page.goto('./#/kurse/titel/gold');
+  const nz = page.locator('[data-notiz]');
+  await nz.locator('[data-notiz-neu]').click();
+  await nz.locator('[data-notiz-feld]').fill('Schutz fuer schlechte Zeiten');
+  await nz.locator('[data-notiz-save]').click();
+  await expect(nz.locator('[data-notiz-text]')).toHaveText('Schutz fuer schlechte Zeiten');
+  await expect.poll(() => settings('kurse.notizen').then((v) => v?.gold?.text ?? null)).toBe('Schutz fuer schlechte Zeiten');
+  // delete with Undo
+  await nz.getByRole('button', { name: T('More for {name}', { name: T('Why I watch this') }) }).click();
+  await page.locator('[role="menuitem"][data-menu="remove"]').first().click();
+  await expect(nz.locator('[data-notiz-text]')).toHaveCount(0);
+  await expect(page.getByText(T('Your reason for {name} is deleted.', { name: 'Gold' }))).toBeVisible();
+  await page.getByRole('button', { name: T('Undo') }).first().click();
+  await expect(nz.locator('[data-notiz-text]')).toBeVisible();
+  // a reason older than a year asks quietly; «Still true» keeps it and asks again in a year
+  await put([['kurse.notizen', { gold: { text: 'Alter Grund', tag: '2024-01-15' } }]]);
+  await page.reload();
+  await expect(nz.locator('[data-notiz-frage]')).toBeVisible();
+  await nz.locator('[data-notiz-stimmt]').click();
+  await expect(nz.locator('[data-notiz-frage]')).toHaveCount(0);
+  await expect(nz.locator('[data-notiz-text]')).toHaveText('Alter Grund');
+  await frame(page, '[data-notiz]');
+  await shot(page, info, 'kursblick-notiz');
+
+  // Idee 37: a buy with its sentence why; under the portfolio the price 3 and 12 months later against the own price
+  const tag = '2025-06-02';
+  const preis = Math.round((closeOnOrBefore(GOLD, tag)[1] / 1000) * 100) / 100;
+  const journal = { depots: [{ id: 'd1', name: 'Mein Depot', art: 'echt', eintraege: [{ id: 'e1', art: 'kauf', titel: 'gold', tag, menge: 10, preis, gebuehr: 0, warum: 'Der Preis war tief' }] }] };
+  await put([['kurse.journal', journal]]);
+  await page.goto('./#/kurse/anlagen/depot');
+  await expect(page.locator('[data-eintrag="e1"] [data-eintrag-warum-text]')).toHaveText('«Der Preis war tief»');
+  const tb = page.locator('[data-tagebuch]');
+  await expect(tb.locator('h2')).toHaveText(T('Your reasons and what came after'));
+  const nach = (m) => (closeOnOrBefore(GOLD, addMonths(tag, m))[1] / 1000 / preis - 1) * 100;
+  await expect.poll(async () => digits(await tb.locator('[data-nach-3]').innerText())).toBe(digits(Math.abs(nach(3)).toFixed(1)));
+  await expect.poll(async () => digits(await tb.locator('[data-nach-12]').innerText())).toBe(digits(Math.abs(nach(12)).toFixed(1)));
+  await frame(page, '[data-tagebuch]');
+  await shot(page, info, 'kursblick-tagebuch');
+  // the window of a buy has the field, and what is typed there is kept
+  await page.locator('[data-eintrag="e1"]').getByRole('button', { name: /Mehr zu/ }).click();
+  await page.locator('[role="menuitem"]').first().click();
+  const sheet = page.locator('[data-eintrag-sheet]');
+  await expect(sheet.locator('[data-eintrag-warum]')).toHaveValue('Der Preis war tief');
+  await sheet.locator('[data-eintrag-warum]').fill('Nachgekauft nach dem Rueckgang');
+  await sheet.locator('[data-eintrag-save]').click();
+  await expect(page.locator('[data-eintrag="e1"] [data-eintrag-warum-text]')).toHaveText('«Nachgekauft nach dem Rueckgang»');
+
+  // Idee 33: a wish fund under My numbers, with a goal and how far it is; delete with Undo
+  await page.goto('./#/kurse/anlagen/zahlen');
+  const wk = page.locator('[data-wunschkasse]');
+  await wk.getByRole('button', { name: T('Save for a wish') }).click();
+  await wk.locator('[data-kasse-name]').fill('Neues Gravelvelo');
+  await wk.locator('[data-kasse-ziel]').fill('3000');
+  await wk.locator('[data-kasse-gespart]').fill('1200');
+  await wk.locator('[data-kasse-save]').click();
+  await expect(wk.locator('[data-kasse-stand]')).toContainText(num(1800));
+  const saved = await settings('kurse.wunschkasse');
+  expect(saved.kassen).toHaveLength(1);
+  expect(saved.kassen[0]).toMatchObject({ name: 'Neues Gravelvelo', ziel: 3000, gespart: 1200 });
+  await frame(page, '[data-wunschkasse]');
+  await shot(page, info, 'kursblick-wunschkasse');
+  await wk.getByRole('button', { name: T('More for {name}', { name: 'Neues Gravelvelo' }) }).click();
+  await page.locator('[role="menuitem"][data-menu="remove"]').first().click();
+  await expect(wk.locator('[data-kasse]')).toHaveCount(0);
+  await expect(page.getByText(T('«{what}» is deleted.|kasse', { what: 'Neues Gravelvelo' }))).toBeVisible();
+  await page.getByRole('button', { name: T('Undo') }).first().click();
+  await expect(wk.locator('[data-kasse]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

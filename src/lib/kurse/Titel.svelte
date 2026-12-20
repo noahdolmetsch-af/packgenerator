@@ -17,6 +17,7 @@
   import Linien from './Linien.svelte';
   import Hintergrund from './Hintergrund.svelte';
   import Analysen from './Analysen.svelte';
+  import Notiz from './Notiz.svelte';
   import { aufHundertAn, umschalten, wirklicherZeitraum, VERLAUF_ZEITRAEUME, MAX_LINIEN } from './vergleich.js';
   import { ladeReihe } from './laden.js';
   import { backBy } from './rechnen.js';
@@ -150,6 +151,7 @@
           {/each}
         </dl>
       {/if}
+      {#key selbst.id}<Notiz id={selbst.id} name={selbst.name} />{/key}
     </section>
 
     <section class="card t-verlauf" data-kursverlauf aria-labelledby="t-vh">
