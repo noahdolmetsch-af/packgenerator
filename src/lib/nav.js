@@ -167,7 +167,7 @@ export function pageOf(hash = '', careTab = false) {
   if (h.startsWith('#/trips/fuel')) return 'fuel'; // Verpflegung (Noah 19.10.2026 «1a»): Touren › Verpflegung
   if (h.startsWith('#/trips/pfad')) return 'tourpfad'; // «Tour-Pfad» (Noah 08.11.2026 «1 go A»): Touren › Tour-Pfad
   if (h.startsWith('#/trips/weg')) return 'weg'; // «Weg zum Ziel» (Noah 05.11.2026): Touren › Weg zum Ziel
-  if (h.startsWith('#/trips/vorschlaege')) return 'vorschlaege'; // «Tourenvorschläge» (Noah 05.11.2026): Touren › Träume › Tourenvorschläge
+  if (h.startsWith('#/trips/vorschlaege')) return 'vorschlaege'; // «Tourenvorschläge» (Noah 05.11.2026; own entry «Vorschläge» under Touren › Abenteuer since 20.12.2026)
   if (h.startsWith('#/trips/gemeinden')) return 'gemeinden'; // «Neue Gemeinden» (Noah 27.11.2026 «5a»): Touren › Träume › Neue Gemeinden
   if (h.startsWith('#/trips/dreams')) return 'dreams'; // Paket N: Touren › Träume
   if (h.startsWith('#/trips/abenteuer')) return 'abenteuer'; // «Abenteuer» (Noah 29.11.2026 «1b 2b 3b 4a, alles als 1 Paket»): Touren › Abenteuer › Erlebt | Als Nächstes
@@ -551,7 +551,9 @@ export const SKI_SUGGESTIONS = /^#\/trips\/vorschlaege\/(?:ski(?:[/?]|$)|sk-)/;
 const ADVENTURE_PAGES = {
   erlebt: { label: 'Lived|tab', href: '#/trips/abenteuer', match: (h) => h.startsWith('#/trips/abenteuer') && !h.startsWith('#/trips/abenteuer/naechstes') },
   naechstes: { label: 'Up next|tab', href: '#/trips/abenteuer/naechstes', match: (h) => h.startsWith('#/trips/abenteuer/naechstes') },
-  dreams: { label: 'Dreams|tab', href: '#/trips/dreams', match: (h) => h.startsWith('#/trips/dreams') || (h.startsWith('#/trips/vorschlaege') && !SKI_SUGGESTIONS.test(h)) || h.startsWith('#/trips/gemeinden') },
+  dreams: { label: 'Dreams|tab', href: '#/trips/dreams', match: (h) => h.startsWith('#/trips/dreams') || h.startsWith('#/trips/gemeinden') },
+  // «Vorschläge» (Noah 20.12.2026 «Eigener Eintrag»): the bike side of the tour suggestions has its own entry instead of lighting «Träume»; the ski side stays under «Skitouren»
+  vorschlaege: { label: 'Suggestions|tab', href: '#/trips/vorschlaege', match: (h) => h.startsWith('#/trips/vorschlaege') && !SKI_SUGGESTIONS.test(h) },
   // «Träume und Wünsche» (Noah «1a» 13.12.2026): the one list of dreams, wishes and ideas lives under Touren › Abenteuer; its address #/me/ideen stays
   wuensche: { label: 'Dreams and wishes|tab', href: '#/me/ideen', match: (h) => h.startsWith('#/me/ideen') },
 };
@@ -614,7 +616,7 @@ export const PLACE_TABS = {
     // Paket N (Noah 19.10.2026 «1a»): dream tours with their season, races as event tours.
     // «Träume und Neuland» (Noah 27.10.2026 «1-5 a»): Träume stands second, right after the overview
     // «Abenteuer» (Noah 29.11.2026 «1b 2b 3b 4a, alles als 1 Paket»): the tab «Träume» is «Abenteuer» now; the key stays, Träume is its third chip with every old address
-    tabWithSubs({ key: 'dreams', label: 'Adventures|tab', subs: ['erlebt', 'naechstes', 'dreams', 'wuensche'] }, ADVENTURE_PAGES),
+    tabWithSubs({ key: 'dreams', label: 'Adventures|tab', subs: ['erlebt', 'naechstes', 'vorschlaege', 'dreams', 'wuensche'] }, ADVENTURE_PAGES),
     // «Sitemap» Touren (Noah 24.11.2026 «K1-K9»): Rennen is the third tab (a place of its own since Paket U, it had only a link on the overview); Vorlagen goes to «Mehr»
     { key: 'races', label: 'Races', href: '#/race', match: (h) => h === '#/race' || h.startsWith('#/race/') || h.startsWith('#/race?') || h === '#/racecheck' || h.startsWith('#/racecheck/') || h.startsWith('#/racecheck?') },
     // «Touren neu ordnen» (Noah «4a» 12.12.2026): five tabs side by side on a phone as on a computer, Skitouren before Fahrten

@@ -9,6 +9,7 @@ export default {
   trend: 'Compare similar trips only: a summer weekend and a winter tour never weigh the same, however hard you try.',
   'f.notetodo': 'Turn a note into a to-do the same day. «Fix the rattling bottle cage» gets done; «something rattles» never does.',
   'f.chronik': '«Earlier at this time» is best in spring: it shows when you started riding last year and what you forgot then.',
+  'f.immerso': 'The app only asks after three times the same, and never more than once a day. A rule you delete puts the thing back as it was.',
   'f.gelernt': 'Read the month card at the start of the next month, not the last day. It is a short look back, not an exam.',
   'f.jahr': 'Pick the photos in December, not on New Year’s Eve. Three good pictures per trip tell more than thirty.',
   'f.neuland': 'Small detours pay off: one valley further often brings two new municipalities and a fountain you never saw.',

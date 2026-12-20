@@ -127,7 +127,7 @@ test.describe('AB Deine Abfragen', () => {
     // the X closes the window only: nothing is put away, the start is still there, a reload keeps it closed
     await card.locator('.vd-x').click();
     await expect(card).toBeHidden();
-    await expect(page.locator('[data-moment-more]')).toBeVisible();
+    await expect(page.locator('[data-moment-more], [data-runden-zeile]').first()).toBeVisible(); // «Runden-Zeile» (Noah «3a» 20.12.2026): the line of the open round is the door
     await page.reload();
     await expect(page.locator('[data-section="greeting"]')).toBeVisible();
     await expect(card).toBeHidden();
