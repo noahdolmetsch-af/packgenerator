@@ -8,6 +8,7 @@ export default {
   'Plays the list one after the other in the player of Hören': 'Spielt die Liste nacheinander im Player von Hören',
   'Saving …': 'Speichert …',
   'Save to phone': 'Aufs Handy laden',
+  'Save to phone|short': 'Aufs Handy',
   'Keeps the list on this phone, for the ride without the internet': 'Legt die Liste auf dieses Handy, für die Fahrt ohne Internet',
   'Everything is on this phone. Heard items go after {n} days.': 'Alles ist auf dem Handy. Gehörtes verschwindet nach {n} Tagen.',
   'One item could not be saved: its server does not allow it. It plays with the internet.': 'Ein Teil liess sich nicht speichern: Sein Server erlaubt es nicht. Er spielt mit Internet.',

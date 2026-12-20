@@ -104,7 +104,7 @@
     <ActionRow>
       <Btn kind="hi" icon={onIt && pl.playing ? Pause : Play} label={onIt && pl.playing ? t('Pause') : onIt ? t('Go on') : t('Play all')} explain={t('Plays the list one after the other in the player of Hören')} onclick={playAll} data-fdf-play />
       {#if canKeep() && !keptAll}
-        <Btn icon={Download} label={busy ? t('Saving …') : t('Save to phone')} explain={t('Keeps the list on this phone, for the ride without the internet')} onclick={keepAll} disabled={busy} data-fdf-keep />
+        <Btn icon={Download} label={busy ? t('Saving …') : t('Save to phone|short')} explain={t('Keeps the list on this phone, for the ride without the internet')} onclick={keepAll} disabled={busy} data-fdf-keep />
       {/if}
     </ActionRow>
     {#if keptAll}<p class="tp-small tp-muted" data-fdf-kept>{t('Everything is on this phone. Heard items go after {n} days.', { n: off.keepDays || KEEP_DAYS })}</p>
@@ -116,7 +116,7 @@
 </div>
 
 <style>
-  .fdf { margin-top: var(--sp-3); display: grid; gap: var(--sp-2); }
+  .fdf { margin-top: var(--sp-3); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
   .bar { height: 6px; border-radius: var(--r-pill); background: var(--line); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--accent); }
   .list { margin: 0; padding: 0; list-style: none; display: grid; }
