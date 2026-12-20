@@ -1,6 +1,6 @@
 # Tourenvorschläge: eigener Eintrag «Vorschläge»
 
-PR #… · 20.12.2026 · Auftrag: Noah, Karte «Eigener Eintrag «Vorschläge»» (Thread «Einkehr entlang der ganzen Strecke zeigen»)
+PR #2571 · 20.12.2026 · Auftrag: Noah, Karte «Eigener Eintrag «Vorschläge»» (Thread «Einkehr entlang der ganzen Strecke zeigen»)
 
 ## Was ist neu
 - Unter Touren › Abenteuer steht ein eigener Eintrag «Vorschläge» (Seitenleiste am Computer, Chips am Handy). Eine Tour der Vorschläge, auch mit ihrer Einkehr, lässt «Vorschläge» leuchten statt «Träume».
