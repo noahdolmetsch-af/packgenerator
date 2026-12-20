@@ -16,12 +16,14 @@
  *   ?action=ov-stops&lat=…&lon=…                    → { stops }       (api/_lib/ov.js, transport.opendata.ch)
  *   ?action=ov-departures&id=…                      → { stop, departures }
  *   ?action=kurse&id=gold|smi|usdchf|lik|y:SYMBOL       → the daily closes of «Kursblick» (api/_lib/kurse.js); y:NESN.SW is any Yahoo symbol
+ *   ?action=youtube&q=…                             → { q, items }  videos for Hören with Noah's key (api/_lib/youtube.js, YOUTUBE_API_KEY)
  */
-import { route, json, ApiError } from './_lib/core.js';
+import { route, json, ApiError, pick } from './_lib/core.js';
 import { lakeNow } from './_lib/lake.js';
 import { fetchRwgps, cleanRef, RwgpsError } from './_lib/rwgps.js';
 import { ovStops, ovDepartures, okStopId } from './_lib/ov.js';
 import { kursReihe, okAsset, KurseError } from './_lib/kurse.js';
+import { findVideos, okQuery, YoutubeError, YT_ENV } from './_lib/youtube.js';
 
 export const CACHE = 'public, max-age=300, s-maxage=1800, stale-while-revalidate=3600';
 /** Fix 21.10.2026: an answer without the preview is kept only briefly, so the next one tries again soon. */
@@ -30,7 +32,9 @@ export const RWGPS_CACHE = 'public, max-age=300, s-maxage=600';
 export const STOPS_CACHE = 'public, max-age=600, s-maxage=3600';
 export const BOARD_CACHE = 'public, max-age=20, s-maxage=30';
 export const KURSE_CACHE = 'public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400';
-export const ACTIONS = ['rwgps', 'ov-stops', 'ov-departures', 'kurse'];
+/** Video suggestions (Hören): one search costs 100 of YouTube's 10 000 free units a day, so an answer is kept a whole day. */
+export const YT_CACHE = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
+export const ACTIONS = ['rwgps', 'ov-stops', 'ov-departures', 'kurse', 'youtube'];
 
 const RWGPS_ERRORS = {
   invalid: [400, 'Use ?action=rwgps&kind=route|trip&id=<number>.'],
@@ -40,7 +44,7 @@ const RWGPS_ERRORS = {
   unreachable: [502, 'Ride with GPS could not be reached right now.'],
 };
 
-export function makeHandler({ doFetch = (...a) => fetch(...a), clock = () => new Date(), timeout, capStore } = {}) {
+export function makeHandler({ doFetch = (...a) => fetch(...a), clock = () => new Date(), timeout, capStore, env = process.env } = {}) {
   const opts = capStore === undefined ? {} : { capStore };
   const t = timeout ? { timeout } : {};
   const lake = route(
@@ -124,11 +128,31 @@ export function makeHandler({ doFetch = (...a) => fetch(...a), clock = () => new
     opts,
   );
 
+  const youtube = route(
+    {
+      GET: async (request) => {
+        const q = okQuery(new URL(request.url).searchParams.get('q'));
+        if (!q) throw new ApiError(400, 'invalid', 'Use ?action=youtube&q=<2 to 80 characters>.');
+        try {
+          return json(request, 200, await findVideos(q, { key: pick(YT_ENV, env), doFetch, ...t }), { 'Cache-Control': YT_CACHE });
+        } catch (err) {
+          const code = err instanceof YoutubeError ? err.code : 'unreachable';
+          if (code === 'no_key') throw new ApiError(503, 'no_key', 'The YouTube key is not set on the server yet.');
+          if (code === 'quota') throw new ApiError(429, 'quota', 'YouTube has answered enough for today. Tomorrow it works again.');
+          throw new ApiError(502, 'source_unreachable', 'YouTube could not be reached right now.');
+        }
+      },
+    },
+    'youtube',
+    opts,
+  );
+
   return (request) => {
     const action = new URL(request.url).searchParams.get('action');
     if (action == null) return lake(request);
     if (action === 'rwgps') return rwgps(request);
     if (action === 'kurse') return kurse(request);
+    if (action === 'youtube') return youtube(request);
     if (action === 'ov-stops' || action === 'ov-departures') return ov(request);
     if (request.method === 'OPTIONS') return lake(request);
     return json(request, 400, { error: 'unknown_action', code: 'unknown_action', message: `Use ?action=${ACTIONS.join(', ')} or no action.` });

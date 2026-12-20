@@ -187,7 +187,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   {:else if tab === 'radio'}
     {#if loaded}<RadioTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'videos'}
-    {#if loaded}<VideoTab {st} onput={(v) => save(v)} {hash} />{:else}<Skeleton kind="list" rows={5} />{/if}
+    {#if loaded}<VideoTab {st} onput={(v) => save(v)} {hash} forYou={fit?.shelf?.terms?.[0] ? { term: fit.shelf.terms[0], why: whyText(fit) } : null} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'uebungen'}
     <UebungenTab {hash} {st} onput={(v) => save(v)} />
   {:else if tab === 'buecher'}
