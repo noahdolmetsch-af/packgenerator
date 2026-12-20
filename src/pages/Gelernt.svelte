@@ -21,6 +21,7 @@
   import { monthLong } from '../lib/review/fmt.js';
   import { t, tn, num } from '../lib/i18n.svelte.js';
   import '../lib/review/review.css';
+  import { ops } from '../lib/bedienung.svelte.js'; // «Immer so?» (UX mutiger, Probe 5): the list of your rules, behind its switch
 
   let { sub = '' } = $props();
   const today = localDay();
@@ -140,6 +141,9 @@
       {#if canShare}<Btn icon={Share2} label={t('Share')} explain={t('Send the letter as text')} onclick={share} />{/if}
       <Btn icon={Images} label={t('Year as pictures')} explain={t('Your year of trips as a picture story')} href="#/jahr/{year}" />
     </div>
+  {/if}
+  {#if ops.immerso}
+    {#await import('../lib/immerso/ImmerSoListe.svelte') then m}<div class="noprint"><m.default /></div>{/await}
   {/if}
 </div>
 

@@ -293,6 +293,7 @@ const LISTED_HOME = {
   'f.future': '#/debrief/:trip',
   'f.chronik': '#/debrief',
   'f.gelernt': '#/debrief',
+  'f.immerso': '#/gelernt',
   'f.jahr': '#/debrief',
   'f.neuland': '#/debrief',
   'f.heatmap': '#/debrief',
