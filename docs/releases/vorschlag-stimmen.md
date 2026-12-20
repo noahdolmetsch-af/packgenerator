@@ -1,6 +1,6 @@
 # Weitere Stimmen bei den Tourenvorschlägen
 
-PR folgt · 20.12.2026 · Auftrag: Baustein E «Quellen» der Tourenplanung (Noah 17.12.2026 «1a und b 2a 3a 4b ja 5a»), Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2545 · 20.12.2026 · Auftrag: Baustein E «Quellen» der Tourenplanung (Noah 17.12.2026 «1a und b 2a 3a 4b ja 5a»), Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - Auf der Seite einer Tour steht eine zugeklappte Zeile «Weitere Stimmen» mit drei Links: Komoot (Touren in der Nähe des Starts), Waymarked Trails (markierte MTB-Routen) und die OpenStreetMap-Karte um den Start. Sie öffnen sich in einem neuen Tab.
