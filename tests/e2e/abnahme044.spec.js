@@ -144,7 +144,9 @@ test.describe('with the service worker', () => {
       }
     });
     expect(await font(), 'Inter (v0.97.0, the font of the app) loads offline').toBe(true);
-    await page.getByRole('button', { name: T('Mark as favourite') }).first().click();
+    // Material einfacher (Noah «2a» 20.12.2026, changed on purpose): on a phone the star shows only at favourites; the row menu «…» marks it
+    await page.locator('li.gr button.dots').first().click();
+    await page.locator('dialog.rowmenu').getByRole('button', { name: T('Mark as favourite') }).click();
     await page.waitForTimeout(300);
     await page.reload();
     await expect(page.getByRole('searchbox', { name: T('Search gear') })).toBeVisible();

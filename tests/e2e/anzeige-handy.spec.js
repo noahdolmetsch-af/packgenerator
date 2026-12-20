@@ -1,6 +1,7 @@
 // UX-Test 08.11.2026, «Sechs Anzeige-Fehler»: the empty Einkauf speaks of wishes, the wishlist line says how it is sorted,
 // the signposts page shows no English key before a sign, «Nicht mehr fragen» in the weight tile wraps instead of hiding.
 // Fictional data only (material0472-fixture.js).
+import { openSortSheet } from './gearmenu.js';
 import { test, expect } from './clock.js';
 import { openHome } from './home0460-fixture.js';
 import { materialFixture } from './material0472-fixture.js';
@@ -19,8 +20,11 @@ test('Einkauf with items: the line says how the wishlist is sorted, the inventor
   await openHome(page, context, info, { data: materialFixture() });
   await page.goto('./#/gear?view=wish');
   await expect(page.locator('.sorted')).toHaveText('Sortiert: Wichtigstes zuerst');
+  // Material einfacher (Noah «1a» 20.12.2026, changed on purpose): the inventory has no sort line any more; «Sortieren und filtern» names the sort
   await page.goto('./#/gear');
-  await expect(page.locator('.sorted')).toContainText(/Sortiert: (Meist dabei|Name|Gewicht|Zuletzt dabei)/);
+  await expect(page.locator('.sorted')).toHaveCount(0);
+  await openSortSheet(page);
+  await expect(page.locator('dialog.fsheet').getByRole('group', { name: 'Sortieren' }).locator('[aria-pressed="true"]')).toHaveText(/^(Meist dabei|Name|Gewicht|Zuletzt dabei)$/);
 });
 
 test('Signpost page: no sign shows its English key as text', async ({ page, context }, info) => {
