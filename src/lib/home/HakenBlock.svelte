@@ -9,7 +9,6 @@
    */
   import { Check, ChevronRight } from '@lucide/svelte';
   import TickGrid from '../flow/TickGrid.svelte';
-  import MedStartSheet from '../flow/MedStartSheet.svelte';
   import { flowQuery, seedIfNeeded } from '../flow/data.svelte.js';
   import { flowStates } from '../flow.js';
   import TileHead from './TileHead.svelte';
@@ -35,7 +34,7 @@
     <a class="lk" href="#/flow" data-haken-all>{t('All|haken')}<ChevronRight size={16} aria-hidden="true" /></a>
   </section>
 {/if}
-{#if medSt}<MedStartSheet st={medSt} {today} onclose={() => (medFor = null)} />{/if}
+{#if medSt}{#await import('../flow/MedStartSheet.svelte') then { default: MedStartSheet }}<MedStartSheet st={medSt} {today} onclose={() => (medFor = null)} />{/await}{/if}
 
 <style>
   .hk {

@@ -87,6 +87,14 @@ test('Book: load the file, find the next stops from a kilometre, star one, remov
   await expect(tick).not.toBeChecked();
   await tick.check();
   await expect(tick).toBeChecked();
+  // the box ticks by itself at once; the tick is written a moment later, and a reload before that cuts the write off
+  await expect.poll(() => page.evaluate(() => new Promise((ok) => {
+    const r = indexedDB.open('pack-generator');
+    r.onsuccess = () => {
+      const q = r.result.transaction('meta').objectStore('meta').getAll();
+      q.onsuccess = () => (r.result.close(), ok(q.result.some((m) => m.key.startsWith('routenbuch-haken:') && Object.keys(m.data ?? {}).length > 0)));
+    };
+  }))).toBe(true);
   await page.reload();
   await page.locator('[data-bk-tab="calls"]').click();
   await expect(page.locator('[data-bk-key] [data-bk-tick]').first()).toBeChecked();
@@ -122,7 +130,8 @@ test('Book: load the file, find the next stops from a kilometre, star one, remov
   await page.locator('[data-bk-remove]').click();
   await expect(page.locator('[data-bk-page]')).toHaveCount(0);
   await expect(page.locator('[data-bk-offer]')).toBeVisible();
-  await page.getByRole('button', { name: T('Undo') }).first().click();
+  // the note of the removal, chosen by its words (an older note with an Undo would take something else back)
+  await page.locator('.rtoast').filter({ hasText: T('Book data removed from this device.|buch') }).getByRole('button', { name: T('Undo') }).click();
   await expect(page.locator('[data-bk-page]')).toBeVisible();
   expect(errors).toEqual([]);
 });

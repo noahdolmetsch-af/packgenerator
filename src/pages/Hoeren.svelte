@@ -8,6 +8,8 @@
    * - «Play» plays the episode right here (player card on top; it goes on in the background and on other pages, Noah 19.12.2026). The star makes a show a favourite;
    *   the favourites have their own block with their newest episodes. Marks: saved for later, heard, do not show again (all with Undo); they teach the page what to leave out.
    * - Topics and shows are yours: add, rename, delete (Themen-Fenster), also switch off the line «Listen today» on Heute.
+   * - «Browse» (Noah 19.12.2026 «1b 2a 3b 4a 5a»): a closed part under the topics with links out to big free collections (Apple's categories
+   *   and charts, lists by people, SRF, ARD, Deutschlandfunk) and your own links (Stoebern.svelte, stoebern.js).
    * Content first: the page starts with the episodes (the player card only while an episode is on), help is the closed line at the end. Saving offline comes later (needs a small go-between in api/).
    */
   import { untrack } from 'svelte';
@@ -29,6 +31,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     import EpisodeRow from '../lib/hoeren/EpisodeRow.svelte';
   import ThemenSheet from '../lib/hoeren/ThemenSheet.svelte';
   import PlayerCard from '../lib/hoeren/PlayerCard.svelte';
+  import Stoebern from '../lib/hoeren/Stoebern.svelte';
   import { HOEREN_KEY, stateOf, shelfEpisodes, savedEpisodes, todayShelf, keep, sigOf, isFav, withFav, favEpisodes } from '../lib/hoeren/hoeren.js';
   import { episodesFor, loadDeeper } from '../lib/hoeren/api.js';
 
@@ -184,6 +187,8 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
         </div>
       {/each}
     </Cols>
+
+    <Stoebern {st} onput={(v) => save(v)} />
 
     {#if !st.shelves.length}
       <Empty icon={Settings2} text={t('No topic yet. Add one and choose the shows you like.')} action={{ label: t('Topics and shows'), onclick: () => (sheet = true) }} />

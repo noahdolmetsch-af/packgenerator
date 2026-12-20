@@ -22,15 +22,11 @@
   import { parseKm } from '../care.js';
   import TypoZeile from '../typo/TypoZeile.svelte';
   import { saveReadingAsked } from '../care/kmgapask.js'; // Velo-Idee 72
-  import ProblemForm from './ProblemForm.svelte';
-  import BikeQuickDialog from '../hubs/BikeQuickDialog.svelte';
   import { startBike } from '../problems.js';
   import { bikesHash } from '../bikes.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { removeVisit } from '../visitdb.js';
   import {  Route, Bike, Activity, Backpack, Package, Plus, TriangleAlert, Receipt, StickyNote, X, ListTodo, ListChecks, ScanLine, Siren, Sunrise, Moon , CircleCheck, NotebookPen, Lightbulb, Dices, Scale } from '@lucide/svelte';
-  import TodoSheet from '../merken/TodoSheet.svelte';
-  import ListSheet from '../merken/ListSheet.svelte';
   import { suggestKind, listFrom } from '../merken/quick.js';
 
   let { mode = $bindable(null), onnote } = $props();
@@ -114,7 +110,7 @@
   </div>
 
   {#if mode === 'problem'}
-    <ProblemForm {bikes} ondone={close} />
+    {#await import('./ProblemForm.svelte') then { default: ProblemForm }}<ProblemForm {bikes} ondone={close} />{/await}
   {:else if mode === 'km'}
     <form class="km" onsubmit={saveKm}>
       <label><span class="lbl">{t('Bike')}</span>
@@ -201,10 +197,10 @@
   {/if}
 </dialog>
 {#if surpriseOpen}{#await import('../ueberraschung/SurpriseSheet.svelte') then m}<m.default onclose={() => (surpriseOpen = false)} />{:catch}{/await}{/if}
-{#if todoOpen}<TodoSheet text={todoText} onclose={() => (todoOpen = false)} ondone={todoSaved} />{/if}
-{#if listOpen}<ListSheet start={listStart.name} points={listStart.points} onclose={() => (listOpen = false)} ondone={listMade} />{/if}
+{#if todoOpen}{#await import('../merken/TodoSheet.svelte') then { default: TodoSheet }}<TodoSheet text={todoText} onclose={() => (todoOpen = false)} ondone={todoSaved} />{/await}{/if}
+{#if listOpen}{#await import('../merken/ListSheet.svelte') then { default: ListSheet }}<ListSheet start={listStart.name} points={listStart.points} onclose={() => (listOpen = false)} ondone={listMade} />{/await}{/if}
 {#if visitOpen}
-  <BikeQuickDialog kind="visit" {bikes} bikeId={startBike(bikes, { last: lastBike() })} cameraFirst onsaved={visitSaved} onclose={() => (visitOpen = false)} />
+  {#await import('../hubs/BikeQuickDialog.svelte') then { default: BikeQuickDialog }}<BikeQuickDialog kind="visit" {bikes} bikeId={startBike(bikes, { last: lastBike() })} cameraFirst onsaved={visitSaved} onclose={() => (visitOpen = false)} />{/await}
 {/if}
 
 <style>

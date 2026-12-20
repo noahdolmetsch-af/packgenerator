@@ -17,6 +17,8 @@ export const GROUPS = [
   { key: 'levers', name: 'What goes with your better days' },
   { key: 'fuerheute', name: 'What «For today» has learned' },
   { key: 'fahrten', name: 'What your rides show' },
+  // Noah «1-5a» 19.12.2026: the answers «And the fun?» after a workout (flow/freude-sport.js joyLines)
+  { key: 'freude', name: 'What you enjoy most' },
 ];
 
 const NAME = { hrv: 'HRV', rhr: 'resting pulse', sleep: 'sleep' };
@@ -84,6 +86,6 @@ export function fuerHeuteLines(mut, passt, today, t) {
 }
 
 /** All lines in the order of GROUPS; a group without lines is not in the result. */
-export function allLines({ usual = [], levers = [], fuerheute = [], fahrten = [] } = {}) {
-  return [...usual, ...levers, ...fuerheute, ...fahrten];
+export function allLines({ usual = [], levers = [], fuerheute = [], fahrten = [], freude = [] } = {}) {
+  return [...usual, ...levers, ...fuerheute, ...fahrten, ...freude];
 }

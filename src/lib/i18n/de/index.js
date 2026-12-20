@@ -68,6 +68,7 @@ import challenge from './challenge.js';
 import material2 from './material2.js';
 import touren2 from './touren2.js';
 import etappenPlan from './etappen-plan.js';
+import etappenRennen from './etappen-rennen.js';
 import velo2 from './velo2.js';
 import packen2 from './packen2.js';
 import aktiv2 from './aktiv2.js';
@@ -474,6 +475,7 @@ import verpflegung from './verpflegung.js';
 import unterwegs from './unterwegs.js';
 import hoerentipp from './hoerentipp.js'; // «Hör-Tipp» trifft «Hören» (Noah 17.12.2026)
 import hoerenplayer from './hoeren-player.js'; // «Hören»: Player und Favoriten-Sendungen (Noah 19.12.2026)
+import hoerenstoebern from './hoeren-stoebern.js'; // «Hören» › «Stöbern»: Links zu Podcast-Sammlungen (Noah 19.12.2026)
 
 // Paket M «Aus Touren lernen» and «Neuland»
 import lernen from './lernen.js';
@@ -839,6 +841,7 @@ const ORDERED = [
   material2,
   touren2,
   etappenPlan,
+  etappenRennen,
   velo2,
   packen2,
   aktiv2,
@@ -1018,6 +1021,7 @@ const ORDERED = [
   unterwegs,
   hoerentipp,
   hoerenplayer,
+  hoerenstoebern,
   lernen,
   lernenquiz,
   lernenrueckschau,

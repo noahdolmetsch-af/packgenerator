@@ -6,9 +6,10 @@
    * A tap opens the page of the place; the «…» has Change and Delete (rule «Jedes Ding hat ein ⋯»).
    * slot: a place of a collection you do not have yet: grey, with name, height and «I was there».
    */
-  import { Check, Thermometer } from '@lucide/svelte';
+  import { Check, Thermometer, Sun, CloudSun, Cloud, CloudFog, CloudDrizzle, CloudRain, CloudSnow, CloudLightning } from '@lucide/svelte';
   import ItemMenu from '../ui/ItemMenu.svelte';
   import { PLACE_WORD } from '../gipfelbuch.js';
+  import { skyOf } from '../touren/ridewx.js';
   import { t, num, locale } from '../i18n.svelte.js';
 
   let { card = null, slot = null, verbs = {}, onthere = null } = $props();
@@ -18,6 +19,10 @@
     s.kind === 'pass2000' ? t('first 2000 m') : s.kind === 'top' ? t('Highest {year}|gb', { year: s.year }) : s.kind === 'passes' ? t('{n}. pass', { n: s.n }) : s.kind === 'new5' ? t('5 new') : s.kind === 'fog' ? t('Above the fog') : s.kind === 'sunrise' ? t('At sunrise') : t('In winter|gb');
   const href = $derived(card ? `#/flow/gipfelbuch/${encodeURIComponent(card.place.id)}` : '');
   let broken = $state(false);
+  // the symbol of the day's weather (visit.wx.code, gipfelwetter.js) as on the Strava page; without one the thermometer
+  const ICONS = { sun: Sun, cloudsun: CloudSun, cloud: Cloud, fog: CloudFog, drizzle: CloudDrizzle, rain: CloudRain, snow: CloudSnow, storm: CloudLightning };
+  const sky = $derived(skyOf(card?.code ?? null));
+  const Sky = $derived(ICONS[sky?.icon] ?? Thermometer);
 </script>
 
 {#snippet mountain()}
@@ -34,7 +39,7 @@
     <a class="pic sky-{card.sky}" {href} tabindex="-1" aria-hidden="true">
       {@render mountain()}
       {#if card.photo && !broken}<img src={card.photo.url} alt="" loading="lazy" referrerpolicy="no-referrer" onerror={() => (broken = true)} />{/if}
-      {#if card.temp != null}<span class="tag wx" data-gb-card-temp><Thermometer size={14} aria-hidden="true" /><span class="num">{card.temp}°</span></span>{/if}
+      {#if card.temp != null}<span class="tag wx" data-gb-card-temp data-gb-card-sky={sky?.icon ?? null} title={sky ? t(sky.key) : null}><Sky size={14} aria-hidden="true" /><span class="num">{card.temp}°</span></span>{/if}
       {#if card.n > 1}<span class="tag cnt num">{t('{n}×', { n: card.n })}</span>{/if}
     </a>
     <div class="txt">

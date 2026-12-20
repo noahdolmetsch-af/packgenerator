@@ -8,6 +8,7 @@
   import { RotateCcw, Check, Moon } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import RaceBox from './RaceBox.svelte';
+  import RennenKarte from './RennenKarte.svelte';
   import RaceSheet from './RaceSheet.svelte';
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { db } from '../db.js';
@@ -88,15 +89,37 @@
   }
   const ownLine = (o) => (o.kind === 'minDay' ? t('{n} min every day', { n: o.value }) : o.kind === 'min100' ? t('{n} min every 100 km', { n: o.value }) : o.kind === 'pct' ? t('{n} % faster (minus = slower)', { n: o.value }) : t('Note'));
 
-  // nights you set yourself (learning: «Nacht 1 noch offen lassen»)
+  // nights you set yourself (learning: «Nacht 1 noch offen lassen»); a bed chosen on the map is an object { name, km, sub, id } (Noah «1c 2a» 19.12.2026)
   const fixed = $derived(stored.fixedNights ?? {});
-  const setNight = (n, v) =>
-    ctx.save((cur) => {
+  const pickedName = (n) => (fixed[n] && typeof fixed[n] === 'object' ? fixed[n].name : '');
+  const nightVal = (n) => (pickedName(n) ? '__pick' : (fixed[n] ?? ''));
+  const setNight = (n, v) => {
+    if (v === '__pick') return;
+    return ctx.save((cur) => {
       const f = { ...(cur.fixedNights ?? {}) };
       if (v) f[n] = v;
       else delete f[n];
       return { ...cur, fixedNights: f };
     });
+  };
+  const pickBed = (n, bed) =>
+    ctx.save((cur) => {
+      const f = { ...(cur.fixedNights ?? {}) };
+      if (bed) f[n] = bed;
+      else delete f[n];
+      return { ...cur, fixedNights: f };
+    });
+  let karte = $state(false);
+  // the days as cards on a narrow screen instead of a table that runs off to the right (Noah «3a» 19.12.2026)
+  let narrow = $state(false);
+  $effect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const m = matchMedia('(max-width: 640px)');
+    const on = () => (narrow = m.matches);
+    on();
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  });
 
   // your rides: the longest 15 with «loaded»
   const marked = $derived(new Set((stored.loadedIds ?? []).map(String)));
@@ -177,6 +200,25 @@
 
   {#if sim}
     <RaceBox id="stages" title={t('Stages: {name}', { name: t(WAYS.find((w) => w.key === way)?.name ?? '') })} what="Day by day: where you start and end, how far, how much up, how long you ride and where you sleep." why="Stages that end at a bed instead of somewhere; the first night and the Sundays are marked." from="Your route, the beds of your stop file (and OpenStreetMap) and the assumptions.">
+      {#if narrow}
+        <ol class="rc-cards" data-race-stages>
+          {#each sim.days as d (d.n)}
+            <li class="rc-card" data-stage={d.n}>
+              <p class="rc-ch"><b>{d.n} · {dayFmt(d.leave)}</b>{#if d.sunday}<b class="rc-warn">{t('Sunday')}</b>{/if}</p>
+              <p class="rc-cm num">{d.fromKm}–{d.toKm} km · {num(d.upM ?? 0)} {t('m up|short')} · {hm(d.rideH)}</p>
+              <p class="rc-cs">{d.bed === 'finish' ? t('Finish') : d.place || (d.bed === 'tent' ? t('Wild camp') : t('Bivy on the way'))}</p>
+              <p class={d.late ? 'rc-warn' : 'rc-meta'}>{t('Arrival')} {timeOf(d.arrive)}{#if d.late}{' '}· {t('late')}{/if}</p>
+              {#if d.bed !== 'finish'}
+                <select class="inp" value={nightVal(d.n)} onchange={(e) => setNight(d.n, e.currentTarget.value)} aria-label={t('Night {n}', { n: d.n })} data-race-night={d.n}>
+                  <option value="">{t('as planned')}</option>
+                  <option value="bivy">{t('Bivy where the day ends')}</option>
+                  {#if pickedName(d.n)}<option value="__pick">{pickedName(d.n)}</option>{/if}
+                </select>
+              {/if}
+            </li>
+          {/each}
+        </ol>
+      {:else}
       <div class="rc-scroll">
         <table class="rc-table" data-race-stages>
           <thead><tr><th>{t('Day')}</th><th>{t('km')}</th><th class="num">{t('m up')}</th><th class="num">{t('Riding')}</th><th>{t('Arrival')}</th><th>{t('Sleep')}</th><th>{t('Night|race')}</th></tr></thead>
@@ -191,9 +233,10 @@
                 <td>{d.bed === 'finish' ? t('Finish') : d.place || (d.bed === 'tent' ? t('Wild camp') : t('Bivy on the way'))}</td>
                 <td>
                   {#if d.bed !== 'finish'}
-                    <select class="inp" value={fixed[d.n] ?? ''} onchange={(e) => setNight(d.n, e.currentTarget.value)} aria-label={t('Night {n}', { n: d.n })} data-race-night={d.n}>
+                    <select class="inp" value={nightVal(d.n)} onchange={(e) => setNight(d.n, e.currentTarget.value)} aria-label={t('Night {n}', { n: d.n })} data-race-night={d.n}>
                       <option value="">{t('as planned')}</option>
                       <option value="bivy">{t('Bivy where the day ends')}</option>
+                      {#if pickedName(d.n)}<option value="__pick">{pickedName(d.n)}</option>{/if}
                     </select>
                   {/if}
                 </td>
@@ -202,11 +245,14 @@
           </tbody>
         </table>
       </div>
+      {/if}
+      <div class="rc-acts"><button type="button" class="btn" onclick={() => (karte = true)} data-race-karte-open>{t('Map and beds')}</button></div>
       {#if sim.days[0] && sim.days[0].bed !== 'finish'}
         <p class="rc-note"><Moon size={14} aria-hidden="true" /> {t('Night 1: {where}, arrival {time}.', { where: sim.days[0].place || t('Bivy on the way'), time: timeOf(sim.days[0].arrive) })}</p>
       {/if}
     </RaceBox>
   {/if}
+  {#if karte && sim}<RennenKarte trip={ctx.trip} route={ctx.route} {sim} pois={ctx.pois ?? []} {fixed} onpick={pickBed} {timeOf} onclose={() => (karte = false)} />{/if}
 
   <RaceBox id="assume" title={t('The assumptions')} what="Every number the plan uses, with where it comes from: yours, your rides or the standard." why="You see what is behind the plan and change it; the plan recalculates at once." from="Your Strava rides and recorded rides (loaded apart from light), else standard values from bikepacking races.">
     {#each ASSUME_GROUPS.filter((g) => g.key !== 'own') as g (g.key)}
@@ -298,6 +344,38 @@
   }
   .rc-row .rc-num {
     flex: none;
+  }
+  .rc-cards {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rc-card {
+    display: grid;
+    gap: 2px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .rc-card:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .rc-card p {
+    margin: 0;
+  }
+  .rc-ch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+  .rc-cm,
+  .rc-meta {
+    color: var(--ink-3);
+  }
+  .rc-card select {
+    margin-top: 6px;
   }
   button.rc-row {
     width: 100%;

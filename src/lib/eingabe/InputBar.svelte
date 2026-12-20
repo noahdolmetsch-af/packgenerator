@@ -15,9 +15,6 @@
   import PhotoPick from '../ui/PhotoPick.svelte';
   import VoiceRec from './VoiceRec.svelte';
   import InputsView from './InputsView.svelte';
-  import TemplateSheet from './TemplateSheet.svelte';
-  import FormSheet from '../notes/FormSheet.svelte'; // Vorlagen mit Feldern (Noah 27.10.2026 «3b 4a»)
-  import FormGallery from '../notes/FormGallery.svelte';
   import { FORMS_KEY, chosenForms, formName } from '../notes/forms.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { shrinkImage } from '../photo.js';
@@ -234,9 +231,9 @@
   {#if msg}<p class="in-note" role="status" data-in-msg>{msg}</p>{/if}
 </div>
 
-{#if managing}<TemplateSheet {place} list={tpls} onclose={() => (managing = false)} />{/if}
-{#if fillForm}<FormSheet form={fillForm} onsave={useForm} onclose={() => (fillForm = null)} />{/if}
-{#if choosing}<FormGallery onclose={() => (choosing = false)} />{/if}
+{#if managing}{#await import('./TemplateSheet.svelte') then { default: TemplateSheet }}<TemplateSheet {place} list={tpls} onclose={() => (managing = false)} />{/await}{/if}
+{#if fillForm}{#await import('../notes/FormSheet.svelte') then { default: FormSheet }}<FormSheet form={fillForm} onsave={useForm} onclose={() => (fillForm = null)} />{/await}{/if}
+{#if choosing}{#await import('../notes/FormGallery.svelte') then { default: FormGallery }}<FormGallery onclose={() => (choosing = false)} />{/await}{/if}
 
 <style>
   .inbar {

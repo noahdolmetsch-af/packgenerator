@@ -70,9 +70,9 @@ describe('material views (v0.47.2)', () => {
     const more = [...trips, { id: 'x', title: 'No debrief', startDate: '2026-10-01', entries: [{ itemId: 'stove' }] }, { id: 'y', title: 'Later', startDate: '2026-11-01', entries: [{ itemId: 'stove' }] }];
     expect(materialStats(items, more, debriefs, TODAY).byId.stove.last).toEqual({ title: 'No debrief', date: '2026-10-01', state: null });
   });
-  it('puts the items into the seven views and counts them', () => {
-    expect(VIEWS).toEqual(['all', 'most', 'proven', 'fav', 'never', 'unweighed', 'wish']);
-    expect(viewCounts(items, stats)).toEqual({ all: 9, most: 3, proven: 2, fav: 2, never: 3, unweighed: 1, wish: 1 });
+  it('puts the items into the eight views and counts them', () => {
+    expect(VIEWS).toEqual(['all', 'most', 'proven', 'fav', 'never', 'home', 'unweighed', 'wish']);
+    expect(viewCounts(items, stats)).toEqual({ all: 9, most: 3, proven: 2, fav: 2, never: 3, home: 0, unweighed: 1, wish: 1 });
     const ids = (v) => items.filter((i) => inView(v, i, usageOf(stats, i.id), stats.n)).map((i) => i.id);
     expect(ids('most')).toEqual(['computer', 'powerbank', 'jacket']);
     expect(ids('proven')).toEqual(['computer', 'powerbank']);

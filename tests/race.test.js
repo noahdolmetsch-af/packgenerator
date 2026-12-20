@@ -351,6 +351,25 @@ describe('Strategie: the race played through, three ways to sleep, every assumpt
     const r = S.simulate({ ...input, way: 'hotel', as, fixed: { 1: 'bivy' } });
     expect(r.days[0].bed).toBe('bivy');
   });
+  it('a bed you chose on the map: that night ends there and the days after follow', () => {
+    const as = S.assumptionsOf({});
+    const base = S.simulate({ ...input, way: 'hotel', as });
+    const end = base.days[0].toKm;
+    const r = S.simulate({ ...input, way: 'hotel', as, fixed: { 1: { name: 'Gewaehlt', km: end - 20, sub: 'hotel' } } });
+    expect(r.days[0].place).toBe('Gewaehlt');
+    expect(r.days[0].toKm).toBe(end - 20);
+    expect(r.days[0].bed).toBe('hotel');
+    expect(r.days[1].fromKm).toBe(end - 20);
+    expect(r.done).toBe(true);
+    // a campground chosen under the tent way is a tent night
+    const c = S.simulate({ ...input, way: 'tent', as, fixed: { 1: { name: 'Zeltplatz', km: end - 10, sub: 'camp_site' } } });
+    expect(c.days[0].bed).toBe('tent');
+    // a bed behind the start of the day or at the finish does not count: the plan stays as it was
+    const bad = S.simulate({ ...input, way: 'hotel', as, fixed: { 1: { name: 'Zu frueh', km: 2 } } });
+    expect(bad.days[0].place).toBe(base.days[0].place);
+    const edge = S.simulate({ ...input, way: 'hotel', as, fixed: { 1: { name: 'Am Ziel', km: input.km - 1 } } });
+    expect(edge.days[0].place).toBe(base.days[0].place);
+  });
   it('loaded climbs slower: 550 instead of 775 makes the race longer', () => {
     const light = S.simulate({ ...input, way: 'mixed', as: S.assumptionsOf({ assume: { climbMh: 775 } }) });
     const loaded = S.simulate({ ...input, way: 'mixed', as: S.assumptionsOf({ assume: { climbMh: 550 } }) });
