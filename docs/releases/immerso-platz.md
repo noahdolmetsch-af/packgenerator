@@ -1,6 +1,6 @@
 # Reparatur «Immer so?»: die Frage drängt keine Aufgabe mehr hinter «Alle zeigen»
 
-PR #(folgt) · 20.12.2026 · Auftrag: Hinweis aus dem Material-Thread (heute-startseite.spec.js auf main rot nach «Immer so?»)
+PR #2578 · 20.12.2026 · Auftrag: Hinweis aus dem Material-Thread (heute-startseite.spec.js auf main rot nach «Immer so?»)
 
 ## Was ist neu
 - Die Frage «Immer so?» steht in «Jetzt dran» nur, wenn dort Platz ist (weniger als vier echte Aufgaben). Vorher kam sie als fünfte Zeile dazu und schob eine Aufgabe (z. B. den Kurzcheck am Velo) hinter «Alle zeigen».
