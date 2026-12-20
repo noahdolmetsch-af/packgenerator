@@ -1,8 +1,10 @@
 // Bereich: Heute
 // «Meditation merkt, wann Ruhe guttut» (Noah 19.12.2026 «1a 2a 3a 4b 5b»): when the card «Für heute» names a few minutes of calm and which exercise.
 import { describe, it, expect } from 'vitest';
-import { ruheAnlass, bodySigns, markDay, ruheOf, shownBefore, PER_WEEK } from '../src/lib/ruhe/anlass.js';
-import { learned, rankFor, pickUebung, exKey, LEARN_MIN } from '../src/lib/ruhe/uebung.js';
+import { ruheAnlass, bodySigns, markDay, ruheOf, shownBefore, PER_WEEK, helpAsk, noteHelped } from '../src/lib/ruhe/anlass.js';
+import { learned, rankFor, pickUebung, exKey, LEARN_MIN, ruheRows } from '../src/lib/ruhe/uebung.js';
+import { ruheDaysOf } from '../src/lib/ruhe/push.js';
+import { dailyItems, DAILY } from '../src/lib/push/taeglich.js';
 import { tageslage } from '../src/lib/tag/tageslage.js';
 import { seedTemplates3 } from '../src/lib/flowmed.js';
 import { walkOutdoors } from '../src/lib/flowdb.js';
@@ -92,7 +94,7 @@ describe('the exercise', () => {
       { id: 's5', day: '2026-09-20', tplId: 'tpl-breath3', depth: 5 }, // not a calm day: does not count
     ];
     const stats = learned({ rec, sessions, pulse: [{ id: 's1', pre: 60, low: 50 }, { id: 's2', pre: 60, low: 52 }] });
-    expect(stats.get('night').get('tpl-oah30')).toEqual({ n: 2, depth: 4.5, dN: 2, drop: 9, pN: 2 });
+    expect(stats.get('night').get('tpl-oah30')).toEqual({ n: 2, depth: 4.5, dN: 2, drop: 9, pN: 2, yes: 0, asked: 0 });
     expect(stats.get('night').get('tpl-breath3')).toMatchObject({ n: 2, depth: 2.5 });
     const pick = pickUebung({ kind: 'night', tpls, stats });
     expect(pick.tpl.id).toBe('tpl-oah30');
@@ -142,5 +144,77 @@ describe('walkOutdoors', () => {
     const before = store(rec);
     await walkOutdoors(before, { art: 'walking', min: 15, day: '2026-09-01' });
     expect(before.rows.get('outdoor').value.hand).toEqual({});
+  });
+});
+
+// Schritt 2 (Noah «4b», «5b»)
+describe('Hat es geholfen? (the morning after)', () => {
+  const rec = markDay(null, '2026-10-08', 'night', 'tpl-breath3');
+  it('asks the morning after a calm day, once', () => {
+    expect(helpAsk(rec, T)).toMatchObject({ day: '2026-10-08', kind: 'night' });
+    expect(helpAsk(rec, '2026-10-10')).toBeNull();
+    const done = noteHelped(rec, '2026-10-08', 'yes');
+    expect(helpAsk(done, T)).toBeNull();
+    expect(done.days[0].helped).toBe('yes');
+  });
+  it('keeps the answer when the day is noted again, ignores rubbish and unknown days', () => {
+    const done = noteHelped(rec, '2026-10-08', 'no');
+    expect(markDay(done, '2026-10-08', 'night', 'tpl-scan10').days[0]).toEqual({ day: '2026-10-08', kind: 'night', ex: 'tpl-scan10', helped: 'no' });
+    expect(noteHelped(rec, '2026-10-08', 'maybe').days[0].helped).toBeUndefined();
+    expect(noteHelped(rec, '2026-10-01', 'yes')).toEqual(ruheOf(rec));
+    expect(ruheOf({ days: [{ day: T, kind: 'hrv', helped: 'sure' }] }).days[0].helped).toBeUndefined();
+  });
+  it('learns from the answers: an exercise that did not help goes last', () => {
+    const tpls = [{ id: 'tpl-oah30', art: 'omahhung', minutes: 30 }, ...seedTemplates3()];
+    let r = null;
+    for (const d of ['2026-09-01', '2026-09-05', '2026-09-10']) r = noteHelped(markDay(r, d, 'night', 'tpl-oah30'), d, 'no');
+    const sessions = ['2026-09-01', '2026-09-05', '2026-09-10'].map((day, i) => ({ id: `s${i}`, day, tplId: 'tpl-oah30', depth: 5 }));
+    const stats = learned({ rec: r, sessions });
+    expect(stats.get('night').get('tpl-oah30')).toMatchObject({ n: 3, yes: 0, asked: 3 });
+    const order = rankFor('night', tpls, stats).map((x) => x.tpl.id);
+    expect(order[0]).toBe('tpl-breath3');
+    expect(order.at(-1)).toBe('tpl-oah30');
+  });
+});
+
+describe('Was dir hilft per reason', () => {
+  it('one row per reason in the order of the reasons, the most helpful first', () => {
+    let r = null;
+    r = noteHelped(markDay(r, '2026-09-01', 'week', null), '2026-09-01', 'yes');
+    r = markDay(r, '2026-09-02', 'week', null);
+    r = noteHelped(markDay(r, '2026-09-03', 'night', null), '2026-09-03', 'yes');
+    const sessions = [
+      { id: 'a', day: '2026-09-01', tplId: 'tpl-scan10', depth: 3 },
+      { id: 'b', day: '2026-09-02', tplId: 'tpl-walk15', depth: 5 },
+      { id: 'c', day: '2026-09-03', tplId: 'tpl-breath3', depth: 4 },
+    ];
+    const rows = ruheRows(learned({ rec: r, sessions }));
+    expect(rows.map((x) => [x.kind, x.ex])).toEqual([
+      ['night', 'tpl-breath3'],
+      ['week', 'tpl-scan10'],
+    ]);
+    expect(rows[1]).toMatchObject({ yes: 1, asked: 1, depth: 3, n: 1 });
+    expect(ruheRows(new Map())).toEqual([]);
+  });
+});
+
+describe('the reminder at 6:45 on a calm day (Noah «5b»)', () => {
+  // 35 days of zone minutes: 20 a day, the last 7 days 60 a day = a busy week
+  const health = Array.from({ length: 35 }, (_, i) => {
+    const d = new Date(Date.UTC(2026, 9, 9 - i)).toISOString().slice(0, 10);
+    return { date: d, azm: i < 7 ? 60 : 20 };
+  });
+  it('a busy week or a day named calm already: today and tomorrow', () => {
+    const days = ruheDaysOf({ rec: null, health, today: T });
+    expect(days).toEqual([T, '2026-10-10']);
+    expect(ruheDaysOf({ rec: markDay(null, T, 'night', null), health: [], today: T })).toEqual([T]);
+    expect(ruheDaysOf({ rec: null, health: [], today: T })).toEqual([]);
+  });
+  it('the message says the one sentence, never a value; other days stay as they are', () => {
+    const data = { settings: { meditationRemind: { at: '06:45' } }, ruheDays: ['2026-10-10'] };
+    const items = dailyItems({ on: (k) => k === 'meditation', data, today: T, nowHm: '21:00', ahead: 2, tr: (x) => x, entries: DAILY });
+    const by = Object.fromEntries(items.map((x) => [x.day, x.body]));
+    expect(by['2026-10-10']).toBe('Today 10 minutes of calm fit.');
+    expect(by['2026-10-11']).toBe('early morning sitting 15 mins - ERLEDIGT?');
   });
 });
