@@ -144,6 +144,32 @@ export function placeBySetup(entries, setup, bags = setup?.bags ?? {}) {
   });
 }
 
+/**
+ * «Taschen-Setup und Vorlage sind eine Sache» (Packvorlagen auffindbar, Schritt 7; Noah «ja» 20.12.2026): a template
+ * with a bike points at one setup of that bike (tpl.setupId) instead of keeping its own copy of the bags; a change
+ * under «Mein Setup» reaches the template. Nothing is rewritten at once: a template without setupId points at the
+ * setup whose bags are the same as its own (no own bags = «Standard»); otherwise its bags stay its own (null) until
+ * a setup is chosen. tpl.setup stays as the copy of the bags at the time of the choice (fallback when the setup is gone).
+ */
+const bagKey = (bags) => Object.entries(bags ?? {}).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).sort().join('|');
+export const sameBags = (a, b) => bagKey(a) === bagKey(b);
+export function tplSetupOf(tpl, bike, trips = []) {
+  if (!tpl?.bikeId || !bike || bike.id !== tpl.bikeId) return null;
+  const list = setupsOf(bike, trips);
+  const chosen = tpl.setupId ? list.find((x) => x.id === tpl.setupId) : null;
+  if (chosen) return chosen;
+  if (!bagKey(tpl.setup)) return list[0] ?? null;
+  return list.find((x) => sameBags(x.bags, tpl.setup)) ?? null;
+}
+/** The template as it shows and starts: its bags are those of its setup (own bags when it has none). */
+export function withSetupBags(tpl, bike, trips = []) {
+  const s = tplSetupOf(tpl, bike, trips);
+  return s ? { ...tpl, setup: { ...s.bags }, setupId: s.id } : tpl;
+}
+/** The templates that use one setup of a bike (archived ones left out). */
+export const templatesOfSetup = (templates, bike, setupId, trips = []) =>
+  (templates ?? []).filter((x) => !x.archivedAt && tplSetupOf(x, bike, trips)?.id === setupId);
+
 /** The changes to store when a trip takes a setup (its bags and places; the worn bags stay). */
 export function applySetup(trip, setup) {
   const worn = Object.fromEntries(Object.entries(trip.setup ?? {}).filter(([k, v]) => isWornSlot(k) && v));
