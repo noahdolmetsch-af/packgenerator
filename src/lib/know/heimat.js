@@ -498,6 +498,7 @@ const LISTED_HOME = {
   'f.suggestoff': '#/me/look',
   'f.tipweek': '#/',
   'f.heutelebt': '#/',
+  'f.wochengeschichte': '#/auswerten/woche',
   'f.comeback': '#/',
   'f.helpsearch': '#/',
   'f.news': '#/me/news',

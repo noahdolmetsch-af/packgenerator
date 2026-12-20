@@ -2012,6 +2012,11 @@ const LISTED = {
     steps: ["Open Me › Appearance › Suggestions.", "Switch off an area you do not want.", "A kind (ideas to buy, performance tips, ideas for free time, fitting tools): Me › Calm and personal › Hidden and switched off."],
     example: "Example: «Ideas in Active» off → Active shows no suggested actions.",
   },
+  'f.wochengeschichte': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['Open Auswerten › Woche and tap «Your week as a story».', 'Tap right or swipe for the next picture, left to go back.', 'At the end write one goal for next week or plan it.'],
+    example: 'Example: Sunday evening → 6 h 20, outdoors on 5 of 7 days, the Albis trip, «Keep: two rides outside».',
+  },
   'f.heutelebt': {
     on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
     steps: ['Open Today: the picture stands under the greeting.', 'Sky = the day\'s weather, light = last night.', 'Tap «Weather» or «Night» for the numbers.'],
