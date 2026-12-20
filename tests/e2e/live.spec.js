@@ -129,10 +129,30 @@ test('Live map on the sample race: km, stops ahead, climb, arrival, SOS, stop', 
   // The pin marks (PinMarks.svelte) measure again one frame after the page changed size, so the check waits for that
   // (three frames) instead of reading the pins where they stood before the zoom.
   const frames = () => page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(ok)))));
+  // Right after the zoom changes, the browser reports a window as wide as the zoomed page (innerWidth 494 instead of 390 at 130 %) and
+  // the fixed full view follows it; some frames later (more under load) the window is the real one again. Measured: the page is 494 wide
+  // in that moment and 390 afterwards. So wait until the window has its real width for three frames in a row (a fixed number of
+  // frames was not enough under load), then measure; a page that is really too wide stays too wide and fails.
+  const zoomSettled = () =>
+    page.evaluate(
+      () =>
+        new Promise((ok) => {
+          let same = 0;
+          let n = 0;
+          const step = () => {
+            same = innerWidth === document.documentElement.clientWidth ? same + 1 : 0;
+            if (same >= 3 || ++n > 300) ok();
+            else requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }),
+    );
   await page.evaluate(() => (document.documentElement.style.zoom = '1.3'));
+  await zoomSettled();
   await frames();
   await noSideways(page, 'zoom 130 %');
   await page.evaluate(() => (document.documentElement.style.zoom = ''));
+  await zoomSettled();
   await frames();
   await noSideways(page, 'riding');
 
