@@ -1,6 +1,6 @@
 # Zahlen-Wächter für den Puls-Abfall
 
-PR #<Nummer> · 21.12.2026 · Auftrag: Noah «1b 2a 3a 4b 5a» (Thread «Meditations-Puls speichern und auswerten»), Folge zu PR 2597
+PR #2611 · 21.12.2026 · Auftrag: Noah «1b 2a 3a 4b 5a» (Thread «Meditations-Puls speichern und auswerten»), Folge zu PR 2597
 
 ## Was ist neu
 - Nur ein Test, keine Änderung in der App: Der Nachtlauf prüft, dass der mittlere Puls-Abfall in den Mustern und im Rückblick dieselbe Zahl ist wie von Hand gezählt (fünf erfundene Sitzungen, Abfälle 18, 17, 16, 15, 14, Mittel 16).
