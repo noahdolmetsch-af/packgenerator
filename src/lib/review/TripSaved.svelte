@@ -2,6 +2,7 @@
   import { tripStats } from '../trips.js';
   import { usedRows } from '../tourenb/verbrauch.js';
   import { UNDO_MS } from '../ui/undo.js';
+  import { isErrorReport } from '../errorreport.js';
   /**
    * v0.49.0 R1 (drei «A» Tour-Rückblick): a trip's saved Rückblick tells what the trip was, instead of
    * four grey tiles: km, Hm, time and pace with the weather (and per day on a trip of several days),
@@ -215,7 +216,7 @@
   const profile = $derived(trip.route?.profile?.length > 1 ? trip.route.profile : row?.profile ?? null);
   const loop = $derived(!!(trip.route?.start && trip.route?.end && distKm(trip.route.start, trip.route.end) < 0.5));
   const cuts = $derived(trip.days > 1 ? stageCuts(trip).slice(0, -1).filter((v) => v != null) : []);
-  const wayNotes = $derived([...(d.rideNotes ?? []).map((n) => ({ ...n, day: n.day ?? 0 })), ...notes.filter((n) => n.tripId === trip.id && n.day != null)]);
+  const wayNotes = $derived([...(d.rideNotes ?? []).filter((n) => !isErrorReport(n.text)).map((n) => ({ ...n, day: n.day ?? 0 })), ...notes.filter((n) => n.tripId === trip.id && n.day != null && !isErrorReport(n.text))]);
   // a trip without an uploaded ride: the Strava rides (pauses, best times, climbs, photos at their place)
   const tlRides = $derived(row?.rides?.length ? row.rides : stravaRides(acts));
   // the other voice notes of the trip («Hier bin ich» on the live map, the diary of the trip days); a note's own come with it

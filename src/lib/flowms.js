@@ -176,7 +176,7 @@ function cumSum(ctx, pred, w = () => 1, from = null) {
   return ctx.days.map((d) => {
     if (from && d < from) return 0;
     for (const e of ctx.byDay.get(d)) if (pred(e)) n += w(e);
-    return Math.round(n * 10) / 10;
+    return Math.round(n * 1000) / 1000; // 3 places: whole minutes of hours stay exact (Klicktest 21.12.2026 A5: 280 and 284 min both read «4 h 42» at 0.1 h)
   });
 }
 /** The running maximum of w(e). */
@@ -257,10 +257,10 @@ export function crossMilestones(ctx) {
     ms({ id: 'x.outdoor', name: 'Outdoor person', what: 'days with sport outside', sugg: true, steps: [10, 50, 100, 250], series: (c) => cumDays(c, (l) => l.some((e) => outdoor(c.actOf.get(e.actId)))) }),
     ms({ id: 'x.early', name: 'Early start', what: 'active before 8', sugg: true, steps: [10, 25, 50, 100], series: (c) => cumDays(c, (l) => l.some((e) => (zurichHour(e.at) ?? 24) < 8)) }),
     ms({ id: 'x.newTried', name: 'Tried something new', what: 'new activity', sugg: true, steps: [1, 3, 5, 10], series: (c) => newTried(c) }),
-    ms({ id: `x.hours.${year}`, key: 'x.hours', name: 'Hours moving {year}', vars: { year }, what: 'all sports', unit: 'h', sugg: true, counts: 'Strava, the watch and your ticks, like Auswerten', steps: [50, 100, 200, 250, 400], series: (c) => (c.extra?.unitMin ? cumMap(c, c.extra.unitMin, `${year}-01-01`).map((m) => Math.round(m / 6) / 10) : cumSum(c, (e) => ringOf(c, e) === 'move', (e) => (Number(e.min) || 0) / 60, `${year}-01-01`) )}),
+    ms({ id: `x.hours.${year}`, key: 'x.hours', name: 'Hours moving {year}', vars: { year }, what: 'all sports', unit: 'h', sugg: true, counts: 'Strava, the watch and your ticks, like Auswerten', steps: [50, 100, 200, 250, 400], series: (c) => (c.extra?.unitMin ? cumMap(c, c.extra.unitMin, `${year}-01-01`).map((m) => Math.round(m / 0.06) / 1000) : cumSum(c, (e) => ringOf(c, e) === 'move', (e) => (Number(e.min) || 0) / 60, `${year}-01-01`) )}),
   ];
   // «Stunden-Stein» (Noah «22» 09.12.2026): all hours of movement since the first entry, a star every 500 hours, with the day «at your pace»
-  if (ctx.extra?.unitMin) out.push(ms({ id: 'x.hoursTotal', name: 'Hours in total', what: 'all sports since the first entry', unit: 'h', sugg: true, counts: 'Strava, the watch and your ticks, like Auswerten', steps: HOUR_STEPS, pace: (c) => c.extra.unitMin, paceScale: 1 / 60, series: (c) => cumMap(c, c.extra.unitMin).map((m) => Math.round(m / 6) / 10) }));
+  if (ctx.extra?.unitMin) out.push(ms({ id: 'x.hoursTotal', name: 'Hours in total', what: 'all sports since the first entry', unit: 'h', sugg: true, counts: 'Strava, the watch and your ticks, like Auswerten', steps: HOUR_STEPS, pace: (c) => c.extra.unitMin, paceScale: 1 / 60, series: (c) => cumMap(c, c.extra.unitMin).map((m) => Math.round(m / 0.06) / 1000) }));
   return out;
 }
 function newTried(ctx) {

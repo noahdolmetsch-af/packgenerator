@@ -73,7 +73,8 @@
   import { mainStep, packedAll } from '../phase.js';
   import '../trip/trip.css';
   import { onMount, untrack } from 'svelte';
-  import { ArrowDown, ArrowUp, CloudRain, Star, X } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, CloudRain, Star, X, Check } from '@lucide/svelte';
+  import { UNDO_MS } from '../ui/undo.js';
   // «Packen in Schritten» (Warteliste 4; Noah 22.11.2026 «2a», «3a»): the list one step after the other, the view and the order are kept
   import { SETTING as STEPS_KEY, cleanChoice, viewOf, stepGroups, moveStep, nextGroup } from './schritte.js';
   import { packSteps } from '../trips.js';
@@ -235,6 +236,20 @@
   async function addMany(ids) { try { await actions.addMany(zoneKey, ids); note = tn(ids.length, '{n} item added to this trip.', '{n} items added to this trip.'); } catch (err) { note = t('Could not save. Please try again.'); throw err; } }
   // v0.24.1 (Noah 2a): a bike day ride packs everything in one tap and goes to On the way.
   const dayRide = $derived(bikeTrip && isDayTrip(trip));
+  let tickedN = $state(0); // how many «Tick everything off in one tap» ticked; the line with Undo stays UNDO_MS
+  let tickedTimer;
+  async function tickAll() {
+    const n = await actions.packAllHere();
+    if (!n) return;
+    tickedN = n;
+    clearTimeout(tickedTimer);
+    tickedTimer = setTimeout(() => (tickedN = 0), UNDO_MS);
+  }
+  async function untickAll() {
+    clearTimeout(tickedTimer);
+    tickedN = 0;
+    await actions.undo();
+  }
   async function apply(choices) { await actions.apply(choices); review = false; note = t('Selection saved. Your packing list is up to date.'); window.scrollTo({ top: 0 }); }
   function changeTrip(id) { review = false; opened = {}; actions.choose(id); }
   function closeMenu(event) { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); }
@@ -432,6 +447,9 @@
   <div class="core" class:alone data-core-line={alone ? undefined : ''} data-core-alone={alone ? '' : undefined}>
     <p class="core-l num">{coreLine}</p>
     {#if missing && !alone}<p class="core-m" data-plan-missing>{missing}</p>{/if}
+    <!-- Klicktest Tour-Reise 3.4: a day ride ticks everything off in one tap only on purpose (small link, then a line with Undo); the big button leads to Pack -->
+    {#if tickedN && !alone}<p class="core-pack" role="status" data-pack-all-done><Check size={16} aria-hidden="true" /><span>{tn(tickedN, '{n} thing ticked off.', '{n} things ticked off.')}</span><button type="button" class="btn btn-link" onclick={untickAll} data-pack-all-undo>{t('Undo')}</button></p>
+    {:else if dayRide && !alone && !fixed && trip.entries?.some((e) => !e.packed)}<button type="button" class="btn btn-link core-pack" onclick={tickAll} data-pack-all>{t('Tick everything off in one tap')}</button>{/if}
     {#if jumps.length > 1}
       <!-- Tourenplanung (Noah 30.11.2026 «4a»): one row of chips with the five questions (route, time and weather, packing, food and light, ready) and «All n ›»,
            which opens every jump mark of the page -->
@@ -447,7 +465,6 @@
 
 {#snippet go()}
   {#if main.kind === 'add'}<button class="btn hi go" onclick={() => show('add')}>{t(main.label)}<Plus size={20} aria-hidden="true" /></button>
-  {:else if main.kind === 'packgo'}<button class="btn hi go" onclick={actions.packAndGo}>{t(main.label)}<ArrowRight size={20} aria-hidden="true" /></button>
   {:else if nextHere && (nx.key === 'packen' || nx.onPage)}<button class="btn hi go" onclick={goTourNext} data-next-key={nx.key}>{nx.button}<ArrowRight size={20} aria-hidden="true" /></button>
   {:else if nextHere}<a class="btn hi go" href={nx.href} onclick={() => actions.choose(trip.id)} data-next-key={nx.key}>{nx.button}<ArrowRight size={20} aria-hidden="true" /></a>
   {:else if main.href === '#/pack?day'}<button class="btn hi go" onclick={toPack}>{t(main.label)}<ArrowRight size={20} aria-hidden="true" /></button>
@@ -485,7 +502,7 @@
     <TripBand {trip} tab="plan" {kicker} action={null} />
     {#key trip.id}<DecisionReview {trip} {items} onapply={apply} oncancel={() => review = false} onconditions={() => show('conditions')} />{/key}
   {:else}
-    <TripBand {trip} tab="plan" {kicker} {edit} action={go} below={core} aside={fixed ? null : plus} weighHint={!made} note quietPlan ontemplate={tplHere ? actions.template : null} hint={main.kind === 'packgo' ? t('A day ride: everything packed in one tap. Or pack bag by bag under Pack.') : main.href === '#/pack?day' ? (packedAll(trip) ? t('Everything is packed.') : t('List ready? Then pack bag by bag.')) : main.kind === 'add' ? t('The list is still empty.') : main.href === '#/' ? t('Everything is packed.') : ''} />
+    <TripBand {trip} tab="plan" {kicker} {edit} action={go} below={core} aside={fixed ? null : plus} weighHint={!made} note quietPlan ontemplate={tplHere ? actions.template : null} hint={main.href === '#/pack?day' ? (packedAll(trip) ? t('Everything is packed.') : t('List ready? Then pack bag by bag.')) : main.kind === 'add' ? t('The list is still empty.') : main.href === '#/' ? t('Everything is packed.') : ''} />
     <!-- Paket H (Noah 19.10.2026 «1a aber bitte in zukunft lösen»): on a phone held sideways the core line and its
          jump marks stand right under the band instead of in it, so the band stays compact (D6) -->
     {@render core(true)}
@@ -807,6 +824,8 @@
   /* Impeccable Planen 1: the core line and the jump marks under the step bar; they wrap, never scroll sideways */
   .core { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0 0 16px; min-width: 0; }
   .core-l { flex: 1 1 280px; min-width: 0; margin: 0; color: var(--ink); font-weight: 500; overflow-wrap: break-word; }
+  .core-pack { order: 4; flex: 1 1 100%; justify-content: flex-start; padding-inline: 0; }
+  p.core-pack { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
   .core-m { flex: 1 1 100%; order: 3; margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
   .core-all { display: inline-flex; align-items: center; gap: 2px; color: var(--ink); }
   /* one quiet line before the list: the weather and the onion; a tap goes to the conditions below the list */

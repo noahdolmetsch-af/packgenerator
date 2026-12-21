@@ -164,6 +164,7 @@
         {#if best.farthest}<li><span>{t('Farthest distance')}</span><b class="num">{km(best.farthest.km)}</b><small class="num">{dayTxt(best.farthest.day, { day: 'numeric', month: 'short' })}</small></li>{/if}
         {#if best.busiest}<li><span>{t('Most units in a month')}</span><b class="num">{num(best.busiest.n)}</b><small class="num">{dayTxt(`${best.busiest.month}-01`, { month: 'long' })}</small></li>{/if}
       </ul>
+      {#if best.longest && best.longest.min > 480}<p class="hint" data-sr-long-note>{t('Over 8 hours in one unit: the recording may have kept running.')}</p>{/if}
     </section>
   {/if}
 

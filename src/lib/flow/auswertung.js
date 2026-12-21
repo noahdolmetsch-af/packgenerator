@@ -164,6 +164,8 @@ export function halvesOf(list = [], from, to) {
   return { rows, ticks: { p: Math.abs(p), dir: dirOf(p) }, min: rows[0].min + rows[1].min > 0 };
 }
 
+/** An entry over 12 hours is a ride over several days (Strava writes it on the start day): it cannot be «minutes in one day» (Klicktest 21.12.2026 A7: 2'158 min in a day). */
+export const LONG_MIN = 720;
 /** The best values of a list of entries: longest run, best week, best month, most in one day, most minutes in a day. */
 function bestOf(es = []) {
   const count = (key) => {
@@ -172,7 +174,7 @@ function bestOf(es = []) {
     return Math.max(0, ...m.values());
   };
   const minDay = new Map();
-  for (const e of es) minDay.set(e.day, (minDay.get(e.day) ?? 0) + minOf(e));
+  for (const e of es) if (minOf(e) <= LONG_MIN) minDay.set(e.day, (minDay.get(e.day) ?? 0) + minOf(e));
   return {
     run: longestRun(es.map((e) => e.day)),
     week: count((e) => mondayOf(e.day)),
@@ -189,7 +191,8 @@ export function bestTable(list = [], from, to) {
   const d90 = bestOf(inRange(list, fromOf(to, 90), to));
   const yr = bestOf(inRange(list, `${year}-01-01`, to));
   const rows = BEST_ROWS.map((k) => ({ k, me: me[k], d90: d90[k], year: yr[k], star: me[k] > 0 && me[k] >= d90[k] }));
-  return rows.some((r) => r.me > 0 || r.year > 0) ? { year, rows: rows.filter((r) => r.k !== 'minDay' || r.year > 0) } : null;
+  const longN = inRange(list, `${year}-01-01`, to).filter((e) => minOf(e) > LONG_MIN).length;
+  return rows.some((r) => r.me > 0 || r.year > 0) ? { year, longN, rows: rows.filter((r) => r.k !== 'minDay' || r.year > 0) } : null;
 }
 
 /** «Pro Monat»: one row per month of the period, newest first: days with a tick, ticks, minutes, Ø per week. */

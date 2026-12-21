@@ -62,6 +62,17 @@ test('Reiter Videos: ein Abschnitt pro Thema, Wort aus der Adresse zuerst, Karte
   await cards.first().locator('[data-yt-play]').click();
   await expect(page.locator('[data-video-stage="yt"] iframe')).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/erfunden001/);
   await expect(page.locator('[data-video-full]')).toBeVisible();
+  // no button under the video is cut (on the phone «Ganzer Bildschirm» was clipped at the left edge, live test 21.12.2026)
+  const cut = await page.locator('[data-video-stage] .rowacts .btn').evaluateAll((bs) =>
+    bs
+      .filter((b) => {
+        const r = b.getBoundingClientRect();
+        const c = b.closest('[data-video-stage]').getBoundingClientRect();
+        return b.scrollWidth > b.clientWidth + 1 || r.left < c.left - 1 || r.right > c.right + 1;
+      })
+      .map((b) => b.textContent.trim()),
+  );
+  expect(cut).toEqual([]);
   // the stage with a long title fits the screen (on the phone it pushed the page sideways)
   const vw = page.viewportSize().width;
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vw);

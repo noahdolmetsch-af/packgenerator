@@ -4,6 +4,7 @@ export default {
   'Kind: {name}': 'Art: {name}',
   'Adjust the plan': 'Plan anpassen',
   'Goal {n}': 'Ziel {n}',
+  'Your hours goal for this week: {n}': 'Dein Stundenziel für diese Woche: {n}',
   'Rain is expected on that day. {when} stays dry.': 'An diesem Tag ist Regen angesagt. {when} bleibt es trocken.',
   'You are tired today. {when} would be calmer.': 'Du bist heute müde. {when} wäre ruhiger.',
   'You are a little tired today. {when} would be calmer.': 'Du bist heute etwas müde. {when} wäre ruhiger.',

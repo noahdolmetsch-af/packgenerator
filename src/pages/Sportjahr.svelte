@@ -298,7 +298,7 @@
         <ul class="recs">
           {#if rec.longestWeek}<li><span>{t('Longest week')}</span><b class="num">{hoursMin(rec.longestWeek.mins)}</b><small class="num">{dayTxt(rec.longestWeek.mon, { day: 'numeric', month: 'short' })}</small></li>{/if}
           {#if rec.mostPerDay}<li><span>{t('Most units in one day')}</span><b class="num">{num(rec.mostPerDay.n)}</b><small class="num">{dayTxt(rec.mostPerDay.day, { day: 'numeric', month: 'short' })}</small></li>{/if}
-          {#if rec.longestStreak}<li><span>{t('Longest streak')}</span><b class="num">{tn(rec.longestStreak.days, '{n} day', '{n} days')}</b><small class="num">{dayTxt(rec.longestStreak.end, { day: 'numeric', month: 'short' })}</small></li>{/if}
+          {#if rec.longestStreak}<li><span>{t('Longest streak|sport')}</span><b class="num">{tn(rec.longestStreak.days, '{n} day', '{n} days')}</b><small class="num">{dayTxt(rec.longestStreak.end, { day: 'numeric', month: 'short' })}</small></li>{/if}
         </ul>
       </section>
       {#if mode === 'year'}

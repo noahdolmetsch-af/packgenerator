@@ -26,6 +26,7 @@ import { noteHeard } from './offline.js';
 import { hold } from '../holdreload.js';
 import { qs, loadQueue, dropNext } from './queue.svelte.js';
 import { isSound, hrefOf } from './queue.js';
+import { CALM_FADE_SEC } from './klaenge.js';
 import { POS_KEY, RATE_KEY, RATES, JUMP_BACK, JUMP_FWD, END_OF_EPISODE, LAST_KEY, clampPos, resumeAt, keepPos, sleepLeft, finished, lastFrom, lastOf, lastPos } from './player.js';
 
 export const pl = $state({ e: null, playing: false, loading: false, failed: false, t: 0, d: 0, rate: 1, sleepEnd: 0, sleepEpisode: false, sleepIn: 0, next: null, heardNote: '', restored: false });
@@ -67,7 +68,7 @@ async function loadPrefs() {
 async function savePlace(drop = false, last = true) {
   if (!pl.e || pl.restored) return;
   if (last) keepLast(pl.e, pl.t, pl.d); // at once (before anything waits): a pause right before closing is kept
-  if (pl.e.live) return;
+  if (pl.e.live || pl.e.loop) return;
   try {
     const all = (await db.meta.get(POS_KEY))?.value ?? {};
     await db.meta.put({ key: POS_KEY, value: keepPos(all, pl.e.id, pl.t, pl.d, Date.now(), drop || finished(pl.t, pl.d)) });
@@ -110,7 +111,7 @@ export async function restoreLast({ maxHours } = {}) {
     const e = lastOf(raw, Date.now(), maxHours);
     if (!e || pl.e) return false;
     // the place kept with it (written at once) or else the place of the episode (db.meta, saved every 10 s)
-    const kept = e.live ? null : (lastPos(raw) ?? (await db.meta.get(POS_KEY))?.value?.[e.id]);
+    const kept = e.live || e.loop ? null : (lastPos(raw) ?? (await db.meta.get(POS_KEY))?.value?.[e.id]);
     if (pl.e) return false;
     pl.e = e;
     pl.restored = true;
@@ -133,7 +134,7 @@ function setSession() {
     if (globalThis.MediaMetadata) ms.metadata = new globalThis.MediaMetadata({ title: pl.e.title, artist: pl.e.show, album: 'Pack Generator' });
     ms.setActionHandler('play', () => toggle(true));
     ms.setActionHandler('pause', () => toggle(false));
-    const live = !!pl.e.live;
+    const live = !!(pl.e.live || pl.e.loop); // a station or a calm sound: no seeking
     ms.setActionHandler('seekbackward', live ? null : () => jump(-JUMP_BACK));
     ms.setActionHandler('seekforward', live ? null : () => jump(JUMP_FWD));
     ms.setActionHandler('seekto', live ? null : (d) => d?.seekTime != null && seekTo(d.seekTime));
@@ -156,7 +157,7 @@ function clearSession() {
 }
 function positionState() {
   const ms = session();
-  if (!ms?.setPositionState || pl.e?.live || !pl.d || !Number.isFinite(pl.d)) return;
+  if (!ms?.setPositionState || pl.e?.live || pl.e?.loop || !pl.d || !Number.isFinite(pl.d)) return;
   try {
     ms.setPositionState({ duration: pl.d, playbackRate: pl.rate, position: clampPos(pl.t, pl.d) });
   } catch {
@@ -165,6 +166,11 @@ function positionState() {
 }
 
 async function computeNext() {
+  // a calm sound (klaenge.js) plays in a loop until the timer or you stop it: nothing comes next
+  if (pl.e?.loop) {
+    pl.next = null;
+    return setSession();
+  }
   // «Als Nächstes»: the list comes first (not after a live station)
   if (!pl.e?.live) {
     await loadQueue();
@@ -300,8 +306,9 @@ export function play(e, { next = false } = {}) {
   pl.heardNote = next ? e.title : '';
   dropNext(e.qid ?? `e:${e.id}`, { quiet: true }); // «Als Nächstes»: what starts leaves the list
   el.src = e.audio;
-  el.playbackRate = e.live ? 1 : pl.rate;
-  const kept = e.live ? Promise.resolve(null) : db.meta.get(POS_KEY).then((r) => r?.value?.[e.id]).catch(() => null);
+  el.loop = !!e.loop; // a calm sound starts again by itself
+  el.playbackRate = e.live || e.loop ? 1 : pl.rate;
+  const kept = e.live || e.loop ? Promise.resolve(null) : db.meta.get(POS_KEY).then((r) => r?.value?.[e.id]).catch(() => null);
   const go = async () => {
     const at = startAt != null ? clampPos(startAt, el.duration) : resumeAt(await kept, el.duration);
     if (at && pl.e?.id === e.id) {
@@ -398,18 +405,25 @@ export function setSleep(v) {
   pl.sleepEnd = Date.now() + v * 60000;
   pl.sleepIn = sleepLeft(pl.sleepEnd);
   sleepTick = setInterval(() => (pl.sleepIn = sleepLeft(pl.sleepEnd)), 15000);
-  sleepTimer = setTimeout(() => {
-    clearInterval(sleepTick);
-    let i = 0;
-    fade = setInterval(() => {
-      i += 1;
-      if (el) el.volume = Math.max(0, 1 - i / 10);
-      if (i >= 10) {
-        el?.pause();
-        cancelSleep();
-      }
-    }, 400);
-  }, v * 60000);
+  // a calm sound goes quiet over the last minute (it ends at the time you chose); an episode in a few seconds after it
+  const calm = !!pl.e?.loop;
+  const steps = calm ? 30 : 10;
+  const stepMs = calm ? (CALM_FADE_SEC * 1000) / steps : 400;
+  sleepTimer = setTimeout(
+    () => {
+      clearInterval(sleepTick);
+      let i = 0;
+      fade = setInterval(() => {
+        i += 1;
+        if (el) el.volume = Math.max(0, 1 - i / steps);
+        if (i >= steps) {
+          el?.pause();
+          cancelSleep();
+        }
+      }, stepMs);
+    },
+    Math.max(0, v * 60000 - (calm ? CALM_FADE_SEC * 1000 : 0)),
+  );
 }
 
 export function playNext() {
