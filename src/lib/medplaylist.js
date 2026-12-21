@@ -155,3 +155,41 @@ export const SUGGEST_TEXT = {
   evening: 'Maybe today: {n} minutes to wind down.',
   day: 'Maybe today: {n} minutes of pause.',
 };
+
+/**
+ * «Add by address» (Noah 21.12.2026 «c»): the address `#/flow/act/meditation?playlist=<YouTube address>&name=<name>` adds that list to
+ * «Playlist» once (so a list can be handed over as one link without its address standing in the code). The parameters are read here;
+ * `cleanHash` takes them off the address again so a reload adds nothing a second time.
+ * Returns { url, name } or null when the hash carries no `playlist` parameter.
+ */
+export function playlistParams(hash) {
+  const q = String(hash ?? '').split('?')[1];
+  if (!q) return null;
+  const p = new URLSearchParams(q);
+  const url = p.get('playlist');
+  return url ? { url, name: String(p.get('name') ?? '').trim().slice(0, 60) } : null;
+}
+
+/** The hash without `playlist` and `name` (other parameters stay). */
+export function cleanHash(hash) {
+  const [path, q] = String(hash ?? '').split('?');
+  if (q == null) return path;
+  const p = new URLSearchParams(q);
+  p.delete('playlist');
+  p.delete('name');
+  const rest = p.toString();
+  return rest ? `${path}?${rest}` : path;
+}
+
+/**
+ * The store after adding the list of an address: { store, pl, added } or null when the address is no YouTube address.
+ * The same list (or video) again is not added twice: it is only chosen (added: false).
+ */
+export function withImported(v, url, name, fallback = 'Playlist', now = Date.now()) {
+  const pl = newPlaylist(name, url, now);
+  if (!pl) return null;
+  const s = playlistsOf(v);
+  const same = s.items.find((x) => x.list === pl.list && x.video === pl.video);
+  if (same) return { store: pickPlaylist(s, same.id), pl: same, added: false };
+  return { store: addPlaylist(s, pl, fallback), pl, added: true };
+}

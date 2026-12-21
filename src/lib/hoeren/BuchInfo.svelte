@@ -3,7 +3,8 @@
    * «Hörbücher» big page: a book from a shelf, first as a window (Noah 21.12.2026, card «Erst Kapitel und Info»): cover, title, author and
    * length, the short text of the archive (who reads it), the chapters each to play on its own; in the foot «Listen» (from where you stopped)
    * and the star («My audiobooks»). The text and the chapters come from the Internet Archive on opening (buecher-api.js bookInfo).
-   * b: { id, title, author, min }; at: the chapter you are at (or 0); mine: starred; onstar(b, on); onclose.
+   * With a tour within a week (idea 1, answer 4a) a line «For your tour …» with «Save for the tour» stands above the chapters (TourLaden).
+   * b: { id, title, author, min }; at: the chapter you are at (or 0); mine: starred; ride: { min, day } of the tour or null; onstar(b, on); onclose.
    */
   import { untrack } from 'svelte';
   import { X, Play, Pause, Star, Loader, WifiOff } from '@lucide/svelte';
@@ -16,9 +17,10 @@
   import { bookInfo } from './buecher-api.js';
   import Cover from './BuchCover.svelte';
   import NextButton from './NextButton.svelte';
+  import TourLaden from './TourLaden.svelte';
   import { fromItem } from './queue.js';
 
-  let { b, at = 0, mine = false, onstar, onclose } = $props();
+  let { b, at = 0, mine = false, ride = null, onstar, onclose } = $props();
   let dialog;
   let info = $state.raw(null);
   let failed = $state(false);
@@ -65,6 +67,7 @@
     <p class="quiet"><Loader size={14} aria-hidden="true" /> {t('Loading …')}</p>
   {:else}
     {#if info.about}<p class="about" data-book-about>{info.about}</p>{/if}
+    {#if ride}<TourLaden {b} {at} rideMin={ride.min} day={ride.day} />{/if}
     <h3 class="chh">{t('{n} chapters', { n: info.items.length })}</h3>
     <ol class="chs" data-book-info-list>
       {#each info.items as c (c.id)}
