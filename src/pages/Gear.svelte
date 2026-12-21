@@ -6,7 +6,6 @@
   import { backClose } from '../lib/ui/backclose.js';
   import HintCard from '../lib/pageinfo/HintCard.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
-  import PasstHier from '../lib/ui/PasstHier.svelte';
   import AnEinemOrt from '../lib/ideen/AnEinemOrt.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import { take, openNew } from '../lib/nav.js';
@@ -17,7 +16,7 @@
   import { phone } from '../lib/media.svelte.js';
   import ListTable from '../lib/ui/ListTable.svelte'; // Paket H «3a und b»: the table and «Change for all»
   import { gearCols, saveItemRows } from '../lib/gear/tablecols.js';
-  import { untrack } from 'svelte';
+  import { untrack, tick } from 'svelte';
   import '../lib/ui/daumen.css'; // FE1
   import { SvelteSet, MediaQuery } from 'svelte/reactivity';
   import { gearStats, matches, groupByCategory, formatWeight, knownWeight, itemWeight, favouriteCounts, CATEGORIES, CATEGORY, UNKNOWN_CATEGORY, BAG, BAGS, OWNERSHIP, bulkOwnership, copyPreset, rankByName } from '../lib/gear.js';
@@ -34,7 +33,6 @@
   import ItemDialog from '../lib/gear/ItemDialog.svelte';
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import GearFinds from '../lib/gear/GearFinds.svelte';
-  import PageTiles from '../lib/sk/PageTiles.svelte'; // SK: tiles at the page end, X7 at each wish
   // Impeccable runde 2 (Einkauf 2): the shop link of a wish only when there is one; «Enter shop link» in the row's «…»
   import OwnLinkSheet from '../lib/sk/OwnLinkSheet.svelte';
   import MoreActions from '../lib/ui/MoreActions.svelte';
@@ -46,7 +44,7 @@
   import { SETS_KEY, allSets } from '../lib/sets.js';
   import { wishReason } from '../lib/insights.js';
   // v0.47.2 «Material-Ansichten» (Noah 6a-9a): seven fixed views, cards with the trips as dots.
-  import { materialStats, tripLog, usageOf, inView, viewCounts, sortItems, lighterAlt, viewSummary, onTheWay, VIEWS, NEVER_AFTER, PROVEN_AFTER } from '../lib/gear/material.js';
+  import { materialStats, tripLog, usageOf, inView, viewCounts, sortItems, lighterAlt, viewSummary, onTheWay, VIEWS, NEVER_AFTER } from '../lib/gear/material.js';
   import { comesLine } from '../lib/gear/detail.js';
   import MatCard from '../lib/gear/MatCard.svelte';
   import WishPause from '../lib/gear/WishPause.svelte'; // Paket A part 4, UC-007-I2: a buying pause on a wish
@@ -61,7 +59,7 @@
   import FilterSheet from '../lib/gear/FilterSheet.svelte';
   import { catIcon } from '../lib/gear/caticon.js';
   import { localDay } from '../lib/localday.js';
-  import { List, TrendingUp, Trophy, Star, PackageX, Package, House, Scale, Heart, SlidersHorizontal, Plus, ChevronRight, ChevronLeft, ChevronDown, Check, Search, Ellipsis, ExternalLink, Link2, Pencil, Hourglass } from '@lucide/svelte';
+  import { List, Trophy, Star, PackageX, Package, House, Scale, Heart, SlidersHorizontal, Plus, ChevronRight, ChevronLeft, ChevronDown, Check, Search, Ellipsis, ExternalLink, Link2, Pencil, Hourglass } from '@lucide/svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import SoSiehts from '../lib/firststart/SoSiehts.svelte';
   import { t, tn, nameOf, locale } from '../lib/i18n.svelte.js';
@@ -75,8 +73,7 @@
   import TopButton from '../lib/list/TopButton.svelte';
   import { shownRows } from '../lib/list/listen.js';
   import AreaIntro from '../lib/intro/AreaIntro.svelte';
-  import GearWork from '../lib/gear/GearWork.svelte'; // Velos aufräumen: work on shoes and cleats
-  import AllHere from '../lib/ui/AllHere.svelte'; // «Alles hier»: every Material function one tap away (Noah 03.11.2026 «1a»)
+  import MehrZuMaterial from '../lib/gear/MehrZuMaterial.svelte'; // Material einfacher, Schritt 3: the page end as one line
 
   // v0.36.0: a gear list waiting on "Check import" (#/gear/import), counted in the ••• menu.
   const stagedQ = liveQuery(() => db.table('meta').get(STAGED));
@@ -182,13 +179,14 @@
    * and ?fav=1 open the matching view. Weighing and checking are modes (?tab=weigh, ?tab=check),
    * opened from the page header and its ••• menu.
    */
-  const VIEW_ICON = { all: List, most: TrendingUp, proven: Trophy, fav: Star, never: PackageX, home: House, unweighed: Scale, wish: Heart };
+  const VIEW_ICON = { all: List, proven: Trophy, fav: Star, never: PackageX, home: House, unweighed: Scale, wish: Heart };
   // v0.102.0 Design-Refresh P3 (M1): one short line under each view in the card «Views»
-  const VIEW_SUB = { all: 'everything you own', most: 'used on at least half the trips', proven: 'nearly always used', fav: 'your best items', never: 'along often, never used', home: 'no longer packed by itself', unweighed: 'no weight yet', wish: 'not owned yet, in no total' };
-  const VIEW_NAME = { all: 'All', most: 'Most used', proven: 'Proven', fav: 'Favourite things', never: 'Never used', home: 'Stays at home|view', unweighed: 'Unweighed', wish: 'Wishlist' };
+  const VIEW_SUB = { all: 'everything you own', proven: 'used on most trips', fav: 'your best items', never: 'along often, never used', home: 'no longer packed by itself', unweighed: 'no weight yet', wish: 'not owned yet, in no total' };
+  const VIEW_NAME = { all: 'All', proven: 'Proven', fav: 'Favourite things', never: 'Never used', home: 'Stays at home|view', unweighed: 'Unweighed', wish: 'Wishlist' };
   function viewFrom(params) {
     const v = params.get('view');
     if (VIEWS.includes(v)) return v;
+    if (v === 'most') return 'proven'; // Material einfacher (Schritt 3): «Most used» is part of «Proven»
     if (params.get('tab') === 'wishlist') return 'wish';
     if (params.get('tab') === 'dead') return 'never';
     if (params.get('fav') === '1') return 'fav';
@@ -497,8 +495,8 @@
   const VIEW_TEXT = $derived({
     // Impeccable 20.10.2026: the dots are only on the cards; the list says what it is
     all: shownAs === 'cards' ? t('Everything you own. One dot per trip of the last 12 months.') : t('Everything you own.'),
-    most: tn(mstats.n, 'Used on at least half of your {n} debriefed trip.', 'Used on at least half of your {n} debriefed trips.'),
-    proven: t('Taken {n} times or more and used at least 4 times in 5.', { n: PROVEN_AFTER }),
+    // Material einfacher (Schritt 3): «Proven» holds «Most used» too
+    proven: tn(mstats.n, 'Used on at least half of your {n} debriefed trip, or nearly always when along.', 'Used on at least half of your {n} debriefed trips, or nearly always when along.'),
     fav: t('Marked with a star: tested, your best items.'),
     never: t('Taken {n} times or more and never used. Formerly "Dead weight".', { n: NEVER_AFTER }),
     home: t('Marked «Stays at home»: new trips no longer pack them on their own. You can still add each one to a trip.'),
@@ -543,8 +541,10 @@
   // v0.102.0 Design-Refresh P3 (M1): a row of the list opens the item as before and becomes the chosen one
   // in the right column (computer).
   const openRow = (item) => ((picked1 = item.id), open(item));
-  function showAnalysis() {
+  async function showAnalysis() {
+    if (view !== 'all' || mineView) setView('all'); // the analysis sits under «All» (Schritt 3: the way in is «…»)
     analysis = true;
+    await tick();
     queueMicrotask(() => document.getElementById('gear-analysis')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
   // v0.30.2 (test H1.11): a hit from the top bar search opens that item (?item=<id>).
@@ -821,6 +821,8 @@
               <!-- «Alltag sichtbar» (Noah 24.10.2026) and «Material aufräumen» (23.11.2026): the tools of Gear, one place -->
               <a href="#/gear?unused=1" data-gear-quick-item="unused">{t('Long not used')}</a>
               <button type="button" aria-pressed={finds === 'light'} onclick={() => { closeMenus(); finds = finds === 'light' ? null : 'light'; }} data-gear-quick-item="lighter">{t('Lighter alternatives')}</button>
+              <!-- v0.23.0 (AP08): the analyses below the list; Material einfacher (Schritt 3): from «View» to here -->
+              <button type="button" aria-expanded={analysis} aria-controls="gear-analysis" onclick={() => { closeMenus(); showAnalysis(); }} data-gear-quick-item="analysis">{t('Weight by category')}</button>
               <p class="gh">{t('Bring in|gmenu')}</p>
               <a href="#/gear/import" data-gear-quick-item="import">{$stagedQ ? t('Check import') : t('Import a gear list')}{#if $stagedQ}<i class="badge num">{$stagedQ.data?.items?.length || t('Step 2')}</i>{/if}</a>
               <!-- Wegweiser 3 (Noah 01.11.2026): two tools of the Toolbox that belong to gear -->
@@ -831,9 +833,7 @@
               <a href="#/me/tools/units" data-gear-quick-item="units">{t('Convert units')}</a>
               <!-- v0.66.0 (Noah 4a): «Bausteine prüfen» -->
               <a href="#/blocks/check">{t('Check building blocks')}</a>
-              <!-- v0.26.0 (Noah 2b) / v0.42.0: the building blocks and the wardrobe, also in the sub-navigation -->
-              <a href="#/blocks">{t('Building blocks')} →</a>
-              <a href="#/wardrobe">{t('Wardrobe')} →</a>
+              <!-- Material einfacher (Schritt 3): «Building blocks →» and «Wardrobe →» are gone, they are the chips «Templates» and «Clothes» -->
             </div>
           </details>
         </div>
@@ -1049,15 +1049,10 @@
     <!-- Gesamttest 20.10 Design / UI-Grundlagen (idea 1): the tip of the day under the content, not under the help box -->
     {#if items.length}<TipLine page="gear" name={t('Gear|page')} />{/if}
     {#if !selecting}<PageMore page="gear" name={t('Gear|page')} />{/if}
-    <!-- «Werkzeuge hier» (Noah «2b» 13.12.2026, Vorschlag 8): box labels, bar code and the packing list by photo, at the end of the page (Content first) -->
-    {#if !selecting && items.length}<PasstHier place="materialtools" />{/if}
-    <!-- Velos aufräumen (Noah 23.11.2026): work on shoes and cleats, taken off the bike's care; only there when there is such a job -->
-    {#if !selecting && !mode && view === 'all'}<GearWork />{/if}
-    <!-- SK: the tile row at the page end (SK4) -->
+    <!-- Material einfacher (Noah «1-5a» 20.12.2026, Schritt 3): the end of the page is one line «More on Gear»: «Tools here»
+         (Vorschlag 8), the page tiles (SK4), «Work on gear» (its list moved to Bikes › Workshop) and «All here» (Hilfen neu 1b) -->
     {#if !selecting}<PinnedLists place="gear" />{/if}
-    {#if !selecting && view !== 'wish'}<PageTiles page="gear" />{/if}
-    <!-- Hilfen neu 1b (Noah 21.11.2026): «Alles hier» at the end of the page, as one line -->
-    {#if !mode && !selecting && view !== 'wish'}<AllHere area="gear" />{/if}
+    {#if !selecting}<MehrZuMaterial {view} {mode} tools={items.length > 0} />{/if}
   {/if}
 </div>
 
@@ -1068,14 +1063,8 @@
       {@const I = VIEW_ICON[v]}
       <button type="button" class="vbtn" data-view={v} aria-pressed={view === v && !mineView} aria-describedby="vsub-{v}" onclick={() => setView(v)}><span class="vic" aria-hidden="true"><I size={18} /></span><span class="vm"><span class="vn">{t(VIEW_NAME[v])}</span><span class="vsub" id="vsub-{v}" aria-hidden="true">{t(VIEW_SUB[v])}</span></span> <small class="num">{counts[v]}</small></button>
     {/each}
-    <!-- Material aufräumen (Noah 23.11.2026): the other lists of Material are rows of «View», not a second row on the page -->
-    <a class="vbtn vlink" href="#/gear?tab=wishlist" data-gear-quick-item="wish" onclick={closeMenus}><span class="vic" aria-hidden="true"><Heart size={20} /></span><span class="vm"><span class="vn">{t('Wishlist')}</span><span class="vsub">{t('what you want to buy')}</span></span><ChevronRight size={20} aria-hidden="true" /></a>
-    <a class="vbtn vlink" href="#/gear/supplies" data-gear-quick-item="supplies" onclick={closeMenus}><span class="vic" aria-hidden="true"><Package size={20} /></span><span class="vm"><span class="vn">{t('Supplies')}</span><span class="vsub">{t('what is used up')}</span></span><ChevronRight size={20} aria-hidden="true" /></a>
-    <a class="vbtn vlink" href="#/gear/lend" data-gear-quick-item="lend" onclick={closeMenus}><span class="vic" aria-hidden="true"><Link2 size={20} /></span><span class="vm"><span class="vn">{t('Lending list')}</span><span class="vsub">{t('lent out and borrowed')}</span></span><ChevronRight size={20} aria-hidden="true" /></a>
-    {#if view === 'all'}
-      <!-- v0.23.0 (AP08): the analyses below the list, one tap from here -->
-      <button type="button" class="vbtn" aria-expanded={analysis} aria-controls="gear-analysis" onclick={() => { closeMenus(); showAnalysis(); }}><span class="vic" aria-hidden="true"><Scale size={20} /></span><span class="vm"><span class="vn">{t('Weight by category')}</span><span class="vsub">{t('and the heaviest items')}</span></span><ChevronRight size={20} aria-hidden="true" /></button>
-    {/if}
+    <!-- Material einfacher (Noah «1-5a» 20.12.2026, Schritt 3): «View» holds only the views of this list. Wishlist, Supplies and
+         Lent out are their chips (side bar on a computer, chip row on a phone); «Weight by category» is in «…». -->
   </div>
 {/snippet}
 
@@ -1128,7 +1117,7 @@
     </div>
   {:else}
     <Empty
-      text={view === 'fav' ? t('No favourites in your inventory yet. Tap the ☆ in front of an item to mark it.') : view === 'unweighed' ? t('Everything is weighed.') : view === 'home' ? t('Nothing stays at home yet. After a trip the app asks about what was along 3 times and never used.') : view === 'wish' ? t('No wishlist items match.') : view === 'most' || view === 'proven' ? t('Shows up once your debriefs say what you used.') : t('Nothing found.')}
+      text={view === 'fav' ? t('No favourites in your inventory yet. Tap the ☆ in front of an item to mark it.') : view === 'unweighed' ? t('Everything is weighed.') : view === 'home' ? t('Nothing stays at home yet. After a trip the app asks about what was along 3 times and never used.') : view === 'wish' ? t('No wishlist items match.') : view === 'proven' ? t('Shows up once your debriefs say what you used.') : t('Nothing found.')}
       action={view !== 'all' ? { label: t('Show all|filter'), onclick: () => setView('all'), explain: t('Show all items') } : null}
     />
   {/if}
@@ -1243,7 +1232,7 @@
 </dialog>
 
 <!-- v0.43.0: a tap outside closes the ••• menus -->
-<svelte:window onclick={(e) => { if (moreEl?.open && !moreEl.contains(e.target)) moreEl.open = false; if (gmoreEl?.open && !gmoreEl.contains(e.target)) gmoreEl.open = false; }} />
+<svelte:window onclick={(e) => { if (moreEl?.open && !moreEl.contains(e.target)) moreEl.open = false; if (gmoreEl?.open && !gmoreEl.contains(e.target)) gmoreEl.open = false; if (vmoreEl?.open && !vmoreEl.contains(e.target)) vmoreEl.open = false; }} />
 
 {#if dialog}
   <!-- Regeln der App C b (Noah 14.10.2026, mockup C1): a tap opens the item to edit, on the phone too -->
@@ -2750,10 +2739,6 @@
   }
   .vpanel .vbtn small {
     margin-left: auto;
-  }
-  .vpanel a.vlink {
-    text-decoration: none;
-    color: var(--ink);
   }
   .vpanel .vown {
     padding: 8px 0 4px;

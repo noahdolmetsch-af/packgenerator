@@ -206,11 +206,11 @@ test('Kleiderschrank, Import Schritt 2, Zwiebel in Pack, Logbuch', async ({ page
   await page.getByRole('group', { name: T('Use|wardrobe') }).getByRole('button', { name: T('Cycling|use') }).click();
   await noSideScroll(page);
 
-  // 2. Gear → "Kleiderschrank →" leads here too.
+  // 2. Gear → the chip «Kleider» leads here too.
   await page.goto('./#/gear');
-  // v0.102.0 Design-Refresh P3 (M1): the link sits in the ••• of the toolbar now
-  await page.locator('details.gmore:not(.vmenu) > summary').click();
-  await page.getByRole('link', { name: `${T('Wardrobe')} →` }).click();
+  // changed on purpose (Noah «1-5a» 20.12.2026, Material einfacher Schritt 3): «Kleiderschrank →» left the ••• (one way
+  // per thing); the chip «Kleider» of Material leads there
+  await page.locator('nav.psubs, .side li:has(> [data-side-subs])').filter({ visible: true }).getByRole('link', { name: T('Clothes|tab') }).first().click();
   await expect(page).toHaveURL(/#\/wardrobe$/);
 
   // 3. Import step 2: the second tab, the ≥ 70 % choice, Übernehmen.

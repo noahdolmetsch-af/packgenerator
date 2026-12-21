@@ -3,7 +3,8 @@
 //   Alle 24 · Meist genutzt 3 · Bewährt 2 · Favoriten 2 · Nie gebraucht 3 · Ungewogen 2 · Wunschliste 2
 import { base } from './home0460-fixture.js';
 
-export const COUNTS = { all: 24, most: 3, proven: 2, fav: 2, never: 3, unweighed: 2, wish: 2 };
+// Material einfacher (Schritt 3, changed on purpose): «Most used» is part of «Proven» (3 = the 3 most used, the 2 proven among them)
+export const COUNTS = { all: 24, proven: 3, fav: 2, never: 3, unweighed: 2, wish: 2 };
 const P = 'test_data_gtp_';
 
 const TRIPS = [
