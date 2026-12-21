@@ -70,7 +70,7 @@ function tick() {
 /** Start an exercise from the beginning (from a tap: the voice may start now). */
 export function startExercise(ex) {
   stopExercise();
-  if (pl.playing) toggle(false);
+  if (pl.playing && !pl.e?.loop) toggle(false); // a calm sound may go on under the exercise
   ue.ex = ex;
   ue.steps = stepsOf(ex);
   ue.total = secondsOf(ex);
@@ -102,7 +102,7 @@ export function pauseExercise(want) {
     synth()?.cancel();
     keepAwake(false);
   } else if (!pause && !ue.running) {
-    if (pl.playing) toggle(false);
+    if (pl.playing && !pl.e?.loop) toggle(false); // a calm sound may go on under the exercise
     spoken = -1; // say the step again
     go();
   }

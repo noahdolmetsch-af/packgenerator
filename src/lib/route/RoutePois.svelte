@@ -69,7 +69,7 @@
     try {
       const r = await loadPois(db, $state.snapshot(trip), { ...(fetcher ? { fetcher } : {}), force });
       failed = !!r?.error;
-      if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, items: r.items, cut: r.cut };
+      if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, items: r.items, cut: r.cut, partial: r.partial };
     } finally {
       busy = false;
     }
@@ -132,6 +132,9 @@
           </button>
         {/if}
       {/if}
+    {/if}
+    {#if cache.partial && !failed}
+      <p class="rp-warn" role="status" data-rp-partial>{t('The map service did not answer for part of the route: places may be missing there.')} <button type="button" class="btn btn-link sm" onclick={() => search(true)} disabled={busy}>{t('Search again')}</button></p>
     {/if}
     {#if failed}
       <p class="rp-warn" role="alert">{online ? t('Could not refresh; the list is from {when}.', { when: when(cache.fetchedAt) }) : t('Offline: the list is from {when}.', { when: when(cache.fetchedAt) })}</p>
