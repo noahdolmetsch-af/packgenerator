@@ -82,7 +82,10 @@ export default defineConfig({
   webServer: process.env.LIVE
     ? undefined
     : {
-        command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+        // E2E_PREBUILT=1: the night run builds the app once in its own job and the part only starts the server (21.12.2026, Noah «b ja»)
+        command: process.env.E2E_PREBUILT
+          ? `npx vite preview --port ${PORT} --strictPort`
+          : `npm run build && npx vite preview --port ${PORT} --strictPort`,
         url: `http://localhost:${PORT}/packgenerator/`,
         reuseExistingServer: false, // always test a fresh build
         // The build runs inside this time: 110 s on a good GitHub runner (the server is ready after 156 s), 170 s on a slow one
