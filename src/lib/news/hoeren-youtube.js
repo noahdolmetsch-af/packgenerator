@@ -7,7 +7,7 @@ export default {
     { text: '☆ keeps a video under «My videos» and in the tab «Favourites»; a YouTube link in the field still works', go: { href: '#/hoeren?tab=videos', where: 'Me › Listen › Videos › ☆ on a card.' } },
     { text: 'At the tour and at the bike care: a closed line «Videos: tips for …» or «Video: how to, chain»; one tap shows three videos that play right there', go: { href: '#/bikes?tab=care', where: 'Bikes › Care › under «Due now».' } },
   ],
-  small: [{ box: 'gone', text: 'The buttons «Search on YouTube» in the Videos tab; the video podcasts of Apple now stand closed at the end' }],
+  small: [{ box: 'nicer', text: 'Simpler Videos tab: the field searches here, so the buttons «Search on YouTube» are gone; the video podcasts of Apple stand closed at the end' }],
   test: [
     'Me › Listen › Videos: «For you» shows videos with picture and length; scroll down to the other topics, or type «oil the chain» and «Search».',
     'Tap a picture: the video plays on top; «Full screen» makes it big. Tap ☆: it stands under «My videos» and in «Favourites».',
@@ -25,7 +25,7 @@ export default {
     'At the tour and at the bike care: a closed line «Videos: tips for …» or «Video: how to, chain»; one tap shows three videos that play right there':
       'An der Tour und bei der Velopflege: eine zugeklappte Zeile «Videos: Tipps für …» oder «Video: so geht’s, Kette»; ein Tipp zeigt drei Videos, die gleich dort spielen',
     'Bikes › Care › under «Due now».': 'Velos › Pflege › unter «Jetzt fällig».',
-    'The buttons «Search on YouTube» in the Videos tab; the video podcasts of Apple now stand closed at the end': 'Die Knöpfe «Auf YouTube suchen» im Reiter Videos; die Video-Podcasts von Apple stehen jetzt zugeklappt am Ende',
+    'Simpler Videos tab: the field searches here, so the buttons «Search on YouTube» are gone; the video podcasts of Apple stand closed at the end': 'Einfacherer Reiter Videos: Das Feld sucht hier, darum fallen die Knöpfe «Auf YouTube suchen» weg; die Video-Podcasts von Apple stehen zugeklappt am Ende',
     'Me › Listen › Videos: «For you» shows videos with picture and length; scroll down to the other topics, or type «oil the chain» and «Search».':
       'Ich › Hören › Videos: «Für dich» zeigt Videos mit Bild und Länge; nach unten zu den anderen Themen scrollen oder «Kette ölen» eingeben und «Suchen».',
     'Tap a picture: the video plays on top; «Full screen» makes it big. Tap ☆: it stands under «My videos» and in «Favourites».':
