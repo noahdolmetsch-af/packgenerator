@@ -10,6 +10,7 @@
  *   - typicalCurve: the middle of your other sessions as a curve, to hold against one session.
  */
 import { dropOf, withLow } from './medpuls.js';
+import { tiefOf } from './pulstief.js';
 import { exKey } from '../ruhe/uebung.js';
 import { normalOf, placeIn } from '../auswerten/normal.js';
 
@@ -89,7 +90,7 @@ export function usualDrop(rows = [], today, value = null) {
 /** How far the lowest pulse of a session lay below the resting pulse of the watch on that day, on average: { diff, n } or null under `minN` sessions. */
 export function belowResting(rows = [], health = [], minN = 3) {
   const hday = new Map(health.map((h) => [h.date, Number(h?.restingHr)]));
-  const d = withLow(rows).filter((r) => hday.get(r.day) > 0).map((r) => hday.get(r.day) - r.low);
+  const d = withLow(rows).filter((r) => hday.get(r.day) > 0).map((r) => hday.get(r.day) - tiefOf(r));
   return d.length >= minN ? { diff: mean1(d), n: d.length } : null;
 }
 

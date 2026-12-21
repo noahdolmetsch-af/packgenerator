@@ -27,7 +27,8 @@
     import { decodePolyline } from '../spur/polyline.js';
   import { dayOfStamp as dayOf } from './windows.js';
     import { gestern } from './gestern.js';
-  import { rowsOfDay } from '../flow/medpuls.js'; // «Puls an mehr Stellen» (Noah 21.12.2026 «2a»): the pulse of yesterday's meditation, one line
+  import { rowsOfDay } from '../flow/medpuls.js';
+  import { tiefOf } from '../flow/pulstief.js'; // «Puls an mehr Stellen» (Noah 21.12.2026 «2a»): the pulse of yesterday's meditation, one line
   import { shownLevel } from '../tag/lage-lokal.js';
   import NichtJetzt from '../nichtjetzt/NichtJetzt.svelte';
   import { nj } from '../nichtjetzt/nichtjetzt.svelte.js';
@@ -102,7 +103,7 @@
 
   // «Meditation gestern: Puls 72 → 41» (the first session of the day with a pulse; a tap opens it)
   const medP = $derived(data?.medPulse?.[0] ?? null);
-  const medPText = $derived(medP ? (medP.pre != null ? t('Meditation: pulse {a} → {b}', { a: medP.pre, b: medP.low }) : t('Meditation: lowest pulse {n}', { n: medP.low })) : '');
+  const medPText = $derived(medP ? (medP.pre != null ? t('Meditation: pulse {a} → {b}', { a: medP.pre, b: tiefOf(medP) }) : t('Meditation: lowest pulse {n}', { n: tiefOf(medP) })) : '');
   const NAME = { sleep: 'Sleep last night|gk', zone2: 'Time in zone 2', azm: 'Active zone minutes|metric' };
   const min = (n) => t('{n} min|gk', { n: num(n) });
   const std = (n) => t('{h} h|gk', { h: dauerSek(n * 60) });
