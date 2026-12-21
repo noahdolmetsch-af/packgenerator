@@ -4,11 +4,11 @@ export default {
   lead: 'The pulse of every meditation is now saved in the session itself, so it is in your backup and on both devices. It shows in more places and says what helps it fall.',
   points: [
     { text: 'The log shows «Pulse 72 → 41» and a tiny curve for each session', go: { href: '#/flow/act/meditation/log?view=list', where: 'Meditation › Log › List: behind each session with a pulse.' } },
-    { text: 'On the page of a session: «Calm after» and your resting pulse of the day, and a tap compares it with your typical session', go: { href: '#/flow/act/meditation/log?view=list', where: 'Open a session from the log: the card «Pulse».' } },
     { text: 'Patterns: «What helps your pulse fall» (exercise, mood, sleep, HRV, weekday) and your usual drop', go: { href: '#/flow/act/meditation/muster', where: 'Meditation › When it goes deepest › «Pulse and meditation».' } },
     { text: 'The morning after a meditation whose pulse is not in yet, one message says it can be looked at (switch off in Reminders on the phone)', go: { href: '#/me/push', where: 'Me › Reminders on the phone › Everyday life › «Meditation pulse».' } },
   ],
   small: [
+    { box: 'new', text: 'On the page of a session: «Calm after» and your resting pulse of the day, and a tap compares it with your typical session', go: { href: '#/flow/act/meditation/log?view=list', where: 'Open a session from the log: the card «Pulse».' } },
     { box: 'new', text: 'Yesterday on Today, the week and the review of a period say the pulse in one line', go: { href: '#/flow/act/meditation/rueckblick' } },
     { box: 'new', text: 'Pulse drop in meditation is a value in «Connections»', go: { href: '#/me/insights' } },
   ],
