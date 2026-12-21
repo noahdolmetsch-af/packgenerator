@@ -795,3 +795,13 @@ Drei Orte, je eine Aufgabe, **kein Text steht an zwei Orten**:
 - **Wöchentlich mit dem Sonntagsbrief** (nach Angabe des Threads «Projektstand überall aktuell halten», `docs/decisions/projekt-beschrieb-chatverlauf.md`): `docs/stand-und-plan.md` nachführen, Wochenseite des Chatverlaufs schreiben (privat), Gedächtnis kopieren, `docs/projekt-beschrieb.md` prüfen.
 - Ein Test (`tests/regeln-doku.test.js`) hält die Form: neun Blöcke in dieser Reihenfolge, jeder mit Datum und Quelle; `CLAUDE.md` verweist auf diese Datei und nennt nur Blöcke, die es gibt.
 ~~~~
+
+## Ersetzt am 21.12.2026 18:13: «Kleinigkeiten entscheide ich selbst» (Regel 3), dazu Regel 2 und 4 leicht geändert
+
+Noah «1a 2a und b 3a 4a» 21.12.2026 18:13 auf vier Fragen des Koordinators, nachdem er schrieb: «ich möchte ab sofort aktiver an der ideen generierung mitwirken. aktuell machst du zu viel von alleine und stellst mir zu wenige abcd fragen» (18:11; `docs/decisions/ideen-mitwirken.md`). Die Fassung der Regeln 2 bis 4 vom 21.12.2026 17:14 (Regel 2 trug noch «höchstens 5 Fragen pro Runde, a/b mit ★»), wörtlich:
+
+~~~~markdown
+2. **So schreibe ich dir.** Ausführlich in einfachem Deutsch und ganzen Sätzen (was passiert ist, warum, was es für dich heisst, was als Nächstes kommt), mit Thread-Link und jede PR-Nummer in Worten. Gemeldet wird wie bisher mit Ergebnis, Blocker oder Frage (höchstens 5 Fragen pro Runde, a/b mit ★), dazu schreibt der Koordinator um 12 und um 18 Uhr einen kurzen Stand. (Noah 24.11.2026 16:29 bis 16:50; Noah «3a» 08.12.2026 14:14; Noah «1-5a» 21.12.2026 17:14, Meldungen «wie bisher»)
+3. **Kleinigkeiten entscheide ich selbst.** Ich melde, was ich gewählt habe, und «Ändern» von dir stoppt es. Ich frage dich nur bei Kosten, grossen Umbauten oder wenn Daten verloren gehen könnten. (Noah 26.10.2026; `docs/decisions/arbeitsweise-schneller.md`)
+4. **Selbständig weiter.** Jedes Thema macht nach jedem Schritt selbst weiter, und der Koordinator geht alle zwei Stunden durch und stösst an, was stillsteht. Neue Arbeit geht an das Thema, das den Ort besitzt (Liste im Projekt-Gedächtnis), nichts wird doppelt gemacht. (Noah «a» 20.12.2026 08:57; Noah 23.11.2026 20:54)
+~~~~
