@@ -563,7 +563,7 @@
     <div class="flow trip-page">
       <TripBand {trip} tab="debrief" kicker={[t('Debrief'), back === 1 ? t('back yesterday') : back > 1 ? t('back {n} days ago', { n: back }) : ''].filter(Boolean).join(' · ')} action={go} />
       <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the tip of the day, at the end the fold and the example «Nächstes Mal anders» -->
-      <SpurRow {trip} />
+      {#if saved}<SpurRow {trip} />{/if}
       <!-- «Touren sichtbar» (Noah 24.10.2026 «2b 3a»): a long page, so its parts as one row of chips right under the band;
            a chip scrolls to its part, and shows only while that part is on the page -->
       <QuickLinks label={t('On this page')} links={DEBRIEF_JUMPS.map((x) => ({ ...x, label: t(x.label) }))} />
