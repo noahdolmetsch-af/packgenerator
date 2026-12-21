@@ -7,6 +7,7 @@ export default {
     { text: 'Under Meditation › More › Links the five areas of the school: meditations, Soul Symphony, reflections, impulses, physics', go: { href: '#/flow/act/meditation/mehr', steps: [{ text: 'Links' }] } },
     { text: 'In Listen › Exercises a section «More guided meditations», in Listen › Browse a group with his talks', go: { href: '#/hoeren?tab=uebungen', where: 'Listen › Exercises, below the stretching exercises.' } },
   ],
+  ohneBild: 'The places are links to the external site of the school; the pictures of the pull request show the new cards and rows in the app (390, 1440×800 and 1440×900).',
   small: [{ box: 'new', text: 'A playlist can be added by address: the link adds it once, with Undo, and never twice' }],
   test: [
     'Open Meditation: the card «BewusstseinsSchule» stands under «Playlist»; a tap on a link opens robinkaiser.eu in a new tab.',

@@ -7,10 +7,9 @@
   import { liveQuery } from 'dexie';
   import { ExternalLink, Flower2, Play } from '@lucide/svelte';
   import { db } from '../db.js';
-  import { putSetting } from '../flowdb.js';
   import { t } from '../i18n.svelte.js';
   import Section from '../ui/Section.svelte';
-  import { offerDone } from '../ui/rename.svelte.js';
+  import { hideBs as hide, showBs as show } from './bshide.js';
   import { beginMed } from '../flow/hobby/medstart.js';
   import { GUIDED_ART } from '../medplaylist.js';
   import { BS_KEY, BS_NAME, areasOf, bsOffOf } from '../bewusstseinsschule.js';
@@ -24,17 +23,12 @@
   const off = $derived(bsOffOf($q?.[0]?.value));
   const rows = $derived(areasOf(ids));
 
-  async function hide() {
-    await putSetting(db, BS_KEY, { off: true });
-    offerDone(t('«{name}» hidden. You can show it again under Meditation › More › Links.', { name: BS_NAME }), () => putSetting(db, BS_KEY, null));
-  }
   /** «Start with timer» (Noah 21.12.2026 «b»): the timer runs along as a guided session, the school opens in a new tab (the click opens it, so no blocker stops it). */
   function startWith() {
     if (!timer || !rows[0]) return;
     window.open(rows[0].url, '_blank', 'noopener,noreferrer');
     beginMed(timer.actId, timer.data, { minutes: timer.minutes, bowl: { mode: 'none' }, sound: 'bell', endSound: 'bell', art: GUIDED_ART, name: BS_NAME });
   }
-  const show = () => putSetting(db, BS_KEY, null);
 </script>
 
 {#snippet list()}
