@@ -18,7 +18,8 @@ test('capture preparation designs', async ({ page, context }, info) => {
   await page.evaluate(() => document.fonts.ready);
   if (info.project.name === 'desktop') {
     // the bar comes in from below (an entry movement): wait until it has settled instead of reading it mid-way (Wackler 25.11., Nachtlauf)
-    const button = page.getByRole('button',{name:/^Alles (gepackt|einpacken), los$/});
+    // changed on purpose (Klicktest Tour-Reise 3.4, 21.12.2026): the big button of a day ride is no longer «Alles einpacken, los», it is the next step of the tour («Weiter …»)
+    const button = page.locator('.trip-band .go'); // a link or a button, whatever the next step is
     await expect.poll(async () => { const b = await button.boundingBox(); return b ? b.y + b.height : Infinity; }).toBeLessThanOrEqual(1058);
   }
   await page.screenshot({path:`qa/pack-${info.project.name}.png`,fullPage:true});
