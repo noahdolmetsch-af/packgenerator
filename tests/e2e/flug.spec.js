@@ -35,8 +35,18 @@ test('Flight: the button on a ski route opens the window, it fits the screen and
   // no network: the terrain cannot load, the window says so and offers «Nochmals»
   await expect(win.locator('[data-flug-nodata], [data-flug-nogl]')).toBeVisible({ timeout: 20000 });
   // «Nie abgeschnitten»: the main button is whole inside the screen, nothing wider than the screen
-  const box = await win.locator('[data-flug-close]').boundingBox();
+  // the sheet slides up when it opens: measure when it has come to rest (two equal positions in a row)
   const vp = page.viewportSize();
+  let last = null;
+  await expect
+    .poll(async () => {
+      const b = await win.locator('[data-flug-close]').boundingBox();
+      const same = !!b && !!last && Math.abs(b.y - last.y) < 0.5 && Math.abs(b.x - last.x) < 0.5;
+      last = b;
+      return same;
+    }, { timeout: 10000, intervals: [150] })
+    .toBe(true);
+  const box = last;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(vp.width + 1);
   expect(box.y + box.height).toBeLessThanOrEqual(vp.height + 1);
