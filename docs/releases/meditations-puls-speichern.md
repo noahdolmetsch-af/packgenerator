@@ -1,6 +1,6 @@
 # Dein Meditations-Puls bleibt bei dir und steht an mehr Stellen
 
-PR #<Nummer> · 21.12.2026 · Auftrag: Noah «1b 2a 3a 4b 5a» (Thread «Meditations-Puls speichern und auswerten»)
+PR #2597 · 21.12.2026 · Auftrag: Noah «1b 2a 3a 4b 5a» (Thread «Meditations-Puls speichern und auswerten»)
 
 ## Was ist neu
 - Der Puls jeder Meditation steht jetzt in der Sitzung selbst (Feld `puls`: Zahlen und eine feine Kurve, ein Punkt alle 30 Sekunden, etwa 1 KB). Damit ist er im Backup und im Abgleich und wird nach einer Leerung des Handys nicht mehr verloren. Alte Sitzungen holt die App einmal automatisch nach (mit Fortschrittszeile, höchstens einmal in 10 Minuten, hört bei einem Fehler auf).
