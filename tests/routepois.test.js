@@ -216,6 +216,8 @@ describe('a long tour is asked in pieces (Noah 21.12.2026, La Gloria 291 km: «D
     let n = 0;
     const r = await loadPois(db, tour, { fetcher: async () => (++n === 2 ? fail(504) : ok({ elements: [at(47, 7 + n * 0.15, n)] })), urls: ['https://overpass.test'] });
     expect(r.partial).toBe(1);
+    // the card says how many km got no answer: it needs the number of pieces (Noah 21.12.2026, La Gloria 18 of 19 without answer)
+    expect(r.pieces).toBe(PIECES);
     expect(r.items).toHaveLength(PIECES - 1);
     // not fresh: asked again without force
     let m = 0;
