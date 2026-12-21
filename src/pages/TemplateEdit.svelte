@@ -48,10 +48,11 @@
   import { changeTemplates } from '../lib/tpl/toast.svelte.js';
   import { newTrip } from '../lib/nav.js';
   import { localDay } from '../lib/localday.js';
-  import { blockRows, extraRows, blockChoices, summary, blockHints, FOLD_FROM, extraGroups } from '../lib/tpl/view.js';
+  import { blockRows, extraRows, blockChoices, sportFit, summary, blockHints, FOLD_FROM, extraGroups } from '../lib/tpl/view.js';
   import { catIcon } from '../lib/gear/caticon.js';
   import ItemPicker from '../lib/tpl/ItemPicker.svelte';
   import BagSplit from '../lib/tpl/BagSplit.svelte';
+  import { tplSetupOf } from '../lib/setups.js';
   import DaysFields from '../lib/tpl/DaysFields.svelte';
   import ReadyFields from '../lib/tpl/ReadyFields.svelte';
   import { t, tn, nameOf, locale } from '../lib/i18n.svelte.js';
@@ -80,11 +81,16 @@
   const sum = $derived(tpl ? summary(tpl, items, setsValue) : null);
   const blocks = $derived(tpl ? blockRows(tpl, items, setsValue) : []);
   const extras = $derived(tpl ? extraRows(tpl, items, setsValue) : []);
-  const more = $derived(tpl ? blockChoices(items, setsValue, tplDomain(tpl)).filter((b) => !tpl.blocks?.includes(b.key)) : []);
+  // Schritt 6 (Packvorlagen auffindbar): only the blocks that fit the sport are in sight, the others fold away below
+  const split = $derived(tpl ? sportFit(blockChoices(items, setsValue, tplDomain(tpl)).filter((b) => !tpl.blocks?.includes(b.key)), items, tplDomain(tpl), list) : { fit: [], other: [] });
+  const more = $derived(split.fit);
+  const otherSport = $derived(split.other);
   const allBlocks = $derived(tpl ? blockChoices(items, setsValue, tplDomain(tpl)) : []);
   const usesOf = (key) => templatesWith(list, key).length;
   const use = $derived(tpl ? templateUse(tpl, trips, today) : { n: 0, last: null, trips: [] });
   const bike = $derived(tpl?.bikeId ? bikes.find((b) => b.id === tpl.bikeId) ?? null : null);
+  // Schritt 7: the bag setup of the bike this template points at (null = its own bags)
+  const tplSetup = $derived(tpl && bike ? tplSetupOf(tpl, bike, trips) : null);
 
   let saved = $state(false);
   let timer;
@@ -184,6 +190,7 @@
   let itemsFor = $state(null); // { key, name }: the new block, filled right away
   const MORE_OPEN = 8; // up to 8 blocks to add stay in sight, more fold away
   let moreOpen = $state(false);
+  let otherOpen = $state(false);
   async function makeBlock(value) {
     const name = value.trim();
     if (!name) return t('Give the building block a name.');
@@ -269,6 +276,14 @@
                 </div>
               </Fold>
             {/if}
+            {#if otherSport.length}
+              <Fold label={t('For other sports')} summary={String(otherSport.length)} bind:open={otherOpen}>
+                <p class="note" data-other-sport>{t('These building blocks hold mostly items for another sport. You can still add them.')}</p>
+                <div class="ogrid" role="group" aria-label={t('For other sports')}>
+                  {#each otherSport as b (b.key)}{@render moreBtn(b)}{/each}
+                </div>
+              </Fold>
+            {/if}
             <div class="newb"><Btn icon={Plus} label={t('Building block')} onclick={() => (makingBlock = true)} /></div>
             <Fold label={t('Single items of the blocks')} summary={leftOut ? tn(leftOut, '{n} left out', '{n} left out') : t('all in it')} bind:open={membersOpen}>
               {#if long && blocks.length}{@render foldBar(blockKeys, t('Tap a building block to open it.'))}{/if}
@@ -346,10 +361,10 @@
                 <!-- «Velo und Taschen» (Noah «5a» 19.12.2026): the bike and its bags for this template, also reached from «My setup» -->
                 <button type="button" class="srow irow" aria-expanded={openMore === 'bike'} onclick={() => toggleMore('bike')} data-tpl-bike>
                   <span class="sib" aria-hidden="true"><Bike size={20} /></span>
-                  <span class="sm"><b>{t('Bike and bags')}</b><small>{bike ? `${bike.name} · ${tn(Object.values(tpl.setup ?? {}).filter(Boolean).length, '{n} bag', '{n} bags')}` : `${t('Without bike')} · ${t('chosen with the trip')}`}</small></span>
+                  <span class="sm"><b>{t('Bike and bags')}</b><small>{bike ? [bike.name, tplSetup ? (tplSetup.std ? t('Standard|setup') : tplSetup.name) : t('Own bags'), tn(Object.values((tplSetup?.bags ?? tpl.setup) ?? {}).filter(Boolean).length, '{n} bag', '{n} bags')].join(' · ') : `${t('Without bike')} · ${t('chosen with the trip')}`}</small></span>
                   <ChevronRight class="schev chev" size={20} aria-hidden="true" />
                 </button>
-                {#if openMore === 'bike'}<div class="inner"><BagSplit {tpl} {items} {setsValue} {bags} {bikes} onchange={edit} /></div>{/if}
+                {#if openMore === 'bike'}<div class="inner"><BagSplit {tpl} {items} {setsValue} {bags} {bikes} {trips} onchange={edit} /></div>{/if}
               </li>
             {:else}
               <li class="srow">

@@ -9,7 +9,7 @@
  * Templates live in the settings table (key "templates"), so backups include them.
  */
 import { slotFor, alwaysEntries, freshReady } from './trips.js';
-import { placeBySetup } from './setups.js';
+import { placeBySetup, tplSetupOf } from './setups.js';
 import { allSets, qtyOf } from './sets.js';
 import { isInventory, itemWeight, sumKnown } from './gear.js';
 import { sportOf } from './sports.js';
@@ -147,13 +147,15 @@ export function tripFromTemplate({ title, startDate, days, bike = null }, tpl, i
     return { ...common, bikeId: null, bike: null, setup: {}, packs, entries, ready: freshReady(tpl.ready, READY_BY_DOMAIN[domain] ?? []) };
   }
   bike ??= { id: null, name: null, setup: {}, slots: [] };
+  // Schritt 7 (Noah «ja» 20.12.2026): on its own bike the template starts with its setup (bags and places)
+  const own = tplSetupOf(tpl, bike);
   const setup = { ...(bike.setup ?? {}) };
-  for (const [slot, bagId] of Object.entries(tpl.setup ?? {})) if (bagId && bike.slots?.includes(slot)) setup[slot] = bagId;
+  for (const [slot, bagId] of Object.entries(own ? own.bags : tpl.setup ?? {})) if (bagId && bike.slots?.includes(slot)) setup[slot] = bagId;
   const entries = list.map((e) => ({ itemId: e.itemId, slot: e.slot === 'body' || e.slot === 'mounted' || setup[e.slot] ? e.slot : slotFor(e.slot, setup), qty: e.qty || 1, packed: false }));
   entries.push(...alwaysEntries(items, entries, setup));
-  // Taschen-Setups (Noah 14.10.2026 «1a»): the template says what comes along, the setup «Standard» where it goes.
-  const placed = bike.id ? placeBySetup(entries, { bags: setup, items: bike.stdItems ?? [] }, setup) : entries;
-  return { ...common, bikeId: bike.id, bike: bike.name, setupId: 'std', setup, entries: placed, ready: freshReady(tpl.ready), ride: tpl.ride ?? null, hours: tpl.hours ?? null };
+  // Taschen-Setups (Noah 14.10.2026 «1a»): the template says what comes along, the setup where it goes.
+  const placed = bike.id ? placeBySetup(entries, { bags: setup, items: own && !own.std ? own.items ?? [] : bike.stdItems ?? [] }, setup) : entries;
+  return { ...common, bikeId: bike.id, bike: bike.name, setupId: own?.id ?? 'std', setup, entries: placed, ready: freshReady(tpl.ready), ride: tpl.ride ?? null, hours: tpl.hours ?? null };
 }
 
 /** Change one template in place: fn gets a copy and returns the changed template. */

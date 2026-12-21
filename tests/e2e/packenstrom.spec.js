@@ -4,6 +4,7 @@
 // German UI, fictional data (test_data_gtp_).
 import { test, expect } from '@playwright/test';
 import { openHome, homeFixture } from './home0460-fixture.js';
+import { openRow } from './teil-fenster.js';
 
 const LAMP = { id: 'LI90', name: 'test_data_gtp_ Frontlampe', category: 'light', weightG: 150, qty: 1, weightStatus: 'measured', defaultBag: 'mounted', ownership: 'owned', role: null, sets: [], kits: [], domains: ['bikepacking'] };
 const KIT = { id: 'TO90', name: 'test_data_gtp_ Flickzeug-Beutel (Kleber, Batterie, Messer)', category: 'tools', weightG: 120, qty: 1, weightStatus: 'measured', defaultBag: 'frame', ownership: 'owned', role: null, sets: [], kits: [], domains: ['bikepacking'] };
@@ -51,8 +52,7 @@ test('Strom im Teil: source per value, half and a quarter, light levels, the sto
   const T = await openHome(page, context, info, { data: fixture() });
   await page.goto(`./#/gear?item=${LAMP.id}`);
   const dlg = page.locator('dialog[open]');
-  const fold = dlg.locator('details.fold[data-fold="power"]');
-  await fold.locator('summary').click();
+  const fold = await openRow(dlg, 'power'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   await fold.getByLabel(T('Charging takes (h)')).fill('3');
   await fold.getByLabel(T('Charging takes (h)')).blur();
   // typed by hand: the maker's value until changed
@@ -77,9 +77,7 @@ test('Strom im Teil: source per value, half and a quarter, light levels, the sto
   // the stopwatch: start, an hour and a half later «Voll · stoppen» → measured
   await page.goto('./#/gear');
   await page.goto(`./#/gear?item=${LAMP.id}`);
-  const fold2 = page.locator('dialog[open] details.fold[data-fold="power"]');
-  // the row opened last opens again by itself
-  if ((await fold2.getAttribute('open')) === null) await fold2.locator('summary').click();
+  const fold2 = await openRow(page.locator('dialog[open]'), 'power'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»
   await fold2.locator('[data-plug]').selectOption('bank');
   await fold2.locator('[data-start]').click();
   await expect.poll(async () => (await item(page, LAMP.id))?.chargeTimer?.plug).toBe('bank');

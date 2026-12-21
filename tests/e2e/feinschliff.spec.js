@@ -160,7 +160,7 @@ test('a gear item: the pencil renames it, also on the phone; the window keeps a 
   await expect(dlg.locator('#item-h')).toContainText('Bike computer');
   expect((await itemRec('EL01')).name).toBe('Bike computer');
   // a changed weight is kept on Escape (Android back), like «Save»
-  await dlg.locator('details[data-fold="weight"] > summary').click();
+  // changed on purpose (Noah «1-5a» 20.12.2026): the weight field is at the top of the window
   await dlg.getByLabel(T('Weight of one piece (g)')).fill('142');
   await page.keyboard.press('Escape');
   await expect(dlg).toBeHidden();

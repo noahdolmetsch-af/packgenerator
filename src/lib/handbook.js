@@ -2088,6 +2088,11 @@ const LISTED = {
     steps: ['Open Trips › Look back › Chronicle, or the tile «Earlier at this time» on Today.', 'Choose «All», «Bike», «Trips», «Care», «Meditation» or «Notes»; the arrows and the month buttons change the month.', 'Tap a trip or ride to open its look back.'],
     example: 'Example: 19 October: «Jura heights» 2025, 132 km, «Too many tools with me».',
   },
+  'f.immerso': {
+    on: 'On by default as a trial; switch it off under Me › Appearance › To try out.',
+    steps: ['Do the same thing three times; Today then asks «Always like this?».', 'Tap «Yes, always» to keep it, «No, thanks» and it never asks again.', 'Your rules: Auswerten › Erreicht › Erkenntnisse, at the end.'],
+    example: 'Example: 3 times the rain jacket in the saddle bag → «In the saddle bag from now on?» → Yes.',
+  },
   'f.gelernt': {
     on: null,
     steps: ['Open Trips › Look back › What the app learned.', '«Month»: up to 6 lines with numbers; the arrows go to other months.', '«Year»: the letter «Your year»; «Print» also saves it as PDF.'],

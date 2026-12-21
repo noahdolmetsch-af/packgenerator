@@ -8,10 +8,10 @@
    * Everything is a suggestion: a setup can be changed, copied or deleted at any time.
    */
   import { bikesHash } from '../bikes.js';
-  import { setupsOf, setupCalc, usageOf, lastUsedId, copySetup, copyToBike, freeName, STD } from '../setups.js';
+  import { setupsOf, setupCalc, usageOf, lastUsedId, copySetup, copyToBike, freeName, templatesOfSetup, STD } from '../setups.js';
   import { writeSetup, deleteSetup, newSetupId } from './setupdb.js';
   import { offerRename } from '../ui/rename.svelte.js';
-  import { Plus, Columns2, ChevronRight, Copy, Pencil, Bike, Trash2, Clock3 } from '@lucide/svelte';
+  import { Plus, Columns2, ChevronRight, Copy, Pencil, Bike, Trash2, Clock3, ClipboardList } from '@lucide/svelte';
   import RigBike from './RigBike.svelte';
   import SetupBar from './SetupBar.svelte';
   import SetupDialog from './SetupDialog.svelte';
@@ -20,7 +20,9 @@
   import { t, tn, num, dateOf, bagName } from '../i18n.svelte.js';
   import { SLOT } from '../bikes.js';
 
-  let { bike, bikes = [], trips = [], items = [], containers = [] } = $props();
+  let { bike, bikes = [], trips = [], items = [], containers = [], templates = [] } = $props();
+  // Schritt 7 (Packvorlagen auffindbar, Noah «ja» 20.12.2026): the templates that use each setup
+  const tplsOf = (s) => templatesOfSetup(templates, bike, s.id, trips);
 
   const setups = $derived(setupsOf(bike, trips));
   const used = $derived(usageOf(bike, trips));
@@ -96,6 +98,9 @@
         </div>
         <SetupBar calc={c} />
         <p class="when"><Clock3 size={14} aria-hidden="true" />{when(s)}</p>
+        {#if tplsOf(s).length}
+          <p class="when intpl" data-setup-tpls={s.id}><ClipboardList size={14} aria-hidden="true" /><span>{t('In templates:')}{' '}{#each tplsOf(s) as x, k (x.id)}{#if k}{', '}{/if}<a href={`#/pack/templates/${encodeURIComponent(x.id)}`}>{x.name}</a>{/each}</span></p>
+        {/if}
         <div class="row">
           <a class="btn" href={bikesHash({ tab: 'rig', view: 'setup', bike: bike.id, setup: s.id })}><ChevronRight size={16} aria-hidden="true" />{t('Open')}<span class="vh"> {nm(s)}</span></a>
           <button type="button" class="btn quiet" onclick={() => copy(s)}><Copy size={16} aria-hidden="true" />{t('Copy')}<span class="vh"> {nm(s)}</span></button>
@@ -237,6 +242,19 @@
     margin: 0;
     font-size: var(--fs-small);
     color: var(--ink-3);
+  }
+  .intpl {
+    align-items: flex-start;
+  }
+  .when :global(svg) {
+    flex: none;
+  }
+  .intpl :global(svg) {
+    margin-top: 3px;
+  }
+  .intpl a {
+    color: var(--ink-2);
+    font-weight: 600;
   }
   .row {
     display: flex;

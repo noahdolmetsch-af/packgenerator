@@ -77,7 +77,7 @@ test('FE1 Daumen-Zone: the main button at the bottom on a phone, Save stays in s
   await page.goto('./#/gear');
   await page.locator('main .addb').click();
   const dlg = page.locator('dialog[open]');
-  await dlg.locator('details.more > summary').click();
+  await dlg.locator('details[data-fold="extra"] > summary').click(); // changed on purpose (Noah «1-5a» 20.12.2026): «Mehr Angaben» is the same row for every item
   const save = dlg.getByRole('button', { name: T('Save'), exact: true });
   await expect(save).toBeInViewport();
   // «Nie abgeschnitten» (PR 1762, Noah 24.11.2026): the footer of every window stays fixed, on a computer too
@@ -174,8 +174,8 @@ test('FE16 Handy-Tastatur: number pad, Next to the next field, Done on the last'
   await expect(dlg).toBeVisible();
   // «Mehr Angaben» › «Marke, Modell, Notiz» open: the weight is no longer the last field, the quantity
   // has the number keyboard, Enter on the brand goes to the model
-  await dlg.locator('details.more > summary').click();
-  await dlg.locator('details summary', { hasText: T('Brand, model, note') }).click();
+  await dlg.locator('details[data-fold="extra"] > summary').click(); // changed on purpose (Noah «1-5a» 20.12.2026): «Mehr Angaben» is the same row for every item
+  await dlg.locator('details summary', { hasText: T('Status, brand, note') }).click();
   const qty = dlg.getByRole('spinbutton', { name: T('Quantity') });
   await expect(qty).toHaveAttribute('inputmode', 'numeric');
   await grams.focus();

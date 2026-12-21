@@ -1,0 +1,92 @@
+/**
+ * «Höhenprofil und Karte gemeinsam bewegen» (Noah 20.12.2026: «wenn ich im Höhenprofil entlang der Strecke
+ * die Maus bewege, soll sich auch der Punkt auf der Karte gleichzeitig mit verschieben … überall, auf allen
+ * Karten»). The one place that turns the km under the finger or the mouse in a profile into the spot on the
+ * map, and a zoomed stretch of the profile into the same stretch of the line. Every map next to a profile
+ * reads it (ui/StaticMap, review/TourMap, map/MapView), so the dot looks and sits the same everywhere.
+ * The line's own length is scaled to route.km (the GPX distance), so the dot stands where the profile's km says.
+ */
+import { lineKm } from '../race/race.js';
+import { placeAt, stretch } from './maplib.js';
+
+/** The points of a route with their km: [{ lat, lon, km }] ([] without a line). */
+export const kmPoints = (route) => lineKm(route);
+
+/** The points of a bare line [[lat, lon], …] scaled to km (the route's distance; null keeps the line's own length). */
+export const kmPointsOf = (line, km = null) => lineKm({ line, km });
+
+/** The spot on the map at km of the profile: { lat, lon } or null (no km, no line). */
+export function spotAt(pts, km) {
+  if (km == null || !Number.isFinite(Number(km)) || !(pts?.length > 1)) return null;
+  const p = placeAt(pts, Number(km));
+  return p ? { lat: p.lat, lon: p.lon } : null;
+}
+
+/** The stretch of the line a zoomed profile shows ({ from, to } in km): [[lat, lon], …], or null for the whole route. */
+export function stretchOf(pts, view) {
+  if (!view || !(pts?.length > 1) || !(view.to > view.from)) return null;
+  const s = stretch(pts, view.from, view.to);
+  return s.length > 1 ? s : null;
+}
+
+/* ---------- Schritt 2: the stops of a tour in the profile and on the map ---------- */
+
+/**
+ * The kind of a stop for its sign: water (fountain), shop (bike shop), repair (pump, repair stand), food (restaurant,
+ * hut), cafe, store (food shop). From a place of the fountain search (route/pois.js: water, shop, repair) or of the
+ * shared places (orte/strecke.js: food with sub, shop = a food shop, water).
+ */
+export function stopKind(p, from = 'poi') {
+  if (from === 'poi') return ['water', 'shop', 'repair'].includes(p?.kind) ? p.kind : null;
+  if (p?.kind === 'food') return p.sub === 'cafe' ? 'cafe' : 'food';
+  if (p?.kind === 'shop') return 'store';
+  if (p?.kind === 'water') return 'water';
+  return null;
+}
+
+/**
+ * The stops of a tour, one list by km: the places a person planned (planned: true in the shared places: chosen stops to
+ * eat, the fuel plan) and the fountains and bike shops found along the route. A planned place stands once even when the
+ * search found it too (same spot within nearM metres). label(kind, name) gives the text of a stop.
+ * → [{ id, km, kind, name, label, planned, lat, lon }]
+ */
+export function stopsOf({ pois = null, places = [], label = (k, n) => n || k, nearM = 80 } = {}) {
+  const out = [];
+  const ok = (p) => p && Number.isFinite(p.km) && Number.isFinite(p.lat) && Number.isFinite(p.lon);
+  for (const p of places ?? []) {
+    const kind = stopKind(p, 'place');
+    if (!p?.planned || !kind || !ok(p)) continue;
+    out.push({ id: `pl-${p.id}`, km: p.km, kind, name: p.name ?? '', label: label(kind, p.name ?? ''), planned: true, lat: p.lat, lon: p.lon });
+  }
+  const near = (a, b) => Math.abs(a.lat - b.lat) * 111000 < nearM && Math.abs(a.lon - b.lon) * 111000 * Math.cos((a.lat * Math.PI) / 180) < nearM;
+  for (const p of pois ?? []) {
+    const kind = stopKind(p, 'poi');
+    if (!kind || !ok(p) || out.some((q) => q.planned && near(q, p))) continue;
+    out.push({ id: `poi-${p.id}`, km: p.km, kind, name: p.name ?? '', label: label(kind, p.name ?? ''), planned: false, lat: p.lat, lon: p.lon });
+  }
+  return out.sort((a, b) => a.km - b.km);
+}
+
+/** The English text key of each kind of stop (for t()). */
+export const STOP_NAMES = { water: 'Fountain|poi', shop: 'Bike shop|poi', repair: 'Pump or repair stand|poi', food: 'Place to eat|stop', cafe: 'Café|poi', store: 'Shop or bakery|ek' };
+
+/** The places of «A stop on the way» on the tour suggestions (vorschlaege/Einkehr.svelte: kind restaurant, cafe, hut, shop, fountain) as stops. */
+export function stopsOfEinkehr(list = [], label = (k, n) => n || k) {
+  const KIND = { restaurant: 'food', hut: 'food', cafe: 'cafe', shop: 'store', fountain: 'water' };
+  return (list ?? [])
+    .filter((p) => p && Number.isFinite(p.km) && KIND[p.kind])
+    .map((p) => ({ id: `ek-${p.id}`, km: p.km, kind: KIND[p.kind], name: p.name ?? '', label: label(KIND[p.kind], p.name ?? ''), planned: false, lat: p.lat, lon: p.lon }))
+    .sort((a, b) => a.km - b.km);
+}
+
+/** The stop nearest to km within tol km (a planned one wins a tie), or null. */
+export function nearStop(stops, km, tol = 0.3) {
+  if (km == null || !stops?.length) return null;
+  let best = null;
+  for (const s of stops) {
+    const d = Math.abs(s.km - km);
+    if (d > tol) continue;
+    if (!best || d < best.d - 1e-9 || (Math.abs(d - best.d) < 1e-9 && s.planned && !best.s.planned)) best = { s, d };
+  }
+  return best ? best.s : null;
+}

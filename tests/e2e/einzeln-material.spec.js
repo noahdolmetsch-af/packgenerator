@@ -4,6 +4,7 @@
 import { test, expect } from './clock.js';
 import { openHome, homeFixture, tr } from './home0460-fixture.js';
 import { openViews } from './gearmenu.js';
+import { openExtra } from './teil-fenster.js';
 
 const T = tr('de');
 const phone = (info) => info.project.name === 'phone';
@@ -36,6 +37,7 @@ async function openFold(page, info, id, fold) {
   await page.goto(`./#/gear?item=${id}`);
   const dlg = page.getByRole('dialog');
   const d = dlg.locator(`details[data-fold="${fold}"]`);
+  await openExtra(dlg); // changed on purpose (Noah «1-5a» 20.12.2026): the rows sit under «Mehr Angaben»
   await expect(d).toBeVisible();
   // the window remembers the last open row: open it only when it is closed
   if ((await d.getAttribute('open')) === null) await tap(d.locator('> summary'), info);

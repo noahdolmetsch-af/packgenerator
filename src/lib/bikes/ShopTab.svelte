@@ -18,6 +18,7 @@
   import { t, tn, locale } from '../i18n.svelte.js';
   import { ReceiptText, Wrench, ChevronRight, ClipboardList, ListChecks, Plus, Lightbulb, Image as ImageIcon } from '@lucide/svelte';
   import VeloHead from './VeloHead.svelte';
+  import GearWork from '../gear/GearWork.svelte'; // Material einfacher (Noah «1-5a» 20.12.2026, Schritt 3): work on shoes and cleats, from Material
   import VeloReiter from './VeloReiter.svelte'; // «Eine Velo-Seite pro Velo»
   import OrderDialog from '../care/OrderDialog.svelte';
   import BikeChips from './BikeChips.svelte';
@@ -92,6 +93,8 @@
 
   <!-- Impeccable Runde 2 (Ausstattung 2): the same bike choice as on every Velo page, one row to swipe on a phone -->
   {#if bikes.length > 1}<BikeChips {bikes} current={pick} all={t('All bikes')} onpick={choose} />{/if}
+  <!-- Material einfacher (Schritt 3): «Work on gear» (shoes and cleats) is here now; Material keeps a chip with the number -->
+  <GearWork />
 
   <div class="scols">
     <div class="smain">

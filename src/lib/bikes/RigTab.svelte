@@ -167,7 +167,7 @@
   {#if bikes.length > 1}<BikeChips {bikes} current={bike.id} onpick={(id) => onbike?.(id)} />{/if}
   <HintCard page="rig" />
 
-  <SetupList {bike} {bikes} {trips} {items} {containers} />
+  <SetupList {bike} {bikes} {trips} {items} {containers} templates={$tplQ?.value ?? []} />
 
   <section class="card blk" aria-labelledby="rg-photos">
     <header class="bh"><h2 id="rg-photos">{t('Photos of the setup')}</h2><p>{t('your photos, only on this device')}</p></header>
