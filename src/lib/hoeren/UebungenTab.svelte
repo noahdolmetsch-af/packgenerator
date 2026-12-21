@@ -20,6 +20,7 @@
   import { isExFav, withExFav } from './favoriten.js';
   import NextButton from './NextButton.svelte';
   import { fromExercise } from './queue.js';
+  import BewusstseinsLinks from '../med/BewusstseinsLinks.svelte';
   import ItemMenu from '../ui/ItemMenu.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
   import KlaengeCard from './KlaengeCard.svelte';
@@ -172,6 +173,9 @@
       </ul>
     </Section>
   {/each}
+
+  <!-- Noah 21.12.2026: the guided meditations of the BewusstseinsSchule (Robin Kaiser), a link out; hidden with one tap, back under Meditation › More -->
+  <BewusstseinsLinks ids={['meditationen', 'soul']} section={t('More guided meditations')} />
 
   <p class="quiet">{voiceOk ? t('The voice of your device speaks; nothing goes out, it works without internet. The screen stays on while an exercise runs. Never stretch into pain.') : t('This device has no voice: the text on the screen guides you. Never stretch into pain.')}</p>
 </div>

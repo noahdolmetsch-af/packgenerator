@@ -30,7 +30,7 @@ for (const vp of [{ name: 'Handy', width: 390, height: 844 }, { name: 'Computer'
       const box = await part.boundingBox();
       expect(box.y).toBeGreaterThan(shelves.y);
       await part.locator('summary').click();
-      await expect(part.locator('[data-stoebern-group]')).toHaveCount(5);
+      await expect(part.locator('[data-stoebern-group]')).toHaveCount(6);
       const sport = part.locator('[data-stoebern-link="genre-1545"]');
       await expect(sport).toHaveText(/Sport/);
       await expect(sport).toHaveAttribute('href', 'https://podcasts.apple.com/ch/genre/1545');

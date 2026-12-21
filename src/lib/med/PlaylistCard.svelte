@@ -7,6 +7,7 @@
    * One calm sentence «Maybe today» (time of day, today's session, battery or mood), never a must.
    * Rules: src/lib/medplaylist.js. Nothing is preset: the links are the user's own and stay on this device.
    */
+  import { onMount } from 'svelte';
   import { Play, ExternalLink, X } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import RenameSheet from '../ui/RenameSheet.svelte';
@@ -15,7 +16,7 @@
   import { putSetting } from '../flowdb.js';
   import { zurichHour } from '../flowms.js';
   import { beginMed } from '../flow/hobby/medstart.js';
-  import { PLAYLISTS_KEY, SUGGEST_KEY, GUIDED_ART, playlistsOf, curOf, newPlaylist, addPlaylist, pickPlaylist, renamePlaylist, removePlaylist, restorePlaylist, embedUrl, openUrl, suggestOf, medSuggest, SUGGEST_TEXT } from '../medplaylist.js';
+  import { PLAYLISTS_KEY, SUGGEST_KEY, GUIDED_ART, playlistsOf, curOf, newPlaylist, addPlaylist, pickPlaylist, renamePlaylist, removePlaylist, restorePlaylist, embedUrl, openUrl, suggestOf, medSuggest, SUGGEST_TEXT, playlistParams, cleanHash, withImported } from '../medplaylist.js';
   import { t } from '../i18n.svelte.js';
 
   let { data, actId = 'meditation', minutes = 20, today, done = false } = $props();
@@ -44,6 +45,26 @@
       window.removeEventListener('online', up);
       window.removeEventListener('offline', down);
     };
+  });
+
+  // «Add by address» (Noah 21.12.2026 «c»): #/flow/act/meditation?playlist=<address>&name=<name> adds that list once, then the address is clean again
+  onMount(async () => {
+    const want = playlistParams(location.hash);
+    if (!want) return;
+    history.replaceState(history.state, '', cleanHash(location.hash));
+    const was = await fresh();
+    const r = withImported(was, want.url, want.name, t('Playlist'));
+    if (!r) {
+      offerDone(t('That is not a YouTube link.'));
+      return;
+    }
+    await save(r.store);
+    if (!r.added) {
+      offerDone(t('«{name}» is already in your playlists.', { name: r.pl.title }));
+      return;
+    }
+    const name = r.store.items.find((x) => x.id === r.pl.id)?.title ?? r.pl.title;
+    offerDone(t('«{name}» added to your playlists.', { name }), async () => save(was));
   });
 
   const pick = (id) => {
