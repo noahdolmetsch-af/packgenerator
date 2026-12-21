@@ -37,6 +37,9 @@
   import OwnLinkSheet from '../sk/OwnLinkSheet.svelte';
   import SkToast from '../sk/SkToast.svelte';
   import { ExternalLink, CalendarCheck, EyeOff } from '@lucide/svelte';
+  import { PART } from '../care.js';
+  import YtVorschlag from '../hoeren/YtVorschlag.svelte'; // «Video-Vorschläge» (Noah 20.12.2026 «3a»)
+  import { careDue, careTerm } from '../hoeren/ytthemen.js';
 
   let { checks = [], problems = [], tasks = [], visits = [], today, bikeIdOf, onopen, ondone, onflow, onorder, onrepair, onwork, afterDue = null } = $props();
   let messen = $state(null); // «Werte messen»: 'chain' | 'pressure'
@@ -47,6 +50,7 @@
   const noData = $derived(rings.length > 0 && rings.every((r) => r.ring.score == null));
   // Gesamttest 20.10.2026 B6: every due row (was 3 and «n more due»: the bar said 5, the page 3)
   const due = $derived(dueCards(checks, Infinity));
+  const dueVideo = $derived(careDue(due.cards));
   // «Handy kürzer» (Noah 20.10.2026 «4b»): on a phone «Due now» shows PHONE_ROWS rows, then «Show n more»
   let dueAll = $state(false);
   const dueShown = $derived(phone.matches && !dueAll ? due.cards.slice(0, PHONE_ROWS) : due.cards);
@@ -176,6 +180,8 @@
             <button type="button" class="phone-more" onclick={() => (dueAll = true)} data-due-more><ChevronDown size={16} aria-hidden="true" />{tn(due.cards.length - dueShown.length, 'Show {n} more due', 'Show {n} more due')}</button>
           {/if}
           <!-- Regeln der App (14.10.2026): the line says «open the bike», so a tap opens the bike of the next due card -->
+          <!-- «Video-Vorschläge» (Noah 20.12.2026 «3a»): for the first due part a closed line with videos «how to» (only the general word goes out) -->
+          {#if dueVideo}<YtVorschlag term={careTerm(dueVideo)} label={t('Video: how to, {part}', { part: t(PART[dueVideo]?.name ?? dueVideo) })} place="care" />{/if}
           {#if due.total > due.cards.length}<p class="more">{#if due.next}<button type="button" class="linkbtn" onclick={() => onopen(due.next.id)}>{tn(due.total - due.cards.length, '{n} more due: open the bike', '{n} more due: open the bike')}</button>{:else}{tn(due.total - due.cards.length, '{n} more due: open the bike', '{n} more due: open the bike')}{/if}</p>{/if}
         {:else}
           <p class="card quiet" data-care-nodata={noData || undefined}>{noData ? t('No maintenance data yet, so nothing can be due. Set the intervals of a part to start.') : t('Nothing due now on any bike.')}</p>

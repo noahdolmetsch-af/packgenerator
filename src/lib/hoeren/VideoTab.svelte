@@ -1,15 +1,19 @@
 <script>
   /**
-   * «Videos» on Hören (Noah 19.12.2026 «2b»): videos play right in the app. On top the stage (the video you chose: YouTube embedded with
-   * «youtube-nocookie», or the MP4 of a video podcast); then one field for a YouTube link or a search word, «My videos» (your links; Change
-   * the name and Delete with Undo in their «…»), «Video podcasts» for the topics of Hören, and «Search on YouTube» (links that open YouTube).
+   * «Videos» on Hören (Noah 19.12.2026 «2b»; «Videos einfacher», Noah 20.12.2026 «1a 2b 3a 4b 5a»): videos from YouTube right in the app,
+   * without copying links. On top the stage (the video you chose, YouTube embedded with «youtube-nocookie», only after the tap; «Full
+   * screen»). Then one field that searches YouTube in the app (a pasted YouTube link goes to «My videos»), then one long page with a section
+   * per topic (YtSection.svelte: «For you» first, the topics of Hören, bike care; each asks YouTube only when it comes near the screen), the
+   * videos as cards with picture and length (VideoCard.svelte; the pictures come straight from YouTube, «1a»). ☆ keeps a video under «My
+   * videos» (Change the name and Delete with Undo in their «…»; also in the tab «Favourites»). At the end, closed, the video podcasts of
+   * Apple's free directory («2b», videos-api.js; asked only when opened).
    * A video and the player of Hören never play together: a video pauses the player, the player closes the video.
-   * Rules: videos.js; the directory: videos-api.js. st: the state of Hören; onput(next): saves it; this part offers the Undo.
+   * st: the state of Hören; onput(next): saves it; this part offers the Undo. hash: the address (&watch=<id> plays a video of yours,
+   * &yt=<word> puts a search word first, ytthemen.js). forYou: { term, why } the search word that fits now (Hoeren.svelte), or null.
    */
   import { untrack } from 'svelte';
-  import { Search, Plus, X, ExternalLink, WifiOff } from '@lucide/svelte';
+  import { Search, Plus, X, ExternalLink, WifiOff, Maximize } from '@lucide/svelte';
   import { t, tn } from '../i18n.svelte.js';
-  import { phone } from '../media.svelte.js';
   import Section from '../ui/Section.svelte';
   import Btn from '../ui/Btn.svelte';
   import Empty from '../ui/Empty.svelte';
@@ -17,24 +21,31 @@
   import RenameSheet from '../ui/RenameSheet.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
   import VideoRow from './VideoRow.svelte';
+  import KlappZeile from '../ui/KlappZeile.svelte';
+  import YtSection from './YtSection.svelte';
   import { pl, toggle } from './player.svelte.js';
-  import { ytOf, looksLikeYoutube, newVideo, withVideo, withVideoRenamed, withoutVideo, ytStage, podStage, ytSearchUrl, videoTopics } from './videos.js';
-  import { topicVideos, findVideoEpisodes } from './videos-api.js';
+  import { ytOf, looksLikeYoutube, newVideo, withVideo, withVideoRenamed, withoutVideo, ytStage, podStage, videoTopics } from './videos.js';
+  import { asVideo } from './yt-api.js';
+  import { topicVideos } from './videos-api.js';
+  import { termFromHash } from './ytthemen.js';
   import { watchOf } from './favoriten.js';
 
-  let { st, onput, hash = '' } = $props();
+  let { st, onput, hash = '', forYou = null } = $props();
   const mine = $derived(st.videos ?? []);
-  const topics = $derived(videoTopics(st));
+  const CARE = { id: 'velopflege', name: 'Bike care', term: 'Velo Pflege Tipps' };
 
   // the stage: one video at a time; the player of Hören steps aside, and when it plays again the video closes
   let stage = $state.raw(null);
+  let frame = $state(null);
   function watch(s) {
     if (pl.playing) toggle(false);
     stage = s;
+    queueMicrotask(() => frame?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
   }
   $effect(() => {
     if (pl.playing) untrack(() => (stage = null));
   });
+  const full = () => frame?.requestFullscreen?.().catch(() => {});
   // from the tab «Favourites» (#/hoeren?tab=videos&watch=<id>): that video of yours plays on top, once per address
   let watched = '';
   $effect(() => {
@@ -46,67 +57,47 @@
     untrack(() => watch(ytStage(v)));
   });
 
-  // video podcasts for the topics (asked once a few hours)
-  let byTopic = $state.raw(null);
-  let stale = $state(false);
-  let failed = $state(false);
-  async function loadTopics(force = false) {
-    failed = false;
-    try {
-      const r = await topicVideos(st, { force });
-      byTopic = r.byTopic;
-      stale = r.stale;
-    } catch {
-      failed = true;
-    }
-  }
-  $effect(() => {
-    untrack(() => loadTopics(false));
+  // the sections: a word from the address (the tour, the bike care: «More in Hören ›») first, «For you», the topics of Hören, bike care
+  const fromHash = $derived(termFromHash(hash));
+  const sections = $derived.by(() => {
+    const out = [];
+    if (fromHash) out.push({ id: 'asked', name: t('Videos for «{q}»', { q: fromHash }), term: fromHash });
+    const first = forYou?.term ?? videoTopics(st, 1)[0]?.term;
+    if (first) out.push({ id: 'foryou', name: t('For you'), term: first, why: forYou?.why ?? '' });
+    for (const x of videoTopics(st, 8)) out.push(x);
+    out.push({ ...CARE, name: t(CARE.name) });
+    return out.filter((x, i, a) => a.findIndex((y) => y.term === x.term) === i);
   });
-  const anyTopic = $derived(byTopic && topics.some((x) => byTopic[x.id]?.length));
+  let asked = $state(''); // a word typed in the field: its own section on top
+  let off = $state(false); // the server has no YouTube key yet: one quiet hint instead of the sections
+  const watchYt = (x) => watch({ ...ytStage(asVideo(x)), show: x.channel });
+  const keptIds = $derived(new Set(mine.map((v) => v.video).filter(Boolean)));
 
-  // one field: a YouTube link goes to My videos, a word searches video podcasts
+  // one field: a YouTube link goes to My videos, a word searches YouTube
   let q = $state('');
-  let name = $state('');
-  const isLink = $derived(looksLikeYoutube(q));
-  const linkOk = $derived(isLink && !!ytOf(q));
-  let asked = $state('');
-  let found = $state.raw(null);
-  let busy = $state(false);
-  let searchFailed = $state(false);
   let wrongLink = $state(false);
   let field = $state(null);
-  const toField = () => { field?.focus(); field?.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+  const isLink = $derived(looksLikeYoutube(q));
+  const linkOk = $derived(isLink && !!ytOf(q));
+  const toField = () => {
+    field?.focus();
+    field?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
   async function submit(ev) {
     ev?.preventDefault();
     wrongLink = false;
     if (isLink) {
-      const v = newVideo(q, name);
+      const v = newVideo(q, '');
       if (!v) return (wrongLink = true);
-      const fallback = v.video ? t('Video') : t('Playlist');
-      const next = withVideo(st, v, fallback);
-      if (next === st) {
-        q = '';
-        return;
-      }
-      await change(next, t('«{what}» is now under My videos.', { what: next.videos[0].title }));
+      const next = withVideo(st, v, v.video ? t('Video') : t('Playlist'));
       q = '';
-      name = '';
+      if (next === st) return;
+      await change(next, t('«{what}» is now under My videos.', { what: next.videos[0].title }));
       watch(ytStage(next.videos[0]));
       return;
     }
     if (q.trim().length < 2) return;
-    busy = true;
-    searchFailed = false;
     asked = q.trim();
-    try {
-      found = await findVideoEpisodes(asked);
-    } catch {
-      found = null;
-      searchFailed = true;
-    } finally {
-      busy = false;
-    }
   }
 
   async function change(next, text) {
@@ -114,21 +105,40 @@
     await onput(next);
     offerDone(text, () => onput(before));
   }
+  function keep(x, on) {
+    if (on) return change(withVideo(st, asVideo(x)), t('«{what}» is now under My videos.', { what: x.title }));
+    const v = mine.find((y) => y.video === x.id);
+    if (v) return change(withoutVideo(st, v.id), t('«{what}» is no longer under My videos.', { what: v.title }));
+  }
   let renaming = $state(null);
-  const kindOf = (v) => (v.video && v.list ? t('Video in a playlist') : v.video ? t('YouTube video') : t('YouTube playlist'));
-  const podShow = (e) => [e.show, e.min ? `${e.min} min` : '', e.date].filter(Boolean).join(' · ');
-</script>
 
-{#snippet pods(list, attr)}
-  <ul class="card slist" {...{ [attr]: '' }}>
-    {#each list as e (e.id)}<VideoRow v={e} show={podShow(e)} on={stage?.id === e.id} onwatch={() => watch(podStage(e))} />{/each}
-  </ul>
-{/snippet}
+  // «Video podcasts» of Apple (Noah «2b»): closed at the end, asked only when opened (kept a few hours)
+  const topics = $derived(videoTopics(st));
+  let podsOpen = $state(false);
+  let byTopic = $state.raw(null);
+  let podsStale = $state(false);
+  let podsFailed = $state(false);
+  async function loadPods(force = false) {
+    podsFailed = false;
+    try {
+      const a = await topicVideos(st, { force });
+      byTopic = a.byTopic;
+      podsStale = a.stale;
+    } catch {
+      podsFailed = true;
+    }
+  }
+  $effect(() => {
+    if (podsOpen) untrack(() => !byTopic && loadPods(false));
+  });
+  const podShow = (e) => [e.show, e.min ? `${e.min} min` : '', e.date].filter(Boolean).join(' · ');
+  const kindOf = (v) => (v.video && v.list ? t('Video in a playlist') : v.video ? t('YouTube video') : t('YouTube playlist'));
+</script>
 
 <div class="videos" data-hoeren-videos>
   {#if stage}
     <section class="card stage" aria-label={t('Video')} data-video-stage={stage.kind}>
-      <div class="frame">
+      <div class="frame" bind:this={frame}>
         {#if stage.kind === 'yt'}
           <iframe title={t('Player: {name}', { name: stage.title })} src={stage.src} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         {:else}
@@ -139,6 +149,7 @@
       <div class="sthead">
         <span class="sm"><b>{stage.title}</b>{#if stage.show}<small>{stage.show}</small>{/if}</span>
         <span class="rowacts">
+          <Btn icon={Maximize} label={t('Full screen')} explain={t('Shows the video on the whole screen')} onclick={full} data-video-full />
           {#if stage.open}<a class="btn" href={stage.open} target="_blank" rel="noopener noreferrer" data-explain={stage.kind === 'yt' ? t('Opens the video in YouTube') : t('Opens the episode in Apple Podcasts')}><ExternalLink size={16} aria-hidden="true" /> {stage.kind === 'yt' ? t('YouTube') : t('Podcast app')}</a>{/if}
           <Btn icon={X} label={t('Close')} explain={t('Closes the video')} onclick={() => (stage = null)} data-video-close />
         </span>
@@ -146,69 +157,69 @@
     </section>
   {/if}
 
-  <form class="find" onsubmit={submit}>
+  <form class="find" role="search" onsubmit={submit}>
     <div class="row">
-      <input type="search" bind:this={field} bind:value={q} placeholder={t('YouTube link or a word, e.g. Bikepacking')} aria-label={t('YouTube link or search word')} enterkeyhint="go" maxlength="300" data-videos-q />
-      <Btn icon={isLink ? Plus : Search} label={isLink ? t('Add') : busy ? t('Searching …') : t('Search')} explain={isLink ? t('Keeps the video under «My videos» and shows it') : t('Searches video podcasts in Apple’s free directory; only the word goes out')} onclick={submit} disabled={busy || (isLink ? !linkOk : q.trim().length < 2)} data-videos-go />
+      <input type="search" bind:this={field} bind:value={q} placeholder={t('Search videos, e.g. oil the chain')} aria-label={t('Search videos or paste a YouTube link')} enterkeyhint="search" maxlength="300" data-videos-q />
+      <Btn kind="hi" icon={isLink ? Plus : Search} label={isLink ? t('Add') : t('Search')} explain={isLink ? t('Keeps the video under «My videos» and shows it') : t('Searches YouTube here in the app; only the word goes out')} onclick={submit} disabled={isLink ? !linkOk : q.trim().length < 2} data-videos-go />
     </div>
-    {#if isLink}
-      <input type="text" bind:value={name} placeholder={t('Name (optional)')} aria-label={t('Name of the video')} maxlength="80" data-videos-name />
-      {#if !linkOk}<p class="quiet" data-videos-wrong>{t('This YouTube address cannot be shown here. Copy the link of a video or playlist (Share › Copy link).')}</p>{/if}
-    {/if}
-    {#if wrongLink}<p class="quiet" role="alert">{t('This YouTube address cannot be shown here. Copy the link of a video or playlist (Share › Copy link).')}</p>{/if}
+    {#if (isLink && !linkOk) || wrongLink}<p class="quiet" role="alert" data-videos-wrong>{t('This YouTube address cannot be shown here. Copy the link of a video or playlist (Share › Copy link).')}</p>{/if}
   </form>
 
-  {#if searchFailed}
-    <p class="quiet" role="alert" data-videos-failed><WifiOff size={14} aria-hidden="true" /> {t('The podcast directory does not answer right now. Probably there is no connection.')}</p>
-  {:else if found}
-    <Section title={t('Video podcasts for «{q}»', { q: asked })} sub={tn(found.length, '{n} video', '{n} videos')}>
-      {#if found.length}{@render pods(found, 'data-videos-found')}{:else}<Empty size="klein" text={t('No video podcast found. Try another word, or paste a YouTube link.')} action={{ label: t('Search again'), onclick: toField }} />{/if}
-    </Section>
-  {/if}
-
-  <Section title={t('My videos')} sub={mine.length ? tn(mine.length, '{n} video', '{n} videos') : ''}>
-    {#if mine.length}
-      <ul class="card slist" data-videos-mine>
-        {#each mine as v (v.id)}
-          <VideoRow
-            {v}
-            yt
-            show={kindOf(v)}
-            on={stage?.id === v.id}
-            onwatch={() => watch(ytStage(v))}
-            verbs={{ rename: () => (renaming = v), remove: () => change(withoutVideo(st, v.id), t('«{what}» is no longer under My videos.', { what: v.title })) }}
-          />
-        {/each}
-      </ul>
+  <div class="secs" data-videos-results>
+    {#if off}
+      <Empty size="klein" text={t('The video suggestions are not switched on on the server yet. A YouTube link in the field above still plays here.')} action={{ label: t('Paste a link'), onclick: toField }} />
     {:else}
-      <Empty size="klein" text={t('No videos of yours yet. In YouTube tap Share › Copy link and paste it in the field above: it plays right here.')} action={{ label: t('Paste a link'), onclick: toField }} />
-    {/if}
-  </Section>
-
-  {#if failed && !byTopic}
-    <Empty icon={WifiOff} text={t('The video podcasts could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => loadTopics(true) }} />
-  {:else if !byTopic}
-    <Skeleton kind="list" rows={3} />
-  {:else if anyTopic}
-    {#if stale}<p class="quiet" data-videos-stale><WifiOff size={14} aria-hidden="true" /> {t('No connection. These are the videos from the last time.')}</p>{/if}
-    {#each topics.filter((x) => byTopic[x.id]?.length) as x, i (x.id)}
-      <div data-videos-topic={x.id}>
-        <Section title={t('Video podcasts: {topic}', { topic: x.name })} sub={tn(byTopic[x.id].length, '{n} video', '{n} videos')} fold={phone.matches && i >= 1} count={byTopic[x.id].length}>
-          {@render pods(byTopic[x.id], 'data-videos-list')}
-        </Section>
-      </div>
-    {/each}
-  {/if}
-
-  <Section title={t('Search on YouTube')} sub={t('Opens YouTube; copy the link of a video you like and paste it above')}>
-    <ul class="chips" data-videos-yt>
-      {#each topics as x (x.id)}
-        <li><a class="chip" href={ytSearchUrl(x.term)} target="_blank" rel="noopener noreferrer" data-yt-search={x.id}><ExternalLink size={14} aria-hidden="true" /> {x.name}</a></li>
+      {#if asked}
+        {#key asked}<YtSection x={{ id: 'search', name: t('Videos for «{q}»', { q: asked }), term: asked }} eager {keptIds} stageId={stage?.id ?? ''} onwatch={watchYt} onkeep={keep} onfield={toField} onclose={() => (asked = '')} onoff={() => (off = true)} />{/key}
+      {/if}
+      {#each sections as x, i (x.id)}
+        <YtSection {x} eager={i < 2} {keptIds} stageId={stage?.id ?? ''} onwatch={watchYt} onkeep={keep} onfield={toField} onoff={() => (off = true)} />
       {/each}
-    </ul>
-  </Section>
+    {/if}
+  </div>
 
-  <p class="quiet">{t('YouTube videos play in YouTube’s player; YouTube sees them only after your tap. Video podcasts come from Apple’s directory.')}</p>
+  <div data-videos-mine-sec>
+    <Section title={t('My videos')} sub={mine.length ? tn(mine.length, '{n} video', '{n} videos') : ''}>
+      {#if mine.length}
+        <ul class="card slist" data-videos-mine>
+          {#each mine as v (v.id)}
+            <VideoRow
+              {v}
+              yt
+              show={kindOf(v)}
+              on={stage?.id === v.id}
+              onwatch={() => watch(ytStage(v))}
+              verbs={{ rename: () => (renaming = v), remove: () => change(withoutVideo(st, v.id), t('«{what}» is no longer under My videos.', { what: v.title })) }}
+            />
+          {/each}
+        </ul>
+      {:else}
+        <Empty size="klein" text={t('Tap ☆ at a video above: it stays here and in the tab «Favourites».')} action={{ label: t('Search videos'), onclick: toField }} />
+      {/if}
+    </Section>
+  </div>
+
+  <details class="pods" bind:open={podsOpen} data-videos-pods>
+    <KlappZeile>{t('Video podcasts from Apple')}</KlappZeile>
+    {#if podsFailed && !byTopic}
+      <Empty size="klein" icon={WifiOff} text={t('The video podcasts could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => loadPods(true) }} />
+    {:else if !byTopic}
+      <Skeleton kind="list" rows={2} />
+    {:else if topics.some((x) => byTopic[x.id]?.length)}
+      {#if podsStale}<p class="quiet" data-videos-stale><WifiOff size={14} aria-hidden="true" /> {t('No connection. These are the videos from the last time.')}</p>{/if}
+      {#each topics.filter((x) => byTopic[x.id]?.length) as x (x.id)}
+        <Section title={x.name} sub={tn(byTopic[x.id].length, '{n} video', '{n} videos')}>
+          <ul class="card slist" data-videos-list>
+            {#each byTopic[x.id] as e (e.id)}<VideoRow v={e} show={podShow(e)} on={stage?.id === e.id} onwatch={() => watch(podStage(e))} />{/each}
+          </ul>
+        </Section>
+      {/each}
+    {:else}
+      <Empty size="klein" text={t('Apple has no video podcast for your topics right now.')} action={{ label: t('Search videos'), onclick: toField }} />
+    {/if}
+  </details>
+
+  <p class="quiet">{t('The pictures come straight from YouTube, so YouTube sees when this tab is open. A video plays only after your tap.')}</p>
 </div>
 
 {#if renaming}
@@ -237,18 +248,21 @@
   }
   .stage {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-2);
+    min-width: 0;
     padding: var(--sp-2);
   }
   .frame {
     position: relative;
+    width: 100%;
+    max-width: var(--w-text);
     aspect-ratio: 16 / 9;
     border-radius: var(--r-3);
     overflow: hidden;
     background: var(--ink);
   }
-  .frame iframe,
-  .frame video {
+  .frame iframe {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -267,6 +281,9 @@
     gap: 2px;
     flex: 1 1 12rem;
     min-width: 0;
+  }
+  .sthead b {
+    overflow-wrap: break-word;
   }
   .sthead small {
     color: var(--ink-2);
@@ -292,46 +309,23 @@
     color: var(--ink);
     font: inherit;
   }
-  .find > input {
-    width: auto;
+  .secs {
+    display: grid;
+    gap: var(--sp-4);
   }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .secs > * {
+    min-width: 0;
   }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: var(--tap);
-    padding: 0 var(--sp-3);
-    border: 1px solid var(--line);
-    border-radius: var(--r-pill);
-    background: var(--paper);
-    color: var(--ink);
-    font-weight: 600;
-    text-decoration: none;
+  .pods {
+    display: grid;
+    gap: var(--sp-2);
   }
-  .chip:hover {
-    border-color: var(--accent);
-  }
-  /* phone: small chips like ui/LinkRow (32 px tall, the tap area stays 44 px with an invisible border) */
-  @media (max-width: 700px) {
-    .chip {
-      position: relative;
-      min-height: 32px;
-      padding: 0 10px;
-      font-size: var(--fs-small);
-    }
-    .chip::after {
-      content: '';
-      position: absolute;
-      inset: -6px -2px;
-    }
+  .frame video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--ink);
   }
   .quiet {
     margin: 0;
