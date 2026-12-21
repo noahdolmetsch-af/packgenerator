@@ -17,7 +17,7 @@
   import BarChart from '../../lib/charts/BarChart.svelte';
   import ChartSheet from '../../lib/charts/ChartSheet.svelte';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
-  import { logRows, streaks, deepestHours, durationBins } from '../../lib/flowmed.js';
+  import { logRows, streaks, deepestHours, durationBins, artsOf } from '../../lib/flowmed.js';
   import { addDays } from '../../lib/flow.js';
   import { medRecords, helpedStats, hourDepth, isoWeek } from '../../lib/flow/aktiv.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
@@ -92,7 +92,7 @@
         </Sec>
 
         <Sec id="pulse-h" title={t('Pulse and meditation')} sub={t('from your Fitbit watch · only observation')}>
-          <MedPulsAuswertung sessions={data.sessions.filter((s) => s.actId === actId)} days={new Set(rows.map((r) => r.day))} {today} {base} />
+          <MedPulsAuswertung sessions={data.sessions.filter((s) => s.actId === actId)} days={new Set(rows.map((r) => r.day))} {today} {base} tpls={data.tpls ?? []} arts={artsOf(data.arts).all} />
         </Sec>
 
         <Sec id="hr-h" title={t('When it goes deepest')} sub={t('sessions per time of day, last {n} weeks', { n: WEEKS })}>

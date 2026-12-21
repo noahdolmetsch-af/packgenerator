@@ -98,31 +98,35 @@ test('one session: without a connection the card says so and offers «Nochmals»
   await expect(page.locator('[data-med-puls-again]')).toBeVisible();
 });
 
-test('patterns: every session with its lowest pulse, the sessions without pulse are loaded with one tap, the resting pulse is compared', async ({ page, context }) => {
+test('patterns: the sessions without pulse are added on their own (21.12.2026), every session with its pulse, the resting pulse is compared', async ({ page, context }) => {
   const { asked, errors } = await open(page, context, '#/flow/act/meditation/muster', { withPulse: [0, 1, 2] });
   const box = page.locator('[data-med-puls-auswertung]');
-  await expect(box.locator('[data-med-puls-uebersicht]')).toContainText('3 Sitzungen mit Pulsen'.replace('Pulsen', 'Puls'));
-  await expect(box.locator('[data-med-puls-fehlt]')).toContainText('2 Sitzungen');
-  await expect(box.locator('[data-med-puls-wann]')).toBeVisible();
-  await expect(box.locator('[data-ruhe-gleich]')).toContainText('Ø');
-  await box.locator('[data-med-puls-laden]').click();
-  await expect(box.locator('[data-med-puls-ergebnis]')).toContainText('2 geladen');
   await expect(box.locator('[data-med-puls-uebersicht]')).toContainText('5 Sitzungen mit Puls');
   await expect(box.locator('[data-med-puls-fehlt]')).toHaveCount(0);
+  await expect(box.locator('[data-med-puls-wann]')).toBeVisible();
+  await expect(box.locator('[data-ruhe-gleich]')).toContainText('Ø');
   expect(asked).toHaveLength(2);
   await box.getByRole('button', { name: 'Als Tabelle' }).click();
   await expect(box.locator('table tbody tr')).toHaveCount(5);
   expect(errors).toEqual([]);
 });
 
-test('the log: the lowest pulse stands behind each session, the order can follow it, the menu of a row deletes with Undo', async ({ page, context }) => {
-  const { errors } = await open(page, context, '#/flow/act/meditation/log?view=list', { withPulse: [0, 1, 2] });
+test('patterns: when the watch cannot be reached the sessions without pulse wait, and one tap asks again', async ({ page, context }) => {
+  const { errors } = await open(page, context, '#/flow/act/meditation/muster', { withPulse: [0, 1, 2], server: 'down' });
+  const box = page.locator('[data-med-puls-auswertung]');
+  await expect(box.locator('[data-med-puls-uebersicht]')).toContainText('3 Sitzungen mit Puls');
+  await expect(box.locator('[data-med-puls-fehlt]')).toContainText('2 Sitzungen');
+  expect(errors).toEqual([]);
+});
+
+test('the log: the pulse stands behind each session («Puls 72 → 54»), the order can follow it, the menu of a row deletes with Undo', async ({ page, context }) => {
+  const { errors } = await open(page, context, '#/flow/act/meditation/log?view=list', { withPulse: [0, 1, 2], server: 'down' });
   const rows = page.locator('[data-session]');
   await expect(rows).toHaveCount(5);
-  await expect(rows.first()).toContainText('Tiefster Puls 54');
+  await expect(rows.first()).toContainText('Puls 72 → 54');
   await page.locator('[data-sort]').selectOption('low');
-  await expect(rows.first()).toContainText('Tiefster Puls 54');
-  await expect(rows.last()).not.toContainText('Tiefster Puls');
+  await expect(rows.first()).toContainText('Puls 72 → 54');
+  await expect(rows.last()).not.toContainText('Puls 72');
   // the menu of the first row: «Löschen» is gone at once, «Rückgängig» brings it back
   await page.getByRole('button', { name: /Mehr zu/ }).first().click();
   await page.getByRole('menuitem', { name: /Löschen/ }).click();

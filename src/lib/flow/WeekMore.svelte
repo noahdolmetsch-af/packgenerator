@@ -25,13 +25,14 @@
   import { homeTrips } from '../home/heute.js';
   import { tourHref } from '../touren/tour.js';
   import { bikesHash } from '../bikes.js';
+  import { rowsOfRange, overview as pulsOverview } from './medpuls.js'; // «Puls an mehr Stellen» (Noah 21.12.2026 «2a»): the pulse of the week's meditations, one line in its tile
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
   let { monday, upto, today } = $props();
 
   const q = liveQuery(async () => {
-    const [acts, health, prefs, day, wt, log, trips, paused, azmRef, recState] = await Promise.all([readLite(db, (T) => T.toArray()), db.healthDays.toArray(), db.settings.get(PREFS_KEY), loadDayData(db), db.settings.get(WEIGHT_KEY), db.flowLog.toArray(), db.trips.toArray(), db.settings.get(PAUSE_KEY), db.settings.get(AZM_WEEK_KEY), loadRecoveryState(db)]);
-    return { acts, health, gear: prefs?.value?.gear ?? [], weather: day.weather, events: day.events, weights: entriesOf(wt?.value), log, trips: homeTrips(trips), pauses: pausesOf(paused?.value), azmRef: azmWeekOf(azmRef?.value), drops: recState.drops, missing: pendingWorkouts(health, recState.feel, recState.rows, shiftDay(today, -LOAD_DAYS), today) };
+    const [acts, health, prefs, day, wt, log, trips, paused, azmRef, recState, medPulse] = await Promise.all([readLite(db, (T) => T.toArray()), db.healthDays.toArray(), db.settings.get(PREFS_KEY), loadDayData(db), db.settings.get(WEIGHT_KEY), db.flowLog.toArray(), db.trips.toArray(), db.settings.get(PAUSE_KEY), db.settings.get(AZM_WEEK_KEY), loadRecoveryState(db), rowsOfRange(db, shiftDay(today, -400), today)]);
+    return { medPulse, acts, health, gear: prefs?.value?.gear ?? [], weather: day.weather, events: day.events, weights: entriesOf(wt?.value), log, trips: homeTrips(trips), pauses: pausesOf(paused?.value), azmRef: azmWeekOf(azmRef?.value), drops: recState.drops, missing: pendingWorkouts(health, recState.feel, recState.rows, shiftDay(today, -LOAD_DAYS), today) };
   });
   const body = $derived($q ? bodyTiles($q.health, monday, upto) : []);
   /* Schritt K: the active zone minutes against your own usual week and a year ago; the guideline of the watch only as a line */
@@ -62,6 +63,7 @@
 
   const weight = $derived($q ? weightWeek($q.weights, $q.health, monday, upto) : null);
   const med = $derived($q ? meditationWeek($q.log, monday, upto) : null);
+  const medPuls = $derived($q ? pulsOverview(($q.medPulse ?? []).filter((r) => r.day >= monday && r.day <= upto)) : null);
   const tours = $derived($q ? tripsWeek($q.trips, monday, upto) : []);
   const phases = $derived($q ? sleepPhasesWeek($q.health, monday, upto) : null);
   /* The usual range for you (the middle half of the last 12 months, the same one as «Auswerten › Woche» for a month or a year) next to the mean of the week:
@@ -146,6 +148,7 @@
           <b class="v num">{num(med.min)} min</b>
           <span class="d num">{med.diff == null ? t('no week before') : signed(med.diff, 'min')}</span>
           <span class="s">{tn(med.n, '{n} session', '{n} sessions', { n: med.n })}</span>
+          {#if medPuls}<span class="s" data-mine-puls>{t('Lowest pulse Ø {n}', { n: medPuls.low })}{#if medPuls.drop != null}{' · '}{t('{n} beats below the start', { n: num(medPuls.drop) })}{/if}</span>{/if}
           <a class="tp-link more" href="#/flow/review/tile?k=meditation&w={monday}" data-tile-detail="meditation">{t('Course and all numbers')}</a>
         </li>
       {/if}
