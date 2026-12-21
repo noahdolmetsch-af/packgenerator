@@ -45,6 +45,8 @@ export const ITEM_PLACES = [
   { name: 'Station row with its menu (Hören › Radio)', file: 'src/lib/hoeren/StationRow.svelte', marker: 'ItemMenu', verbs: [] },
   { name: 'My audiobooks (Hören › Audiobooks)', file: 'src/lib/hoeren/BuecherTab.svelte', marker: 'BookRow', verbs: ['remove'] },
   { name: 'Audiobook row with its menu (Hören › Audiobooks)', file: 'src/lib/hoeren/BookRow.svelte', marker: 'ItemMenu', verbs: [] },
+  // Hören › Exercises (Noah «5a» 20.12.2026): your own breathing exercises: change (the same form), copy, delete with Undo
+  { name: 'Own breathing exercises (Hören › Exercises)', file: 'src/lib/hoeren/UebungenTab.svelte', marker: 'ItemMenu', verbs: ['rename', 'copy', 'remove'] },
   { name: 'My videos (Hören › Videos)', file: 'src/lib/hoeren/VideoTab.svelte', marker: 'VideoRow', verbs: ['rename', 'remove'] },
   { name: 'Video row with its menu (Hören › Videos)', file: 'src/lib/hoeren/VideoRow.svelte', marker: 'ItemMenu', verbs: [] },
   // «Als Nächstes» (Noah 20.12.2026 «4a»): the list of what comes next in Hören; drag or Move up / down / To the very top, Delete with Undo

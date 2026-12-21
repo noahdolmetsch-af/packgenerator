@@ -4,10 +4,11 @@
    * On top the running exercise (the step in words, the breathing circle, the time, Pause, voice on or off, Stop); when it is done, a
    * breathing or meditation exercise can be entered as a meditation of the kind «Guided». Below the exercises by kind, each with «Start».
    * The address #/hoeren?tab=uebungen&play=<id> shows that exercise first (the meditation page links here). The player of Hören and an
-   * exercise never run together. Rules and texts: uebungen.js; the runner: uebung.svelte.js.
+   * exercise never run together; a calm sound (KlaengeCard.svelte, Noah 20.12.2026 «5a») may play under an exercise. Your own breathing
+   * exercises (atem.js, «Build») sit in the list «Breathing» with ⋯ Change · Copy · Delete. Rules and texts: uebungen.js; the runner: uebung.svelte.js.
    */
   import { onDestroy } from 'svelte';
-  import { Wind, Brain, PersonArmsSpread, Play, Pause, Square, Volume2, VolumeX, RotateCcw, Check, Star } from '@lucide/svelte';
+  import { Wind, Brain, PersonArmsSpread, Play, Pause, Square, Volume2, VolumeX, RotateCcw, Check, Star, PencilLine } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
   import Section from '../ui/Section.svelte';
   import Btn from '../ui/Btn.svelte';
@@ -19,6 +20,11 @@
   import { isExFav, withExFav } from './favoriten.js';
   import NextButton from './NextButton.svelte';
   import { fromExercise } from './queue.js';
+  import ItemMenu from '../ui/ItemMenu.svelte';
+  import { offerDone } from '../ui/rename.svelte.js';
+  import KlaengeCard from './KlaengeCard.svelte';
+  import AtemBauen from './AtemBauen.svelte';
+  import { asExercise, ownOf, withBreath, withoutBreath, copyOf } from './atem.js';
 
   let { hash = '', st = null, onput = null } = $props();
   // the star keeps an exercise in the tab «Favourites» (Noah 20.12.2026, favoriten.js); a second tap takes it off again (nothing is deleted)
@@ -27,14 +33,40 @@
   }
   const wanted = $derived.by(() => {
     const m = hash.match(new RegExp(`[?&]${PLAY_PARAM}=([\\w-]+)`));
-    return m ? exerciseOf(m[1]) : null;
+    return m ? (exerciseOf(m[1]) ?? ownOf(st, m[1])) : null;
   });
+  // the person's own names never go through t()
+  const nameOf = (ex) => (ex.own ? ex.name : t(ex.name));
+  const forOf = (ex) => (ex.own ? ex.for : t(ex.for));
+  const own = $derived((st?.breaths ?? []).map(asExercise));
+  const listOf = (k) => [...EXERCISES.filter((x) => x.kind === k), ...(k === 'breath' ? own : [])];
+
+  // «Build» or ⋯ › Change: the form under the list (null = closed, {} = new, a row = change it)
+  let building = $state(null);
+  function saveOwn(b) {
+    if (!st || !onput) return;
+    const next = withBreath(st, b);
+    onput(next);
+    building = null;
+    if (!b.id) offerDone(t('«{what}» is in the list «Breathing».', { what: b.name }));
+  }
+  function copyOwn(ex) {
+    const row = (st.breaths ?? []).find((x) => x.id === ex.id);
+    if (row) onput(withBreath(st, copyOf(row, st.breaths, t)));
+  }
+  // ⋯ › Delete: gone at once, Undo puts it back where it was
+  function dropOwn(ex) {
+    const before = [...(st.breaths ?? [])];
+    if (ue.ex?.id === ex.id) stopExercise();
+    onput(withoutBreath(st, ex.id));
+    offerDone(t('«{what}» deleted.', { what: ex.name }), () => onput({ ...st, breaths: before }));
+  }
   const ICONS = { breath: Wind, meditation: Brain, stretch: PersonArmsSpread };
   const voiceOk = canSpeak();
 
-  // the player of Hören starts: the exercise steps aside
+  // the player of Hören starts: the exercise steps aside (a calm sound may go on under it)
   $effect(() => {
-    if (pl.playing && ue.running) pauseExercise(true);
+    if (pl.playing && !pl.e?.loop && ue.running) pauseExercise(true);
   });
   // leaving the tab ends the exercise (it has no other place on screen)
   onDestroy(stopExercise);
@@ -60,7 +92,7 @@
   {#if ue.ex}
     <section class="card run" aria-live="polite" data-uebung-run={ue.ex.id}>
       <div class="rhead">
-        <span class="sm"><b>{t(ue.ex.name)}</b><small>{t(KIND_NAMES[ue.ex.kind])} · {clock(ue.elapsed)} / {clock(ue.total)}</small></span>
+        <span class="sm"><b>{nameOf(ue.ex)}</b><small>{t(KIND_NAMES[ue.ex.kind])} · {clock(ue.elapsed)} / {clock(ue.total)}</small></span>
         <Btn icon={Square} label={t('Stop')} explain={t('Ends the exercise')} onclick={stopExercise} data-uebung-stop />
       </div>
       {#if ue.done}
@@ -91,29 +123,52 @@
 
   {#if wanted && ue.ex?.id !== wanted.id}
     <section class="card pick" data-uebung-wanted={wanted.id}>
-      <span class="sm"><b>{t(wanted.name)}</b><small>{t(wanted.for)} · {minOf(wanted)}</small></span>
+      <span class="sm"><b>{nameOf(wanted)}</b><small>{forOf(wanted)} · {minOf(wanted)}</small></span>
       <Btn kind="hi" icon={Play} label={t('Start')} explain={t('Starts the exercise; the voice of your device guides you')} onclick={() => startExercise(wanted)} />
     </section>
   {/if}
+
+  <KlaengeCard />
 
   {#each KINDS as k (k)}
     {@const Icon = ICONS[k]}
     <Section title={t(KIND_NAMES[k])}>
       <ul class="card slist" data-uebungen-kind={k}>
-        {#each EXERCISES.filter((x) => x.kind === k) as ex (ex.id)}
+        {#each listOf(k) as ex (ex.id)}
           <li class="srow" class:on={ue.ex?.id === ex.id} data-uebung={ex.id}>
             <span class="sib info" aria-hidden="true"><Icon size={20} /></span>
-            <span class="sm"><b>{t(ex.name)}</b><small>{t(ex.for)} · {minOf(ex)}</small></span>
+            <span class="sm"><b>{nameOf(ex)}</b><small>{forOf(ex)} · {minOf(ex)}</small></span>
             <span class="rowacts">
               <Btn kind="hi" icon={Play} label={t('Start')} explain={t('Starts the exercise; the voice of your device guides you')} onclick={() => startExercise(ex)} disabled={ue.ex?.id === ex.id && !ue.done} data-uebung-start />
-              {#if st}
+              {#if ex.own}
+                <NextButton q={fromExercise(ex, ex.name)} />
+                <ItemMenu
+                  name={ex.name}
+                  verbs={{
+                    rename: () => (building = (st.breaths ?? []).find((x) => x.id === ex.id) ?? null),
+                    copy: () => copyOwn(ex),
+                    remove: { run: () => dropOwn(ex), explain: t('Deletes your exercise, with Undo') },
+                  }}
+                />
+              {:else if st}
                 {@const fav = isExFav(st, ex.id)}
                 <button type="button" class="favstar" class:is={fav} onclick={() => star(ex, !fav)} aria-pressed={fav} aria-label={fav ? t('«{what}» is one of your favourites. Tap to remove.', { what: t(ex.name) }) : t('Keep «{what}» under Favourites', { what: t(ex.name) })} data-explain={fav ? t('One of your favourites. Tap to remove.') : t('Keeps the exercise in the tab «Favourites»')} data-uebung-star><Star size={20} fill={fav ? 'currentColor' : 'none'} aria-hidden="true" /></button>
               {/if}
-              <NextButton q={fromExercise(ex, t(ex.name))} />
+              {#if !ex.own}<NextButton q={fromExercise(ex, t(ex.name))} />{/if}
             </span>
           </li>
         {/each}
+        {#if k === 'breath' && st && onput}
+          {#if building}
+            <li class="bauen"><AtemBauen start={building.id ? building : null} onsave={saveOwn} oncancel={() => (building = null)} /></li>
+          {:else}
+            <li class="srow" data-atem-neu>
+              <span class="sib info" aria-hidden="true"><PencilLine size={20} /></span>
+              <span class="sm"><b>{t('Your own breathing exercise')}</b><small>{t('Choose in · hold · out · hold yourself')}</small></span>
+              <span class="rowacts"><Btn label={t('Build|exercise')} explain={t('Choose the seconds and the minutes yourself')} onclick={() => (building = {})} data-atem-build /></span>
+            </li>
+          {/if}
+        {/if}
       </ul>
     </Section>
   {/each}
@@ -207,6 +262,9 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--sp-2);
+  }
+  .bauen {
+    list-style: none;
   }
   .srow.on {
     background: var(--accent-soft, var(--bg-soft));
