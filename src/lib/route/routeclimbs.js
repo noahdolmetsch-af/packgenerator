@@ -114,13 +114,21 @@ export function trimFoot(stretch, profile) {
   return foot && foot.km > stretch.fromKm && foot.km < stretch.toKm ? { ...stretch, fromKm: foot.km, low: foot.m } : stretch;
 }
 
-/** The climbs of the plan view: the race code's list with the flat run-in cut off and without the gentle drifts, numbered 1, 2, 3 … */
+/**
+ * The climbs of the plan view: the race code's list with the flat run-in cut off and without the gentle drifts, numbered 1, 2, 3 …
+ * Klicktest Tour-Reise 2.7 (Noah 21.12.2026): a tour with a lot of climbing but no stretch of 4 % (a long, even rise of 3.5 %) said «0 climbs».
+ * When nothing reaches 4 % and the route climbs at least GENTLE_UP m in all, the stretches from GENTLE_AVG_PCT count and carry `gentle: true`.
+ */
+export const GENTLE_AVG_PCT = 3;
+export const GENTLE_UP = 300;
 export function planClimbs(args) {
   const profile = climbProfile(args.route);
   const raw = climbStretches(profile, args.minGain ?? 50);
   const keyOf = (s) => String(Math.round(s.fromKm * 10) / 10); // the note key stays the foot of the whole stretch, as before (notes kept)
-  return climbsDetail({ ...args, stretches: raw.map((s) => trimFoot(s, profile)) })
-    .map((c, i) => ({ ...c, key: keyOf(raw[i]) }))
-    .filter((c) => c.avg >= MIN_AVG_PCT)
-    .map((c, i) => ({ ...c, n: i + 1 }));
+  const all = climbsDetail({ ...args, stretches: raw.map((s) => trimFoot(s, profile)) }).map((c, i) => ({ ...c, key: keyOf(raw[i]) }));
+  const steep = all.filter((c) => c.avg >= MIN_AVG_PCT);
+  if (steep.length || args.fallback === false) return steep.map((c, i) => ({ ...c, n: i + 1 }));
+  const gentle = all.filter((c) => c.avg >= GENTLE_AVG_PCT);
+  const up = gentle.reduce((a, c) => a + (c.gain ?? 0), 0);
+  return up >= GENTLE_UP ? gentle.map((c, i) => ({ ...c, n: i + 1, gentle: true })) : [];
 }

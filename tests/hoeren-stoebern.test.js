@@ -9,7 +9,7 @@ const st0 = () => stateOf(null);
 
 describe('the built-in collections', () => {
   it('are four groups in a fixed order, every link https and once', () => {
-    expect(LINK_GROUPS.map((g) => g.id)).toEqual(['genres', 'charts', 'people', 'radio']);
+    expect(LINK_GROUPS.map((g) => g.id)).toEqual(['genres', 'charts', 'people', 'radio', 'bewusstsein']);
     expect(new Set(BUILT_IN_IDS).size).toBe(BUILT_IN_IDS.length);
     for (const g of LINK_GROUPS) for (const l of g.links) expect(linkUrl(l.url), l.id).toBe(l.url);
   });
@@ -88,6 +88,6 @@ describe('own links and hidden links in the state', () => {
   it('a group with every link hidden goes away', () => {
     let st = st0();
     for (const l of LINK_GROUPS[2].links) st = withHidden(st, l.id, true);
-    expect(shownGroups(st).map((g) => g.id)).toEqual(['genres', 'charts', 'radio']);
+    expect(shownGroups(st).map((g) => g.id)).toEqual(['genres', 'charts', 'radio', 'bewusstsein']);
   });
 });

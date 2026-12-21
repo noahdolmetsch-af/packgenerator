@@ -35,6 +35,7 @@ export const LEER_OFFEN = [
   '#/flow/act/meditation', // «Noch keine Playlist.»: der Knopf «+ Playlist» steht in derselben Zeile (Zeile statt Karte); wird auf Empty (klein) umgestellt
 ];
 export const LOSE_OFFEN = [
+  '#/flow/act/meditation/mehr', // Sterne-Block (MsBlock): «Noch kein Stern …» und «Noch nichts bei 80 %» als ruhige Sätze ohne Knopf; die Seite stand bisher in keiner Zeile von app-stand.md und wird erst jetzt gemessen (BewusstseinsSchule); wird mit MsBlock auf Empty (klein) umgestellt
   '#/flow/act/meditation', // «Noch keine Sitzung …»: ein ruhiger Satz über der Serie; wird auf Empty (klein) umgestellt
   '#/bikes?tab=care&view=wear', // «In dieser Zeit geht kein Teil zu Ende»: ein ruhiger Satz unter der Zeitwahl, die Handlung (anderen Zeitraum wählen) steht direkt darüber
   '#/gear/import', // Karte mit Satz und dem Knopf «Material-Liste wählen» (ein Datei-Feld, kein Link); wird auf Empty mit Knopf umgestellt

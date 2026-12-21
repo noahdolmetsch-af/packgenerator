@@ -50,7 +50,8 @@
   const rainHit = $derived(rows.add.find((r) => r.suggest?.kind === 'rain' && r.suggest.pct != null) ?? null);
   // Impeccable Packen 1: folded while a block is on the trip and the card was not opened
   let open = $state(false);
-  const folded = $derived(rows.on.length > 0 && !open);
+  // Klicktest Tour-Reise 4.1 (Noah 21.12.2026): folded also without a chosen block, so the bags come first; one line says how many blocks wait
+  const folded = $derived(!open);
   let headEl = $state();
   let changeEl = $state();
   async function unfold() {
@@ -76,9 +77,13 @@
 <section class="card pblocks folded" aria-label={t('Building blocks')} data-blocks-folded>
   <div class="fline">
     <span class="ficon" aria-hidden="true"><Blocks size={20} /></span>
-    <p class="fon"><b>{t('Building blocks on the trip:')}</b> {rows.on.map((r) => r.name).join(', ')}{#if rows.add.length}<span class="fmore num">{' · '}{tn(rows.add.length, '{n} more to choose', '{n} more to choose')}</span>{/if}</p>
+    {#if rows.on.length}
+      <p class="fon"><b>{t('Building blocks on the trip:')}</b> {rows.on.map((r) => r.name).join(', ')}{#if rows.add.length}<span class="fmore num">{' · '}{tn(rows.add.length, '{n} more to choose', '{n} more to choose')}</span>{/if}</p>
+    {:else}
+      <p class="fon" data-blocks-none><b>{t('Building blocks')}</b><span class="fmore num">{' · '}{tn(rows.add.length, '{n} to choose', '{n} to choose')}{#if fits.length}{' · '}{tn(fits.length, '{n} suggested', '{n} suggested')}{/if}</span></p>
+    {/if}
     <div class="fact" bind:this={changeEl}>
-      <Btn label={t('Change building blocks')} aria-expanded="false" explain={t('Shows every building block: one tap adds or removes it.')} onclick={unfold} />
+      <Btn label={rows.on.length ? t('Change building blocks') : t('Show building blocks')} aria-expanded="false" explain={t('Shows every building block: one tap adds or removes it.')} onclick={unfold} />
     </div>
   </div>
   <!-- the Reparatur suggestion waits behind «Bausteine ändern», so the first bag stays on the first phone screen -->
@@ -89,7 +94,7 @@
   <div class="phead">
     <h2 id="pbl-h" class="sh" tabindex="-1" bind:this={headEl}>{t('Building blocks')}</h2>
     <span class="cnt num">{t('{n} on · {m} to choose', { n: rows.on.length, m: rows.add.length })}</span>
-    {#if open && rows.on.length}<Btn kind="quiet" class="pfold" label={t('Fold up|blocks')} aria-expanded="true" onclick={fold} />{/if}
+    {#if open}<Btn kind="quiet" class="pfold" label={t('Fold up|blocks')} aria-expanded="true" onclick={fold} />{/if}
   </div>
   <p class="ssub">{t('A building block is a ready package for a situation. One tap adds or removes the whole package.')}</p>
   {#if rows.on.length}
