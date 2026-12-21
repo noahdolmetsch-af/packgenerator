@@ -48,6 +48,7 @@
   import { Plus, X, Minus, Layers, ChevronRight, UserRound, Scale, ListChecks, Info, CloudRain, CloudSun, Route, MapPin, Hand, Zap, ZapOff, Star, CalendarDays, Waves, Sparkles, Eraser } from '@lucide/svelte';
   import Help from '../lib/ui/Help.svelte';
   import Empty from '../lib/ui/Empty.svelte';
+  import ShowMore from '../lib/ui/ShowMore.svelte';
   import PathHead from '../lib/ui/PathHead.svelte';
   import ShareBar from '../lib/ui/ShareBar.svelte';
   import Section from '../lib/ui/Section.svelte';
@@ -128,6 +129,15 @@
   const nightRules = $derived(nightCards.filter((c) => hasRule(c.key)));
   const stageParents = $derived(cards.filter((c) => c.kind !== 'stage' && !BLOCK_GROUPS.situation.includes(c.key) && stagesOf(c.key).length));
   const ownCards = $derived(cards.filter((c) => !c.builtIn && c.kind !== 'stage'));
+  // impeccable F-21 (Noah «Freigeben» 21.12.2026): Automatik was 5716 px on the phone. Own blocks with a rule first,
+  // at most OWN_SHOWN, then «Alle n zeigen»; the empty blocks of Baden and of the night wait in one folded row.
+  const OWN_SHOWN = 6;
+  let ownAll = $state(false);
+  const ownSorted = $derived([...ownCards.filter((c) => ownRuleOf(c.rule)), ...ownCards.filter((c) => !ownRuleOf(c.rule))]);
+  const ownShown = $derived(ownAll ? ownSorted : ownSorted.slice(0, OWN_SHOWN));
+  const filled = (list) => list.filter((c) => c.inventory.length);
+  const empties = (list) => list.filter((c) => !c.inventory.length);
+  let foldSeen = $state({}); // which empty fold of Automatik was opened (its rows are built then)
   /** A folded group's line: what it does · its first three names … */
   const groupSub = (what, list) => [what, list.slice(0, 3).map(blockLabel).join(', ') + (list.length > 3 ? ' …' : ''), groupNew(list) ? tn(groupNew(list), '+{n} new item', '+{n} new items') : ''].filter(Boolean).join(' · ');
   let ruling = $state(null); // the key of the block whose rule sheet is open
@@ -421,15 +431,17 @@
       {@render bathingGroup()}
       <Section title={t('Night and stages')} sub={t('come with the night or as one stage of a block')} id="g-more">
         <ul class="card slist">
-          {#each nightRules as s (s.key)}{@render sitRow(s)}{/each}
+          {#each filled(nightRules) as s (s.key)}{@render sitRow(s)}{/each}
           {#each stageParents as s (s.key)}{@render stageParent(s)}{/each}
         </ul>
+        {@render emptyFold('night', empties(nightRules))}
       </Section>
       <Section title={t('Your own building blocks')} sub={t('come along by their own rule, or when you choose them')} id="g-own">
         {#if ownCards.length}
           <ul class="card slist">
-            {#each ownCards as s (s.key)}{@render ownRow(s)}{/each}
+            {#each ownShown as s (s.key)}{@render ownRow(s)}{/each}
           </ul>
+          {#if ownSorted.length > OWN_SHOWN}<ShowMore n={ownSorted.length - OWN_SHOWN} text={ownAll ? t('Show fewer') : t('Show all {n}', { n: ownSorted.length })} aria-expanded={ownAll} onclick={() => (ownAll = !ownAll)} data-own-all />{/if}
         {:else}
           <Empty size="klein" text={t('No own building block yet. Make one on Building blocks; it can then get its own rule here.')} action={{ label: t('To the building blocks'), href: '#/blocks' }} />
         {/if}
@@ -576,11 +588,34 @@
 {#snippet bathingGroup()}
       <!-- v0.154.0: «Baden», a new group, open (5a) -->
       <Section title={t('Bathing|group')} sub={`${t('come as a suggestion when the trip fits')} · ${tn(bathCards.length, '{n} building block', '{n} building blocks')}`} id="g-bathing">
-        <ul class="card slist">
-          {#each bathCards as s (s.key)}{@render sitRow(s)}{/each}
-        </ul>
+        {#if auto}
+          {#if filled(bathCards).length}
+            <ul class="card slist">
+              {#each filled(bathCards) as s (s.key)}{@render sitRow(s)}{/each}
+            </ul>
+          {/if}
+          {@render emptyFold('bath', empties(bathCards))}
+        {:else}
+          <ul class="card slist">
+            {#each bathCards as s (s.key)}{@render sitRow(s)}{/each}
+          </ul>
+        {/if}
         {#if auto}<p class="shint"><Info size={16} aria-hidden="true" /><span>{t('Lakes, rivers and saunas along the route are not known to the app yet: you tap them in Plan («still by hand»). The water of Lake Zurich is in Aktiv.')}</span></p>{/if}
       </Section>
+{/snippet}
+
+{#snippet emptyFold(key, list)}
+  <!-- impeccable F-21: on Automatik the empty blocks of a group are one folded row (like «Je nach Lage»); open, each shows its rule -->
+  {#if list.length}
+    <details class="emptyfold" data-empty-blocks={key} ontoggle={(e) => e.currentTarget.open && (foldSeen = { ...foldSeen, [key]: true })}>
+      <summary class="srow"><span class="sm"><b>{tn(list.length, '{n} empty building block', '{n} empty building blocks')}</b><small>{list.map(blockLabel).join(', ')} · {t('suggest nothing until they have items')}</small></span><ChevronRight class="schev chev" size={20} aria-hidden="true" /></summary>
+      {#if foldSeen[key]}
+        <ul class="card slist">
+          {#each list as s (s.key)}{@render sitRow(s)}{/each}
+        </ul>
+      {/if}
+    </details>
+  {/if}
 {/snippet}
 
 {#snippet stageParent(s)}
