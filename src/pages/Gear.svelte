@@ -598,7 +598,8 @@
       if (params.has('mine')) (mine = params.get('mine') ?? ''), (view = 'all');
       // the tab «Material» is plain #/gear: back from «Einkauf» it shows the inventory again
       else if (view === 'wish' && ![...params.keys()].length) view = 'all';
-      if (['weigh', 'check', 'tidy'].includes(params.get('tab'))) mode = params.get('tab');
+      // a link to Material without «tab» (a view, the chip «Alle», Heute) leaves a helper like «Material in Ordnung bringen»
+      mode = ['weigh', 'check', 'tidy'].includes(params.get('tab')) ? params.get('tab') : '';
       unusedOnly = params.get('unused') === '1';
       if (unusedOnly) (mode = ''), (view = 'all');
       if (params.get('find') === '1') findFocus();
