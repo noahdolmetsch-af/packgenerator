@@ -22,6 +22,7 @@
   import MedChallenge from '../../lib/challenges/MedChallenge.svelte';
   import PlaylistCard from '../../lib/med/PlaylistCard.svelte';
   import AudioCard from '../../lib/med/AudioCard.svelte';
+  import BewusstseinsLinks from '../../lib/med/BewusstseinsLinks.svelte';
   import { db } from '../../lib/db.js';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
   import { actState, addDays } from '../../lib/flow.js';
@@ -248,6 +249,8 @@
 
         <!-- Paket P4 (mockup ME4): yoga, the regular classes and the studio, counted apart from meditation -->
         {#if actId === 'meditation'}<YogaCard {today} />{/if}
+        <!-- Noah 21.12.2026: the BewusstseinsSchule of Robin Kaiser, one calm row that opens his site in a new tab -->
+        {#if actId === 'meditation'}<BewusstseinsLinks row />{/if}
         <a class="surf row more" href="{base}/mehr" data-to="more">
           <span class="ri" aria-hidden="true"><Ellipsis size={20} /></span>
           <span class="rt"><b>{t('More')}</b><small>{t('Kinds · sounds · places and things · quotes · links · all stars')}</small></span>
