@@ -1,8 +1,7 @@
 // Bereich: Kochen und Alltag
 // «Hören» › Hörbücher (Noah 19.12.2026 «3a und weiter ausbauen»): LibriVox über das Internet Archive, Kapitel für Kapitel im Player.
 import { describe, it, expect } from 'vitest';
-import DE from '../src/lib/i18n/de/index.js';
-import { BOOK_SHELVES, cleanWords, queryOf, searchQuery, searchUrl, metaUrl, fileUrl, plain, minutesOf, bookFrom, booksFrom, secondsOf, chaptersFrom, chapterItems, startChapter, keepBookPos, goingOn, booksOf, isMyBook, withBook, hoursOf, MAX_BOOKS } from '../src/lib/hoeren/buecher.js';
+import { cleanWords, metaUrl, fileUrl, plain, minutesOf, bookFrom, booksFrom, secondsOf, chaptersFrom, chapterItems, startChapter, keepBookPos, goingOn, booksOf, isMyBook, withBook, hoursOf, MAX_BOOKS } from '../src/lib/hoeren/buecher.js';
 import { stateOf } from '../src/lib/hoeren/hoeren.js';
 
 const meta = {
@@ -16,27 +15,11 @@ const meta = {
   ],
 };
 
-describe('the shelves and the search', () => {
-  it('has three shelves with German names', () => {
-    expect(BOOK_SHELVES.map((s) => s.id)).toEqual(['beliebt', 'abenteuer', 'adventure']);
-    for (const s of BOOK_SHELVES) expect(s.name in DE, s.name).toBe(true);
-  });
+describe('the search words', () => {
   it('keeps only words in a search, never query syntax', () => {
     expect(cleanWords(' Jules  Verne! ')).toBe('Jules Verne');
     expect(cleanWords('a) OR collection:(x')).toBe('OR collection');
     expect(cleanWords('Grüne Hügel Afrikas')).toBe('Grüne Hügel Afrikas');
-    expect(searchQuery('  ')).toBe('');
-    expect(searchQuery('Verne')).toBe('(title:(Verne) OR creator:(Verne))');
-  });
-  it('asks only LibriVox in one language, most listened to first', () => {
-    expect(queryOf('', 'eng')).toBe('collection:librivoxaudio AND language:eng');
-    expect(queryOf('x', 'fra')).toBe('collection:librivoxaudio AND language:deu AND x');
-    const u = new URL(searchUrl('', 'deu'));
-    expect(u.hostname).toBe('archive.org');
-    expect(u.pathname).toBe('/advancedsearch.php');
-    expect(u.searchParams.get('q')).toBe('collection:librivoxaudio AND language:deu');
-    expect(u.searchParams.getAll('fl[]')).toEqual(['identifier', 'title', 'creator', 'runtime']);
-    expect(u.searchParams.get('sort[]')).toBe('downloads desc');
     expect(metaUrl('a b')).toBe('https://archive.org/metadata/a%20b');
   });
 });

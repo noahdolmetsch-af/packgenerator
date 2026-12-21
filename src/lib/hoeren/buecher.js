@@ -3,7 +3,7 @@
  * domain), played chapter by chapter in the player of Hören. The books are found through the free Internet Archive, where LibriVox keeps them
  * (archive.org: no account, no key; only the search word goes out). Pure rules, tested in tests/hoeren-buecher.test.js.
  *
- * - Shelves: «Popular in German», «Adventure and travel», «In English: adventure», and a search by title or author (German or English).
+ * - The big page with the whole shelf, filters and shelves by kind (Noah 21.12.2026 «1-5a»): katalog.js.
  * - A book opens to its chapters; «Listen» starts where you stopped (the chapter, and in it the place, as with an episode); at the end of a chapter
  *   the next one starts by itself.
  * - «My audiobooks»: books you starred, in the setting `hoeren` (field `books`, in the backup). The chapter you are at stays on this device
@@ -12,18 +12,7 @@
 
 export const ARCHIVE = 'https://archive.org';
 export const BOOKPOS_KEY = 'hoeren.bookpos';
-export const BOOKS_CACHE = 'hoeren.books.cache';
-export const CACHE_HOURS = 24;
 export const MAX_BOOKS = 60;
-export const ROWS = 12;
-
-/** The shelves: key, English name for t(), the query and the language. */
-export const BOOK_SHELVES = [
-  { id: 'beliebt', name: 'Popular in German', q: '', lang: 'deu' },
-  { id: 'abenteuer', name: 'Adventure and travel', q: '(Abenteuer OR Reise OR Berge OR Alpen OR Wildnis OR Expedition)', lang: 'deu' },
-  { id: 'adventure', name: 'In English: adventure', q: 'subject:(adventure OR travel OR exploration)', lang: 'eng' },
-];
-export const LANGS = ['deu', 'eng'];
 
 /** A search word as a safe part of the query: letters (also umlauts), digits and spaces only, at most 6 words. */
 export function cleanWords(raw) {
@@ -36,25 +25,6 @@ export function cleanWords(raw) {
     .join(' ');
 }
 
-/** The query for archive.org: LibriVox, one language, optionally more words. */
-export function queryOf(q, lang = 'deu') {
-  const parts = ['collection:librivoxaudio', `language:${LANGS.includes(lang) ? lang : 'deu'}`];
-  if (q) parts.push(q);
-  return parts.join(' AND ');
-}
-/** A search by title or author for what you typed. */
-export const searchQuery = (raw) => {
-  const w = cleanWords(raw);
-  return w ? `(title:(${w}) OR creator:(${w}))` : '';
-};
-
-/** The address of a search in the archive (most listened to first). */
-export function searchUrl(q, lang = 'deu', rows = ROWS) {
-  const p = new URLSearchParams({ q: queryOf(q, lang), rows: String(rows), output: 'json' });
-  for (const f of ['identifier', 'title', 'creator', 'runtime']) p.append('fl[]', f);
-  p.append('sort[]', 'downloads desc');
-  return `${ARCHIVE}/advancedsearch.php?${p}`;
-}
 export const metaUrl = (id) => `${ARCHIVE}/metadata/${encodeURIComponent(id)}`;
 export const detailsUrl = (id) => `${ARCHIVE}/details/${encodeURIComponent(id)}`;
 export const fileUrl = (id, name) => `${ARCHIVE}/download/${encodeURIComponent(id)}/${name.split('/').map(encodeURIComponent).join('/')}`;

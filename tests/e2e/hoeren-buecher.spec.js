@@ -1,5 +1,6 @@
 // Bereich: Kochen und Alltag
-// «Hören» › Hörbücher (Noah 19.12.2026 «3a und weiter ausbauen»): Regale, Suche, Kapitel im Player, Weiterhören, Meine Hörbücher mit Rückgängig.
+// «Hören» › Hörbücher (Noah 19.12.2026 «3a und weiter ausbauen»; grosse Seite 21.12.2026 «1-5a»): Liste, Regale nach Art, Suche, Filter,
+// Mehr laden, Kapitel im Player, Weiterhören, Meine Hörbücher mit Rückgängig.
 // Das Internet Archive wird nachgebildet (erfundene Bücher, eine stille Datei pro Kapitel), nichts geht ins Netz.
 import { test, expect } from './clock.js';
 import { start } from './gesamttest/lib.js';
@@ -29,6 +30,8 @@ const doc = (id, title, creator, runtime = '2:10:00') => ({ identifier: id, titl
 const SHELF_DE = [doc('erfundene_bergfahrt_librivox', 'Die erfundene Bergfahrt', 'Erna Beispiel'), doc('erfundenes_tagebuch_librivox', 'Ein erfundenes Tagebuch', 'Otto Muster', '45:00')];
 const SHELF_EN = [doc('invented_voyage_librivox', 'An Invented Voyage', 'Jane Example')];
 const FOUND = [doc('erfundene_reise_um_die_welt_librivox', 'Erfundene Reise um die Welt', 'Jules Beispiel', '7:20:52')];
+const KRIMI = [doc('erfundener_krimi_librivox', 'Der erfundene Fall', 'Agatha Beispiel', '3:05:00')];
+const PAGE2 = [doc('erfundene_zweite_seite_librivox', 'Die erfundene zweite Seite', 'Otto Muster', '1:00:00')];
 const files = (id) => ({
   metadata: { identifier: id },
   files: [
@@ -61,9 +64,15 @@ test.describe('Hoeren Hoerbuecher', () => {
     await start(page, context, info, { lang: 'de' });
     await context.route(/itunes\.apple\.com\/(search|lookup)/, (route) => route.fulfill({ headers: cors, json: { resultCount: 0, results: [] } }));
     await context.route(/archive\.org\/advancedsearch\.php/, (route) => {
-      const q = new URL(route.request().url()).searchParams.get('q') ?? '';
-      const docs = /title:/.test(q) ? FOUND : /language:eng/.test(q) ? SHELF_EN : SHELF_DE;
-      return route.fulfill({ headers: cors, json: { response: { numFound: docs.length, docs } } });
+      const u = new URL(route.request().url());
+      const q = u.searchParams.get('q') ?? '';
+      if (/title:\(Reise/.test(q)) return route.fulfill({ headers: cors, json: { response: { numFound: 1, docs: FOUND } } });
+      if (/krimi/.test(q)) return route.fulfill({ headers: cors, json: { response: { numFound: 1, docs: KRIMI } } });
+      if (/language:eng/.test(q)) return route.fulfill({ headers: cors, json: { response: { numFound: 1, docs: SHELF_EN } } });
+      // the list without a kind has two pages (24 rows each in the app; here 3 books in all)
+      const list = !/subject:/.test(q);
+      const docs = list && u.searchParams.get('page') === '2' ? PAGE2 : SHELF_DE;
+      return route.fulfill({ headers: cors, json: { response: { numFound: list ? 30 : docs.length, docs } } });
     });
     await context.route(/archive\.org\/metadata\//, (route) => route.fulfill({ headers: cors, json: files(decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop())) }));
     // the first chapter is short (it ends by itself), the others are long
@@ -79,9 +88,12 @@ test.describe('Hoeren Hoerbuecher', () => {
     await page.locator('a[data-key="buecher"]').click();
     await expect(page).toHaveURL(/#\/hoeren\?tab=buecher/);
     await expect(page.locator('a[data-key="buecher"]')).toHaveAttribute('aria-current', 'page');
-    const shelf = page.locator('[data-books-shelf="beliebt"] [data-book]');
+    // the shelves by kind (covers) and the whole list below
+    await expect(page.locator('[data-books-shelf="abenteuer"] [data-shelf-book]')).toHaveCount(2);
+    const shelf = page.locator('[data-books-all] [data-books-list] [data-book]');
     await expect(shelf).toHaveCount(2);
-    const book = page.locator('[data-books-shelf="beliebt"] [data-book="erfundene_bergfahrt_librivox"]');
+    await expect(page.locator('[data-books-all]')).toContainText('30 Hörbücher auf Deutsch');
+    const book = page.locator('[data-books-all] [data-book="erfundene_bergfahrt_librivox"]');
     await expect(book).toContainText('Erna Beispiel');
     await expect(book).toContainText('2 h 10 min');
     await book.locator('[data-book-play]').click();
@@ -107,10 +119,13 @@ test.describe('Hoeren Hoerbuecher', () => {
     await expect(page.locator('[data-books-mine]')).toHaveCount(0);
     await page.locator('[data-books-q]').fill('Reise um die Welt');
     await page.locator('[data-books-search]').click();
-    const found = page.locator('[data-books-found] [data-book]');
+    const found = page.locator('[data-books-all] [data-book]');
     await expect(found).toHaveCount(1);
     await expect(found).toContainText('Erfundene Reise um die Welt');
     await expect(found).toContainText('7 h 21 min');
+    await expect(page.locator('[data-books-chip="q"]')).toContainText('Reise um die Welt');
+    // while searching, the shelves stand aside
+    await expect(page.locator('[data-books-shelf]')).toHaveCount(0);
     await found.locator('[data-book-star]').click();
     const mine = page.locator('[data-books-mine] [data-book]');
     await expect(mine).toHaveCount(1);
@@ -120,6 +135,57 @@ test.describe('Hoeren Hoerbuecher', () => {
     await expect(page.locator('[data-books-mine]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Rückgängig' }).first().click();
     await expect(page.locator('[data-books-mine] [data-book]')).toContainText('Erfundene Reise um die Welt');
+  });
+
+  test('Filter Art und Laenge, Chip entfernt den Filter, Mehr laden, Regal spielt ab', async () => {
+    await page.goto('./#/hoeren?tab=buecher');
+    const all = page.locator('[data-books-all]');
+    await expect(all.locator('[data-book]')).toHaveCount(2);
+    // more of the list
+    await page.locator('[data-books-more]').click();
+    await expect(all.locator('[data-book]')).toHaveCount(3);
+    await expect(all).toContainText('Die erfundene zweite Seite');
+    // a kind (computer: the column left)
+    await page.locator('[data-books-filter="art"]').getByRole('radio', { name: 'Krimis' }).click();
+    await expect(all.locator('[data-book]')).toHaveCount(1);
+    await expect(all).toContainText('Der erfundene Fall');
+    await expect(page.locator('[data-books-shelf]')).toHaveCount(0);
+    await page.locator('[data-books-chip="art"]').click();
+    await expect(page.locator('[data-books-chip]')).toHaveCount(0);
+    await expect(page.locator('[data-books-shelf="abenteuer"]')).toBeVisible();
+    // a length: only the short book of the list fits
+    await page.locator('[data-books-filter="len"]').getByRole('radio', { name: 'Unter 1 h' }).click();
+    await expect(all.locator('[data-book]')).toHaveCount(1);
+    await expect(all).toContainText('Ein erfundenes Tagebuch');
+    await page.locator('[data-books-reset]').click();
+    await expect(all.locator('[data-book]')).toHaveCount(2);
+    // a cover on a shelf plays the book
+    await page.locator('[data-books-shelf="abenteuer"] [data-shelf-book="erfundene_bergfahrt_librivox"] button').click();
+    await expect(page.locator('[data-podcast-player]')).toContainText('Erstes Kapitel');
+    await expect(page.locator('[data-books-shelf="abenteuer"] [data-shelf-book="erfundene_bergfahrt_librivox"]')).toHaveAttribute('data-on', '');
+  });
+
+  test('Handy: Filter hinter einer Zeile, Sprache Englisch', async ({ browser }, info) => {
+    const phoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Zurich', serviceWorkers: 'block', baseURL: info.project.use.baseURL, permissions: [], isMobile: true, hasTouch: true });
+    const p = await phoneCtx.newPage();
+    await start(p, phoneCtx, info, { lang: 'de' });
+    await phoneCtx.route(/itunes\.apple\.com\/(search|lookup)/, (route) => route.fulfill({ headers: cors, json: { resultCount: 0, results: [] } }));
+    await phoneCtx.route(/archive\.org\/advancedsearch\.php/, (route) => {
+      const q = new URL(route.request().url()).searchParams.get('q') ?? '';
+      const docs = /language:eng/.test(q) ? SHELF_EN : SHELF_DE;
+      return route.fulfill({ headers: cors, json: { response: { numFound: docs.length, docs } } });
+    });
+    await p.goto('./#/hoeren?tab=buecher');
+    const filters = p.locator('details[data-books-filters]');
+    await expect(filters).toBeVisible();
+    await expect(p.locator('[data-books-filter="lang"]')).toBeHidden();
+    await p.locator('[data-books-filters-open]').click();
+    await p.locator('[data-books-filter="lang"]').getByRole('radio', { name: 'Englisch' }).click();
+    await expect(p.locator('[data-books-all] [data-book]')).toHaveCount(1);
+    await expect(p.locator('[data-books-all]')).toContainText('An Invented Voyage');
+    await expect(p.locator('[data-books-filters-open]')).toContainText('Englisch');
+    expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await phoneCtx.close();
   });
 
   test('Archiv antwortet nicht: ruhiger Hinweis mit Nochmals', async () => {

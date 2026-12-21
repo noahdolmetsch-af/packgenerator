@@ -1,19 +1,20 @@
 <script>
   /**
    * «Hörbücher» on Hören: one audiobook as a row. «Listen» plays it in the player of Hören, from the chapter (and the place) where you stopped;
-   * «Chapters» opens the list of its chapters, each with its own Play. The star keeps the book under «My audiobooks». A book of yours has the one
+   * «Chapters» opens the list of its chapters, each with its own Play. Left the cover the archive makes for every book (BuchCover). The star keeps the book under «My audiobooks». A book of yours has the one
    * menu of the app (Delete with Undo), given by the list (`verbs`). The chapters come from the Internet Archive on the first tap (buecher-api.js).
    * b: { id, title, author, min }; mine: is it starred; onstar(b, on); verbs: for ItemMenu or null; at: the chapter you are at (or 0); open: chapters shown.
    */
-  import { BookOpen, Play, Pause, Star, ListOrdered, Loader } from '@lucide/svelte';
+  import { Play, Pause, Star, ListOrdered, Loader } from '@lucide/svelte';
   import Btn from '../ui/Btn.svelte';
   import ItemMenu from '../ui/ItemMenu.svelte';
   import { t } from '../i18n.svelte.js';
   import { phone } from '../media.svelte.js';
   import { pl, play } from './player.svelte.js';
   import { clock } from './player.js';
-  import { chapterItems, hoursOf } from './buecher.js';
-  import { chaptersOf } from './buecher-api.js';
+  import { hoursOf } from './buecher.js';
+  import { bookItems } from './buecher-api.js';
+  import Cover from './BuchCover.svelte';
   import NextButton from './NextButton.svelte';
   import { fromItem } from './queue.js';
 
@@ -23,15 +24,13 @@
   let failed = $state(false);
   const on = $derived(pl.e?.book === b.id);
   const playing = $derived(on && pl.playing);
-  const show = $derived([b.title, b.author].filter(Boolean).join(' · '));
 
   async function load() {
     if (items) return items;
     busy = true;
     failed = false;
     try {
-      const ch = await chaptersOf(b.id);
-      items = chapterItems(b, ch, show);
+      items = await bookItems(b);
       return items;
     } catch {
       failed = true;
@@ -58,7 +57,7 @@
 
 <li class="bk" data-book={b.id} data-on={on ? '' : undefined}>
   <div class="srow">
-    <span class="sib info" aria-hidden="true"><BookOpen size={20} /></span>
+    <Cover id={b.id} size={44} />
     <span class="sm"><b>{b.title}</b><small>{[b.author, hoursOf(b.min)].filter(Boolean).join(' · ')}</small></span>
     <span class="rowacts">
       <Btn kind="hi" icon={busy ? Loader : playing ? Pause : Play} {label} explain={t('Plays the audiobook here, from where you stopped; it goes on in the background')} onclick={listen} disabled={busy} data-book-play />
@@ -91,7 +90,7 @@
   .favstar:hover { background: var(--line); }
   .favstar.is { color: var(--accent-ink, var(--brand)); }
   .bad { margin: 0 0 var(--sp-2); color: var(--ink-2); font-size: var(--fs-small); }
-  .chs { display: grid; gap: 2px; margin: 0 0 var(--sp-3); padding: 0 0 0 calc(36px + var(--sp-3)); list-style: none; max-height: 360px; overflow: auto; }
+  .chs { display: grid; gap: 2px; margin: 0 0 var(--sp-3); padding: 0 0 0 calc(44px + var(--sp-3)); list-style: none; max-height: 360px; overflow: auto; }
   .ch { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: var(--tap); padding: 0 var(--sp-2); border: 0; border-radius: var(--r-3); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
   .ch:hover { background: var(--line); }
   .chs li { display: flex; align-items: center; gap: 2px; }
