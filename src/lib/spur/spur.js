@@ -17,6 +17,7 @@
  */
 import { decodePolyline, lineKm, pointAlong } from './polyline.js';
 import { stravaName } from '../stravanames.js';
+import { isErrorReport } from '../errorreport.js';
 
 /** Recording: a point every 30 s or 50 m (whatever comes first), a fix worse than 100 m is skipped. */
 export const REC_EVERY_S = 30;
@@ -144,7 +145,7 @@ export function tourSpur(trip, { acts = [], rides = [], tracks = [], notes = [] 
   const tripRides = rides.filter((r) => r?.tripId === trip?.id);
   const recs = tracks.filter((x) => x?.kind === 'rec' && x.tripId === trip?.id);
   const places = tracks.filter((x) => x?.kind === 'place' && x.tripId === trip?.id);
-  const tripNotes = notes.filter((x) => x?.tripId === trip?.id);
+  const tripNotes = notes.filter((x) => x?.tripId === trip?.id && !isErrorReport(x.text));
   const noteDay = (x) => x.day ?? (x.at ? zurichDay(Date.parse(x.at)) : null);
   const days = tripDays(trip, [...acts.map((a) => a.day), ...tripRides.map((r) => r.date), ...recs.map((r) => r.day), ...places.map((p) => p.day ?? zurichDay(Date.parse(p.at))), ...tripNotes.map(noteDay)]);
 

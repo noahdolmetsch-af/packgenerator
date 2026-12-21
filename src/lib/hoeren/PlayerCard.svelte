@@ -35,6 +35,8 @@
 
     {#if e.live}
       <p class="live" data-podcast-live><span class="dot" aria-hidden="true"></span>{t('Live|radio')}</p>
+    {:else if e.loop}
+      <p class="live" data-podcast-loop>{pl.sleepEnd ? t('Plays in a loop and goes quiet at the end') : t('Plays in a loop until you stop it')}</p>
     {:else}
     <div class="bar">
       <input
@@ -55,15 +57,15 @@
     {/if}
 
     <div class="ctl">
-      {#if !e.live}<button type="button" class="rb" onclick={() => jump(-JUMP_BACK)} aria-label={t('{n} seconds back', { n: JUMP_BACK })} data-explain={t('{n} seconds back', { n: JUMP_BACK })} data-podcast-back><RotateCcw size={24} aria-hidden="true" /><small>{JUMP_BACK}</small></button>{/if}
+      {#if !e.live && !e.loop}<button type="button" class="rb" onclick={() => jump(-JUMP_BACK)} aria-label={t('{n} seconds back', { n: JUMP_BACK })} data-explain={t('{n} seconds back', { n: JUMP_BACK })} data-podcast-back><RotateCcw size={24} aria-hidden="true" /><small>{JUMP_BACK}</small></button>{/if}
       <button type="button" class="pp" onclick={() => toggle()} aria-label={pl.playing ? t('Pause') : t('Play')} data-podcast-toggle>
         {#if pl.loading && !pl.failed}<Loader size={24} class="spin" aria-hidden="true" />{:else if pl.playing}<Pause size={24} aria-hidden="true" />{:else}<Play size={24} aria-hidden="true" />{/if}
       </button>
-      {#if !e.live}<button type="button" class="rb" onclick={() => jump(JUMP_FWD)} aria-label={t('{n} seconds on', { n: JUMP_FWD })} data-explain={t('{n} seconds on', { n: JUMP_FWD })} data-podcast-fwd><RotateCw size={24} aria-hidden="true" /><small>{JUMP_FWD}</small></button>{/if}
+      {#if !e.live && !e.loop}<button type="button" class="rb" onclick={() => jump(JUMP_FWD)} aria-label={t('{n} seconds on', { n: JUMP_FWD })} data-explain={t('{n} seconds on', { n: JUMP_FWD })} data-podcast-fwd><RotateCw size={24} aria-hidden="true" /><small>{JUMP_FWD}</small></button>{/if}
     </div>
 
     <div class="opts">
-      {#if !e.live}<button type="button" class="opt" onclick={() => setRate(nextRate(pl.rate))} aria-label={t('Speed {r}. Tap for the next speed.', { r: rateText(pl.rate) })} data-explain={t('Speed: one tap goes to the next')} data-podcast-rate><Gauge size={16} aria-hidden="true" /><span class="num">{rateText(pl.rate)}</span></button>{/if}
+      {#if !e.live && !e.loop}<button type="button" class="opt" onclick={() => setRate(nextRate(pl.rate))} aria-label={t('Speed {r}. Tap for the next speed.', { r: rateText(pl.rate) })} data-explain={t('Speed: one tap goes to the next')} data-podcast-rate><Gauge size={16} aria-hidden="true" /><span class="num">{rateText(pl.rate)}</span></button>{/if}
       <label class="opt sleep" data-explain={t('The sound stops by itself')}>
         <Moon size={16} aria-hidden="true" />
         <span class="sr">{t('Sleep timer')}</span>
@@ -71,11 +73,12 @@
           <option value="0">{t('Sleep timer off')}</option>
           {#if pl.sleepEnd}<option value="on" disabled>{t('Timer: {n} min', { n: Math.max(1, pl.sleepIn) })}</option>{/if}
           {#each SLEEP_MINUTES as m}<option value={String(m)}>{tn(m, '{n} minute', '{n} minutes')}</option>{/each}
-          {#if !e.live}<option value={String(END_OF_EPISODE)}>{e.book ? t('End of the chapter') : t('End of the episode')}</option>{/if}
+          {#if !e.live && !e.loop}<option value={String(END_OF_EPISODE)}>{e.book ? t('End of the chapter') : t('End of the episode')}</option>{/if}
         </select>
       </label>
       {#if e.link && e.live}<a class="opt" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the website of the station')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Website')}</span></a>
- {:else if e.link && e.book}<a class="opt" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the page of the book in the Internet Archive')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Book page')}</span></a>
+      {:else if e.link && e.loop}<a class="opt" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the recording in the Internet Archive (free, CC0)')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Source|sound')}</span></a>
+      {:else if e.link && e.book}<a class="opt" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the page of the book in the Internet Archive')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Book page')}</span></a>
       {:else if e.link}<a class="opt" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the episode in your podcast app')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Podcast app')}</span></a>{/if}
     </div>
 
