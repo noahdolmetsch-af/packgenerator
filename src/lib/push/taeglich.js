@@ -7,7 +7,7 @@
  * An entry: { id, kind (the key of the switch in KINDS), rec (settings key of its record { at, no }), std ('HH:MM' when none is set),
  * label, hint (English for t()), title, body, url, doneKey (the field of the push data that says «done today») }.
  * Optional: bodyOn(day, data) (another body for that day, English for t(), or null), weekday (0 = Sunday … 6 = Saturday: only that day of the week gets the message, «Wöchentlich» of Noah 13.12.2026 «1-5a», Teil 2c),
- * skip(day, data) (true: that day gets none, e.g. the next week is planned already). An entry without doneKey is never «done today».
+ * skip(day, data) (true: that day gets none, e.g. the next week is planned already), urlOn(day, data) (another address for that day, or null). An entry without doneKey is never «done today».
  * Another daily reminder (the meditation) adds one entry to DAILY, its kind to KINDS and its done-field to push/client.js.
  */
 import { remindDays, remindOf } from '../abfragen/erinnerung.js';
@@ -69,6 +69,21 @@ export const DAILY = [
     bodyOn: (day, data) => (Array.isArray(data?.ruheDays) && data.ruheDays.includes(day) ? 'Today 10 minutes of calm fit.' : null),
     url: '#/flow/act/meditation',
     doneKey: 'meditationDone',
+  },
+  // «Meditations-Puls» (Noah 21.12.2026 «4b», Thread «Meditations-Puls speichern und auswerten»): the morning after a meditation whose pulse the app does not have yet, one quiet message
+  // that it can be looked at now (the watch hands its data over at its next sync). On from the start once push is on, switch off in the card «Täglich». Never a value in the message.
+  {
+    id: 'medpuls',
+    kind: 'medpuls',
+    rec: 'medpulsRemind',
+    std: '07:30',
+    label: 'Meditation pulse|daily',
+    hint: 'The morning after a meditation whose pulse is not in the app yet (at the time you set, 7:30 at the start): the pulse of the watch can be looked at now. Only then, and never with a value in the message.',
+    title: 'Meditation pulse|reminder',
+    body: 'The pulse of your last meditation is ready to look at.',
+    url: '#/flow/act/meditation/muster',
+    urlOn: (day, data) => (data?.pulsLinks && typeof data.pulsLinks[day] === 'string' ? data.pulsLinks[day] : null),
+    skip: (day, data) => !(Array.isArray(data?.pulsDays) && data.pulsDays.includes(day)),
   },
   // «Wöchentlich» (Noah 13.12.2026 «1-5a», Teil 2c; «ja» 16.12.2026): Sunday 18:00, plan the next week. Not when «Woche planen» was finished for it
   // already (settings week.planned = the Monday of the planned week, read in push/client.js as `weekPlanned`)
@@ -146,7 +161,7 @@ export function dailyItems({ on, data, today, nowHm, ahead, tr, entries = DAILY 
       hm,
       title: tr(g[0].e.title),
       body: g.map((r) => tr(r.e.bodyOn?.(r.day, data) ?? r.e.body)).join(' · '),
-      url: g[0].e.url,
+      url: (one && g[0].e.urlOn?.(day, data)) || g[0].e.url,
     };
   });
   // «Nachfassen»: one more message per round that is still open, FOLLOW_MIN minutes after its time (today only while that time is still ahead)

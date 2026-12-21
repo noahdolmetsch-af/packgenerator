@@ -13,7 +13,9 @@
    *   «Als Nächstes»: one calm suggestion with a calendar file (.ics), can be switched off;
    *   «Wo du stehst» (the three closest milestones), the quote of the day, Fitbit as a grey «geplant» row.
    */
-  import { ChevronLeft, ChevronRight, ArrowRight, Star, Check, Plus, CalendarPlus, X } from '@lucide/svelte';
+  import { ChevronLeft, ChevronRight, ArrowRight, Star, Check, Plus, CalendarPlus, X, Activity } from '@lucide/svelte';
+  import { health } from '../../lib/health/client.svelte.js';
+  import { windowOfSession } from '../../lib/flow/medpuls.js';
   import Sugg from '../../lib/flow/hobby/Sugg.svelte';
   import { db } from '../../lib/db.js';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
@@ -138,6 +140,8 @@
   const str = $derived(data ? streaks(data.log, actId, today) : { now: 0, longest: 0 });
   // at most one quiet line, only when something changed: the streak grew (the first session of today),
   // a new star, a new best time
+  // «Puls an mehr Stellen» (Noah 21.12.2026 «2a»): the session of a watch owner has its pulse later, so the end of the session says so once (never a value here)
+  const pulsLater = $derived(!!sess && !sess.puls && health.prefs.connected && !!windowOfSession(sess));
   const quietLine = $derived.by(() => {
     if (!data || !entry) return '';
     const parts = [];
@@ -186,6 +190,7 @@
       <h1 class="big num" tabindex="-1" data-page-title>{min ? (early ? t('{n} of {b} minutes.', { n: min, b: target }) : tn(min, '{n} minute.', '{n} minutes.')) : t('Ticked off, without minutes.')}</h1>
       <p class="facts">{facts}</p>
       {#if quietLine}<p class="won" data-won><Star size={14} aria-hidden="true" />{quietLine}</p>{/if}
+      {#if pulsLater}<p class="pf" data-med-puls-folgt><Activity size={14} aria-hidden="true" />{t('Your pulse follows once the watch has synced. You will see it on the page of the session and in the log.')}</p>{/if}
     </header>
 
     <div class="col">
@@ -327,6 +332,14 @@
     color: var(--ink-2);
     font-size: var(--fs-body);
     overflow-wrap: break-word;
+  }
+  .pf {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
   }
   .won {
     display: inline-flex;

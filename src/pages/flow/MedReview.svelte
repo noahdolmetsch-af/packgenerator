@@ -14,7 +14,8 @@
   import { RUHE_KEY } from '../../lib/ruhe/anlass.js';
   import { learned, ruheRows } from '../../lib/ruhe/uebung.js';
   import { guidedOf } from '../../lib/ruhe/gefuehrt.js';
-  import { readRows } from '../../lib/flow/medpuls.js';
+  import { readRows, autoEnsure, overview as pulsOverview } from '../../lib/flow/medpuls.js';
+  import { call as watchCall } from '../../lib/health.js';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import SportReiter from '../../lib/flow/SportReiter.svelte';
   import BarChart from '../../lib/charts/BarChart.svelte';
@@ -28,7 +29,7 @@
   import { tplName, artName, monthWord, timeShort } from '../../lib/flow/hobby/words.js';
   import { dayShort, wd } from '../../lib/flow/words.js';
   import { localDay } from '../../lib/localday.js';
-  import { t, num, locale } from '../../lib/i18n.svelte.js';
+  import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
 
   let { actId = 'meditation' } = $props();
   const today = localDay();
@@ -62,8 +63,17 @@
   };
   const help = $derived(helps(inP.length >= 4 ? inP : rows, kindName));
   // «Meditation merkt, wann Ruhe guttut» (Noah «1a 2a 3a 4b 5b», Schritt 2): per reason of the calm days, the exercise that did best on such days
+  $effect(() => {
+    if (data) autoEnsure(db, $state.snapshot(data.sessions).filter((s) => s.actId === actId), { call: watchCall });
+  });
   const rq = liveQuery(async () => ({ rec: (await db.settings.get(RUHE_KEY))?.value ?? null, pulse: await readRows(db).catch(() => []) }));
   const ruhe = $derived(data && $rq ? ruheRows(learned({ rec: $rq.rec, sessions: data.sessions.filter((s) => s.actId === actId), pulse: $rq.pulse })) : []);
+  // «Puls an mehr Stellen» (Noah 21.12.2026 «2a»): one quiet line under the numbers of the period, from the pulse of its sessions
+  const pulsP = $derived.by(() => {
+    const ids = new Set(inP.map((r) => r.id));
+    return $rq?.pulse ? pulsOverview($rq.pulse.filter((r) => ids.has(r.id))) : null;
+  });
+  const one = (x) => Number(x).toLocaleString(locale(), { maximumFractionDigits: 1 });
   const REASON_ROW = { night: 'After a short night', hrv: 'On days with a low HRV', pulse: 'On days with a high resting pulse', akku: 'On days with a low battery', week: 'After a busy week', tour: 'The evening before a tour' };
   const exName = (ex) => {
     const x = tplOf(ex);
@@ -154,6 +164,12 @@
     <div><b class="num">{hm(ps.min)}</b><small>{t('together')}</small></div>
     <div><b class="num">{ps.longest}′</b><small>{t('longest session')}</small></div>
   </div>
+  {#if pulsP}
+    <p class="pulsl" data-med-puls-zeitraum>
+      <b>{t('Pulse')}</b>
+      {tn(pulsP.n, '{n} session with pulse', '{n} sessions with pulse')} · {t('lowest Ø {n}', { n: pulsP.low })}{#if pulsP.drop != null}{' · '}{t('on average {n} beats lower', { n: one(pulsP.drop) })}{/if}
+    </p>
+  {/if}
 
   <div class="cols">
     <div class="col">
@@ -343,6 +359,15 @@
     .stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+  .pulsl {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .pulsl b {
+    color: var(--ink);
+    margin-right: 6px;
   }
   .stats > div {
     padding: 12px 14px;
