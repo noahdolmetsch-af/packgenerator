@@ -75,13 +75,20 @@ function perDay(rows, qid) {
  * health: the Fitbit days (healthDays); log: the Aktiv ticks (flowLog). `days`: the days where a missing
  * ride or meditation counts as 0 (only days where the app was used at all).
  * acts: { acts, log } as Analyse counts them (Aktiv ticks plus the Strava sports without a tick), optional.
+ * pulse: the pulse rows of the meditations (flow/medpuls.js readRows): the biggest drop of a day (average before the start minus the lowest pulse) is the series `pulsdrop`.
  */
-export function seriesOf({ rows = [], health = [], log = [], days = [], weather = {}, events = {}, own = [], acts = null, outdoor = {}, work = null } = {}) {
+export function seriesOf({ rows = [], health = [], log = [], days = [], weather = {}, events = {}, own = [], acts = null, outdoor = {}, work = null, pulse = [] } = {}) {
   const used = new Set(days);
   const km = {};
   for (const r of rows) if (r?.kind === 'ride' && r.day && num(r.value) != null) km[r.day] = (km[r.day] ?? 0) + r.value;
   const med = {};
   for (const l of log) if (l?.actId === 'meditation' && l.day && num(l.min) != null) med[l.day] = (med[l.day] ?? 0) + l.min;
+  // «Meditations-Puls» (Noah 21.12.2026 «5a»): the biggest drop of the lowest pulse below the average before the start, per day (only days with a meditation and a pulse)
+  const pulsdrop = {};
+  for (const r of pulse ?? []) {
+    const d = num(r?.pre) != null && num(r?.low) != null ? r.pre - r.low : null;
+    if (r?.day && d != null && d > 0) pulsdrop[r.day] = Math.max(pulsdrop[r.day] ?? 0, d);
+  }
   const answered = new Set(rows.filter((r) => r?.day && r.kind !== 'ride').map((r) => r.day));
   const zero = (map) => {
     const out = { ...map };
@@ -96,6 +103,7 @@ export function seriesOf({ rows = [], health = [], log = [], days = [], weather 
     sat: perDay(rows, 'erreicht.zufrieden'),
     km: zero(km),
     med: zero(med),
+    pulsdrop,
     sleepH: h('sleep'),
     rhr: h('restingHr'),
     azm: h('azm'),
@@ -233,6 +241,14 @@ export const PAIRS = [
   { id: 'km-mood', x: 'km', y: 'mood', lag: 0 },
   { id: 'km-sat', x: 'km', y: 'sat', lag: 0 },
   { id: 'med-mood', x: 'med', y: 'mood', lag: 0 },
+  // «Meditations-Puls» (Noah 21.12.2026 «5a»): how far the pulse falls in a meditation, against the night, the mood and the battery (and what goes before a big drop)
+  { id: 'pulsdrop-sleep', x: 'pulsdrop', y: 'sleepH', lag: 1 },
+  { id: 'pulsdrop-hrv', x: 'pulsdrop', y: 'hrv', lag: 1 },
+  { id: 'pulsdrop-rhr', x: 'pulsdrop', y: 'rhr', lag: 1 },
+  { id: 'pulsdrop-mood', x: 'pulsdrop', y: 'mood', lag: 0 },
+  { id: 'pulsdrop-battery', x: 'pulsdrop', y: 'battery', lag: 0 },
+  { id: 'sleep-pulsdrop', x: 'sleepH', y: 'pulsdrop', lag: 0 },
+  { id: 'hrv-pulsdrop', x: 'hrv', y: 'pulsdrop', lag: 0 },
   { id: 'steps-sat', x: 'steps', y: 'sat', lag: 0 },
   { id: 'rhr-battery', x: 'rhr', y: 'battery', lag: 0 },
   { id: 'azm-rhr', x: 'azm', y: 'rhr', lag: 1, fixedCuts: AZM_CUTS },
@@ -297,7 +313,7 @@ export const certaintyOf = (x) => (x?.shown ? (x.clear && x.n >= SURE_DAYS ? 'su
 /** The step a cut is rounded to, so that «more than 9.6 km» says «more than 10 km» and «5.46 h» says «5.5 h». */
 const stepOf = (key, v) => {
   if (key === 'sleepH' || key === 'sunH' || key === 'lightH' || key === 'work') return 0.5;
-  if (key === 'strain' || key === 'eat') return 1;
+  if (key === 'strain' || key === 'eat' || key === 'pulsdrop') return 1;
   if (key === 'km') return v >= 20 ? 5 : 1;
   if (key === 'steps') return 500;
   if (key === 'med' || key === 'azm' || key === 'outdoor') return 5;
