@@ -25,4 +25,6 @@ export default {
   'Load older episodes': 'Ältere Folgen laden',
   'Reads all episodes from the show’s own feed; only the show’s number goes to our server': 'Liest alle Folgen aus dem eigenen Feed der Sendung; nur die Nummer der Sendung geht an unseren Server',
   'These are all episodes of this show.': 'Das sind alle Folgen dieser Sendung.',
+  '{n} year ago|episode': 'vor {n} Jahr',
+  '{n} years ago|episode': 'vor {n} Jahren',
 };
