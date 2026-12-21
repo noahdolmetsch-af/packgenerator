@@ -10,6 +10,8 @@
  * Stored in the setting `hoeren` (hoeren.js stateOf): links: [{ id, name, url }] (yours), hideLinks: [built-in id].
  * name of a built-in link: an English key for t(); brand: a name that is the same in every language (not translated).
  */
+import { BS_AREAS } from '../bewusstseinsschule.js';
+
 export const STORE = 'ch'; // Apple's Swiss store: German titles and the shows people in Switzerland hear
 export const MAX_OWN = 40;
 export const NAME_MAX = 60;
@@ -91,6 +93,13 @@ export const LINK_GROUPS = [
       { id: 'dlf-kultur', name: 'Deutschlandfunk Kultur', brand: true, note: 'Features, radio plays and culture', url: 'https://www.deutschlandfunkkultur.de/' },
       { id: 'dlf-nova', name: 'Deutschlandfunk Nova', brand: true, note: 'Short podcasts on science and everyday life', url: 'https://www.deutschlandfunknova.de/podcasts' },
     ],
+  },
+  {
+    // Noah 21.12.2026 «2c»: the talks of the BewusstseinsSchule (Robin Kaiser) to listen to; his meditations stand under Exercises
+    id: 'bewusstsein',
+    name: 'Awareness and meditation',
+    sub: 'Talks and videos of Robin Kaiser; each one opens his site',
+    links: BS_AREAS.filter((a) => ['reflexionen', 'impulse1', 'physik'].includes(a.id)).map((a) => ({ id: `bs-${a.id}`, name: a.name, brand: true, note: a.note, url: a.url })),
   },
 ];
 

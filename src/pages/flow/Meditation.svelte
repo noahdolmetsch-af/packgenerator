@@ -194,6 +194,8 @@
       </section>
       <!-- Noah 30.11.2026 «1a 2a 3a 4a 5b»: the playlist card right under the timer (content first, nothing above it) -->
       {#if actId === 'meditation'}<PlaylistCard {data} {actId} {minutes} {today} done={doneToday} />{/if}
+      <!-- Noah 21.12.2026 «b»: the BewusstseinsSchule of Robin Kaiser, a card with two links that open his site in a new tab -->
+      {#if actId === 'meditation'}<BewusstseinsLinks ids={['meditationen', 'soul']} card timer={{ data, actId, minutes }} />{/if}
       <!-- Noah 05.12.2026 «4a»: own audio files, a card right under the playlist -->
       {#if actId === 'meditation'}<AudioCard {data} {actId} {minutes} />{/if}
       </div>
@@ -249,8 +251,6 @@
 
         <!-- Paket P4 (mockup ME4): yoga, the regular classes and the studio, counted apart from meditation -->
         {#if actId === 'meditation'}<YogaCard {today} />{/if}
-        <!-- Noah 21.12.2026: the BewusstseinsSchule of Robin Kaiser, one calm row that opens his site in a new tab -->
-        {#if actId === 'meditation'}<BewusstseinsLinks row />{/if}
         <a class="surf row more" href="{base}/mehr" data-to="more">
           <span class="ri" aria-hidden="true"><Ellipsis size={20} /></span>
           <span class="rt"><b>{t('More')}</b><small>{t('Kinds · sounds · places and things · quotes · links · all stars')}</small></span>

@@ -7,8 +7,14 @@ export default {
   'Videos on physics and consciousness': 'Videos über Physik und Bewusstsein',
   'Guided meditations and talks by Robin Kaiser': 'Geführte Meditationen und Vorträge von Robin Kaiser',
   'More guided meditations': 'Mehr geführte Meditationen',
-  'From the {name} of Robin Kaiser. It opens robinkaiser.eu in a new tab; the app loads nothing from it. Every video there has an audio version that goes on with a locked screen.':
-    'Aus der {name} von Robin Kaiser. Sie öffnet robinkaiser.eu in einem neuen Tab; die App lädt nichts davon. Jedes Video dort hat eine Audioversion, die bei gesperrtem Bildschirm weiterläuft.',
+  'From the {name} of Robin Kaiser. Opens robinkaiser.eu in a new tab; the app loads nothing from it. Every video there has an audio version for a locked screen.':
+    'Aus der {name} von Robin Kaiser. Öffnet robinkaiser.eu in einem neuen Tab; die App lädt nichts davon. Zu jedem Video gibt es eine Audioversion für den gesperrten Bildschirm.',
   '«{name}» hidden. You can show it again under Meditation › More › Links.': '«{name}» ausgeblendet. Du kannst sie unter Meditation › Mehr › Links wieder zeigen.',
   'Show the {name} again': '{name} wieder zeigen',
+  'Awareness and meditation': 'Bewusstsein und Meditation',
+  'Talks and videos of Robin Kaiser; each one opens his site': 'Vorträge und Videos von Robin Kaiser; jede öffnet seine Seite',
+  'Start with timer · {n} min': 'Mit Timer starten · {n} Min',
+  'Counts as a guided meditation; the end bell sounds when the app is open.': 'Zählt als geführte Meditation; der Endgong klingt, wenn die App offen ist.',
+  '«{name}» is already in your playlists.': '«{name}» ist schon in deinen Playlists.',
+  '«{name}» added to your playlists.': '«{name}» zu deinen Playlists hinzugefügt.',
 };

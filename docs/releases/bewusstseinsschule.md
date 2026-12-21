@@ -3,10 +3,12 @@
 Auftrag: Noah 21.12.2026 «sinnvoll in meditations-bereich einbauen» und «und in hören bereich» (Thread «Bewusstseinsschule in Meditation einbauen»)
 
 ## Was ist neu
-- Meditation: am Ende der rechten Spalte (Handy: am Seitenende) über «Mehr» eine ruhige Zeile «BewusstseinsSchule · Geführte Meditationen und Vorträge von Robin Kaiser»; ein Tipp öffnet robinkaiser.eu in einem neuen Tab.
+- Meditation: unter der Karte «Playlist» (Noah «b» 21.12.2026) eine Karte «BewusstseinsSchule» mit zwei Links, Meditationen und Soul Symphony; ein Tipp öffnet robinkaiser.eu in einem neuen Tab.
 - Meditation › Mehr › Links: über deinen eigenen Links die fünf Bereiche der Schule (Meditationen, Soul Symphony, Reflexionen, Bewusstseinsimpulse, Physik und Metaphysik) mit je einer Zeile, was dort steht, und dem Hinweis, dass jedes Video eine Audioversion hat, die bei gesperrtem Bildschirm weiterläuft.
-- Hören › Übungen: unter den Übungen der Abschnitt «Mehr geführte Meditationen» mit Meditationen und Soul Symphony.
-- «Ausblenden» (mit Rückgängig) nimmt die Schule an allen drei Orten weg; Meditation › Mehr › Links hat «BewusstseinsSchule wieder zeigen».
+- Der Knopf «Mit Timer starten · N Min» der Karte öffnet die Schule in einem neuen Tab und startet den Timer als geführte Meditation (Noah «3b»).
+- Hören › Übungen: unter den Übungen der Abschnitt «Mehr geführte Meditationen» mit Meditationen und Soul Symphony; Hören › Stöbern: die Gruppe «Bewusstsein und Meditation» mit den Vorträgen (Noah «2c»).
+- Eine Playlist lässt sich per Adresse hinzufügen: `#/flow/act/meditation?playlist=<YouTube-Adresse>&name=<Name>` (Noah «4c»); einmal, mit Rückgängig, nie doppelt.
+- «Ausblenden» (mit Rückgängig) nimmt Karte, Mehr-Liste und Übungen-Abschnitt weg (die Links in Stöbern blendet man dort einzeln aus); Meditation › Mehr › Links hat «BewusstseinsSchule wieder zeigen».
 - Die Suche findet die Schule («bewusstseinsschule», «Robin Kaiser», «Soul Symphony») über Meditation › Mehr.
 
 ## Was fällt weg oder rutscht tiefer
@@ -14,7 +16,7 @@ Auftrag: Noah 21.12.2026 «sinnvoll in meditations-bereich einbauen» und «und 
 
 ## Selbst entschieden
 - Nur Links: die Seite ist ein Mitgliederbereich, die App lädt, kopiert und speichert nichts davon.
-- Selbsterklärend / nichts überladen / nichts schlechter: eine Zeile auf Meditation (am Ende, nicht über dem Inhalt), die Liste in einer geschlossenen Zeile (Mehr › Links), ein Abschnitt am Ende von Hören › Übungen; Ausblenden mit Rückgängig.
+- Selbsterklärend / nichts überladen / nichts schlechter: eine Karte auf Meditation (unter Timer und Playlist, nicht darüber; Noah wählte «b» statt einer Zeile), die Liste in einer geschlossenen Zeile (Mehr › Links), ein Abschnitt am Ende von Hören › Übungen; Ausblenden mit Rückgängig.
 - Keine neue Funktion im Katalog: die Zeile steht in `docs/app-stand.md`, das Suchwort bei «Mehr über Meditation».
 - Noahs YouTube-Playlist wird nicht in den Code geschrieben (öffentliches Repo, sein Link bleibt seiner): er fügt sie unter Meditation › Playlist › «+ Playlist» ein.
 
@@ -25,7 +27,10 @@ Auftrag: Noah 21.12.2026 «sinnvoll in meditations-bereich einbauen» und «und 
 - nichts
 
 ## Prüfschritte (nach dem Merge auf der echten Seite)
-1. Meditation: die Zeile «BewusstseinsSchule» über «Mehr»; ein Tipp öffnet robinkaiser.eu.
+1. Meditation: die Karte «BewusstseinsSchule» unter «Playlist»; ein Tipp auf einen Link öffnet robinkaiser.eu.
 2. Meditation › Mehr › Links: fünf Bereiche über deinen Links.
 3. Hören › Übungen: unten «Mehr geführte Meditationen».
-4. «Ausblenden» tippen: überall weg; «Rückgängig» bringt sie zurück.
+4. «Ausblenden» tippen: Karte, Mehr-Liste und Übungen-Abschnitt weg; «Rückgängig» bringt sie zurück.
+5. «Mit Timer starten»: der Timer läuft, die Seite öffnet sich in einem neuen Tab.
+6. Hören › Stöbern: ganz unten «Bewusstsein und Meditation» mit drei Links.
+7. Den Einmal-Link für die Playlist öffnen: «zu deinen Playlists hinzugefügt», dann steht sie unter Meditation › Playlist.

@@ -5,17 +5,19 @@
    * Rules and the list: src/lib/bewusstseinsschule.js.
    */
   import { liveQuery } from 'dexie';
-  import { ExternalLink, Flower2 } from '@lucide/svelte';
+  import { ExternalLink, Flower2, Play } from '@lucide/svelte';
   import { db } from '../db.js';
   import { putSetting } from '../flowdb.js';
   import { t } from '../i18n.svelte.js';
   import Section from '../ui/Section.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
-  import { BS_KEY, BS_NAME, BS_HOME, areasOf, bsOffOf } from '../bewusstseinsschule.js';
+  import { beginMed } from '../flow/hobby/medstart.js';
+  import { GUIDED_ART } from '../medplaylist.js';
+  import { BS_KEY, BS_NAME, areasOf, bsOffOf } from '../bewusstseinsschule.js';
 
   // section: a title; the list then stands in its own section with a card (Hören › Exercises), and nothing is drawn when it is hidden
-  // row: one single row to the start page of the school (the meditation page); otherwise the list of the areas in `ids`
-  let { ids = [], restore = false, note = true, row = false, section = '' } = $props();
+  // card: the card under the playlist on the meditation page (Noah 21.12.2026 «b»)
+  let { ids = [], restore = false, note = true, card = false, section = '', timer = null } = $props();
 
   const q = liveQuery(() => db.settings.bulkGet([BS_KEY]));
   const loaded = $derived(Array.isArray($q));
@@ -25,6 +27,12 @@
   async function hide() {
     await putSetting(db, BS_KEY, { off: true });
     offerDone(t('«{name}» hidden. You can show it again under Meditation › More › Links.', { name: BS_NAME }), () => putSetting(db, BS_KEY, null));
+  }
+  /** «Start with timer» (Noah 21.12.2026 «b»): the timer runs along as a guided session, the school opens in a new tab (the click opens it, so no blocker stops it). */
+  function startWith() {
+    if (!timer || !rows[0]) return;
+    window.open(rows[0].url, '_blank', 'noopener,noreferrer');
+    beginMed(timer.actId, timer.data, { minutes: timer.minutes, bowl: { mode: 'none' }, sound: 'bell', endSound: 'bell', art: GUIDED_ART, name: BS_NAME });
   }
   const show = () => putSetting(db, BS_KEY, null);
 </script>
@@ -44,23 +52,24 @@
     </ul>
     {#if note}
       <p class="quiet">
-        {t('From the {name} of Robin Kaiser. It opens robinkaiser.eu in a new tab; the app loads nothing from it. Every video there has an audio version that goes on with a locked screen.', { name: BS_NAME })}
+        {t('From the {name} of Robin Kaiser. Opens robinkaiser.eu in a new tab; the app loads nothing from it. Every video there has an audio version for a locked screen.', { name: BS_NAME })}
         <button type="button" class="lk" onclick={hide} data-bs-hide>{t('Hide')}</button>
       </p>
     {/if}
   </div>
 {/snippet}
 
-{#if row && loaded && !off}
-  <a class="surf one" href={BS_HOME} target="_blank" rel="noopener noreferrer" data-bs-row>
-    <span class="ri" aria-hidden="true"><Flower2 size={20} /></span>
-    <span class="rt"><b>{BS_NAME}</b><small>{t('Guided meditations and talks by Robin Kaiser')}</small></span>
-    <ExternalLink size={16} aria-hidden="true" />
-  </a>
-{:else if row}
-  <!-- off or still loading: nothing on the meditation page -->
-{:else if loaded && !off}
-  {#if section}
+{#if loaded && !off}
+  {#if card}
+    <section class="surf pad" aria-labelledby="m-bs" data-bs-card>
+      <h2 id="m-bs" class="h2">{BS_NAME}</h2>
+      {@render list()}
+      {#if timer}
+        <button type="button" class="btn hi go" onclick={startWith} data-bs-start><Play size={20} aria-hidden="true" />{t('Start with timer · {n} min', { n: timer.minutes })}</button>
+        <p class="quiet">{t('Counts as a guided meditation; the end bell sounds when the app is open.')}</p>
+      {/if}
+    </section>
+  {:else if section}
     <Section title={section}><div class="card cardin" data-bs-section>{@render list()}</div></Section>
   {:else}
     {@render list()}
@@ -77,14 +86,22 @@
   .cardin {
     padding: 4px var(--sp-3) var(--sp-3);
   }
-  .one {
+  .pad {
+    padding: 16px 18px;
+    min-width: 0;
+  }
+  .go {
     display: flex;
     align-items: center;
-    gap: 14px;
-    min-height: var(--row-m);
-    padding: 10px 18px;
-    color: var(--ink);
-    text-decoration: none;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: var(--tap-m);
+    margin-top: 10px;
+  }
+  .h2 {
+    margin: 0 0 6px;
+    font: 700 var(--fs-sub)/1.2 var(--font-brand);
   }
   .lst {
     margin: 0;
