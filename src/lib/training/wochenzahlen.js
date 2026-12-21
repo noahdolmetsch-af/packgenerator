@@ -120,7 +120,7 @@ const ONLY_TICK = ['plan', 'hand'];
 export function doneWeek(data, monday) {
   if (!data) return null;
   const c = weekCalc(data, monday, shiftDay(monday, 6));
-  const only = c.items.sessions.filter((s) => ONLY_TICK.includes(s.quelle) && !s.stravaId && Number(s.min) > 0); // a recording of the same session (stravaId) takes the tick's place
+  const only = c.items.sessions.filter((s) => ONLY_TICK.includes(s.quelle) && !s.stravaId && !s.viaUhr && Number(s.min) > 0); // a recording of the same session (stravaId) takes the tick's place; a tick the watch wrote itself (viaUhr) is measured, not only ticked
   const tickedSecs = only.reduce((a, s) => a + Number(s.min) * 60, 0);
   // the sessions of the plan ticked by hand count by the tick as well (weekcalc.js `hand`)
   return { secs: c.secs, mins: Math.round(c.secs / 60), n: c.n, tickedSecs: tickedSecs + c.hand.secs, tickedN: only.length + c.hand.n, noTime: c.noTime };

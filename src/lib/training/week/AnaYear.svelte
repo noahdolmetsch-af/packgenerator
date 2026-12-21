@@ -14,7 +14,7 @@
   const rows = $derived(
     has
       ? [
-          { key: 'km', name: t('km'), a: y.cur.km, b: y.prev.km },
+          { key: 'km', name: t('km, all sports'), a: y.cur.km, b: y.prev.km },
           { key: 'hm', name: t('Hm|short'), a: y.cur.hm, b: y.prev.hm },
           { key: 'h', name: t('Hours|sum'), a: Math.round(y.cur.h), b: Math.round(y.prev.h) },
           { key: 'n', name: t('Activities'), a: y.cur.n, b: y.prev.n },

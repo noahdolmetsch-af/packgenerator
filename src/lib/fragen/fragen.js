@@ -104,8 +104,9 @@ function velo({ bikes = [], dueOf }) {
 }
 
 /** How is this year against last? The distance up to today's date against the same date a year ago. */
-function jahr({ today, get }) {
-  const km = get('kmAll');
+function jahr({ today, get, rideKm }) {
+  // Klicktest 21.12.2026 (A1): the same bike km as «Reached» and Velo (rides once, with those that wait in «Zum Prüfen»); without it, all sports from the day table
+  const km = rideKm ?? get('kmAll');
   const w = compareWindows(today, 'year');
   const withKm = (days) => days.filter((d) => (fin(km(d)) ?? 0) > 0).length;
   const nNow = withKm(w.now.days);

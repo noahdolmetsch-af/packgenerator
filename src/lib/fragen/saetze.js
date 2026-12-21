@@ -80,7 +80,7 @@ export function sentence(key, a) {
     }
     case 'jahr': {
       if (a.state === 'few') return t('Too few rides for a comparison: {a} days with a ride this year, {b} last year up to the same date; {need} are needed on each side.', { a: a.nNow, b: a.nPrev, need: a.need });
-      return t('This year {now} km so far, last year on the same date {prev} km ({diff} km).', { now: num(Math.round(a.now)), prev: num(Math.round(a.prev)), diff: signed(a.diff, (v) => num(Math.round(v))) });
+      return t('By bike this year {now} km so far, last year on the same date {prev} km ({diff} km).', { now: num(Math.round(a.now)), prev: num(Math.round(a.prev)), diff: signed(a.diff, (v) => num(Math.round(v))) });
     }
     default:
       return '';
@@ -94,7 +94,7 @@ export function limit(key, a) {
     case 'koerper':
       return t('Observation, not a cause. {n} days with a value; your usual is the middle half of the last 12 months, like on Stand.', { n: a.n });
     case 'tempo':
-      return t('Observation, not a cause. Routes can differ. {a} against {b} days with a ride.', { a: a.nNow, b: a.nPrev });
+      return t('Observation, not a cause. Routes and kinds of ride (road, gravel, mountain bike) can differ. {a} against {b} days with a ride.', { a: a.nNow, b: a.nPrev });
     case 'tour':
       return a.tours < 5 ? tn(a.tours, 'Observation. With {n} tour this is not yet a pattern.', 'Observation. With {n} tours this is not yet a pattern.') : t('Observation, not a cause. The days after the end that are lived so far: {n}.', { n: a.afterDays });
     case 'zusammen':
@@ -102,7 +102,7 @@ export function limit(key, a) {
     case 'velo':
       return t('Only parts whose last service you noted count. A part without a note is not guessed.');
     case 'jahr':
-      return t('Observation. The distance of all sports from Strava, up to the same date.');
+      return t('Observation. The same bike distance as «Reached» and the bike pages, rides once, up to the same date.');
     default:
       return '';
   }
@@ -115,7 +115,7 @@ export const HOW = {
   tour: () => t('The mean of sleep and resting pulse in the 7 days before the start of your last finished tour against the days after its end. It needs {n} days after the tour.', { n: MIN_AFTER }),
   zusammen: () => t('The sleep of the night after a day with distance against the night after the other days, over the last 4 months. It needs {n} nights on each side.', { n: MIN_NIGHTS }),
   velo: () => t('The care points of each bike whose interval in km is used up, from the care list of the bike.'),
-  jahr: () => t('The running total of your distance since 1 January against the running total of last year up to the same date. It needs {n} ride days on each side.', { n: MIN_SIDE }),
+  jahr: () => t('The running total of your bike distance since 1 January against the running total of last year up to the same date. It needs {n} ride days on each side.', { n: MIN_SIDE }),
 };
 
 /** Where the numbers behind an answer are («Mehr dazu»). */

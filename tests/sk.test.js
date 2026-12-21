@@ -212,7 +212,7 @@ describe('live hints', () => {
     const acts = [{ id: 'a1', kind: 'bike', day: day(-4), km: 25 }];
     const h = hintsFor('bikes', { trips, bikes: [], visits: [], kmBook, maintenance: [], rides, acts }, today);
     expect(h.pack.text).toBe('Jura weekend · in 7 days · 1 of 2');
-    expect(h.kmbook.text).toBe('This month 85 km');
+    expect(h.kmbook.text).toBe('This month 85 km · 12 km more wait to be checked'); // the waiting ride is named, not left out quietly (Klicktest 21.12.2026 A2)
     expect(h.stravacheck.text).toBe('1 ride to check');
     // the Strava rides alone (before a bike's start point, no ledger entry) are a ride this month too
     expect(hintsFor('flow', { kmBook: [], rides: [], acts, flowActs: [], flowLog: [], flowChecks: [], trips: [], debriefs: [] }, today).kmbook.text).toBe('This month 25 km');

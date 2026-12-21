@@ -700,6 +700,7 @@
     planned={t('{n} h|plan', { n: hmOf(weekAll.mins) })}
     plannedNote={weekAll.mins > 0 ? t('plan, TrainingPeaks and dates, with stretching and meditation') : ''}
     goal={weekAll.goalMins ? t('{n} h|plan', { n: hmOf(weekAll.goalMins) }) : ''}
+    goalNote={weekAll.goalMins && weekGoal && Math.round(weekGoal * 60) !== Math.round(weekAll.goalMins) ? t('Your hours goal for this week: {n}', { n: hmOf(weekGoal * 60) }) : ''}
     pct={weekAll.goalMins ? Math.min(100, Math.round((weekAll.mins / weekAll.goalMins) * 100)) : 0}
     done={live || monday < realMonday ? t('{n} h|plan', { n: dauerSek(nums.secs) }) : ''}
     doneNote={sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} movement unit with a tick, watch or Strava, without everyday and meditation', '{n} movement units with a tick, watch or Strava, without everyday and meditation') : ''}
