@@ -11,7 +11,8 @@
    * On top the search (title, author or voice) and the chosen filters as chips; then «Go on listening» and «My audiobooks»; then the filters
    * (computer: a column left; phone: one closed line), the shelves by kind (only when nothing is filtered; a cover opens the book's window,
    * BuchInfo) and the list with «Load more»; at the
-   * end links to more free listening (ARD, SRF, Deutschlandfunk). Rules: katalog.js, buecher.js; the archive: katalog-api.js, buecher-api.js.
+   * end links to more free listening (ARD, SRF, Deutschlandfunk). With a tour within a week, a shelf «Fits your tour …» stands on top (idea 1,
+   * answer 1b: books about as long as the ride, long ones «Enough for n rides»; tourbuch.js) and the book's window offers «Save for the tour». Rules: katalog.js, buecher.js; the archive: katalog-api.js, buecher-api.js.
    * st: the state of Hören (stateOf); onput(next): saves it; this part offers the Undo.
    */
   import { untrack } from 'svelte';
@@ -29,9 +30,15 @@
   import BuchKachel from './BuchKachel.svelte';
   import BuchFilter from './BuchFilter.svelte';
   import BuchInfo from './BuchInfo.svelte';
+  import { lengthOf } from './hoeren.js';
   import { BOOKPOS_KEY, goingOn, isMyBook, withBook, cleanWords } from './buecher.js';
   import { PAGE_SHELVES, MORE_LINKS, artOf, langOf, sortOf, filtersOf, isFiltered, fitsLength, chipsOf, withoutChip } from './katalog.js';
   import { loadMore, catalogShelves } from './katalog-api.js';
+  import { localDay } from '../localday.js';
+  import { hoursOf as rideHoursOf } from '../situation.js';
+  import { rideMinutes } from './fahrt.js';
+  import { tourSoon, artForTrip, rankForRide } from './tourbuch.js';
+  import { tourDayText, rideNoteText } from './tourbuch-text.js';
 
   let { st, onput } = $props();
 
@@ -40,6 +47,13 @@
   const going = $derived(goingOn(pos));
   const mine = $derived(st.books ?? []);
   const atOf = (id) => Number(pos?.[id]?.ch) || 0;
+
+  // «Hörbuch für die Tour»: the next tour within a week, its riding time and its day
+  const today = localDay();
+  const tripsQ = liveQuery(() => db.trips.toArray());
+  const tour = $derived(tourSoon($tripsQ ?? [], today));
+  const ride = $derived(tour ? { min: rideMinutes(rideHoursOf(tour)), day: tourDayText(tour.startDate, today) } : null);
+  const tourBooks = $derived(tour && shelves ? rankForRide(shelves[artForTrip(tour)] ?? [], ride.min).filter((b) => b.min > 0) : []);
 
   const f = $derived(kept.f);
   const filtered = $derived(isFiltered(f));
@@ -151,6 +165,16 @@
     </div>
   {/if}
 
+  {#if !filtered && tourBooks.length}
+    <div data-books-tour>
+      <Section title={t('Fits your tour {day}', { day: ride.day })} sub={t('About {time} riding · books about as long, long ones last for several rides', { time: lengthOf(ride.min) })}>
+        <ul class="rail">
+          {#each tourBooks as b (b.id)}<BuchKachel {b} note={rideNoteText(b.min, ride.min)} onopen={(x) => (info = x)} />{/each}
+        </ul>
+      </Section>
+    </div>
+  {/if}
+
   {#if going.length}
     <Section title={t('Go on listening')} sub={t('The chapter you are at stays on this device')}>
       {@render rows(going.map((g) => mine.find((b) => b.id === g.id) ?? { ...g, min: 0 }), 'data-books-going')}
@@ -223,7 +247,7 @@
     </ul>
   </Section>
 
-  {#if info}<BuchInfo b={info} at={atOf(info.id)} mine={isMyBook(st, info.id)} onstar={star} onclose={() => (info = null)} />{/if}
+  {#if info}<BuchInfo b={info} at={atOf(info.id)} mine={isMyBook(st, info.id)} {ride} onstar={star} onclose={() => (info = null)} />{/if}
 
   <p class="quiet">{t('Read by LibriVox volunteers, free of copyright, from the Internet Archive (archive.org). Only your search words go out.')}</p>
 </div>

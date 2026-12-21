@@ -206,4 +206,45 @@ test.describe('Hoeren Hoerbuecher', () => {
     await expect(page.getByText('Die Hörbücher liessen sich nicht laden.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Nochmals' })).toBeVisible();
   });
+
+  test('Tour in zwei Tagen: Regal passt zur Tour oben, Fenster laedt die Kapitel fuer die Fahrt aufs Handy', async () => {
+    // a planned tour in two days with 2 h riding (fictional)
+    await page.evaluate(
+      () =>
+        new Promise((ok, no) => {
+          const d = new Date(Date.now() + 2 * 864e5);
+          const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+          const r = indexedDB.open('pack-generator');
+          r.onerror = () => no(r.error);
+          r.onsuccess = () => {
+            const tx = r.result.transaction('trips', 'readwrite');
+            tx.objectStore('trips').clear(); // only this tour, so it is the next one
+            tx.objectStore('trips').put({ id: 'test_data_tourbuch', title: 'test_data_ Tourbuch-Runde', domain: 'bikepacking', startDate: day, days: 1, hours: 2, status: 'planned', entries: [], createdAt: new Date().toISOString() });
+            tx.oncomplete = () => (r.result.close(), ok(true));
+            tx.onerror = () => no(tx.error);
+          };
+        }),
+    );
+    await page.goto('./#/hoeren?tab=buecher');
+    const shelf = page.locator('[data-books-tour]');
+    await expect(shelf).toContainText('Passt zu deiner Tour am');
+    // about as long as the ride first, the short one after it
+    await expect(shelf.locator('[data-shelf-book]')).toHaveCount(2);
+    await expect(shelf.locator('[data-shelf-book]').first()).toHaveAttribute('data-shelf-book', 'erfundene_bergfahrt_librivox');
+    await expect(shelf.locator('[data-shelf-note]').first()).toHaveText('Etwa eine Fahrt');
+    await expect(shelf.locator('[data-shelf-note]').nth(1)).toHaveText('Kürzer als die Fahrt');
+    // the window: the chapters for the ride, kept on the phone
+    await shelf.locator('[data-shelf-book] button').first().click();
+    const dlg = page.locator('[data-book-info="erfundene_bergfahrt_librivox"]');
+    const ride = dlg.locator('[data-book-ride]');
+    await expect(ride.locator('[data-book-ride-line]')).toContainText('Für deine Tour am');
+    await expect(ride.locator('[data-book-ride-line]')).toContainText('3 Kapitel');
+    await ride.locator('[data-book-ride-keep]').click();
+    await expect(ride.locator('[data-book-ride-line]')).toContainText('3 Kapitel sind auf dem Handy', { timeout: 20_000 });
+    await expect(ride.locator('[data-book-ride-keep]')).toHaveCount(0);
+    // filtered: the tour shelf goes, like the other shelves
+    await dlg.locator('.vd-x').click();
+    await page.locator('[data-books-shelf-all="krimi"]').click();
+    await expect(page.locator('[data-books-tour]')).toHaveCount(0);
+  });
 });
