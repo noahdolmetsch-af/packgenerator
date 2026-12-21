@@ -2,11 +2,11 @@
   /**
    * «Hören» player card (Noah 19.12.2026 «Der Podcast-Player soll super cool sein, viele Funktionen haben und Podcasts im Hintergrund abspielen können»):
    * stands on top of the page Hören while an episode is on. Title and show, a bar to seek, 15 s back, play or pause, 30 s on, the speed (one tap goes
-   * to the next), the sleep timer (minutes or end of the episode), «Next up» (the next saved episode), stop, and the way to open the episode in the
+   * to the next), the sleep timer (minutes or end of the episode), «Next up» (the first of the list «Als Nächstes», queue.js, else the next saved episode; a video or an exercise waits for «Watch» / «Start»), stop, and the way to open the episode in the
    * podcast app. The player itself lives in player.svelte.js and keeps playing on other pages and with the screen locked.
    * A radio station (live) shows «Live» instead of the bar, and no jumps and no speed; the link goes to the station's website.
    */
-  import { Play, Pause, RotateCcw, RotateCw, X, Moon, SkipForward, ExternalLink, Gauge, Loader } from '@lucide/svelte';
+  import { Play, Pause, RotateCcw, RotateCw, X, Moon, SkipForward, ExternalLink, Gauge, Loader, MonitorPlay, Wind } from '@lucide/svelte';
   import { t, tn } from '../i18n.svelte.js';
   import Btn from '../ui/Btn.svelte';
   import { pl, toggle, jump, seekTo, setRate, setSleep, stop, playNext } from './player.svelte.js';
@@ -28,6 +28,7 @@
       <button type="button" class="x" onclick={() => stop()} aria-label={t('Stop and close the player')} data-explain={t('Stop and close the player')} data-podcast-stop><X size={20} aria-hidden="true" /></button>
     </header>
 
+    {#if pl.restored}<p class="back" data-podcast-restored>{t('Where you stopped last time. Play goes on from here.')}</p>{/if}
     {#if pl.failed}
       <p class="bad" role="alert" data-podcast-failed>{e.live ? t('This station does not play right now. Try again later or choose another one.') : e.book ? t('This chapter does not play right now. Try again later.') : t('This episode cannot be played here. Open it in your podcast app.')}</p>
     {/if}
@@ -81,14 +82,19 @@
     {#if sleepNote}<p class="note" data-podcast-sleepnote>{sleepNote}</p>{/if}
     {#if pl.next}
       <div class="nx" data-podcast-next>
-        <span class="tt"><small>{t('Next up')}</small><b>{pl.next.title}</b></span>
-        <Btn icon={SkipForward} label={t('Skip to it')} explain={e.book ? t('Plays the next chapter now') : t('Plays the next saved episode now')} onclick={playNext} />
+        <span class="tt"><small>{pl.next.kind === 'video' ? t('Next up · video') : pl.next.kind === 'exercise' ? t('Next up · exercise') : t('Next up')}</small><b>{pl.next.title}</b></span>
+        {#if pl.next.wait}
+          <Btn icon={pl.next.kind === 'video' ? MonitorPlay : Wind} label={pl.next.kind === 'video' ? t('Watch|video') : t('Start')} explain={pl.next.kind === 'video' ? t('Shows the video in the tab Videos') : t('Opens the exercise in the tab Exercises')} onclick={playNext} />
+        {:else}
+          <Btn icon={SkipForward} label={t('Skip to it')} explain={pl.next.qid ? t('Plays the first of «Next up» now') : e.book ? t('Plays the next chapter now') : t('Plays the next saved episode now')} onclick={playNext} />
+        {/if}
       </div>
     {/if}
   </section>
 {/if}
 
 <style>
+  .back { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
   .pc { display: grid; gap: var(--sp-3); padding: var(--sp-4); margin-bottom: var(--sp-5); }
   .hd { display: flex; align-items: flex-start; gap: var(--sp-2); }
   .tt { display: grid; flex: 1; min-width: 0; gap: 2px; overflow-wrap: break-word; }

@@ -45,7 +45,7 @@ test('Hoertipp: eine echte Folge aus Hoeren, Andere, Sendung behalten, Mehr in H
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page, context, info);
   const card = page.locator('[data-bereit]');
-  await card.locator('summary').click();
+  await card.locator(':scope > summary').click();
   const folge = card.locator('[data-hoeren-tour]');
   await expect(folge).toBeVisible();
   // the newest episode, a real link into Apple's page of the episode (it offers Spotify, Apple and others by itself)
@@ -83,7 +83,7 @@ test('Hoertipp: ein Link nennt, wohin er springt, und ohne gespeicherte Antwort 
   await page.goto('./#/ride');
   await expect(page.locator('#now-h')).toBeVisible({ timeout: 30_000 });
   const card = page.locator('[data-bereit]');
-  await card.locator('summary').click();
+  await card.locator(':scope > summary').click();
   // Hören was never opened: nothing is asked, one quiet line leads there
   await expect(card.locator('[data-hoeren-tour-link]')).toBeVisible();
   await expect(card.locator('[data-hoeren-tour]')).toHaveCount(0);

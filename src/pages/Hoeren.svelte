@@ -18,7 +18,7 @@
  *   stand first in Podcasts while there are some; they also show when the directory cannot be reached (AufDemHandy.svelte, offline.js).
  * Content first: the page starts with the episodes (the player card only while an episode is on), help is the closed line at the end.
    */
-  import { untrack } from 'svelte';
+  import { untrack, onMount } from 'svelte';
   import { liveQuery } from 'dexie';
   import { Settings2, WifiOff, RefreshCw } from '@lucide/svelte';
   import { db } from '../lib/db.js';
@@ -37,11 +37,15 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     import EpisodeRow from '../lib/hoeren/EpisodeRow.svelte';
   import ThemenSheet from '../lib/hoeren/ThemenSheet.svelte';
   import PlayerCard from '../lib/hoeren/PlayerCard.svelte';
+  import AlsNaechstes from '../lib/hoeren/AlsNaechstes.svelte'; // «Als Nächstes» (Noah 20.12.2026 «4a»)
+  import { restoreLast } from '../lib/hoeren/player.svelte.js';
   import Stoebern from '../lib/hoeren/Stoebern.svelte';
   import RadioTab from '../lib/hoeren/RadioTab.svelte';
   import BuecherTab from '../lib/hoeren/BuecherTab.svelte';
   import VideoTab from '../lib/hoeren/VideoTab.svelte';
   import UebungenTab from '../lib/hoeren/UebungenTab.svelte';
+  import FavoritenTab from '../lib/hoeren/FavoritenTab.svelte';
+  import { favCounts } from '../lib/hoeren/favoriten.js';
   import AufDemHandy from '../lib/hoeren/AufDemHandy.svelte';
   import { OFFLINE_KEY, indexOf } from '../lib/hoeren/offline.js';
   import ReiterLinks from '../lib/ui/ReiterLinks.svelte';
@@ -49,6 +53,8 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   import { episodesFor, loadDeeper } from '../lib/hoeren/api.js';
 
   const today = localDay();
+  // «Weiterhören, wo ich war» (Noah 20.12.2026): what was on last comes back in the player card, paused at its place
+  onMount(() => void restoreLast());
   const stQ = liveQuery(async () => ({ v: (await db.settings.get(HOEREN_KEY))?.value ?? null }));
   const tripsQ = liveQuery(() => db.trips.toArray());
   const offQ = liveQuery(async () => (await db.meta.get(OFFLINE_KEY))?.value ?? null);
@@ -80,7 +86,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     }
   }
   $effect(() => {
-    if (loaded && tab === 'podcasts') untrack(() => load(false));
+    if (loaded && (tab === 'podcasts' || (tab === 'favoriten' && st.favs.length))) untrack(() => load(false));
   });
   // a show or search word changed in the window is asked for when the window closes: ask again only then
   let lastAsk = '';
@@ -100,12 +106,15 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   });
-  const TAB_KEYS = ['podcasts', 'radio', 'videos', 'buecher', 'uebungen'];
+  const TAB_KEYS = ['favoriten', 'podcasts', 'radio', 'videos', 'buecher', 'uebungen'];
   const tab = $derived.by(() => {
     const m = hash.match(/[?&]tab=([a-z]+)/);
     return m && TAB_KEYS.includes(m[1]) ? m[1] : 'podcasts';
   });
+  // «Favoriten» (Noah 20.12.2026 «einen Ort schaffen, an dem die Favoriten landen»): first, with the number of favourites; Podcasts stays the start
+  const favN = $derived(favCounts(st).all);
   const tabs = $derived([
+    { key: 'favoriten', name: favN ? t('Favourites ({n})', { n: favN }) : t('Favourites'), href: '#/hoeren?tab=favoriten' },
     { key: 'podcasts', name: t('Podcasts'), href: '#/hoeren' },
     { key: 'radio', name: t('Radio'), href: '#/hoeren?tab=radio' },
     { key: 'videos', name: t('Videos'), href: '#/hoeren?tab=videos' },
@@ -169,17 +178,20 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
 
 <div class="hoeren">
   <PageHead title={t('Listen|place')} text={t('Podcasts for the topics of your app, live radio, videos, free audiobooks and guided exercises. Everything plays right here.')} />
-  <ReiterLinks options={tabs} value={tab} label={t('What to listen to')} />
+  <div class="tabs6"><ReiterLinks options={tabs} value={tab} label={t('What to listen to')} /></div>
 
   <PlayerCard />
+  <AlsNaechstes />
   {#if tab === 'podcasts'}<AufDemHandy off={offline} />{/if}
 
-  {#if tab === 'radio'}
+  {#if tab === 'favoriten'}
+    {#if loaded}<FavoritenTab {st} onput={(v) => save(v)} {rows} {saved} favEps={favs} loading={!cache && !failed && st.favs.length > 0} />{:else}<Skeleton kind="list" rows={5} />{/if}
+  {:else if tab === 'radio'}
     {#if loaded}<RadioTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'videos'}
-    {#if loaded}<VideoTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
+    {#if loaded}<VideoTab {st} onput={(v) => save(v)} {hash} forYou={fit?.shelf?.terms?.[0] ? { term: fit.shelf.terms[0], why: whyText(fit) } : null} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'uebungen'}
-    <UebungenTab {hash} />
+    <UebungenTab {hash} {st} onput={(v) => save(v)} />
   {:else if tab === 'buecher'}
     {#if loaded}<BuecherTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if !loaded || (!cache && !failed)}
@@ -241,6 +253,12 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
 {#if sheet}<ThemenSheet {st} onsave={save} onclose={() => (sheet = false)} />{/if}
 
 <style>
+  /* six tabs (Favoriten 20.12.2026): on the phone three and three, not five and one alone */
+  @media (max-width: 719px) {
+    .tabs6 :global(.rl > a) {
+      flex-basis: 30%;
+    }
+  }
   .hoeren {
     display: grid;
     gap: var(--sp-4);

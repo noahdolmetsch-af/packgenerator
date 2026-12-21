@@ -18,12 +18,19 @@ export function startOf(tour) {
 /**
  * The links for an open tour: [{ id, name, sub, href }]. The original of a catalogue tour has its own button («View original»), so it is not repeated here.
  * name and sub are English texts for t(); the order is stable.
+ * sport 'ski' (ski tour suggestions, Noah 20.12.2026 «ich sehe weitere stimmen nicht»): Komoot for ski tours and the map; the swisstopo map,
+ * the SAC portal and White Risk stand on the ski route page already, and Waymarked Trails has no ski tours.
  */
-export function stimmenOf(tour) {
+export function stimmenOf(tour, sport = 'mtb') {
   const at = startOf(tour);
   if (!at) return [];
   const [lat, lon] = at;
   const out = [];
+  if (sport === 'ski') {
+    out.push({ id: 'komoot', name: 'Komoot', sub: 'Ski tours that others made near the start', href: komootFindUrl({ lat, lon }, { key: 'skitour' }) });
+    out.push({ id: 'osmmap', name: 'OpenStreetMap map', sub: 'The map around the start', href: `https://www.openstreetmap.org/#map=13/${lat}/${lon}` });
+    return out;
+  }
   out.push({ id: 'komoot', name: 'Komoot', sub: 'Tours that other riders made near the start', href: komootFindUrl({ lat, lon }, { key: 'mtb' }) });
   out.push({ id: 'waymarked', name: 'Waymarked Trails', sub: 'Marked mountain bike routes around the start', href: `https://mtb.waymarkedtrails.org/#?map=13!${lat}!${lon}` });
   out.push({ id: 'osmmap', name: 'OpenStreetMap map', sub: 'The map around the start', href: `https://www.openstreetmap.org/#map=13/${lat}/${lon}` });

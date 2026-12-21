@@ -20,7 +20,8 @@ import { NEVER_USED_MIN, gearState } from '../neverused.js';
 import { leaveHome } from '../blocks2026.js';
 
 // «Bleibt daheim» (Noah «5a» 19.12.2026): the items marked «Stays at home», after «Never used».
-export const VIEWS = ['all', 'most', 'proven', 'fav', 'never', 'home', 'unweighed', 'wish'];
+// Material einfacher (Noah «1-5a» 20.12.2026, Schritt 3): «Most used» and «Proven» are one view «Proven» (?view=most still opens it).
+export const VIEWS = ['all', 'proven', 'fav', 'never', 'home', 'unweighed', 'wish'];
 /** Nie gebraucht: taken at least this often and never used (the approved design: «ab 3× dabei»; v0.144.0 RE: the shared number). */
 export const NEVER_AFTER = NEVER_USED_MIN;
 /** Bewährt: taken at least this often … */
@@ -98,10 +99,9 @@ export function inView(view, item, u = none, n = 0) {
   if (view === 'wish') return isWish(item);
   if (!isInventory(item)) return false;
   switch (view) {
-    case 'most':
-      return n > 0 && u.used >= Math.max(2, Math.ceil(n / 2));
     case 'proven':
-      return u.used + u.unused >= PROVEN_AFTER && u.used / (u.used + u.unused) >= PROVEN_SHARE;
+      // used on at least half the reviewed trips (twice at least), or nearly always used when along often
+      return (n > 0 && u.used >= Math.max(2, Math.ceil(n / 2))) || (u.used + u.unused >= PROVEN_AFTER && u.used / (u.used + u.unused) >= PROVEN_SHARE);
     case 'fav':
       return !!item.favorite;
     case 'never':
@@ -115,7 +115,7 @@ export function inView(view, item, u = none, n = 0) {
   }
 }
 
-/** How many items each view shows: { all, most, proven, fav, never, home, unweighed, wish }. */
+/** How many items each view shows: { all, proven, fav, never, home, unweighed, wish }. */
 export function viewCounts(items = [], stats) {
   const out = Object.fromEntries(VIEWS.map((v) => [v, 0]));
   for (const item of items) for (const v of VIEWS) if (inView(v, item, usageOf(stats, item.id), stats?.n ?? 0)) out[v]++;

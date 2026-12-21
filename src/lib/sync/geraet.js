@@ -72,6 +72,7 @@ export const GERAET_DATEIEN = {
   'lib/gear/AssignDialog.svelte': 'ansicht',
   'lib/gear/ItemDialog.svelte': 'ansicht',
   'lib/gear/detail.js': 'ansicht',
+  'lib/hoeren/player.svelte.js': 'laufend', // «Weiterhören» (Noah 20.12.2026): what was on and its place, written at once before an update reloads the page
   'lib/home/BikeCards.svelte': 'laufend',
   'lib/home/Continue.svelte': 'gemerkt',
   'lib/nichtjetzt/nichtjetzt.svelte.js': 'gemerkt', // «Nicht jetzt» (Noah 01.12.2026): what was put away on Heute stays on this device, like the old «Heute nicht»

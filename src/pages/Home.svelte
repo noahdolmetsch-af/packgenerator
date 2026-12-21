@@ -129,7 +129,7 @@
   import { tourNear } from '../lib/home/heuteneu.js';
   import RowsSheet from '../lib/home/RowsSheet.svelte';
   import { ROWS_KEY, isHidden, putOff, kindOf } from '../lib/home/rows.js';
-  import { IMMER_KEY, noteLater } from '../lib/immerso/zaehlen.js'; // «Immer so?» (UX mutiger, Probe 5): counts «later» per kind of row
+  import { IMMER_KEY, noteLater, withRoom } from '../lib/immerso/zaehlen.js'; // «Immer so?» (UX mutiger, Probe 5): counts «later» per kind of row
   import { HABITS_KEY } from '../lib/home/habits.js';
   import TagesKarte from '../lib/home/TagesKarte.svelte';
   import AktivTile from '../lib/home/AktivTile.svelte';
@@ -908,7 +908,8 @@
   // «Jetzt dran» (Noah 05.11.2026 «3a»): only what is red, amber or blue is «up now» and counted; the calm hints
   // («Kette wachsen …», «3 Velos wägen», «183 Teile …») wait in their own folded line «Good to know»
   const calmRows = $derived(hereRows.filter((r) => r.tone === 'quiet'));
-  const upRows = $derived([...nowRows, ...hereRows.filter((r) => r.tone !== 'quiet')]);
+  // «Immer so?» (Probe 5): the question stands only where there is room, never in front of a to-do that would slide behind «Show all»
+  const upRows = $derived(withRoom([...nowRows, ...hereRows.filter((r) => r.tone !== 'quiet')]));
   // the personal sentence under the greeting: the next trip and how much is up today
   const daysTo = (day) => Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 864e5);
   // Impeccable: a title that ends with a full stop gets no second one («Heute: Tour..»)

@@ -32,3 +32,15 @@ export function noteLater(raw, kind, today) {
   const key = `later:${kind}`;
   return { ...c, seen: { ...c.seen, [key]: [...new Set([...(c.seen[key] ?? []), today])].sort().slice(-REPEAT * 2) } };
 }
+
+/** How many rows «Jetzt dran» shows before «Show all» (the same number as `UP_N` in JetztKarte.svelte). */
+export const UP_ROOM = 4;
+
+/**
+ * The rows of «Jetzt dran» with the question «Immer so?» only where there is room: when the real to-dos already
+ * fill the first rows, the question waits for a quieter day and never pushes a to-do behind «Show all».
+ */
+export function withRoom(rows, room = UP_ROOM) {
+  const todo = rows.filter((r) => !r?.ask);
+  return todo.length >= room ? todo : rows;
+}

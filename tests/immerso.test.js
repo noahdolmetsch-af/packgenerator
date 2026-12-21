@@ -3,6 +3,7 @@
 // Fictional data only.
 import { describe, it, expect } from 'vitest';
 import { IMMER_KEY, REPEAT, immerOf, noteLater, laterAsks, bagAsks, careAsks, careGaps, pickAsk, answer, forget, ruleOf } from '../src/lib/immerso/immerso.js';
+import { withRoom, UP_ROOM } from '../src/lib/immerso/zaehlen.js';
 import { LEARN_OFF } from '../src/lib/pack/taschelernen.js';
 import { BAG_OFF } from '../src/lib/home/heute/jetzt/immerso.svelte.js';
 
@@ -95,3 +96,19 @@ describe('immerso: one question a day', () => {
     expect(immerOf({ day: 'x', seen: { a: ['nope'] }, rules: [{ id: 1 }, { id: 'k', kind: 'zzz' }], no: [3, 'a'] })).toEqual({ day: null, seen: {}, rules: [], no: ['a'] });
   });
 });
+
+describe('withRoom: the question never pushes a to-do behind Show all', () => {
+  const todo = (n) => Array.from({ length: n }, (_, i) => ({ key: `t${i}`, tone: 'warn' }));
+  const ask = { key: 'immerso:later:idea', tone: 'info', ask: true };
+  it('keeps the question while the to-dos leave room', () => {
+    expect(withRoom([...todo(3), ask]).map((r) => r.key)).toContain(ask.key);
+    expect(withRoom([ask]).length).toBe(1);
+  });
+  it('drops the question when the to-dos fill the first rows', () => {
+    expect(UP_ROOM).toBe(4);
+    const out = withRoom([...todo(2), ask, ...todo(4).map((r) => ({ ...r, key: `u${r.key}` }))]);
+    expect(out.some((r) => r.ask)).toBe(false);
+    expect(out.length).toBe(6);
+  });
+});
+

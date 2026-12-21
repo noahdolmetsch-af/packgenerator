@@ -3,14 +3,15 @@
    * «Weitere Stimmen» on the tour page (Noah 17.12.2026, Baustein E): quiet links to other places that know the ground around the start.
    * Only links, opened in a new tab; the app sends nothing and reads nothing from them.
    * tour: the open tour (line)
+   * sport: 'mtb' (default) or 'ski' (the ski route page, Noah 20.12.2026)
    */
   import { ExternalLink } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
   import LinkRow from '../ui/LinkRow.svelte';
   import { stimmenOf } from './stimmen.js';
 
-  let { tour } = $props();
-  const list = $derived(stimmenOf(tour));
+  let { tour, sport = 'mtb' } = $props();
+  const list = $derived(stimmenOf(tour, sport));
 </script>
 
 {#if list.length}

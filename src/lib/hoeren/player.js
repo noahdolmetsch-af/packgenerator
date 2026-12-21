@@ -63,3 +63,40 @@ export const finished = (t, d) => d > 60 && t >= d - 20;
 
 /** How far along (0 to 1), for the thin bar. */
 export const fraction = (t, d) => (d > 0 ? Math.min(1, Math.max(0, t / d)) : 0);
+
+/**
+ * «Weiterhören, wo ich war» (Noah 20.12.2026 «nach einem Update genau dort weiterhören, wo ich zuletzt war»): the item that was last on and its place,
+ * kept on this device (localStorage LAST_KEY, written at once, so a pause right before closing is not lost; not in the backup), so that after an update,
+ * a reload or a new start the player comes back with it, paused at its place.
+ * Only what the player needs; a chain (`after`) is not kept (the next chapter of a book is found again).
+ */
+export const LAST_KEY = 'hoeren.last';
+export const LAST_FLOAT_HOURS = 24; // the small pill on other pages comes back only this long; on Hören the item always comes back
+const BOOK_FIELDS = ['book', 'bookTitle', 'author', 'chapter', 'chapters'];
+export function lastFrom(e, now = Date.now(), t = null, d = null) {
+  if (!e?.id || !/^https:\/\//.test(e.audio ?? '')) return null;
+  const x = { id: String(e.id).slice(0, 200), title: String(e.title ?? '').slice(0, 200), show: String(e.show ?? '').slice(0, 160), audio: e.audio, link: typeof e.link === 'string' ? e.link : '' };
+  if (e.live) x.live = true;
+  if (e.min) x.min = Number(e.min) || 0;
+  if (e.book) for (const k of BOOK_FIELDS) x[k] = e[k];
+  const out = { e: x, at: now };
+  if (!e.live && Number(t) > 0) {
+    out.t = Math.round(Number(t));
+    out.d = Math.round(Number(d) || 0);
+  }
+  return out;
+}
+/** The place kept with it ({ t, d } as keepPos keeps them), or null. */
+export const lastPos = (raw) => (Number(raw?.t) > 0 ? { t: Number(raw.t), d: Number(raw.d) || 0 } : null);
+/** The kept item, cleaned, or null (none, broken, or older than maxHours). */
+export function lastOf(raw, now = Date.now(), maxHours = POS_KEEP_DAYS * 24) {
+  const e = raw?.e;
+  if (!e || typeof e.id !== 'string' || !/^https:\/\//.test(e.audio ?? '') || !e.title) return null;
+  if (!(now - (Number(raw.at) || 0) <= maxHours * 3600e3)) return null;
+  const out = { ...e };
+  if (out.book) {
+    out.chapter = Number(out.chapter) || 1;
+    out.chapters = Number(out.chapters) || out.chapter;
+  }
+  return out;
+}
