@@ -1,0 +1,28 @@
+// «Hören» › Als Nächstes (Noah 20.12.2026 «4a»: eine Liste für Folgen, Kapitel, Videos und Übungen).
+// Schon anderswo übersetzt (nicht doppelt): 'Next up', 'Watch|video', 'Start'.
+export default {
+  '«{what}» comes next.': '«{what}» kommt als Nächstes.',
+  '«{what}» is no longer next.': '«{what}» ist nicht mehr als Nächstes dran.',
+  'The list «Next up» is empty.': 'Die Liste «Als Nächstes» ist leer.',
+  '«{what}» is in «Next up». Tap to take it out.': '«{what}» steht in «Als Nächstes». Tippen zum Herausnehmen.',
+  'Put «{what}» in «Next up»': '«{what}» in «Als Nächstes» setzen',
+  'In «Next up». Tap to take it out.': 'Steht in «Als Nächstes». Tippen zum Herausnehmen.',
+  'Puts it at the end of «Next up»': 'Setzt es ans Ende von «Als Nächstes»',
+  'Next up · video': 'Als Nächstes · Video',
+  'Next up · exercise': 'Als Nächstes · Übung',
+  'Shows the video in the tab Videos': 'Zeigt das Video im Reiter Videos',
+  'Opens the exercise in the tab Exercises': 'Öffnet die Übung im Reiter Übungen',
+  'Plays the first of «Next up» now': 'Spielt jetzt das Erste aus «Als Nächstes»',
+  'drag to order, ⋯ to take out': 'ziehen zum Ordnen, ⋯ zum Herausnehmen',
+  'Empty the list': 'Liste leeren',
+  'Takes everything out of «Next up», with Undo': 'Nimmt alles aus «Als Nächstes», mit Rückgängig',
+  'Start «{what}» now': '«{what}» jetzt starten',
+  'Takes it out of «Next up», with Undo': 'Nimmt es aus «Als Nächstes», mit Rückgängig',
+  'In «Next up»': 'In «Als Nächstes»',
+  'Takes it out of «Next up»': 'Nimmt es aus «Als Nächstes»',
+  'Next up|add': 'Als Nächstes',
+  'Podcast|next': 'Podcast',
+  'Chapter|next': 'Kapitel',
+  'Video|next': 'Video',
+  'Exercise|next': 'Übung',
+};

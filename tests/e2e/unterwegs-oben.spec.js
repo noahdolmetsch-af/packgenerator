@@ -67,12 +67,12 @@ test('Unterwegs oben: Bereit fuer heute is one line, Mehr opens the listening ti
   const card = page.locator('[data-bereit]');
   await expect(card).toHaveJSProperty('tagName', 'DETAILS');
   await expect(card).not.toHaveAttribute('open', '');
-  await expect(card.locator('summary')).toContainText(T('Ready for today?'));
-  await expect(card.locator('summary')).toContainText(T('More|ready'));
-  const h = await card.locator('summary').evaluate((el) => el.getBoundingClientRect().height);
+  await expect(card.locator(':scope > summary')).toContainText(T('Ready for today?'));
+  await expect(card.locator(':scope > summary')).toContainText(T('More|ready'));
+  const h = await card.locator(':scope > summary').evaluate((el) => el.getBoundingClientRect().height);
   expect(h).toBeLessThan(90);
   await expect(card.locator('.listen')).toBeHidden();
-  await card.locator('summary').click();
+  await card.locator(':scope > summary').click();
   await expect(card.locator('.listen')).toBeVisible();
   await expect(card.locator('.listen')).toContainText(T('Add a listening tip'));
 });

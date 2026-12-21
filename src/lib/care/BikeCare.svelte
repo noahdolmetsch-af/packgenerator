@@ -16,6 +16,8 @@
   import MoreActions from '../ui/MoreActions.svelte';
   import { explain } from '../ui/explain.js';
   import { CHECK_KM, bikeLog, EXTRA, needsWork, PART } from '../care.js';
+  import YtVorschlag from '../hoeren/YtVorschlag.svelte';
+  import { careDue, careTerm } from '../hoeren/ytthemen.js';
   import { visitTotal, costByYear, costByPart } from '../workshop.js';
   import { GROUPS, groupOf, lastWork, lastLine, partStatus, usualBy, isDueState, yearSummary, newestFirst, kmPerDay } from './last.js';
   import { t, tn, num, dateOf } from '../i18n.svelte.js';
@@ -96,6 +98,7 @@
     // v0.47.1 (Noah): parts of the same rank with the newest action first.
     return list.map((x, n) => ({ ...x, n })).sort((a, b) => rankOf(b) - rankOf(a) || (a.r && b.r ? newestFirst(a.r, b.r) : 0) || a.n - b.n);
   });
+  const dueVideo = $derived(careDue(due));
   const dueParts = $derived(new Set(due.map((x) => x.r?.part.key).filter(Boolean)));
 
   const fits = (r) => (filter === 'due' ? false : filter === 'self' ? r.last?.by === 'self' : filter === 'shop' ? r.last?.by === 'shop' : true);
@@ -325,6 +328,8 @@
           {/if}
         {/each}
       </ul>
+      <!-- «Video-Vorschläge» (Noah 20.12.2026 «3a»): for the first due part a closed line with videos «how to» (only the general word goes out) -->
+      {#if dueVideo}<YtVorschlag term={careTerm(dueVideo)} label={t('Video: how to, {part}', { part: t(PART[dueVideo]?.name ?? dueVideo) })} place="care" />{/if}
       <GlanceCard {bike} {visits} entries={kmEntries.filter((e) => e.bikeId === bike.id)} onverlauf={showVerlauf} onrecord={() => onpart(bike.parts.some((p) => p.key === 'chain') ? 'chain' : bike.parts[0]?.key)} />
       {#if nothingYet && onstart}
         <!-- v0.48.0 (Noah 9a): a bike without part data gets its start values in three steps. -->

@@ -8,5 +8,6 @@ export default {
   'OpenStreetMap map': 'OpenStreetMap-Karte',
   'Tours that other riders made near the start': 'Touren, die andere in der Nähe des Starts gemacht haben',
   'Marked mountain bike routes around the start': 'Markierte Mountainbike-Routen rund um den Start',
+  'Ski tours that others made near the start': 'Skitouren, die andere in der Nähe des Starts gemacht haben',
   'The map around the start': 'Die Karte rund um den Start',
 };

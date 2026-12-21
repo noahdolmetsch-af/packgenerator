@@ -135,7 +135,7 @@ test('Fuer die Fahrt: gemerkte Folgen fuellen die Fahrzeit, Alle abspielen, Aufs
   await page.goto('./#/ride');
   await expect(page.locator('#now-h')).toBeVisible({ timeout: 30_000 });
   const card = page.locator('[data-bereit]');
-  await card.locator('summary').click();
+  await card.locator(':scope > summary').click();
   const fdf = card.locator('[data-fuer-die-fahrt]');
   await expect(fdf).toBeVisible();
   await expect(fdf).toContainText('Für die Fahrt');

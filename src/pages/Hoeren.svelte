@@ -37,6 +37,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     import EpisodeRow from '../lib/hoeren/EpisodeRow.svelte';
   import ThemenSheet from '../lib/hoeren/ThemenSheet.svelte';
   import PlayerCard from '../lib/hoeren/PlayerCard.svelte';
+  import AlsNaechstes from '../lib/hoeren/AlsNaechstes.svelte'; // «Als Nächstes» (Noah 20.12.2026 «4a»)
   import { restoreLast } from '../lib/hoeren/player.svelte.js';
   import Stoebern from '../lib/hoeren/Stoebern.svelte';
   import RadioTab from '../lib/hoeren/RadioTab.svelte';
@@ -180,6 +181,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   <div class="tabs6"><ReiterLinks options={tabs} value={tab} label={t('What to listen to')} /></div>
 
   <PlayerCard />
+  <AlsNaechstes />
   {#if tab === 'podcasts'}<AufDemHandy off={offline} />{/if}
 
   {#if tab === 'favoriten'}
@@ -187,7 +189,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   {:else if tab === 'radio'}
     {#if loaded}<RadioTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'videos'}
-    {#if loaded}<VideoTab {st} onput={(v) => save(v)} {hash} />{:else}<Skeleton kind="list" rows={5} />{/if}
+    {#if loaded}<VideoTab {st} onput={(v) => save(v)} {hash} forYou={fit?.shelf?.terms?.[0] ? { term: fit.shelf.terms[0], why: whyText(fit) } : null} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'uebungen'}
     <UebungenTab {hash} {st} onput={(v) => save(v)} />
   {:else if tab === 'buecher'}

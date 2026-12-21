@@ -1,0 +1,5 @@
+# Hören: eine Liste «Als Nächstes»
+
+- **20.12.2026, Noah «1a danach b 2a 3a 4a 5a»** (Thread «Hören mit mehr kostenlosen Inhalten ausbauen»): Idee 4 mit ★a: eine Liste «Als Nächstes» für Folgen, Kapitel, Videos und Übungen in einer Reihe (Skizze `/mnt/project-files/online-bilder/hoeren-ideen-2026-12-20/skizze-4.png`).
+- Umsetzung: Regeln `src/lib/hoeren/queue.js`, Zustand `queue.svelte.js` (eigene Einstellung `hoeren.queue`, im Backup), Karte `AlsNaechstes.svelte` unter dem Player, Knopf `NextButton.svelte`, Player nimmt den Ersten (`player.svelte.js`).
+- Selbst entschieden: Die Liste hat eine eigene Einstellung statt eines Felds in `hoeren`, weil die Seite Hören ihre Einstellung als Ganzes speichert und sonst eine Änderung aus einem anderen Teil überschreiben könnte. Die Liste kommt vor allem anderen (auch vor dem nächsten Kapitel eines Hörbuchs), wie man es von einer Warteschlange kennt; ein Video oder eine Übung startet nicht von selbst, weil sie eine Seite brauchen, sondern wartet im Player auf «Ansehen» oder «Starten». Was startet, verlässt die Liste. Höchstens 30 Einträge.

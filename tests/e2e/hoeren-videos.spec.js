@@ -1,6 +1,7 @@
 // Bereich: Kochen und Alltag
-// «Hören» › Videos (Noah 19.12.2026 «2b»): YouTube-Link einfügen und eingebettet zeigen, Meine Videos mit Umbenennen und Rückgängig,
-// Video-Podcasts zu den Themen und per Suchwort. Apples Verzeichnis und YouTube werden nachgebildet (erfundene Folgen), nichts geht ins Netz.
+// «Hören» › Videos (Noah 19.12.2026 «2b»): YouTube-Link einfügen und eingebettet zeigen, Meine Videos mit Umbenennen und Rückgängig.
+// Die Video-Podcasts aus Apples Verzeichnis stehen seit «Videos einfacher» (Noah 20.12.2026 «2b») zugeklappt am Ende; die Vorschläge von
+// YouTube prüft hoeren-youtube.spec.js. Apples Verzeichnis, YouTube und der eigene Server werden nachgebildet, nichts geht ins Netz.
 import { test, expect } from './clock.js';
 import { start } from './gesamttest/lib.js';
 import { settle } from './settle.js';
@@ -17,12 +18,14 @@ test.describe('Hoeren Videos', () => {
     await start(page, context, info, { lang: 'de' });
     await context.route(/itunes\.apple\.com\/search/, (route) => {
       const term = new URL(route.request().url()).searchParams.get('term') ?? '';
-      const results = term === 'Bikepacking' ? [ep(1, 'Erfundenes Video zur Tour'), ep(2, 'Nur Ton', 'audio')] : term === 'Gravel' ? [ep(3, 'Erfundenes Gravel-Video')] : [];
+      const results = term === 'Bikepacking' ? [ep(1, 'Erfundenes Video zur Tour'), ep(2, 'Nur Ton', 'audio')] : [];
       return route.fulfill({ headers: cors, json: { resultCount: results.length, results } });
     });
     await context.route(/itunes\.apple\.com\/lookup/, (route) => route.fulfill({ headers: cors, json: { resultCount: 0, results: [] } }));
-    await context.route(/youtube-nocookie\.com/, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>yt</title><p>Erfundener Player</p>' }));
     await context.route(/media\.example\.test/, (route) => route.fulfill({ status: 200, contentType: 'video/mp4', headers: cors, body: '' }));
+    // the app's own server: no suggestions in this test (the key is «not set»)
+    await context.route(/packgen-three\.vercel\.app\/api\/lake/, (route) => (new URL(route.request().url()).searchParams.get('action') === 'youtube' ? route.fulfill({ status: 503, headers: cors, json: { error: 'no_key' } }) : route.fallback()));
+    await context.route(/youtube-nocookie\.com/, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>yt</title><p>Erfundener Player</p>' }));
     await settle(page);
   });
   test.afterEach(async () => {
@@ -39,11 +42,10 @@ test.describe('Hoeren Videos', () => {
     await expect(page.locator('[data-videos-wrong]')).toBeVisible();
     await expect(page.locator('[data-videos-go]')).toBeDisabled();
     await page.locator('[data-videos-q]').fill('https://youtu.be/abcdefghijk');
-    await page.locator('[data-videos-name]').fill('Erfundene Bergfahrt');
     await page.locator('[data-videos-go]').click();
     const row = page.locator('[data-videos-mine] [data-video]');
     await expect(row).toHaveCount(1);
-    await expect(row).toContainText('Erfundene Bergfahrt');
+    await expect(row).toContainText('Video 1');
     const frame = page.locator('[data-video-stage="yt"] iframe');
     await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/abcdefghijk\?/);
     await page.locator('[data-video-close]').click();
@@ -65,16 +67,18 @@ test.describe('Hoeren Videos', () => {
     await expect(page.locator('[data-video-stage="yt"]')).toBeVisible();
   });
 
-  test('Video-Podcasts zu den Themen und per Suchwort, nur Videos, spielen auf der Seite', async () => {
+  test('Video-Podcasts von Apple zugeklappt am Ende, fragen erst beim Oeffnen, nur Videos, spielen auf der Seite', async () => {
+    let apple = 0;
+    page.on('request', (r) => /itunes\.apple\.com\/search/.test(r.url()) && apple++);
     await page.goto('./#/hoeren?tab=videos');
-    const topic = page.locator('[data-videos-topic="rennen"] [data-video]');
-    await expect(topic).toHaveCount(1);
-    await expect(topic).toContainText('Erfundenes Video zur Tour');
-    await topic.locator('[data-video-play]').click();
+    const box = page.locator('[data-videos-pods]');
+    await expect(box).not.toHaveAttribute('open', '');
+    expect(apple).toBe(0);
+    await box.locator('summary').click();
+    const rows = box.locator('[data-videos-list] [data-video]');
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText('Erfundenes Video zur Tour');
+    await rows.locator('[data-video-play]').click();
     await expect(page.locator('[data-video-stage="mp4"] video')).toHaveAttribute('src', 'https://media.example.test/1.mp4');
-    await page.locator('[data-videos-q]').fill('Gravel');
-    await page.locator('[data-videos-q]').press('Enter');
-    await expect(page.locator('[data-videos-found] [data-video]')).toContainText('Erfundenes Gravel-Video');
-    await expect(page.locator('[data-videos-yt] a[data-yt-search="rennen"]')).toHaveAttribute('href', /youtube\.com\/results\?search_query=Bikepacking/);
   });
 });

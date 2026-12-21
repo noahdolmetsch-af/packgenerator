@@ -12,6 +12,8 @@
  * (db.meta BOOKPOS_KEY) and at its end the next chapter starts by itself. A chapter is never marked as heard.
  * An item with `after` (a chapter, the list «Für die Fahrt») goes on with that one. A file kept on the phone (offline.js) plays from there through
  * the service worker part public/hoeren-offline-sw.js, with the same address; its end notes the day, so it goes after a few days.
+ * «Als Nächstes» (Noah 20.12.2026 «4a», queue.svelte.js): the first entry of the list comes before anything else (a chain, a saved episode); a sound starts
+ * by itself, a video or an exercise waits in the card for a tap (`pl.next.wait`). Whatever starts leaves the list.
  * «Weiterhören, wo ich war» (Noah 20.12.2026): the item that is on and its place are kept (localStorage LAST_KEY); after an update, a reload or a new start
  * restoreLast() brings it back paused at its place (`pl.restored`: nothing is loaded until Play). A chapter finds its next chapter again.
  */
@@ -22,6 +24,8 @@ import { HOEREN_KEY, stateOf, savedEpisodes } from './hoeren.js';
 import { BOOKPOS_KEY, keepBookPos, chapterItems } from './buecher.js';
 import { noteHeard } from './offline.js';
 import { hold } from '../holdreload.js';
+import { qs, loadQueue, dropNext } from './queue.svelte.js';
+import { isSound, hrefOf } from './queue.js';
 import { POS_KEY, RATE_KEY, RATES, JUMP_BACK, JUMP_FWD, END_OF_EPISODE, LAST_KEY, clampPos, resumeAt, keepPos, sleepLeft, finished, lastFrom, lastOf, lastPos } from './player.js';
 
 export const pl = $state({ e: null, playing: false, loading: false, failed: false, t: 0, d: 0, rate: 1, sleepEnd: 0, sleepEpisode: false, sleepIn: 0, next: null, heardNote: '', restored: false });
@@ -134,7 +138,7 @@ function setSession() {
     ms.setActionHandler('seekforward', live ? null : () => jump(JUMP_FWD));
     ms.setActionHandler('seekto', live ? null : (d) => d?.seekTime != null && seekTo(d.seekTime));
     ms.setActionHandler('stop', () => stop());
-    ms.setActionHandler('nexttrack', pl.next ? () => playNext() : null);
+    ms.setActionHandler('nexttrack', pl.next && !pl.next.wait ? () => playNext() : null);
   } catch {
     /* no lock-screen controls */
   }
@@ -161,6 +165,15 @@ function positionState() {
 }
 
 async function computeNext() {
+  // «Als Nächstes»: the list comes first (not after a live station)
+  if (!pl.e?.live) {
+    await loadQueue();
+    const q = qs.list.find((x) => x.qid !== `e:${pl.e?.id}`);
+    if (q) {
+      pl.next = isSound(q) ? { ...q.e, qid: q.qid } : { id: q.qid, qid: q.qid, title: q.title, kind: q.kind, wait: hrefOf(q) };
+      return pl.e && setSession();
+    }
+  }
   // a chain (an audiobook, the list «Für die Fahrt», fahrt.js `chained`) says itself what comes next
   if (pl.e?.live || pl.e?.book || pl.e?.after !== undefined) {
     pl.next = pl.e?.after ?? null;
@@ -261,7 +274,7 @@ async function onEnded() {
     return stop(false);
   }
   await computeNext();
-  if (pl.next) return playNext();
+  if (pl.next && !pl.next.wait) return playNext();
   pl.playing = false;
   pl.t = 0;
   dropLast(); // nothing more to go on with
@@ -285,6 +298,7 @@ export function play(e, { next = false } = {}) {
   pl.failed = false;
   pl.loading = true;
   pl.heardNote = next ? e.title : '';
+  dropNext(e.qid ?? `e:${e.id}`, { quiet: true }); // «Als Nächstes»: what starts leaves the list
   el.src = e.audio;
   el.playbackRate = e.live ? 1 : pl.rate;
   const kept = e.live ? Promise.resolve(null) : db.meta.get(POS_KEY).then((r) => r?.value?.[e.id]).catch(() => null);
@@ -401,6 +415,14 @@ export function setSleep(v) {
 export function playNext() {
   const n = pl.next;
   if (!n) return false;
+  // a video or an exercise of the list: its page shows it (the player steps aside there), and it leaves the list
+  if (n.wait) {
+    if (pl.playing) toggle(false);
+    if (n.kind !== 'video') dropNext(n.qid, { quiet: true }); // a video leaves the list when the tab Videos shows it (&next=)
+    pl.next = null;
+    globalThis.location.hash = n.wait;
+    return true;
+  }
   return play(n, { next: true });
 }
 
