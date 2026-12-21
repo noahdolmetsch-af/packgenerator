@@ -268,7 +268,7 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
     }
     if (failed === pieces.length) throw last;
     const all = parsePois({ elements }, line, km, { max: Infinity });
-    const rec = { hash, fetchedAt: now.toISOString(), items: all.slice(0, MAX_POIS), cut: all.length > MAX_POIS, ...(failed ? { partial: failed } : {}) };
+    const rec = { hash, fetchedAt: now.toISOString(), items: all.slice(0, MAX_POIS), cut: all.length > MAX_POIS, ...(failed ? { partial: failed, pieces: pieces.length } : {}) };
     await db.meta.put({ key: cacheKey(trip.id), value: rec });
     return rec;
   } catch {

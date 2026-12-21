@@ -225,8 +225,33 @@ describe('the night run is not lost when GitHub drops its start (01.12.2026)', (
     expect(v).toContain("'10 hours ago'");
     expect(v).toContain("select(.conclusion != \\\"cancelled\\\")");
     for (const j of ['e2e-part', 'gesamttest', 'ausprobieren']) {
-      expect(new RegExp(`\\n  ${j}:\\n    needs: guard\\n    if: needs\\.guard\\.outputs\\.go == 'true'`).test(v)).toBe(true);
+      // since 21.12.2026 every part also waits for the shared build, but runs without it (old way) and still only when the guard says go
+      expect(new RegExp(`\\n  ${j}:\\n    needs: \\[guard, build\\]\\n(    #[^\\n]*\\n)?    if: \\$\\{\\{ !cancelled\\(\\) && needs\\.guard\\.outputs\\.go == 'true' \\}\\}`).test(v)).toBe(true);
     }
     expect(v).toContain("if: always() && needs.e2e-part.result != 'skipped'"); // no report for a start that was not needed
+  });
+});
+
+describe('the night run builds the app once (21.12.2026, Noah «b ja»)', () => {
+  const v = files['volle-pruefung.yml'];
+  const cfg = readFileSync(new URL('../playwright.config.js', import.meta.url), 'utf8');
+  it('has a build job after the guard, without the container, that uploads dist for the parts', () => {
+    const job = v.slice(v.indexOf('\n  build:\n'), v.indexOf('\n  e2e-part:\n'));
+    expect(job).toContain('needs: guard');
+    expect(job).toContain("vars.NACHT_EIN_BAU != 'aus'");
+    expect(job).toContain('npm run build');
+    expect(job).toContain('name: app-dist');
+    expect(job).toContain('if-no-files-found: error');
+    expect(job).not.toContain('container:');
+  });
+  it('every part takes the shared build when it is there and builds for itself when not (switch: variable NACHT_EIN_BAU = aus)', () => {
+    expect(v.match(/name: app-dist\n\s+path: dist/g).length).toBe(4); // one upload and three downloads
+    expect(v.match(/E2E_PREBUILT=1/g).length).toBe(3);
+    expect(v.match(/continue-on-error: true/g).length).toBeGreaterThanOrEqual(3);
+  });
+  it('the config only starts the server when the build is there and keeps its own build and its 480 s otherwise', () => {
+    expect(cfg).toContain('process.env.E2E_PREBUILT');
+    expect(cfg).toContain('`npm run build && npx vite preview --port ${PORT} --strictPort`');
+    expect(cfg).toContain('timeout: 480_000');
   });
 });
