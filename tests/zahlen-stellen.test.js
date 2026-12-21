@@ -59,6 +59,9 @@ export const FAMILIEN = [
       'src/lib/auswerten/heute.js',
       'src/lib/auswerten/hfv.js',
       'src/lib/auswerten/woche.js',
+      // Noah «1b 2a 3a 4b 5a» 21.12.2026 (Meditations-Puls): the usual pulse drop reads «üblich» through the shared place (normalOf, placeIn, WORD)
+      'src/lib/flow/hobby/MedPulsAuswertung.svelte',
+      'src/lib/flow/medpulsmuster.js',
       'src/lib/flow/WeekMore.svelte',
       'src/lib/home/hfv.js',
       'src/lib/home/recovery.js',
