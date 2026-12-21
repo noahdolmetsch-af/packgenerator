@@ -29,7 +29,7 @@
           <span class="l">{nameOf(r)}</span>
           <b class="num">{tn(r.n, '{n} time', '{n} times')}</b>
           <small>
-            {#if mode === 'period' && r.n > 0}{t('Mean {n} a week', { n: mean(r.perWeek) })}{:else if r.n > 0}{tn(r.days, 'on {n} day', 'on {n} days')}{/if}
+            {#if mode === 'period' && r.n > 0 && r.weeks >= 4}{t('Mean {n} a week', { n: mean(r.perWeek) })}{:else if r.n > 0}{tn(r.days, 'on {n} day', 'on {n} days')}{/if}
             {#if r.goal != null}{r.n > 0 ? ' · ' : ''}{goalText(r.goal)}{/if}
             {#if r.measuredMin > 0}{' · '}{t('{n} min measured', { n: num(r.measuredMin) })}{/if}
             {#if mode === 'period' && prev?.has(r.id)}{' · '}{t('The year before: {n}', { n: num(prev.get(r.id)) })}{/if}

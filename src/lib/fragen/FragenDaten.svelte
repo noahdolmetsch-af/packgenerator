@@ -17,6 +17,9 @@
   import { standDay, standKind } from '../datenstand.js';
   import { HEALTH_KEY } from '../health.js';
   import { PREFS_KEY } from '../strava/client.svelte.js';
+  import { readAll } from '../sharedread.js';
+  import { liteAll } from '../actlite.js';
+  import { rideKmByDay } from '../flow/msdata.js';
   import { t, locale } from '../i18n.svelte.js';
 
   let { children } = $props();
@@ -29,6 +32,13 @@
   const bikesQ = liveQuery(() => (db.bikes ? db.bikes.toArray() : []));
   const bikes = $derived($bikesQ);
 
+  // the distance by bike per day, counted as «Reached» and the bike pages do (Klicktest 21.12.2026 A1: one number for the year)
+  const rideQ = liveQuery(async () => {
+    const [book, acts, set] = await Promise.all([db.kmBook ? readAll(db, 'kmBook') : [], db.activities ? liteAll(db) : [], db.settings.get('strava')]);
+    return rideKmByDay(book, acts, set?.value?.ignore);
+  });
+  const rideMap = $derived($rideQ);
+
   const dueOf = (b) => [...serviceDue(b).map((x) => x.name), ...checkState(b).rows.filter((r) => r.due).map((r) => r.name)];
   const ctx = $derived({
     today,
@@ -37,8 +47,9 @@
     endOf: tripEnd,
     bikes: bikes ?? [],
     dueOf,
+    rideKm: rideMap ? (d) => rideMap.get(d) ?? 0 : null,
   });
-  const ready = $derived(!data.loading && bikes !== undefined);
+  const ready = $derived(!data.loading && bikes !== undefined && rideMap !== undefined);
   const answers = $derived(ready ? Object.fromEntries(QUESTIONS.map((q) => [q.key, answerOf(q.key, ctx)])) : {});
   const nothing = $derived(ready && allFew(Object.values(answers)));
   // the answers that stand come first as full cards; the questions that still need data are slim rows under them

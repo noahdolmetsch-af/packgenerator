@@ -5,7 +5,7 @@
    * (your training goal with its form, a goal that ended, the way to the weekly plan, the past weeks) is behind «Details», closed.
    *
    * head: when given, it takes the place of the title in the top row (the week arrows with the name of the week); actions: a row under Planned and Done (kind of week, adjust the plan).
-   * title: «This week»; planned: «18 h»; plannedNote: what the planned hours hold; goal: «15 h» or ''; pct: 0–100; done: «0:28 h» or ''; doneNote: what the done hours count («8 units with a tick, watch or Strava»); handNote: «of which 1:20 h only ticked off» or '' (Noah 05.12.2026 «3a»); ticked: { a, b, quietA, quietB } or null;
+   * title: «This week»; planned: «18 h»; plannedNote: what the planned hours hold; goal: «15 h» or ''; goalNote: «Your week goal: 7 h» when the goal of the plan above differs from the hours goal of the week (A3 Klicktest 21.12.2026: two goals under one week) or ''; pct: 0–100; done: «0:28 h» or ''; doneNote: what the done hours count («8 units with a tick, watch or Strava»); handNote: «of which 1:20 h only ticked off» or '' (Noah 05.12.2026 «3a»); ticked: { a, b, quietA, quietB } or null;
    * ticked: { a, b } units of the plan ticked (gates the lines below and the week star); share: «x of y planned sessions + n more» of the week (training/wochenzahlen.js weekShareOf, Noah «a» 14.12.2026), the one line that says how the week stands;
    * star: every unit ticked; streak: weeks in a row with a star; lines: more sentences (strings); race: { href, text } or null;
    * kurs: the quiet «On course?» line of the hours goal (always visible); children: the content of «Details»; open (bindable): whether «Details» is open.
@@ -14,7 +14,7 @@
   import { t, tn } from '../../i18n.svelte.js';
   import { shareLine } from '../../woche/words.js';
 
-  let { title = '', planned = '', plannedNote = '', goal = '', pct = 0, done = '', doneNote = '', handNote = '', ticked = null, share = null, star = false, quiet = null, streak = 0, lines = [], race = null, kurs, head, actions, open = $bindable(false), children } = $props();
+  let { title = '', planned = '', plannedNote = '', goal = '', goalNote = '', pct = 0, done = '', doneNote = '', handNote = '', ticked = null, share = null, star = false, quiet = null, streak = 0, lines = [], race = null, kurs, head, actions, open = $bindable(false), children } = $props();
 </script>
 
 <section class="card ws" aria-label={title} data-section="week-status">
@@ -23,7 +23,7 @@
     {#if !head}<button type="button" class="btn btn-link sm dt" aria-expanded={open} onclick={() => (open = !open)} data-ws-details>{t('Details|body')} {open ? '▴' : '▾'}</button>{/if}
   </div>
   <div class="nums">
-    <div><span class="k">{t('Planned')}</span><span class="v num" data-ws-planned><b>{planned}</b>{#if goal}<span class="gl">{t('Goal {n}', { n: goal })}</span>{/if}{#if plannedNote}<span class="gl" data-ws-planned-note>{plannedNote}</span>{/if}</span></div>
+    <div><span class="k">{t('Planned')}</span><span class="v num" data-ws-planned><b>{planned}</b>{#if goal}<span class="gl">{t('Goal {n}', { n: goal })}</span>{/if}{#if goalNote}<span class="gl" data-ws-goal-note>{goalNote}</span>{/if}{#if plannedNote}<span class="gl" data-ws-planned-note>{plannedNote}</span>{/if}</span></div>
     {#if goal}<span class="bar" role="img" aria-label={t('{n} percent of the goal', { n: pct })}><i style="width:{pct}%"></i></span>{/if}
     {#if done}<div><span class="k">{t('Done|week')}</span><span class="v num" data-ws-done><b>{done}</b>{#if doneNote}<span class="gl" data-ws-done-note>{doneNote}</span>{/if}{#if handNote}<span class="gl" data-ws-hand>{handNote}</span>{/if}</span></div>{/if}
   </div>

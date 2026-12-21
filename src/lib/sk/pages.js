@@ -17,7 +17,7 @@ import { activeBikes } from '../bikeretire.js';
 import { checkOf } from '../flowcheck.js';
 import { isMedAct } from '../flow/hobby/medstart.js';
 import { daysBetween } from './tiles.js';
-import { withStravaRides } from '../kmbook.js';
+import { withStravaRides, waitsInStrava } from '../kmbook.js';
 import { monthKm } from '../home/bausteine.js';
 
 const T = {
@@ -158,7 +158,10 @@ export function hintsFor(page, data = {}, today) {
     // Paket 3 (bug from the 0.136.0 pictures): the same km as «Velo in diesem Monat» on Aktiv: uploaded rides plus
     // counted Strava rides and the Strava rides of «Training» (data.acts, bikeActs), not the ledger alone
     const { km } = monthKm(withStravaRides(data.rides ?? [], data.kmBook, data.acts ?? []), today);
-    h.kmbook = { text: km ? t('This month {km} km', { km: num(km) }) : t('No ride this month yet') };
+    // Klicktest 21.12.2026 (A2): rides that wait in «Zum Prüfen» are named, not left out quietly (they are in the 181 km of Analyse)
+    const monthFrom = `${String(today).slice(0, 7)}-01`;
+    const waitKm = Math.round(data.kmBook.filter((e) => waitsInStrava(e) && e.kind === 'ride' && e.date >= monthFrom && e.date <= today).reduce((a, e) => a + (Number(e.km) || 0), 0));
+    h.kmbook = { text: km ? [t('This month {km} km', { km: num(km) }), waitKm > 0 ? t('{km} km more wait to be checked', { km: num(waitKm) }) : ''].filter(Boolean).join(' · ') : waitKm > 0 ? t('{km} km wait to be checked', { km: num(waitKm) }) : t('No ride this month yet') };
     const check = data.kmBook.filter((e) => e.state === 'open').length;
     h.stravacheck = check ? { text: tn(check, '{n} ride to check', '{n} rides to check') } : { quiet: t('nothing to check') };
   }

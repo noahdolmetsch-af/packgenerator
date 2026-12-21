@@ -9,7 +9,7 @@ export default {
   'Activity|tk': 'Aktivität',
   'All activities|tk': 'Alle Aktivitäten',
   'Amount|tk': 'Menge',
-  'Longest run|tk': 'Längste Serie',
+  'Longest run|tk': 'Längste Serie mit Haken',
   'Current run|tk': 'Aktuelle Serie',
   'Activities|tk': 'Aktivitäten',
   'A run counts the days in a row with at least one tick; today still counts when it is not ticked yet.': 'Eine Serie zählt die Tage am Stück mit mindestens einem Haken; heute zählt noch, auch wenn es noch nicht abgehakt ist.',
