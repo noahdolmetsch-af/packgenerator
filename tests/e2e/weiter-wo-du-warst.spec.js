@@ -67,7 +67,7 @@ test('Weiter wo du warst: an old trip without a date is left out of the line', a
 
 test('Weiter wo du warst: a running ride stands first and opens the live view', async ({ page, context }) => {
   await open(page, context, [trip('wochenende')]);
-  await putTrack(page, { id: 'rec-test-1', kind: 'rec', open: true, startAt: Date.parse(`${D0}T07:05:00+02:00`), pts: [] });
+  await putTrack(page, { id: 'rec-test-1', kind: 'rec', open: true, startAt: Date.parse(`${D0}T07:05:00+02:00`), km: 12, pts: [] }); // changed on purpose (Klicktest 5.1, 21.12.2026): a ride under 1 km and over an hour old counts as forgotten and leaves the line
   await page.reload();
   await settle(page);
   const ride = page.locator('[data-section="continue"] [data-row="ride"]');

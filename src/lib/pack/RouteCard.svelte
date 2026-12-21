@@ -199,9 +199,14 @@
       {#if foot}<p class="foot">{foot}</p>{/if}
       {@render climbs()}
     {:else}
-      <p class="none"><Upload size={20} aria-hidden="true" /><span>{t('From Komoot, Garmin or Strava: distance, climbing and a guess of the riding hours.')}{#if onchange}{' '}<button type="button" class="btn btn-link sm" onclick={() => fileEl?.click()} data-route-pick>{t('Choose a GPX file')}</button>{/if}</span></p>
+      {#if onchange}
+        <p class="none"><Upload size={20} aria-hidden="true" /><span>{t('From Komoot, Garmin or Strava: distance, climbing and a guess of the riding hours.')}{' '}<button type="button" class="btn btn-link sm" onclick={() => fileEl?.click()} data-route-pick>{t('Choose a GPX file')}</button></span></p>
+      {:else}
+        <!-- a finished tour is read-only: it says so instead of inviting to an upload that is not there (Noah 21.12.2026 «ich kann kein gpx hochladen. oder?») -->
+        <p class="none" data-route-locked><Upload size={20} aria-hidden="true" /><span>{t('This tour is finished, so no route can be added. To add one, open it again with «Change debrief».')}</span></p>
+      {/if}
       <!-- Wegweiser 5: no GPX yet → draw the line on the map and save it as GPX -->
-      <PasstHier place="route" />
+      {#if onchange}<PasstHier place="route" />{/if}
     {/if}
     {#if onchange && !isSki}<RwgpsLink onload={fromLink} label={route ? t('Other route from Ride with GPS') : ''} />{/if}
     {#if pending}<RouteCheck check={pending.check} name={pending.route.name} onuse={usePending} oncancel={() => (pending = null)} />{/if}
