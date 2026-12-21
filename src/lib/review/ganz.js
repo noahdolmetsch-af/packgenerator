@@ -18,6 +18,7 @@ import { ZONE } from '../trips.js';
 import { stagePlan } from '../stages.js';
 import { kmSince, lastReplace, partInfo } from '../care.js';
 import { situationHits, SITUATION_BLOCKS } from '../situation.js';
+import { isErrorReport } from '../errorreport.js';
 import { ridesIntoDark } from '../blockplan.js';
 import { heartOf } from '../kmbook.js';
 import { tripPower, effortOf, loadOf } from './power.js';
@@ -299,7 +300,7 @@ export function tripNoteList({ trip, debrief, notes = [], line = [] } = {}) {
   const kmOf = (n) => line.find((e) => e.kind === 'note' && e.at === n.at && e.text === n.text)?.km ?? null;
   const seen = new Set();
   const out = [];
-  for (const n of [...(debrief?.rideNotes ?? []).map((x) => ({ ...x, day: x.day ?? 0 })), ...notes.filter((x) => x.tripId === trip?.id)]) {
+  for (const n of [...(debrief?.rideNotes ?? []).filter((x) => !isErrorReport(x.text)).map((x) => ({ ...x, day: x.day ?? 0 })), ...notes.filter((x) => x.tripId === trip?.id && !isErrorReport(x.text))]) {
     const key = `${n.at}|${n.text}`;
     if (seen.has(key) || !String(n.text ?? '').trim()) continue;
     seen.add(key);

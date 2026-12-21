@@ -241,16 +241,34 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
   const hash = lineHash(line, km);
   const cache = await readPois(db, trip.id);
   const fits = cache?.hash === hash;
-  if (fits && !force) return cache;
-  const query = buildQuery(line);
-  if (!query) return { error: true, items: null };
+  // an answer with pieces that got no answer (partial) is never fresh: the next opening asks again
+  if (fits && !force && !cache.partial) return cache;
+  // Noah 21.12.2026 (live test with his data): La Gloria, 291 km, always «Der Kartendienst hat gerade nicht geantwortet»;
+  // one question for the whole tour ran out of time. A long tour is asked in pieces of SECTION_KM, like the stops to eat.
+  const pieces = piecesOf(line).filter((piece) => buildQuery(piece));
+  if (!pieces.length) return { error: true, items: null };
   try {
-    // Noah 13.12.2026 (picture): «Der Kartendienst hat gerade nicht geantwortet». This card asked only the three
-    // world servers, which are often full; the Swiss one (the other searches ask it first) was never tried.
-    const where = thinLine(line).map(([lat, lon]) => ({ lat, lon }));
-    const json = await fetchOverpass(query, { ...(fetcher ? { fetcher } : {}), urls: urls ?? overpassUrls(where) });
-    const all = parsePois(json, line, km, { max: Infinity });
-    const rec = { hash, fetchedAt: now.toISOString(), items: all.slice(0, MAX_POIS), cut: all.length > MAX_POIS };
+    const seen = new Set();
+    const elements = [];
+    let failed = 0;
+    let last = null;
+    for (const piece of pieces) {
+      try {
+        // Noah 13.12.2026 (picture): the Swiss server first where the piece lies in Switzerland, then the three world servers
+        const where = thinLine(piece).map(([lat, lon]) => ({ lat, lon }));
+        const json = await fetchOverpass(buildQuery(piece), { ...(fetcher ? { fetcher } : {}), urls: urls ?? overpassUrls(where) });
+        for (const el of json.elements ?? []) {
+          const id = `${el?.type}/${el?.id}`;
+          if (!seen.has(id)) (seen.add(id), elements.push(el));
+        }
+      } catch (err) {
+        failed++;
+        last = err;
+      }
+    }
+    if (failed === pieces.length) throw last;
+    const all = parsePois({ elements }, line, km, { max: Infinity });
+    const rec = { hash, fetchedAt: now.toISOString(), items: all.slice(0, MAX_POIS), cut: all.length > MAX_POIS, ...(failed ? { partial: failed } : {}) };
     await db.meta.put({ key: cacheKey(trip.id), value: rec });
     return rec;
   } catch {

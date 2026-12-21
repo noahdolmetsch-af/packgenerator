@@ -60,7 +60,7 @@ describe('mainStep: the one main button follows the phase (U001–U004, U008, U0
     expect(mainStep(trip(), D0, 'plan')).toMatchObject({ kind: 'go', label: 'Continue to Pack', href: '#/pack?day' });
     expect(mainStep(trip(), D0, 'pack')).toMatchObject({ kind: 'finish', label: 'Finish packing' });
     expect(mainStep(trip(), D0, 'ride')).toMatchObject({ kind: 'go', href: '#/pack?day' });
-    expect(mainStep(trip({ days: 1 }), D0, 'plan').kind).toBe('packgo');
+    expect(mainStep(trip({ days: 1 }), D0, 'plan')).toMatchObject({ kind: 'go', label: 'Continue to Pack', href: '#/pack?day' }); // Klicktest 3.4: no button that ticks everything off
   });
   it('packed before the start: «Packen abschliessen» once, then the waiting state (U001, U002, U013); Gesamttest 20.10.2026 B5 (Noah «4a»): Plan and Pack name the next step', () => {
     const p = trip({ entries: es(10, 10) });
@@ -75,7 +75,7 @@ describe('mainStep: the one main button follows the phase (U001–U004, U008, U0
   it('the start day, not packed yet: packing is still the step (a day ride made this morning)', () => {
     const t0 = trip({ startDate: D0, days: 1 });
     expect(currentStep(t0, D0)).toBe('pack');
-    expect(mainStep(t0, D0, 'plan')).toMatchObject({ kind: 'packgo' });
+    expect(mainStep(t0, D0, 'plan')).toMatchObject({ kind: 'go', label: 'Continue to Pack' });
     expect(mainStep(t0, D0, 'pack').kind).toBe('finish');
     expect(mainStep(t0, D0, 'ride').kind).toBe('start'); // Klick-Rundgang H06: first «Losfahren»
     expect(mainStep({ ...t0, goDays: { 0: '07:30' } }, D0, 'ride').kind).toBe('last'); // then the day can always be finished
@@ -102,10 +102,11 @@ describe('mainStep: the one main button follows the phase (U001–U004, U008, U0
     expect(goneToday(trip({ goDays: { 1: '06:10' } }), day(5))).toBe(true);
     expect(mainStep(trip({ finished: day(4) }), day(4), 'ride').kind).not.toBe('start');
   });
-  it('Klick-Rundgang H03: a day ride with nothing packed says «Pack everything», not «All packed»', () => {
-    expect(mainStep(trip({ days: 1 }), D0, 'plan').label).toBe("Pack everything, let's go");
-    expect(mainStep(trip({ days: 1, entries: es(10, 2) }), D0, 'plan').label).toBe("All packed, let's go");
+  it('Klicktest 3.4: a day ride leads to Pack, never to a button that ticks everything off', () => {
+    expect(mainStep(trip({ days: 1 }), D0, 'plan').kind).not.toBe('packgo');
+    expect(mainStep(trip({ days: 1, entries: es(10, 2) }), D0, 'plan').label).toBe('Continue to Pack');
   });
+
   it('a trip without a bike under way: Pack ends it (asking before its last day)', () => {
     expect(mainStep(hike(), day(5), 'pack')).toMatchObject({ kind: 'end', label: 'End the trip …' });
     expect(mainStep(hike(), day(6), 'pack')).toMatchObject({ kind: 'end', label: 'Finish the trip' });

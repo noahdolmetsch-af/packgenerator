@@ -170,3 +170,44 @@ test('c) Planen: planned stops and fountains in the profile and on the map, the 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   expect(errors).toEqual([]);
 });
+
+// Live-Test mit Noahs Daten (21.12.2026): on a long tour the map stands far above the profile (laptop) or out of the screen
+// (phone), so the dot on it was never seen. With the map out of view the profile shows a small map of its own in a corner.
+test('d) Planen: the map out of view, the profile shows a small map with the dot', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await context.route(/overpass|tile|openstreetmap|opentopomap/, (route) => route.abort());
+  const d = homeFixture();
+  d.tables.trips = [trip('Profil-Karte', day(4), { days: 1, route: ROUTE }), ...d.tables.trips.filter((x) => !/Herbstrunde|TEST-Runde/.test(x.title))];
+  await context.addInitScript((id) => localStorage.setItem('pack.currentTrip', id), PLAN);
+  await openHome(page, context, info, { data: d, hour: 9 });
+  await page.goto('./#/pack');
+  const rc = page.locator('section.rc');
+  const map = rc.locator('.smap');
+  await expect(map).toBeVisible();
+  const box = rc.locator('[data-route-climbs] [data-profile-box]');
+  await expect(box).toBeVisible();
+  const peek = rc.locator('[data-route-climbs] [data-profile-peek]');
+
+  // the profile at the top of the screen: the map above it is out of view
+  await box.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 8));
+  await expect.poll(() => map.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(20);
+  await pointAt(page, box, 0.25, info);
+  await expect(peek).toHaveCount(1);
+  const dot = peek.locator('[data-peek-dot]');
+  await expect(dot).toHaveCount(1);
+  const first = await centre(dot);
+  await pointAt(page, box, 0.75, info);
+  await expect.poll(async () => {
+    const p = await centre(dot);
+    return Math.hypot(p.x - first.x, p.y - first.y);
+  }).toBeGreaterThan(5);
+  // the small map never hides the pointer: it stands on the other side of the profile
+  await expect(peek).toHaveAttribute('data-side', 'left');
+
+  // the big map back in view: the small one goes away
+  await map.scrollIntoViewIfNeeded();
+  await expect(peek).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  expect(errors).toEqual([]);
+});

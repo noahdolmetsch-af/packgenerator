@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { createDb } from '../src/lib/db.js';
 import {
   thinLine, buildQuery, kindOf, projectKm, parsePois, lineHash, fetchOverpass, loadPois, readPois, fitsRoute,
-  countKinds, osmUrl, cacheKey, OVERPASS_URLS, OVERPASS_CH, MAX_PTS, MAX_POIS, AROUND_M,
+  countKinds, osmUrl, cacheKey, piecesOf, OVERPASS_URLS, OVERPASS_CH, MAX_PTS, MAX_POIS, AROUND_M,
 } from '../src/lib/route/pois.js';
 import { distKm } from '../src/lib/route.js';
 import de from '../src/lib/i18n/de/routepois.js';
@@ -190,5 +190,45 @@ describe('texts', () => {
     expect(keys.length).toBeGreaterThan(15);
     for (const k of keys) expect(DE[k], k).toBeTruthy();
     for (const [k, v] of Object.entries(de)) expect(DE[k], k).toBe(v);
+  });
+});
+
+describe('a long tour is asked in pieces (Noah 21.12.2026, La Gloria 291 km: «Der Kartendienst hat gerade nicht geantwortet»)', () => {
+  // about 60 km straight east at 47° N: pieces of at most 15 km (the count comes from the app)
+  const LONG = Array.from({ length: 61 }, (_, i) => [47, 7 + (i * 0.8) / 60]);
+  const PIECES = piecesOf(LONG).length;
+  const tour = { id: 'test_data_gtp_lang', route: { line: LONG, km: 60 } };
+  const at = (lat, lon, id) => ({ type: 'node', id, lat, lon, tags: { amenity: 'drinking_water' } });
+  it('asks every piece, keeps each place once, and the answer is complete', async () => {
+    const db = createDb(`routepois-${Math.random()}`);
+    let n = 0;
+    // every piece answers the same fountain at the start and one of its own: the shared one counts once
+    const r = await loadPois(db, tour, { fetcher: async () => (n++, ok({ elements: [at(47, 7.001, 1), at(47, 7 + n * 0.15, 100 + n)] })), urls: ['https://overpass.test'] });
+    expect(PIECES).toBeGreaterThanOrEqual(4);
+    expect(n).toBe(PIECES);
+    expect(r.items.filter((p) => p.id === 'node/1')).toHaveLength(1);
+    expect(r.items).toHaveLength(1 + PIECES);
+    expect(r.partial).toBeUndefined();
+    db.close();
+  });
+  it('a piece without an answer: the rest is shown with partial, and the next opening asks again', async () => {
+    const db = createDb(`routepois-${Math.random()}`);
+    let n = 0;
+    const r = await loadPois(db, tour, { fetcher: async () => (++n === 2 ? fail(504) : ok({ elements: [at(47, 7 + n * 0.15, n)] })), urls: ['https://overpass.test'] });
+    expect(r.partial).toBe(1);
+    expect(r.items).toHaveLength(PIECES - 1);
+    // not fresh: asked again without force
+    let m = 0;
+    const again = await loadPois(db, tour, { fetcher: async () => (m++, ok({ elements: [at(47, 7.3, 9)] })), urls: ['https://overpass.test'] });
+    expect(m).toBe(PIECES);
+    expect(again.partial).toBeUndefined();
+    db.close();
+  });
+  it('every piece fails: an error, nothing stored', async () => {
+    const db = createDb(`routepois-${Math.random()}`);
+    const r = await loadPois(db, tour, { fetcher: async () => fail(504), urls: ['https://overpass.test'] });
+    expect(r).toEqual({ error: true, items: null });
+    expect(await readPois(db, tour.id)).toBeNull();
+    db.close();
   });
 });

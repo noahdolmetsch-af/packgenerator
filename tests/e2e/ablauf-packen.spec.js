@@ -67,12 +67,14 @@ test('Ablauf Packen: new trip, pack, set off, finish, every step names the next 
 
   // 2. Plan: the sport's own name (H02), «Alles einpacken, los» while nothing is packed (H03), no «Ausfahrt starten» yet (H04)
   const go = page.locator('main .mainbar .btn.hi').first();
-  await expect(go).toHaveText(new RegExp(esc(T("Pack everything, let's go"))));
+  await expect(go).toHaveText(new RegExp(esc(T('Continue to Pack'))));
   await expect(page.locator('main [data-live-start]')).toHaveCount(0);
   await expect(page.getByText(T('Suggestion list {sport}', { sport: T('Cycling|sport') })).first()).toBeVisible();
   await expect(page.getByText(T('Suggestion list {sport}', { sport: 'Bikepacking' }))).toHaveCount(0);
 
   // 3. One tap packs everything and leads to On the way, where «Losfahren» is the next step (H06)
+  await page.locator('[data-pack-all]').click();
+  await expect(go).toHaveText(new RegExp(esc(T('Continue to On the way'))));
   await go.click();
   await expect(page).toHaveURL(/#\/ride/);
   const ride = page.locator('main .mainbar .btn.hi').first();
