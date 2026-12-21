@@ -27,6 +27,7 @@
     import { decodePolyline } from '../spur/polyline.js';
   import { dayOfStamp as dayOf } from './windows.js';
     import { gestern } from './gestern.js';
+  import { rowsOfDay } from '../flow/medpuls.js'; // «Puls an mehr Stellen» (Noah 21.12.2026 «2a»): the pulse of yesterday's meditation, one line
   import { shownLevel } from '../tag/lage-lokal.js';
   import NichtJetzt from '../nichtjetzt/NichtJetzt.svelte';
   import { nj } from '../nichtjetzt/nichtjetzt.svelte.js';
@@ -52,7 +53,7 @@
       ? liveQuery(async () => {
           const from = shiftDay(today, -100);
           const keys = [USUAL_KEY, TICKS_KEY, OUTDOOR_KEY, PLAN_KEY, MERKEN_KEY, GB_KEY, ZONES_KEY, OWN_ZONES_KEY, LEGACY_ZONES_KEY];
-          const [activities, flowActs, log, answers, checks, health, sets] = await Promise.all([
+          const [activities, flowActs, log, answers, checks, health, sets, medPulse] = await Promise.all([
             readLite(db, (T) => T.where('day').aboveOrEqual(from).toArray()),
             db.flowActs.toArray(),
             db.flowLog.where('day').aboveOrEqual(from).toArray(),
@@ -60,9 +61,10 @@
             db.flowChecks.where('day').aboveOrEqual(from).toArray(),
             db.healthDays.where('date').aboveOrEqual(shiftDay(today, -365)).toArray(), // 12 months: the usual of the body values (Fund B3)
             db.settings.where('key').anyOf(keys).toArray(),
+            rowsOfDay(db, shiftDay(today, -1)),
           ]);
           const set = Object.fromEntries(sets.map((s) => [s.key, s.value]));
-          return { activities, flowActs: flowActs.map(normAct), log, answers, checks, health, set };
+          return { activities, flowActs: flowActs.map(normAct), log, answers, checks, health, set, medPulse };
         })
       : null,
   );
@@ -98,6 +100,9 @@
     });
   });
 
+  // «Meditation gestern: Puls 72 → 41» (the first session of the day with a pulse; a tap opens it)
+  const medP = $derived(data?.medPulse?.[0] ?? null);
+  const medPText = $derived(medP ? (medP.pre != null ? t('Meditation: pulse {a} → {b}', { a: medP.pre, b: medP.low }) : t('Meditation: lowest pulse {n}', { n: medP.low })) : '');
   const NAME = { sleep: 'Sleep last night|gk', zone2: 'Time in zone 2', azm: 'Active zone minutes|metric' };
   const min = (n) => t('{n} min|gk', { n: num(n) });
   const std = (n) => t('{h} h|gk', { h: dauerSek(n * 60) });
@@ -243,6 +248,7 @@
       {#if model.outdoor?.unmeasured?.length}<p class="ln soft" data-gk-outdoor-hint>{t('Ticked without a duration, so it does not count here: {names}.', { names: model.outdoor.unmeasured.join(', ') })} <a href="#/flow/sports">{t('Add the duration')}</a></p>{/if}
     {/if}
     {#if planText}<p class="ln" data-gk-plan>{planText}</p>{/if}
+    {#if medP}<p class="ln" data-gk-puls>{medPText} <a href="#/flow/act/meditation/s/{encodeURIComponent(medP.id)}">{t('Open')}</a></p>{/if}
     {#if model.peak}
       <div class="peak" data-gk-peak>
         {#if line}<svg class="route" viewBox="0 0 120 60" role="img" aria-label={t('Route of yesterday')}><polyline points={line} fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}

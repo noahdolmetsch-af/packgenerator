@@ -38,7 +38,8 @@
     else if (l.hr === 'low') parts.push(t('Its pulse was lower than usual.|nb'));
     return parts.join(' ');
   });
-  const halves = $derived(paceHalves(rows));
+  // pace in min/km is for runs and hikes only (Klicktest 21.12.2026 A6: the bike page showed a running card)
+  const halves = $derived(paceHalves(rows.filter((a) => a.kind === 'run' || a.kind === 'hike')));
   const seasons = $derived(seasonTotals(rows));
   const paceTxt = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
   const halfTxt = (h) => (h.half === 1 ? t('1st half {y}', { y: h.year }) : t('2nd half {y}', { y: h.year }));

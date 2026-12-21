@@ -43,6 +43,7 @@ export function rituale(units = [], acts = [], from, to, { all = false } = {}) {
       days: new Set(own.map((u) => u.day)).size,
       measuredMin: own.reduce((s, u) => s + (u.minQuelle === 'gemessen' ? Number(u.min) || 0 : 0), 0),
       perWeek: Math.round((own.length / weeks) * 10) / 10,
+      weeks: Math.round(weeks * 10) / 10, // a mean per week says little under 4 weeks (Klicktest 21.12.2026 A8: «7 a week» on a Monday)
       goal,
     });
   }

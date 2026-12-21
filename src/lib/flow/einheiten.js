@@ -65,6 +65,7 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
       }
     }
     const u = { id: e.id, day: e.day, at: e.at ?? `${e.day}T12:00:00.000Z`, actId: e.actId, sport: e.actId, ring: act?.ring ?? 'move', min, minQuelle, quelle: q };
+    if (e.via === 'fitbit') u.viaUhr = true; // written by the watch («Zählen?»): the minutes are measured, not only ticked (Training › Woche «davon nur abgehakt»)
     if (s.name) u.name = s.name;
     if (s.km) u.km = s.km;
     if (s.hm) u.hm = s.hm;

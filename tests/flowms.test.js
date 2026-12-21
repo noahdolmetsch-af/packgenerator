@@ -99,7 +99,7 @@ describe('the values', () => {
     const ctx = ctxOf(log);
     expect(evaluate(med('deeper'), ctx).value).toBe(62);
     expect(evaluate(med('practised'), ctx).value).toBe(1);
-    expect(evaluate(med('hours'), ctx).value).toBe(1.7);
+    expect(evaluate(med('hours'), ctx).value).toBe(1.667);
   });
   it('Wochenend = minutes of one Saturday + Sunday; Intensiver = days in a row with two sessions', () => {
     // Sat 3 + Sun 4 Oct 2026

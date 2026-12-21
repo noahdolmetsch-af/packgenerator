@@ -38,6 +38,7 @@
       </tbody>
     </table>
     <p class="cap">{t('Star = best of the last 90 days or as good.')}</p>
+    {#if tab.longN > 0}<p class="cap" data-best-long>{tn(tab.longN, '{n} unit of over 12 hours (a ride over several days) is not counted in «Most minutes in a day».', '{n} units of over 12 hours (rides over several days) are not counted in «Most minutes in a day».')}</p>{/if}
   </AnaCard>
 {/if}
 
