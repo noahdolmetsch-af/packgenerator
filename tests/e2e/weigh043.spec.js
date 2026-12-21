@@ -95,10 +95,12 @@ test('Wiege-Modus: Velo ueberspringen, 3 Teile wiegen, Undo, Fertig', async ({ p
   await page.goto('./#/gear');
   // Material aufräumen (23.11.2026, changed on purpose): the quiet line is gone; «Record weights» in «…» counts the 3 items, the bike waits in the queue too.
   await expect(page.getByRole('button', { name: T('{n} without weight · weigh now', { n: 3 }) })).toHaveCount(0);
-  const row = (await openTools(page)).locator('[data-gear-quick-item="weigh"]');
-  await expect(row.locator('.badge')).toHaveText('4'); // 3 items and the bike in the queue
+  // Material einfacher (Noah «1-5a» 20.12.2026, Schritt 4, changed on purpose): «…» holds «Put gear in order», which counts the
+  // same 4 (3 items and the bike) as long as nothing else is missing; weighing alone keeps its address ?tab=weigh
+  const row = (await openTools(page)).locator('[data-gear-quick-item="tidy"]');
+  await expect(row.locator('.badge')).toHaveText('4');
   await shot(page, info, 'material-wiegen-zeile');
-  await row.click();
+  await page.goto('./#/gear?tab=weigh');
 
   const weigh = page.locator('section.weigh');
   await expect(weigh.getByRole('heading', { name: T('Record weights') })).toBeVisible();
@@ -152,8 +154,7 @@ test('Wiege-Modus: Velo ueberspringen, 3 Teile wiegen, Undo, Fertig', async ({ p
   await weigh.getByRole('button', { name: T('Done') }).first().click();
   // Material aufräumen (23.11.2026, changed on purpose): the quiet line «Weigh bikes and bags» is gone, the ••• of the page opens it.
   await expect(page.getByRole('button', { name: T('Weigh bikes and bags') })).toHaveCount(0);
-  await page.getByLabel(T('More for Gear')).click();
-  await page.getByRole('button', { name: new RegExp(T('Record weights')) }).click();
+  await page.goto('./#/gear?tab=weigh');
   await expect(name).toHaveText(`${P} Stadtvelo`);
   expect(errors).toEqual([]);
 });
