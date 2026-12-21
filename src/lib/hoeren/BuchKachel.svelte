@@ -2,7 +2,7 @@
   /**
    * «Hörbücher» big page: one book on a shelf (cover, title, author and length). A tap opens the book's window first (Noah 21.12.2026, card
    * «Erst Kapitel und Info»: BuchInfo.svelte with text, chapters and «Listen»). The sign on the cover shows when it plays.
-   * b: { id, title, author, min }; onopen(b).
+   * b: { id, title, author, min }; onopen(b); note: a short line under it (the tour shelf: «About one ride», «Enough for 3 rides»).
    */
   import { Play, Pause } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
@@ -10,7 +10,7 @@
   import { hoursOf } from './buecher.js';
   import Cover from './BuchCover.svelte';
 
-  let { b, onopen } = $props();
+  let { b, onopen, note = '' } = $props();
   const on = $derived(pl.e?.book === b.id);
   const playing = $derived(on && pl.playing);
 </script>
@@ -23,6 +23,7 @@
     </span>
     <b class="kt">{b.title}</b>
     <small class="ka">{[b.author, hoursOf(b.min)].filter(Boolean).join(' · ')}</small>
+    {#if note}<small class="kn" data-shelf-note>{note}</small>{/if}
   </button>
 </li>
 
@@ -77,6 +78,11 @@
     line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .kn {
+    color: var(--accent-ink, var(--brand));
+    font-size: var(--fs-tiny);
+    font-weight: 600;
   }
   .ka {
     color: var(--ink-2);

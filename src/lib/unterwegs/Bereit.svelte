@@ -18,6 +18,10 @@
   import { HFV_KEY, cleanHfv } from '../home/hfv.js';
   import HoerenFolge from './HoerenFolge.svelte';
   import FuerDieFahrt from '../hoeren/FuerDieFahrt.svelte';
+  import TourBuch from '../hoeren/TourBuch.svelte'; // «Hörbuch für die Tour» (Noah 21.12.2026, idea 1 «1b»): one audiobook for this tour
+  import { rideMinutes } from '../hoeren/fahrt.js';
+  import { tourDayText } from '../hoeren/tourbuch-text.js';
+  import { hoursOf as rideHoursOf } from '../situation.js';
   import YtVorschlag from '../hoeren/YtVorschlag.svelte'; // «Video-Vorschläge» (Noah 20.12.2026 «3a»): videos for this kind of tour
   import { tourTerm } from '../hoeren/ytthemen.js'; // «Für die Fahrt» (Noah 20.12.2026 «1a»): the riding time filled with things to listen to
   import { linkTarget } from '../hoeren/tour.js';
@@ -102,6 +106,7 @@
     {/if}
     <HoerenFolge {domain} kind={kindText(trip, t)} />
     <FuerDieFahrt {trip} {domain} />
+    <TourBuch {trip} rideMin={rideMinutes(rideHoursOf(trip))} day={tourDayText(trip.startDate, today)} />
     <YtVorschlag term={tourTerm(domain).term} label={t('Videos: {what}', { what: t(tourTerm(domain).name) })} place="tour" />
     {#if adding}
       <form class="addf" onsubmit={add}>
