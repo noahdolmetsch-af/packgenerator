@@ -1,6 +1,6 @@
 // Bereich: Training, Woche und Challenge
 import { describe, it, expect } from 'vitest';
-import { windowOfSession, summarize, dropOf, pulsRow, needsRefresh, loadMedPuls, pendingSessions, loadMissing, overview, dropBins, restingCompare, withLow, secOf, PULS_PREFIX, KEEP_CURVES } from '../src/lib/flow/medpuls.js';
+import { windowOfSession, summarize, dropOf, pulsRow, needsRefresh, loadMedPuls, pendingSessions, loadMissing, overview, dropBins, restingCompare, withLow, secOf, PULS_PREFIX, KEEP_CURVES, thinCurve, unThin, calmOf, pulsOfRow, rowOfSession, putOnSession, readRows, backfillFromMeta, ensureAll, SESSION_FIELD, TRIED_KEY } from '../src/lib/flow/medpuls.js';
 import { lowOf } from '../src/lib/flow/pulsdiagramm.js';
 
 const sess = (id, at, min = 20, extra = {}) => ({ id, day: at.slice(0, 10), at, endAt: new Date(Date.parse(at) + min * 60_000).toISOString(), min, sec: min * 60, ...extra });
@@ -178,5 +178,101 @@ describe('what the sessions say together', () => {
     const row = pulsRow(sess('a', '2026-12-13T06:00:00.000Z'), curveFor(30), new Date('2026-12-13T07:00:00Z'));
     expect(row.key).toBe(PULS_PREFIX + 'a');
     expect(row.curve.length).toBeGreaterThan(10);
+  });
+});
+
+// «Meditations-Puls speichern» (Noah 21.12.2026 «1b 2a 3a 4b 5a»): the pulse lives in the session record
+function fakeDb2(sessions = []) {
+  const db = fakeDb();
+  const rec = new Map(sessions.map((x) => [x.id, x]));
+  db.sess = rec;
+  db.flowSessions = { get: async (id) => rec.get(id), put: async (r) => void rec.set(r.id, r), toArray: async () => [...rec.values()] };
+  return db;
+}
+const falling = (m) => (m < 10 ? 74 : m < 14 ? 70 : 62);
+
+describe('the pulse in the session record', () => {
+  it('thins a curve to one value per 30 seconds and back', () => {
+    const curve = [[0.1, 70], [0.3, 72], [0.6, 68], [3.2, 60]];
+    const c = thinCurve(curve);
+    expect(c[0]).toBe(71);
+    expect(c[1]).toBe(68);
+    expect(c[2]).toBeNull();
+    expect(c.length).toBe(7);
+    expect(unThin(c)).toEqual([[0.3, 71], [0.8, 68], [3.3, 60]]);
+    expect(thinCurve(null)).toEqual([]);
+  });
+  it('says when calm is reached: the next 2 minutes average 5 beats under the average before', () => {
+    const c = curveFor(30, falling);
+    const pre = summarize(c).pre;
+    expect(pre).toBe(74);
+    expect(calmOf(c.curve, 10, pre, 30)).toBe(3.5); // the 2 minutes from minute 13.5 on average 66, five under 74
+    expect(summarize(c).calm).toBe(3.5);
+    expect(calmOf(c.curve, 10, null, 30)).toBeNull();
+    expect(calmOf(curveFor(30, () => 74).curve, 10, 74, 30)).toBeNull();
+  });
+  it('writes the numbers and the thin curve into the record of the session and reads them back as a row', async () => {
+    const s = sess('a', '2026-12-13T06:00:00.000Z', 20);
+    const db = fakeDb2([s]);
+    const r = await loadMedPuls(db, s, { call: async () => curveFor(30, falling), now: new Date('2026-12-13T09:00:00Z') });
+    expect(r.state).toBe('ok');
+    const stored = db.sess.get('a')[SESSION_FIELD];
+    expect(stored).toMatchObject({ v: 1, pre: 74, low: 62, post: 66, calm: 3.5, s: 30 });
+    expect(stored.c.length).toBeGreaterThan(30);
+    expect(JSON.stringify(stored).length).toBeLessThan(1500);
+    const row = rowOfSession(db.sess.get('a'));
+    expect(row).toMatchObject({ id: 'a', pre: 74, low: 62, lowAt: stored.lowAt, calm: 3.5, inSession: true });
+    expect(row.curve.length).toBeGreaterThan(30);
+  });
+  it('a device without the cache (a backup, the sync) shows the pulse and asks the watch nothing', async () => {
+    const s = sess('a', '2026-12-13T06:00:00.000Z', 20);
+    const first = fakeDb2([s]);
+    await loadMedPuls(first, s, { call: async () => curveFor(30, falling), now: new Date('2026-12-13T09:00:00Z') });
+    const fromBackup = JSON.parse(JSON.stringify(first.sess.get('a')));
+    const other = fakeDb2([fromBackup]); // no db.meta rows
+    expect((await readRows(other)).map((r) => r.id)).toEqual(['a']);
+    let calls = 0;
+    const r = await loadMedPuls(other, fromBackup, { call: async () => (calls++, curveFor(30)), now: new Date('2026-12-14T09:00:00Z') });
+    expect(r.state).toBe('ok');
+    expect(r.kept).toBe(true);
+    expect(r.curve.endMin).toBe(30);
+    expect(calls).toBe(0);
+  });
+  it('copies the rows of the device cache into the session records, once', async () => {
+    const s = sess('a', '2026-12-13T06:00:00.000Z', 20);
+    const db = fakeDb2([]);
+    await loadMedPuls(db, s, { call: async () => curveFor(30, falling), now: new Date('2026-12-13T09:00:00Z') }); // no record yet: kept in the cache only
+    expect(await backfillFromMeta(db)).toBe(0);
+    db.sess.set('a', s);
+    expect(await backfillFromMeta(db)).toBe(1);
+    expect(db.sess.get('a')[SESSION_FIELD].low).toBe(62);
+    expect(await backfillFromMeta(db)).toBe(0); // nothing changed
+  });
+  it('never writes a pulse into a session that does not exist', async () => {
+    const db = fakeDb2([]);
+    expect(await putOnSession(db, pulsRow(sess('x', '2026-12-13T06:00:00.000Z'), curveFor(30), new Date('2026-12-13T07:00:00Z')))).toBe(false);
+    expect(pulsOfRow({ id: 'x' })).toBeNull();
+    expect(rowOfSession({ id: 'x', puls: { low: null } })).toBeNull();
+  });
+  it('catches up on all sessions one by one, remembers a session without pulse and stops when the watch is out of reach', async () => {
+    const list = [sess('a', '2026-12-10T06:00:00.000Z'), sess('b', '2026-12-11T06:00:00.000Z'), sess('c', '2026-12-12T06:00:00.000Z')];
+    const db = fakeDb2(list);
+    const now = new Date('2026-12-20T09:00:00Z');
+    const steps = [];
+    const call = async (_s, { params }) => (params.start.startsWith('2026-12-11') ? { ok: true, curve: [], n: 0 } : curveFor(30, falling));
+    const r = await ensureAll(db, list, { call, now, onStep: (k, n) => steps.push([k, n]) });
+    expect(r).toMatchObject({ asked: 3, got: 2, none: 1, failed: 0 });
+    expect(steps).toEqual([[1, 3], [2, 3], [3, 3]]);
+    expect(db.sess.get('a')[SESSION_FIELD].low).toBe(62);
+    expect(db.sess.get('b')[SESSION_FIELD]).toBeUndefined();
+    expect(Object.keys(db.rows.get(TRIED_KEY).map)).toEqual(['b']);
+    // the next run asks for nothing: a and c have it, b was tried a moment ago
+    let calls = 0;
+    const again = await ensureAll(db, list, { call: async () => (calls++, curveFor(30)), now: new Date('2026-12-20T10:00:00Z') });
+    expect(again.asked).toBe(0);
+    expect(calls).toBe(0);
+    // 12 hours later b is asked for again; the watch is out of reach
+    const late = await ensureAll(db, list, { call: async () => { throw Object.assign(new Error('x'), { code: 'not_connected' }); }, now: new Date('2026-12-20T22:00:00Z') });
+    expect(late).toMatchObject({ asked: 1, failed: 1 });
   });
 });
