@@ -13,6 +13,8 @@
   import { liveQuery } from 'dexie';
   import { db } from '../lib/db.js';
   import { PACE_KEY, paceOf } from '../lib/pace.js';
+  import { loadActsLite } from '../lib/review/actdata.js';
+  import { tempoRides } from '../lib/review/werte.js';
   import { HOME_PLACE } from '../lib/know.js';
   import { heatLines } from '../lib/heat/heat.js';
   import { DREAMS_KEY, storeOf, newDream } from '../lib/dreams.js';
@@ -260,6 +262,11 @@
 
   // ---- your data (only read)
   const paceQ = liveQuery(async () => (await db.settings.get(PACE_KEY))?.value ?? null);
+  // «Passt die Tour zu mir?» reads the same rides as «Dein Tempo» and the ledger (tempoRides: Strava rides, the ledger, GPX rides), not only the GPX rides of the pace setting (Klicktest Tour-Reise 2.1, Noah 21.12.2026). Read only when a tour is open.
+  const fitRidesQ = liveQuery(async () => {
+    const [acts, entries, pace, trips] = await Promise.all([loadActsLite(db), db.kmBook.toArray(), db.settings.get(PACE_KEY), db.trips.toArray()]);
+    return tempoRides({ acts, entries, paceRides: pace?.value?.rides ?? [], trips });
+  });
   const homeQ = liveQuery(async () => (await db.settings.get(HOME_PLACE))?.value ?? null);
   const hideQ = liveQuery(async () => (await db.settings.get(HIDE_KEY))?.value ?? null);
   const saveQ = liveQuery(async () => (await db.settings.get(SAVE_KEY))?.value ?? null); // «Merkliste»: the tours kept with the star
@@ -796,7 +803,7 @@
       </section>
     {/if}
 
-    <PasstMir tour={open} rides={$paceQ?.rides ?? []} {pace} {today} formLine={level ? answerLine(level) : ''} hoursText={hoursText} />
+    <PasstMir tour={open} rides={$fitRidesQ ?? []} {pace} {today} formLine={level ? answerLine(level) : ''} hoursText={hoursText} />
 
     <!-- «Einkehr unterwegs» direkt unter «Passt die Tour zu mir?» (Noah 07.12.2026: «Ich sehe die Einkehr-Funktion nicht» — sie stand vier Bildschirme tief) -->
     <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={isOwn ? null : planTour} {planned} />
