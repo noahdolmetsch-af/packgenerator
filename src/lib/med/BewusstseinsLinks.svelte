@@ -59,7 +59,7 @@
       <h2 id="m-bs" class="h2">{BS_NAME}</h2>
       {@render list()}
       {#if timer}
-        <button type="button" class="btn hi go" onclick={startWith} data-bs-start><Play size={20} aria-hidden="true" />{t('Start with timer · {n} min', { n: timer.minutes })}</button>
+        <button type="button" class="btn go" onclick={startWith} data-bs-start><Play size={20} aria-hidden="true" />{t('Start with timer · {n} min', { n: timer.minutes })}</button>
         <p class="quiet">{t('Counts as a guided meditation; the end bell sounds when the app is open.')}</p>
       {/if}
     </section>
