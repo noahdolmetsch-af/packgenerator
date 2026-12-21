@@ -194,3 +194,24 @@ test('Heute: «Rückblick ausfüllen» and «Bist du gefahren?» with Ja · Nich
   await expect(imp.locator('li[data-row="ride"]').filter({ hasText: ASK.title })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('Touren: the card of a trip whose date passed asks «Bist du gefahren?» and «Ja» moves it to the finished trips', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page, context);
+  await page.goto('./#/trips');
+  await settle(page);
+  const planned = page.locator('section[data-planned]');
+  const more = planned.getByRole('button', { name: new RegExp(esc(T('All {n} planned trips', { n: 'X' })).replace('X', '\\d+')) });
+  if (await more.count()) await more.click();
+  const card = planned.locator(`article.pc[data-trip="${ASK.id}"]`);
+  await expect(card).toHaveCount(1);
+  await expect(card.locator('.tst')).toHaveAttribute('data-state', 'plan');
+  const yes = card.getByRole('button', { name: T('Yes|rode'), exact: true });
+  await expect(card.getByRole('button', { name: T('Not ridden|answer') })).toBeVisible();
+  expect((await yes.boundingBox()).height, 'tap target').toBeGreaterThanOrEqual((await tapMin(page)) - 0.5);
+  expect(await wide(page)).toBeLessThanOrEqual(0);
+  await yes.click();
+  await expect(planned.locator(`article.pc[data-trip="${ASK.id}"]`)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
