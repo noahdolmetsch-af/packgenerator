@@ -1,6 +1,6 @@
 # Gewicht-Diagramm: Die Datumsmarken überlappen nicht mehr
 
-PR folgt · 21.12.2026 · Auftrag: impeccable-Fund F-20 (21.12.2026), Noah «Freigeben» der Bilder am 21.12.2026
+PR 2588 · 21.12.2026 · Auftrag: impeccable-Fund F-20 (21.12.2026), Noah «Freigeben» der Bilder am 21.12.2026
 
 ### Was ist neu
 - **Unter dem Gewicht-Diagramm** liegen am Handy «23. Okt.» und die Monatsmarke «Nov» nicht mehr übereinander. Die Monatsmarke steht nur noch, wenn neben dem ersten und dem letzten Datum Platz ist (am Handy 22 % der Breite Abstand, am Computer wie bisher 12 %). Stelle: `dayLabels` in `src/pages/Weight.svelte`.
