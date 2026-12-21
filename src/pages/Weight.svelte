@@ -51,8 +51,10 @@
     const at = (i) => (n > 1 ? i / (n - 1) : 0.5);
     const out = new Map([[0, short(days[0])]]);
     const months = [];
+    // a month mark needs room next to the date labels at both ends: on a phone «23. Okt.» is about a fifth of the width wide (F-20, impeccable 21.12.2026)
+    const edge = phone.matches ? 0.22 : 0.12;
     days.forEach((d, i) => {
-      if (d.endsWith('-01') && i > 0 && at(i) > 0.12 && at(i) < 0.88) months.push(i);
+      if (d.endsWith('-01') && i > 0 && at(i) > edge && at(i) < 1 - edge) months.push(i);
     });
     const step = Math.max(1, Math.ceil(months.length / (phone.matches ? 1 : 4)));
     months.filter((_, k) => k % step === 0).forEach((i) => out.set(i, new Date(`${days[i]}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', month: 'short' })));

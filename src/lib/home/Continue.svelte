@@ -19,6 +19,7 @@
   import { db } from '../db.js';
   import { openRecording, rec } from '../spur/recorder.svelte.js';
   import { zurichTime } from '../spur/spur.js';
+  import { staleRide } from '../live/offenefahrt.js';
   import { begun, putAway, awayValue, lineKey, NOT_TODAY_KEY } from './weiter.js';
   import { t, tn } from '../i18n.svelte.js';
   import { TAB_NAMES } from '../tabs.js';
@@ -42,7 +43,8 @@
   // «Weiter, wo du warst» (Noah 23.11.2026 «1-5a»): on Today the line also takes you back to a running ride and to what you began
   // lately (a trip without a date, a debrief started); «Not today any more» puts the line away for the day on this device.
   const openQ = liveQuery(() => openRecording(db));
-  const ride = $derived(banner ? null : $openQ ?? null);
+  // a forgotten ride (old, or hardly a ride) is not offered here: it waits on the live page, where «Discard» leads (Klicktest 5.1)
+  const ride = $derived(banner ? null : staleRide($openQ, Date.now(), rec.on) ? null : $openQ ?? null);
   // a running ride says «running»; one put aside with «Pause until later» says so; one the app lost says it was not ended (Noah 17.12.2026)
   const rideLine = $derived(
     !ride ? '' : ride.parked && !rec.on ? t('Ride paused since {time}', { time: zurichTime(ride.parked) }) : rec.on || !(Number(ride.endAt) > 0) ? t('Ride running since {time}', { time: zurichTime(ride.startAt) }) : t('Ride not ended, last point {time}', { time: zurichTime(ride.endAt) }),

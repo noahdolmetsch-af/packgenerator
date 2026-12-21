@@ -116,20 +116,22 @@ for (const lang of ['en', 'de']) {
   });
 }
 
-test("a day ride: Pack everything, let's go lands on On the way with everything packed", async ({ page, context }, info) => {
+test("a day ride: the small link packs everything and the button leads on to On the way", async ({ page, context }, info) => {
   const T = tr('de');
   await start(page, context, info, 'de');
   const title = 'test_data_gtp_ Los';
   await newTrip(page, T, title);
   const go = page.locator('.trip-band .go');
-  // 0.182 (Klick-Rundgang H03): nothing packed yet, so the button says «Alles einpacken, los»
-  await expect(go).toHaveText(T("Pack everything, let's go"));
+  // Klicktest Tour-Reise 3.4: the big button leads to Pack; «Alles in einem Tipp abhaken» packs everything and stays (Undo), then the button leads on
+  await expect(go).toHaveText(T('Continue to Pack'));
   // v0.29.0: packing bag by bag is the "Pack" tab in the band.
   await expect(page.getByRole('navigation', { name: T('Steps of this trip') }).getByRole('link', { name: new RegExp(`^${T(BAR.pack)}`) })).toHaveAttribute('href', '#/pack?day');
   const before = await stored(page, title);
   expect(before.entries.some((e) => !e.packed)).toBe(true);
   expect(before.ready.some((r) => !r.itemId && !r.done)).toBe(true);
 
+  await page.locator('[data-pack-all]').click();
+  await expect(go).toHaveText(T('Continue to On the way'));
   await go.click();
   await expect(page).toHaveURL(/#\/ride/);
   await expect(page.getByText(title).first()).toBeVisible();

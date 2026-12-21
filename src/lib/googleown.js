@@ -13,6 +13,7 @@ import { call } from './health.js';
 import { localDay } from './localday.js';
 import { addDays } from './agenda.js';
 import { newNote } from './notes.js';
+import { isErrorReport } from './errorreport.js';
 import { t } from './i18n.svelte.js';
 import { isTestTrip, isArchived } from './testname.js';
 import { wearRows, wearItems } from './wear.js';
@@ -109,7 +110,7 @@ export function planNotes({ notes = [], tasks = [], known = [] }) {
   const out = { create: [], tick: [], done: [], rename: [], newNotes: [], remove: [] };
   for (const n of notes) {
     if (!n.gTask) {
-      if (n.status === 'open' && n.text?.trim()) out.create.push(n);
+      if (n.status === 'open' && n.text?.trim() && !isErrorReport(n.text)) out.create.push(n); // an error report is no task
       continue;
     }
     const task = taskById.get(n.gTask);
