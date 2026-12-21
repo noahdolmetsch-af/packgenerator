@@ -1,6 +1,6 @@
 # Eine geplante Tour zählt erst, wenn du sie gefahren bist
 
-PR folgt · 21.12.2026 · Auftrag: Noah «1b 2d 3a 4b» (Thread «Vergangene geplante Touren nachfragen»)
+PR 2615 · 21.12.2026 · Auftrag: Noah «1b 2d 3a 4b» (Thread «Vergangene geplante Touren nachfragen»)
 
 ## Was ist neu
 - Eine geplante Tour, deren letzter Tag vorbei ist, zählt **nirgends mehr als gefahren**, bis du «Ja» sagst (Rückblick, Jahresübersicht, Serien, Sportarten, Gipfelbuch, Rückblick-Liste).
