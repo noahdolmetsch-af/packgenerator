@@ -296,19 +296,20 @@ test('S4 new item, weigh, wardrobe, block, trip', async ({ page, context }, info
   // weigh: skip to the new item, 245 g
   await page.goto('./#/gear');
   await page.reload();
-  // Material aufräumen (Noah 23.11.2026): «Record weights» sits in the menu «…» (with the number of items without weight)
+  // changed on purpose (Noah «1-5a» 20.12.2026, Material einfacher Schritt 4): the menu «…» has one entry «Material in Ordnung
+  // bringen»; it asks for the missing weights first (the old window «Gewichte erfassen» stays at #/gear?tab=weigh)
   await openTools(page);
-  await page.locator('[data-gear-quick-item="weigh"]').click();
-  const weigh = page.locator('section.weigh');
+  await page.locator('[data-gear-quick-item="tidy"]').click();
+  const weigh = page.locator('[data-tidy-task="weight"]');
   const name = weigh.locator('.name');
   await expect(name).toBeVisible();
   for (let k = 0; k < 80 && (await name.textContent()).trim() !== NAME; k++) {
-    await weigh.getByRole('button', { name: T('Skip') }).click();
+    await weigh.locator('[data-tidy-later]').click();
     await page.waitForTimeout(60);
   }
   await expect(name).toHaveText(NAME);
-  await weigh.getByLabel(T('Weight in grams')).fill('245');
-  await weigh.getByRole('button', { name: T('Save & next') }).click();
+  await weigh.locator('[data-tidy-grams]').fill('245');
+  await weigh.getByRole('button', { name: T('Save and next') }).click();
   await expect.poll(async () => (await table(page, 'items')).find((i) => i.id === item.id).weightG).toBe(245);
 
   // wardrobe: "Noch einordnen" → outer, upper body
