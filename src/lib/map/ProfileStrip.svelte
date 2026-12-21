@@ -24,7 +24,8 @@
    * Touch: one finger scrolls the page up and down (touch-action pan-y) and moves sideways; two fingers zoom.
    */
   import { Plus, Minus, Maximize2, ScanLine, Link2, Droplet, Wrench, Utensils, Coffee, ShoppingBasket } from '@lucide/svelte';
-  import { nearStop } from './profilkarte.js';
+  import { nearStop, kmPointsOf, spotAt, stretchOf } from './profilkarte.js';
+  import MiniKarte from './MiniKarte.svelte';
   import { fineOf, slice, segments, heightAt, gradeAt, rangeOf, gainOf, nextTurn, niceTicks, minSpan, clampView, zoomView, panView, STEEPNESS } from './fineprofile.js';
   import { zoomFactor } from './zoomfactor.js';
   import { hhmm } from '../race/race.js';
@@ -53,7 +54,22 @@
     ride: rideOnOpen = false,
     stops = [],
     onstop = null,
+    // the small map in the corner (Noah 21.12.2026): { line, km, el } (el: the big map next to the profile); shown while
+    // the profile has a dot and the big map is not in view
+    peek = null,
   } = $props();
+
+  const peekPts = $derived(peek?.line?.length > 1 ? kmPointsOf(peek.line, peek.km ?? null) : []);
+  let mapSeen = $state(false);
+  $effect(() => {
+    const el = peek?.el;
+    if (!el || typeof IntersectionObserver === 'undefined') return void (mapSeen = false);
+    // «in view»: at least half of the big map on the screen
+    const io = new IntersectionObserver(([e]) => (mapSeen = e.intersectionRatio >= 0.5), { threshold: [0, 0.5, 1] });
+    io.observe(el);
+    return () => io.disconnect();
+  });
+  const peekSpot = $derived(peekPts.length && cursorKm != null && !mapSeen ? spotAt(peekPts, cursorKm) : null);
 
   // «Höhenprofil wird abgefahren» (Paket E, Idee 13): with `ride`, a dot rides the whole profile once when it appears
   const ride = createRide(rideOnOpen);
@@ -287,6 +303,7 @@
         onpointercancel={pup}
         data-profile-box
       >
+        {#if peekSpot}<MiniKarte pts={peekPts} spot={peekSpot} part={stretchOf(peekPts, view)} side={(cursorKm - vf) / Math.max(1e-6, vt - vf) > 0.5 ? 'left' : 'right'} />{/if}
         <svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true" style:clip-path={ride.running ? `inset(0 ${((1 - ride.p) * 100).toFixed(2)}% 0 0)` : null}>
           {#each kmTicks.ticks as k (k)}
             <line class="ps-grid" x1={x(k)} x2={x(k)} y1="0" y2={H} vector-effect="non-scaling-stroke" />

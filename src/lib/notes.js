@@ -9,6 +9,7 @@
  * It stays in the Inbox, and the debrief shows it under "Notes on the way" (tripNotes).
  */
 import { tripEnd } from './debrief.js';
+import { isErrorReport } from './errorreport.js';
 import { dayIndex } from './ride.js';
 
 /** Where a note was written, for the Inbox. */
@@ -28,6 +29,7 @@ const LEARN = /\b(next time|nächstes mal|naechstes mal|immer|always|never|nie|l
 
 /** A new note with what the app knows about the moment (answer: date, page, next trip, bike). */
 export function newNote({ text, photo = null, page = '', tripId = null, bikeId = null, day = null }, { id, now = new Date().toISOString() } = {}) {
+  if (isErrorReport(text)) ({ tripId, bikeId, day } = { tripId: null, bikeId: null, day: null });
   return { id, at: now, text: text.trim(), photo, page, tripId, bikeId, ...(day != null ? { day } : {}), status: 'open', to: null, sortedAt: null };
 }
 
@@ -49,10 +51,10 @@ export function rideContext(trips, today) {
  * → [{ key, at, day, text, noteId? }] oldest first; key is the suggestion id ("ride:…").
  */
 export function tripNotes(debrief, notes, tripId) {
-  const old = (debrief?.rideNotes ?? []).map((n, i) => ({ key: `ride:${i}`, at: n.at, day: n.day ?? 0, text: n.text }));
+  const old = (debrief?.rideNotes ?? []).filter((n) => !isErrorReport(n.text)).map((n, i) => ({ key: `ride:${i}`, at: n.at, day: n.day ?? 0, text: n.text }));
   const seen = new Set(old.map((n) => `${n.at}|${n.text}`));
   const fresh = notes
-    .filter((n) => n.tripId === tripId && n.day != null && !seen.has(`${n.at}|${n.text}`))
+    .filter((n) => n.tripId === tripId && n.day != null && !isErrorReport(n.text) && !seen.has(`${n.at}|${n.text}`))
     .map((n) => ({ key: `ride:${n.id}`, at: n.at, day: n.day, text: n.text, noteId: n.id, ...(n.debrief?.kind ? { kind: n.debrief.kind, itemId: n.debrief.itemId ?? null } : {}), ...(n.inputs ? { inputs: n.inputs } : {}) }));
   return [...old, ...fresh].sort((a, b) => (a.at ?? '').localeCompare(b.at ?? ''));
 }
