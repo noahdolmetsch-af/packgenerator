@@ -228,7 +228,7 @@
     <label class="tsel">
       <span class="pl">{t('Trip|compare')}</span>
       <select class="sel" value={trip ? String(trip.id) : ''} onchange={(e) => (tripId = e.currentTarget.value)} data-cmp-trip>
-        {#each past as tr (tr.id)}<option value={String(tr.id)}>{tr.name || dfmt(tr.startDate, { day: 'numeric', month: 'long', year: 'numeric' })}</option>{/each}
+        {#each past as tr (tr.id)}<option value={String(tr.id)}>{[tr.title || tr.name, dfmt(tr.startDate, { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' · ')}</option>{/each}
       </select>
     </label>
     {#if aroundRows.length}

@@ -74,3 +74,39 @@ test('Haken und Rhythmus: eine Fahrt über mehrere Tage ist nie «Minuten an ein
   await shot(page, info, 'minuten-pro-tag', page.locator('[data-best-long]'));
   expect(errors).toEqual([]);
 });
+
+/** Fictional units of one sport (a run every 3rd day over 6 months, 2 of the 3 weekdays favoured) */
+function laeufe() {
+  const activities = [];
+  const flowLog = [];
+  for (let i = 0; i < 180; i += 3) {
+    const day = addDays(TODAY, -i);
+    const id = `fx-r${i}`;
+    activities.push({ id, day, time: '07:00', start: `${day}T05:00:00.000Z`, name: 'Fictional', type: 'Run', kind: 'run', km: 8, hm: 40, movingS: 2700, hrAvg: 150 });
+    flowLog.push({ id: `fl-strava-${id}`, actId: 'run', day, at: `${day}T05:00:00.000Z`, n: 1, min: 45, via: 'strava', stravaId: id });
+  }
+  return { activities, flowLog };
+}
+
+test('Sportart-Seite: öffnet auf dem Jahr, übernimmt den Zeitraum aus dem Sportjahr und zeigt den Rhythmus', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page, context, './#/auswerten/sportjahr/run');
+  await put(page, laeufe());
+  await page.reload();
+  await ready(page);
+  // nobody chose yet: the year, not a week (on a Monday a week is one day)
+  await expect(page.locator('[data-sr-chart] h2')).toHaveText('Stunden pro Monat');
+  const rh = page.locator('[data-sr-rhythm]');
+  await expect(rh).toBeVisible();
+  await expect(rh.locator('[data-rh-perweek]')).toHaveText(/^2[,.]\d$|^2$/);
+  await expect(rh.locator('[data-rh-gap]')).toContainText('3 Tage');
+  await expect(rh.locator('[data-rh-days] .wd-c')).toHaveCount(7);
+  await shot(page, info, 'sportart-rhythmus', rh);
+  // the period chosen in the Sports year comes along
+  await page.evaluate(() => localStorage.setItem('pg.period.sportjahr', JSON.stringify({ mode: 'month' })));
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('[data-sr-chart] h2')).toHaveText('Stunden pro Tag');
+  expect(errors).toEqual([]);
+});
