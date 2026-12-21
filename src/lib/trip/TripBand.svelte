@@ -54,7 +54,7 @@
   // v0.47.1 (Noah a): edit (Plan only) turns date, duration, weather and bike into chips that change the value in place.
   // «Unterwegs · Tag 2 von 3» (Noah 24.11.2026 «1-5a»): stateWord names the state of a trip under way instead of «Geplant».
   // SN1: stateMore adds to the pill's extra («unterwegs, Tag 2 von 3»); stepText replaces «Schritt 3 von 4» in the bar.
-  let { trip, tab, kicker = '', compact = false, hint = '', action, aside = null, weighHint = true, edit = null, extra = null, stateMore = '', stateWord = '', stepText = '', note = false, quietPlan = false, ontemplate = null, below = null } = $props();
+  let { trip, tab, kicker = '', compact = false, hint = '', action, aside = null, weighHint = true, edit = null, extra = null, stateMore = '', stateWord = '', stepText = '', note = false, quietPlan = false, ontemplate = null, below = null, second = { label: t('Back to Trips'), href: '#/trips' } } = $props();
   // Impeccable 18.10.2026 (Planen 1): `below` is a snippet drawn right under the step bar (the core line of Plan)
 
   const itemsQ = liveQuery(() => db.items.toArray());
@@ -184,7 +184,7 @@
   <!-- L7: no button (the debrief before the last day): no empty bar at the bottom of a phone.
        v0.67.0 (kit): the one main button sits in the MainBar of the kit (bottom of a phone). -->
   {#if action || aside || hint}
-    <MainBar place="band" {aside} {hint} step={stepText || stepLine} stepHref={`#/trips/pfad?t=${encodeURIComponent(trip.id)}`} second={{ label: t('Back to Trips'), href: '#/trips' }}>{@render action?.()}</MainBar>
+    <MainBar place="band" {aside} {hint} step={stepText || stepLine} stepHref={`#/trips/pfad?t=${encodeURIComponent(trip.id)}`} {second}>{@render action?.()}</MainBar>
   {/if}
   <!-- v0.67.0 (kit, Ü1 a): the steps are the kit's StepBar, the same as on the interstitials. -->
   <!-- «Eine Tour, eine Seite» (UI-Ziele #5, 0.174): the four steps and «Auswertung» as the tabs of the one tour -->
