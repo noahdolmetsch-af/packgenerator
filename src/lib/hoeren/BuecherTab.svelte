@@ -9,7 +9,8 @@
    * «Hörbücher» on Hören as a big page (Noah 19.12.2026 «3a und weiter ausbauen»; 21.12.2026 «hörbücher ausbauen … riesige auswahl,
    * filtermöglichkeiten», answer «1-5a»): the whole free LibriVox shelf of the Internet Archive, played chapter by chapter in the player of Hören.
    * On top the search (title, author or voice) and the chosen filters as chips; then «Go on listening» and «My audiobooks»; then the filters
-   * (computer: a column left; phone: one closed line), the shelves by kind (only when nothing is filtered) and the list with «Load more»; at the
+   * (computer: a column left; phone: one closed line), the shelves by kind (only when nothing is filtered; a cover opens the book's window,
+   * BuchInfo) and the list with «Load more»; at the
    * end links to more free listening (ARD, SRF, Deutschlandfunk). Rules: katalog.js, buecher.js; the archive: katalog-api.js, buecher-api.js.
    * st: the state of Hören (stateOf); onput(next): saves it; this part offers the Undo.
    */
@@ -27,6 +28,7 @@
   import BookRow from './BookRow.svelte';
   import BuchKachel from './BuchKachel.svelte';
   import BuchFilter from './BuchFilter.svelte';
+  import BuchInfo from './BuchInfo.svelte';
   import { BOOKPOS_KEY, goingOn, isMyBook, withBook, cleanWords } from './buecher.js';
   import { PAGE_SHELVES, MORE_LINKS, artOf, langOf, sortOf, filtersOf, isFiltered, fitsLength, chipsOf, withoutChip } from './katalog.js';
   import { loadMore, catalogShelves } from './katalog-api.js';
@@ -116,6 +118,7 @@
     await onput(next);
     offerDone(text, () => onput(before));
   }
+  let info = $state.raw(null); // the book whose window is open (a tap on a cover)
   const star = (b, on) => change(withBook(st, b, on), on ? t('«{what}» is now under My audiobooks.', { what: b.title }) : t('«{what}» is no longer under My audiobooks.', { what: b.title }));
 
   const langName = $derived(f.lang === 'all' ? t('in all languages') : t('in {lang}', { lang: t(langOf(f.lang).name) }));
@@ -177,7 +180,7 @@
                 <Section title={t(artOf(id).name)} sub={t('Popular {lang}', { lang: langName })}>
                   {#snippet more()}<button type="button" class="all" onclick={() => setF({ ...f, art: id })} data-books-shelf-all={id}>{t('Show all')}</button>{/snippet}
                   <ul class="rail">
-                    {#each books as b (b.id)}<BuchKachel {b} at={atOf(b.id)} />{/each}
+                    {#each books as b (b.id)}<BuchKachel {b} onopen={(x) => (info = x)} />{/each}
                   </ul>
                 </Section>
               </div>
@@ -219,6 +222,8 @@
       {/each}
     </ul>
   </Section>
+
+  {#if info}<BuchInfo b={info} at={atOf(info.id)} mine={isMyBook(st, info.id)} onstar={star} onclose={() => (info = null)} />{/if}
 
   <p class="quiet">{t('Read by LibriVox volunteers, free of copyright, from the Internet Archive (archive.org). Only your search words go out.')}</p>
 </div>

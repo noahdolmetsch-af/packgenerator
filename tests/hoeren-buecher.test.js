@@ -1,7 +1,7 @@
 // Bereich: Kochen und Alltag
 // «Hören» › Hörbücher (Noah 19.12.2026 «3a und weiter ausbauen»): LibriVox über das Internet Archive, Kapitel für Kapitel im Player.
 import { describe, it, expect } from 'vitest';
-import { cleanWords, metaUrl, fileUrl, plain, minutesOf, bookFrom, booksFrom, secondsOf, chaptersFrom, chapterItems, startChapter, keepBookPos, goingOn, booksOf, isMyBook, withBook, hoursOf, MAX_BOOKS } from '../src/lib/hoeren/buecher.js';
+import { cleanWords, aboutFrom, metaUrl, fileUrl, plain, minutesOf, bookFrom, booksFrom, secondsOf, chaptersFrom, chapterItems, startChapter, keepBookPos, goingOn, booksOf, isMyBook, withBook, hoursOf, MAX_BOOKS } from '../src/lib/hoeren/buecher.js';
 import { stateOf } from '../src/lib/hoeren/hoeren.js';
 
 const meta = {
@@ -21,6 +21,10 @@ describe('the search words', () => {
     expect(cleanWords('a) OR collection:(x')).toBe('OR collection');
     expect(cleanWords('Grüne Hügel Afrikas')).toBe('Grüne Hügel Afrikas');
     expect(metaUrl('a b')).toBe('https://archive.org/metadata/a%20b');
+  });
+  it('reads the short text of a book without tags', () => {
+    expect(aboutFrom({ metadata: { description: 'LibriVox recording. <b>Read by A. Muster</b> &amp; friends.' } })).toBe('LibriVox recording. Read by A. Muster & friends.');
+    expect(aboutFrom({})).toBe('');
   });
 });
 

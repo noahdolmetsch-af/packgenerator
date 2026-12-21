@@ -33,7 +33,7 @@ const FOUND = [doc('erfundene_reise_um_die_welt_librivox', 'Erfundene Reise um d
 const KRIMI = [doc('erfundener_krimi_librivox', 'Der erfundene Fall', 'Agatha Beispiel', '3:05:00')];
 const PAGE2 = [doc('erfundene_zweite_seite_librivox', 'Die erfundene zweite Seite', 'Otto Muster', '1:00:00')];
 const files = (id) => ({
-  metadata: { identifier: id },
+  metadata: { identifier: id, description: 'LibriVox recording. <b>Gelesen von Erna Beispiel.</b> Eine erfundene Geschichte.' },
   files: [
     { name: `${id}_01_64kb.mp3`, title: 'Erstes Kapitel', length: '0:02', track: '1' },
     { name: `${id}_02_64kb.mp3`, title: 'Zweites Kapitel', length: '1:00', track: '2' },
@@ -137,7 +137,7 @@ test.describe('Hoeren Hoerbuecher', () => {
     await expect(page.locator('[data-books-mine] [data-book]')).toContainText('Erfundene Reise um die Welt');
   });
 
-  test('Filter Art und Laenge, Chip entfernt den Filter, Mehr laden, Regal spielt ab', async () => {
+  test('Filter Art und Laenge, Chip entfernt den Filter, Mehr laden, Regal oeffnet Buchfenster', async () => {
     await page.goto('./#/hoeren?tab=buecher');
     const all = page.locator('[data-books-all]');
     await expect(all.locator('[data-book]')).toHaveCount(2);
@@ -159,9 +159,20 @@ test.describe('Hoeren Hoerbuecher', () => {
     await expect(all).toContainText('Ein erfundenes Tagebuch');
     await page.locator('[data-books-reset]').click();
     await expect(all.locator('[data-book]')).toHaveCount(2);
-    // a cover on a shelf plays the book
+    // a cover on a shelf opens the book's window first (text and chapters); «Anhören» plays it
     await page.locator('[data-books-shelf="abenteuer"] [data-shelf-book="erfundene_bergfahrt_librivox"] button').click();
+    const info = page.locator('[data-book-info="erfundene_bergfahrt_librivox"]');
+    await expect(info).toBeVisible();
+    await expect(info.locator('[data-book-about]')).toContainText('Gelesen von Erna Beispiel');
+    await expect(info.locator('[data-book-info-list] [data-chapter]')).toHaveCount(3);
+    await expect(page.locator('[data-podcast-player]')).toHaveCount(0);
+    await info.locator('[data-book-info-play]').click();
     await expect(page.locator('[data-podcast-player]')).toContainText('Erstes Kapitel');
+    await info.locator('[data-book-info-star]').click();
+    await expect(info.locator('[data-book-info-star]')).toHaveAttribute('aria-pressed', 'true');
+    await info.locator('.vd-x').click();
+    await expect(info).toHaveCount(0);
+    await expect(page.locator('[data-books-mine] [data-book="erfundene_bergfahrt_librivox"]')).toBeVisible();
     await expect(page.locator('[data-books-shelf="abenteuer"] [data-shelf-book="erfundene_bergfahrt_librivox"]')).toHaveAttribute('data-on', '');
   });
 

@@ -1,47 +1,29 @@
 <script>
   /**
-   * «Hörbücher» big page: one book on a shelf (cover, title, author and length). A tap plays it in the player of Hören, from the chapter where
-   * you stopped (like «Listen» in a row); the round sign on the cover says so. b: { id, title, author, min }; at: the chapter you are at (or 0).
+   * «Hörbücher» big page: one book on a shelf (cover, title, author and length). A tap opens the book's window first (Noah 21.12.2026, card
+   * «Erst Kapitel und Info»: BuchInfo.svelte with text, chapters and «Listen»). The sign on the cover shows when it plays.
+   * b: { id, title, author, min }; onopen(b).
    */
-  import { Play, Pause, Loader } from '@lucide/svelte';
+  import { Play, Pause } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
-  import { pl, play } from './player.svelte.js';
+  import { pl } from './player.svelte.js';
   import { hoursOf } from './buecher.js';
-  import { bookItems } from './buecher-api.js';
   import Cover from './BuchCover.svelte';
 
-  let { b, at = 0 } = $props();
-  let busy = $state(false);
-  let failed = $state(false);
+  let { b, onopen } = $props();
   const on = $derived(pl.e?.book === b.id);
   const playing = $derived(on && pl.playing);
-
-  async function listen() {
-    if (on) return play(pl.e);
-    busy = true;
-    failed = false;
-    try {
-      const list = await bookItems(b);
-      if (!list.length) return (failed = true);
-      play(list[Math.min(Math.max(1, at || 1), list.length) - 1]);
-    } catch {
-      failed = true;
-    } finally {
-      busy = false;
-    }
-  }
 </script>
 
 <li class="kach" data-shelf-book={b.id} data-on={on ? '' : undefined}>
-  <button type="button" class="kb" onclick={listen} disabled={busy} aria-label={playing ? t('Pause «{what}»', { what: b.title }) : t('Listen to «{what}»', { what: b.title })} data-explain={t('Plays the audiobook here, from where you stopped; it goes on in the background')}>
+  <button type="button" class="kb" onclick={() => onopen(b)} aria-label={t('«{what}»: chapters and info', { what: b.title })} data-explain={t('Shows what the book is about and its chapters; «Listen» plays it')}>
     <span class="kc">
       <Cover id={b.id} size={120} />
-      <span class="kp" aria-hidden="true">{#if busy}<Loader size={16} />{:else if playing}<Pause size={16} />{:else}<Play size={16} />{/if}</span>
+      {#if on}<span class="kp" aria-hidden="true">{#if playing}<Pause size={16} />{:else}<Play size={16} />{/if}</span>{/if}
     </span>
     <b class="kt">{b.title}</b>
     <small class="ka">{[b.author, hoursOf(b.min)].filter(Boolean).join(' · ')}</small>
   </button>
-  {#if failed}<small class="bad" role="alert">{t('The chapters could not be loaded. Probably there is no connection.')}</small>{/if}
 </li>
 
 <style>
@@ -96,8 +78,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .ka,
-  .bad {
+  .ka {
     color: var(--ink-2);
     font-size: var(--fs-tiny);
   }

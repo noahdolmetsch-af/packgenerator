@@ -90,6 +90,9 @@ export function chaptersFrom(meta) {
     .filter((c) => c.url);
 }
 
+/** The short text about a book from the archive's metadata (LibriVox writes who reads it: «Read by …»). */
+export const aboutFrom = (meta) => plain(meta?.metadata?.description, 600);
+
 /**
  * The chapters as items of the player, chained: each knows the one after it (`after`), so the next starts by itself at the end.
  * show: the line under the title (already written: book and author).
