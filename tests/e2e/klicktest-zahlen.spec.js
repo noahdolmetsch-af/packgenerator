@@ -1,4 +1,4 @@
-// Bereich: Auswerten, Zahlen
+// Bereich: Auswerten und Analyse
 // Klicktest Auswerten live (Noah 21.12.2026 «alle reparaturen und vorschläge»): A6 keine Lauf-Karte auf der Velo-Seite, A7 Einheit über 12 Stunden,
 // A8 kein «Im Mittel» unter vier Wochen. Fiktive Daten; die Uhr steht auf Freitag 9. Oktober 2026, 09:00 (aktiv-fixture.js).
 // SHOTS=<Ordner> speichert Bilder (Handy 390 / Computer 1440).

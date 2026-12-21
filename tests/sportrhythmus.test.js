@@ -1,4 +1,4 @@
-// Bereich: Auswerten, Zahlen
+// Bereich: Auswerten und Analyse
 // «Rhythmus einer Sportart» (Klicktest 21.12.2026 B2): src/lib/flow/sportrhythmus.js. Fiktive Einheiten, Kalendertage.
 import { describe, it, expect } from 'vitest';
 import { rhythmOf, RHYTHM_MIN } from '../src/lib/flow/sportrhythmus.js';

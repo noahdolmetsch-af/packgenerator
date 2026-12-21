@@ -1,4 +1,4 @@
-// Bereich: Auswerten, Zahlen
+// Bereich: Auswerten und Analyse
 // Klicktest Auswerten live (Noah 21.12.2026 «alle reparaturen und vorschläge»): Funde A1, A4, A7, A8 (A5 sitzt in flowms.test.js: 100 Minuten sind 1.667 Stunden) an der gemeinsamen Stelle. Fiktive Daten, Kalendertage.
 import { describe, it, expect } from 'vitest';
 import { answerOf } from '../src/lib/fragen/fragen.js';
