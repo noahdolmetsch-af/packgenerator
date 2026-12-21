@@ -22,16 +22,14 @@ test('every page of the list ends with «Weiter zu» and its links lead to the p
     await expect(line, hash).toHaveCount(1, { timeout: 15_000 });
     await expect(line, hash).toContainText(/Weiter zu|Hängt zusammen mit/);
     // «Nichts doppelt» (Test «Gesamt-Navigation» 09.12.2026): a link that already stands in the path of the same line is not named again;
-    // the path and the line are drawn together, so the test reads both again until they agree (a page may still be changing from the one before)
-    const want = [];
+    // the path and the line are drawn together, so the test reads both again until they agree (a page may still be changing from the one before);
+    // addresses and names are read in the same step, so a line still drawing is read again (wobbly 20.12.2026, docs/wackelliste.md)
     await expect(async () => {
       const pathHrefs = await line.evaluate((el) => { const nav = el.closest('nav[data-pfadzeile]'); return nav ? [...nav.querySelectorAll(':scope > a')].map((a) => a.getAttribute('href')) : []; });
-      want.splice(0, want.length, ...ohneWeg(weiterOf(hash), pathHrefs.map((href) => ({ href }))));
-      const hrefs = await line.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-      expect(hrefs, hash).toEqual(want.map((w) => w.href));
+      const want = ohneWeg(weiterOf(hash), pathHrefs.map((href) => ({ href })));
+      const links = await line.locator('a').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href'), name: a.textContent.trim() })));
+      expect(links, hash).toEqual(want.map((w) => ({ href: w.href, name: T(w.label) })));
     }).toPass({ timeout: 10_000 });
-    const names = await line.locator('a').allTextContents();
-    expect(names.map((n) => n.trim()), hash).toEqual(want.map((w) => T(w.label)));
   }
 });
 

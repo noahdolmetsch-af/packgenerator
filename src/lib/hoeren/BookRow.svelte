@@ -9,6 +9,7 @@
   import Btn from '../ui/Btn.svelte';
   import ItemMenu from '../ui/ItemMenu.svelte';
   import { t } from '../i18n.svelte.js';
+  import { phone } from '../media.svelte.js';
   import { pl, play } from './player.svelte.js';
   import { clock } from './player.js';
   import { chapterItems, hoursOf } from './buecher.js';
@@ -47,7 +48,10 @@
     open = !open;
     if (open) await load();
   }
-  const label = $derived(playing ? t('Pause') : on ? t('Go on') : at > 1 ? t('Go on at chapter {n}', { n: at }) : t('Listen'));
+  // brought back after a new start (pl.restored): it still names the chapter, like before the start
+  // on the phone the row has room for a short word only (the chapter stands in the player and in «Chapters»): «Go on at chapter 12» was cut off
+  const goOnAt = (n) => (phone.matches ? t('Go on') : t('Go on at chapter {n}', { n }));
+  const label = $derived(playing ? t('Pause') : on && pl.restored && pl.e.chapter > 1 ? goOnAt(pl.e.chapter) : on ? t('Go on') : at > 1 ? goOnAt(at) : t('Listen'));
 </script>
 
 <li class="bk" data-book={b.id} data-on={on ? '' : undefined}>

@@ -18,7 +18,7 @@
  *   stand first in Podcasts while there are some; they also show when the directory cannot be reached (AufDemHandy.svelte, offline.js).
  * Content first: the page starts with the episodes (the player card only while an episode is on), help is the closed line at the end.
    */
-  import { untrack } from 'svelte';
+  import { untrack, onMount } from 'svelte';
   import { liveQuery } from 'dexie';
   import { Settings2, WifiOff, RefreshCw } from '@lucide/svelte';
   import { db } from '../lib/db.js';
@@ -37,6 +37,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     import EpisodeRow from '../lib/hoeren/EpisodeRow.svelte';
   import ThemenSheet from '../lib/hoeren/ThemenSheet.svelte';
   import PlayerCard from '../lib/hoeren/PlayerCard.svelte';
+  import { restoreLast } from '../lib/hoeren/player.svelte.js';
   import Stoebern from '../lib/hoeren/Stoebern.svelte';
   import RadioTab from '../lib/hoeren/RadioTab.svelte';
   import BuecherTab from '../lib/hoeren/BuecherTab.svelte';
@@ -49,6 +50,8 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   import { episodesFor, loadDeeper } from '../lib/hoeren/api.js';
 
   const today = localDay();
+  // «Weiterhören, wo ich war» (Noah 20.12.2026): what was on last comes back in the player card, paused at its place
+  onMount(() => void restoreLast());
   const stQ = liveQuery(async () => ({ v: (await db.settings.get(HOEREN_KEY))?.value ?? null }));
   const tripsQ = liveQuery(() => db.trips.toArray());
   const offQ = liveQuery(async () => (await db.meta.get(OFFLINE_KEY))?.value ?? null);

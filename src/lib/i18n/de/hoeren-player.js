@@ -34,4 +34,5 @@ export default {
   '«{what}» is no longer a favourite.': '«{what}» ist kein Favorit mehr.',
   'Favourite shows': 'Favoriten-Sendungen',
   'Play here': 'Hier abspielen',
+  'Where you stopped last time. Play goes on from here.': 'Hier hast du zuletzt aufgehört. «Abspielen» macht genau hier weiter.',
 };
