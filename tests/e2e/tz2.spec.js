@@ -28,7 +28,8 @@ const of = (test) => tables.trips.filter((x) => test(infos[x.id])).sort((a, b) =
 const DONE = of((i) => i.state === 'done' && !asksRide(i)).find((x) => x.entries?.length);
 const RATED = of((i) => i.state === 'rated').find((x) => x.entries?.length);
 const PLAN = of((i) => i.state === 'plan' && !i.early).find((x) => x.entries?.length && x.domain === 'bikepacking');
-const ASK = of(asksRide)[0];
+const ASKS = of(asksRide);
+const ASK = ASKS[0];
 
 async function start(page, context) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
@@ -168,11 +169,12 @@ test('Heute: «Rückblick ausfüllen» and «Bist du gefahren?» with Ja · Nich
   await expect(deb).toContainText(T('{title} ({date}): fill in the debrief · 2 min.', { title: 'X', date: 'Y' }).split('Y)')[1]);
   await expect(deb.getByRole('button', { name: T('Debrief'), exact: true })).toBeVisible();
   await expect(deb.getByRole('button', { name: T('All good') })).toBeVisible();
-  // the question: the newest trip whose date passed without an end
-  const ask = imp.locator('li[data-row="ride"]');
+  // the question (Noah 21.12.2026 «1b»): every trip whose date passed without an end asks, each with its own row; the newest first
+  const all = imp.locator('li[data-row="ride"]');
+  await expect(all).toHaveCount(ASKS.length);
+  const ask = all.filter({ hasText: ASK.title });
   await expect(ask).toHaveCount(1);
-  await expect(ask).toContainText(ASK.title);
-  await expect(ask.locator('.tst')).toHaveAttribute('data-state', 'done');
+  await expect(ask.locator('.tst')).toHaveAttribute('data-state', 'plan');
   const yes = ask.getByRole('button', { name: T('Yes|rode'), exact: true });
   const no = ask.getByRole('button', { name: T('Not ridden|answer') });
   for (const b of [yes, no]) expect((await b.boundingBox()).height, '44 px target').toBeGreaterThanOrEqual((await tapMin(page)) - 0.5);
@@ -183,5 +185,12 @@ test('Heute: «Rückblick ausfüllen» and «Bist du gefahren?» with Ja · Nich
   await expect(notice).toBeVisible();
   await notice.getByRole('button', { name: T('Undo') }).click();
   await expect(imp.locator('li[data-row="ride"]').filter({ hasText: ASK.title })).toHaveCount(1);
+  // «Different …» opens «How did it go?» with «Moved»; the new day plans the trip again, with Undo
+  await ask.getByRole('button', { name: T('Different …') }).click();
+  const sheet = page.locator('[data-frage-sheet]');
+  await expect(sheet).toBeVisible();
+  await sheet.locator('[data-frage-moved] input[type="date"]').fill('2026-10-20');
+  await sheet.locator('[data-frage-moved-go]').click();
+  await expect(imp.locator('li[data-row="ride"]').filter({ hasText: ASK.title })).toHaveCount(0);
   expect(errors).toEqual([]);
 });

@@ -40,7 +40,8 @@ export function tripOfSport(trip, key) {
   if (SPORT[key]?.area === 'bikepacking') return trip.sport === key || (key === 'cycling' && !trip.sport && !Array.isArray(trip.packs) && (!trip.domain || trip.domain === 'bikepacking'));
   return trip.domain === key || trip.sport === key;
 }
-const tripDone = (tr, today) => !!(tr.finished || tr.status === 'done' || tr.fromRide || (tr.startDate && addDays(tr.startDate, Math.max(1, Number(tr.days) || 1) - 1) < today));
+// a trip whose date passed does NOT count as done until «Yes» to «Did you ride?» (Noah 21.12.2026, tripstate.js); an uploaded ride of its own day shows up through the activities
+const tripDone = (tr, today) => !!(tr.finished || tr.status === 'done' || tr.fromRide);
 
 /**
  * The days a sport was done, oldest first, with a count per day: ticks of the activity (Aktiv), trip days

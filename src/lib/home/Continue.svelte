@@ -36,7 +36,7 @@
   const STEP_ICON = { plan: MapIcon, pack: Backpack, ride: Bike, debrief: NotebookPen };
 
   const done = (x) => debriefs.some((d) => d.tripId === x.id && d.status === 'done');
-  const lead = $derived(nextTrip(trips, today) ?? toDebrief(trips, debriefs, today)[0] ?? null);
+  const lead = $derived(nextTrip(trips, today) ?? toDebrief(trips, debriefs, today, rides)[0] ?? null);
   const step = $derived(lead && !sameAsCard(lead.id, cardId) ? stepOf(lead, today, { debriefDone: done(lead) }) : null);
   const eve = $derived(trips.find((x) => eveningBefore(x, today, hour)) ?? null);
   const leadState = $derived(lead ? tripStateInfo(lead, { debrief: debriefs.find((d) => d.tripId === lead.id) ?? null, rides, today }).state : null);

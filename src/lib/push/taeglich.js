@@ -12,6 +12,7 @@
  */
 import { remindDays, remindOf } from '../abfragen/erinnerung.js';
 import { addDays } from '../flow.js';
+import { asksOnMorning } from '../trip/fixed.js';
 
 export const DAILY = [
   {
@@ -84,6 +85,20 @@ export const DAILY = [
     url: '#/flow/act/meditation/muster',
     urlOn: (day, data) => (data?.pulsLinks && typeof data.pulsLinks[day] === 'string' ? data.pulsLinks[day] : null),
     skip: (day, data) => !(Array.isArray(data?.pulsDays) && data.pulsDays.includes(day)),
+  },
+  // «Bist du gefahren?» (Noah «1b» 21.12.2026, Thread «Vergangene geplante Touren nachfragen»): the morning after the last day of a planned trip that nobody ended, ONE quiet
+  // message that asks; the question itself stands on Heute (no louder asking after that, Noah «4b»). On from the start once push is on, off in the card «Täglich».
+  {
+    id: 'tourfrage',
+    kind: 'tourfrage',
+    rec: 'tourfrageRemind',
+    std: '08:00',
+    label: 'Trip question|daily',
+    hint: 'The morning after the last day of a planned trip (at the time you set, 8:00 at the start): did you ride? One tap on Today. Only when you have not answered yet.',
+    title: 'Did you ride?|reminder',
+    body: 'Your trip is over. Did you ride it? One tap.',
+    url: '#/',
+    skip: (day, data) => !asksOnMorning(data?.trips, day),
   },
   // «Wöchentlich» (Noah 13.12.2026 «1-5a», Teil 2c; «ja» 16.12.2026): Sunday 18:00, plan the next week. Not when «Woche planen» was finished for it
   // already (settings week.planned = the Monday of the planned week, read in push/client.js as `weekPlanned`)

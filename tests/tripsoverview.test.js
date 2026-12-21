@@ -32,16 +32,16 @@ describe('trips overview by state (v0.46.1, v0.125.0)', () => {
 
   it('planned: ended before it began first, then under way, soon and in planning', () => {
     expect(v.plan.map((r) => r.id).slice(0, 2)).toEqual(['early', 'riding']);
-    expect(v.plan.map((r) => r.id).slice(2).sort()).toEqual(['nodate', 'packed', 'plan']); // the inProgress order (drafts.js)
+    expect(v.plan.map((r) => r.id).slice(2).sort()).toEqual(['nodate', 'over', 'packed', 'plan']); // the inProgress order (drafts.js); «over»: the date passed, nobody said «Yes» (Noah 21.12.2026)
+    expect(v.plan.find((r) => r.id === 'over')).toMatchObject({ kind: 'ask', go: { label: 'Did you ride?' }, tstate: { state: 'plan', ask: true } });
     expect(v.plan.every((r) => r.tstate.state === 'plan')).toBe(true);
     expect(v.plan[0]).toMatchObject({ kind: 'replan', go: { label: 'Plan again' } });
   });
 
-  it('completed: the open debrief first, then the rest newest first, RIDDEN_SHOWN of them', () => {
-    expect(v.done[0]).toMatchObject({ id: 'over', kind: 'debrief', go: { label: 'Debrief', href: '#/debrief/over' } });
-    expect(v.done.slice(1).map((r) => r.id)).toEqual(['ride', 'old5', 'old4', 'old3', 'old2']);
-    expect(v.done.slice(1)).toHaveLength(RIDDEN_SHOWN);
-    expect(v.doneTotal).toBe(8);
+  it('completed: the trips that were ridden, newest first, RIDDEN_SHOWN of them (a trip whose date passed without «Yes» asks in «Planned»)', () => {
+    expect(v.done.map((r) => r.id)).toEqual(['ride', 'old5', 'old4', 'old3', 'old2']);
+    expect(v.done).toHaveLength(RIDDEN_SHOWN);
+    expect(v.doneTotal).toBe(7);
     const ride = v.done.find((r) => r.id === 'ride');
     expect(ride.go).toEqual({ label: 'Open|trip', href: '#/debrief/ride/r1' });
     expect(ride.tstate).toMatchObject({ state: 'done', source: 'gpx' });
@@ -51,7 +51,7 @@ describe('trips overview by state (v0.46.1, v0.125.0)', () => {
     expect(v.rated.map((r) => r.id)).toEqual(['rated6', 'rated5', 'rated4', 'rated3', 'rated2']);
     expect(v.rated[0].km).toBe(46);
     expect(v.ratedTotal).toBe(7);
-    expect(v.counts).toEqual({ plan: 5, done: 8, rated: 7, all: 20 });
+    expect(v.counts).toEqual({ plan: 6, done: 7, rated: 7, all: 20 });
     expect(v.empty).toBe(false);
   });
 
