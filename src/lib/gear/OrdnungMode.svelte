@@ -186,6 +186,8 @@
   {#if last}
     <p class="undo" role="status"><span>{last.text}</span><button type="button" class="btn sm" onclick={undo}><Undo2 size={16} aria-hidden="true" />{t('Undo')}</button></p>
   {/if}
+  <!-- Sackgassen-Wächter: the way on after tidying is packing: the building blocks, then a trip -->
+  <p class="next" data-als-naechstes>{t('Next:')} <a href="#/blocks">{t('Blocks|tab')}</a> · <a href="#/trips">{t('Trips|place')}</a></p>
 </section>
 
 <style>
@@ -270,6 +272,14 @@
     margin: 6px 0 0;
     color: var(--bad);
     font-size: var(--fs-small);
+  }
+  .next {
+    margin: 1rem 0 0;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .next a {
+    color: var(--ink-2);
   }
   .link {
     border: 0;
