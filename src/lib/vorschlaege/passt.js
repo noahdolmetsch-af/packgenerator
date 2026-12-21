@@ -15,6 +15,7 @@ import { kindOf } from '../bikekind.js';
 import { activeBikes } from '../bikeretire.js';
 import { hoursOf } from './regeln.js';
 import { anreiseOf, dayHours } from './anreise.js';
+import { sunTimes, offsetFor } from '../blockplan.js';
 
 /** The earliest start of a ride today (local hour) and the latest end without a sunset in the data. */
 export const EARLIEST_H = 7;
@@ -63,6 +64,23 @@ export function notDoableWhy(t, { level = null, win = null, pace = null, home = 
   if (level === 'rest') return { key: 'rest' };
   const f = freeFit(t, win, { pace, home, mode });
   return f && f.tone !== 'ok' ? { key: 'free', free: f.free, day: f.day, until: f.why } : null;
+}
+
+/**
+ * A weather-free stand-in for the weather core (Klicktest Tour-Reise 2.8, Noah 21.12.2026): the sunset is calculated for the home place,
+ * so «Doable today» also knows the window at 16:40 when no weather data is there (offline, or the weather service is out).
+ * → { offset, days: [{ date, set }] } for `days` days from today, or null without a place.
+ */
+export function localCore(home, now = Date.now(), days = 10) {
+  if (!Number.isFinite(home?.lat) || !Number.isFinite(home?.lon)) return null;
+  const offset = offsetFor(localDate(now)) * 60; // seconds, like the weather core
+  const out = [];
+  for (let i = 0; i < days; i++) {
+    const date = localDate(now + i * 864e5, offset);
+    const sun = sunTimes(date, home.lat, home.lon);
+    if (sun) out.push({ date, set: sun.set, rise: sun.rise });
+  }
+  return { offset, days: out, local: true };
 }
 
 /** The free window today. */
