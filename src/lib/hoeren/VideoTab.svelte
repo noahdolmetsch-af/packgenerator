@@ -308,6 +308,16 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
+  /* phone: the three buttons under the video keep their natural width and wrap to a second line instead of cutting
+     «Ganzer Bildschirm» (live test 21.12.2026, 390 px) */
+  @media (max-width: 719px) {
+    .sthead .rowacts {
+      flex-wrap: wrap;
+    }
+    .sthead .rowacts > :global(.btn) {
+      flex: 1 1 auto;
+    }
+  }
   .find {
     display: grid;
     gap: var(--sp-2);
