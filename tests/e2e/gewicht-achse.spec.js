@@ -1,3 +1,4 @@
+// Bereich: Auswerten und Analyse
 // Gewicht-Diagramm (impeccable-Fund F-20, 21.12.2026): the date labels under the weight chart never lie on top of each other.
 // First entry 23 Oct, last 21 Dec (made up): the 1st of November sits at 15 % of the width, too close to «23. Okt.» on a phone.
 import { test, expect } from './clock.js';
