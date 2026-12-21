@@ -8,3 +8,4 @@
 - Ein Schalter «Ausblenden» (mit Rückgängig) nimmt alle drei Orte weg; der Weg zurück steht unter Mehr › Links. Einstellung `med.bewusstseinsschule`.
 - Noahs YouTube-Playlist (ein Mix mehrerer Lehrer, nicht nur der Schule) bleibt seine eigene Playlist; sie kommt per Adresse mit Parametern `?playlist=…&name=…` einmal hinein (4c), sein Link steht nie im Repo.
 - Werbefrei: kein Werbeblocker im Player (YouTube-Regeln). Noah wollte den werbefreien Weg nicht prüfen lassen (21.12.2026 «nicht prüfen»).
+- Höhengrenze der Meditationsseite am Handy im Test `hobby-meditation.spec.js`: von 2200 auf 2600 px, weil die Karte die Seite von 2177 auf 2569 px macht (Noah «a» 21.12.2026 auf die Karte «Meditationsseite zu lang»; verworfen: kompaktere Karte mit Grenze 2400, Karte nur unter Mehr › Links).

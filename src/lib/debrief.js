@@ -20,6 +20,7 @@ import { NEVER_USED_MIN, gearKnown } from './neverused.js';
 import { domainOf, hasBike } from './domains.js';
 import { nameOf as listName } from './applists.js';
 import { localDay } from './localday.js';
+import { isErrorReport } from './errorreport.js';
 import { tripEnd } from './tripstate.js';
 import { alwaysKeep, weatherCounts, tripSource } from './learn.js';
 import { inStandard, isWorn } from './blocks2026.js';
@@ -237,6 +238,7 @@ export function suggestions(debrief, trip, items, learnings = [], templates = []
   // v0.19.2 (N10): the notes from the ride day can become learnings too.
   // v0.26.1 (Noah 19b): rideNotes may come from notes.js tripNotes (key per note; older ones ride:<index>).
   (debrief.rideNotes ?? []).forEach((n, i) => {
+    if (isErrorReport(n.text)) return;
     if (n.text?.trim()) out.push({ id: n.key ?? `ride:${i}`, group: 'learn', label: t('From the ride: "{rule}"', { rule: short(n.text.trim()) }), detail: t('Saved as a learning from {trip}.', { trip: trip.title }) });
   });
 
@@ -299,6 +301,7 @@ export function applyDebrief(debrief, trip, items, learnings, templates, ticked,
     }
   const notesOut = [];
   (debrief.rideNotes ?? []).forEach((n, i) => {
+    if (isErrorReport(n.text)) return;
     if (on.has(n.key ?? `ride:${i}`) && n.text?.trim()) {
       learn(n.text.trim(), 'Ride day');
       if (n.noteId) notesOut.push({ id: n.noteId, learningId: learnOut.at(-1).id });

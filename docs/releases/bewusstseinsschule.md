@@ -20,6 +20,8 @@ Auftrag: Noah 21.12.2026 «sinnvoll in meditations-bereich einbauen» und «und 
 - Keine neue Funktion im Katalog: die Zeile steht in `docs/app-stand.md`, das Suchwort bei «Mehr über Meditation».
 - Noahs YouTube-Playlist wird nicht in den Code geschrieben (öffentliches Repo, sein Link bleibt seiner): er fügt sie unter Meditation › Playlist › «+ Playlist» ein.
 
+- Die Höhengrenze der Meditationsseite am Handy im Test steigt von 2200 auf 2600 px (Noahs Ja auf einer Karte, 21.12.2026); der Test wird sonst nicht verändert.
+
 ## Entscheide (eigene Datei `docs/decisions/bewusstseinsschule.md`)
 - 21.12.2026: nur verlinken, drei Orte, ein Schalter zum Ausblenden.
 
