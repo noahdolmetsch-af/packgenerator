@@ -158,7 +158,7 @@
 
 {#snippet climbs()}
   {#if route.profile?.length > 1 || route.profileFine}
-    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} pick={climbTap} onclimbs={(l) => (climbList = l)} oncursor={route?.line?.length > 1 ? (k) => (profKm = k) : null} onstretch={(v) => (profView = v)} {stops} onstop={(st) => (hotStop = st)} {jump} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
+    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} pick={climbTap} onclimbs={(l) => (climbList = l)} oncursor={route?.line?.length > 1 ? (k) => (profKm = k) : null} onstretch={(v) => (profView = v)} {stops} onstop={(st) => (hotStop = st)} {jump} peek={route?.line?.length > 1 ? { line: route.line, km: route.km, el: mapEl } : null} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
   {/if}
 {/snippet}
 

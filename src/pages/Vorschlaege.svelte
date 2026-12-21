@@ -13,6 +13,8 @@
   import { liveQuery } from 'dexie';
   import { db } from '../lib/db.js';
   import { PACE_KEY, paceOf } from '../lib/pace.js';
+  import { loadActsLite } from '../lib/review/actdata.js';
+  import { tempoRides } from '../lib/review/werte.js';
   import { HOME_PLACE } from '../lib/know.js';
   import { heatLines } from '../lib/heat/heat.js';
   import { DREAMS_KEY, storeOf, newDream } from '../lib/dreams.js';
@@ -260,6 +262,11 @@
 
   // ---- your data (only read)
   const paceQ = liveQuery(async () => (await db.settings.get(PACE_KEY))?.value ?? null);
+  // «Passt die Tour zu mir?» reads the same rides as «Dein Tempo» and the ledger (tempoRides: Strava rides, the ledger, GPX rides), not only the GPX rides of the pace setting (Klicktest Tour-Reise 2.1, Noah 21.12.2026). Read only when a tour is open.
+  const fitRidesQ = liveQuery(async () => {
+    const [acts, entries, pace, trips] = await Promise.all([loadActsLite(db), db.kmBook.toArray(), db.settings.get(PACE_KEY), db.trips.toArray()]);
+    return tempoRides({ acts, entries, paceRides: pace?.value?.rides ?? [], trips });
+  });
   const homeQ = liveQuery(async () => (await db.settings.get(HOME_PLACE))?.value ?? null);
   const hideQ = liveQuery(async () => (await db.settings.get(HIDE_KEY))?.value ?? null);
   const saveQ = liveQuery(async () => (await db.settings.get(SAVE_KEY))?.value ?? null); // «Merkliste»: the tours kept with the star
@@ -561,6 +568,7 @@
   // the profile and the map show the same place in both directions (Noah 23.11.2026 «1-5a», idea B): the cursor of the profile
   // is the dot on the map, and a tap on the map moves the cursor
   let cursorKm = $state(null);
+  let vsMapEl = $state();
   let pview = $state(null);
   let picked = $state(null); // the steep piece in the list that is lit on the map and in the profile
   let pickedClimb = $state(null); // the climb of «Climbs» that is lit (one of the two at a time)
@@ -758,7 +766,7 @@
   {:else if open}
     <VeloHead crumbs={isOwn ? [{ label: t('Trips|place'), href: '#/trips' }] : [{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={open.title} here={open.title} sub={[kindLine(open), standText(open)].filter(Boolean).join(' · ')} />
     {#if note && phone.matches}<p class="ok" role="status" data-vs-note><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
-    <div class="map" data-vs-map>
+    <div class="map" data-vs-map bind:this={vsMapEl}>
       {#await import('../lib/spur/TourMap.svelte') then m}<m.default lines={[{ id: open.id, pts: open.line, n: 1, src: 'gpx' }]} marker={mark} height={420} strong onmap={onMapTap} light={lit} {focus} old={oldRuns} spots={mapSpots} label={t('Map of «{name}»: drag to move, pinch or wheel to zoom', { name: open.title })} />{:catch}{/await}
     </div>
     <div class="grounds" role="group" aria-label={t('Map ground')} data-vs-grounds>
@@ -795,7 +803,7 @@
       </section>
     {/if}
 
-    <PasstMir tour={open} rides={$paceQ?.rides ?? []} {pace} {today} formLine={level ? answerLine(level) : ''} hoursText={hoursText} />
+    <PasstMir tour={open} rides={$fitRidesQ ?? []} {pace} {today} formLine={level ? answerLine(level) : ''} hoursText={hoursText} />
 
     <!-- «Einkehr unterwegs» direkt unter «Passt die Tour zu mir?» (Noah 07.12.2026: «Ich sehe die Einkehr-Funktion nicht» — sie stand vier Bildschirme tief) -->
     <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={isOwn ? null : planTour} {planned} />
@@ -808,7 +816,7 @@
       <section class="ich-sec" aria-labelledby="vs-prof">
         <div class="ich-h"><div><h2 id="vs-prof">{t('Height and ground')}</h2><p class="ich-hs">{t('Tap the profile or the map: the dot shows the same place on both.')}</p></div></div>
         <div class="card pad prof">
-            <ProfileStrip profile={coarse} {fine} bind:cursorKm bind:view={pview} stops={profStops} />
+            <ProfileStrip profile={coarse} {fine} bind:cursorKm bind:view={pview} stops={profStops} peek={open?.line?.length > 1 ? { line: open.line, km: open.km, el: vsMapEl } : null} />
             <Untergrund cls={open.cls} />
             <Technik tour={open} onrec={isOwn ? (rec) => { if (!(ownRec?.id === open.id && ownRec.rec.ground === rec.ground)) ownRec = { id: open.id, rec }; } : null} />
           </div>

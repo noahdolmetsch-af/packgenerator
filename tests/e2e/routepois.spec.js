@@ -48,8 +48,10 @@ test('route card: search on tap, rows by km with OSM links, chips filter, the li
   expect(asked).toBe(0);
   await box.getByRole('button', { name: T('Search fountains and workshops') }).click();
   await expect(box.locator('.rp-list li')).toHaveCount(3);
-  expect(asked).toBe(1);
-  expect(decodeURIComponent(bodies[0].replace(/^data=/, ''))).toContain('around:250,');
+  // the fictional route is between 22.5 and 30 km long: it is asked in two pieces of about 15 km (SECTION_KM, Noah 21.12.2026,
+  // La Gloria 291 km gave no answer as one question); both pieces answer the same three places, the list keeps each once
+  expect(asked).toBe(2);
+  for (const b of bodies) expect(decodeURIComponent(b.replace(/^data=/, ''))).toContain('around:250,');
   await expect(box.getByText(T('{n} places within {m} m of the route', { n: 3, m: 250 }))).toBeVisible();
   const first = box.locator('.rp-list a').first();
   await expect(first).toHaveText(new RegExp(`^\\s*km \\d+(\\.\\d)? · ${T('Fountain|poi')} · test_data_gtp_ Dorfbrunnen\\s*$`));
@@ -94,7 +96,7 @@ test('route card: search on tap, rows by km with OSM links, chips filter, the li
   await page.reload();
   await expect(page.locator('.calm-pack')).toBeVisible();
   await expect(page.locator('section.rc [data-route-pois] .rp-list li')).toHaveCount(3);
-  expect(asked).toBe(1);
+  expect(asked).toBe(2); // still the two questions of before
   expect(errors).toEqual([]);
 });
 

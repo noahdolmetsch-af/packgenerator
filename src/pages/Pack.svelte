@@ -873,12 +873,12 @@
   }
   // Answer 4: accept everything with one click.
   const tickAllReady = () => change((t) => ({ ready: tickReady(t.ready) }));
-  // v0.24.1 (Noah 2a): a day ride skips the packing day: every item packed and the whole ready
-  // check in one write (packAll + tickReady, one Undo), then on to the ride day.
-  // v0.45.2 (Noah): the base check is no longer ticked here: it waits on the ride page as a reminder.
-  async function packAndGo() {
-    await change((t) => ({ entries: packAll(t.entries ?? []) }));
-    goRide();
+  // Klicktest Tour-Reise 3.4: «Everything in one tap» ticks the whole list but stays here; the band says how many and offers Undo
+  // in its own line (a toast would cover the big button on a phone). → how many were ticked.
+  async function packAllHere() {
+    const n = (trip.entries ?? []).filter((e) => !e.packed).length;
+    if (n) await change((t) => ({ entries: packAll(t.entries ?? []) }));
+    return n;
   }
   function goRide() {
     choose(trip.id);
@@ -1243,7 +1243,7 @@
       move: moveTo, remove: removeEntry, helperAdd, weatherAdd, weatherSkip, undo: undoLast, swap: swapAlt, undoRow, undoWx, swapWear, takeOff, goal: setGoal, lighter: swapLighter,
       apply: choices => change(cur => acceptReview(cur, items, choices)),
       edit: () => dialog = { trip }, newTrip: () => dialog = { trip: null },
-      pack: goPack, ride: goRide, packAndGo, end: endTrip,
+      pack: goPack, ride: goRide, packAllHere, end: endTrip,
       photo: () => shownPhoto = Math.max(0, gallery.findIndex(p => p.id === shot?.id)), compare: () => choosing = true, template: () => saveTpl = true, share: shareList, resetPacked,
       skip: () => change(() => ({ skipped: !trip.skipped })),
       // 0.161.0 (Noah H3a): only this switch hides a trip as a test, also a finished one (with Undo)

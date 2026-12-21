@@ -118,7 +118,6 @@ export const notBegun = (trip, today) => packingDay(trip, today) && !packedAll(t
  *   'go'     a link to href
  *   'add'    Plan with an empty list: add gear (opens «Add material»)
  *   'finish' Pack: finish packing (asks when something is missing, then the interstitial)
- *   'packgo' Plan of a bike day ride: everything packed in one tap, then On the way
  *   'start'  On the way, the first day not started yet: «Losfahren» (sets the start time; H06)
  *   'last'   On the way, last day: «Letzten Tag abschliessen» (a day ride: «Tour abschliessen»)
  *   'end'    a trip without a bike under way, on Pack: end it (asks before its last day)
@@ -157,9 +156,8 @@ export function mainStep(trip, today, tab, opts = {}) {
     return home;
   }
   if (tab === 'pack') return { kind: 'finish', label: 'Finish packing' };
-  // Klick-Rundgang 22.10.2026 H03: with nothing packed yet the one tap does the packing, so the button
-  // says so («Alles einpacken, los») instead of claiming «Alles gepackt»
-  if (tab === 'plan' && bike && isDayTrip(trip)) return { kind: 'packgo', label: es.some((e) => e.packed) ? "All packed, let's go" : "Pack everything, let's go" };
+  // Klicktest Tour-Reise 3.4 (Noah «einverstanden» 21.12.2026): the big button of a day ride leads to Pack like every other trip;
+  // «Everything in one tap» is a small link under the band (CalmPack) with Undo, so the list is seen before it is ticked off.
   return { kind: 'go', label: 'Continue to Pack', href: tabHref('pack', trip) };
 }
 
