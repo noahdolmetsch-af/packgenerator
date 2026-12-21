@@ -30,6 +30,7 @@ export function xText(t, v, ownName, key, cut) {
   if (key === 'strain') return t('a demanding day (above {v})', { v: v(cut) });
   if (key === 'eat') return t('eating well (above {v})', { v: v(cut) });
   if (key === 'late') return t('a late meal the evening before');
+  if (key === 'pulsdrop') return t('a pulse drop of more than {v} beats in meditation', { v: v(cut) });
   // own questions and activities keep the text the user typed (never through t())
   if (key.startsWith('own:')) return t('«{name}» above {v}', { name: ownName(key), v: v(cut) });
   if (key.startsWith('act:')) return ownName(key);
@@ -47,10 +48,11 @@ export const Y = {
   azm: 'your active zone minutes|insight',
   steps: 'your steps|insight',
   km: 'your bike km|insight',
+  pulsdrop: 'the pulse drop in meditation|insight',
 };
 
 /** The short name of a value in a lever line («Akku +1.6»). */
-export const SHORT = { battery: 'Battery|lever', mood: 'Mood|lever', sat: 'Satisfaction|lever', rhr: 'Resting pulse|lever', sleepH: 'Sleep|lever', sleepFelt: 'Sleep felt|lever', hrv: 'HRV|lever' };
+export const SHORT = { battery: 'Battery|lever', mood: 'Mood|lever', sat: 'Satisfaction|lever', rhr: 'Resting pulse|lever', sleepH: 'Sleep|lever', sleepFelt: 'Sleep felt|lever', hrv: 'HRV|lever', pulsdrop: 'Pulse drop|lever' };
 /** The unit that follows a difference in a lever line (hours have theirs from dauer()). */
 export const UNIT = { hrv: ' ms' };
 

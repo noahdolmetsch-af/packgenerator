@@ -7,10 +7,12 @@
    * Observation only: it says what the watch measured, never whether it was good.
    */
   import { RefreshCw } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
   import UhrPulsKurve from '../../home/UhrPulsKurve.svelte';
   import { db } from '../../db.js';
   import { call } from '../../health.js';
-  import { loadMedPuls, windowOfSession, dropOf, LEAD_MIN } from '../medpuls.js';
+  import { loadMedPuls, windowOfSession, dropOf, readRows, LEAD_MIN } from '../medpuls.js';
+  import { typicalCurve } from '../medpulsmuster.js';
   import { FITBIT_HASH } from '../../health/client.svelte.js';
   import { t } from '../../i18n.svelte.js';
 
@@ -30,6 +32,13 @@
     fetchPuls();
   });
 
+  // «Mit deiner typischen Kurve vergleichen» (Noah 21.12.2026 «3a»): the middle of your other sessions as a grey line, only on a tap (like «Mit letztem Mal vergleichen»)
+  const rowsQ = liveQuery(() => readRows(db).catch(() => []));
+  let compareOn = $state(false);
+  // the resting pulse of the watch on the day of the session, to read the numbers against (Noah 21.12.2026 «1b»: «Ruhepuls des Tages zum Vergleich»)
+  const restQ = $derived(sess?.day ? liveQuery(async () => Number((await db.healthDays.get(sess.day))?.restingHr) || null) : null);
+  const rest = $derived(restQ ? $restQ : null);
+  const typical = $derived(sess && $rowsQ ? typicalCurve($rowsQ, sess.id, { min: Number(sess.min) || null }) : null);
   const row = $derived(cur.state === 'ok' ? cur.row : null);
   const drop = $derived(row ? dropOf(row) : null);
   const errText = $derived(
@@ -54,6 +63,8 @@
         <div data-med-puls-tiefster><dt>{t('Lowest')}</dt><dd><b>{row.low}</b><small>{t('after {n} min', { n: Math.round(row.lowAt) })}</small></dd></div>
         {#if row.end != null}<div><dt>{t('At the end|pulse')}</dt><dd><b>{row.end}</b></dd></div>{/if}
         {#if row.post != null}<div><dt>{t('After the end')}</dt><dd><b>{row.post}</b></dd></div>{/if}
+        {#if row.calm != null}<div data-med-puls-calm><dt>{t('Calm after')}</dt><dd><b>{row.calm}</b><small>{t('min')}</small></dd></div>{/if}
+        {#if rest}<div data-med-puls-ruhepuls><dt>{t('Resting pulse of the day')}</dt><dd><b>{rest}</b></dd></div>{/if}
       </dl>
       {#if drop != null && drop > 0}
         <p class="sum" data-med-puls-satz>{t('The lowest pulse was {n} beats below the average before the start.', { n: drop })}</p>
@@ -61,7 +72,8 @@
         <p class="sum" data-med-puls-satz>{t('The lowest pulse was not below the average before the start.')}</p>
       {/if}
       {#if cur.curve}
-        <UhrPulsKurve curve={cur.curve.curve} avg={row.mean} endMin={cur.curve.endMin} startMin={LEAD_MIN} quiet tall />
+        <UhrPulsKurve curve={cur.curve.curve} avg={row.mean} endMin={cur.curve.endMin} startMin={LEAD_MIN} quiet tall compare={compareOn && typical ? { curve: typical.curve, endMin: typical.endMin, label: t('Your typical session') } : null} />
+        {#if typical}<p class="hint"><button type="button" class="lnk" aria-pressed={compareOn} onclick={() => (compareOn = !compareOn)} data-med-puls-typisch>{compareOn ? t('Hide your typical session') : t('Compare with your typical session')}</button></p>{/if}
       {/if}
       {#if row.post == null}<p class="hint" data-med-puls-spaeter>{t('The time after the end is still missing: the watch hands it over at the next sync.')} <button type="button" class="lnk" onclick={() => fetchPuls(true)}>{t('Check again|pulse')}</button></p>{/if}
     {:else if cur.state === 'none'}
@@ -97,8 +109,8 @@
   }
   .facts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-    gap: 8px 14px;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    gap: 8px 10px;
     margin: 0;
   }
   .facts dt {

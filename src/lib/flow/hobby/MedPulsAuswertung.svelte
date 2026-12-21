@@ -11,12 +11,16 @@
   import LineChart from '../../charts/LineChart.svelte';
   import { db } from '../../db.js';
   import { call } from '../../health.js';
-  import { readRows, withLow, overview, dropOf, dropBins, restingCompare, pendingSessions, loadMissing, MAX_PER_RUN } from '../medpuls.js';
+  import { readRows, withLow, overview, dropOf, dropBins, restingCompare, pendingSessions, loadMissing, autoEnsure, MAX_PER_RUN } from '../medpuls.js';
+  import { dropFactors, bestFactor, usualDrop, belowResting } from '../medpulsmuster.js';
+  import { WORD } from '../../auswerten/normal.js';
+  import { guidedOf } from '../../ruhe/gefuehrt.js';
+  import { tplName, artName, moodLabel } from './words.js';
   import { addDays } from '../../flow.js';
   import { dayShort } from '../words.js';
   import { t, tn, locale } from '../../i18n.svelte.js';
 
-  let { sessions = [], days = new Set(), today = '', base = '' } = $props();
+  let { sessions = [], days = new Set(), today = '', base = '', tpls = [], arts = [] } = $props();
 
   const SPAN = 365;
   const SHOWN = 40; // the newest sessions in the chart (the table has them all)
@@ -27,7 +31,8 @@
   const ids = $derived(new Set(sessions.map((s) => s.id)));
   const rows = $derived(($rowsQ ?? []).filter((r) => ids.has(r.id))); // the pulse of a session that was deleted does not count
   const from = $derived(addDays(today, -RESTING_DAYS + 1));
-  const healthQ = $derived(liveQuery(async () => (await db.healthDays.where('date').between(from, today, true, true).toArray()) ?? []));
+  // 12 months of the watch: the resting pulse comparison takes the last 90 days of them, «what helps» (sleep, HRV) and the usual drop the whole year
+  const healthQ = $derived(liveQuery(async () => (await db.healthDays.where('date').between(addDays(today, -364), today, true, true).toArray()) ?? []));
   const health = $derived($healthQ ?? []);
 
   const list = $derived(withLow(rows));
@@ -35,6 +40,19 @@
   const ov = $derived(overview(rows));
   const wann = $derived(dropBins(rows, (r) => new Date(r.at).getHours()));
   const rest = $derived(restingCompare(health, days, from, today, 5, (d) => addDays(d, -1)));
+  // «Was dir guttut» (Noah 21.12.2026 «3a»): what goes with a big fall of the pulse, your usual fall, and the lowest pulse against the resting pulse of the watch
+  const top = $derived(bestFactor(dropFactors({ rows, sessions, health })));
+  const lastDrop = $derived(list.length ? dropOf(list.at(-1)) : null);
+  const usual = $derived(usualDrop(rows, today, lastDrop));
+  const below = $derived(belowResting(rows, health));
+  const FACTOR = { exercise: 'By exercise', mood: 'By mood before', sleep: 'By the sleep of the night', hrv: 'By the HRV of the morning', weekday: 'Weekdays and weekend' };
+  const exName = (ex) => {
+    const x = tpls.find((y) => y.id === ex);
+    const g = guidedOf(ex);
+    return x ? tplName(x) : g ? t(g.name) : ex?.startsWith('art:') ? artName(arts.find((a) => a.id === ex.slice(4))) : ex;
+  };
+  const binName = (factor, id) =>
+    factor === 'exercise' ? exName(id) : factor === 'mood' ? moodLabel(id) : ({ short: t('under 6 h of sleep'), mid: t('6 h to 7 h 30 of sleep'), long: t('over 7 h 30 of sleep'), high: t('HRV above your middle'), low: t('HRV below your middle'), work: t('Monday to Friday'), free: t('Saturday and Sunday') })[id] ?? id;
   const pending = $derived(pendingSessions(sessions, rows, addDays(today, -SPAN), today));
 
   const href = (r) => `${base}/s/${encodeURIComponent(r.id)}`;
@@ -51,6 +69,20 @@
   const table = $derived({
     head: [t('Session'), t('Before the start'), t('Lowest'), t('Drop|pulse'), t('After the end')],
     rows: [...list].reverse().map((r) => ({ key: r.id, cells: [`${dayWhen(r)} · ${t('{n} min', { n: r.min ?? '–' })}`, r.pre == null ? '–' : String(r.pre), String(r.low), dropOf(r) == null ? '–' : String(dropOf(r)), r.post == null ? '–' : String(r.post)] })),
+  });
+
+  // «Nachtragen» (Noah 21.12.2026 «3a»): opening the patterns brings the pulse of every session up to date once, with its progress; the button below stays for what the watch had not handed over
+  let auto = $state(null); // { k, n } while the quiet run goes
+  let started = false;
+  $effect(() => {
+    if (started || !sessions.length) return;
+    started = true;
+    autoEnsure(db, $state.snapshot(sessions), { call, onStep: (k, n) => (auto = { k, n }) })
+      .then((r) => {
+        auto = null;
+        if (r) tick++;
+      })
+      .catch(() => (auto = null));
   });
 
   let run = $state(null); // { k, n } while asking; { got, none, failed, left } after
@@ -83,7 +115,9 @@
     </div>
   {/if}
 
-  {#if pending.length}
+  {#if auto}
+    <p class="hint" role="status" data-med-puls-nachtrag>{t('The pulse of your earlier sessions is being added: session {k} of {n} …', { k: auto.k, n: auto.n })}</p>
+  {:else if pending.length}
     <div class="card pad ask" data-med-puls-fehlt>
       <p>{tn(pending.length, 'The pulse of {n} session is not loaded yet.', 'The pulse of {n} sessions is not loaded yet.')}</p>
       <button type="button" class="btn" onclick={ask} disabled={busy} data-med-puls-laden><RefreshCw size={16} aria-hidden="true" />{busy && run?.k ? t('Session {k} of {n} …', { k: run.k, n: run.n }) : t('Load the pulse of the watch')}</button>
@@ -107,6 +141,20 @@
       <ul class="bins">
         {#each [...wann.length, ...wann.daytime] as b (b.id)}<li><span>{bin(b.id)}</span><b class="num">{signed(-b.drop)}</b><small>{tn(b.n, '{n} session', '{n} sessions')}</small></li>{/each}
       </ul>
+    </div>
+  {/if}
+
+  {#if top || usual || below}
+    <div class="card pad" data-med-puls-guttut>
+      <h3 class="h">{t('What helps your pulse fall')}</h3>
+      {#if top}
+        <p class="hint" data-med-puls-faktor={top.factor}>{t('Biggest difference: {factor}. Average drop of the lowest pulse below the average before the start; only groups with at least 3 sessions.', { factor: t(FACTOR[top.factor]) })}</p>
+        <ul class="bins">
+          {#each top.bins as b (b.id)}<li><span>{binName(top.factor, b.id)}</span><b class="num">{signed(-b.drop)}</b><small>{tn(b.n, '{n} session', '{n} sessions')}</small></li>{/each}
+        </ul>
+      {/if}
+      {#if usual}<p class="sum usu" data-med-puls-ueblich><b>{t('Pulse drop|usual')}</b> {t(WORD.range, { lo: one(usual.q1), hi: one(usual.q3) })} {t(WORD.days, { n: usual.n })}</p>{/if}
+      {#if below}<p class="sum" data-med-puls-unter-ruhepuls>{t('The lowest pulse lay on average {n} beats below the resting pulse of the watch on the same day ({m} sessions).', { n: one(below.diff), m: below.n })}</p>{/if}
     </div>
   {/if}
 
@@ -143,6 +191,9 @@
   }
   .sum b {
     color: var(--ink);
+  }
+  .usu b {
+    display: block;
   }
   .ask {
     display: grid;

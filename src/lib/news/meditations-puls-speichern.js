@@ -1,0 +1,42 @@
+// «Meditations-Puls speichern und auswerten» (Noah «1b 2a 3a 4b 5a» 21.12.2026, Thread «Meditations-Puls speichern und auswerten»)
+export default {
+  title: 'Your meditation pulse stays with you and shows in more places',
+  lead: 'The pulse of every meditation is now saved in the session itself, so it is in your backup and on both devices. It shows in more places and says what helps it fall.',
+  points: [
+    { text: 'The log shows «Pulse 72 → 41» and a tiny curve for each session', go: { href: '#/flow/act/meditation/log?view=list', where: 'Meditation › Log › List: behind each session with a pulse.' } },
+    { text: 'Patterns: «What helps your pulse fall» (exercise, mood, sleep, HRV, weekday) and your usual drop', go: { href: '#/flow/act/meditation/muster', where: 'Meditation › When it goes deepest › «Pulse and meditation».' } },
+    { text: 'The morning after a meditation whose pulse is not in yet, one message says it can be looked at (switch off in Reminders on the phone)', go: { href: '#/me/push', where: 'Me › Reminders on the phone › Everyday life › «Meditation pulse».' } },
+  ],
+  small: [
+    { box: 'new', text: 'On the page of a session: «Calm after» and your resting pulse of the day, and a tap compares it with your typical session', go: { href: '#/flow/act/meditation/log?view=list', where: 'Open a session from the log: the card «Pulse».' } },
+    { box: 'new', text: 'Yesterday on Today, the week and the review of a period say the pulse in one line', go: { href: '#/flow/act/meditation/rueckblick' } },
+    { box: 'new', text: 'Pulse drop in meditation is a value in «Connections»', go: { href: '#/me/insights' } },
+  ],
+  test: [
+    'Open Meditation › Log › List: sessions with a pulse show «Pulse 72 → 41» and a small curve.',
+    'Open a session from the log: the card «Pulse» has «Calm after» and, under the chart, «Compare with your typical session».',
+    'Open Meditation › When it goes deepest: «What helps your pulse fall» appears once there are enough sessions.',
+    'Open Me › Reminders on the phone › Everyday life: the switch «Meditation pulse» is on and can be switched off.',
+  ],
+  since: [],
+  ohneBild: 'The message shows on the phone, outside the app; the places in the app are shown in the pictures of the pull request (390, 1440×800 and 1440×900).',
+  de: {
+    'Your meditation pulse stays with you and shows in more places': 'Dein Meditations-Puls bleibt bei dir und steht an mehr Stellen',
+    'The pulse of every meditation is now saved in the session itself, so it is in your backup and on both devices. It shows in more places and says what helps it fall.': 'Der Puls jeder Meditation wird jetzt in der Sitzung selbst gespeichert, also in deinem Backup und auf beiden Geräten. Er steht an mehr Stellen und zeigt, was ihn sinken lässt.',
+    'The log shows «Pulse 72 → 41» and a tiny curve for each session': 'Das Protokoll zeigt bei jeder Sitzung «Puls 72 → 41» und eine kleine Kurve',
+    'Meditation › Log › List: behind each session with a pulse.': 'Meditation › Protokoll › Liste: hinter jeder Sitzung mit Puls.',
+    'On the page of a session: «Calm after» and your resting pulse of the day, and a tap compares it with your typical session': 'Auf der Seite einer Sitzung: «Ruhe nach» und dein Ruhepuls des Tages, und ein Tipp vergleicht sie mit deiner typischen Sitzung',
+    'Open a session from the log: the card «Pulse».': 'Öffne eine Sitzung aus dem Protokoll: die Karte «Puls».',
+    'Patterns: «What helps your pulse fall» (exercise, mood, sleep, HRV, weekday) and your usual drop': 'Muster: «Was deinen Puls sinken lässt» (Übung, Stimmung, Schlaf, HFV, Wochentag) und dein üblicher Abfall',
+    'Meditation › When it goes deepest › «Pulse and meditation».': 'Meditation › Wann es am tiefsten geht › «Puls und Meditation».',
+    'The morning after a meditation whose pulse is not in yet, one message says it can be looked at (switch off in Reminders on the phone)': 'Am Morgen nach einer Meditation, deren Puls noch fehlt, sagt eine Mitteilung, dass er jetzt angesehen werden kann (ausschalten in Erinnerungen aufs Handy)',
+    'Me › Reminders on the phone › Everyday life › «Meditation pulse».': 'Ich › Erinnerungen aufs Handy › Alltag › «Meditations-Puls».',
+    'Yesterday on Today, the week and the review of a period say the pulse in one line': 'Gestern auf Heute, die Woche und der Rückblick eines Zeitraums nennen den Puls in einer Zeile',
+    'Pulse drop in meditation is a value in «Connections»': 'Der Puls-Abfall in der Meditation ist ein Wert in den «Zusammenhängen»',
+    'Open Meditation › Log › List: sessions with a pulse show «Pulse 72 → 41» and a small curve.': 'Öffne Meditation › Protokoll › Liste: Sitzungen mit Puls zeigen «Puls 72 → 41» und eine kleine Kurve.',
+    'Open a session from the log: the card «Pulse» has «Calm after» and, under the chart, «Compare with your typical session».': 'Öffne eine Sitzung aus dem Protokoll: Die Karte «Puls» hat «Ruhe nach» und unter dem Diagramm «Mit deiner typischen Sitzung vergleichen».',
+    'Open Meditation › When it goes deepest: «What helps your pulse fall» appears once there are enough sessions.': 'Öffne Meditation › Wann es am tiefsten geht: «Was deinen Puls sinken lässt» erscheint, sobald es genug Sitzungen gibt.',
+    'Open Me › Reminders on the phone › Everyday life: the switch «Meditation pulse» is on and can be switched off.': 'Öffne Ich › Erinnerungen aufs Handy › Alltag: Der Schalter «Meditations-Puls» ist an und lässt sich ausschalten.',
+    'The message shows on the phone, outside the app; the places in the app are shown in the pictures of the pull request (390, 1440×800 and 1440×900).': 'Die Mitteilung erscheint auf dem Handy, ausserhalb der App; die Stellen in der App zeigen die Bilder des PR (390, 1440×800 und 1440×900).',
+  },
+};
