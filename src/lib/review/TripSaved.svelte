@@ -450,6 +450,8 @@
               </ul>
             {:else}
               <div class="hero"><span class="tp-okdot" aria-hidden="true"><Check size={16} /></span><h2 id="sv-h">{t('Done. Good trip!')}</h2>{#if offer}<span class="hmore"><MoreActions title={trip.title ?? ''} label={t('More for {what}', { what: trip.title ?? '' })} actions={[{ name: t('Save as a template'), explain: t('Your next day ride then starts with New → Plan a trip → From template.'), icon: BookmarkPlus, run: () => (tplOpen = true) }]} /></span>{/if}</div>
+              <!-- Klicktest Tour-Reise 6.4: the next trip is one line right under «Done», not only at the end of a long page -->
+              {#if next}<p class="nextline" data-next-line><span>{t('Next: {name}, {day}', { name: next.title, day: next.startDate ? longDay(next.startDate) : t('date open') })}</span><a class="btn btn-link" href="#/pack" onclick={() => openTrip(next.id)}>{t('See the packing list')}</a></p>{/if}
               {#if tplOpen}<TemplateOffer {trip} name={keepName} />{/if}
               {#if !tplOpen && (canKeep || tpl)}
                 <p class="tplline" data-tpl-line>
@@ -1559,4 +1561,5 @@
   .rv-ic.unused {
     background: var(--warn-soft);
   }
+  .nextline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; color: var(--ink-2); font-size: var(--fs-small); }
 </style>
