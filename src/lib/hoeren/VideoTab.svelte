@@ -25,10 +25,12 @@
   import YtSection from './YtSection.svelte';
   import { pl, toggle } from './player.svelte.js';
   import { ytOf, looksLikeYoutube, newVideo, withVideo, withVideoRenamed, withoutVideo, ytStage, podStage, videoTopics } from './videos.js';
-  import { asVideo } from './yt-api.js';
+  import { asVideo, hash36 } from './yt-api.js';
   import { topicVideos } from './videos-api.js';
   import { termFromHash } from './ytthemen.js';
   import { watchOf } from './favoriten.js';
+  import { qs, loadQueue, dropNext } from './queue.svelte.js';
+  import { nextOf, fromVideo } from './queue.js';
 
   let { st, onput, hash = '', forYou = null } = $props();
   const mine = $derived(st.videos ?? []);
@@ -55,6 +57,22 @@
     if (!v) return;
     watched = id;
     untrack(() => watch(ytStage(v)));
+  });
+
+  // from «Als Nächstes» (#/hoeren?tab=videos&next=<qid>): that video plays on top and leaves the list
+  let nexted = '';
+  $effect(() => {
+    const qid = nextOf(hash);
+    if (!qid || qid === nexted) return;
+    nexted = qid;
+    untrack(() =>
+      loadQueue().then(() => {
+        const q = qs.list.find((x) => x.qid === qid && x.kind === 'video');
+        if (!q) return;
+        watch({ ...ytStage({ id: `q-${hash36(qid)}`, title: q.title, video: q.v.video, list: q.v.list }), show: q.sub });
+        dropNext(qid, { quiet: true });
+      }),
+    );
   });
 
   // the sections: a word from the address (the tour, the bike care: «More in Hören ›») first, «For you», the topics of Hören, bike care
@@ -189,6 +207,7 @@
               show={kindOf(v)}
               on={stage?.id === v.id}
               onwatch={() => watch(ytStage(v))}
+              next={v.video ? fromVideo(v) : null}
               verbs={{ rename: () => (renaming = v), remove: () => change(withoutVideo(st, v.id), t('«{what}» is no longer under My videos.', { what: v.title })) }}
             />
           {/each}

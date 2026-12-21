@@ -9,13 +9,15 @@
    * e: the episode (hoeren.js episodeFrom); mark: 'saved' | 'heard' | 'hidden' | undefined; today: 'YYYY-MM-DD'; onmark(e, mark | null); fav: is its show a favourite; onfav(e, on);
    * kept: is it on this phone.
    */
-  import { Headphones, ExternalLink, Bookmark, BookmarkCheck, Check, EyeOff, Play, Pause, Star, Download, Smartphone } from '@lucide/svelte';
+  import { Headphones, ExternalLink, Bookmark, BookmarkCheck, Check, EyeOff, Play, Pause, Star, Download, Smartphone, ListPlus, ListCheck } from '@lucide/svelte';
   import Btn from '../ui/Btn.svelte';
   import MoreActions from '../ui/MoreActions.svelte';
   import { t, tn } from '../i18n.svelte.js';
   import { daysSince, lengthOf } from './hoeren.js';
 
   import { pl, play } from './player.svelte.js';
+  import { qs, loadQueue, toggleNext } from './queue.svelte.js';
+  import { fromItem } from './queue.js';
   import { keepOffline, dropOffline, restoreOffline, canKeep } from './offline.js';
   import { offerDone } from '../ui/rename.svelte.js';
 
@@ -44,6 +46,9 @@
     if (d < 70) return tn(Math.round(d / 7), '{n} week ago|episode', '{n} weeks ago|episode');
     return tn(Math.round(d / 30), '{n} month ago|episode', '{n} months ago|episode');
   });
+  loadQueue();
+  const nextQ = $derived(e.audio ? fromItem(e) : null);
+  const inNext = $derived(!!nextQ && qs.list.some((x) => x.qid === nextQ.qid));
 </script>
 
 <li class="srow ep" class:on data-episode={e.id} data-on={on ? '' : undefined}>
@@ -67,6 +72,8 @@
       title={e.title}
       label={t('More for «{what}»', { what: e.title })}
       actions={[
+        // «Als Nächstes» (Noah 20.12.2026 «4a»)
+        ...(nextQ ? [inNext ? { name: t('In «Next up»'), explain: t('Takes it out of «Next up»'), icon: ListCheck, run: () => toggleNext(nextQ), current: true } : { name: t('Next up|add'), explain: t('Puts it at the end of «Next up»'), icon: ListPlus, run: () => toggleNext(nextQ) }] : []),
         ...(e.audio ? [{ name: t('Podcast app'), explain: t('Opens the episode in your podcast app'), icon: ExternalLink, run: () => globalThis.open(e.link, '_blank', 'noopener,noreferrer') }] : []),
         ...(e.audio && kept ? [{ name: t('On this phone'), explain: t('Takes it off this phone again'), icon: Smartphone, run: unkeep, current: true }] : []),
         ...(e.audio && !kept && saving < 0 && canKeep() ? [{ name: t('Save to phone'), explain: t('Keeps it on this phone, to listen without the internet'), icon: Download, run: keep }] : []),

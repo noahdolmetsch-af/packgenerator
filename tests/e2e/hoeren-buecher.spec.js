@@ -94,7 +94,7 @@ test.describe('Hoeren Hoerbuecher', () => {
     await expect(page.locator('[data-books-going] [data-book="erfundene_bergfahrt_librivox"]')).toBeVisible();
     // the chapter list: each chapter plays on its own
     await book.locator('[data-book-chapters]').click();
-    await book.locator('[data-book-list] [data-chapter="3"] button').click();
+    await book.locator('[data-book-list] [data-chapter="3"] [data-chapter-play]').click();
     await expect(card.locator('[data-podcast-chapter]')).toHaveText('Kapitel 3 von 3');
     await expect.poll(() => keptChapter(page, 'erfundene_bergfahrt_librivox')).toBe(3);
     // after a new start the row offers to go on at chapter 3

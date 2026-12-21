@@ -8,6 +8,8 @@
   import { Play, Star } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
   import { thumbSrc, lengthText } from './yt-api.js';
+  import NextButton from './NextButton.svelte';
+  import { fromVideo } from './queue.js';
 
   let { x, on = false, kept = false, onwatch, onkeep } = $props();
   let broken = $state(false);
@@ -25,7 +27,10 @@
     <button type="button" class="tt" onclick={onwatch} tabindex="-1"><b>{x.title}</b></button>
     <small>{[x.channel, day].filter(Boolean).join(' · ')}</small>
   </div>
+  <span class="acts">
   <button type="button" class="favstar" class:is={kept} onclick={() => onkeep(!kept)} aria-pressed={kept} aria-label={kept ? t('«{what}» is under My videos. Tap to remove.', { what: x.title }) : t('Keep «{what}» under My videos', { what: x.title })} data-explain={kept ? t('Under My videos. Tap to remove.') : t('Keeps the video under «My videos»')} data-yt-keep><Star size={20} fill={kept ? 'currentColor' : 'none'} aria-hidden="true" /></button>
+  <NextButton q={fromVideo(x)} />
+  </span>
 </li>
 
 <style>
@@ -98,13 +103,18 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
+  .acts {
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    padding: var(--sp-1);
+  }
   .favstar {
     display: grid;
     place-items: center;
     align-self: start;
     width: var(--tap-sq);
     height: var(--tap-sq);
-    margin: var(--sp-1);
     border: 0;
     border-radius: 50%;
     background: transparent;
