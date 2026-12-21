@@ -493,7 +493,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
 {#snippet filterTools()}
   <div class="tools">
     <Seg full={false} label={t('Period')} value={yearSel ? '' : mode} options={PERIODS} onchange={(v) => ((yearSel = ''), (mode = v))} />
-    <StateChips value={st} counts={stCounts} onchange={(v) => (st = v)} />
+    <StateChips value={st} counts={stCounts} onchange={async (v) => { st = v; if (v !== 'all') { /* Klicktest Tour-Reise 6.3: the chip shows the trips it names, the list opens and comes into view */ packOpen = true; await tick(); document.getElementById('trips-done')?.scrollIntoView({ block: 'start' }); } }} />
   </div>
   {#if tours.saved.length}
     <div class="mine" role="group" aria-label={t('My filters')} data-my-filters>
