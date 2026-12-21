@@ -49,6 +49,8 @@
     untrack(() => onitems?.(list));
   });
   const count = $derived(countKinds(items));
+  // Noah 21.12.2026 (live test, La Gloria): 18 of 19 pieces without an answer read «Nichts gefunden» and «ein Teil»; say how many km
+  const missingKm = $derived(cache?.partial && cache?.pieces ? Math.max(1, Math.round(((trip?.route?.km ?? 0) * cache.partial) / cache.pieces)) : 0);
   const shown = $derived((items ?? []).filter((p) => kinds.includes(p.kind)));
   const visible = $derived(all ? shown : shown.slice(0, FIRST));
   const options = $derived([
@@ -69,7 +71,7 @@
     try {
       const r = await loadPois(db, $state.snapshot(trip), { ...(fetcher ? { fetcher } : {}), force });
       failed = !!r?.error;
-      if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, items: r.items, cut: r.cut, partial: r.partial };
+      if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, items: r.items, cut: r.cut, partial: r.partial, pieces: r.pieces };
     } finally {
       busy = false;
     }
@@ -99,7 +101,7 @@
     {/if}
   {:else}
     <p class="rp-count num" aria-live="polite">
-      {items.length ? tn(items.length, '{n} place within {m} m of the route', '{n} places within {m} m of the route', { m: AROUND_M }) : t('Nothing found within {m} m of the route.', { m: AROUND_M })}
+      {items.length ? tn(items.length, '{n} place within {m} m of the route', '{n} places within {m} m of the route', { m: AROUND_M }) : cache.partial ? t('Nothing found so far within {m} m of the route.', { m: AROUND_M }) : t('Nothing found within {m} m of the route.', { m: AROUND_M })}
       {#if cache.cut}<span> · {t('the first {n} shown', { n: MAX_POIS })}</span>{/if}
     </p>
     {#if items.length}
@@ -134,7 +136,7 @@
       {/if}
     {/if}
     {#if cache.partial && !failed}
-      <p class="rp-warn" role="status" data-rp-partial>{t('The map service did not answer for part of the route: places may be missing there.')} <button type="button" class="btn btn-link sm" onclick={() => search(true)} disabled={busy}>{t('Search again')}</button></p>
+      <p class="rp-warn" role="status" data-rp-partial>{missingKm ? t('The map service did not answer for {miss} of {total} km of the route: places may be missing there. The app asks again the next time you open the tour.', { miss: num(missingKm), total: num(Math.round(trip?.route?.km ?? 0)) }) : t('The map service did not answer for part of the route: places may be missing there.')} <button type="button" class="btn btn-link sm" onclick={() => search(true)} disabled={busy}>{t('Search again')}</button></p>
     {/if}
     {#if failed}
       <p class="rp-warn" role="alert">{online ? t('Could not refresh; the list is from {when}.', { when: when(cache.fetchedAt) }) : t('Offline: the list is from {when}.', { when: when(cache.fetchedAt) })}</p>
