@@ -51,6 +51,8 @@ test('Put gear in order: weigh with Undo, later, then still there', async ({ pag
   // the line under the search starts the same helper
   await page.locator('[data-gear-weigh]').click();
   await expect(page.locator('section[data-tidy]')).toBeVisible();
+  // the end of the helper names the way on (Sackgassen-Waechter): the building blocks, then a trip
+  await expect(page.locator('section[data-tidy] [data-als-naechstes]')).toContainText('Bausteine');
   // a link to a view of Material (here: Bewaehrt) leaves the helper and shows that view
   await page.evaluate(() => { location.hash = '#/gear?view=proven'; });
   await expect(page.locator('section[data-tidy]')).toHaveCount(0);
