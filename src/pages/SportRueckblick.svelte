@@ -30,6 +30,7 @@
   import { training, windowOf, prevWindow, buckets, grainOf, lastYearLine } from '../lib/flow/sportjahr.js';
   import { rueckblick, quellen, bestwerte } from '../lib/flow/rueckblick.js';
   import { rhythmOf } from '../lib/flow/sportrhythmus.js';
+  import HakenWirkung from '../lib/auswerten/HakenWirkung.svelte';
   import { actName } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
@@ -189,6 +190,8 @@
       </div>
     </section>
   {/if}
+
+  {#if d}<HakenWirkung {sport} />{/if}
 
   <!-- the course over the last months does not depend on the period above -->
   {#if d}<SportVerlauf rows={sportRows} z2top={zones.bounds?.[1] ?? null} bounds={zones.bounds ?? null} {today} />{/if}
