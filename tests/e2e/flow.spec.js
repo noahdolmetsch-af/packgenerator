@@ -83,8 +83,8 @@ for (const lang of ['en', 'de']) {
     const steps = page.getByRole('navigation', { name: T('Steps of this trip') });
     await expect(steps.getByRole('link')).toHaveText([T(BAR.plan), T(BAR.pack), T(BAR.ride), T(BAR.debrief), T(BAR.analysis)].map((n) => new RegExp(`^${esc(n)}`)));
     const go = page.locator('.trip-band .go');
-    // 0.182 (Klick-Rundgang H03): nothing packed yet, so the button says «Alles einpacken, los»
-    await expect(go).toContainText(T("Pack everything, let's go"));
+    // Klicktest Tour-Reise 3.4: the big button of a day ride leads to Pack like on every trip
+    await expect(go).toContainText(T('Continue to Pack'));
     await fits('Plan');
     await steps.getByRole('link', { name: new RegExp(`^${esc(T(BAR.pack))}`) }).click();
 
