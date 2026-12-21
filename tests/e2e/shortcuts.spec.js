@@ -71,9 +71,11 @@ for (const lang of ['de', 'en']) {
     // v0.24.1 (Noah 2a): a day ride packs everything and ticks the ready check in one tap, then
     // goes to On the way; packing bag by bag stays as the "Pack" tab (v0.29.0).
     const go = page.locator('.trip-band .go');
-    // 0.182 (Klick-Rundgang H03): nothing packed yet, so the button says «Alles einpacken, los»
-    await expect(go).toContainText(T("Pack everything, let's go"));
+    // Klicktest Tour-Reise 3.4: the big button leads to Pack; «Alles in einem Tipp abhaken» is a small link, then the button leads on to On the way
+    await expect(go).toContainText(T('Continue to Pack'));
     await expect(page.getByRole('navigation', { name: T('Steps of this trip') }).getByRole('link', { name: new RegExp(`^${T(BAR.pack)}`) })).toBeVisible();
+    await click(page.locator('[data-pack-all]'));
+    await expect(go).toContainText(T('Continue to On the way'));
     await click(go);
     await expect(page).toHaveURL(/#\/ride/);
 
@@ -93,7 +95,9 @@ for (const lang of ['de', 'en']) {
     await expect(page.locator('.celebrate.small')).toContainText(T('Debrief saved'));
     // v0.24.1: 8 clicks; v0.29.0: 7; v0.30.0: 6; 0.182: 8 (New, Plan a trip, Create, Pack everything, Start riding,
     // Finish the trip, End the trip (asked: the ride just started), All good).
-    expect(clicks, 'a whole day ride in at most 8 clicks').toBeLessThanOrEqual(8);
+    // Klicktest Tour-Reise 3.4 (Noah 21.12.2026): «Alles in einem Tipp abhaken» and «Weiter zu Unterwegs» are two taps where one button did both: 9.
+    // The price is on purpose (the list is seen before it is ticked off); the budget is the new, counted way, no tap more.
+    expect(clicks, 'a whole day ride in at most 9 clicks').toBeLessThanOrEqual(9);
     info.annotations.push({ type: 'clicks', description: String(clicks) });
     expect(errors).toEqual([]);
   });

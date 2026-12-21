@@ -118,3 +118,33 @@ test('route card: the map service fails, a plain message and a retry', async ({ 
   await expect(box.locator('.rp-list li')).toHaveCount(3);
   await expect(box.getByRole('alert')).toHaveCount(0);
 });
+
+// Noah 21.12.2026 (live test with his data, La Gloria): 18 of 19 pieces got no answer and the card said «Nichts gefunden» and
+// «für einen Teil der Strecke». A piece without an answer: the card names the km without an answer and offers «Nochmals suchen».
+test('route card: a piece without an answer, the card names the km and searches again', async ({ page, context }) => {
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  const seen = [];
+  let fix = false;
+  await page.route(/overpass/, (route) => {
+    const q = route.request().postData() ?? '';
+    if (!seen.includes(q)) seen.push(q);
+    // the second piece gets no answer from any server until «Nochmals suchen»
+    if (!fix && seen.indexOf(q) === 1) return route.fulfill({ status: 504, body: 'busy' });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ANSWER) });
+  });
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./');
+  await importAndSettle(page, FIX);
+  await page.evaluate(() => localStorage.setItem('pack.currentTrip', 'test_data_gtp_trip26'));
+  await page.goto('./#/pack');
+  await page.reload();
+  const box = page.locator('section.rc [data-route-pois]');
+  await box.getByRole('button', { name: T('Search fountains and workshops') }).click();
+  const line = box.locator('[data-rp-partial]');
+  // two pieces, one without an answer: half of the 135 km of the trip
+  await expect(line).toContainText(T('The map service did not answer for {miss} of {total} km of the route: places may be missing there. The app asks again the next time you open the tour.', { miss: 68, total: 135 }));
+  fix = true;
+  await line.getByRole('button', { name: T('Search again') }).click();
+  await expect(line).toHaveCount(0);
+  await expect(box.locator('.rp-list li')).toHaveCount(3);
+});

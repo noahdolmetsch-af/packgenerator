@@ -153,8 +153,14 @@ test('notes, gear and past trips: the same counts everywhere', async ({ page, co
   await expect(page.locator('.page-sub')).toContainText(wish === 1 ? T('{n} wish', { n: wish }) : T('{n} wishes', { n: wish }));
   await page.goto('./#/gear?view=all');
   await page.getByLabel(T('More for Gear')).click();
-  const weighGear = num(await page.locator('.gmenu button').filter({ hasText: T('Record weights') }).locator('.badge').textContent());
-  expect(weighToday, `Today "Weigh" (${weighToday}) vs Gear "Record weights" (${weighGear})`).toBe(weighGear);
+  // changed on purpose (Noah «1-5a» 20.12.2026, Material einfacher Schritt 4): «Record weights» is part of the helper «Put gear in order»;
+  // its badge counts weights AND categories, so the number to compare is «{n} without weight» in the line of the helper
+  await page.locator('[data-gear-quick-item="tidy"]').click();
+  const counts = page.locator('[data-tidy-counts]');
+  await expect(counts).toBeVisible();
+  const withoutWeight = (await counts.textContent()).match(new RegExp(T('{n} without weight', { n: '(\\d+)' })));
+  const weighGear = withoutWeight ? Number(withoutWeight[1]) : 0;
+  expect(weighToday, `Today "Weigh" (${weighToday}) vs Gear "Put gear in order": ${await counts.textContent()}`).toBe(weighGear);
 
   // Today's "Last 12 months" vs the Rückblick page (v0.49.0 R1: #/review leads to its part «Letzte 12 Monate»)
   await page.goto('./#/');

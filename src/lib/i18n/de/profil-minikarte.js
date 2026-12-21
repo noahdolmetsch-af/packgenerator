@@ -2,4 +2,6 @@
 export default {
   'Small map: the dot shows the place of the profile on the route': 'Kleine Karte: Der Punkt zeigt die Stelle des Profils auf der Strecke',
   'The map service did not answer for part of the route: places may be missing there.': 'Für einen Teil der Strecke hat der Kartendienst nicht geantwortet: Dort können Orte fehlen.',
+  'The map service did not answer for {miss} of {total} km of the route: places may be missing there. The app asks again the next time you open the tour.': 'Für {miss} von {total} km der Strecke hat der Kartendienst nicht geantwortet: Dort können Orte fehlen. Die App fragt beim nächsten Öffnen der Tour nochmals.',
+  'Nothing found so far within {m} m of the route.': 'Bis jetzt nichts gefunden bis {m} m neben der Strecke.',
 };

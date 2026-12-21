@@ -63,9 +63,35 @@ jobs:
           fi
           echo "go=true" >> "$GITHUB_OUTPUT"
 
-  e2e-part:
+  # 21.12.2026 (Noah «b ja», «priorisiert»): the app is built ONCE here; the parts download it. Before, every part built inside the webServer
+  # of Playwright (limit 300 s) and on a slow runner some parts never started (3 of 4 nights lost parts). No container: the build needs none.
+  # Back to the old way: set the repository variable NACHT_EIN_BAU to «aus» (Settings › Secrets and variables › Actions › Variables).
+  build:
     needs: guard
-    if: needs.guard.outputs.go == 'true'
+    if: needs.guard.outputs.go == 'true' && vars.NACHT_EIN_BAU != 'aus'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history: scripts/news.mjs numbers versions by the order of merges
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-dist
+          path: dist
+          retention-days: 1
+          if-no-files-found: error
+
+  e2e-part:
+    needs: [guard, build]
+    # !cancelled(): a part also runs when the shared build job is skipped or failed (then it builds for itself, the old way)
+    if: ${{ !cancelled() && needs.guard.outputs.go == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # The tag must match @playwright/test in package.json (tests/ci-image.test.js).
@@ -91,6 +117,21 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # 21.12.2026 (Noah «b ja»): the app is built once in the job «build»; every part takes that build. Without it (job skipped or failed,
+      # or the variable NACHT_EIN_BAU is «aus») the part builds for itself in the webServer of playwright.config.js, the old way.
+      - uses: actions/download-artifact@v8
+        if: vars.NACHT_EIN_BAU != 'aus'
+        continue-on-error: true
+        with:
+          name: app-dist
+          path: dist
+      - run: |
+          if [ -f dist/index.html ]; then
+            echo "E2E_PREBUILT=1" >> "$GITHUB_ENV"
+            echo "Shared build found: this part only starts the preview server."
+          else
+            echo "No shared build: this part builds for itself."
+          fi
       - run: npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/7
         env:
           E2E_SKIP_GESAMTTEST: '1' # its own job below
@@ -119,8 +160,9 @@ jobs:
 
   # v0.45.1: the Gesamttest with the big fictional data set (tests/e2e/gesamttest, 700 items).
   gesamttest:
-    needs: guard
-    if: needs.guard.outputs.go == 'true'
+    needs: [guard, build]
+    # !cancelled(): a part also runs when the shared build job is skipped or failed (then it builds for itself, the old way)
+    if: ${{ !cancelled() && needs.guard.outputs.go == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
@@ -146,6 +188,21 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # 21.12.2026 (Noah «b ja»): the app is built once in the job «build»; every part takes that build. Without it (job skipped or failed,
+      # or the variable NACHT_EIN_BAU is «aus») the part builds for itself in the webServer of playwright.config.js, the old way.
+      - uses: actions/download-artifact@v8
+        if: vars.NACHT_EIN_BAU != 'aus'
+        continue-on-error: true
+        with:
+          name: app-dist
+          path: dist
+      - run: |
+          if [ -f dist/index.html ]; then
+            echo "E2E_PREBUILT=1" >> "$GITHUB_ENV"
+            echo "Shared build found: this part only starts the preview server."
+          else
+            echo "No shared build: this part builds for itself."
+          fi
       - run: npx playwright test tests/e2e/gesamttest --project=${{ matrix.project }} --shard=${{ matrix.shard }}/6
       - if: always()
         run: node scripts/test-summary.mjs pw-report.json "gesamttest ${{ matrix.project }} ${{ matrix.shard }}" rot-gesamttest-${{ matrix.project }}-${{ matrix.shard }}.txt wackel-gesamttest-${{ matrix.project }}-${{ matrix.shard }}.txt
@@ -174,8 +231,9 @@ jobs:
   # one piece in part 1: about an hour of work. Now these tests are cut out of the 7 parts (E2E_SKIP_AUSPROBIEREN) and run as
   # their own 3 parts per project. No limit of a test was raised and no test was loosened: all 85 still tap their lines.
   ausprobieren:
-    needs: guard
-    if: needs.guard.outputs.go == 'true'
+    needs: [guard, build]
+    # !cancelled(): a part also runs when the shared build job is skipped or failed (then it builds for itself, the old way)
+    if: ${{ !cancelled() && needs.guard.outputs.go == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container:
@@ -198,6 +256,21 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # 21.12.2026 (Noah «b ja»): the app is built once in the job «build»; every part takes that build. Without it (job skipped or failed,
+      # or the variable NACHT_EIN_BAU is «aus») the part builds for itself in the webServer of playwright.config.js, the old way.
+      - uses: actions/download-artifact@v8
+        if: vars.NACHT_EIN_BAU != 'aus'
+        continue-on-error: true
+        with:
+          name: app-dist
+          path: dist
+      - run: |
+          if [ -f dist/index.html ]; then
+            echo "E2E_PREBUILT=1" >> "$GITHUB_ENV"
+            echo "Shared build found: this part only starts the preview server."
+          else
+            echo "No shared build: this part builds for itself."
+          fi
       - run: npx playwright test tests/e2e/ausprobieren.spec.js --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3
         env:
           E2E_SKIP_GESAMTTEST: '1'
