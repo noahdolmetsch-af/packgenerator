@@ -1,0 +1,22 @@
+// «Hören»: mehr Folgen und mehr Quellen (Noah 21.12.2026, Antworten auf die fünf Karten)
+export default {
+  'Shows more episodes of this topic below': 'Zeigt darunter mehr Folgen zu diesem Thema',
+  'These are all new episodes of this topic.': 'Das sind alle neuen Folgen zu diesem Thema.',
+  'All episodes of the show': 'Alle Folgen der Sendung',
+  'Opens «{what}» with all its episodes': 'Öffnet «{what}» mit allen Folgen',
+  'Asks the directory again': 'Fragt das Verzeichnis nochmals',
+  'The directory lists no episode of this show right now.': 'Das Verzeichnis zeigt gerade keine Folge dieser Sendung.',
+  'Shows more episodes of this show': 'Zeigt mehr Folgen dieser Sendung',
+  'These are the newest 200 episodes the directory lists.': 'Das sind die neusten 200 Folgen, die das Verzeichnis kennt.',
+  'Favourite show': 'Lieblingssendung',
+  'Make a favourite': 'Als Favorit merken',
+  'Search all podcasts': 'Alle Podcasts durchsuchen',
+  'Searches the whole free Apple Podcasts directory; only the word goes out': 'Durchsucht das ganze freie Verzeichnis von Apple Podcasts; nur das Wort geht hinaus',
+  'Results for «{what}»': 'Treffer für «{what}»',
+  'Close search': 'Suche schliessen',
+  'Removes the results': 'Nimmt die Treffer weg',
+  'The directory could not be reached. Probably there is no connection right now.': 'Das Verzeichnis war nicht erreichbar. Wahrscheinlich gibt es gerade keine Verbindung.',
+  'Nothing found. Try another word.': 'Nichts gefunden. Versuche ein anderes Wort.',
+  'Shows': 'Sendungen',
+  'Episodes': 'Folgen',
+};

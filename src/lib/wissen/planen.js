@@ -51,4 +51,5 @@ export default {
   'f.noteattach': 'Keep the web page of the campsite offline before you leave: the valley without signal is exactly where you need the opening hours.',
   'f.noteremind': 'Remind after the next trip, not on a date: «new brake pads» comes back exactly when the bike is dirty anyway.',
   'f.rundefuermich': 'Start with 60 km and look at the forest share and the sunset line first: in December a round of 80 km with 1500 m up is often dark before you are back.',
+  'f.flug': 'Fly it the evening before: you see where the line turns steep and where the climb flattens out, and you know the way before you stand in it.',
 };

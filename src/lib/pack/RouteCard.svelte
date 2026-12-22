@@ -14,6 +14,7 @@
   import PasstHier from '../ui/PasstHier.svelte';
   import LinkRow from '../ui/LinkRow.svelte';
   import RouteCheck from '../route/RouteCheck.svelte';
+  import FlugKnopf from '../flug/FlugKnopf.svelte';
   import RouteKnown from '../route/RouteKnown.svelte'; // S3 «Route kennt deine Erfahrung»
   import RwgpsLink from '../sources/RwgpsLink.svelte';
   import { stagePlan, hasStages } from '../stages.js';
@@ -185,6 +186,7 @@
       <!-- Verpflegung (Noah 19.10.2026 «1a»): the food and water plan of this trip -->
       <!-- «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026): the page of a suggestion for this route (start by weather, light, places to eat, doable day) -->
       <LinkRow data-route-links>
+        <FlugKnopf line={route.line} name={route.name || trip.title} ski={isSki} />
         {#if isSki}
           <a class="btn btn-link" href={`#/ski/plan/${encodeURIComponent(trip.id)}`} data-ski-plan-link>{t('Plan the tour')}</a>
           <a class="btn btn-link" href={`#/ski/check/${encodeURIComponent(trip.id)}`} data-ski-check-link>{t('Backpack check')}</a>
