@@ -1,6 +1,6 @@
 # Klicktest 2.4: Touren nebeneinander vergleichen
 
-PR folgt · 22.12.2026 · Noah «einverstanden mit allem 1-5 inkl 2.4», Karte «c) Beides»
+PR 2655 · 22.12.2026 · Noah «einverstanden mit allem 1-5 inkl 2.4», Karte «c) Beides»
 
 ## Was ist neu
 - Im ⋯ jedes Tourenvorschlags (Liste und Merkliste) gibt es «Vergleichen». Bis zu drei Touren; eine Leiste über der Liste öffnet die Tabelle.
