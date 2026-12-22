@@ -32,7 +32,6 @@
   import TripBand from '../lib/trip/TripBand.svelte';
   import QuickLinks from '../lib/ui/QuickLinks.svelte';
   import { DEBRIEF_JUMPS } from '../lib/tourlernen/jumps.js';
-  import LinkRow from '../lib/ui/LinkRow.svelte';
   import { tourHref } from '../lib/touren/tour.js';
   import SpurRow from '../lib/spur/SpurRow.svelte'; // Paket S «Reise-Spur»: the tour's map and days
   import { openTrip } from '../lib/nav.js';
@@ -566,7 +565,7 @@
       <TripBand {trip} tab="debrief" kicker={[t('Debrief'), back === 1 ? t('back yesterday') : back > 1 ? t('back {n} days ago', { n: back }) : ''].filter(Boolean).join(' · ')} action={go} />
       <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the tip of the day, at the end the fold and the example «Nächstes Mal anders» -->
       <!-- Klicktest 6.2: the two big cards only after saving; before it, the same two doors as one quiet row so the questions start higher -->
-      {#if saved}<SpurRow {trip} />{:else}<LinkRow data-spur-quiet><a class="btn btn-link" href={tourHref(`t:${trip.id}`)} data-to-tour-page>{t('Tour page')}</a><a class="btn btn-link" href="#/spur/{trip.id}">{t('Travel book')}</a></LinkRow>{/if}
+      {#if saved}<SpurRow {trip} />{:else}<div class="spurquiet" data-spur-quiet><a class="btn btn-link" href={tourHref(`t:${trip.id}`)} data-to-tour-page>{t('Tour page')}</a><a class="btn btn-link" href="#/spur/{trip.id}">{t('Travel book')}</a></div>{/if}
       <!-- «Touren sichtbar» (Noah 24.10.2026 «2b 3a»): a long page, so its parts as one row of chips right under the band;
            a chip scrolls to its part, and shows only while that part is on the page -->
       <QuickLinks label={t('On this page')} links={DEBRIEF_JUMPS.map((x) => ({ ...x, label: t(x.label) }))} />
@@ -1378,4 +1377,6 @@
   .muted {
     color: var(--ink-3);
   }
+  /* Klicktest 6.2: the two quiet doors before saving, side by side; full tap height (rueckblick-design guard) */
+  .spurquiet { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 </style>
