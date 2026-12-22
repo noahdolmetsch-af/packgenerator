@@ -1,6 +1,6 @@
 # Reparatur: «Fehlt noch» nennt das Wetter, bis es echt ist
 
-PR folgt · 22.12.2026 · Auftrag: Koordinator, Noahs Regel «Reparatur von main geht vor»
+PR 2658 · 22.12.2026 · Auftrag: Koordinator, Noahs Regel «Reparatur von main geht vor»
 
 ## Was ist neu
 - Auf Planen nennt «Fehlt noch» das Wetter weiter, solange es nur die Schätzung nach dem Monat ist. Eine Vorhersage oder deine eigene Wahl nimmt es von der Liste.
