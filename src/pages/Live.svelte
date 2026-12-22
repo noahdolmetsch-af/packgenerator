@@ -410,6 +410,10 @@
   /* ---------- what follows from where you are ---------- */
   const at = $derived(me && hasRoute ? onRoute(pts, me) : null);
   const km = $derived(at?.km ?? null);
+  const FAR_OFF_M = 500;
+  // Klicktest 5.3: far from the route (more than 500 m) the numbers that belong to the next spot of the route are not yours: dash
+  const farOff = $derived(!!(hasRoute && !goalOn && at && at.offM > FAR_OFF_M));
+  const nearPt = $derived(farOff && at && pts.length ? pts.reduce((a, q) => (Math.abs(q.km - at.km) < Math.abs(a.km - at.km) ? q : a), pts[0]) : null);
   const pz = $derived(pauses(fixesOf(row), { breaks: rec.on ? rec.breaks : (row?.breaks ?? []) }));
   // Pausieren (pause.js): the riding time runs every second and stands in a pause; the whole time and the pauses
   const breaks = $derived(rec.on ? rec.breaks : (row?.breaks ?? []));
@@ -428,7 +432,8 @@
   const KINDS = ['shop', 'fuel', 'food', 'water', 'sleep', 'station', 'bike', 'toilet', 'atm', 'pharmacy', 'repair'];
   // Noah 24.10.2026 «5a»: with a route, the stops along it or around you (a switch)
   let stopsMode = $state('route');
-  const alongMode = $derived(hasRoute && stopsMode === 'route');
+  // far from the route (Klicktest 5.3) the stops are the ones around you, not the ones ahead on a route you are not on
+  const alongMode = $derived(hasRoute && stopsMode === 'route' && !farOff);
   // «Letzter offener Laden vor der Nacht» (Noah 02.11.2026): only along a route, from the loaded stops
   const lastShop = $derived(hasRoute && km != null ? lastShopBeforeNight({ pois, km, now, pace, profile, light }) : null);
   const shopsLoaded = $derived(pois.some((p) => p.kind === 'shop' || p.kind === 'fuel'));
@@ -1127,7 +1132,7 @@
   const tiles = $derived(chosen.filter((k) => hasRoute || goalOn || !TILE[k].route));
   const saveTiles = (list) => setOpt('tiles', list);
   const nextTop = $derived(climb && km != null ? { distKm: Math.max(0, climb.toKm - km) } : null);
-  const vals = $derived(
+  const valsNear = $derived(
     tileValues({
       now,
       km,
@@ -1203,6 +1208,7 @@
   const hrStats = $derived(statsOf(sn.hr));
   const pwStats = $derived(statsOf(sn.power, { noZero: true }));
   const dash = { value: '–' };
+  const vals = $derived(farOff ? { ...valsNear, ...Object.fromEntries(LIVE_TILES.filter((x) => x.route).map((x) => [x.key, dash])) } : valsNear);
   const vv = (x) => (x == null || !Number.isFinite(Number(x)) ? dash : { value: String(Math.round(Number(x))) });
   const dpValues = $derived({
     ...vals,
@@ -1215,7 +1221,7 @@
     ghost: ghostS != null ? { value: deltaText(ghostS) } : dash,
     battery: bat ? vv(bat.level * 100) : dash,
     nextWp: dash,
-    upToTop: climb && km != null ? vv(gainBetween(profile, km, climb.toKm)) : dash,
+    upToTop: !farOff && climb && km != null ? vv(gainBetween(profile, km, climb.toKm)) : dash,
   });
   // «Pulszone als Punkt» (Noah «1b» 09.12.2026): the zone of the fresh pulse from the max heart rate of «Your zones»; nothing without it
   const hrZone = $derived(pulseZone(fresh('hr', now), dpSet.maxHr));
@@ -1568,6 +1574,10 @@
         {#if !me}<p class="lvf-alert" role="status">{t('Waiting for the GPS …')}</p>{/if}
         {#if goalTapping}<p class="lvf-alert" role="status" data-live-goal-hint><Flag size={20} aria-hidden="true" /><span>{t('Tap the map where you want to go.')}</span> <button type="button" class="btn sm" onclick={() => (goalTapping = false)}>{t('Cancel')}</button></p>{/if}
         {#if resumed}<p class="lvf-alert" role="status" data-live-resumed-full><RefreshCw size={20} aria-hidden="true" /><span>{t('The app had loaded anew: your ride goes on.')}</span> <button type="button" class="btn sm" onclick={() => (resumed = false)}>{t('OK')}</button></p>{/if}
+        {#if farOff && nearPt && !detour}
+          {@const l = navLinks({ lat: nearPt.lat, lon: nearPt.lon })}
+          <p class="lvf-alert" role="status" data-live-far><Navigation size={20} aria-hidden="true" /><span>{at.offM >= 1000 ? t('You are {d} km from the route. The route numbers wait until you are on it.', { d: fmtKm(at.offM / 1000) }) : t('You are {m} m from the route. The route numbers wait until you are on it.', { m: at.offM })}</span> <a class="btn sm" href={l.google} target="_blank" rel="noopener noreferrer" data-live-far-nav>{t('Navigate to the route')}</a></p>
+        {/if}
         {#if offWarn}<p class="lvf-alert lvf-bad" role="alert" data-live-offroute><TriangleAlert size={20} aria-hidden="true" /><span>{at?.offM >= 1000 ? t('Off the route: {d} km away.', { d: fmtKm(at.offM / 1000) }) : t('Off the route: {m} m away.', { m: at?.offM })}</span></p>{/if}
         {#if storm}<p class="lvf-alert lvf-bad" role="alert" data-live-storm={storm.kind}>{#if storm.kind === 'rain'}<CloudRain size={20} aria-hidden="true" />{:else}<CloudLightning size={20} aria-hidden="true" />{/if}<span>{storm.kind === 'rain' ? (storm.km != null ? t('Heavy rain possible around km {km} from {at}.', { km: storm.km, at: hhmm(storm.at) }) : t('Heavy rain possible here from {at}.', { at: hhmm(storm.at) })) : storm.km != null ? t('Thunderstorm possible around km {km} from {at}.', { km: storm.km, at: hhmm(storm.at) }) : t('Thunderstorm possible here from {at}.', { at: hhmm(storm.at) })}</span></p>
           {#if shelter && !shelterSkip}
@@ -1659,7 +1669,7 @@
       <!-- Versteckte Funktionen (Noah 22.10.2026): the emergency window one tap away, not only in «⋯» -->
       <button type="button" class="lvf-ic lvf-sosq" class:lvf-hidden={snap === 'full' || dpIndex > 0} onclick={() => (sos = true)} style:bottom="{padB + 126}px" aria-label={t('Emergency')} data-live-sos-quick><LifeBuoy size={24} aria-hidden="true" /></button>
       <!-- «In der Nähe» (Suchvorschläge): the place window one tap away -->
-      <button type="button" class="lvf-nearbtn" class:lvf-hidden={snap === 'full' || dpIndex > 0} aria-expanded={nearOpen} onclick={() => (nearOpen ? closeNear() : openNear())} style:bottom="{padB + 238}px" data-live-near-btn><MapPin size={20} aria-hidden="true" />{t('Nearby')}</button>
+      <button type="button" class="lvf-nearbtn" class:lvf-hidden={snap === 'full' || dpIndex > 0 || rec.paused} aria-expanded={nearOpen} onclick={() => (nearOpen ? closeNear() : openNear())} style:bottom="{padB + 238}px" data-live-near-btn><MapPin size={20} aria-hidden="true" />{t('Nearby')}</button>
       <!-- «Ziel wählen»: tap the button, then the spot on the map (the long press still works) -->
       <button type="button" class="lvf-ic lvf-goal" class:lvf-hidden={snap === 'full' || dpIndex > 0} aria-pressed={goalTapping} onclick={() => ((goalTapping = !goalTapping), goalTapping && (snap = 'peek'))} style:bottom="{padB + 182}px" aria-label={t('Choose a goal')} title={t('Choose a goal')} data-live-goal><Flag size={24} aria-hidden="true" /></button>
       <!-- the «⋯» menu -->

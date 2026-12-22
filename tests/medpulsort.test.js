@@ -78,3 +78,27 @@ describe('the message the morning after', () => {
     expect(r.pulsDays).toEqual([]);
   });
 });
+
+import { tiefCourse, COURSE_MIN } from '../src/lib/flow/medpulsmuster.js';
+describe('your low point over time (per week)', () => {
+  // days 2026-10-05 (Monday) … : weeks of 5, 12, 26 October (the week of 19 October has no session)
+  const r = (day, low2, calm) => ({ id: day, day, at: `${day}T05:00:00.000Z`, pre: 74, low: low2 - 1, low2, calm });
+  const rows = [r('2026-10-05', 60, 3), r('2026-10-07', 58, 2), r('2026-10-12', 56, null), r('2026-10-26', 54, 1.5), r('2026-11-01', 52, 2.5)];
+  it('averages the quiet low point and the minutes until calm per Monday-to-Sunday week and keeps empty weeks as gaps', () => {
+    const c = tiefCourse(rows);
+    expect(c.weeks.map((w) => w.week)).toEqual(['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26']);
+    expect(c.weeks[0]).toMatchObject({ n: 2, low: 59, calm: 2.5, calmN: 2 });
+    expect(c.weeks[1]).toMatchObject({ n: 1, low: 56, calm: null, calmN: 0 });
+    expect(c.weeks[2]).toMatchObject({ n: 0, low: null, calm: null });
+    expect(c.weeks[3]).toMatchObject({ n: 2, low: 53, calm: 2 }); // Sunday 1 November belongs to the week of 26 October
+    expect(c.n).toBe(5);
+  });
+  it('needs weeks with sessions, and shows at most the newest 26 weeks', () => {
+    expect(COURSE_MIN).toBe(3);
+    expect(tiefCourse(rows.slice(0, 3).slice(0, 2))).toBeNull();
+    const many = Array.from({ length: 40 }, (_, i) => r(new Date(Date.parse('2026-01-05T12:00:00Z') + i * 7 * 864e5).toISOString().slice(0, 10), 55, 2));
+    const c = tiefCourse(many);
+    expect(c.weeks.length).toBe(26);
+    expect(c.weeks.at(-1).week).toBe(many.at(-1).day);
+  });
+});
