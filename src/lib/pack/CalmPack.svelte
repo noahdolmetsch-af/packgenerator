@@ -66,6 +66,7 @@
   import { litreWarning } from '../backpacks.js';
   import { phone } from '../media.svelte.js';
   import { hasContext, nightName } from '../context.js';
+  import { longListOnShortTour } from './kurzstart.js';
   import { rainOf } from '../layers.js';
   import { inView } from '../ui/inview.js';
   import { away } from '../ui/away.js';
@@ -169,6 +170,8 @@
     return trip.hours ? t('{n} h per day', { n: num(trip.hours) }) : t('Duration not set');
   });
   const tpl = $derived(templates.find((x) => x.id === trip.templateId) ?? null);
+  // Klicktest 3.3: a short tour that took the long list of the last trip: the list of a day ride is offered (Undo)
+  const shortLong = $derived(!fixed && !over && bikeTrip && longListOnShortTour(trip));
   // H33: the template of this area that an empty list can take over (the trip's own template first).
   // Klicktest A1: an example that gives nothing from your gear is no example; a sport with a suggestion list shows that instead.
   const example = $derived(fixed || trip.entries.length || !onlist ? null : [tpl, ...templates].find((x) => x && !x.archivedAt && tplDomain(x) === domainOf(trip) && (!startersFor(domainOf(trip)).length || templateEntries(x, items, []).length)) ?? null);
@@ -553,6 +556,9 @@
             <svelte:element this={fixed ? 'div' : 'button'} class="cell" class:ro={fixed} {...cellAct(() => show('conditions'))}><CloudSun size={20} aria-hidden="true" /><span><small>{t('Weather')}</small>{wxText}</span></svelte:element>
             <a class="cell" href={tpl ? `#/pack/templates/${tpl.id}` : '#/pack/templates'} data-tpl-from={tpl?.id ?? null}><Layers size={20} aria-hidden="true" /><span><small>{tpl ? t('From template') : t('Start with')}</small>{startText}</span><span class="sr"> · {tpl ? t('Open the template') : t('Templates')}</span></a>
           </div>
+          {#if shortLong && edit?.shortStart}
+            <button type="button" class="tplsync" data-short-start onclick={edit.shortStart}><span>{tn(trip.entries.length, 'Short tour: {n} item', 'Short tour: {n} items')}</span><span class="r">{t('Use the day-ride list')}<ChevronRight size={16} aria-hidden="true" /></span></button>
+          {/if}
           {#if doubles.length && actions.mergeDoubles}
             <button type="button" class="tplsync" data-merge-doubles onclick={() => actions.mergeDoubles(doubles)}><span>{tn(doubles.length, '{n} piece twice on the list: {names}', '{n} pieces twice on the list: {names}', { names: doubles.slice(0, 3).map((d) => d.name).join(', ') })}</span><span class="r">{t('Merge')}<ChevronRight size={16} aria-hidden="true" /></span></button>
           {/if}
