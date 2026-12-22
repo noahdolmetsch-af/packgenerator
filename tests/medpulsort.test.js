@@ -102,3 +102,31 @@ describe('your low point over time (per week)', () => {
     expect(c.weeks.at(-1).week).toBe(many.at(-1).day);
   });
 });
+
+import { zeitImTief, NEAR_BEATS } from '../src/lib/flow/pulstief.js';
+import { holdByExercise } from '../src/lib/flow/medpulsmuster.js';
+describe('time in the low', () => {
+  // a curve from minute 10 (the start): half-minute points; 70 for 3 minutes, then 60 (the low) for 4 minutes, then 69
+  const mk = (id, levels) => {
+    const curve = [];
+    let m = 10;
+    for (const [v, min] of levels) for (let k = 0; k < min * 2; k++, m += 0.5) curve.push([m, v]);
+    return { id, low2: 60, low: 59, curve, endMin: m };
+  };
+  it('counts the minutes within 3 beats of the quiet low point', () => {
+    expect(NEAR_BEATS).toBe(3);
+    expect(zeitImTief(mk('a', [[70, 3], [60, 4], [69, 2]]))).toBe(4);
+    expect(zeitImTief(mk('b', [[70, 3], [62, 2], [60, 1], [63, 1], [66, 2]]))).toBe(4);
+  });
+  it('is nothing without a curve or a low point', () => {
+    expect(zeitImTief({ id: 'x', low2: 60 })).toBeNull();
+    expect(zeitImTief({ id: 'x', curve: [[10, 60], [11, 60], [12, 60]] })).toBeNull();
+  });
+  it('groups by exercise, with at least 3 sessions each and at least two exercises, the longest first', () => {
+    const sessions = ['a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'c1'].map((id) => ({ id, art: id[0] === 'a' ? 'omahhung' : id[0] === 'b' ? 'bodyscan' : 'count' }));
+    const rows = [...['a1', 'a2', 'a3'].map((id) => mk(id, [[70, 3], [60, 5]])), ...['b1', 'b2', 'b3'].map((id) => mk(id, [[70, 3], [60, 2], [66, 3]])), mk('c1', [[70, 1], [60, 8]])];
+    const h = holdByExercise({ rows, sessions });
+    expect(h.map((x) => [x.id, x.n, x.min])).toEqual([['art:omahhung', 3, 5], ['art:bodyscan', 3, 2]]);
+    expect(holdByExercise({ rows: rows.slice(0, 3), sessions })).toEqual([]);
+  });
+});
