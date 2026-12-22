@@ -131,6 +131,19 @@ test('Woche: a tap on a day of the week card opens the week page at that day', a
   const errors = await open(page, context, '#/flow');
   const main = page.locator('main');
   const day = addDays(TODAY, 2);
+  // the card draws the plans of the week after its day cells (a cell grows with its time or name): a tap while the cells still move lands on a neighbour
+  // (Wackler 22.12.: day 14 instead of 15, 3 of 30 under load). Tap only when the cells have stood still for 10 frames.
+  await page.evaluate(() => new Promise((done) => {
+    const key = () => [...document.querySelectorAll('[data-week-glance] [data-week-day]')].map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.x)}:${Math.round(r.width)}`; }).join(',');
+    let last = '', still = 0;
+    const tick = () => {
+      const k = key();
+      still = k && k === last ? still + 1 : 0;
+      last = k;
+      still >= 10 ? done() : requestAnimationFrame(tick);
+    };
+    tick();
+  }));
   await main.locator(`[data-week-glance] [data-week-day="${day}"]`).click();
   await expect(page).toHaveURL(new RegExp(`#/flow/week\\?day=${day}$`));
   await expect(main.locator(`[data-day="${day}"]`)).toHaveAttribute('aria-current', 'date');

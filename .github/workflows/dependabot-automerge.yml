@@ -1,10 +1,15 @@
 # Paket B «Server» (Noah 18.10.2026 «2 immer sofort ohne bilder und ohne mein ok»): a library update from
-# Dependabot merges by itself as soon as the required checks (build, e2e) are green. The one exception to
-# «Noah merges every PR himself», for Dependabot's pull requests only. Needs «Allow auto-merge» in the
-# repository settings (anleitung.md Teil 8). Only GITHUB_TOKEN.
-# A merge made with GITHUB_TOKEN starts no push workflow, so deploy.yml would wait for the next normal merge
-# (Noah 18.10.2026: updates go online right away). The job therefore waits until the pull request is merged
-# and then starts deploy.yml on main by hand (workflow_dispatch is the one event GITHUB_TOKEN may start).
+# Dependabot merges by itself, but only after the REAL checks are green. The one exception to
+# «Noah merges every PR himself», for Dependabot's pull requests only. Only GITHUB_TOKEN.
+# Noah 22.12.2026 «Dependapot verbessern» (Variante a): before, GitHub's auto-merge (the switch of `gh pr merge`) merged as soon as the required checks
+# looked green. Dependabot adds labels right after it opens a PR, and every label starts a «labeled» run of deploy.yml whose
+# jobs «build» and «e2e (desktop)» are skipped on purpose; a skipped check counts as met, so PR 2631 (Playwright 1.66.1)
+# was merged 18 seconds after it was opened, while its real run ended red 5 and 15 minutes later (main red, 22.12.2026).
+# Now this job looks at the check runs of the head commit itself: «build» and «e2e (desktop)» must each have a run that
+# ended with «success» (a skipped run is not one); a failed one stops it and leaves the PR open. Only then it merges
+# (no `--auto`), and starts deploy.yml on main by hand: a merge made with GITHUB_TOKEN starts no push workflow, and
+# workflow_dispatch is the one event GITHUB_TOKEN may start (Noah 18.10.2026: updates go online right away).
+# «e2e (phone)» is not asked for: a Dependabot PR has no label «ok», so it never runs there (as before).
 name: Dependabot auto-merge
 
 on: pull_request
@@ -13,6 +18,7 @@ permissions:
   contents: write
   pull-requests: write
   actions: write
+  checks: read
 
 # a newer push to the same pull request (Dependabot rebases) replaces the waiting run
 concurrency:
@@ -25,24 +31,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - name: Turn on auto-merge
-        run: gh pr merge --auto --merge "$PR_URL"
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ github.token }}
-      - name: Wait for the merge, then deploy main
+      - name: Wait for the real checks, then merge
         run: |
           for i in $(seq 1 110); do
             state=$(gh pr view "$PR_URL" --json state --jq .state)
-            if [ "$state" = "MERGED" ]; then
+            if [ "$state" != "OPEN" ]; then echo "pull request is $state, nothing to merge"; exit 0; fi
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs?per_page=100" --jq '.check_runs')
+            ok() { echo "$runs" | jq -e --arg n "$1" '[.[] | select(.name == $n and .conclusion == "success")] | length > 0' > /dev/null; }
+            bad() { echo "$runs" | jq -e --arg n "$1" '[.[] | select(.name == $n and (.conclusion == "failure" or .conclusion == "timed_out"))] | length > 0' > /dev/null; }
+            if bad "build" || bad "e2e (desktop)"; then echo "::error::a real check is red: the update is not merged, the pull request stays open"; exit 1; fi
+            if ok "build" && ok "e2e (desktop)"; then
+              gh pr merge --merge "$PR_URL"
               gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
-              echo "merged, deploy.yml started on main"
+              echo "merged after the real checks, deploy.yml started on main"
               exit 0
             fi
-            if [ "$state" = "CLOSED" ]; then echo "closed without merge, nothing to deploy"; exit 0; fi
             sleep 60
           done
-          echo "not merged after 110 minutes (checks red or still running): no deploy from here"
+          echo "::error::the real checks did not finish in 110 minutes: not merged"
+          exit 1
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ github.token }}
