@@ -65,7 +65,8 @@ export function missingOf(trip, { unweighed = 0, bike = true } = {}) {
   if (!trip) return [];
   const out = [];
   const wx = trip.wx ?? {};
-  if (wx.min == null && wx.max == null) out.push('weather');
+  // the month's estimate (wxFrom 'month', Pack.svelte fills it in by itself) is not a forecast: «Wetter» stays on the list
+  if ((wx.min == null && wx.max == null) || (trip.wxFrom === 'month' && !trip.wxTouched)) out.push('weather');
   if (bike && !trip.route?.km && !(trip.route?.line?.length > 1) && !trip.route?.komoot) out.push('route');
   if (unweighed > 0) out.push('weights');
   return out;
