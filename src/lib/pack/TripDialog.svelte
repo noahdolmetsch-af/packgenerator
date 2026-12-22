@@ -656,7 +656,7 @@
       if (night && (night !== was.overnight || ctx.cook !== was.cook || f.tent !== hasTent({ overnight: was.overnight, tent: was.tent }))) Object.assign(changes, { overnight: night, cook: f.cook, tent: f.tent });
       if (f.dark !== !!trip.dark) changes.dark = f.dark; // v0.66.0: Light follows the dark
       // v0.25.1: weather chosen here is no longer "from the forecast".
-      if (ctx.min !== was.min || ctx.max !== was.max || ctx.rain !== was.rain) Object.assign(changes, { wx: f.wx, wxFrom: null });
+      if (ctx.min !== was.min || ctx.max !== was.max || ctx.rain !== was.rain) Object.assign(changes, { wx: f.wx, wxFrom: null, wxTouched: true });
       if (ctx.event !== was.event) changes.event = ctx.event;
       if (ctx.eatOn !== was.eatOn || ctx.eatEvery !== was.eatEvery) changes.eat = f.eat;
     }
@@ -700,7 +700,7 @@
     } else if (isNew) {
       const readyStandard = (await db.settings.get('readyStandard'))?.value ?? null;
       // v0.25.1: the same path as the day ride (dayride.js buildBikeTrip); wxFrom says the weather came from the forecast.
-      const fields = { ...ctxFields(), ...(fromForecast ? { wxFrom: 'forecast' } : {}) };
+      const fields = { ...ctxFields(), ...(fromForecast ? { wxFrom: 'forecast' } : {}), ...(wxTouched ? { wxTouched: true } : {}) }; // a weather chosen by hand (also «No weather») is never replaced by the month or the forecast
       const nt = buildBikeTrip({ draft: $state.snapshot(draft), bike: $state.snapshot(bike), start, templates, trips: source, items, readyStandard, fields, sets: $state.snapshot(setsValue) }, autoNow ?? Date.now());
       ended = true;
       clearTimeout(autoTimer);
@@ -742,7 +742,7 @@
     }
     if (!bike || !hoursOk) return null;
     const readyStandard = (await db.settings.get('readyStandard'))?.value ?? null;
-    const fields = { ...ctxFields(), ...(fromForecast ? { wxFrom: 'forecast' } : {}) };
+    const fields = { ...ctxFields(), ...(fromForecast ? { wxFrom: 'forecast' } : {}), ...(wxTouched ? { wxTouched: true } : {}) }; // a weather chosen by hand (also «No weather») is never replaced by the month or the forecast
     return $state.snapshot(withSport(withBlocks(buildBikeTrip({ draft: $state.snapshot(draft), bike: $state.snapshot(bike), start, templates, trips: source, items, readyStandard, fields, sets: $state.snapshot(setsValue) }, autoNow))));
   }
   let autoTimer;

@@ -239,8 +239,14 @@ test('d) hide and show again, delete with Undo; a Packmodus trip opens its page 
   await noSideways(page);
   await toReview.click();
   await expect(page).toHaveURL(new RegExp(`#/debrief/${encodeURIComponent(`${P}herbst`)}$`));
-  await expect(page.locator('main a[data-to-tour-page]')).toHaveAttribute('href', key(`t:${P}herbst`));
-  await expect(page.locator('main a[data-to-tour-page]')).toContainText(T('See the tour page'));
+  // Klicktest Tour-Reise 6.2 (Noah 21.12.2026): the two big cards «Tour-Seite ansehen» / «Reise-Spur» stand only on a saved Rückblick;
+  // while it is filled in, the first question is the first thing on the page
+  if (written) {
+    await expect(page.locator('main a[data-to-tour-page]')).toHaveAttribute('href', key(`t:${P}herbst`));
+    await expect(page.locator('main a[data-to-tour-page]')).toContainText(T('See the tour page'));
+  } else {
+    await expect(page.locator('main a[data-to-tour-page]')).toHaveCount(0);
+  }
   expect(errors).toEqual([]);
 });
 
