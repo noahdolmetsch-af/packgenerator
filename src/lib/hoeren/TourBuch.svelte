@@ -16,6 +16,7 @@
   import { BOOKPOS_KEY, goingOn, hoursOf } from './buecher.js';
   import { START_LANG } from './katalog.js';
   import { artForTrip, rankForRide } from './tourbuch.js';
+  import { placeWords, tourWords, placeOrder } from './fuerdich.js';
   import { rideNoteText } from './tourbuch-text.js';
   import { pl, play, toggle } from './player.svelte.js';
   import Cover from './BuchCover.svelte';
@@ -25,6 +26,7 @@
   const posQ = liveQuery(async () => (await db.meta.get(BOOKPOS_KEY))?.value ?? {});
   const going = $derived(goingOn($posQ ?? {}, 1)[0] ?? null);
   let books = $state.raw([]);
+  let placed = $state.raw([]);
   onMount(() => {
     let live = true;
     const idle = globalThis.requestIdleCallback ?? ((fn) => setTimeout(fn, 1500));
@@ -33,13 +35,20 @@
         const { catalogShelves } = await import('./katalog-api.js');
         const r = await catalogShelves(START_LANG);
         if (live) books = r.byShelf?.[artForTrip(trip)] ?? [];
+        // idea 4 «Ort zuerst, dann Art»: a book about the place of the tour comes first
+        const words = tourWords(trip, START_LANG);
+        if (words.length) {
+          const { placeBooks } = await import('./fuerdich-api.js');
+          const near = await placeBooks(words, START_LANG);
+          if (live) placed = placeOrder(rankForRide(near, rideMin), placeWords(trip));
+        }
       } catch {
         /* offline without shelves: nothing to show */
       }
     });
     return () => (live = false);
   });
-  const b = $derived(rankForRide(books, rideMin).find((x) => x.min > 0) ?? null);
+  const b = $derived(placed.find((x) => x.min > 0) ?? rankForRide(books, rideMin).find((x) => x.min > 0) ?? null);
   const on = $derived(!!b && pl.e?.book === b.id);
   async function listen() {
     if (on) return toggle();
