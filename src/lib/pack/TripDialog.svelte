@@ -1,5 +1,6 @@
 <script>
   import { offerTrip } from '../remind/ask.svelte.js';
+  import { isShortTour } from './kurzstart.js'; // Klicktest 3.3
   import DateInput from '../ui/DateInput.svelte';
   import Field from '../ui/Field.svelte'; // Paket «Reste» 1041: the fields like every other form
   import { backClose } from '../ui/backclose.js';
@@ -905,6 +906,10 @@
       <span class="tplt"><b>{t('Choose a template')}</b><small>{tplOpen ? (byBike ? t('The packing list starts with it: the last trip ridden with this bike or a template.') : t('The packing list starts with it: the last trip of this kind or a template.')) : t('{name} chosen · {own} own, {ex} examples', { name: chosenTpl ? chosenTpl.name : chosenEx ? t(chosenEx.name) : start === 'last' && lastRidden ? t('Like the last trip') : start === 'history' && hist ? t('From your trips') : t('Standard'), own: areaTemplates.length, ex: examples.length })}</small></span>
       {#if tplOpen}<ChevronDown size={20} aria-hidden="true" />{:else}<ChevronRight size={20} aria-hidden="true" />{/if}
     </button>
+    <!-- Klicktest Tour-Reise 3.3 (Noah «c» 21.12.2026): a short tour that would copy the long last trip: the list of a day ride is offered -->
+    {#if isNew && byBike && start === 'last' && isShortTour(draft.days, hoursNum)}
+      <p class="shortnote" data-short-hint>{t('Short tour: the day-ride list fits better than the last trip.')} <button type="button" class="tp-link" onclick={() => ((start = 'standard'), (example = null))}>{t('Start with the day-ride list')}</button></p>
+    {/if}
     {#if tplOpen}
       <div id="tpl-body" class="tplbody">
         <!-- v0.143.0 WS3 (F5, Noah «1a»): first the last trip really ridden with this bike, with its date and bike -->
@@ -1695,4 +1700,5 @@
       grid-template-columns: 1fr;
     }
   }
+  .shortnote { margin: 0; padding: 4px 14px 10px; font-size: var(--fs-small); color: var(--ink-2); }
 </style>
