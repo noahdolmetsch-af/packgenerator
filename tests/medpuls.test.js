@@ -227,6 +227,16 @@ describe('the pulse in the session record', () => {
     expect(row).toMatchObject({ id: 'a', pre: 74, low: 62, lowAt: stored.lowAt, calm: 3.5, inSession: true });
     expect(row.curve.length).toBeGreaterThan(30);
   });
+  it('two loads of the same session at the same time ask the watch once', async () => {
+    const s = sess('a', '2026-12-13T06:00:00.000Z', 20);
+    const db = fakeDb2([s]);
+    let calls = 0;
+    const call = async () => (calls++, await new Promise((r) => setTimeout(r, 20)), curveFor(30, falling));
+    const [x, y] = await Promise.all([loadMedPuls(db, s, { call, now: new Date('2026-12-13T09:00:00Z') }), loadMedPuls(db, s, { call, now: new Date('2026-12-13T09:00:00Z') })]);
+    expect(calls).toBe(1);
+    expect(x.state).toBe('ok');
+    expect(y.state).toBe('ok');
+  });
   it('a device without the cache (a backup, the sync) shows the pulse and asks the watch nothing', async () => {
     const s = sess('a', '2026-12-13T06:00:00.000Z', 20);
     const first = fakeDb2([s]);
