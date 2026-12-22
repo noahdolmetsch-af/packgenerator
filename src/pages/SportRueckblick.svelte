@@ -29,7 +29,11 @@
   import { TICKS_KEY, prefsOf } from '../lib/stravaticks.js';
   import { training, windowOf, prevWindow, buckets, grainOf, lastYearLine } from '../lib/flow/sportjahr.js';
   import { rueckblick, quellen, bestwerte } from '../lib/flow/rueckblick.js';
-  import { rhythmOf } from '../lib/flow/sportrhythmus.js';
+  import { rhythmOf, RHYTHM_WEEKS } from '../lib/flow/sportrhythmus.js';
+  import ZielHinweis from '../lib/flow/ZielHinweis.svelte';
+  import { goalGap } from '../lib/flow/zielabstand.js';
+  import { goalPerWeek } from '../lib/flow/rituale.js';
+  import { addDays } from '../lib/flow.js';
   import HakenWirkung from '../lib/auswerten/HakenWirkung.svelte';
   import { actName } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
@@ -70,6 +74,11 @@
   const best = $derived(bestwerte(rb.units));
   // the rhythm of this sport over the last 26 weeks, whatever period is chosen above (Klicktest 21.12.2026 B2)
   const rhythm = $derived(rhythmOf(mine, today));
+  // «Ziel anpassen?» (Noah «3c» 21.12.2026): the goal of the activity against the last 26 weeks, only a calm sentence
+  const goalWeek = $derived(act ? goalPerWeek(act, today) : null);
+  const n26 = $derived(mine.filter((u) => u.day > addDays(today, -7 * RHYTHM_WEEKS)).length);
+  const perWeek26 = $derived(Math.round((n26 / RHYTHM_WEEKS) * 10) / 10);
+  const goalFar = $derived(goalWeek != null && !!goalGap({ goal: goalWeek, perWeek: perWeek26, weeks: RHYTHM_WEEKS, n: n26 }));
   const monday = '2026-01-05'; // any Monday: only the weekday names are taken from it
   const wdName = (i) => new Date(new Date(`${monday}T12:00:00Z`).getTime() + i * 864e5).toLocaleDateString(loc, { weekday: 'short', timeZone: 'UTC' });
   // the rides of this sport that Strava holds (the summary rows), for the course of watt per heartbeat
@@ -190,6 +199,8 @@
       </div>
     </section>
   {/if}
+
+  {#if d && act && goalFar}<section class="card rb-sec" aria-label={t('Goal|sr')} data-sr-goal><ZielHinweis actId={sport} goal={goalWeek} perWeek={perWeek26} weeks={RHYTHM_WEEKS} n={n26} /></section>{/if}
 
   {#if d}<HakenWirkung {sport} />{/if}
 
