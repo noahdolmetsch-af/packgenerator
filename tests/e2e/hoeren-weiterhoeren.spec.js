@@ -109,6 +109,17 @@ test.describe('Hoeren Weiterhoeren nach Update', () => {
     await expect(card).toHaveCount(0);
   });
 
+  test('Sender: nach Neuladen steht er ohne Stelle da, die Karte sagt Dein letzter Sender', async () => {
+    await page.goto('./#/hoeren?tab=buecher');
+    const last = { at: Date.now(), e: { id: 'radio-erfunden', title: 'Radio Beispiel', show: 'Schweiz', audio: 'https://stream.example.test/a', live: true, link: 'https://example.test/' } };
+    await page.evaluate((v) => localStorage.setItem('hoeren.last', JSON.stringify(v)), last);
+    await page.reload();
+    const card = page.locator('[data-podcast-player]');
+    await expect(card).toContainText('Radio Beispiel');
+    await expect(card.locator('[data-podcast-restored]')).toContainText('Dein letzter Sender');
+    await expect(card.locator('[data-podcast-restored]')).not.toContainText('zuletzt aufgehört');
+  });
+
   test('Hoerbuch: das Kapitel kommt nach Neuladen zurueck, mit dem naechsten Kapitel', async () => {
     await page.goto('./#/hoeren?tab=buecher');
     const book = page.locator('[data-book="erfundene_bergfahrt_librivox"]').first();
