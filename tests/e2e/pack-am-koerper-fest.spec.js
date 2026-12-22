@@ -11,7 +11,7 @@ async function start(page, context, info, { past }) {
   mkdirSync(info.project.outputDir, { recursive: true });
   const file = `${info.project.outputDir}/am-koerper-fest-${info.testId}.json`;
   const data = tauschData();
-  if (past) data.tables.trips.find((x) => x.id === TRIP).startDate = '2026-11-01';
+  if (past) Object.assign(data.tables.trips.find((x) => x.id === TRIP), { startDate: '2026-11-01', finished: '2026-11-01' }); // ridden: ended in the app (a date that passed alone asks first, Noah 21.12.2026)
   writeFileSync(file, JSON.stringify(data));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
