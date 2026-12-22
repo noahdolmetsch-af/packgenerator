@@ -27,10 +27,10 @@ Svelte 5 und Vite, Daten in IndexedDB (Dexie), offline als PWA. Ein kleiner Serv
 - **Noah** setzt Ziele und gibt Antworten (oft als kurze Codes wie «1a 2b»). Er ist kein Entwickler; alles wird in einfachem Deutsch erklärt.
 - **Koordinator** (Claude im Projekt-Chat) spricht mit Noah, hält das Gedächtnis aktuell und gibt Aufträge an Threads.
 - **Threads** (je ein Claude pro Ort oder Thema, zum Beispiel Heute, Auswerten, Touren, Training, Velos) bauen und testen. Neue Themen werden zuerst lokal gebaut; erst wenn sie fertig sind, wird daraus ein PR. Vor jedem PR mit Sichtbarem bekommt Noah Bilder; nur «Ändern» von Noah stoppt ihn.
-- **Bündler** führt PRs nacheinander zusammen, wenn alle Prüfungen grün sind; höchstens eine begrenzte Zahl PRs gleichzeitig in der Prüfung, nie zwei Merges gleichzeitig.
-- **Wächter-Tests** und ein **Nachtlauf** (alle Tests jede Nacht, Meldung am Morgen) halten die App stabil; Tests werden nie gelockert. Ist der Nachtlauf rot, gehen zuerst nur Reparaturen online.
+- **Bündler** führt PRs nacheinander zusammen, wenn alle Prüfungen grün sind; nie zwei Merges gleichzeitig.
+- **Wächter-Tests** und ein **Nachtlauf** (alle Tests jede Nacht, Meldung am Morgen) halten die App stabil; Tests werden nie gelockert. Ist der Nachtlauf zwei Nächte nacheinander rot, kommen keine neuen Funktionen online, bis er wieder grün ist; Reparaturen gehen immer.
 - Nach jedem Merge: Live-Test und eine Meldung «Online» mit Testanleitung.
-- Alle Regeln mit Datum und Quelle: [Regeln](regeln.md) (neun Blöcke), die Regeln für den Code: [CLAUDE.md](../CLAUDE.md).
+- Alle Regeln mit Datum und Quelle: [Regeln](regeln.md) (zehn Regeln) und [Ablauf und Technik](ablauf-technik.md), die Regeln für den Code: [CLAUDE.md](../CLAUDE.md).
 
 ## 5. Datenschutz (immer)
 

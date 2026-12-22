@@ -26,9 +26,17 @@ describe('tripState: the three states', () => {
     expect(tripState(trip('f', TODAY, { finished: TODAY }), { today: TODAY })).toBe('done');
     expect(tripState(trip('s', '2026-10-01', { status: 'done', noDebrief: true }), { today: TODAY })).toBe('done');
     expect(tripState(trip('r', '2026-10-04', { fromRide: 'ride1', entries: [], status: 'done', finished: '2026-10-04' }), { today: TODAY })).toBe('done');
-    // the date passed, never ended: completed, but marked (TZ-2 asks «Did you ride?»)
+  });
+
+  it('the date passed, never ended: still planned and asking «Did you ride?», it does not count (Noah 21.12.2026)', () => {
     const old = tripStateInfo(trip('h', '2026-10-07'), { today: TODAY });
-    expect(old).toMatchObject({ state: 'done', ask: true });
+    expect(old).toMatchObject({ state: 'plan', ask: true, unconfirmed: false, over: true });
+    expect(happened(old.state)).toBe(false);
+    // after 14 days the app stops asking, the trip is «not confirmed» and still does not count
+    expect(tripStateInfo(trip('s', '2026-09-29'), { today: TODAY })).toMatchObject({ state: 'plan', ask: true });
+    expect(tripStateInfo(trip('s', '2026-09-28'), { today: TODAY })).toMatchObject({ state: 'plan', ask: false, unconfirmed: true });
+    // a started debrief says «yes»: completed as before
+    expect(tripStateInfo(trip('e', '2026-10-07'), { debrief: { tripId: 'e', status: 'draft' }, today: TODAY })).toMatchObject({ state: 'done', draft: true });
   });
 
   it('a ride linked to the trip: completed once its last day is over, not asked', () => {
@@ -64,7 +72,7 @@ describe('tripState: the three states', () => {
   it('counts per state, all states named and explained in German', () => {
     const trips = [trip('a', '2026-10-14'), trip('h', '2026-10-07'), trip('d', '2026-09-03'), trip('x', '2026-10-01', { skipped: true })];
     const infos = tripStates(trips, { debriefs: [done('d')], today: TODAY });
-    expect(stateCounts(infos)).toEqual({ plan: 1, done: 1, rated: 1, all: 3 });
+    expect(stateCounts(infos)).toEqual({ plan: 2, done: 0, rated: 1, all: 3 }); // «h»: date passed, still asking, not counted as ridden
     expect(happened('done') && happened('rated') && !happened('plan') && !happened(null)).toBe(true);
     expect(STATES).toEqual(['plan', 'done', 'rated']);
     lang.v = 'de';
@@ -107,6 +115,7 @@ describe('the small extra of the pill', () => {
     expect(stateExtraText({ key: 'days', n: 3 })).toBe('in 3 Tagen');
     expect(stateExtraText({ key: 'missing' })).toBe('Rückblick fehlt');
     expect(stateExtraText({ key: 'ask' })).toBe('Datum vorbei');
+    expect(stateExtraText({ key: 'unconfirmed' })).toBe('nicht bestätigt');
     expect(stateExtraText({ key: 'on', date: '2026-09-06' })).toMatch(/^6\. Sept/);
     expect(stateExtraText(null)).toBe('');
   });
@@ -116,7 +125,8 @@ describe('the old rules it replaced keep their behaviour', () => {
   // yearreview.js tripDone before v0.125.0 (kept here as the reference)
   const oldTripDone = (t, debriefs, today) => {
     if (!t || t.skipped || !t.startDate || t.startDate > today) return false;
-    return t.status === 'done' || !!t.finished || isOver(t, today) || debriefs.some((d) => d.tripId === t.id && d.status === 'done');
+    // Noah 21.12.2026: a date that passed alone no longer makes a trip «ridden»; a started debrief still does
+    return t.status === 'done' || !!t.finished || (isOver(t, today) && debriefs.some((d) => d.tripId === t.id)) || debriefs.some((d) => d.tripId === t.id && d.status === 'done');
   };
   it('tripDone: the same answer for every combination', () => {
     const starts = [null, '2026-10-01', '2026-10-12', TODAY, '2026-10-14'];

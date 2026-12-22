@@ -13,6 +13,7 @@
  * Pure functions only, so the rules are easy to test.
  */
 import { isTestTrip, isArchived } from './testname.js';
+import { tripStateInfo } from './tripstate.js';
 import { isInventory, CLOTHING_CATEGORIES } from './gear.js';
 import { t, nameOf } from './i18n.svelte.js';
 import { own } from './ownlive.svelte.js';
@@ -83,10 +84,20 @@ export const isOver = (trip, today = localDay()) => {
   return !!end && end < today;
 };
 
-/** Trips that still want a debrief (answer 1a: only trips packed in the app), newest first. */
-export function toDebrief(trips, debriefs, today = localDay()) {
+/**
+ * Trips that still want a debrief (answer 1a: only trips packed in the app), newest first.
+ * rides: the uploaded rides (rides table). Given, a trip whose date passed without «Yes» does not want a debrief yet: it is asked «Did you ride?»
+ * first and does not count as ridden until then (tripstate.js, Noah 21.12.2026); without them the list stays as it was.
+ */
+export function toDebrief(trips, debriefs, today = localDay(), rides = null) {
   const done = new Set(debriefs.filter((d) => d.status === 'done').map((d) => d.tripId));
-  return trips.filter((t) => !t.skipped && !t.noDebrief && isOver(t, today) && !done.has(t.id) && t.entries?.length).sort((a, b) => b.startDate.localeCompare(a.startDate));
+  const draft = Object.fromEntries(debriefs.map((d) => [d.tripId, d]));
+  const unanswered = (t) => {
+    if (!Array.isArray(rides)) return false;
+    const i = tripStateInfo(t, { debrief: draft[t.id] ?? null, rides, today });
+    return i.state === 'plan' && (i.ask || i.unconfirmed);
+  };
+  return trips.filter((t) => !t.skipped && !t.noDebrief && isOver(t, today) && !done.has(t.id) && t.entries?.length && !unanswered(t)).sort((a, b) => b.startDate.localeCompare(a.startDate));
 }
 
 /** The next trip: the first one that has not ended yet. A trip marked "Not riding" (skipped) does not count. */

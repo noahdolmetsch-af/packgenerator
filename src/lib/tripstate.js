@@ -16,8 +16,10 @@
  *   3. the debrief saved (status 'done') → rated;
  *   4. ended in the app (finished, status 'done'), made from a ride (fromRide), or an uploaded ride
  *      belongs to it and its last day is over → done;
- *   5. the last day is over and none of that → done too, but `ask` is set: the date passed and the
- *      trip was not ended (TZ-2 asks «Did you ride?»; until then it counts as completed, as before);
+ *   5. the last day is over and none of that: the trip stays planned, with `ask` set (Noah 21.12.2026
+ *      «geplante Touren dürfen nicht als gemachte Touren gelten»): the app asks «Did you ride?» and counts
+ *      the trip as ridden only after «Yes»; a started debrief counts as «Yes» (done, as before). After
+ *      ASK_STALE_DAYS without an answer it is `unconfirmed` (no more asking, still not counted);
  *   6. else → plan.
  * No migration: everything comes from trips, debriefs and rides. Pure, tested in tests/tripstate.test.js.
  */
@@ -31,6 +33,9 @@ const addDays = (isoDate, n) => {
 
 /** Last day of a trip (YYYY-MM-DD), or null without a start date (moved here from debrief.js, which re-exports it). */
 export const tripEnd = (trip) => (trip?.startDate ? addDays(trip.startDate, Math.max(1, Number(trip.days) || 1) - 1) : null);
+
+/** Days after its last day a trip stops asking «Did you ride?» and is marked «not confirmed» (Noah «4b» 21.12.2026). */
+export const ASK_STALE_DAYS = 14;
 
 /** The three states in their order. */
 export const STATES = ['plan', 'done', 'rated'];
@@ -57,7 +62,7 @@ export const endedTooEarly = (trip, today = localDay()) => !!trip && !trip.skipp
  * source: the trip was made from an uploaded ride; draft: a debrief is started, not saved.
  */
 export function tripStateInfo(trip, { debrief = null, rides = [], today = localDay() } = {}) {
-  const none = { state: null, early: false, ask: false, source: null, draft: false, over: false, reopened: false };
+  const none = { state: null, early: false, ask: false, unconfirmed: false, source: null, draft: false, over: false, reopened: false };
   if (!trip || trip.skipped || trip.archivedAt) return none;
   const end = tripEnd(trip);
   const over = !!end && end < today;
@@ -71,7 +76,12 @@ export function tripStateInfo(trip, { debrief = null, rides = [], today = localD
   const ended = !!trip.finished || trip.status === 'done' || !!trip.fromRide;
   const linked = over && (rides ?? []).some((r) => r.tripId === trip.id);
   if (ended || linked) return { ...none, state: 'done', source, draft, over };
-  if (over) return { ...none, state: 'done', ask: true, draft, over };
+  // a started debrief says «yes, I rode»: the trip counts, it just has no end mark
+  if (over && draft) return { ...none, state: 'done', draft, over };
+  if (over) {
+    const stale = dayGap(end, today) > ASK_STALE_DAYS;
+    return { ...none, state: 'plan', ask: !stale, unconfirmed: stale, over };
+  }
   return { ...none, state: 'plan' };
 }
 
@@ -111,6 +121,8 @@ const dayGap = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.pa
 export function stateExtra(info, { trip = null, debrief = null, today = localDay(), head = false } = {}) {
   if (!info?.state || !trip) return null;
   if (info.state === 'plan') {
+    if (info.ask) return { key: 'ask' };
+    if (info.unconfirmed) return { key: 'unconfirmed' };
     if (info.early || !trip.startDate) return null;
     const n = dayGap(today, trip.startDate);
     if (n < 0) return tripEnd(trip) >= today ? { key: 'under' } : null;
@@ -118,7 +130,6 @@ export function stateExtra(info, { trip = null, debrief = null, today = localDay
     return n === 0 ? (trip.goDays?.[0] ? { key: 'under' } : { key: 'today' }) : n === 1 ? { key: 'tomorrow' } : { key: 'days', n };
   }
   if (info.state === 'done') {
-    if (info.ask && !info.draft) return { key: 'ask' };
     if (info.source) return { key: info.source };
     if (head && info.draft) return { key: 'draft' };
     if (head && trip.entries?.length && !trip.noDebrief) return { key: 'missing' };

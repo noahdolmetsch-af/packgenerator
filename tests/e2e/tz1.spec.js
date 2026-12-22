@@ -118,7 +118,9 @@ test('Touren: the three states on cards and rows, chips with numbers, a pill on 
     await expect(done.locator(`[data-trip-list] li[data-row][data-state="${s}"] .tst svg`)).toHaveCount(n);
   }
   // a date passed without an end, and the trip from an uploaded ride
-  await expect(done.locator('li[data-row="test_data_gtp_trip28"] .tst')).toHaveText(`${T('Completed|state')} · ${T('date passed|list')}`);
+  // Noah 21.12.2026 «1b»: a date that passed without an answer is no completed trip any more; it stays planned and asks
+  await expect(done.locator('li[data-row="test_data_gtp_trip28"]')).toHaveCount(0);
+  await expect(page.locator('[data-row="test_data_gtp_trip28"], article[data-trip="test_data_gtp_trip28"]').first().locator('.tst')).toHaveText(new RegExp(`${esc(T('Planned|state'))} · ${esc(T('date passed'))}`));
   await expect(done.locator('li[data-row="test_data_gtp_trip90"] .tst')).toHaveText(`${T('Completed|state')} · GPX`);
 
   // «Touren-Seite klarer» (Noah 25.11.2026 «4a»): the legend of the two colours is not under the list any more (the rows say it with the pill; the «?» window explains it)
@@ -145,10 +147,10 @@ test('Tour-Kopf: the pill with its extra in each state', async ({ page, context 
   await openTrip(page, 'test_data_gtp_trip27');
   await expect(head).toHaveAttribute('data-state', 'plan');
   await expect(head).toHaveText(`${T('Planned|state')} · ${T('Tomorrow')}`);
-  // completed: ended in the app, the debrief still missing (trip28: the date passed, never ended)
+  // the date passed, never ended (trip28): still planned, it asks «Bist du gefahren?» (Noah 21.12.2026 «1b»)
   await openTrip(page, 'test_data_gtp_trip28');
-  await expect(head).toHaveAttribute('data-state', 'done');
-  await expect(head).toHaveText(`${T('Completed|state')} · ${T('date passed')}`);
+  await expect(head).toHaveAttribute('data-state', 'plan');
+  await expect(head).toHaveText(`${T('Planned|state')} · ${T('date passed')}`);
   // rated: the day the debrief was saved
   await openTrip(page, 'test_data_gtp_trip01');
   await expect(head).toHaveAttribute('data-state', 'rated');
