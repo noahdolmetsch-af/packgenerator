@@ -64,7 +64,7 @@ export default {
   'For your tour {day} ({ride} riding): one chapter, {len}.': 'Für deine Tour {day} ({ride} Fahrt): ein Kapitel, {len}.',
   'For your tour {day} ({ride} riding): {n} chapters, {len}.': 'Für deine Tour {day} ({ride} Fahrt): {n} Kapitel, {len}.',
   'Saving {a} of {b} …': 'Lade {a} von {b} …',
-  'Save for the tour': 'Für die Tour aufs Handy laden',
+  'Save for the tour': 'Für die Tour laden',
   'Keeps as many chapters on this phone as the ride lasts, for the ride without the internet': 'Lädt so viele Kapitel aufs Handy, wie die Fahrt dauert, für die Fahrt ohne Internet',
   'One chapter could not be saved. It plays with the internet.': 'Ein Kapitel liess sich nicht speichern. Es spielt mit Internet.',
   '{n} chapters could not be saved. They play with the internet.': '{n} Kapitel liessen sich nicht speichern. Sie spielen mit Internet.',
