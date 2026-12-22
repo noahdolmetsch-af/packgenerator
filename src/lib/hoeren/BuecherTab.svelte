@@ -8,12 +8,17 @@
   /**
    * «Hörbücher» on Hören as a big page (Noah 19.12.2026 «3a und weiter ausbauen»; 21.12.2026 «hörbücher ausbauen … riesige auswahl,
    * filtermöglichkeiten», answer «1-5a»): the whole free LibriVox shelf of the Internet Archive, played chapter by chapter in the player of Hören.
-   * On top the search (title, author or voice) and the chosen filters as chips; then «Go on listening» and «My audiobooks»; then the filters
+   * On top the search (title, author or voice) and the chosen filters as chips; then the shelf «My bookshelf» with three compartments
+   * («Listening», «Want to hear», «Heard»; Hörbuch-Idee 2, Noah 22.12.2026, regal.js) and one line for the year; then the filters
    * (computer: a column left; phone: one closed line), the shelves by kind (only when nothing is filtered; a cover opens the book's window,
    * BuchInfo) and the list with «Load more»; at the
    * end links to more free listening (ARD, SRF, Deutschlandfunk). With a tour within a week, a shelf «Fits your tour …» stands on top (idea 1,
    * answer 1b: books about as long as the ride, long ones «Enough for n rides»; tourbuch.js) and the book's window offers «Save for the tour». Rules: katalog.js, buecher.js; the archive: katalog-api.js, buecher-api.js.
-   * st: the state of Hören (stateOf); onput(next): saves it; this part offers the Undo.
+   * More sources (Noah 21.12.2026, package E): a row «Audiobooks · Radio plays · Children and sleep · Old Time Radio» under the search chooses
+   * where the list comes from (quellen.js). Old Time Radio is the same archive with the same rows and chapters; the radio plays of the stations
+   * (SRF, ARD, Deutschlandfunk, Ö1) and the children's and sleep stories are podcast episodes of Apple's free directory (hoerspiel-api.js), shown
+   * with the episode rows of the page (`epRows`) and played in the same player. Only LibriVox has the shelves on top.
+   * st: the state of Hören (stateOf); onput(next): saves it; this part offers the Undo; epRows: the page's snippet for a list of episodes.
    */
   import { untrack } from 'svelte';
   import { liveQuery } from 'dexie';
@@ -22,6 +27,7 @@
   import { t, tn } from '../i18n.svelte.js';
   import { cols } from '../media.svelte.js';
   import Section from '../ui/Section.svelte';
+  import ChipChoice from '../ui/ChipChoice.svelte';
   import Btn from '../ui/Btn.svelte';
   import Empty from '../ui/Empty.svelte';
   import Skeleton from '../ui/Skeleton.svelte';
@@ -31,33 +37,79 @@
   import BuchFilter from './BuchFilter.svelte';
   import BuchInfo from './BuchInfo.svelte';
   import { lengthOf } from './hoeren.js';
-  import { BOOKPOS_KEY, goingOn, isMyBook, withBook, cleanWords } from './buecher.js';
-  import { PAGE_SHELVES, MORE_LINKS, artOf, langOf, sortOf, filtersOf, isFiltered, fitsLength, chipsOf, withoutChip } from './katalog.js';
+  import { BOOKPOS_KEY, goingOn, isMyBook, withBook, cleanWords, hoursOf } from './buecher.js';
+  import { shelvesOf, firstShelf, withDone, withWant, withThumb, yearOf } from './regal.js';
+  import { PAGE_SHELVES, PAGE_ROWS, MORE_LINKS, artOf, langOf, sortOf, filtersOf, isFiltered, fitsLength, chipsOf, withoutChip } from './katalog.js';
+  import { QUELLEN, quelleOf, isPodcastSrc } from './quellen.js';
   import { loadMore, catalogShelves } from './katalog-api.js';
+  import { playsFor } from './hoerspiel-api.js';
   import { localDay } from '../localday.js';
   import { hoursOf as rideHoursOf } from '../situation.js';
   import { rideMinutes } from './fahrt.js';
   import { tourSoon, artForTrip, rankForRide } from './tourbuch.js';
   import { tourDayText, rideNoteText } from './tourbuch-text.js';
 
-  let { st, onput } = $props();
+  let { st, onput, epRows = null } = $props();
 
   const posQ = liveQuery(async () => (await db.meta.get(BOOKPOS_KEY))?.value ?? {});
   const pos = $derived($posQ ?? {});
-  const going = $derived(goingOn(pos));
-  const mine = $derived(st.books ?? []);
   const atOf = (id) => Number(pos?.[id]?.ch) || 0;
+
+  // «My bookshelf»: three compartments and the line for the year
+  const sh = $derived(shelvesOf(st, pos, goingOn(pos, 20)));
+  const onShelf = $derived(sh.going.length + sh.want.length + sh.done.length);
+  let fach = $state(null);
+  const fachOn = $derived(fach ?? firstShelf(sh));
+  const FACH = { going: 'Listening', want: 'Want to hear', done: 'Heard' };
+  const year = Number(localDay().slice(0, 4));
+  const yearLine = $derived.by(() => {
+    const y = yearOf(st, year);
+    if (y.n) return tn(y.n, '{year}: {n} book heard', '{year}: {n} books heard', { year }) + (y.known && y.min ? ` · ${hoursOf(y.min)}` : '');
+    const prev = yearOf(st, year - 1);
+    if (prev.n) return tn(prev.n, '{year}: none heard yet · {prev}: {n} book', '{year}: none heard yet · {prev}: {n} books', { year, prev: year - 1 });
+    return tn(onShelf, '{n} audiobook', '{n} audiobooks');
+  });
+  const toCatalog = () => document.querySelector('[data-books-catalog]')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  async function dropGoing(b) {
+    const before = (await db.meta.get(BOOKPOS_KEY))?.value ?? {};
+    const { [b.id]: _gone, ...rest } = before;
+    await db.meta.put({ key: BOOKPOS_KEY, value: rest });
+    offerDone(t('«{what}» is no longer under «Listening».', { what: b.title }), () => db.meta.put({ key: BOOKPOS_KEY, value: before }));
+  }
+  // back to «Want to hear»: to hear it again from the start, so the old place in the book goes too (else it would stand under «Listening»)
+  async function toWant(b) {
+    const before = JSON.parse(JSON.stringify(st));
+    const posBefore = (await db.meta.get(BOOKPOS_KEY))?.value ?? {};
+    const { [b.id]: _gone, ...rest } = posBefore;
+    await db.meta.put({ key: BOOKPOS_KEY, value: rest });
+    await onput(withWant(st, b));
+    offerDone(t('«{what}» is now under «Want to hear».', { what: b.title }), async () => {
+      await db.meta.put({ key: BOOKPOS_KEY, value: posBefore });
+      await onput(before);
+    });
+  }
+  const toDone = (b) => change(withDone(st, b, localDay()), t('«{what}» is now under «Heard».', { what: b.title }));
+  const VERBS = {
+    going: (b) => ({ move: { run: () => toDone(b), explain: 'To «Heard»' }, remove: { run: () => dropGoing(b), explain: 'Away from «Listening», the place in the book goes' } }),
+    want: (b) => ({ move: { run: () => toDone(b), explain: 'To «Heard»' }, remove: () => change(withBook(st, b, false), t('«{what}» is no longer on your shelf.', { what: b.title })) }),
+    done: (b) => ({ move: { run: () => toWant(b), explain: 'Back to «Want to hear», to hear it again from the start' }, remove: () => change(withBook(st, b, false), t('«{what}» is no longer on your shelf.', { what: b.title })) }),
+  };
+  const thumb = (b, v) => onput(withThumb(st, b.id, v));
 
   // «Hörbuch für die Tour»: the next tour within a week, its riding time and its day
   const today = localDay();
   const tripsQ = liveQuery(() => db.trips.toArray());
   const tour = $derived(tourSoon($tripsQ ?? [], today));
   const ride = $derived(tour ? { min: rideMinutes(rideHoursOf(tour)), day: tourDayText(tour.startDate, today) } : null);
-  const tourBooks = $derived(tour && shelves ? rankForRide(shelves[artForTrip(tour)] ?? [], ride.min).filter((b) => b.min > 0) : []);
+  const tourBooks = $derived(tour && shelves && f.src === 'librivox' ? rankForRide(shelves[artForTrip(tour)] ?? [], ride.min).filter((b) => b.min > 0) : []);
 
   const f = $derived(kept.f);
   const filtered = $derived(isFiltered(f));
+  const podcast = $derived(isPodcastSrc(f.src));
+  const quelle = $derived(quelleOf(f.src));
   const setF = (next) => (kept.f = filtersOf(next));
+  // a new source starts its own rows from the beginning (a kind of one source means nothing in another)
+  const setSrc = (v) => setF({ ...f, src: v, art: '', len: '' });
 
   // the shelves of the chosen language (a day on this device)
   let shelves = $state.raw(null);
@@ -78,9 +130,10 @@
   }
   $effect(() => {
     const lang = f.lang;
+    const on = f.src === 'librivox';
     untrack(() => {
       shelves = null;
-      loadShelves(lang);
+      if (on) loadShelves(lang);
     });
   });
 
@@ -103,14 +156,39 @@
       if (mineAsk === ask) busy = false;
     }
   }
+  // the radio plays and stories: the episodes of the directory for the filters, shown PAGE_ROWS at a time
+  let plays = $state.raw({ eps: [], ready: false });
+  let playsStale = $state(false);
+  let playN = $state(PAGE_ROWS);
+  let playsAsk = 0;
+  async function loadPlays(force = false) {
+    const mineAsk = ++playsAsk;
+    busy = true;
+    failed = false;
+    try {
+      const r = await playsFor(f, { force });
+      if (mineAsk !== playsAsk) return;
+      plays = { eps: r.eps, ready: true };
+      playsStale = r.stale;
+    } catch {
+      if (mineAsk === playsAsk) (failed = true), (plays = { eps: [], ready: false });
+    } finally {
+      if (mineAsk === playsAsk) busy = false;
+    }
+  }
   $effect(() => {
     JSON.stringify(f);
     untrack(() => {
       list = EMPTY;
-      more(true);
+      plays = { eps: [], ready: false };
+      playsStale = false;
+      playN = PAGE_ROWS;
+      if (isPodcastSrc(f.src)) loadPlays();
+      else more(true);
     });
   });
   const shown = $derived(list.books.filter((b) => fitsLength(b, f.len)));
+  const fitPlays = $derived(plays.eps.filter((e) => fitsLength(e, f.len)));
 
   let field = $state(null);
   const toField = () => { field?.focus(); field?.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
@@ -133,20 +211,29 @@
     offerDone(text, () => onput(before));
   }
   let info = $state.raw(null); // the book whose window is open (a tap on a cover)
-  const star = (b, on) => change(withBook(st, b, on), on ? t('«{what}» is now under My audiobooks.', { what: b.title }) : t('«{what}» is no longer under My audiobooks.', { what: b.title }));
+  const star = (b, on) => change(withBook(st, b, on), on ? t('«{what}» is now under «Want to hear».', { what: b.title }) : t('«{what}» is no longer on your shelf.', { what: b.title }));
 
+  const NOTE = {
+    librivox: 'Read by LibriVox volunteers, free of copyright, from the Internet Archive (archive.org). Only your search words go out.',
+    otr: 'Old Time Radio: English radio shows of the 1930s to 1960s, free of copyright, from the Internet Archive (archive.org). Only your search words go out.',
+    hoerspiel: 'Radio plays of the stations as podcast episodes from the free podcast directory of Apple; the sound comes from the servers of the stations. Only your search words go out.',
+    kinder: 'Stories and radio plays as podcast episodes from the free podcast directory of Apple; the sound comes from the servers of their makers. Only your search words go out.',
+  };
+  const playsSub = $derived(`${tn(fitPlays.length, '{n} episode', '{n} episodes')} · ${t('Newest first')}`);
   const langName = $derived(f.lang === 'all' ? t('in all languages') : t('in {lang}', { lang: t(langOf(f.lang).name) }));
   const listSub = $derived(
-    f.len
+    f.src === 'otr'
+      ? `${tn(list.total, '{n} radio show', '{n} radio shows')} · ${t(sortOf(f.sort).name)}`
+      : f.len
       ? t(list.done ? '{n} fitting · {total} {lang} without the length' : '{n} fitting so far · {total} {lang} without the length', { n: shown.length, total: list.total, lang: langName })
       : `${tn(list.total, '{n} audiobook', '{n} audiobooks')} ${langName} · ${t(sortOf(f.sort).name)}`,
   );
 </script>
 
-{#snippet rows(books, attr, withMenu = false)}
+{#snippet rows(books, attr)}
   <ul class="card slist" {...{ [attr]: '' }}>
     {#each books as b (b.id)}
-      <BookRow {b} mine={isMyBook(st, b.id)} onstar={star} at={atOf(b.id)} verbs={withMenu ? { remove: () => change(withBook(st, b, false), t('«{what}» is no longer under My audiobooks.', { what: b.title })) } : null} />
+      <BookRow {b} mine={isMyBook(st, b.id)} onstar={star} at={atOf(b.id)} />
     {/each}
   </ul>
 {/snippet}
@@ -156,6 +243,9 @@
     <input type="search" bind:this={field} bind:value={kept.typed} placeholder={t('Title, author or voice')} aria-label={t('Search audiobooks')} enterkeyhint="search" maxlength="60" data-books-q />
     <Btn icon={Search} label={t('Search')} explain={t('Searches the free audiobooks of LibriVox; only the words go out')} onclick={search} disabled={!cleanWords(kept.typed) && !f.q} data-books-search />
   </form>
+  <div class="src" data-books-filter="src">
+    <ChipChoice aria-label={t('Source')} options={QUELLEN.map((q) => ({ value: q.id, label: t(q.name) }))} value={f.src} onchange={setSrc} />
+  </div>
   {#if filtered}
     <div class="chosen" data-books-chosen>
       {#each chipsOf(f) as c (c.key)}
@@ -165,7 +255,7 @@
     </div>
   {/if}
 
-  {#if !filtered && tourBooks.length}
+  {#if !filtered && f.src === 'librivox' && tourBooks.length}
     <div data-books-tour>
       <Section title={t('Fits your tour {day}', { day: ride.day })} sub={t('About {time} riding · books about as long, long ones last for several rides', { time: lengthOf(ride.min) })}>
         <ul class="rail">
@@ -175,16 +265,28 @@
     </div>
   {/if}
 
-  {#if going.length}
-    <Section title={t('Go on listening')} sub={t('The chapter you are at stays on this device')}>
-      {@render rows(going.map((g) => mine.find((b) => b.id === g.id) ?? { ...g, min: 0 }), 'data-books-going')}
-    </Section>
-  {/if}
-
-  {#if mine.length}
-    <Section title={t('My audiobooks')} sub={tn(mine.length, '{n} audiobook', '{n} audiobooks')}>
-      {@render rows(mine, 'data-books-mine', true)}
-    </Section>
+  {#if onShelf}
+    <div data-books-regal>
+      <Section title={t('My bookshelf')} sub={yearLine}>
+        <div class="fach" data-books-fach>
+          <ChipChoice aria-label={t('Compartment of the shelf')} options={['going', 'want', 'done'].map((k) => ({ value: k, label: `${t(FACH[k])} ${sh[k].length}` }))} value={fachOn} onchange={(v) => (fach = v)} />
+        </div>
+        {#if sh[fachOn].length}
+          <ul class="card slist" data-books-shelf-list={fachOn}>
+            {#each sh[fachOn] as b (b.id)}
+              {@const v = VERBS[fachOn](b)}
+              <BookRow {b} mine={isMyBook(st, b.id)} onstar={star} at={atOf(b.id)} verbs={v} thumb={fachOn === 'done' ? (b.thumb ?? 0) : undefined} onthumb={fachOn === 'done' ? thumb : null} />
+            {/each}
+          </ul>
+        {:else if fachOn === 'going'}
+          <Empty size="klein" text={t('No book started. «Listen» on a book starts it; it then stands here, at the chapter where you are.')} action={sh.want.length ? { label: t('Want to hear'), onclick: () => (fach = 'want') } : { label: t('Find a book'), onclick: toCatalog }} />
+        {:else if fachOn === 'want'}
+          <Empty size="klein" text={t('The star on a book puts it here, to hear later.')} action={{ label: t('Find a book'), onclick: toCatalog }} />
+        {:else}
+          <Empty size="klein" text={t('After its last chapter a book comes here by itself. Then a thumb up or down is enough.')} action={{ label: t('Listening'), onclick: () => (fach = 'going') }} />
+        {/if}
+      </Section>
+    </div>
   {/if}
 
   <div class="kat" class:two={cols.matches} data-books-catalog>
@@ -192,7 +294,7 @@
     <div class="main">
       {#if !cols.matches}<BuchFilter {f} onchange={setF} />{/if}
 
-      {#if !filtered && !(shelvesFailed && !shelves)}
+      {#if f.src === 'librivox' && !filtered && !(shelvesFailed && !shelves)}
         {#if !shelves}
           <Skeleton kind="list" rows={2} />
         {:else}
@@ -214,8 +316,24 @@
       {/if}
 
       <div data-books-all>
-        <Section title={filtered ? t('Found') : t('All audiobooks')} sub={list.page ? listSub : ''}>
-          {#if failed && !list.books.length}
+        <Section title={filtered ? t('Found') : t(quelle.all)} sub={podcast ? (plays.ready ? playsSub : '') : list.page ? listSub : ''}>
+          {#if podcast}
+            {#if playsStale}<p class="quiet" data-books-stale><WifiOff size={14} aria-hidden="true" /> {t('No connection. These are the episodes from the last time.')}</p>{/if}
+            {#if failed && !plays.ready}
+              <Empty icon={WifiOff} text={t('The radio plays could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => loadPlays(true) }} />
+            {:else if !plays.ready}
+              <Skeleton kind="list" rows={5} />
+            {:else if fitPlays.length}
+              <div data-books-plays>{@render epRows?.(fitPlays.slice(0, playN))}</div>
+              {#if playN < fitPlays.length}
+                <div class="more">
+                  <Btn label={t('Load more')} explain={t('Shows more episodes of this list')} onclick={() => (playN += PAGE_ROWS)} data-books-more />
+                </div>
+              {/if}
+            {:else}
+              <Empty size="klein" text={f.q ? t('No radio play found. Try another word or fewer filters.') : t('No radio play with these filters. Try fewer filters.')} action={f.q ? { label: t('Search again'), onclick: toField } : { label: t('Show all'), onclick: reset }} />
+            {/if}
+          {:else if failed && !list.books.length}
             <Empty icon={WifiOff} text={t('The audiobooks could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => more(true) }} />
           {:else if !list.page}
             <Skeleton kind="list" rows={5} />
@@ -249,7 +367,7 @@
 
   {#if info}<BuchInfo b={info} at={atOf(info.id)} mine={isMyBook(st, info.id)} {ride} onstar={star} onclose={() => (info = null)} />{/if}
 
-  <p class="quiet">{t('Read by LibriVox volunteers, free of copyright, from the Internet Archive (archive.org). Only your search words go out.')}</p>
+  <p class="quiet" data-books-note>{t(NOTE[f.src] ?? NOTE.librivox)}</p>
 </div>
 
 <style>
@@ -276,6 +394,9 @@
     background: var(--paper);
     color: var(--ink);
     font: inherit;
+  }
+  .src {
+    min-width: 0;
   }
   .chosen {
     display: flex;
@@ -327,9 +448,11 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--brand-ink);
+    color: var(--accent);
     font: inherit;
     font-size: var(--fs-small);
+    text-decoration: underline;
+    text-underline-offset: 3px;
     cursor: pointer;
   }
   .more {

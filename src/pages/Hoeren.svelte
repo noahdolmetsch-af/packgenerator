@@ -51,7 +51,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   import AufDemHandy from '../lib/hoeren/AufDemHandy.svelte';
   import { OFFLINE_KEY, indexOf } from '../lib/hoeren/offline.js';
   import ReiterLinks from '../lib/ui/ReiterLinks.svelte';
-  import { HOEREN_KEY, stateOf, shelfEpisodes, savedEpisodes, todayShelf, keep, sigOf, isFav, withFav, favEpisodes, MORE_STEP } from '../lib/hoeren/hoeren.js';
+  import { HOEREN_KEY, stateOf, shelfEpisodes, savedEpisodes, todayShelf, keep, sigOf, isFav, withFav, favEpisodes, MORE_STEP, isFyyd } from '../lib/hoeren/hoeren.js';
   import { episodesFor, loadDeeper } from '../lib/hoeren/api.js';
 
   const today = localDay();
@@ -179,7 +179,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
 
 {#snippet rows(list)}
   <ul class="card slist" data-hoeren-list>
-    {#each list as e (e.id)}<EpisodeRow {e} mark={st.marks[e.id]?.s} {today} {onmark} fav={isFav(st, e.showId)} {onfav} kept={!!(e.audio && offline.items[e.audio])} onshow={(x) => (showSheet = { id: x.showId, name: x.show })} />{/each}
+    {#each list as e (e.id)}<EpisodeRow {e} mark={st.marks[e.id]?.s} {today} {onmark} fav={isFav(st, e.showId)} onfav={isFyyd(e.showId) ? undefined : onfav} kept={!!(e.audio && offline.items[e.audio])} onshow={(x) => (showSheet = { id: x.showId, name: x.show })} />{/each}
   </ul>
 {/snippet}
 
@@ -194,13 +194,13 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   {#if tab === 'favoriten'}
     {#if loaded}<FavoritenTab {st} onput={(v) => save(v)} {rows} {saved} favEps={favs} loading={!cache && !failed && st.favs.length > 0} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'radio'}
-    {#if loaded}<RadioTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
+    {#if loaded}<RadioTab {st} onput={(v) => save(v)} onshow={(x) => (showSheet = x)} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'videos'}
     {#if loaded}<VideoTab {st} onput={(v) => save(v)} {hash} forYou={fit?.shelf?.terms?.[0] ? { term: fit.shelf.terms[0], why: whyText(fit) } : null} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'uebungen'}
     <UebungenTab {hash} {st} onput={(v) => save(v)} />
   {:else if tab === 'buecher'}
-    {#if loaded}<BuecherTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
+    {#if loaded}<BuecherTab {st} onput={(v) => save(v)} epRows={rows} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if !loaded || (!cache && !failed)}
     <Skeleton kind="list" rows={5} />
   {:else if failed && !cache}
@@ -261,7 +261,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   {/if}
 </div>
 
-{#if showSheet}<SendungSheet show={showSheet} fav={isFav(st, showSheet.id)} onfav={(x, on) => save(withFav(st, x.id, x.name, on), on ? t('«{what}» is now a favourite.', { what: x.name }) : t('«{what}» is no longer a favourite.', { what: x.name }))} {rows} onclose={() => (showSheet = null)} />{/if}
+{#if showSheet}<SendungSheet show={showSheet} fav={isFav(st, showSheet.id)} onfav={isFyyd(showSheet.id) ? undefined : (x, on) => save(withFav(st, x.id, x.name, on), on ? t('«{what}» is now a favourite.', { what: x.name }) : t('«{what}» is no longer a favourite.', { what: x.name }))} {rows} onclose={() => (showSheet = null)} />{/if}
 {#if sheet}<ThemenSheet {st} onsave={save} onclose={() => (sheet = false)} />{/if}
 
 <style>

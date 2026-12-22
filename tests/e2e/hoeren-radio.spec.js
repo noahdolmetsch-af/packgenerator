@@ -77,7 +77,7 @@ test.describe('Hoeren Radio', () => {
     await expect(page.locator('[data-radio-mine]')).toHaveCount(0);
     await page.locator('[data-radio-q]').fill('Jazz');
     await page.locator('[data-radio-search]').click();
-    const found = page.locator('[data-radio-found] [data-station]');
+    const found = page.locator('[data-radio-list] [data-station]');
     await expect(found).toHaveCount(1);
     await expect(found).toContainText('Erfundenes Jazzradio');
     await found.locator('[data-station-star]').click();
@@ -100,6 +100,101 @@ test.describe('Hoeren Radio', () => {
     // it plays live from My stations
     await page.locator('[data-radio-mine] [data-station-play]').click();
     await expect(page.locator('[data-podcast-player]')).toContainText('Mein Jazz');
+  });
+
+  test('Alle Sender: Schweiz vorgewaehlt, Filter Land Sprache Art, Mehr laden, Chips und Alle zeigen', async () => {
+    const asked = [];
+    const many = (n, from) => Array.from({ length: n }, (_, i) => ({ stationuuid: `s${from + i}`, name: `Erfundenes Radio ${from + i}`, url_resolved: `https://stream.example.test/${from + i}.wav`, country: 'Switzerland', tags: 'pop,rock' }));
+    await context.unroute(/api\.radio-browser\.info\/json\/stations\/search/);
+    await context.route(/api\.radio-browser\.info\/json\/stations\/search/, (route) => {
+      const u = new URL(route.request().url());
+      asked.push(Object.fromEntries(u.searchParams));
+      const off = Number(u.searchParams.get('offset'));
+      // 30 stations in all: a full first page, then a short one
+      route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: u.searchParams.get('tag') === 'kids' ? [] : many(Math.min(24, 30 - off), off) });
+    });
+    await page.goto('./#/hoeren?tab=radio');
+    const list = page.locator('[data-radio-list] [data-station]');
+    await expect(list).toHaveCount(24);
+    expect(asked[0]).toMatchObject({ countrycode: 'CH', is_https: 'true', order: 'clickcount', offset: '0', limit: '24' });
+    await expect(page.locator('[data-radio-all]')).toContainText('Alle Sender');
+    await expect(page.locator('[data-radio-all]')).toContainText('Schweiz');
+    // the start list stays above the big list
+    await expect(page.locator('[data-radio-start] [data-station]')).toHaveCount(11);
+    // Load more: the short second page ends the list
+    await page.locator('[data-radio-more]').click();
+    await expect(list).toHaveCount(30);
+    await expect(page.locator('[data-radio-more]')).toHaveCount(0);
+    expect(asked.at(-1)).toMatchObject({ offset: '24' });
+    // a filter starts the list again and shows a chip
+    await page.locator('[data-radio-filter="country"]').getByRole('radio', { name: 'Deutschland' }).click();
+    await page.locator('[data-radio-filter="lang"]').getByRole('radio', { name: 'Deutsch', exact: true }).click();
+    await page.locator('[data-radio-filter="art"]').getByRole('radio', { name: 'Jazz' }).click();
+    await expect(page.locator('[data-radio-chip]')).toHaveCount(3);
+    await expect.poll(() => asked.at(-1)).toMatchObject({ countrycode: 'DE', language: 'german', tag: 'jazz', offset: '0' });
+    // a chip off, then Show all goes back to the start
+    await page.locator('[data-radio-chip="art"]').click();
+    await expect(page.locator('[data-radio-chip]')).toHaveCount(2);
+    await page.locator('[data-radio-reset]').click();
+    await expect(page.locator('[data-radio-chip]')).toHaveCount(0);
+    await expect.poll(() => asked.at(-1)).toMatchObject({ countrycode: 'CH', offset: '0' });
+    expect(asked.at(-1).language).toBeUndefined();
+    // a kind without stations: calm explanation and a way back
+    await page.locator('[data-radio-filter="art"]').getByRole('radio', { name: 'Für Kinder' }).click();
+    await expect(page.locator('[data-radio-all]')).toContainText('Kein Sender mit diesen Filtern');
+    await page.locator('[data-radio-all]').getByRole('button', { name: 'Alle zeigen' }).click();
+    await expect(list).toHaveCount(24);
+  });
+
+  test('Ein Suchwort stellt die Liste direkt unter das Suchfeld, ein Sender daraus spielt live', async () => {
+    await page.goto('./#/hoeren?tab=radio');
+    await expect(page.locator('[data-radio-list] [data-station]')).toHaveCount(1);
+    const before = await page.locator('[data-radio-start]').boundingBox();
+    const catBefore = await page.locator('[data-radio-catalog]').boundingBox();
+    expect(catBefore.y).toBeGreaterThan(before.y);
+    await page.locator('[data-radio-q]').fill('Jazz');
+    await page.locator('[data-radio-q]').press('Enter');
+    await expect(page.locator('[data-radio-chip="q"]')).toContainText('Jazz');
+    const catAfter = await page.locator('[data-radio-catalog]').boundingBox();
+    const startAfter = await page.locator('[data-radio-start]').boundingBox();
+    expect(catAfter.y).toBeLessThan(startAfter.y);
+    await page.locator('[data-radio-list] [data-station-play]').click();
+    await expect(page.locator('[data-podcast-player]')).toContainText('Erfundenes Jazzradio');
+  });
+
+  test('Sendungen nachhoeren: Sender waehlen, acht zuerst, alle zeigen, eine Sendung oeffnet ihr Fenster mit Folgen und Stern', async () => {
+    const asked = [];
+    await context.route(/itunes\.apple\.com\/lookup/, (route) => {
+      const id = new URL(route.request().url()).searchParams.get('id');
+      asked.push(id);
+      const eps = Array.from({ length: 3 }, (_, i) => ({ wrapperType: 'podcastEpisode', kind: 'podcast-episode', trackId: 6000 + i, trackName: `Erfundene Folge ${i + 1}`, collectionId: 81345425, collectionName: 'Echo der Zeit', trackTimeMillis: 1800000, releaseDate: '2026-12-01T08:00:00Z', genres: [{ name: 'News' }], description: 'Eine erfundene Folge.' }));
+      return route.fulfill({ json: { resultCount: 4, results: [{ wrapperType: 'track', collectionId: 81345425, collectionName: 'Echo der Zeit', artistName: 'Test' }, ...eps] } });
+    });
+    await page.goto('./#/hoeren?tab=radio');
+    const box = page.locator('[data-radio-sendungen]');
+    await expect(box).toContainText('Sendungen nachhören');
+    const rows = box.locator('[data-radio-sendungen-list] [data-sendung-open]');
+    await expect(rows).toHaveCount(8);
+    // nothing is asked until a show opens
+    expect(asked).toEqual([]);
+    await box.locator('[data-radio-sendungen-all]').click();
+    await expect(rows).toHaveCount(30);
+    await expect(box.locator('[data-radio-sendungen-all]')).toHaveCount(0);
+    // another broadcaster starts with its first shows again
+    await box.locator('[data-radio-from]').getByRole('radio', { name: 'Deutschlandfunk Kultur' }).click();
+    await expect(rows).toHaveCount(8);
+    await expect(rows.first()).toContainText('Breitband');
+    await box.locator('[data-radio-from]').getByRole('radio', { name: 'SRF' }).click();
+    await box.locator('[data-radio-sendungen-all]').click();
+    await box.locator('[data-sendung-open="81345425"]').click();
+    const sheet = page.locator('[data-sendung="81345425"]');
+    await expect(sheet.locator('[data-sendung-count]')).toContainText('3 Folgen');
+    await expect(sheet.locator('[data-episode]')).toHaveCount(3);
+    expect(asked).toEqual(['81345425']);
+    await sheet.locator('[data-sendung-fav]').click();
+    await expect(sheet.locator('[data-sendung-fav]')).toHaveAttribute('aria-pressed', 'true');
+    await sheet.locator('.vd-x').click();
+    await expect(sheet).toHaveCount(0);
   });
 
   test('Verzeichnis antwortet nicht: ruhiger Hinweis, die Startliste bleibt', async () => {

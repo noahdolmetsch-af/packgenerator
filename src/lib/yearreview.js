@@ -66,7 +66,8 @@ const inside = (date, from, to) => !!date && date >= from && date <= to;
  */
 export function tripDone(trip, debriefs = [], today = localDay()) {
   if (!trip || !trip.startDate || trip.startDate > today) return false;
-  const debrief = debriefs.find((d) => d.tripId === trip.id && d.status === 'done') ?? null;
+  // any debrief of the trip: a started one says «yes, I rode» (tripstate.js); a trip whose date passed without that or «Yes» does not count (Noah 21.12.2026)
+  const debrief = debriefs.find((d) => d.tripId === trip.id) ?? null;
   return happened(tripState(trip, { debrief, today }));
 }
 

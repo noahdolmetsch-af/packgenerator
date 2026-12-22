@@ -22,7 +22,7 @@ function fixture(path, title) {
   const data = structuredClone(base);
   data.tables.bikes[0].type = 'Hardtail';
   const entries = data.tables.items.slice(3, 7).map((i) => ({ itemId: i.id, slot: 'seat', qty: 1, packed: true }));
-  data.tables.trips = [{ id: TRIP, domain: 'bikepacking', title, startDate: day(-1), days: 1, bikeId: 'bike-test', bike: data.tables.bikes[0].name, setup: data.tables.bikes[0].setup, entries, ready: [], status: 'planned' }];
+  data.tables.trips = [{ id: TRIP, domain: 'bikepacking', title, startDate: day(-1), days: 1, bikeId: 'bike-test', bike: data.tables.bikes[0].name, setup: data.tables.bikes[0].setup, entries, ready: [], status: 'planned', finished: day(-1) }];
   writeFileSync(path, JSON.stringify(data));
 }
 

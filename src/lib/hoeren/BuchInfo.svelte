@@ -2,7 +2,7 @@
   /**
    * «Hörbücher» big page: a book from a shelf, first as a window (Noah 21.12.2026, card «Erst Kapitel und Info»): cover, title, author and
    * length, the short text of the archive (who reads it), the chapters each to play on its own; in the foot «Listen» (from where you stopped)
-   * and the star («My audiobooks»). The text and the chapters come from the Internet Archive on opening (buecher-api.js bookInfo).
+   * and the star (on the shelf «My bookshelf»). The text and the chapters come from the Internet Archive on opening (buecher-api.js bookInfo).
    * With a tour within a week (idea 1, answer 4a) a line «For your tour …» with «Save for the tour» stands above the chapters (TourLaden).
    * b: { id, title, author, min }; at: the chapter you are at (or 0); mine: starred; ride: { min, day } of the tour or null; onstar(b, on); onclose.
    */
@@ -85,7 +85,7 @@
   {/if}
 
   <div class="vd-foot">
-    <button type="button" class="btn star" class:is={mine} onclick={() => onstar(b, !mine)} aria-pressed={mine} data-book-info-star><Star size={16} fill={mine ? 'currentColor' : 'none'} aria-hidden="true" /> {mine ? t('In My audiobooks') : t('Keep|book')}</button>
+    <button type="button" class="btn star" class:is={mine} onclick={() => onstar(b, !mine)} aria-pressed={mine} data-book-info-star><Star size={16} fill={mine ? 'currentColor' : 'none'} aria-hidden="true" /> {mine ? t('On your shelf') : t('Keep|book')}</button>
     <button type="button" class="btn hi" onclick={listen} disabled={!info?.items.length} data-book-info-play>{#if playing}<Pause size={16} aria-hidden="true" />{:else}<Play size={16} aria-hidden="true" />{/if} {label}</button>
   </div>
 </dialog>

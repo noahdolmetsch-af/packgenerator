@@ -30,6 +30,7 @@ export const GO = {
   ride: 'On the way',
   trip: 'Open the trip',
   debrief: 'Debrief',
+  ask: 'Did you ride?',
   past: 'Open|trip',
 };
 
@@ -63,7 +64,7 @@ export function tripsOverview(trips = [], debriefs = [], today = localDay(), rid
     out.plan.push({ ...base(x), kind: 'replan', date: x.startDate, state: { key: 'replan', label: 'Marked as ended, the date is still ahead' }, go: { label: GO.replan, href: '#/pack' } });
   // the rows of inProgress: planned trips, and completed trips with their debrief still open
   const listed = new Set();
-  for (const r of inProgress(trips, debriefs, today)) {
+  for (const r of inProgress(trips, debriefs, today, rides)) {
     const st = info[r.tripId];
     if (!st?.state || st.early) continue;
     const row = { ...base(byId[r.tripId]), id: r.id, title: r.title, date: r.date, kind: r.kind, state: r.state, go: { label: GO[r.next.step], href: r.next.href } };

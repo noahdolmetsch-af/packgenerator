@@ -29,6 +29,12 @@
   import { TICKS_KEY, prefsOf } from '../lib/stravaticks.js';
   import { training, windowOf, prevWindow, buckets, grainOf, lastYearLine } from '../lib/flow/sportjahr.js';
   import { rueckblick, quellen, bestwerte } from '../lib/flow/rueckblick.js';
+  import { rhythmOf, RHYTHM_WEEKS } from '../lib/flow/sportrhythmus.js';
+  import ZielHinweis from '../lib/flow/ZielHinweis.svelte';
+  import { goalGap } from '../lib/flow/zielabstand.js';
+  import { goalPerWeek } from '../lib/flow/rituale.js';
+  import { addDays } from '../lib/flow.js';
+  import HakenWirkung from '../lib/auswerten/HakenWirkung.svelte';
   import { actName } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
@@ -40,7 +46,7 @@
   import { moveLog } from '../lib/weekcalc.js';
   import '../lib/ich/ich.css';
 
-  enterPage('sportrueckblick');
+  enterPage('sportrueckblick', { from: 'sportjahr', mode: 'year' });
   const today = localDay();
   const sport = (() => {
     try {
@@ -66,6 +72,15 @@
   const rb = $derived(rueckblick(mine, sport, win, prevW));
   const from = $derived(quellen(rb.units));
   const best = $derived(bestwerte(rb.units));
+  // the rhythm of this sport over the last 26 weeks, whatever period is chosen above (Klicktest 21.12.2026 B2)
+  const rhythm = $derived(rhythmOf(mine, today));
+  // «Ziel anpassen?» (Noah «3c» 21.12.2026): the goal of the activity against the last 26 weeks, only a calm sentence
+  const goalWeek = $derived(act ? goalPerWeek(act, today) : null);
+  const n26 = $derived(mine.filter((u) => u.day > addDays(today, -7 * RHYTHM_WEEKS)).length);
+  const perWeek26 = $derived(Math.round((n26 / RHYTHM_WEEKS) * 10) / 10);
+  const goalFar = $derived(goalWeek != null && !!goalGap({ goal: goalWeek, perWeek: perWeek26, weeks: RHYTHM_WEEKS, n: n26 }));
+  const monday = '2026-01-05'; // any Monday: only the weekday names are taken from it
+  const wdName = (i) => new Date(new Date(`${monday}T12:00:00Z`).getTime() + i * 864e5).toLocaleDateString(loc, { weekday: 'short', timeZone: 'UTC' });
   // the rides of this sport that Strava holds (the summary rows), for the course of watt per heartbeat
   const sportRows = $derived.by(() => {
     const ids = new Set(mine.map((u) => u.stravaId).filter(Boolean).map(String));
@@ -168,6 +183,27 @@
     </section>
   {/if}
 
+  {#if d && rhythm}
+    <section class="card rb-sec" aria-labelledby="sr-rh-h" data-sr-rhythm>
+      <h2 id="sr-rh-h">{t('Rhythm of this sport')}</h2>
+      <p class="hs">{t('The last 26 weeks, whatever period is chosen above. Only to look at, nothing is rated.')}</p>
+      <ul class="rows">
+        <li><span>{t('Units per week')}</span><b class="num" data-rh-perweek>{num(rhythm.perWeek)}</b><small>{t('in {n} of 26 weeks', { n: num(rhythm.activeWeeks) })}</small></li>
+        {#if rhythm.gapDays != null}<li><span>{t('Usual gap between two units')}</span><b class="num" data-rh-gap>{tn(rhythm.gapDays, '{n} day', '{n} days')}</b><small></small></li>{/if}
+        <li><span>{t('Weeks in a row')}</span><b class="num" data-rh-streak>{num(rhythm.streak)}</b><small>{t('longest {n}', { n: num(rhythm.bestStreak) })}</small></li>
+      </ul>
+      <div class="wd" role="img" aria-label={t('Units per weekday: {list}', { list: rhythm.byDay.map((n, i) => `${wdName(i)} ${n}`).join(', ') })} data-rh-days>
+        {#each rhythm.byDay as n, i (i)}
+          <span class="wd-c" class:top={i === rhythm.topDay}><i style="height:{Math.round((n / Math.max(1, ...rhythm.byDay)) * 100)}%"></i><b class="num">{n}</b><small>{wdName(i)}</small></span>
+        {/each}
+      </div>
+    </section>
+  {/if}
+
+  {#if d && act && goalFar}<section class="card rb-sec" aria-label={t('Goal|sr')} data-sr-goal><ZielHinweis actId={sport} goal={goalWeek} perWeek={perWeek26} weeks={RHYTHM_WEEKS} n={n26} /></section>{/if}
+
+  {#if d}<HakenWirkung {sport} />{/if}
+
   <!-- the course over the last months does not depend on the period above -->
   {#if d}<SportVerlauf rows={sportRows} z2top={zones.bounds?.[1] ?? null} bounds={zones.bounds ?? null} {today} />{/if}
 </div>
@@ -257,6 +293,39 @@
   .rows small {
     color: var(--ink-3);
     text-align: right;
+  }
+  .wd {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    align-items: end;
+    height: 96px;
+  }
+  .wd-c {
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    height: 100%;
+    gap: 2px;
+    text-align: center;
+  }
+  .wd-c i {
+    align-self: end;
+    width: 100%;
+    max-width: 28px;
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: var(--l2-soft);
+  }
+  .wd-c.top i {
+    background: var(--accent, var(--ink-2));
+  }
+  .wd-c b {
+    font-size: var(--fs-small);
+  }
+  .wd-c small {
+    color: var(--ink-3);
+    font-size: var(--fs-small);
   }
   .nm {
     display: inline-flex;

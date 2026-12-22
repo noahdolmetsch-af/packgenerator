@@ -62,6 +62,7 @@
           <p class="nl">
             <a href="#/auswerten/quellen" data-fragen-quellen>{t('See where your numbers come from')} ›</a>
             <a href="#/auswerten/analyse" data-fragen-analyse>{t('Look at your values')} ›</a>
+            <a href="#/auswerten/fortschritt" data-fragen-fortschritt>{t('My progress')} ›</a>
           </p>
         </section>
       {/if}
