@@ -264,7 +264,16 @@ export async function backfillFromMeta(db) {
  * after the next sync, nothing is kept) | { state: 'error', code }.
  * db: the app's database; call: health.js `call`; now: a Date.
  */
-export async function loadMedPuls(db, s, { call, now = new Date(), force = false } = {}) {
+export function loadMedPuls(db, s, opts = {}) {
+  // two cards (or one card built twice while the page loads) never ask the watch for the same session at the same time: the second one gets the answer of the first
+  const key = `${s?.id}:${opts.force ? 'f' : ''}`;
+  if (s?.id && inflight.has(key)) return inflight.get(key);
+  const p = loadMedPulsOnce(db, s, opts).finally(() => inflight.delete(key));
+  if (s?.id) inflight.set(key, p);
+  return p;
+}
+const inflight = new Map();
+async function loadMedPulsOnce(db, s, { call, now = new Date(), force = false } = {}) {
   const w = windowOfSession(s);
   if (!w) return { state: 'short' };
   const keptMeta = withTief(await db.meta.get(PULS_PREFIX + s.id).catch(() => null));
