@@ -1,6 +1,6 @@
 # Tour-Blatt: sechs Kennzahlen oben bei jeder Tour
 
-PR folgt · 22.12.2026 · Auftrag: Noah 22.12.2026 «a Ja, wie bei den Skitouren», Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2657 · 22.12.2026 · Auftrag: Noah 22.12.2026 «a Ja, wie bei den Skitouren», Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - Auf der Seite einer Tour (Touren › Tourenvorschläge, Tour antippen) steht unter der Karte eine Zeile mit sechs Kennzahlen: Länge, Anstieg, Zeit, Singletrail, Kondition und das Wetter von heute. Ist heute kein guter Tag, steht darunter der beste Tag der nächsten Tage.
