@@ -12,6 +12,7 @@
   import { db } from '../../db.js';
   import { call } from '../../health.js';
   import { loadMedPuls, windowOfSession, dropOf, readRows, LEAD_MIN } from '../medpuls.js';
+  import { tiefOf, tiefAtOf } from '../pulstief.js';
   import { typicalCurve } from '../medpulsmuster.js';
   import { FITBIT_HASH } from '../../health/client.svelte.js';
   import { t } from '../../i18n.svelte.js';
@@ -60,16 +61,16 @@
     {:else if row}
       <dl class="facts num" data-med-puls-zahlen>
         {#if row.pre != null}<div><dt>{t('Before the start')}</dt><dd><b>{row.pre}</b></dd></div>{/if}
-        <div data-med-puls-tiefster><dt>{t('Lowest')}</dt><dd><b>{row.low}</b><small>{t('after {n} min', { n: Math.round(row.lowAt) })}</small></dd></div>
+        <div data-med-puls-tiefster><dt>{t('Quiet low')}</dt><dd><b>{tiefOf(row)}</b><small>{t('after {n} min', { n: Math.round(tiefAtOf(row) ?? 0) })}</small>{#if row.low2 != null && row.low < row.low2}<small data-med-puls-einzel>{t('single value {n}', { n: row.low })}</small>{/if}</dd></div>
         {#if row.end != null}<div><dt>{t('At the end|pulse')}</dt><dd><b>{row.end}</b></dd></div>{/if}
         {#if row.post != null}<div><dt>{t('After the end')}</dt><dd><b>{row.post}</b></dd></div>{/if}
         {#if row.calm != null}<div data-med-puls-calm><dt>{t('Calm after')}</dt><dd><b>{row.calm}</b><small>{t('min')}</small></dd></div>{/if}
         {#if rest}<div data-med-puls-ruhepuls><dt>{t('Resting pulse of the day')}</dt><dd><b>{rest}</b></dd></div>{/if}
       </dl>
       {#if drop != null && drop > 0}
-        <p class="sum" data-med-puls-satz>{t('The lowest pulse was {n} beats below the average before the start.', { n: drop })}</p>
+        <p class="sum" data-med-puls-satz>{t('The quiet low point was {n} beats below the average before the start.', { n: drop })}</p>
       {:else if drop != null}
-        <p class="sum" data-med-puls-satz>{t('The lowest pulse was not below the average before the start.')}</p>
+        <p class="sum" data-med-puls-satz>{t('The quiet low point was not below the average before the start.')}</p>
       {/if}
       {#if cur.curve}
         <UhrPulsKurve curve={cur.curve.curve} avg={row.mean} endMin={cur.curve.endMin} startMin={LEAD_MIN} quiet tall compare={compareOn && typical ? { curve: typical.curve, endMin: typical.endMin, label: t('Your typical session') } : null} />
