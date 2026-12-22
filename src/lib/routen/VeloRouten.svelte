@@ -21,7 +21,7 @@
   import { schweizMobilUrl } from '../sk/links.js';
   import { readRouteFile, splitRoute } from '../route/fromgpx.js';
   import { localDay } from '../localday.js';
-  import { t, tn, locale, lang } from '../i18n.svelte.js';
+  import { t, locale, lang } from '../i18n.svelte.js';
 
   let { trips = [], sport = 'cycling', picked = null, onpick, onclear, onfull = null, onleave = null } = $props();
 
@@ -110,7 +110,7 @@
 <RouteBlock
   id="velo-routen"
   title={titleOf}
-  sub={all && apps.length ? tn(apps.length, '{n} suggestion, nearest and best fitting first', '{n} suggestions, nearest and best fitting first') : ''}
+  sub={all && apps.length ? t('Nearest and best fitting first') : ''}
   {rows}
   loading={all === null && tab === 'app'}
   empty={emptyText}
