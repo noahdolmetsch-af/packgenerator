@@ -71,7 +71,8 @@
   import { answerLine } from '../lib/flow/form/words.js';
   import { lightDay } from '../lib/wetter/licht.js';
   import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, darkAfter, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
-  import { CHOICES, cellOf, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm } from '../lib/vorschlaege/wetter.js';
+  import { CHOICES, cellOf, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm, wishLine } from '../lib/vorschlaege/wetter.js';
+  import { toggleCompare, MAX_COMPARE } from '../lib/vorschlaege/vergleich.js'; // Klicktest Tour-Reise 2.4: two or three tours side by side
   import { SAVE_KEY, savedOf, savedTours, byWindow, windowOf, withToggled, withGroup, withRenamed, withoutCollection, withNote, groupsOf, notesOf, collectionsOf, idsIn } from '../lib/vorschlaege/merkliste.js';
   import Sammlungen from '../lib/vorschlaege/Sammlungen.svelte';
   import Suchen from '../lib/vorschlaege/Suchen.svelte';
@@ -84,7 +85,7 @@
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
   import { ITEMS_KEY } from '../lib/woche.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
-  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset, Trees, FolderOpen, StickyNote } from '@lucide/svelte';
+  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset, Trees, FolderOpen, StickyNote, Scale } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const today = localDay();
@@ -498,6 +499,37 @@
   const WX_REASON = { thunder: 'Thunderstorm|wx', rain: 'Rain|wx', wind: 'Wind|wx', cold: 'Cold|wx', hot: 'Hot|wx' };
   const WX_DAY = { today: 'Today|tour', tomorrow: 'Tomorrow|tour', dayafter: 'Day after tomorrow|wx', weekend: 'Weekend|wx' };
   const wxWord = (v) => (v.level === 'good' || !v.reasons.length ? t(WX_LEVEL[v.level]) : v.reasons.map((r) => t(WX_REASON[r])).join(', '));
+  // Klicktest Tour-Reise 2.5 (Noah «a» 22.12.2026): ONE day in words, the day of the chip «Wetter?», else the coming weekend: «Sa. 26.12.: trocken, 3 bis 7 °C, Wind schwach»
+  const WISH_SKY = { thunder: 'thunderstorm|wxday', dry: 'dry|wxday', light: 'light rain|wxday', rain: 'rain|wxday', heavy: 'heavy rain|wxday' };
+  const WISH_WIND = { light: 'Wind light|wxday', moderate: 'Wind moderate|wxday', strong: 'Wind strong|wxday', storm: 'Storm|wxday' };
+  const wishText = (w) => {
+    if (!w) return '';
+    const temp = w.tmin === null || w.tmax === null ? '' : w.tmin === w.tmax ? t('{a} °C|wxday', { a: num(w.tmax) }) : t('{a} to {b} °C|wxday', { a: num(w.tmin), b: num(w.tmax) });
+    return `${dateText(w.date)}: ${[w.sky && t(WISH_SKY[w.sky]), temp, w.wind && t(WISH_WIND[w.wind])].filter(Boolean).join(', ')}`;
+  };
+  // Klicktest Tour-Reise 2.4 (Noah «c) Beides» 22.12.2026): «Compare» in the ⋯ of a card (list and kept list alike) marks up to three tours; a bar offers the table
+  let cmp = $state([]);
+  let cmpOpen = $state(false);
+  const cmpTours = $derived(tours ? cmp.map((id) => tours.find((x) => x.id === id)).filter(Boolean) : []);
+  const cmpCols = $derived(
+    cmpTours.map((x) => {
+      const tr = anreiseOf(x, home, flt.mode);
+      const sh = shareMap?.get(x.id) ?? null;
+      const w = wx ? wishLine(x, wx, flt.wday, today) : null;
+      return {
+        id: x.id,
+        title: x.title,
+        href: `#/trips/vorschlaege/${x.id}`,
+        km: `${num(x.km)} km`,
+        up: `+${num(x.up)} m`,
+        time: hoursText(hoursOf(x, pace)),
+        travel: tr?.fromHome ? t('{out} there, {back} back|vgl', { out: minText(tr.out), back: minText(tr.back) }) : null,
+        fresh: sh === null ? null : t('{n} % of the way|vgl', { n: num(Math.round(sh * 100)) }),
+        wish: w ? wishText(w) : null,
+        wishLevel: w?.level,
+      };
+    }),
+  );
   const dateText = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
   // «Startzeit» and «Anziehen» (Noah 24.11.2026 «a»): the hourly forecast of the start of the open tour (the weather core, kept for the place)
   let tcore = $state(null);
@@ -893,9 +925,11 @@
     {#if wx && weekOf(open, wx, today).length}
       {@const wk = weekOf(open, wx, today)}
       {@const best = bestDay(open, wx, today)}
+      {@const wishD = wishLine(open, wx, flt.wday, today)}
       <section class="ich-sec" aria-labelledby="vs-wx" data-vs-wx-week>
         <div class="ich-h"><div><h2 id="vs-wx">{t('Weather for this tour')}</h2><p class="ich-hs">{t('The forecast for the start of the tour, the temperature counted up to its highest point. Only a forecast: look at the sky before you go.')}</p></div></div>
         <div class="card pad">
+          {#if wishD}<p class="wxbest" data-vs-wunsch-detail><span class="wxp" data-wx-level={wishD.level}>{wishText(wishD)}</span></p>{/if}
           {#if best}<p class="wxbest" data-vs-wx-best>{best.date === today ? t('Best day: today') : t('Best day: {day}', { day: dateText(best.date) })} ({wxWord(best)})</p>{:else}<p class="wxbest" data-vs-wx-best>{t('No good day in the next ten days.')}</p>{/if}
           <ul class="wxweek">
             {#each wk as d (d.date)}
@@ -1124,6 +1158,13 @@
       <Empty icon={Mountain} text={hidden.length && !filterTours(tours, { hidden: [], regions: flt.regions, conds: flt.conds, techs: flt.techs, maxHours: flt.maxHours, arts: flt.arts, maxAway: flt.maxAway, maxTravel: flt.maxTravel, mode: flt.mode, home, pace, ok: okFn }).length ? t('Nothing left: you hid all of them.') : t('No tour fits these filters.')} action={{ label: t('Reset filters'), onclick: resetFilters }} />
     {:else}
       {#if note && !open}<p class="ok" role="status" data-vs-note><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
+      {#if cmp.length}
+        <div class="cmpbar" data-vs-cmp-bar>
+          <Scale size={16} aria-hidden="true" /><span data-vs-cmp-count>{t('{n} of {max} for comparison|vgl', { n: cmp.length, max: MAX_COMPARE })}</span>
+          {#if cmp.length >= 2}<button type="button" class="btn hi sm" data-vs-cmp-open onclick={() => (cmpOpen = true)}>{t('Compare|vgl')}</button>{:else}<span class="hint-s">{t('Choose one more tour in its ⋯.|vgl')}</span>{/if}
+          <button type="button" class="btn btn-link" data-vs-cmp-clear onclick={() => (cmp = [])}>{t('Clear|vgl')}</button>
+        </div>
+      {/if}
       <div class="seg" role="group" aria-label={t('View|tour')}>
         <button type="button" class="chip" aria-pressed={view === 'list'} data-vs-view="list" onclick={() => setView('list')}>{t('List|tour')}</button>
         <button type="button" class="chip" aria-pressed={view === 'map'} data-vs-view="map" onclick={() => setView('map')}>{t('Map|tour')}</button>
@@ -1212,6 +1253,7 @@
   {/if}
 </div>
 
+{#if cmpOpen && cmpCols.length >= 2}{#await import('../lib/vorschlaege/Vergleich.svelte') then m}<m.default cols={cmpCols} onremove={(id) => (cmp = cmp.filter((x) => x !== id))} onclose={() => (cmpOpen = false)} />{:catch}{/await}{/if}
 {#if roundOpen}{#await import('../lib/ueberraschung/SurpriseSheet.svelte') then m}<m.default mode="round" onclose={() => (roundOpen = false)} />{:catch}{/await}{/if}
 {#if plan}
   <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={bikesForTour(bikes)} nights night0={NIGHT_OF[sleepKind] ?? ''} places={plan.places ?? []} picks0={plan.picks ?? []} stateAt={plan.stateAt ?? null} onsave={makeTrip} onclose={() => (plan = null)} />
@@ -1252,6 +1294,8 @@
       {#if wx}{@const w3 = ['today', 'tomorrow', 'dayafter'].map((c) => [c, verdictFor(tour, wx, c, today)])}
         {#if w3.some((x) => x[1])}
           <span class="why wxl" data-vs-wx><CloudRain size={14} aria-hidden="true" /><span class="wxs">{#each w3.filter((x) => x[1]) as [c, v] (c)}<span class="wxp" data-wx-level={v.level}>{t(WX_DAY[c])} {wxWord(v)}</span>{/each}</span></span>
+          {@const wish = wishLine(tour, wx, flt.wday, today)}
+          {#if wish}<span class="why wxl" data-vs-wunsch><span class="wxp" data-wx-level={wish.level}>{wishText(wish)}</span></span>{/if}
           {@const best = bestDay(tour, wx, today)}
           {#if best && !onlySaved && best.date !== today && w3[0][1]?.level !== 'good'}<span class="why" data-vs-wx-best>{t('Best day: {day}', { day: dateText(best.date) })} ({wxWord(best)})</span>{/if}
           {@const tr = w3[0][1]?.trail}
@@ -1271,7 +1315,7 @@
     </a>
     <div class="cacts">
       <button type="button" class="btn hi grow" onclick={() => planTour(tour)} data-vs-plan-card><CalendarPlus size={16} aria-hidden="true" />{planned(tour) ? t('Open the trip') : t('Plan as a trip')}</button>
-      <MoreActions title={tour.title} label={t('More for {what}', { what: tour.title })} actions={[{ name: isSaved(tour) ? t('Take off the list') : t('Keep on the list'), icon: Star, run: () => toggleSave(tour) }, ...(isSaved(tour) ? [{ name: t('Put in a collection'), icon: FolderOpen, run: () => (chooseFor = tour) }] : []), isDream(tour) ? { name: t('In your dreams|vs'), icon: Check, run: () => (location.hash = '#/trips/dreams') } : { name: t('Keep as a dream'), icon: Sparkles, run: () => keepDream(tour) }, { name: t('Not for me'), icon: EyeOff, run: () => hideTour(tour) }, { name: t('Save GPX'), icon: Download, run: () => gpx(tour) }]} />
+      <MoreActions title={tour.title} label={t('More for {what}', { what: tour.title })} actions={[{ name: cmp.includes(tour.id) ? t('Take out of the comparison|vgl') : t('Compare|vgl'), icon: Scale, run: () => (cmp = toggleCompare(cmp, tour.id)) }, { name: isSaved(tour) ? t('Take off the list') : t('Keep on the list'), icon: Star, run: () => toggleSave(tour) }, ...(isSaved(tour) ? [{ name: t('Put in a collection'), icon: FolderOpen, run: () => (chooseFor = tour) }] : []), isDream(tour) ? { name: t('In your dreams|vs'), icon: Check, run: () => (location.hash = '#/trips/dreams') } : { name: t('Keep as a dream'), icon: Sparkles, run: () => keepDream(tour) }, { name: t('Not for me'), icon: EyeOff, run: () => hideTour(tour) }, { name: t('Save GPX'), icon: Download, run: () => gpx(tour) }]} />
     </div>
   </li>
 {/snippet}
@@ -1282,6 +1326,8 @@
   .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--sp-3); }
   .sortl { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--ink-2); font-weight: 600; }
   .vs-sortsel { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-2, 12px); background: var(--card); color: var(--ink); font: inherit; }
+  .cmpbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--sp-3); padding: 6px 10px; border: 1px solid var(--accent); border-radius: var(--r-2, 12px); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+  .cmpbar .hint-s { font-weight: 400; font-size: var(--fs-small); color: var(--ink-2); }
   .stand { font-style: normal; font-weight: 600; color: var(--accent-ink); }
   .cols { display: grid; grid-template-columns: minmax(250px, 300px) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
   .fcol { position: sticky; top: var(--sp-3); max-height: calc(100vh - 2 * var(--sp-3)); overflow-y: auto; overflow-wrap: break-word; }
