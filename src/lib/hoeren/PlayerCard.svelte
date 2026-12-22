@@ -36,7 +36,7 @@
         <span>{t('You probably fell asleep: on from {time}.', { time: clock(pl.slept.to) })}</span>
         <button type="button" class="lk" onclick={wakeBack} data-explain={t('Goes to where the sleep timer stopped it')} data-podcast-wake>{t('From {time} after all', { time: clock(pl.slept.from) })}</button>
       </p>
-    {:else if pl.restored}<p class="back" data-podcast-restored>{t('Where you stopped last time. Play goes on from here.')}</p>{/if}
+    {:else if pl.restored}<p class="back" data-podcast-restored>{e.live ? t('Your last station. Play tunes in again, live.') : e.loop ? t('Your last calm sound. Play starts it again.') : t('Where you stopped last time. Play goes on from here.')}</p>{/if}
     {#if pl.failed}
       <p class="bad" role="alert" data-podcast-failed>{e.live ? t('This station does not play right now. Try again later or choose another one.') : e.book ? t('This chapter does not play right now. Try again later.') : t('This episode cannot be played here. Open it in your podcast app.')}</p>
     {/if}
