@@ -44,7 +44,8 @@
     if (d === 1) return t('yesterday|episode');
     if (d < 14) return tn(d, '{n} day ago|episode', '{n} days ago|episode');
     if (d < 70) return tn(Math.round(d / 7), '{n} week ago|episode', '{n} weeks ago|episode');
-    return tn(Math.round(d / 30), '{n} month ago|episode', '{n} months ago|episode');
+    if (d < 730) return tn(Math.round(d / 30), '{n} month ago|episode', '{n} months ago|episode');
+    return tn(Math.floor(d / 365), '{n} year ago|episode', '{n} years ago|episode'); // old episodes from a feed: «vor 6 Jahren», not «vor 79 Monaten»
   });
   loadQueue();
   const nextQ = $derived(e.audio ? fromItem(e) : null);
