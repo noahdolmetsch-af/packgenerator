@@ -51,9 +51,10 @@ export const STEP = {
  * still waiting for its debrief that is not the lead.
  * Without a trip to lead with it is null; an older open debrief then is openDebrief()'s.
  */
-export function todayFocus(trips, debriefs, today) {
+export function todayFocus(trips, debriefs, today, rides = null) {
   const next = nextTrip(trips, today);
-  const waiting = toDebrief(trips, debriefs, today)[0] ?? null;
+  // rides given: a trip that waits for «Did you ride?» does not lead with «How was …?» (Noah 21.12.2026)
+  const waiting = toDebrief(trips, debriefs, today, rides)[0] ?? null;
   const days = next ? daysFrom(today, next.startDate) : null;
   const bike = next ? hasBike(next) : false;
   let trip = next;

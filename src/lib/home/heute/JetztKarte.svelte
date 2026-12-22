@@ -7,6 +7,7 @@
   import TemplateOffer from '../../debrief/TemplateOffer.svelte';
   import WesentlichHint from '../WesentlichHint.svelte';
   import ImpulseHint from '../ImpulseHint.svelte';
+  import FrageTour from '../../trip/FrageTour.svelte';
   import { heute } from './kontext.js';
   import { UP_ROOM } from '../../immerso/zaehlen.js'; // the same number decides where «Immer so?» has room
 
@@ -50,7 +51,10 @@
           <button type="button" class="lkb hintbtn" aria-expanded={!!openHints[r.key]} onclick={() => (openHints[r.key] = !openHints[r.key])}>{t('More')}</button>
           {#if openHints[r.key]}<span class="rhint" data-row-hint>{r.hint}</span>{/if}
         {/if}</span>
-        {#if r.act2?.run}
+        {#if r.frage}
+          <!-- «Bist du gefahren?»: the same buttons, suggestion and Undo as on the trip's page -->
+          <div class="frg"><FrageTour trip={r.frage} onanswered={h.say} /></div>
+        {:else if r.act2?.run}
           <!-- TZ-2: two answers («Ja · Nicht gefahren», «Rückblick · Alles gut») stay together on one line -->
           <span class="ra"><button type="button" class="btn sm" onclick={() => act(r)}>{r.act.label}</button><button type="button" class={r.act2.quiet ? 'lkb' : 'btn sm'} onclick={r.act2.run}>{r.act2.label}</button></span>
         {:else}
@@ -261,6 +265,19 @@
   .row.party :global(svg) {
     color: var(--accent);
     flex: none;
+  }
+  /* «Bist du gefahren?»: on a computer beside the words, on a phone under them, the buttons in one row (FrageTour.svelte) */
+  .frg {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  @media (max-width: 700px) {
+    .frg {
+      flex: 1 1 100%;
+    }
   }
   .ra {
     display: flex;
