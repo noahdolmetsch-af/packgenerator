@@ -1,6 +1,6 @@
 # Dein Tiefpunkt über die Zeit
 
-PR #TBD · 22.12.2026 · Auftrag: Noah «1b 2c 3a 4a 5a» (Thread «Meditations-Puls speichern und auswerten»), Schritt 3 von 4 (baut auf den Schritten 1 und 2 auf)
+PR #2636 · 22.12.2026 · Auftrag: Noah «1b 2c 3a 4a 5a» (Thread «Meditations-Puls speichern und auswerten»), Schritt 3 von 4 (baut auf den Schritten 1 und 2 auf)
 
 ## Was ist neu
 - Die Muster der Meditation haben eine Karte «Dein Tiefpunkt über die Zeit»: pro Woche der durchschnittliche ruhige Tiefpunkt als Linie und darunter «Ruhe nach» in Minuten. Wochen ohne Sitzung bleiben leer. Ab 3 Wochen mit einer Sitzung, die neusten 26 Wochen.
