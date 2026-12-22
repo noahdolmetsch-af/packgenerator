@@ -5,11 +5,14 @@
    * to the next), the sleep timer (minutes or end of the episode), «Next up» (the first of the list «Als Nächstes», queue.js, else the next saved episode; a video or an exercise waits for «Watch» / «Start»), stop, and the way to open the episode in the
    * podcast app. The player itself lives in player.svelte.js and keeps playing on other pages and with the screen locked.
    * A radio station (live) shows «Live» instead of the bar, and no jumps and no speed; the link goes to the station's website.
+   * Hörbuch-Idee 3 (Noah 22.12.2026, schlaf.js): when the sleep timer stopped it, one line says it goes on 5 minutes earlier, with «From … after
+   * all»; «Bookmark» keeps the place (lesezeichen-db.js; the list is in the window «Book» and under Favourites).
    */
-  import { Play, Pause, RotateCcw, RotateCw, X, Moon, SkipForward, ExternalLink, Gauge, Loader, MonitorPlay, Wind } from '@lucide/svelte';
+  import { Play, Pause, RotateCcw, RotateCw, X, Moon, SkipForward, ExternalLink, Gauge, Loader, MonitorPlay, Wind, BookmarkPlus } from '@lucide/svelte';
   import { t, tn } from '../i18n.svelte.js';
   import Btn from '../ui/Btn.svelte';
-  import { pl, toggle, jump, seekTo, setRate, setSleep, stop, playNext } from './player.svelte.js';
+  import { pl, toggle, jump, seekTo, setRate, setSleep, stop, playNext, wakeBack } from './player.svelte.js';
+  import { addBookmark } from './lesezeichen-db.js';
   import { clock, nextRate, rateText, fraction, JUMP_BACK, JUMP_FWD, SLEEP_MINUTES, END_OF_EPISODE } from './player.js';
 
   const sleepValue = $derived(pl.sleepEpisode ? String(END_OF_EPISODE) : pl.sleepEnd ? 'on' : '0');
@@ -28,7 +31,12 @@
       <button type="button" class="x" onclick={() => stop()} aria-label={t('Stop and close the player')} data-explain={t('Stop and close the player')} data-podcast-stop><X size={20} aria-hidden="true" /></button>
     </header>
 
-    {#if pl.restored}<p class="back" data-podcast-restored>{t('Where you stopped last time. Play goes on from here.')}</p>{/if}
+    {#if pl.slept && !e.live && !e.loop}
+      <p class="back slept" data-podcast-slept>
+        <span>{t('You probably fell asleep: on from {time}.', { time: clock(pl.slept.to) })}</span>
+        <button type="button" class="lk" onclick={wakeBack} data-explain={t('Goes to where the sleep timer stopped it')} data-podcast-wake>{t('From {time} after all', { time: clock(pl.slept.from) })}</button>
+      </p>
+    {:else if pl.restored}<p class="back" data-podcast-restored>{t('Where you stopped last time. Play goes on from here.')}</p>{/if}
     {#if pl.failed}
       <p class="bad" role="alert" data-podcast-failed>{e.live ? t('This station does not play right now. Try again later or choose another one.') : e.book ? t('This chapter does not play right now. Try again later.') : t('This episode cannot be played here. Open it in your podcast app.')}</p>
     {/if}
@@ -66,6 +74,7 @@
 
     <div class="opts">
       {#if !e.live && !e.loop}<button type="button" class="opt" onclick={() => setRate(nextRate(pl.rate))} aria-label={t('Speed {r}. Tap for the next speed.', { r: rateText(pl.rate) })} data-explain={t('Speed: one tap goes to the next')} data-podcast-rate><Gauge size={16} aria-hidden="true" /><span class="num">{rateText(pl.rate)}</span></button>{/if}
+      {#if !e.live && !e.loop}<button type="button" class="opt" onclick={() => addBookmark(e, pl.t)} aria-label={t('Bookmark at {time}', { time: clock(pl.t) })} data-explain={t('Keeps this place as a bookmark')} data-podcast-bookmark><BookmarkPlus size={16} aria-hidden="true" /><span>{t('Bookmark')}</span></button>{/if}
       <label class="opt sleep" data-explain={t('The sound stops by itself')}>
         <Moon size={16} aria-hidden="true" />
         <span class="sr">{t('Sleep timer')}</span>
@@ -98,6 +107,8 @@
 
 <style>
   .back { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
+  .slept { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--sp-2); }
+  .lk { min-height: var(--tap); padding: 0 4px; border: 0; background: transparent; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .pc { display: grid; gap: var(--sp-3); padding: var(--sp-4); margin-bottom: var(--sp-5); }
   .hd { display: flex; align-items: flex-start; gap: var(--sp-2); }
   .tt { display: grid; flex: 1; min-width: 0; gap: 2px; overflow-wrap: break-word; }
