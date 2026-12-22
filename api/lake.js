@@ -16,7 +16,7 @@
  *   ?action=ov-stops&lat=…&lon=…                    → { stops }       (api/_lib/ov.js, transport.opendata.ch)
  *   ?action=ov-departures&id=…                      → { stop, departures }
  *   ?action=kurse&id=gold|smi|usdchf|lik|y:SYMBOL       → the daily closes of «Kursblick» (api/_lib/kurse.js); y:NESN.SW is any Yahoo symbol
- *   ?action=youtube&q=…                             → { q, items }  videos for Hören with Noah's key (api/_lib/youtube.js, YOUTUBE_API_KEY)
+ *   ?action=youtube&q=…[&page=<token>]              → { q, items, next }  videos for Hören with Noah's key (api/_lib/youtube.js, YOUTUBE_API_KEY); page = «Mehr laden»
  *   ?action=feed&id=<Apple show number>             → { id, name, eps }  all episodes of a podcast from its own feed (api/_lib/podfeed.js)
  *   ?action=fyyd&q=…  |  ?action=fyyd&id=…&page=…   → { shows } | { id, name, maker, art, eps, next }  the free German directory fyyd.de
  */
@@ -25,7 +25,7 @@ import { lakeNow } from './_lib/lake.js';
 import { fetchRwgps, cleanRef, RwgpsError } from './_lib/rwgps.js';
 import { ovStops, ovDepartures, okStopId } from './_lib/ov.js';
 import { kursReihe, okAsset, KurseError } from './_lib/kurse.js';
-import { findVideos, okQuery, YoutubeError, YT_ENV } from './_lib/youtube.js';
+import { findVideos, okQuery, okPage, YoutubeError, YT_ENV } from './_lib/youtube.js';
 import { feedOf, fyydSearch, fyydEpisodes, okShowId, okFyydId, okWord, FeedError } from './_lib/podfeed.js';
 
 export const CACHE = 'public, max-age=300, s-maxage=1800, stale-while-revalidate=3600';
@@ -138,8 +138,11 @@ export function makeHandler({ doFetch = (...a) => fetch(...a), clock = () => new
       GET: async (request) => {
         const q = okQuery(new URL(request.url).searchParams.get('q'));
         if (!q) throw new ApiError(400, 'invalid', 'Use ?action=youtube&q=<2 to 80 characters>.');
+        const rawPage = new URL(request.url).searchParams.get('page');
+        const page = okPage(rawPage);
+        if (rawPage && !page) throw new ApiError(400, 'invalid', 'Use ?action=youtube&q=<2 to 80 characters>[&page=<token from the last answer>].');
         try {
-          return json(request, 200, await findVideos(q, { key: pick(YT_ENV, env), doFetch, ...t }), { 'Cache-Control': YT_CACHE });
+          return json(request, 200, await findVideos(q, { key: pick(YT_ENV, env), page, doFetch, ...t }), { 'Cache-Control': YT_CACHE });
         } catch (err) {
           const code = err instanceof YoutubeError ? err.code : 'unreachable';
           if (code === 'no_key') throw new ApiError(503, 'no_key', 'The YouTube key is not set on the server yet.');

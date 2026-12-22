@@ -106,6 +106,7 @@
   import { chargeList, chargeCount } from '../lib/charge.js';
   import { tickPrep, untickPrep } from '../lib/care/prep.js';
   import { dayRidePlan, buildBikeTrip, fetchHomeForecast, forecastPreset, rideDate, homeOf, noWx } from '../lib/dayride.js';
+  import { SHORT_HOURS } from '../lib/pack/kurzstart.js'; // Klicktest 3.3: a short tour starts with the day-ride list
   import { monthWx } from '../lib/pack/monatswetter.js'; // Klicktest 3.5: the usual weather of the month until the forecast is there
   import { quickStart } from '../lib/quickstart.js';
   import { homeForecast } from '../lib/home-weather.js';
@@ -649,6 +650,18 @@
     if (last.ctx) wxChange = null;
     await db.trips.put(touched(last.before));
   }
+  // Klicktest Tour-Reise 3.3 (Noah «c» 21.12.2026): a short tour with the long list of the last trip: the list of a day ride instead
+  // (standard set plus the weather, the one «Day ride in 1 tap» builds). Undo takes it back; no «left out» is remembered, the swap is on purpose.
+  async function shortStart() {
+    const cur = await db.trips.get(trip.id);
+    const bk = ($bikesQ ?? []).find((b) => b.id === cur?.bikeId);
+    if (!cur || !bk) return;
+    const readyStandard = (await db.settings.get('readyStandard'))?.value ?? null;
+    const fields = { hours: Math.min(Number(cur.hours) || SHORT_HOURS, SHORT_HOURS), overnight: 'none', cook: false, wx: cur.wx ?? null, event: !!cur.event, ...(cur.wxFrom ? { wxFrom: cur.wxFrom } : {}) };
+    const nt = buildBikeTrip({ draft: { title: cur.title, startDate: cur.startDate, days: 1 }, bike: $state.snapshot(bk), start: 'standard', templates, trips: [], items, readyStandard, fields });
+    undo = [...undo.filter((u) => u.id === cur.id).slice(-19), { id: cur.id, before: structuredClone(cur) }];
+    await db.trips.update(cur.id, touched({ entries: $state.snapshot(nt.entries), copiedFrom: null }));
+  }
   // Klicktest 3.3: merge pieces with the same name on the list: the others leave the LIST (not the wardrobe), one Undo
   async function mergeTwice(groups) {
     if (fixed) return;
@@ -1008,6 +1021,7 @@
     wx: setWx,
     bike: (b) => b.id !== trip?.bikeId && changeContext((cur) => switchBike(cur, $state.snapshot(b), $tripsQ ?? [])),
     more: () => (dialog = { trip }),
+    shortStart,
     compare: () => (choosing = true),
     undo: undoLast,
     canUndo,

@@ -53,8 +53,10 @@ async function open(page, context, hash, { withPulse = [0, 1, 2, 3, 4], server =
   await page.goto('./#/flow');
   await ready(page);
   await put(page, rowsFor(withPulse));
-  await page.goto(`./${hash}`);
+  // load the stored data first, then go to the page: a reload on top of a page that already asked the watch would count its unfinished ask too (slow network)
   await page.reload();
+  await ready(page);
+  await page.goto(`./${hash}`);
   await ready(page);
   return { asked, errors };
 }

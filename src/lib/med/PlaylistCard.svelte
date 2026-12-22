@@ -16,8 +16,8 @@
   import { putSetting } from '../flowdb.js';
   import { zurichHour } from '../flowms.js';
   import { beginMed } from '../flow/hobby/medstart.js';
-  import { PLAYLISTS_KEY, SUGGEST_KEY, GUIDED_ART, playlistsOf, curOf, newPlaylist, addPlaylist, pickPlaylist, renamePlaylist, removePlaylist, restorePlaylist, embedUrl, openUrl, suggestOf, medSuggest, SUGGEST_TEXT, playlistParams, cleanHash, withImported } from '../medplaylist.js';
-  import { t } from '../i18n.svelte.js';
+  import { PLAYLISTS_KEY, SUGGEST_KEY, GUIDED_ART, playlistsOf, curOf, newPlaylist, addPlaylist, pickPlaylist, renamePlaylist, removePlaylist, restorePlaylist, embedUrl, openUrl, YT_ORIGIN, SKIP_MAX, ytError, isBlocked, YT_LISTEN, YT_NEXT, suggestOf, medSuggest, SUGGEST_TEXT, playlistParams, cleanHash, withImported } from '../medplaylist.js';
+  import { t, tn } from '../i18n.svelte.js';
 
   let { data, actId = 'meditation', minutes = 20, today, done = false } = $props();
 
@@ -30,6 +30,8 @@
   const save = (v) => putSetting(db, PLAYLISTS_KEY, v);
   const fresh = async () => playlistsOf((await db.settings.get(PLAYLISTS_KEY))?.value);
   let playing = $state(false);
+  let frame = $state(null);
+  let skipped = $state(0);
   let adding = $state(false);
   let renaming = $state(false);
   let fTitle = $state('');
@@ -46,6 +48,22 @@
       window.removeEventListener('offline', down);
     };
   });
+
+  // A blocked video (the owner forbids embedding) is skipped by itself (Noah 22.12.2026 «a»): the player reports the error, the page asks for the next video
+  $effect(() => {
+    if (!playing) return;
+    skipped = 0;
+    const onMsg = (e) => {
+      if (e.origin !== YT_ORIGIN || !frame || e.source !== frame.contentWindow) return;
+      const code = ytError(e.data);
+      if (code == null || !isBlocked(code) || skipped >= SKIP_MAX) return;
+      skipped += 1;
+      frame.contentWindow.postMessage(YT_NEXT, YT_ORIGIN);
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  });
+  const listen = () => frame?.contentWindow?.postMessage(YT_LISTEN, YT_ORIGIN);
 
   // «Add by address» (Noah 21.12.2026 «c»): #/flow/act/meditation?playlist=<address>&name=<name> adds that list once, then the address is clean again
   onMount(async () => {
@@ -157,9 +175,9 @@
       {#if playing}
         {#if online}
           <div class="vid" data-playlist-player>
-            <iframe title={t('Player: {name}', { name: cur.title })} src={embedUrl(cur)} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            <iframe bind:this={frame} onload={listen} title={t('Player: {name}', { name: cur.title })} src={embedUrl(cur, { api: location.origin })} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
           </div>
-          <p class="hint" data-playlist-blocked>{t('Does the player say «This video is unavailable»? Then the owner of that video has blocked embedding. Add the list address without «v=…» (youtube.com/playlist?list=…), or use «Open in YouTube».')}</p>
+          <p class="hint" data-playlist-blocked>{#if skipped}{tn(skipped, '{n} blocked video skipped.', '{n} blocked videos skipped.')}{' '}{/if}{t('Does the player say «This video is unavailable»? Then the owner of that video has blocked embedding. The player skips such videos by itself; if it stays stuck, use «Open in YouTube».')}</p>
         {:else}
           <p class="hint" data-playlist-offline>{t('You are offline. The player needs the internet; the timer works without it.')}</p>
         {/if}
