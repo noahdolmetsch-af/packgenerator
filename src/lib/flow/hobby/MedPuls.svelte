@@ -12,11 +12,11 @@
   import { db } from '../../db.js';
   import { call } from '../../health.js';
   import { loadMedPuls, windowOfSession, dropOf, readRows, LEAD_MIN } from '../medpuls.js';
-  import { tiefOf, tiefAtOf } from '../pulstief.js';
+  import { tiefOf, tiefAtOf, zeitImTief } from '../pulstief.js';
   import { typicalCurve } from '../medpulsmuster.js';
   import { placeOf, recordOf } from '../medpulsort.js';
   import { FITBIT_HASH } from '../../health/client.svelte.js';
-  import { t } from '../../i18n.svelte.js';
+  import { t, locale } from '../../i18n.svelte.js';
 
   let { sess = null } = $props();
 
@@ -44,6 +44,8 @@
   const row = $derived(cur.state === 'ok' ? cur.row : null);
   const drop = $derived(row ? dropOf(row) : null);
   // «Einordnung» und «Rekord» (Noah «2c» 21.12.2026): where the quiet low point lies among your sessions, and whether it was your quietest in weeks
+  const hold = $derived(row ? zeitImTief(row) : null); // «Zeit im Tief» (Noah «4a» 21.12.2026): minutes near the quiet low point
+  const one = (x) => Number(x).toLocaleString(locale(), { maximumFractionDigits: 1 });
   const place = $derived(row && $rowsQ ? placeOf($rowsQ, row.id) : null);
   const record = $derived(row && $rowsQ ? recordOf($rowsQ, row.id) : null);
   const errText = $derived(
@@ -69,6 +71,7 @@
         {#if row.end != null}<div><dt>{t('At the end|pulse')}</dt><dd><b>{row.end}</b></dd></div>{/if}
         {#if row.post != null}<div><dt>{t('After the end')}</dt><dd><b>{row.post}</b></dd></div>{/if}
         {#if row.calm != null}<div data-med-puls-calm><dt>{t('Calm after')}</dt><dd><b>{row.calm}</b><small>{t('min')}</small></dd></div>{/if}
+        {#if hold != null}<div data-med-puls-halt><dt>{t('Time in the low')}</dt><dd><b>{one(hold)}</b><small>{t('min')}</small></dd></div>{/if}
         {#if rest}<div data-med-puls-ruhepuls><dt>{t('Resting pulse of the day')}</dt><dd><b>{rest}</b></dd></div>{/if}
       </dl>
       {#if drop != null && drop > 0}
