@@ -13,7 +13,10 @@ import { parseYoutube, embedUrl, openUrl } from '../medplaylist.js';
 export const VIDEOS_CACHE = 'hoeren.videos.cache';
 export const CACHE_HOURS = 6;
 export const MAX_VIDEOS = 50;
-export const PER_TOPIC = 4;
+export const PER_TOPIC = 16; // kept per topic (the page shows POD_FIRST first, «More» the next POD_STEP; «Mehr laden» Noah 21.12.2026 «c»)
+export const POD_FIRST = 4;
+export const POD_STEP = 4;
+export const POD_SEARCH = 40; // a search word of the own field: so many video episodes at most
 export const TOPICS_ASKED = 5;
 
 const ID = /^[A-Za-z0-9_-]{6,64}$/;

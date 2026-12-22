@@ -12,7 +12,7 @@
  * and the daily cap «youtube» (api/_lib/daycap.js) stops long before the free amount is used up. Nothing costs money: over the
  * free amount YouTube only answers 403 «quotaExceeded», and the app shows its quiet line.
  *
- * The answer: { q, items: [{ id, title, channel, published, thumb, sec }] } (published: YYYY-MM-DD; sec: the length in seconds, 0 unknown).
+ * The answer: { q, items: [{ id, title, channel, published, thumb, sec }], next } (next: the page token for «Mehr laden», '' at the end) (published: YYYY-MM-DD; sec: the length in seconds, 0 unknown).
  * The length comes from a second, cheap question (videos?part=contentDetails, 1 unit for all ids); when it fails, the videos come without it.
  *
  * «Videos einfacher» (Noah 20.12.2026, «1a»): the pictures load straight from YouTube (thumb, i.ytimg.com), not through this server.
@@ -53,6 +53,11 @@ export class YoutubeError extends Error {
   }
 }
 
+/** A page token of YouTube («Mehr laden», Noah 21.12.2026 «c»): letters, digits, - and _ only, at most 60 signs; '' when it is not one. */
+export const okPage = (raw) => (/^[A-Za-z0-9_-]{2,60}$/.test(String(raw ?? '')) ? String(raw) : '');
+/** One «Mehr laden» costs as much as a search (100 units), so the app asks for at most this many pages per word. */
+export const YT_PAGES = 4;
+
 /** A search word as the app sends it: 2 to 80 characters after trimming, no line breaks; '' when it is not one. */
 export function okQuery(raw) {
   const q = String(raw ?? '').replace(/\s+/g, ' ').trim();
@@ -60,7 +65,7 @@ export function okQuery(raw) {
 }
 
 /** The address of one search (videos only, German first, moderate safe search, Swiss region). */
-export function searchUrl(q, key, n = YT_MAX) {
+export function searchUrl(q, key, n = YT_MAX, page = '') {
   const p = new URLSearchParams({
     part: 'snippet',
     type: 'video',
@@ -72,6 +77,7 @@ export function searchUrl(q, key, n = YT_MAX) {
     videoEmbeddable: 'true',
     key,
   });
+  if (okPage(page)) p.set('pageToken', page);
   return `${YT_SEARCH}?${p}`;
 }
 
@@ -107,11 +113,11 @@ export function itemsFrom(body) {
 }
 
 /** One search with the key. Throws YoutubeError: no_key (not set), quota (403 from YouTube), unreachable (anything else). */
-export async function findVideos(q, { key, doFetch = (...a) => fetch(...a), timeout = YT_TIMEOUT_MS } = {}) {
+export async function findVideos(q, { key, page = '', doFetch = (...a) => fetch(...a), timeout = YT_TIMEOUT_MS } = {}) {
   if (!key) throw new YoutubeError('no_key');
   let res;
   try {
-    res = await doFetch(searchUrl(q, key), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(timeout) });
+    res = await doFetch(searchUrl(q, key, YT_MAX, page), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(timeout) });
   } catch {
     throw new YoutubeError('unreachable');
   }
@@ -124,6 +130,7 @@ export async function findVideos(q, { key, doFetch = (...a) => fetch(...a), time
     throw new YoutubeError('unreachable');
   }
   const items = itemsFrom(body);
+  const next = okPage(body?.nextPageToken);
   // the lengths: a second question of 1 unit; without them the videos still come
   if (items.length) {
     try {
@@ -134,5 +141,5 @@ export async function findVideos(q, { key, doFetch = (...a) => fetch(...a), time
       for (const x of items) x.sec = 0;
     }
   }
-  return { q, items };
+  return { q, items, next };
 }

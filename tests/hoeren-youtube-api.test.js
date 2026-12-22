@@ -128,3 +128,43 @@ describe('youtube: Laenge und Bilder (Videos einfacher, Noah 20.12.2026 «1b»)'
     expect(ACTIONS).not.toContain('ytthumb');
   });
 });
+
+describe('youtube: Mehr laden (Noah 21.12.2026 «c»)', () => {
+  it('a page token is letters, digits, - and _ only', async () => {
+    const { okPage, YT_PAGES } = await import('../api/_lib/youtube.js');
+    expect(okPage('CAwQAA')).toBe('CAwQAA');
+    expect(okPage('a-b_c')).toBe('a-b_c');
+    expect(okPage('a b')).toBe('');
+    expect(okPage('x&key=other')).toBe('');
+    expect(okPage('x'.repeat(61))).toBe('');
+    expect(okPage('')).toBe('');
+    expect(okPage(null)).toBe('');
+    expect(YT_PAGES).toBe(4);
+  });
+  it('the address carries the page token only when it is one', () => {
+    expect(new URL(searchUrl('Velo', KEY, 12, 'CAwQAA')).searchParams.get('pageToken')).toBe('CAwQAA');
+    expect(new URL(searchUrl('Velo', KEY, 12, 'a b')).searchParams.has('pageToken')).toBe(false);
+    expect(new URL(searchUrl('Velo', KEY)).searchParams.has('pageToken')).toBe(false);
+  });
+  it('findVideos gives the next token with the items; at the end it is empty', async () => {
+    const seen = [];
+    const r = await findVideos('Velo', { key: KEY, page: 'CAwQAA', doFetch: fakeNet({ seen, body: { ...answer, nextPageToken: 'CBQQAA' } }) });
+    expect(r.next).toBe('CBQQAA');
+    expect(new URL(seen[0]).searchParams.get('pageToken')).toBe('CAwQAA');
+    const last = await findVideos('Velo', { key: KEY, doFetch: fakeNet() });
+    expect(last.next).toBe('');
+  });
+  it('the server passes the page on, a bad one is 400, and the key still never stands in the answer', async () => {
+    const seen = [];
+    const h = makeHandler({ doFetch: fakeNet({ seen, body: { ...answer, nextPageToken: 'CBQQAA' } }), env: { YOUTUBE_API_KEY: KEY }, capStore: noCap });
+    const ok = await h(new Request('https://packgen-three.vercel.app/api/lake?action=youtube&q=Velo&page=CAwQAA', { headers: { origin: 'https://noahdolmetsch-af.github.io' } }));
+    expect(ok.status).toBe(200);
+    const text = await ok.text();
+    expect(text).not.toContain(KEY);
+    expect(JSON.parse(text).next).toBe('CBQQAA');
+    expect(new URL(seen[0]).searchParams.get('pageToken')).toBe('CAwQAA');
+    const bad = await h(new Request('https://packgen-three.vercel.app/api/lake?action=youtube&q=Velo&page=a%26key%3Dx', { headers: { origin: 'https://noahdolmetsch-af.github.io' } }));
+    expect(bad.status).toBe(400);
+    expect(seen).toHaveLength(2); // the bad page asked nothing (one search, one length question)
+  });
+});
