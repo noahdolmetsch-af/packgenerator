@@ -55,6 +55,7 @@
   import { stateExtra } from '../lib/tripstate.js';
   import { stateExtraText } from '../lib/tripstatetext.js';
   import TripState from '../lib/ui/TripState.svelte';
+  import FrageTour from '../lib/trip/FrageTour.svelte'; // Noah 21.12.2026 «1b»: «Bist du gefahren?» on the card of an unanswered trip
   import Profile from '../lib/ui/Profile.svelte'; // HP4
   import RouteShape from '../lib/touren/RouteShape.svelte'; // Paket E 23: the shape of the route
   import { shapeOf } from '../lib/touren/streckenform.js';
@@ -493,7 +494,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
 {#snippet filterTools()}
   <div class="tools">
     <Seg full={false} label={t('Period')} value={yearSel ? '' : mode} options={PERIODS} onchange={(v) => ((yearSel = ''), (mode = v))} />
-    <StateChips value={st} counts={stCounts} onchange={(v) => (st = v)} />
+    <StateChips value={st} counts={stCounts} onchange={async (v) => { st = v; if (v !== 'all') { /* Klicktest Tour-Reise 6.3: the chip shows the trips it names, the list opens and comes into view */ packOpen = true; await tick(); document.getElementById('trips-done')?.scrollIntoView({ block: 'start' }); } }} />
   </div>
   {#if tours.saved.length}
     <div class="mine" role="group" aria-label={t('My filters')} data-my-filters>
@@ -696,9 +697,11 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                   <span class="pr"><BereitRing share={bereit(ents)} /><span class="num">{packed ? tn(ents.length, '{done} of {n} packed', '{done} of {n} packed', { done: packed }) : t('not packed yet')}</span></span>
                 {:else if p != null}
                   <span class="pr"><span class="bar" aria-hidden="true"><i style:width="{p}%"></i></span><span class="num">{tn(r.state.total, '{done} of {n} packed', '{done} of {n} packed', { done: r.state.done ?? 0 })}</span></span>
-                {:else}
+                {:else if r.kind !== 'ask'}
                   <span class="pr"><span class="num">{t(r.state.label, r.state)}</span></span>
                 {/if}
+                <!-- Noah 21.12.2026 «1b»: a trip whose date passed asks right on its card; «Ja», «Nicht gefahren», «Anders …» (FrageTour) -->
+                {#if r.kind === 'ask' && byId[r.tripId]}<div class="frg" data-trips-frage><FrageTour trip={byId[r.tripId]} /></div>{/if}
                 <!-- «Eine Liste» (Noah «4a» 07.12.2026): the main button says the next step of the tour; before, the same trip stood on top as a card -->
                 {#if preparing(r)}<PlanNext trip={byId[r.tripId]} race={raceIds.has(r.tripId)} />{/if}
                 <!-- B4: the band above no longer repeats this trip, so its card is the way into Packen -->
@@ -982,6 +985,16 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     color: var(--ink-2);
     font-size: var(--fs-small);
     overflow-wrap: break-word;
+  }
+  .frg {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  /* above the link of the whole card, so the buttons can be tapped (not the wrapper: the window inside must not sit in a low layer) */
+  .frg > :global(.fa),
+  .frg > :global(.seen) {
+    position: relative;
+    z-index: 1;
   }
   .pr {
     display: flex;

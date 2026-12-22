@@ -468,6 +468,7 @@
     Abenteuer: () => import('./pages/Abenteuer.svelte'), // «Abenteuer» (Noah 29.11.2026): Touren › Abenteuer › Erlebt | Als Nächstes
     NeueGemeinden: () => import('./pages/NeueGemeinden.svelte'), // «Neue Gemeinden» (Noah 27.11.2026 «5a»): Touren › Träume › Neue Gemeinden
     Vorschlaege: () => import('./pages/Vorschlaege.svelte'), // «Tourenvorschläge» (Noah 05.11.2026): Touren › Träume › Tourenvorschläge
+    Fortschritt: () => import('./pages/Fortschritt.svelte'), // «Mein Fortschritt» (Noah «1a» 21.12.2026): Auswerten › Verlauf › Fortschritt
     Fragen: () => import('./pages/Fragen.svelte'), // «Fragen» (Plan 4a, Noah 08.11.2026): Auswerten › Fragen
     SportRueckblick: () => import('./pages/SportRueckblick.svelte'), // «Rückblick pro Sportart» (Noah 21.11.2026, S4): Auswerten › Sportjahr › one sport
     Trash: () => import('./pages/Trash.svelte'), // «Zuletzt gelöscht» (Noah 23.11.2026 «1a»): Ich › Daten › Zuletzt gelöscht
@@ -809,6 +810,8 @@
     <LazyPage load={PAGES.NeueGemeinden} />
   {:else if page === 'fragen'}
     <LazyPage load={PAGES.Fragen} />
+  {:else if page === 'fortschritt'}
+    <LazyPage load={PAGES.Fortschritt} />
   {:else if page === 'sportrueckblick'}
     <!-- K-1 (Navigationstest 13.12.2026): a step from one sport straight to the next (back/forward, search) opens the new sport, not the old one -->
     {#key hash.split('?')[0]}<LazyPage load={PAGES.SportRueckblick} />{/key}

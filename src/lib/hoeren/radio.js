@@ -48,13 +48,25 @@ export function httpsUrl(raw, { upgrade = false } = {}) {
 export const searchUrl = (host, q, limit = SEARCH_LIMIT) =>
   `https://${host}/json/stations/search?name=${encodeURIComponent(String(q ?? '').trim().slice(0, 60))}&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=${limit}`;
 
+/** The country of a station in the language of the page («Schweiz»), from its country code; the directory's own (English) name without it. */
+export function regionName(code, fallback = '') {
+  const cc = String(code ?? '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc)) return fallback;
+  try {
+    const lang = typeof document === 'undefined' ? 'en' : document.documentElement.lang || 'en';
+    return new Intl.DisplayNames([lang], { type: 'region' }).of(cc) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 /** A station of the directory as our station; null without an https stream. */
 export function stationFrom(x) {
   const url = httpsUrl(x?.url_resolved) || httpsUrl(x?.url);
   const uuid = String(x?.stationuuid ?? '').replace(/[^\w-]/g, '').slice(0, 40);
   const name = String(x?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
   if (!url || !uuid || !name) return null;
-  const bits = [String(x?.country ?? '').trim(), String(x?.tags ?? '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 2).join(', ')].filter(Boolean);
+  const bits = [regionName(x?.countrycode, String(x?.country ?? '').trim()), String(x?.tags ?? '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 2).join(', ')].filter(Boolean);
   return { id: `rb-${uuid}`, name, url, home: httpsUrl(x?.homepage, { upgrade: true }), info: bits.join(' · ').slice(0, 80) };
 }
 

@@ -117,7 +117,7 @@
         </b>
         {#if before != null && !afterEnd}<span data-letzte-vorher>{' · '}{t('Last time {b}', { b: before })}</span>{/if}
       {:else if quiet}
-        {t('Ø {a} · Lowest {b} · Tap the curve', { a: avg ?? '–', b: low?.[1] ?? '–' })}
+        {t('Ø {a} · Single value {b} · Tap the curve', { a: avg ?? '–', b: low?.[1] ?? '–' })}
       {:else}
         {t('Ø {a} · Max {b} · Tap the curve', { a: avg ?? '–', b: max ?? '–' })}
       {/if}
@@ -152,7 +152,7 @@
         {#if low}
           <i class="mn" data-puls-tiefster style:left="{(low[0] / c.maxT) * 100}%" style:top="{lowPct}%"></i>
           {#if tall}
-            <span class="mxl num" data-puls-tiefster-text style:left="{Math.min(60, Math.max(1, (low[0] / c.maxT) * 100 - 14))}%" style:top="2%">{t('Lowest {b} · minute {m}', { b: low[1], m: Math.round(low[0] - from0) })}</span>
+            <span class="mxl num" data-puls-tiefster-text style:left="{Math.min(60, Math.max(1, (low[0] / c.maxT) * 100 - 14))}%" style:top="2%">{t('Single value {b} · minute {m}', { b: low[1], m: Math.round(low[0] - from0) })}</span>
           {/if}
         {/if}
         {#if pick}

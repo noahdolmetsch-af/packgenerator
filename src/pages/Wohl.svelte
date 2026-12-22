@@ -44,6 +44,7 @@
   import { HOME_PLACE } from '../lib/know.js';
   import PhotoPick from '../lib/ui/PhotoPick.svelte';
   import GoodDaysList from '../lib/wohl/GoodDaysList.svelte';
+  import HakenWirkung from '../lib/auswerten/HakenWirkung.svelte';
   import MixBars from '../lib/wohl/MixBars.svelte';
   import { phone } from '../lib/media.svelte.js';
   import { shrinkImage } from '../lib/photo.js';
@@ -204,6 +205,7 @@
   const want = (typeof location !== 'undefined' ? (new URLSearchParams(location.hash.split('?')[1] ?? '').get('offen') ?? '') : '').split(',');
   let grpTry = $state(want.includes('probieren'));
   let grpYear = $state(want.includes('jahr'));
+  let grpTick = $state(want.includes('haken'));
 
   // Noah 05.12.2026 «2a»: what still waits for days, in one block «Coming soon»
   const toHelps = $derived(daysToHelps(data));
@@ -566,6 +568,11 @@
             <li class="srow"><span class="sm"><small>{t('No surprise this week: everything near your normal.')}</small></span></li>
           {/each}
         </ul>
+      </Section>
+
+      <!-- Noah 21.12.2026 «2c» (Klicktest Auswerten, C2): what a tick does the next morning, per sport; closed, so the page above stays as it was -->
+      <Section fold title={t('What a tick does')} sub={t('The next morning after a day with a tick, against the other days')} bind:open={grpTick} id="wl-grp-tick">
+        {#if grpTick}<HakenWirkung />{/if}
       </Section>
 
       <!-- Noah 05.12.2026 «1a»: what does not explain your good days sits in two closed groups; nothing moved away, every address stays -->

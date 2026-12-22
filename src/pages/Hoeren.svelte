@@ -20,7 +20,7 @@
    */
   import { untrack, onMount } from 'svelte';
   import { liveQuery } from 'dexie';
-  import { Settings2, WifiOff, RefreshCw } from '@lucide/svelte';
+  import { Settings2, WifiOff, ChevronsDown } from '@lucide/svelte';
   import { db } from '../lib/db.js';
   import { t, tn } from '../lib/i18n.svelte.js';
   import { localDay } from '../lib/localday.js';
@@ -40,6 +40,8 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   import AlsNaechstes from '../lib/hoeren/AlsNaechstes.svelte'; // «Als Nächstes» (Noah 20.12.2026 «4a»)
   import { restoreLast } from '../lib/hoeren/player.svelte.js';
   import Stoebern from '../lib/hoeren/Stoebern.svelte';
+  import PodSuche from '../lib/hoeren/PodSuche.svelte';
+  import SendungSheet from '../lib/hoeren/SendungSheet.svelte';
   import RadioTab from '../lib/hoeren/RadioTab.svelte';
   import BuecherTab from '../lib/hoeren/BuecherTab.svelte';
   import VideoTab from '../lib/hoeren/VideoTab.svelte';
@@ -49,7 +51,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   import AufDemHandy from '../lib/hoeren/AufDemHandy.svelte';
   import { OFFLINE_KEY, indexOf } from '../lib/hoeren/offline.js';
   import ReiterLinks from '../lib/ui/ReiterLinks.svelte';
-  import { HOEREN_KEY, stateOf, shelfEpisodes, savedEpisodes, todayShelf, keep, sigOf, isFav, withFav, favEpisodes } from '../lib/hoeren/hoeren.js';
+  import { HOEREN_KEY, stateOf, shelfEpisodes, savedEpisodes, todayShelf, keep, sigOf, isFav, withFav, favEpisodes, MORE_STEP, isFyyd } from '../lib/hoeren/hoeren.js';
   import { episodesFor, loadDeeper } from '../lib/hoeren/api.js';
 
   const today = localDay();
@@ -71,7 +73,8 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   let stale = $state(false);
   let failed = $state(false);
   let sheet = $state(false);
-  let skip = $state({}); // «Other suggestions»: how many episodes of a topic are skipped
+  let shown = $state({}); // «Load more» (Noah 21.12.2026): how many episodes a topic shows
+  let showSheet = $state(null); // the show whose window is open: { id, name }
   let busy = $state({});
   let trouble = $state({});
 
@@ -130,12 +133,15 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   const order = $derived(first ? [first, ...st.shelves.filter((s) => s.id !== first.id)] : st.shelves);
 
   const total = (s) => shelfEpisodes(s, cache, st.marks, 999, opts).length;
-  /** «Other suggestions» (Noah 05.12.2026 «andere Vorschläge laden»): the next episodes of this topic; when they are used up, the directory is asked for many more hits; after the last one it starts again. */
-  async function other(s) {
-    const next = (skip[s.id] ?? 0) + 3;
+  const nOf = (s) => shown[s.id] ?? 3;
+  /**
+   * «Mehr laden» (Noah 21.12.2026 «noch mehr episoden laden können», answer c; before: «Other suggestions», Noah 05.12.2026): MORE_STEP more
+   * episodes of this topic below the ones shown; when they are used up, the directory is asked once for many more hits (loadDeeper).
+   */
+  async function more(s) {
+    const next = nOf(s) + MORE_STEP;
     trouble = { ...trouble, [s.id]: false };
-    if (next < total(s)) return void (skip = { ...skip, [s.id]: next });
-    if (s.terms.length && !cache?.byShelf?.[s.id]?.deep) {
+    if (next > total(s) && s.terms.length && !cache?.byShelf?.[s.id]?.deep) {
       busy = { ...busy, [s.id]: true };
       try {
         cache = await loadDeeper(s);
@@ -147,8 +153,9 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
         busy = { ...busy, [s.id]: false };
       }
     }
-    skip = { ...skip, [s.id]: next < total(s) ? next : 0 };
+    shown = { ...shown, [s.id]: Math.min(next, total(s)) };
   }
+  const allIn = (s) => nOf(s) >= total(s) && (!s.terms.length || !!cache?.byShelf?.[s.id]?.deep);
   const snap = (x) => JSON.parse(JSON.stringify(x));
   async function save(next, text) {
     const prev = snap(st);
@@ -172,7 +179,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
 
 {#snippet rows(list)}
   <ul class="card slist" data-hoeren-list>
-    {#each list as e (e.id)}<EpisodeRow {e} mark={st.marks[e.id]?.s} {today} {onmark} fav={isFav(st, e.showId)} {onfav} kept={!!(e.audio && offline.items[e.audio])} />{/each}
+    {#each list as e (e.id)}<EpisodeRow {e} mark={st.marks[e.id]?.s} {today} {onmark} fav={isFav(st, e.showId)} onfav={isFyyd(e.showId) ? undefined : onfav} kept={!!(e.audio && offline.items[e.audio])} onshow={(x) => (showSheet = { id: x.showId, name: x.show })} />{/each}
   </ul>
 {/snippet}
 
@@ -187,19 +194,21 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   {#if tab === 'favoriten'}
     {#if loaded}<FavoritenTab {st} onput={(v) => save(v)} {rows} {saved} favEps={favs} loading={!cache && !failed && st.favs.length > 0} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'radio'}
-    {#if loaded}<RadioTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
+    {#if loaded}<RadioTab {st} onput={(v) => save(v)} onshow={(x) => (showSheet = x)} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'videos'}
     {#if loaded}<VideoTab {st} onput={(v) => save(v)} {hash} forYou={fit?.shelf?.terms?.[0] ? { term: fit.shelf.terms[0], why: whyText(fit) } : null} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if tab === 'uebungen'}
     <UebungenTab {hash} {st} onput={(v) => save(v)} />
   {:else if tab === 'buecher'}
-    {#if loaded}<BuecherTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
+    {#if loaded}<BuecherTab {st} onput={(v) => save(v)} epRows={rows} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if !loaded || (!cache && !failed)}
     <Skeleton kind="list" rows={5} />
   {:else if failed && !cache}
     <Empty icon={WifiOff} text={t('The episodes could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => load(true) }} />
   {:else}
     {#if stale}<p class="quiet" data-hoeren-stale><WifiOff size={14} aria-hidden="true" /> {t('No connection. These are the episodes from the last time.')}</p>{/if}
+
+    <PodSuche {rows} onshow={(x) => (showSheet = x)} />
 
     {#if favs.length}
       <div data-hoeren-favs>
@@ -217,17 +226,19 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
 
     <Cols min={440} gap="var(--sp-6)" data-hoeren-shelves>
       {#each order as s, i (s.id)}
-        {@const list = shelfEpisodes(s, cache, st.marks, 3, { ...opts, skip: skip[s.id] ?? 0 })}
+        {@const list = shelfEpisodes(s, cache, st.marks, nOf(s), opts)}
         {@const why = want?.id === s.id ? t('For your tour') : fit && fit.shelf.id === s.id ? whyText(fit) : ''}
         <div class="shelf" data-shelf={s.id} data-fit={why ? '' : undefined}>
           <Section title={s.name} sub={why || count(s)} fold={phone.matches && i >= 2} count={list.length}>
             {#if list.length}
               {@render rows(list)}
-              {#if total(s) > 3 || s.terms.length}
+              {#if !allIn(s)}
                 <div class="other">
-                  <Btn icon={RefreshCw} label={busy[s.id] ? t('Loading …') : t('Other suggestions')} explain={t('Shows other episodes of this topic')} onclick={() => other(s)} disabled={busy[s.id]} data-hoeren-other />
+                  <Btn icon={ChevronsDown} label={busy[s.id] ? t('Loading …') : t('Load more')} explain={t('Shows more episodes of this topic below')} onclick={() => more(s)} disabled={busy[s.id]} data-hoeren-more />
                   {#if trouble[s.id]}<p class="quiet" role="alert">{t('No more could be loaded. Probably there is no connection.')}</p>{/if}
                 </div>
+              {:else if list.length > 3}
+                <p class="quiet" data-hoeren-all>{t('These are all new episodes of this topic.')}</p>
               {/if}
             {:else}
               <Empty size="klein" text={s.terms.length || s.shows.length ? t('Nothing new here right now.') : t('No search word and no show in this topic yet.')} action={{ label: t('Topics and shows'), onclick: () => (sheet = true) }} />
@@ -250,6 +261,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   {/if}
 </div>
 
+{#if showSheet}<SendungSheet show={showSheet} fav={isFav(st, showSheet.id)} onfav={isFyyd(showSheet.id) ? undefined : (x, on) => save(withFav(st, x.id, x.name, on), on ? t('«{what}» is now a favourite.', { what: x.name }) : t('«{what}» is no longer a favourite.', { what: x.name }))} {rows} onclose={() => (showSheet = null)} />{/if}
 {#if sheet}<ThemenSheet {st} onsave={save} onclose={() => (sheet = false)} />{/if}
 
 <style>

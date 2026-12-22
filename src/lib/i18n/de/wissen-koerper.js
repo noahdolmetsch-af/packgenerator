@@ -57,6 +57,8 @@ export default {
     "Tipp «War dort» gleich nach der Stunde, noch auf der Matte. Auf dem Heimweg ist es schon vergessen.",
   "The heat map shows your best time of day after about three weeks; before that it is mostly chance.":
     "Die Heatmap zeigt deine beste Tageszeit nach etwa drei Wochen. Vorher ist es meist Zufall.",
+  "A tick is one thing among many: the morning after also depends on the evening, the weather and the week. Read it as a hint, not as a rule.":
+    "Ein Haken ist nur eines von vielen: Der Morgen danach hängt auch vom Abend, vom Wetter und von der Woche ab. Lies es als Hinweis, nicht als Regel.",
   "Going together is not cause and effect: a link between sleep and rides is a hint to watch, not a rule.":
     "Zusammen ist nicht Ursache: ein Zusammenhang zwischen Schlaf und Fahrten ist ein Hinweis zum Beobachten, keine Regel.",
   "Name the timer before you start; after a break it tells you what it was running for.":

@@ -1,4 +1,5 @@
 <script module>
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import ItemThumb from '../ui/ItemThumb.svelte'; // «Teil per Foto»: the small photo before the name
   import { backClose } from '../ui/backclose.js'; // Regeln der App (14.10.2026): back closes this window first
   // L2: the trips whose open suggestions were already asked about on "Next: Pack" (once per visit of the app).
@@ -446,7 +447,8 @@
 {#snippet core(alone = false)}
   <div class="core" class:alone data-core-line={alone ? undefined : ''} data-core-alone={alone ? '' : undefined}>
     <p class="core-l num">{coreLine}</p>
-    {#if missing && !alone}<p class="core-m" data-plan-missing>{missing}</p>{/if}
+    <!-- Klicktest Tour-Reise 3.2: the sentence is one closed line, so the first screen starts with the content sooner -->
+    {#if missing && !alone}<details class="core-m" data-plan-missing><KlappZeile>{t('What is still missing')}</KlappZeile><p>{missing}</p></details>{/if}
     <!-- Klicktest Tour-Reise 3.4: a day ride ticks everything off in one tap only on purpose (small link, then a line with Undo); the big button leads to Pack -->
     {#if tickedN && !alone}<p class="core-pack" role="status" data-pack-all-done><Check size={16} aria-hidden="true" /><span>{tn(tickedN, '{n} thing ticked off.', '{n} things ticked off.')}</span><button type="button" class="btn btn-link" onclick={untickAll} data-pack-all-undo>{t('Undo')}</button></p>
     {:else if dayRide && !alone && !fixed && trip.entries?.some((e) => !e.packed)}<button type="button" class="btn btn-link core-pack" onclick={tickAll} data-pack-all>{t('Tick everything off in one tap')}</button>{/if}
@@ -502,7 +504,7 @@
     <TripBand {trip} tab="plan" {kicker} action={null} />
     {#key trip.id}<DecisionReview {trip} {items} onapply={apply} oncancel={() => review = false} onconditions={() => show('conditions')} />{/key}
   {:else}
-    <TripBand {trip} tab="plan" {kicker} {edit} action={go} below={core} aside={fixed ? null : plus} weighHint={!made} note quietPlan ontemplate={tplHere ? actions.template : null} hint={main.href === '#/pack?day' ? (packedAll(trip) ? t('Everything is packed.') : t('List ready? Then pack bag by bag.')) : main.kind === 'add' ? t('The list is still empty.') : main.href === '#/' ? t('Everything is packed.') : ''} />
+    <TripBand {trip} tab="plan" {kicker} {edit} action={go} second={main.href === '#/trips' ? null : undefined} below={core} aside={fixed ? null : plus} weighHint={!made} note quietPlan ontemplate={tplHere ? actions.template : null} hint={main.href === '#/pack?day' ? (packedAll(trip) ? t('Everything is packed.') : t('List ready? Then pack bag by bag.')) : main.kind === 'add' ? t('The list is still empty.') : main.href === '#/' ? t('Everything is packed.') : ''} />
     <!-- Paket H (Noah 19.10.2026 «1a aber bitte in zukunft lösen»): on a phone held sideways the core line and its
          jump marks stand right under the band instead of in it, so the band stays compact (D6) -->
     {@render core(true)}
@@ -827,6 +829,7 @@
   .core-pack { order: 4; flex: 1 1 100%; justify-content: flex-start; padding-inline: 0; }
   p.core-pack { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
   .core-m { flex: 1 1 100%; order: 3; margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
+  .core-m p { margin: 0 0 6px; }
   .core-all { display: inline-flex; align-items: center; gap: 2px; color: var(--ink); }
   /* one quiet line before the list: the weather and the onion; a tap goes to the conditions below the list */
   .core-w { flex: 1 1 100%; order: 4; display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-small); text-align: left; cursor: pointer; }

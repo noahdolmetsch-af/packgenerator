@@ -15,6 +15,7 @@
   import { PACE_KEY, paceOf } from '../lib/pace.js';
   import { loadActsLite } from '../lib/review/actdata.js';
   import { tempoRides } from '../lib/review/werte.js';
+  import { passtMir } from '../lib/vorschlaege/passtmir.js';
   import { HOME_PLACE } from '../lib/know.js';
   import { heatLines } from '../lib/heat/heat.js';
   import { DREAMS_KEY, storeOf, newDream } from '../lib/dreams.js';
@@ -58,11 +59,13 @@
   import { openAt, localParts, zurichMs } from '../lib/vorschlaege/oeffnung.js';
   import { keepForTrip } from '../lib/orte/strecke.js';
   import PasstMir from '../lib/vorschlaege/PasstMir.svelte';
+  import Miniprofil from '../lib/vorschlaege/Miniprofil.svelte';
+  import KartenVorschau from '../lib/skivorschlaege/KartenVorschau.svelte';
   import { fineOfTour, coarseOfTour, steepest, stretchOf, STEEP_PCT } from '../lib/vorschlaege/steil.js';
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
   import { REGIONS, LEVELS, COND_STD, TECH_STD, HOURS, ARTS, AWAYS, TRAVELS, MODES, WHY_KEYS, artsOf, filterTours, splitNow, hoursOf, splitHours, snowOf, gridOf, newShare, whyOf, warnsOf, levelsOf, gpxOf, dreamTextOf } from '../lib/vorschlaege/regeln.js';
   import { anreiseOf, dayHours, HALF_DAY_H } from '../lib/vorschlaege/anreise.js';
-  import { freeToday, freeOn, doableToday, notDoableWhy, bikeFit } from '../lib/vorschlaege/passt.js';
+  import { freeToday, freeOn, doableToday, notDoableWhy, bikeFit, localCore } from '../lib/vorschlaege/passt.js';
   import { formQuery } from '../lib/form-data.js';
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
   import { answerLine } from '../lib/flow/form/words.js';
@@ -305,7 +308,9 @@
   const level = $derived(dayAnswer($formQ?.ready)?.level ?? null);
   const calOn = $derived(prefsOf($setQ?.[0]?.value).calendar);
   const ownItems = $derived(Array.isArray($setQ?.[1]?.value) ? $setQ[1].value : []);
-  const win = $derived(core ? freeToday(core, calOn ? ($evQ ?? []) : [], ownItems) : null);
+  // without weather data the sunset is calculated for the home place (Klicktest 2.8)
+  const winCore = $derived(core ?? (home ? localCore(home) : null));
+  const win = $derived(winCore ? freeToday(winCore, calOn ? ($evQ ?? []) : [], ownItems) : null);
   const bikes = $derived($bikesQ ?? []);
   const bikeNow = $derived(bikeFit(bikes));
   const hm = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
@@ -545,8 +550,17 @@
   const toneIcon = (r) => (r.tone === 'warn' ? TriangleAlert : Check);
 
   // ---- the open tour
-  const why = $derived(open ? whyOf(open, { month, maxHours: flt.maxHours, pace, grid, home, mode: flt.mode, win, form: level, bikes, weather: weatherOf(open) }).filter((r) => !whyOff.includes(r.k)) : []);
-  const warns = $derived(open ? warnsOf(open, month) : []);
+  // Klicktest Tour-Reise 2.2 (Noah 21.12.2026): «Fitness: Difficult» is red only when the tour is more than you ride anyway. When it is
+  // about what your longest rides lately were (or less), the label stays grey and the warning box and the warning line stay away.
+  const usualHard = (tour) => {
+    if (tour?.cond !== 'difficult' || tour.tech === 'difficult') return false;
+    const v = passtMir(tour, { rides: $fitRidesQ ?? [], pace, today }).verdict;
+    return v === 'less' || v === 'fits';
+  };
+  const why = $derived(open ? whyOf(open, { month, maxHours: flt.maxHours, pace, grid, home, mode: flt.mode, win, form: level, bikes, weather: weatherOf(open) }).filter((r) => !whyOff.includes(r.k) && !(r.k === 'level' && usualHard(open))) : []);
+  // Klicktest 2.6: «Where to sleep» is for tours of several stages or a day longer than 8 hours (a 3-hour day tour has no night)
+  const sleepRelevant = $derived(!!open && ((open.days ?? 1) > 1 || hoursOf(open, pace) > 8));
+  const warns = $derived(open ? warnsOf(open, month).filter((w) => !(w.k === 'level' && usualHard(open))) : []);
   // «Neuland» of the open tour: the pieces you have ridden (grey on the map), the passes and peaks on the way, the canton, the goal
   const runs = $derived(open && grid ? runsOf(open.line, grid) : null);
   const oldRuns = $derived(runs ? runs.filter((r) => !r.fresh) : null);
@@ -754,7 +768,7 @@
 
 {#snippet levels(tour)}
   <span class="lv">
-    {#if tour.cond}<span class="lvp" data-lv={tour.cond}>{t('Fitness|tour')}: {levelName(tour.cond)}{#if tour.est}{' '}<small data-vs-est>({t('estimated')})</small>{/if}</span>{/if}
+    {#if tour.cond}<span class="lvp" class:usual={usualHard(tour)} data-lv={tour.cond}>{t('Fitness|tour')}: {levelName(tour.cond)}{#if tour.est}{' '}<small data-vs-est>({t('estimated')})</small>{/if}</span>{/if}
     {#if tour.tech}<span class="lvp" data-lv={tour.tech}>{t('Skill|tour')}: {levelName(tour.tech)}</span>{/if}
     {#if tour.src === 'osm'}<span class="lvp" data-vs-osm>OpenStreetMap</span>{/if}
   </span>
@@ -786,7 +800,7 @@
     </ul>
     <LinkRow class="jump" data-vs-jump aria-label={t('Jump to')}>
       <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-einkehr]')} data-vs-jump-ek>{t('Stop on the way|jump')}</button>
-      <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-stay]')} data-vs-jump-stay>{t('Where to sleep')}</button>
+      {#if sleepRelevant}<button type="button" class="btn btn-link" onclick={() => jump('[data-vs-stay]')} data-vs-jump-stay>{t('Where to sleep')}</button>{/if}
       <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-fahrplan]')} data-vs-jump-fp>{t('Journey by train')}</button>
     </LinkRow>
     {@render levels(open)}
@@ -803,14 +817,41 @@
       </section>
     {/if}
 
+    <!-- Klicktest Tour-Reise 2.6 (Noah 21.12.2026): the summary «Why this suggestion?» stands right under the numbers, not after the tools -->
+    {#if !isOwn}
+    <section class="ich-sec" aria-labelledby="vs-why" data-vs-why>
+      <details class="card pad whybox" open>
+        <KlappZeile id="vs-why">{t('Why this suggestion?')}</KlappZeile>
+        <ul>
+          {#each why as r (r.k)}
+            {@const Icon = toneIcon(r)}
+            <li class:bad={r.tone === 'warn'}><Icon size={16} aria-hidden="true" /><span>{whyText(r)}</span></li>
+          {/each}
+        </ul>
+        <details class="lines" data-vs-lines>
+          <KlappZeile>{t('Choose the lines')}</KlappZeile>
+          <div class="vslrow">
+            {#each WHY_KEYS as k (k)}
+              <label class="lchk"><input type="checkbox" checked={!whyOff.includes(k)} onchange={() => toggleWhy(k)} data-vs-line={k} />{t(WHY_NAME[k])}</label>
+            {/each}
+          </div>
+        </details>
+        {#if !grid}<p class="hint"><Info size={14} aria-hidden="true" />{t('With your own rides (Strava, GPX or recordings) the app also says how much of the tour is new for you.')}</p>{/if}
+        {#if !home}<p class="hint"><Info size={14} aria-hidden="true" />{t('Set your home place and the app says how far the start is.')}</p>{/if}
+      </details>
+    </section>
+    {/if}
+
     <PasstMir tour={open} rides={$fitRidesQ ?? []} {pace} {today} formLine={level ? answerLine(level) : ''} hoursText={hoursText} />
 
     <!-- «Einkehr unterwegs» direkt unter «Passt die Tour zu mir?» (Noah 07.12.2026: «Ich sehe die Einkehr-Funktion nicht» — sie stand vier Bildschirme tief) -->
     <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={isOwn ? null : planTour} {planned} />
 
+    {#if sleepRelevant}
     <CardFold id="vs:schlafen" label={t('Where to sleep')} hint={t('At the start, at the end and where the stages end')} keep keepMounted>
       <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
     </CardFold>
+    {/if}
 
     <CardFold id="vs:hoehe" label={t('Height and ground')} hint={t('{km} km · +{up} m · highest point {max} m|vs', { km: num(open.km), up: num(open.up), max: num(Math.round(open.max)) })} keep keepMounted>
       <section class="ich-sec" aria-labelledby="vs-prof">
@@ -918,29 +959,6 @@
       <Stimmen tour={open} />
     </CardFold>
 
-    {#if !isOwn}
-    <section class="ich-sec" aria-labelledby="vs-why" data-vs-why>
-      <details class="card pad whybox" open>
-        <KlappZeile id="vs-why">{t('Why this suggestion?')}</KlappZeile>
-        <ul>
-          {#each why as r (r.k)}
-            {@const Icon = toneIcon(r)}
-            <li class:bad={r.tone === 'warn'}><Icon size={16} aria-hidden="true" /><span>{whyText(r)}</span></li>
-          {/each}
-        </ul>
-        <details class="lines" data-vs-lines>
-          <KlappZeile>{t('Choose the lines')}</KlappZeile>
-          <div class="vslrow">
-            {#each WHY_KEYS as k (k)}
-              <label class="lchk"><input type="checkbox" checked={!whyOff.includes(k)} onchange={() => toggleWhy(k)} data-vs-line={k} />{t(WHY_NAME[k])}</label>
-            {/each}
-          </div>
-        </details>
-        {#if !grid}<p class="hint"><Info size={14} aria-hidden="true" />{t('With your own rides (Strava, GPX or recordings) the app also says how much of the tour is new for you.')}</p>{/if}
-        {#if !home}<p class="hint"><Info size={14} aria-hidden="true" />{t('Set your home place and the app says how far the start is.')}</p>{/if}
-      </details>
-    </section>
-    {/if}
 
     <div class="acts">
       {#if isOwn}
@@ -981,7 +999,7 @@
           <button type="button" class="btn sm" data-vs-reset onclick={resetFilters} disabled={!filtersChanged}>{t('Reset|vs')}</button>
         </div>
         {#if onlyHard}
-          <p class="only" data-vs-only-hard><span>{t('Only hard tours')}</span><button type="button" class="btn btn-link" data-vs-only-hard-off onclick={() => (flt.conds = [...LEVELS])}>{t('Show all fitness levels')}</button></p>
+          <p class="only" data-vs-only-hard><span>{t('Only hard tours')}<small class="only-why" data-vs-only-why>{t('You start with the tours that are hard for fitness.')}</small></span><button type="button" class="btn btn-link" data-vs-only-hard-off onclick={() => (flt.conds = [...LEVELS])}>{t('Show all fitness levels')}</button></p>
         {/if}
       {/if}
       <Suchen value={$suchenQ} current={() => ({ flt: $state.snapshot(flt), sort: sortKey })} active={activeSearch($suchenQ, flt, sortKey, normalise)} onapply={applySearch} onput={putSuchen} />
@@ -1217,8 +1235,12 @@
   {@const todayOk = doableDay ? doableFn(tour) : level || win ? doableToday(tour, { level, win, pace, home, mode: flt.mode }) : null}
   <li class="tc card" class:grey data-vs-tour={tour.id}>
     <a class="tl" href={`#/trips/vorschlaege/${tour.id}`}>
-      <span class="th"><b>{tour.title}</b><small>{kindLine(tour)}{#if standText(tour)}<em class="stand" data-vs-stand={standOf(tour)}>{' · '}{standText(tour)}</em>{/if}</small></span>
+      <span class="hd">
+        <span class="th"><b>{tour.title}</b><small>{kindLine(tour)}{#if standText(tour)}<em class="stand" data-vs-stand={standOf(tour)}>{' · '}{standText(tour)}</em>{/if}</small></span>
+        {#if tour.line?.length > 1}<span class="mini" aria-hidden="true" data-vs-mini><KartenVorschau line={tour.line} pad={8} stroke={2.4} r={3} label={false} /></span>{/if}
+      </span>
       <span class="nums num"><span><Clock size={14} aria-hidden="true" />{hoursText(hoursOf(tour, pace))}</span><span>{num(tour.km)} km</span><span>+{num(tour.up)} m</span></span>
+      <Miniprofil ele={tour.ele} label={t('Height profile of the tour')} />
       {@render levels(tour)}
       {#if artsOf(tour).length}<span class="lv">{#each artsOf(tour) as k (k)}<span class="lvp">{t(ART_NAME[k])}</span>{/each}</span>{/if}
       {#if grey}
@@ -1269,6 +1291,7 @@
   .fcol .grp .chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--sp-2); font-size: var(--fs-small); }
   .fcol .gl { flex-basis: 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .fcol :global(.help) { flex-basis: 100%; }
+  .only-why { display: block; font-weight: 400; font-size: var(--fs-small); color: var(--ink-2); }
   .only :global(.btn-link) { min-height: 0; padding: 2px 0; font-weight: 600; }
   .fhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .only { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: 0; padding: 6px 10px; border: 1px solid var(--accent); border-radius: var(--r-2, 12px); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
@@ -1286,6 +1309,8 @@
   .tc { display: grid; gap: var(--sp-2); padding: var(--sp-3); min-width: 0; align-content: start; }
   .tc.grey { opacity: 0.78; background: var(--paper); }
   .tl { display: grid; gap: 6px; color: inherit; text-decoration: none; min-width: 0; }
+  .hd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-3); align-items: start; }
+  .mini { position: relative; display: block; width: 84px; height: 72px; border-radius: var(--r-3, 10px); overflow: hidden; background: var(--paper-2); }
   .th { display: grid; }
   .th b { overflow-wrap: break-word; }
   .th small { color: var(--ink-3); }
@@ -1294,6 +1319,7 @@
   .lv { display: flex; flex-wrap: wrap; gap: 6px; }
   .lvp { font-size: var(--fs-small); font-weight: 600; border-radius: 99px; padding: 1px var(--sp-2); background: var(--paper); border: 1px solid var(--line); color: var(--ink-2); }
   .lvp[data-lv='difficult'] { border-color: var(--bad); color: var(--bad); }
+  .lvp.usual[data-lv='difficult'] { border-color: var(--line); color: var(--ink-2); }
   .why.bad { color: var(--bad); }
   .wxs { display: flex; flex-wrap: wrap; gap: 2px 14px; min-width: 0; }
   .wxp { font-weight: 600; overflow-wrap: break-word; }

@@ -6,13 +6,15 @@
    * device (flow/medpuls.js). The watch hands its data over only at the next sync with the phone: then the card says so and offers «Check again».
    * Observation only: it says what the watch measured, never whether it was good.
    */
-  import { RefreshCw } from '@lucide/svelte';
+  import { RefreshCw, Award } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import UhrPulsKurve from '../../home/UhrPulsKurve.svelte';
   import { db } from '../../db.js';
   import { call } from '../../health.js';
   import { loadMedPuls, windowOfSession, dropOf, readRows, LEAD_MIN } from '../medpuls.js';
+  import { tiefOf, tiefAtOf } from '../pulstief.js';
   import { typicalCurve } from '../medpulsmuster.js';
+  import { placeOf, recordOf } from '../medpulsort.js';
   import { FITBIT_HASH } from '../../health/client.svelte.js';
   import { t } from '../../i18n.svelte.js';
 
@@ -41,6 +43,9 @@
   const typical = $derived(sess && $rowsQ ? typicalCurve($rowsQ, sess.id, { min: Number(sess.min) || null }) : null);
   const row = $derived(cur.state === 'ok' ? cur.row : null);
   const drop = $derived(row ? dropOf(row) : null);
+  // «Einordnung» und «Rekord» (Noah «2c» 21.12.2026): where the quiet low point lies among your sessions, and whether it was your quietest in weeks
+  const place = $derived(row && $rowsQ ? placeOf($rowsQ, row.id) : null);
+  const record = $derived(row && $rowsQ ? recordOf($rowsQ, row.id) : null);
   const errText = $derived(
     cur.state !== 'error'
       ? ''
@@ -60,16 +65,22 @@
     {:else if row}
       <dl class="facts num" data-med-puls-zahlen>
         {#if row.pre != null}<div><dt>{t('Before the start')}</dt><dd><b>{row.pre}</b></dd></div>{/if}
-        <div data-med-puls-tiefster><dt>{t('Lowest')}</dt><dd><b>{row.low}</b><small>{t('after {n} min', { n: Math.round(row.lowAt) })}</small></dd></div>
+        <div data-med-puls-tiefster><dt>{t('Quiet low')}</dt><dd><b>{tiefOf(row)}</b><small>{t('after {n} min', { n: Math.round(tiefAtOf(row) ?? 0) })}</small>{#if row.low2 != null && row.low < row.low2}<small data-med-puls-einzel>{t('single value {n}', { n: row.low })}</small>{/if}</dd></div>
         {#if row.end != null}<div><dt>{t('At the end|pulse')}</dt><dd><b>{row.end}</b></dd></div>{/if}
         {#if row.post != null}<div><dt>{t('After the end')}</dt><dd><b>{row.post}</b></dd></div>{/if}
         {#if row.calm != null}<div data-med-puls-calm><dt>{t('Calm after')}</dt><dd><b>{row.calm}</b><small>{t('min')}</small></dd></div>{/if}
         {#if rest}<div data-med-puls-ruhepuls><dt>{t('Resting pulse of the day')}</dt><dd><b>{rest}</b></dd></div>{/if}
       </dl>
       {#if drop != null && drop > 0}
-        <p class="sum" data-med-puls-satz>{t('The lowest pulse was {n} beats below the average before the start.', { n: drop })}</p>
+        <p class="sum" data-med-puls-satz>{t('The quiet low point was {n} beats below the average before the start.', { n: drop })}</p>
       {:else if drop != null}
-        <p class="sum" data-med-puls-satz>{t('The lowest pulse was not below the average before the start.')}</p>
+        <p class="sum" data-med-puls-satz>{t('The quiet low point was not below the average before the start.')}</p>
+      {/if}
+      {#if place}
+        <p class="sum" data-med-puls-platz={place.place}>{place.place === 'deep' ? t('Quiet low point: in the lowest fifth of your {n} sessions.', { n: place.n }) : place.place === 'high' ? t('Quiet low point: in the highest fifth of your {n} sessions.', { n: place.n }) : t('Quiet low point: in the middle of your {n} sessions.', { n: place.n })}</p>
+      {/if}
+      {#if record}
+        <p class="rek" data-med-puls-rekord={record.kind}><Award size={16} aria-hidden="true" />{record.kind === 'best' ? t('Your quietest low point so far.') : t('Your quietest low point in {n} weeks.', { n: record.weeks })}</p>
       {/if}
       {#if cur.curve}
         <UhrPulsKurve curve={cur.curve.curve} avg={row.mean} endMin={cur.curve.endMin} startMin={LEAD_MIN} quiet tall compare={compareOn && typical ? { curve: typical.curve, endMin: typical.endMin, label: t('Your typical session') } : null} />
@@ -137,6 +148,15 @@
     margin: 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
+  }
+  .rek {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: 600;
   }
   .acts {
     display: flex;

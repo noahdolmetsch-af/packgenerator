@@ -116,6 +116,10 @@ test('Fuer die Fahrt: gemerkte Folgen fuellen die Fahrzeit, Alle abspielen, Aufs
   await openHome(page, context, info, { data: d });
   await context.route(/itunes\.apple\.com/, (route) => route.fulfill({ json: { resultCount: 0, results: [] }, headers: { 'access-control-allow-origin': '*' } }));
   await sound(context);
+  // «Hörbuch für die Tour» (Idee 1): the Internet Archive with one fictional book
+  const acors = { 'access-control-allow-origin': '*' };
+  await context.route(/archive\.org\/advancedsearch\.php/, (route) => route.fulfill({ headers: acors, json: { response: { numFound: 1, docs: [{ identifier: 'erfundene_tourfahrt_librivox', title: 'Die erfundene Tourfahrt', creator: 'Erna Beispiel', runtime: '3:00:00' }] } } }));
+  await context.route(/archive\.org\/metadata\//, (route) => route.fulfill({ headers: acors, json: { metadata: { identifier: 'erfundene_tourfahrt_librivox' }, files: [1, 2].map((n) => ({ name: `t_0${n}_64kb.mp3`, title: `Kapitel ${n}`, length: '30:00', track: String(n) })) } }));
   const saved = (id, title, min) => [id, { s: 'saved', at: fday(0), e: { id, showId: '4001', show: 'Klangsendung', title, min, date: fday(-2), text: '', link: `https://podcasts.apple.com/podcast/id4001?i=${id}`, audio: `https://audio.example.test/${id}.wav` } }];
   await page.evaluate(
     async (marks) => {
@@ -150,4 +154,19 @@ test('Fuer die Fahrt: gemerkte Folgen fuellen die Fahrzeit, Alle abspielen, Aufs
   await fdf.locator('[data-fdf-keep]').click();
   await expect(fdf.locator('[data-fdf-kept]')).toContainText('Alles ist auf dem Handy');
   await expect(fdf.locator('[data-fdf-keep]')).toHaveCount(0);
+  // no audiobook going on: the card offers one for the ride, with «Save for the tour»
+  const tb = card.locator('[data-tour-buch]');
+  await expect(tb).toContainText('Hörbuch für die Fahrt');
+  await expect(tb).toContainText('Die erfundene Tourfahrt');
+  await expect(tb.locator('[data-book-ride-line]')).toContainText('Für deine Tour heute');
+  await expect(tb.locator('[data-book-ride-keep]')).toBeVisible();
+  // at 320 px the button stays inside the card and the screen (impeccable 22.12.: it stood 30 px over the edge)
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect
+    .poll(() => tb.evaluate((el) => {
+      const b = el.querySelector('[data-book-ride-keep]').getBoundingClientRect();
+      const c = el.closest('[data-bereit]').getBoundingClientRect();
+      return b.right <= Math.min(c.right, document.documentElement.clientWidth) + 0.5;
+    }))
+    .toBe(true);
 });

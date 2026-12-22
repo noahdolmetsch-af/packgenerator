@@ -119,7 +119,7 @@
   const SUBS = ['pace', 'learnings', 'logbook', 'paesse', 'tourenpass', 'freude', 'technik', 'sammlung', 'mehr'];
   const tripId = $derived(param && !SPOTS.includes(param) ? decodeURIComponent(param) : null);
   const trip = $derived(tripId ? trips.find((t) => t.id === tripId) : null);
-  const open = $derived(toDebrief(trips, debriefs));
+  const open = $derived(toDebrief(trips, debriefs, undefined, $ridesQ ?? []));
   const done = $derived(
     debriefs
       .filter((d) => d.status === 'done')

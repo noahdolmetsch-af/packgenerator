@@ -9,10 +9,15 @@ import { normalize, DEFAULT_PERIOD } from './zeitraum.js';
 
 const KEY = 'pg.period';
 let page = '';
+// a page may start from the choice of a sister page, and from a given mode when nobody chose yet (Klicktest 21.12.2026 B1: the page of one sport opened on «Week»,
+// a Monday = one day, and did not carry the period chosen in the Sports year)
+let like = '';
+let first = null;
 
 function load() {
   try {
-    const r = JSON.parse((page && localStorage.getItem(`${KEY}.${page}`)) || localStorage.getItem(KEY) || 'null');
+    const own = page && localStorage.getItem(`${KEY}.${page}`);
+    const r = JSON.parse(own || (like && localStorage.getItem(`${KEY}.${like}`)) || (first ? JSON.stringify(first) : '') || localStorage.getItem(KEY) || 'null');
     return { ...normalize(r), back: 0 };
   } catch {
     return { ...DEFAULT_PERIOD };
@@ -22,8 +27,10 @@ function load() {
 export const period = $state(load());
 
 /** A page of Auswerten says who it is: its own remembered choice is read, and every later choice is saved for it. */
-export function enterPage(name) {
+export function enterPage(name, { from = '', mode = null } = {}) {
   page = name;
+  like = from;
+  first = mode ? { mode } : null;
   Object.assign(period, load());
 }
 
