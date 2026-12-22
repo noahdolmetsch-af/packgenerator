@@ -389,7 +389,7 @@ Wird eine Zeile hier erledigt, wird sie im PR gestrichen.
 
 ## 8. Verhalten, das überall gilt
 
-Diese Beschlüsse von Noah gelten auf jeder Seite der App. Sie standen früher in Block 1 von `docs/regeln.md`; ihre Wächter-Tests stehen in Block 7 dort.
+Diese Beschlüsse von Noah gelten auf jeder Seite der App. Sie standen früher in Block 1 von `docs/regeln.md`; ihre Wächter-Tests stehen in `docs/ablauf-technik.md`, Abschnitt «Tests».
 
 | Verhalten | Was gilt | Mehr |
 |---|---|---|

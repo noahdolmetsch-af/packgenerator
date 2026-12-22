@@ -130,8 +130,8 @@ describe('Neue Zahl nur an der gemeinsamen Stelle', () => {
     expect(weg, `Diese Widersprüche stehen nicht mehr in KNOWN: streiche sie auch aus tests/zahlen-bekannt-basis.json: ${weg.join(', ')}`).toEqual([]);
   });
 
-  it('die Regel steht in CLAUDE.md und in docs/regeln.md', () => {
+  it('die Regel steht in CLAUDE.md und in docs/ablauf-technik.md', () => {
     expect(read('CLAUDE.md')).toContain('Neue Zahl nur an der gemeinsamen Stelle');
-    expect(read('docs/regeln.md')).toContain('Neue Zahl nur an der gemeinsamen Stelle');
+    expect(read('docs/ablauf-technik.md')).toContain('Neue Zahl nur an der gemeinsamen Stelle');
   });
 });
