@@ -143,7 +143,7 @@ export default {
   'Average while moving': 'Schnitt in Fahrt',
   Height: 'Höhe',
   'Gradient here': 'Steigung hier',
-  'To the next summit': 'Bis zum nächsten Gipfel',
+  'To the next summit': 'Nächster Gipfel',
   'To the next stop': 'Bis zum nächsten Stopp',
   'Light left': 'Licht noch',
   'Against the plan': 'Gegenüber Plan',

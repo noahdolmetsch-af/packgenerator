@@ -105,6 +105,7 @@
   import { chargeList, chargeCount } from '../lib/charge.js';
   import { tickPrep, untickPrep } from '../lib/care/prep.js';
   import { dayRidePlan, buildBikeTrip, fetchHomeForecast, forecastPreset, rideDate, homeOf, noWx } from '../lib/dayride.js';
+  import { monthWx } from '../lib/pack/monatswetter.js'; // Klicktest 3.5: the usual weather of the month until the forecast is there
   import { quickStart } from '../lib/quickstart.js';
   import { homeForecast } from '../lib/home-weather.js';
   import { packBadges, leaveAtHome, keepOnTrip } from '../lib/packhints.js';
@@ -377,9 +378,19 @@
   // (wxTouched). The line «Changed: …» with Undo shows what moved, and the chips change it as before.
   let wxAutoId = '';
   $effect(() => {
-    if (!trip || fixed || over || !bikeTrip || !fcWx || trip.wxTouched || !noWx(trip.wx) || wxAutoId === trip.id) return;
+    if (!trip || fixed || over || !bikeTrip || !fcWx || trip.wxTouched || !(noWx(trip.wx) || trip.wxFrom === 'month') || wxAutoId === trip.id) return;
     wxAutoId = trip.id;
     changeContext((t) => ({ wx: { ...(t.wx ?? {}), ...fcWx, ...pctOf(t) }, wxFrom: 'forecast' }));
+  });
+  // Klicktest Tour-Reise 3.5 (Noah «a» 21.12.2026): no forecast (too far ahead, no place, offline): the weather is the usual one of the month,
+  // marked `wxFrom: 'month'`; the forecast replaces it above, a choice by hand (wxTouched) is never touched.
+  let wxMonthId = '';
+  $effect(() => {
+    if (!trip || fixed || over || !bikeTrip || fcWx || trip.wxTouched || !noWx(trip.wx) || !trip.startDate || wxMonthId === trip.id) return;
+    const w = monthWx(trip.startDate);
+    if (!w) return;
+    wxMonthId = trip.id;
+    changeContext((t) => ({ wx: { ...(t.wx ?? {}), ...w, ...pctOf(t) }, wxFrom: 'month' }));
   });
   // v0.21.0: a trip without a bike ends here (with a bike: on the way).
   // v0.67.0 «Übergänge 1» (U004, U013): before its last day it asks first (EndTripSheet); then the
@@ -1218,7 +1229,7 @@
       </div>
     </div>
   {/if}{#if domain === 'ski'}<SkiSeasonStart /><PasstHier place="ski" />{/if}{/snippet}
-  {#snippet blocksCard()}<ForgotCard {trip} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} {items} onadd={helperAdd} /><RulesOver /><ItemStories {trip} {itemsById} hint /><UsedHint {trip} trips={$tripsQ ?? []} {itemsById} />{#if packRows}<PackBlocks rows={packRows} rules={rulesOf($setsQ?.value)} {itemsById} ontoggle={packToggle} onslim={() => (slimOpen = true)} {slimN} note={packUndo?.tripId === trip.id ? packNote : ''} onundo={canUndo ? packUndoNow : null} />{/if}{/snippet}
+  {#snippet blocksCard()}<ForgotCard {trip} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} {items} onadd={helperAdd} onswap={fixed ? null : swapLighter} /><RulesOver /><ItemStories {trip} {itemsById} hint /><UsedHint {trip} trips={$tripsQ ?? []} {itemsById} />{#if packRows}<PackBlocks rows={packRows} rules={rulesOf($setsQ?.value)} {itemsById} ontoggle={packToggle} onslim={() => (slimOpen = true)} {slimN} note={packUndo?.tripId === trip.id ? packNote : ''} onundo={canUndo ? packUndoNow : null} />{/if}{/snippet}
   <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the tip line sits under the trip band (CalmPack, PackDay); at the end the fold and the example -->
   <!-- Paket H «4a und b»: read the packing list aloud (the window loads only when it opens) -->
   {#if reading}
