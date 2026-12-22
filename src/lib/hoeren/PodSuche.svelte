@@ -1,7 +1,7 @@
 <script>
   /**
    * «Suche über alle Podcasts» (Noah 21.12.2026, answer «Dazu fyyd», which includes the free search): one field on top of Podcasts searches
-   * the whole free Apple directory for shows and episodes. A show opens its window with all its episodes (SendungSheet); an episode plays
+   * the whole free Apple directory for shows and episodes, and fyyd.de (free German directory, through our server) for more shows. A show opens its window with all its episodes (SendungSheet); an episode plays
    * like on the page (the page's rows). Only the search word goes out. × clears the results.
    * rows: the page's snippet for a list of episodes; onshow({ id, name }).
    */
@@ -51,7 +51,7 @@
 <div class="ps" data-pod-search>
   <form class="find" role="search" onsubmit={search}>
     <input type="search" bind:this={field} bind:value={typed} placeholder={t('Search all podcasts')} aria-label={t('Search all podcasts')} enterkeyhint="search" maxlength="60" data-pod-q />
-    <Btn icon={Search} label={t('Search')} explain={t('Searches the whole free Apple Podcasts directory; only the word goes out')} onclick={search} disabled={typed.trim().length < 2} data-pod-go />
+    <Btn icon={Search} label={t('Search')} explain={t('Searches Apple Podcasts and the German directory fyyd; only the word goes out')} onclick={search} disabled={typed.trim().length < 2} data-pod-go />
   </form>
 
   {#if asked}
@@ -71,7 +71,7 @@
           <Section title={t('Shows')} sub={tn(res.shows.length, '{n} show', '{n} shows')}>
             <ul class="card slist" data-pod-shows>
               {#each res.shows as s (s.id)}
-                <li><button type="button" class="srow sbtn" onclick={() => onshow({ id: s.id, name: s.name })} data-pod-show={s.id}><span class="sm"><b>{s.name}</b>{#if s.maker}<small>{s.maker}</small>{/if}</span><ChevronRight size={16} aria-hidden="true" /></button></li>
+                <li><button type="button" class="srow sbtn" onclick={() => onshow({ id: s.id, name: s.name })} data-pod-show={s.id}><span class="sm"><b>{s.name}</b>{#if s.maker || s.src}<small>{[s.maker, s.src === 'fyyd' ? 'fyyd' : ''].filter(Boolean).join(' · ')}</small>{/if}</span><ChevronRight size={16} aria-hidden="true" /></button></li>
               {/each}
             </ul>
           </Section>
