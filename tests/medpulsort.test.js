@@ -78,3 +78,55 @@ describe('the message the morning after', () => {
     expect(r.pulsDays).toEqual([]);
   });
 });
+
+import { tiefCourse, COURSE_MIN } from '../src/lib/flow/medpulsmuster.js';
+describe('your low point over time (per week)', () => {
+  // days 2026-10-05 (Monday) … : weeks of 5, 12, 26 October (the week of 19 October has no session)
+  const r = (day, low2, calm) => ({ id: day, day, at: `${day}T05:00:00.000Z`, pre: 74, low: low2 - 1, low2, calm });
+  const rows = [r('2026-10-05', 60, 3), r('2026-10-07', 58, 2), r('2026-10-12', 56, null), r('2026-10-26', 54, 1.5), r('2026-11-01', 52, 2.5)];
+  it('averages the quiet low point and the minutes until calm per Monday-to-Sunday week and keeps empty weeks as gaps', () => {
+    const c = tiefCourse(rows);
+    expect(c.weeks.map((w) => w.week)).toEqual(['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26']);
+    expect(c.weeks[0]).toMatchObject({ n: 2, low: 59, calm: 2.5, calmN: 2 });
+    expect(c.weeks[1]).toMatchObject({ n: 1, low: 56, calm: null, calmN: 0 });
+    expect(c.weeks[2]).toMatchObject({ n: 0, low: null, calm: null });
+    expect(c.weeks[3]).toMatchObject({ n: 2, low: 53, calm: 2 }); // Sunday 1 November belongs to the week of 26 October
+    expect(c.n).toBe(5);
+  });
+  it('needs weeks with sessions, and shows at most the newest 26 weeks', () => {
+    expect(COURSE_MIN).toBe(3);
+    expect(tiefCourse(rows.slice(0, 3).slice(0, 2))).toBeNull();
+    const many = Array.from({ length: 40 }, (_, i) => r(new Date(Date.parse('2026-01-05T12:00:00Z') + i * 7 * 864e5).toISOString().slice(0, 10), 55, 2));
+    const c = tiefCourse(many);
+    expect(c.weeks.length).toBe(26);
+    expect(c.weeks.at(-1).week).toBe(many.at(-1).day);
+  });
+});
+
+import { zeitImTief, NEAR_BEATS } from '../src/lib/flow/pulstief.js';
+import { holdByExercise } from '../src/lib/flow/medpulsmuster.js';
+describe('time in the low', () => {
+  // a curve from minute 10 (the start): half-minute points; 70 for 3 minutes, then 60 (the low) for 4 minutes, then 69
+  const mk = (id, levels) => {
+    const curve = [];
+    let m = 10;
+    for (const [v, min] of levels) for (let k = 0; k < min * 2; k++, m += 0.5) curve.push([m, v]);
+    return { id, low2: 60, low: 59, curve, endMin: m };
+  };
+  it('counts the minutes within 3 beats of the quiet low point', () => {
+    expect(NEAR_BEATS).toBe(3);
+    expect(zeitImTief(mk('a', [[70, 3], [60, 4], [69, 2]]))).toBe(4);
+    expect(zeitImTief(mk('b', [[70, 3], [62, 2], [60, 1], [63, 1], [66, 2]]))).toBe(4);
+  });
+  it('is nothing without a curve or a low point', () => {
+    expect(zeitImTief({ id: 'x', low2: 60 })).toBeNull();
+    expect(zeitImTief({ id: 'x', curve: [[10, 60], [11, 60], [12, 60]] })).toBeNull();
+  });
+  it('groups by exercise, with at least 3 sessions each and at least two exercises, the longest first', () => {
+    const sessions = ['a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'c1'].map((id) => ({ id, art: id[0] === 'a' ? 'omahhung' : id[0] === 'b' ? 'bodyscan' : 'count' }));
+    const rows = [...['a1', 'a2', 'a3'].map((id) => mk(id, [[70, 3], [60, 5]])), ...['b1', 'b2', 'b3'].map((id) => mk(id, [[70, 3], [60, 2], [66, 3]])), mk('c1', [[70, 1], [60, 8]])];
+    const h = holdByExercise({ rows, sessions });
+    expect(h.map((x) => [x.id, x.n, x.min])).toEqual([['art:omahhung', 3, 5], ['art:bodyscan', 3, 2]]);
+    expect(holdByExercise({ rows: rows.slice(0, 3), sessions })).toEqual([]);
+  });
+});

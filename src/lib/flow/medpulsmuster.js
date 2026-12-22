@@ -8,9 +8,11 @@
  *   - usualDrop: your usual drop (the middle half of your days), through the one «usual» place (auswerten/normal.js).
  *   - belowResting: how far the lowest pulse lies below the resting pulse of the watch on the same day.
  *   - typicalCurve: the middle of your other sessions as a curve, to hold against one session.
+ *   - holdByExercise: how long the pulse stays near the quiet low point, per exercise (the minutes of «Zeit im Tief»).
+ *   - tiefCourse: the quiet low point and the minutes until calm per week, over the time.
  */
 import { dropOf, withLow } from './medpuls.js';
-import { tiefOf } from './pulstief.js';
+import { tiefOf, zeitImTief } from './pulstief.js';
 import { exKey } from '../ruhe/uebung.js';
 import { normalOf, placeIn } from '../auswerten/normal.js';
 
@@ -118,4 +120,65 @@ export function typicalCurve(rows = [], id, { min = null, minN = 3 } = {}) {
     .map(([i, l]) => [Math.round((i + 0.5) * step * 10) / 10, Math.round(median(l))]);
   const endMin = median(pool.map((r) => r.endMin).filter((x) => x > 0));
   return curve.length > 8 ? { curve, endMin, n: pool.length } : null;
+}
+
+/** The Monday of a day 'YYYY-MM-DD' ('YYYY-MM-DD'), calendar arithmetic, no clock. */
+const mondayOf = (day) => {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+};
+const addDaysUtc = (day, n) => {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+
+/** Weeks with sessions needed before the course «Your low point over time» is drawn, and the newest weeks it shows. */
+export const COURSE_MIN = 3;
+export const COURSE_WEEKS = 26;
+
+/**
+ * «Dein Tiefpunkt über die Zeit» (Noah 21.12.2026 «3a»): per calendar week (Monday to Sunday) the average quiet low point of its sessions and, beside it, the
+ * average minutes until calm (`calm`: minutes from the start; sessions without it are left out of that one number). Weeks without a session stay in as
+ * gaps, from the first to the newest week (at most COURSE_WEEKS). Returns { weeks: [{ week, n, low, calm, calmN }], n } or null with fewer than COURSE_MIN weeks.
+ * Observation only: it never says whether a number is good.
+ */
+export function tiefCourse(rows = [], { max = COURSE_WEEKS, minWeeks = COURSE_MIN } = {}) {
+  const by = new Map();
+  for (const r of rows) {
+    const low = tiefOf(r);
+    if (!r.day || !(low > 0)) continue;
+    const w = mondayOf(r.day);
+    by.set(w, [...(by.get(w) ?? []), r]);
+  }
+  if (by.size < minWeeks) return null;
+  const keys = [...by.keys()].sort();
+  const first = keys.at(-1) > addDaysUtc(keys[0], (max - 1) * 7) ? addDaysUtc(keys.at(-1), -(max - 1) * 7) : keys[0];
+  const weeks = [];
+  for (let w = first; w <= keys.at(-1); w = addDaysUtc(w, 7)) {
+    const l = by.get(w) ?? [];
+    const calm = l.map((r) => r.calm).filter((x) => x > 0);
+    weeks.push({ week: w, n: l.length, low: l.length ? mean1(l.map((r) => tiefOf(r))) : null, calm: calm.length ? mean1(calm) : null, calmN: calm.length });
+  }
+  const n = weeks.reduce((a, w) => a + w.n, 0);
+  return weeks.filter((w) => w.n).length >= minWeeks ? { weeks, n } : null;
+}
+
+/**
+ * «Wo die Ruhe am längsten hält» (Noah «4a» 21.12.2026): per exercise the average «Zeit im Tief» (minutes near the quiet low point, pulstief.js zeitImTief), only
+ * exercises with at least `minN` sessions, and at least two of them; the longest first. → [{ id, n, min }] or [].
+ */
+export function holdByExercise({ rows = [], sessions = [], minN = MIN_BIN } = {}) {
+  const sess = new Map(sessions.map((s) => [s.id, s]));
+  const groups = new Map();
+  for (const r of rows) {
+    const z = zeitImTief(r);
+    const s = sess.get(r.id);
+    if (z == null || !s) continue;
+    const id = exKey(s);
+    if (id) groups.set(id, [...(groups.get(id) ?? []), z]);
+  }
+  const bins = [...groups.entries()].filter(([, l]) => l.length >= minN).map(([id, l]) => ({ id, n: l.length, min: mean1(l) }));
+  return bins.length >= 2 ? bins.sort((a, b) => b.min - a.min) : [];
 }

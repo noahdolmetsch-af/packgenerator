@@ -17,7 +17,7 @@ const LOWS = [50, 58, 59, 60, 61, 62, 58, 59, 60, 61, 62, 58];
 const SESS = LOWS.map((low, i) => {
   const day = addDays(TODAY, -(i + 1));
   const at = `${day}T04:45:00.000Z`;
-  const s = { id: `fl-s-o${i}`, actId: 'meditation', day, at, endAt: new Date(Date.parse(at) + 15 * 60_000).toISOString(), min: 15, sec: 900, target: 15, art: null, tplId: null, place: null, marks: [], bowl: null, sound: 'bowl' };
+  const s = { id: `fl-s-o${i}`, actId: 'meditation', day, at, endAt: new Date(Date.parse(at) + 15 * 60_000).toISOString(), min: 15, sec: 900, target: 15, art: i % 2 ? 'bodyscan' : 'omahhung', tplId: null, place: null, marks: [], bowl: null, sound: 'bowl' };
   return { ...s, puls: pulsOfRow(pulsRow(s, curve(low), NOW)) };
 });
 
@@ -47,5 +47,24 @@ test('an ordinary session: in the middle of the sessions and no record', async (
   const errors = await open(page, context, '#/flow/act/meditation/s/fl-s-o3');
   await expect(page.locator('[data-med-puls-platz="mid"]')).toContainText('mitten in deinen 12 Sitzungen');
   await expect(page.locator('[data-med-puls-rekord]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('patterns: «Dein Tiefpunkt über die Zeit» shows the quiet low point per week with the minutes until calm', async ({ page, context }) => {
+  const errors = await open(page, context, '#/flow/act/meditation/muster');
+  const card = page.locator('[data-med-puls-verlauf]');
+  await expect(card).toContainText('Dein Tiefpunkt über die Zeit');
+  await expect(card.locator('[data-line="low"]')).toHaveCount(1);
+  await expect(card.locator('[data-line="calm"]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('«Zeit im Tief»: a number on the page of a session and a list by exercise in the patterns', async ({ page, context }) => {
+  const errors = await open(page, context, '#/flow/act/meditation/s/fl-s-o3');
+  await expect(page.locator('[data-med-puls-halt]')).toContainText('Zeit im Tief');
+  await page.goto('./#/flow/act/meditation/muster');
+  const card = page.locator('[data-med-puls-halt]');
+  await expect(card).toContainText('Wo die Ruhe am längsten hält');
+  await expect(card.locator('li')).toHaveCount(2);
   expect(errors).toEqual([]);
 });

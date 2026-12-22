@@ -67,10 +67,15 @@ const view = async (page, hash) => {
   await expect(page.locator('html')).toHaveAttribute('data-ready', '1', { timeout: 30_000 });
 };
 
-/** Opens every gear category (a phone starts with them folded, a desktop open). */
+/** Opens every gear category (a phone starts with them folded, a desktop open).
+ *  Wackelliste 22.12.2026: the list fills after <html data-ready> (the items come from the database), so a bare
+ *  count() could find no button yet, skip the click and leave the long item folded. Wait for the list's own
+ *  «Expand all» or «Collapse all» first; only then decide. */
 const expandAll = async (page) => {
-  const btn = page.getByRole('button', { name: T('Expand all') });
+  const btn = page.getByRole('button', { name: T('Expand all'), exact: true });
+  await expect(btn.or(page.getByRole('button', { name: T('Collapse all'), exact: true })).first()).toBeVisible();
   if (await btn.count()) await btn.click();
+  await expect(page.getByRole('button', { name: T('Collapse all'), exact: true }).first()).toBeVisible();
 };
 
 /** No page may scroll sideways; names the elements that stick out. */

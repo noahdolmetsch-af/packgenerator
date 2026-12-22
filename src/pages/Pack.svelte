@@ -1,4 +1,5 @@
 <script>
+  import { mergeDoubles } from '../lib/pack/doppelt.js';
   import AskClaude from '../lib/assistent/AskClaude.svelte';
   import { askDelete } from '../lib/ui/ask.js';
   import PinnedLists from '../lib/merken/PinnedLists.svelte';
@@ -105,6 +106,7 @@
   import { chargeList, chargeCount } from '../lib/charge.js';
   import { tickPrep, untickPrep } from '../lib/care/prep.js';
   import { dayRidePlan, buildBikeTrip, fetchHomeForecast, forecastPreset, rideDate, homeOf, noWx } from '../lib/dayride.js';
+  import { monthWx } from '../lib/pack/monatswetter.js'; // Klicktest 3.5: the usual weather of the month until the forecast is there
   import { quickStart } from '../lib/quickstart.js';
   import { homeForecast } from '../lib/home-weather.js';
   import { packBadges, leaveAtHome, keepOnTrip } from '../lib/packhints.js';
@@ -377,9 +379,19 @@
   // (wxTouched). The line «Changed: …» with Undo shows what moved, and the chips change it as before.
   let wxAutoId = '';
   $effect(() => {
-    if (!trip || fixed || over || !bikeTrip || !fcWx || trip.wxTouched || !noWx(trip.wx) || wxAutoId === trip.id) return;
+    if (!trip || fixed || over || !bikeTrip || !fcWx || trip.wxTouched || !(noWx(trip.wx) || trip.wxFrom === 'month') || wxAutoId === trip.id) return;
     wxAutoId = trip.id;
     changeContext((t) => ({ wx: { ...(t.wx ?? {}), ...fcWx, ...pctOf(t) }, wxFrom: 'forecast' }));
+  });
+  // Klicktest Tour-Reise 3.5 (Noah «a» 21.12.2026): no forecast (too far ahead, no place, offline): the weather is the usual one of the month,
+  // marked `wxFrom: 'month'`; the forecast replaces it above, a choice by hand (wxTouched) is never touched.
+  let wxMonthId = '';
+  $effect(() => {
+    if (!trip || fixed || over || !bikeTrip || fcWx || trip.wxTouched || !noWx(trip.wx) || !trip.startDate || wxMonthId === trip.id) return;
+    const w = monthWx(trip.startDate);
+    if (!w) return;
+    wxMonthId = trip.id;
+    changeContext((t) => ({ wx: { ...(t.wx ?? {}), ...w, ...pctOf(t) }, wxFrom: 'month' }), { quiet: true });
   });
   // v0.21.0: a trip without a bike ends here (with a bike: on the way).
   // v0.67.0 «Übergänge 1» (U004, U013): before its last day it asks first (EndTripSheet); then the
@@ -560,13 +572,14 @@
    */
   // v0.27.0 (Noah 1a, PF03): { ctx: true } marks a change of the trip's context (hours, days, weather):
   // the line next to Undo then says what it did to the list ("Gel: 1 → 2").
-  async function change(fn, { ctx = false } = {}) {
+  async function change(fn, { ctx = false, quiet = false } = {}) {
     const id = trip.id;
     await db.transaction('rw', db.trips, async () => {
       const cur = await db.trips.get(id);
       if (!cur) return;
-      undo = [...undo.filter((u) => u.id === id).slice(-19), { id, before: structuredClone(cur), ...(ctx ? { ctx } : {}) }];
-      if (ctx) wxChange = { id, before: structuredClone(cur) };
+      // quiet: a default the app sets by itself (the weather of the month) is no change of the person: no Undo step, no line «Changed: …»
+      if (!quiet) undo = [...undo.filter((u) => u.id === id).slice(-19), { id, before: structuredClone(cur), ...(ctx ? { ctx } : {}) }];
+      if (ctx && !quiet) wxChange = { id, before: structuredClone(cur) };
       // Touren-Ideen 43: what leaves the list is remembered, the debrief asks if it was missing
       const next = fn(structuredClone(cur));
       await db.trips.update(id, touched({ ...next, ...leftOutPatch(cur, next) }));
@@ -635,6 +648,14 @@
     undo = undo.slice(0, -1);
     if (last.ctx) wxChange = null;
     await db.trips.put(touched(last.before));
+  }
+  // Klicktest 3.3: merge pieces with the same name on the list: the others leave the LIST (not the wardrobe), one Undo
+  async function mergeTwice(groups) {
+    if (fixed) return;
+    const cur = await db.trips.get(trip.id);
+    if (!cur) return;
+    undo = [...undo.filter((u) => u.id === cur.id).slice(-19), { id: cur.id, before: structuredClone(cur) }];
+    await db.trips.update(cur.id, touched({ entries: mergeDoubles($state.snapshot(cur.entries), groups) }));
   }
   const setEntries = (fn) => (fixed ? Promise.resolve() : change((t) => ({ entries: fn(t.entries) })));
   // v0.26.1 (AP17, Noah 14a): better places for sleep and cook items on an outdoor trip; one change() each (Undo).
@@ -967,13 +988,13 @@
   const homeQ = liveQuery(() => db.settings.get('homePlace'));
   // SN2x U6 «Für nächstes Mal» (answer 7 «immer nur wenn relevant»): the points of earlier debriefs that fit this trip
   const reminders = $derived(trip && !over && trip.status !== 'done' ? remindersFor(trip, { debriefs: $debriefsQ ?? [], trips: $tripsQ ?? [], sets: $setsQ?.value ?? null, place: trip.place ?? homeOf($homeQ?.value) ?? null }) : []);
-  const changeContext = (fn) => change((cur) => {
+  const changeContext = (fn, opts = {}) => change((cur) => {
     const patch0 = fn(cur);
     const dark = ridesIntoDark({ ...cur, ...patch0 }, cur.place ?? homeOf($homeQ?.value) ?? null);
     const patch = !!cur.dark === dark ? patch0 : { ...patch0, dark };
     const next = { ...cur, ...patch };
     return hasContext(next) ? { ...patch, ...applyContext(next, items, cur) } : patch;
-  }, { ctx: true });
+  }, { ctx: true, ...opts });
   // v0.47.1 (Noah d): a range set by hand is no longer "from the forecast" (or "like the last day ride").
   const setWx = (patch) => changeContext((t) => ({ wx: { min: t.wx?.min ?? null, max: t.wx?.max ?? null, rain: t.wx?.rain ?? 'none', ...patch }, wxFrom: null, wxTouched: true }));
   // v0.47.1 (Noah a): the chips of the trip band change one fact in place, through the same change logic
@@ -1218,7 +1239,7 @@
       </div>
     </div>
   {/if}{#if domain === 'ski'}<SkiSeasonStart /><PasstHier place="ski" />{/if}{/snippet}
-  {#snippet blocksCard()}<ForgotCard {trip} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} {items} onadd={helperAdd} /><RulesOver /><ItemStories {trip} {itemsById} hint /><UsedHint {trip} trips={$tripsQ ?? []} {itemsById} />{#if packRows}<PackBlocks rows={packRows} rules={rulesOf($setsQ?.value)} {itemsById} ontoggle={packToggle} onslim={() => (slimOpen = true)} {slimN} note={packUndo?.tripId === trip.id ? packNote : ''} onundo={canUndo ? packUndoNow : null} />{/if}{/snippet}
+  {#snippet blocksCard()}<ForgotCard {trip} trips={$tripsQ ?? []} debriefs={$debriefsQ ?? []} {items} onadd={helperAdd} onswap={fixed ? null : swapLighter} /><RulesOver /><ItemStories {trip} {itemsById} hint /><UsedHint {trip} trips={$tripsQ ?? []} {itemsById} />{#if packRows}<PackBlocks rows={packRows} rules={rulesOf($setsQ?.value)} {itemsById} ontoggle={packToggle} onslim={() => (slimOpen = true)} {slimN} note={packUndo?.tripId === trip.id ? packNote : ''} onundo={canUndo ? packUndoNow : null} />{/if}{/snippet}
   <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the tip line sits under the trip band (CalmPack, PackDay); at the end the fold and the example -->
   <!-- Paket H «4a und b»: read the packing list aloud (the window loads only when it opens) -->
   {#if reading}
@@ -1240,7 +1261,7 @@
       // v0.25.0 (M3): an amount set by hand stays when the trip's context changes (qtyManual).
       // v0.26.1 (Noah 18b): a packed item stays packed when its amount changes (setQty).
       choose, addTo, addMany, qty: (id, qty) => setEntries(es => setQty(es, id, qty)),
-      move: moveTo, remove: removeEntry, helperAdd, weatherAdd, weatherSkip, undo: undoLast, swap: swapAlt, undoRow, undoWx, swapWear, takeOff, goal: setGoal, lighter: swapLighter,
+      move: moveTo, remove: removeEntry, mergeDoubles: mergeTwice, helperAdd, weatherAdd, weatherSkip, undo: undoLast, swap: swapAlt, undoRow, undoWx, swapWear, takeOff, goal: setGoal, lighter: swapLighter,
       apply: choices => change(cur => acceptReview(cur, items, choices)),
       edit: () => dialog = { trip }, newTrip: () => dialog = { trip: null },
       pack: goPack, ride: goRide, packAllHere, end: endTrip,
