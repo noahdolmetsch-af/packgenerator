@@ -11,11 +11,12 @@
   import { domainOf } from '../domains.js';
   import { FORGOT_KEY, mostForgotten, togglePin, hideForgot, forgotKey, checkOf, checkKey, addCheck } from '../checks.js';
   import { shortDay } from '../trip/checkhints.js';
+  import { isSentence, partsIn, swapSource } from './forgotparts.js';
   import { saveFailed } from '../ui/ask.js';
   import { t, tn, nameOf } from '../i18n.svelte.js';
   import { Pin, PinOff, X, Plus, Check, ChevronRight, Undo2 } from '@lucide/svelte';
 
-  let { trip, trips = [], debriefs = [], items = [], onadd } = $props();
+  let { trip, trips = [], debriefs = [], items = [], onadd, onswap = null } = $props();
 
   const domain = $derived(domainOf(trip));
   const prefsQ = liveQuery(() => db.settings.get(FORGOT_KEY));
@@ -25,6 +26,9 @@
   const onList = $derived(new Set((trip.entries ?? []).map((e) => e.itemId)));
   const eve = $derived(checkOf(trip, 'eve', $stdQ?.value ?? null));
   const itemOf = (key) => items.find((i) => forgotKey(nameOf(i)) === key || forgotKey(i.name) === key) ?? null;
+  const itemsById = $derived(Object.fromEntries(items.map((i) => [i.id, i])));
+  // 4.3: a debrief sentence names parts of the wardrobe; each is offered as a tap (add, or swap for the thinner pair).
+  const partsOf = (m) => (onadd && isSentence(m.name) ? partsIn(m.name, items, nameOf) : []);
   const inCheck = (name) => eve.some((r) => forgotKey(r.label).includes(forgotKey(name)));
   let undo = $state(null); // { key, name } of the thing just taken out
 
@@ -74,6 +78,19 @@
             <button type="button" class="fg-ib" aria-pressed={m.pinned} aria-label={m.pinned ? t('Unpin {name}', { name: m.name }) : t('Pin {name}', { name: m.name })} onclick={() => pin(m)} data-forgot-pin>{#if m.pinned}<PinOff size={16} aria-hidden="true" />{:else}<Pin size={16} aria-hidden="true" />{/if}</button>
             <button type="button" class="fg-ib" aria-label={t('Take {name} out of this list', { name: m.name })} onclick={() => hide(m)} data-forgot-hide><X size={16} aria-hidden="true" /></button>
           </span>
+          {#if !it}
+            {@const parts = partsOf(m)}
+            {#if parts.length}
+              <span class="fg-parts" data-forgot-parts>
+                {#each parts as p (p.item.id)}
+                  {@const from = onswap ? swapSource(p.item, trip.entries, itemsById, nameOf) : null}
+                  {#if onList.has(p.item.id)}<span class="fg-done"><Check size={16} aria-hidden="true" />{t('{name} is on the list.', { name: nameOf(p.item) })}</span>
+                  {:else if from}<button type="button" class="btn sm" onclick={() => onswap(from, p.item.id)} data-forgot-swap>{t('{new} instead of {old}', { new: nameOf(p.item), old: nameOf(itemsById[from]) })}</button>
+                  {:else}<button type="button" class="btn sm" onclick={() => onadd(p.item.id)} data-forgot-part><Plus size={16} aria-hidden="true" />{nameOf(p.item)}</button>{/if}
+                {/each}
+              </span>
+            {/if}
+          {/if}
         </li>
       {/each}
     </ul>
@@ -138,6 +155,12 @@
     align-items: center;
     gap: 2px;
     margin-left: auto;
+  }
+  .fg-parts {
+    flex: 1 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
   }
   .fg-acts .btn {
     min-height: var(--tap);
