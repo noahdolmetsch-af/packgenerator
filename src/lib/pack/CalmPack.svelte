@@ -1,4 +1,5 @@
 <script module>
+  import { doublesOf } from './doppelt.js';
   import KlappZeile from '../ui/KlappZeile.svelte';
   import ItemThumb from '../ui/ItemThumb.svelte'; // «Teil per Foto»: the small photo before the name
   import { backClose } from '../ui/backclose.js'; // Regeln der App (14.10.2026): back closes this window first
@@ -183,6 +184,8 @@
   }
   const startText = $derived(tpl ? tpl.name : trip.copiedFrom ? t('Last trip') : t('Standard|block'));
   // «Aus Vorlage» (Noah 19.12.2026): the trip says which template it came from, and what was changed against it can go back
+  // Klicktest 3.3: the same piece twice on a copied list: one line offers to merge them (the wardrobe keeps both pieces)
+  const doubles = $derived(!fixed && !over && bikeTrip ? doublesOf(trip, itemsById, nameOf) : []);
   const tplDiff = $derived(tpl && !fixed && !over && bikeTrip ? tplChanges(trip, tpl, items) : { n: 0 });
   const until = $derived(trip.startDate ? daysUntil(trip.startDate) : null);
   const whenText = $derived(until == null ? '' : until > 1 ? tn(until, 'in {n} day', 'in {n} days') : until === 1 ? t('tomorrow') : until === 0 ? t('today') : '');
@@ -550,6 +553,9 @@
             <svelte:element this={fixed ? 'div' : 'button'} class="cell" class:ro={fixed} {...cellAct(() => show('conditions'))}><CloudSun size={20} aria-hidden="true" /><span><small>{t('Weather')}</small>{wxText}</span></svelte:element>
             <a class="cell" href={tpl ? `#/pack/templates/${tpl.id}` : '#/pack/templates'} data-tpl-from={tpl?.id ?? null}><Layers size={20} aria-hidden="true" /><span><small>{tpl ? t('From template') : t('Start with')}</small>{startText}</span><span class="sr"> · {tpl ? t('Open the template') : t('Templates')}</span></a>
           </div>
+          {#if doubles.length && actions.mergeDoubles}
+            <button type="button" class="tplsync" data-merge-doubles onclick={() => actions.mergeDoubles(doubles)}><span>{tn(doubles.length, '{n} piece twice on the list: {names}', '{n} pieces twice on the list: {names}', { names: doubles.slice(0, 3).map((d) => d.name).join(', ') })}</span><span class="r">{t('Merge')}<ChevronRight size={16} aria-hidden="true" /></span></button>
+          {/if}
           {#if tplDiff.n && actions.template}
             <button type="button" class="tplsync" data-tpl-sync onclick={actions.template}><span>{tn(tplDiff.n, '{n} change against «{name}»', '{n} changes against «{name}»', { name: tpl.name })}</span><span class="r">{t('Save in the template')}<ChevronRight size={16} aria-hidden="true" /></span></button>
           {/if}
