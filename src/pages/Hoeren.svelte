@@ -200,7 +200,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   {:else if tab === 'uebungen'}
     <UebungenTab {hash} {st} onput={(v) => save(v)} />
   {:else if tab === 'buecher'}
-    {#if loaded}<BuecherTab {st} onput={(v) => save(v)} />{:else}<Skeleton kind="list" rows={5} />{/if}
+    {#if loaded}<BuecherTab {st} onput={(v) => save(v)} epRows={rows} />{:else}<Skeleton kind="list" rows={5} />{/if}
   {:else if !loaded || (!cache && !failed)}
     <Skeleton kind="list" rows={5} />
   {:else if failed && !cache}

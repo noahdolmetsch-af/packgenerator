@@ -116,7 +116,7 @@ export function hintsFor(page, data = {}, today) {
   const counted = listTrips(data.trips ?? []);
   const done = counted.filter((x) => x.startDate && x.startDate <= today);
   // toDebrief: only trips packed in the app want a debrief; the words say so (the Rückblick pill counts every completed row)
-  const open = toDebrief(counted, debriefs, today);
+  const open = toDebrief(counted, debriefs, today, data.rides ?? []);
   const next = nextTrip(trips, today);
   const nextLine = next ? (() => {
     const n = daysBetween(today, next.startDate);

@@ -147,8 +147,7 @@
   import { recordCare, undoCare } from '../lib/home/care-tap.js';
   import { yearReview, tripDone } from '../lib/yearreview.js';
   import { tripState, tripStates } from '../lib/tripstate.js';
-  import { asksRide } from '../lib/trip/fixed.js';
-  import { answerRide } from '../lib/trip/reopen.svelte.js';
+  import { asksRide, waitsForAnswer } from '../lib/trip/fixed.js';
   import Wall from '../lib/home/Wall.svelte';
   import PullRefresh from '../lib/home/PullRefresh.svelte'; // «Ziehen zum Aktualisieren mit Velorad» (Paket D, Idee 10)
   import TileCatalog from '../lib/home/TileCatalog.svelte';
@@ -370,14 +369,14 @@
   /* ---------- 2. the trip card ---------- */
   // v0.67.0 (U007): «Open the trip» leads into the step the trip is in now, not always to Plan.
   const stepHere = (tr) => stepOf(tr, today, { debriefDone: debriefs.some((d) => d.tripId === tr.id && d.status === 'done') });
-  const focus = $derived(loaded ? todayFocus(trips, debriefs, today) : null);
+  const focus = $derived(loaded ? todayFocus(trips, debriefs, today, $ridesQ ?? null) : null);
   // TZ-2 «Fest nach der Fahrt» (mockup TZ2 Heute): a trip whose date passed but was never ended asks
   // «Bist du gefahren?» (a row of its own) instead of waiting in the debrief row; a reopened trip does
   // not wait for a debrief. The card's «How was …?» of a fresh trip stays («All good» says you rode).
   const states = $derived(loaded && $ridesQ ? tripStates(trips, { debriefs, rides: $ridesQ, today }) : {});
   const heroAsks = $derived(focus?.kind === 'debrief' ? focus.trip?.id : null);
   const askTrips = $derived(trips.filter((x) => x.id !== heroAsks && asksRide(states[x.id])).sort((a, b) => (b.startDate ?? '').localeCompare(a.startDate ?? '')));
-  const waitTrips = $derived(trips.filter((x) => !asksRide(states[x.id]) && !states[x.id]?.reopened));
+  const waitTrips = $derived(trips.filter((x) => !waitsForAnswer(states[x.id]) && !states[x.id]?.reopened));
   const lead = $derived(focus?.trip ?? null);
   const next = $derived(nextTrip(trips, today));
   // «Favoriten mit Leben» (Noah 27.11.2026 «1, 2, 3, 4», point 1): the quiet line on a favourite card of the packing page and of a bike's care page
@@ -621,11 +620,6 @@
     }
   }
   const debrief = $derived(loaded && focus?.kind !== 'debrief' ? openDebrief(null, waitTrips, debriefs, today) : null);
-  // TZ-2: «Ja» ends the trip on its last day, «Nicht gefahren» marks it skipped; both with Undo
-  async function rideAnswer(trip, yes) {
-    const undo = await answerRide($state.snapshot(trip), yes);
-    if (undo) say(yes ? t('Saved: you rode {trip}. The list is fixed now.', { trip: trip.title }) : t('{trip}: marked as not ridden.', { trip: trip.title }), undo);
-  }
   const shortDay = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : '');
   const alsoToday = $derived(trips.filter((x) => x !== lead && !x.skipped && !x.finished && onTripDay(x, today)));
   // «Meine Tour» (Plan 2a, Noah 08.11.2026 «2 a»): the card for the tour that is planned next. The preparation tasks of the
@@ -753,9 +747,9 @@
     // TZ-2 (mockup TZ2 Heute): «Jura-Höhen (1. Okt.): Rückblick ausfüllen · 2 Min.» with «Rückblick»; «All good»
     // (v0.24.1, quickDebrief) stays beside it as a quiet second way
     if (debrief) rows.push({ key: 'debrief', tone: 'warn', st: 'done', text: t('{title} ({date}): fill in the debrief · 2 min.', { title: debrief.title, date: shortDay(debrief.startDate) }), act: { label: t('Debrief'), trip: debrief.id, run: () => (location.hash = `#/debrief/${encodeURIComponent(debrief.id)}`) }, act2: { label: t('All good'), run: () => allGood(debrief), quiet: true } });
-    // TZ-2: the newest trip whose date passed without an end: «Datum vorbei. Bist du gefahren?» Ja · Nicht gefahren
-    const askT = askTrips[0];
-    if (askT) rows.push({ key: 'ride', tone: 'warn', st: 'done', text: hasBike(askT) ? t('{title} ({date}): date passed. Did you ride?', { title: askT.title, date: shortDay(askT.startDate) }) : t('{title} ({date}): date passed. Did you go?', { title: askT.title, date: shortDay(askT.startDate) }), act: { label: t('Yes|rode'), run: () => rideAnswer(askT, true) }, act2: { label: hasBike(askT) ? t('Not ridden|answer') : t('Did not happen'), run: () => rideAnswer(askT, false) } });
+    // «Bist du gefahren?» (Noah 21.12.2026 «1b 2d 3a 4b»): EVERY trip whose date passed without an answer asks, each with its own row (FrageTour.svelte);
+    // until «Yes» it does not count as ridden (tripstate.js). After 14 days the app stops asking (the trip page says «Not confirmed»)
+    for (const askT of askTrips) rows.push({ key: `ride:${askT.id}`, tone: 'warn', st: 'plan', frage: askT, text: hasBike(askT) ? t('{title} ({date}): date passed. Did you ride?', { title: askT.title, date: shortDay(askT.startDate) }) : t('{title} ({date}): date passed. Did you go?', { title: askT.title, date: shortDay(askT.startDate) }) });
     if (folderNeedsOk && !$demoQ) rows.push({ key: 'folderok', tone: 'warn', text: t('The backup folder «{name}» waits for your OK.', { name: folderName }), hint: `${t('One tap, the folder stays.')} ${t('Tip: in Chrome choose «Allow on every visit» so it asks less often.')}`, act: { label: t('Allow backup'), run: allowFolder }, short: t('Backup folder needs OK') });
     rows.push(...zustand);
     // Noah 08.11.2026 «1-5 a»: «noch kein Backup» and «Daten aus dem Backup vom …» are two lines (backuprows.js)
@@ -819,7 +813,7 @@
       .filter((r) => r.tone === 'party' || !isHidden(r, S[ROWS_KEY], today))
       .map((r) => (r.tone === 'quiet' && !r.later ? { ...r, later: () => laterRow(r) } : r));
     // «Immer so?» (UX mutiger, Probe 5): a question (ask) comes right after the urgent rows, so it is seen and not behind «Show all»
-    const rk = (r) => (r.ask ? 2.5 : rank[r.tone]);
+    const rk = (r) => (r.frage ? 2.2 : r.ask ? 2.5 : rank[r.tone]);
     return uniq.map((r, i) => ({ r, i })).sort((a, b) => rk(a.r) - rk(b.r) || a.i - b.i).map((x) => x.r);
   });
   // Gesamttest 20.10.2026 (Noah «5a»): milestones and challenges are a quiet line of their own;
@@ -1209,6 +1203,7 @@
     get quick() { return quick; },
     get tests() { return tests; },
     undoNotice,
+    say,
     undoQuick,
     get upRows() { return upRows; },
     cancelClean: () => (cleanAsk = false),
