@@ -33,4 +33,11 @@ export default {
   'Culture': 'Kultur',
   'For children': 'Für Kinder',
   'Sport|radio': 'Sport',
+  'Catch up on shows': 'Sendungen nachhören',
+  'A live stream cannot be played back. These shows of SRF and Deutschlandfunk can, as podcasts.': 'Ein Live-Stream lässt sich nicht zurückspielen. Diese Sendungen von SRF und Deutschlandfunk schon, als Podcast.',
+  'Broadcaster': 'Sender',
+  'Swiss radio and television': 'Schweizer Radio und Fernsehen',
+  'Show of {from}': 'Sendung von {from}',
+  'Show all {n} shows': 'Alle {n} Sendungen zeigen',
+  'Shows every show of this broadcaster': 'Zeigt jede Sendung dieses Senders',
 };

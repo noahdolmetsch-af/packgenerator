@@ -12,6 +12,7 @@
    * filtered by country (Switzerland at the start), language and kind, 24 at a time with «Load more» (only the word and the filters go out; the
    * filters: computer a column left, phone one closed line). A search word puts the list right under the search field. A stream of the
    * start list that does not play is looked up once by its name in the directory (radio-api.js). Rules: radio.js, radio-katalog.js.
+   * «Catch up on shows» (RadioSendungen.svelte) lists shows of SRF and Deutschlandfunk and opens the show's window of Podcasts (onshow).
    * st: the state of Hören (stateOf); onput(next): saves it; this part offers the Undo.
    */
   import { untrack } from 'svelte';
@@ -28,10 +29,11 @@
   import { START_STATIONS, isMine, withStation, withStationRenamed, NAME_MAX, startStation } from './radio.js';
   import { loadMore, streamFor } from './radio-api.js';
   import RadioFilter from './RadioFilter.svelte';
+  import RadioSendungen from './RadioSendungen.svelte';
   import { START_FILTERS as START, cleanWord, filtersOf, isFiltered, chipsOf, withoutChip, countryOf, sortOf } from './radio-katalog.js';
   import { pl, restream } from './player.svelte.js';
 
-  let { st, onput } = $props();
+  let { st, onput, onshow } = $props();
 
   const mine = $derived(st.stations ?? []);
   const f = $derived(kept.f);
@@ -174,6 +176,8 @@
       {#each START_STATIONS as s (s.id)}<StationRow {s} show={t(s.note)} mine={isMine(st, s.id)} onstar={star} />{/each}
     </ul>
   </Section>
+
+  {#if onshow}<RadioSendungen {onshow} />{/if}
 
   {#if !f.q}{@render catalog()}{/if}
 

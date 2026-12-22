@@ -162,6 +162,41 @@ test.describe('Hoeren Radio', () => {
     await expect(page.locator('[data-podcast-player]')).toContainText('Erfundenes Jazzradio');
   });
 
+  test('Sendungen nachhoeren: Sender waehlen, acht zuerst, alle zeigen, eine Sendung oeffnet ihr Fenster mit Folgen und Stern', async () => {
+    const asked = [];
+    await context.route(/itunes\.apple\.com\/lookup/, (route) => {
+      const id = new URL(route.request().url()).searchParams.get('id');
+      asked.push(id);
+      const eps = Array.from({ length: 3 }, (_, i) => ({ wrapperType: 'podcastEpisode', kind: 'podcast-episode', trackId: 6000 + i, trackName: `Erfundene Folge ${i + 1}`, collectionId: 81345425, collectionName: 'Echo der Zeit', trackTimeMillis: 1800000, releaseDate: '2026-12-01T08:00:00Z', genres: [{ name: 'News' }], description: 'Eine erfundene Folge.' }));
+      return route.fulfill({ json: { resultCount: 4, results: [{ wrapperType: 'track', collectionId: 81345425, collectionName: 'Echo der Zeit', artistName: 'Test' }, ...eps] } });
+    });
+    await page.goto('./#/hoeren?tab=radio');
+    const box = page.locator('[data-radio-sendungen]');
+    await expect(box).toContainText('Sendungen nachhören');
+    const rows = box.locator('[data-radio-sendungen-list] [data-sendung-open]');
+    await expect(rows).toHaveCount(8);
+    // nothing is asked until a show opens
+    expect(asked).toEqual([]);
+    await box.locator('[data-radio-sendungen-all]').click();
+    await expect(rows).toHaveCount(30);
+    await expect(box.locator('[data-radio-sendungen-all]')).toHaveCount(0);
+    // another broadcaster starts with its first shows again
+    await box.locator('[data-radio-from]').getByRole('radio', { name: 'Deutschlandfunk Kultur' }).click();
+    await expect(rows).toHaveCount(8);
+    await expect(rows.first()).toContainText('Breitband');
+    await box.locator('[data-radio-from]').getByRole('radio', { name: 'SRF' }).click();
+    await box.locator('[data-radio-sendungen-all]').click();
+    await box.locator('[data-sendung-open="81345425"]').click();
+    const sheet = page.locator('[data-sendung="81345425"]');
+    await expect(sheet.locator('[data-sendung-count]')).toContainText('3 Folgen');
+    await expect(sheet.locator('[data-episode]')).toHaveCount(3);
+    expect(asked).toEqual(['81345425']);
+    await sheet.locator('[data-sendung-fav]').click();
+    await expect(sheet.locator('[data-sendung-fav]')).toHaveAttribute('aria-pressed', 'true');
+    await sheet.locator('.vd-x').click();
+    await expect(sheet).toHaveCount(0);
+  });
+
   test('Verzeichnis antwortet nicht: ruhiger Hinweis, die Startliste bleibt', async () => {
     await context.unroute(/api\.radio-browser\.info\/json\/stations\/search/);
     await context.route(/api\.radio-browser\.info/, (route) => route.abort());
