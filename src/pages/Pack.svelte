@@ -1,4 +1,5 @@
 <script>
+  import { mergeDoubles } from '../lib/pack/doppelt.js';
   import AskClaude from '../lib/assistent/AskClaude.svelte';
   import { askDelete } from '../lib/ui/ask.js';
   import PinnedLists from '../lib/merken/PinnedLists.svelte';
@@ -648,6 +649,14 @@
     if (last.ctx) wxChange = null;
     await db.trips.put(touched(last.before));
   }
+  // Klicktest 3.3: merge pieces with the same name on the list: the others leave the LIST (not the wardrobe), one Undo
+  async function mergeTwice(groups) {
+    if (fixed) return;
+    const cur = await db.trips.get(trip.id);
+    if (!cur) return;
+    undo = [...undo.filter((u) => u.id === cur.id).slice(-19), { id: cur.id, before: structuredClone(cur) }];
+    await db.trips.update(cur.id, touched({ entries: mergeDoubles($state.snapshot(cur.entries), groups) }));
+  }
   const setEntries = (fn) => (fixed ? Promise.resolve() : change((t) => ({ entries: fn(t.entries) })));
   // v0.26.1 (AP17, Noah 14a): better places for sleep and cook items on an outdoor trip; one change() each (Undo).
   const placeRows = $derived(trip && bikeTrip && !over ? suggestPlaces(trip, items, bags, bike) : []);
@@ -1252,7 +1261,7 @@
       // v0.25.0 (M3): an amount set by hand stays when the trip's context changes (qtyManual).
       // v0.26.1 (Noah 18b): a packed item stays packed when its amount changes (setQty).
       choose, addTo, addMany, qty: (id, qty) => setEntries(es => setQty(es, id, qty)),
-      move: moveTo, remove: removeEntry, helperAdd, weatherAdd, weatherSkip, undo: undoLast, swap: swapAlt, undoRow, undoWx, swapWear, takeOff, goal: setGoal, lighter: swapLighter,
+      move: moveTo, remove: removeEntry, mergeDoubles: mergeTwice, helperAdd, weatherAdd, weatherSkip, undo: undoLast, swap: swapAlt, undoRow, undoWx, swapWear, takeOff, goal: setGoal, lighter: swapLighter,
       apply: choices => change(cur => acceptReview(cur, items, choices)),
       edit: () => dialog = { trip }, newTrip: () => dialog = { trip: null },
       pack: goPack, ride: goRide, packAllHere, end: endTrip,
