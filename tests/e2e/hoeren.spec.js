@@ -1,6 +1,6 @@
 // Bereich: Kochen und Alltag
 // «Hören» (Noah 05.12.2026): die Seite #/hoeren und die Zeile «Heute hören». Apples Verzeichnis wird nachgebildet (erfundene Folgen), nichts geht ins Netz.
-// Prüft: Folgen je Thema, Filter (Golf fliegt raus), «Andere Vorschläge», Merken mit Rückgängig, Themen-Fenster (Suchwörter ändern, Thema vorschlagen), die Zeile auf Heute.
+// Prüft: Folgen je Thema, Filter (Golf fliegt raus), «Mehr laden», Merken mit Rückgängig, Themen-Fenster (Suchwörter ändern, Thema vorschlagen), die Zeile auf Heute.
 import { test, expect } from './clock.js';
 import { start } from './gesamttest/lib.js';
 import { settle } from './settle.js';
@@ -49,7 +49,7 @@ test.describe('Hoeren Seite und Heute-Zeile', () => {
     await context.close();
   });
 
-  test('Folgen je Thema, Filter, andere Vorschlaege und Merken mit Rueckgaengig', async () => {
+  test('Folgen je Thema, Filter, Mehr laden und Merken mit Rueckgaengig', async () => {
     await page.goto('./#/hoeren');
     const rad = page.locator('[data-shelf="training"]');
     await expect(rad.locator('[data-episode]')).toHaveCount(3);
@@ -58,15 +58,54 @@ test.describe('Hoeren Seite und Heute-Zeile', () => {
     const erholung = page.locator('[data-shelf="erholung"]');
     await expect(erholung).toContainText('Ruhe finden nach dem langen Tag');
     await expect(erholung).not.toContainText('Golf und Erholung');
-    // andere Vorschlaege: erst die naechsten Folgen, dann die tiefere Suche
-    await rad.locator('[data-hoeren-other]').click();
-    await expect(rad.locator('[data-episode]').first()).toContainText('Testfolge Rad 4');
-    await rad.locator('[data-hoeren-other]').click();
-    await expect(rad.locator('[data-episode]').first()).toContainText('Zusatzfolge');
+    // Mehr laden (Noah 21.12.2026): darunter mehr Folgen, wenn sie aufgebraucht sind, die tiefere Suche; am Ende sagt eine Zeile, dass alle da sind
+    await rad.locator('[data-hoeren-more]').click();
+    await expect(rad.locator('[data-episode]')).toHaveCount(8);
+    await expect(rad.locator('[data-episode]').first()).toContainText('Testfolge Rad 1');
+    await expect(rad).toContainText('Zusatzfolge Rad 1');
+    await rad.locator('[data-hoeren-more]').click();
+    await expect(rad.locator('[data-episode]')).toHaveCount(9);
+    await expect(rad.locator('[data-hoeren-more]')).toHaveCount(0);
+    await expect(rad.locator('[data-hoeren-all]')).toBeVisible();
     // Merken: oben unter «Für später gemerkt», mit Rückgängig
     await rad.locator('[data-episode] button[aria-haspopup]').first().click();
     await page.getByRole('menuitem', { name: /Für später merken/ }).first().click();
     await expect(page.locator('[data-hoeren-list]').first().locator('[data-episode]')).toHaveCount(1);
+  });
+
+  test('Suche ueber alle Podcasts, Fenster einer Sendung mit allen Folgen und Mehr laden', async () => {
+    // the show 777 has 25 episodes in the directory (fictional)
+    await context.route(/itunes\.apple\.com\/lookup/, (route) => {
+      const id = new URL(route.request().url()).searchParams.get('id');
+      if (id !== '777') return route.fulfill({ json: { resultCount: 0, results: [] } });
+      const eps = Array.from({ length: 25 }, (_, i) => ({ ...ep(7000 + i, `Sendungsfolge ${i + 1}`, 'Erfundene Sendung', 30, i + 1, 'Sports', TEXT), collectionId: 777 }));
+      return route.fulfill({ json: { resultCount: 26, results: [{ wrapperType: 'track', collectionId: 777, collectionName: 'Erfundene Sendung', artistName: 'Test' }, ...eps] } });
+    });
+    await page.goto('./#/hoeren');
+    await page.locator('[data-pod-q]').fill('Radtraining');
+    await page.locator('[data-pod-go]').click();
+    const res = page.locator('[data-pod-results]');
+    await expect(res).toContainText('Treffer für «Radtraining»');
+    await expect(res.locator('[data-episode]')).toHaveCount(5);
+    // a show opens its window with all its episodes, 20 at a time
+    await res.locator('[data-pod-show="777"]').click();
+    const sheet = page.locator('[data-sendung="777"]');
+    await expect(sheet.locator('[data-sendung-count]')).toContainText('25 Folgen');
+    await expect(sheet.locator('[data-episode]')).toHaveCount(20);
+    await sheet.locator('[data-sendung-more]').click();
+    await expect(sheet.locator('[data-episode]')).toHaveCount(25);
+    await expect(sheet.locator('[data-sendung-more]')).toHaveCount(0);
+    await sheet.locator('[data-sendung-fav]').click();
+    await expect(sheet.locator('[data-sendung-fav]')).toHaveAttribute('aria-pressed', 'true');
+    await sheet.locator('.vd-x').click();
+    await expect(sheet).toHaveCount(0);
+    await page.locator('[data-pod-clear]').click();
+    await expect(res).toHaveCount(0);
+    // from an episode of a topic: … › All episodes of the show
+    const rad = page.locator('[data-shelf="training"]');
+    await rad.locator('[data-episode] button[aria-haspopup]').first().click();
+    await page.getByRole('menuitem', { name: /Alle Folgen der Sendung/ }).click();
+    await expect(page.locator('[data-sendung] [data-sendung-empty]')).toBeVisible();
   });
 
   test('Themen-Fenster: Suchwoerter aendern, Thema vorschlagen, Heute-Zeile abwaehlen', async () => {
