@@ -269,8 +269,8 @@ test('Today: from 18:00 the evening before a reminder on top; no «Weitermachen�
 });
 
 test('Today: «Weitermachen» for another trip than the card jumps into the right step (U007, U24b)', async ({ page, context }, info) => {
-  // the card asks about a trip that ended yesterday; the next trip is more than two weeks away
-  await open(page, context, info, [trip('Napf', day(-2), { days: 2, entries: entries(4, 4) }), trip('Herbst', day(15), { entries: entries(6, 2) })]);
+  // the card asks about a trip that ended yesterday and was ended in the app (a date that passed alone asks «Bist du gefahren?» first, Noah 21.12.2026); the next trip is more than two weeks away
+  await open(page, context, info, [trip('Napf', day(-2), { days: 2, entries: entries(4, 4), finished: day(-1) }), trip('Herbst', day(15), { entries: entries(6, 2) })]);
   await expect(page.locator('#next-h')).toHaveText(T('How was {trip}?', { trip: 'test_data_gtp_ Napf' }));
   const cont = page.locator('[data-row="continue"]');
   await expect(cont).toContainText('test_data_gtp_ Herbst');

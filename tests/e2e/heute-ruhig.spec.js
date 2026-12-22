@@ -109,7 +109,7 @@ test('no trip today: the suggestion is a row of Up now; no photo; Continue for a
   const data = homeFixture();
   // a trip that ended yesterday waits for its debrief (the card asks about it), the next one is far
   data.tables.trips = [
-    trip('Albula', cal(-2), { days: 2, entries: entries(4, 4) }),
+    trip('Albula', cal(-2), { days: 2, entries: entries(4, 4), finished: cal(-1) }),
     trip('Fern', cal(20)),
     ...data.tables.trips.filter((x) => x.status === 'done'),
   ];
