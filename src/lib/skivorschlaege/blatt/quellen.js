@@ -12,6 +12,13 @@ export const OVERPASS = 'https://overpass.osm.ch/api/interpreter';
 /** Spare servers of the same free service, tried in this order when the first one is busy. */
 export const OVERPASS_SPARE = ['https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 export const SLF_BULLETIN = (lang = 'de') => `https://aws.slf.ch/api/bulletin/caaml/${['de', 'fr', 'it', 'en'].includes(lang) ? lang : 'de'}/json`;
+/** The warning region of a point (SLF): about 100 m rounded, so only a mountain is asked, never a home. */
+export const SLF_SECTOR = (lat, lon, day) => `https://aws.slf.ch/api/warningregion/sector/findByLocWGS84?lat=${Math.round(lat * 1000) / 1000}&lon=${Math.round(lon * 1000) / 1000}&date=${day}`;
+/** The answer of the SLF for a point → the region id of the bulletin («CH-1243») or null. */
+export function parseSlfSector(json) {
+  const id = String(json?.sector_id ?? '');
+  return /^\d{3,5}$/.test(id) ? `CH-${id}` : null;
+}
 export const LAYER = {
   jagd: 'ch.bafu.wrz-jagdbanngebiete_select',
   ruhe: 'ch.bafu.wrz-wildruhezonen_portal',
