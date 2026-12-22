@@ -7,11 +7,15 @@
  * - A book opens to its chapters; «Listen» starts where you stopped (the chapter, and in it the place, as with an episode); at the end of a chapter
  *   the next one starts by itself.
  * - «My audiobooks»: books you starred, in the setting `hoeren` (field `books`, in the backup). The chapter you are at stays on this device
- *   (db.meta BOOKPOS_KEY, like the place in an episode).
+ *   (db.meta BOOKPOS_KEY, like the place in an episode). Since 22.12.2026 they stand on the shelf in three compartments (regal.js), a heard
+ *   book keeps its heard part (shelf, day, thumb).
  */
+
+import { shelfPart, MAX_SHELF } from './regal.js';
 
 export const ARCHIVE = 'https://archive.org';
 export const BOOKPOS_KEY = 'hoeren.bookpos';
+
 export const MAX_BOOKS = 60;
 
 /** A search word as a safe part of the query: letters (also umlauts), digits and spaces only, at most 6 words. */
@@ -141,14 +145,14 @@ export function booksOf(raw) {
   const out = [];
   for (const x of Array.isArray(raw?.books) ? raw.books : []) {
     const b = bookFrom({ identifier: x?.id, title: x?.title, creator: x?.author });
-    if (b && !out.some((y) => y.id === b.id)) out.push({ ...b, min: Number(x?.min) || 0 });
+    if (b && !out.some((y) => y.id === b.id)) out.push({ ...b, min: Number(x?.min) || 0, ...shelfPart(x) });
   }
-  return { books: out.slice(0, MAX_BOOKS) };
+  return { books: out.slice(0, MAX_SHELF) };
 }
 export const isMyBook = (st, id) => (st.books ?? []).some((b) => b.id === id);
 export function withBook(st, b, on) {
   const rest = (st.books ?? []).filter((x) => x.id !== b.id);
-  return { ...st, books: on ? [{ id: b.id, title: b.title, author: b.author ?? '', min: b.min ?? 0 }, ...rest].slice(0, MAX_BOOKS) : rest };
+  return { ...st, books: on ? [{ id: b.id, title: b.title, author: b.author ?? '', min: b.min ?? 0 }, ...rest].slice(0, MAX_SHELF) : rest };
 }
 
 /** «7 h 21 min» / «45 min» (empty when unknown). */
