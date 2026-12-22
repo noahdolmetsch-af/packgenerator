@@ -133,6 +133,7 @@ export function wxSource(trip) {
   if (wx?.min == null || wx?.max == null) return '';
   if (trip.wxFrom === 'forecast') return t('From the forecast');
   if (trip.wxFrom === 'last') return t('Like your last day ride');
+  if (trip.wxFrom === 'month') return t('By the month. Gets exact once the forecast is there.');
   const p = WX_PRESETS.find((x) => x.min === wx.min && x.max === wx.max);
   return p ? t('Preset: {name}', { name: t(p.name) }) : t('Set by you');
 }
