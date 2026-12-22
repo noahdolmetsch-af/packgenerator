@@ -14,7 +14,7 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function findVideoEpisodes(term, n = 20) {
   const q = String(term ?? '').trim();
   if (q.length < 2) return [];
-  const url = `${SEARCH}?${new URLSearchParams({ term: q, media: 'podcast', entity: 'podcastEpisode', limit: '100', country: COUNTRY })}`;
+  const url = `${SEARCH}?${new URLSearchParams({ term: q, media: 'podcast', entity: 'podcastEpisode', limit: '200', country: COUNTRY })}`;
   const r = await fetch(url);
   if (!r.ok) throw new Error(`search ${r.status}`);
   return videoEpisodesFrom((await r.json()).results, n);
@@ -23,7 +23,7 @@ export async function findVideoEpisodes(term, n = 20) {
 /** Video episodes for the topics of Hören: { byTopic: { id: [episode] }, stale }. Throws only when nothing is there at all. */
 export async function topicVideos(st, { force = false, wait = PAUSE_MS } = {}) {
   const topics = videoTopics(st);
-  const sig = topics.map((x) => `${x.id}:${x.term}`).join('|');
+  const sig = `v2|${topics.map((x) => `${x.id}:${x.term}`).join('|')}`;
   let cache = null;
   try {
     cache = (await db.meta.get(VIDEOS_CACHE))?.value ?? null;

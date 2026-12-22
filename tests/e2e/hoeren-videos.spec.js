@@ -1,7 +1,7 @@
 // Bereich: Kochen und Alltag
 // «Hören» › Videos (Noah 19.12.2026 «2b»): YouTube-Link einfügen und eingebettet zeigen, Meine Videos mit Umbenennen und Rückgängig.
-// Die Video-Podcasts aus Apples Verzeichnis stehen seit «Videos einfacher» (Noah 20.12.2026 «2b») zugeklappt am Ende; die Vorschläge von
-// YouTube prüft hoeren-youtube.spec.js. Apples Verzeichnis, YouTube und der eigene Server werden nachgebildet, nichts geht ins Netz.
+// Die Video-Podcasts aus Apples Verzeichnis sind seit «Mehr Videos und freie Filme» (Noah 21.12.2026 «c») ein eigener Teil unter der Bühne
+// (Zeile «YouTube · Freie Filme · Video-Podcasts»); die Vorschläge von YouTube prüft hoeren-youtube.spec.js, die Filme hoeren-filme.spec.js. Apples Verzeichnis, YouTube und der eigene Server werden nachgebildet, nichts geht ins Netz.
 import { test, expect } from './clock.js';
 import { start } from './gesamttest/lib.js';
 import { settle } from './settle.js';
@@ -67,14 +67,14 @@ test.describe('Hoeren Videos', () => {
     await expect(page.locator('[data-video-stage="yt"]')).toBeVisible();
   });
 
-  test('Video-Podcasts von Apple zugeklappt am Ende, fragen erst beim Oeffnen, nur Videos, spielen auf der Seite', async () => {
+  test('Video-Podcasts von Apple als eigener Teil, fragen erst beim Wechseln dorthin, nur Videos, spielen auf der Seite', async () => {
     let apple = 0;
     page.on('request', (r) => /itunes\.apple\.com\/search/.test(r.url()) && apple++);
     await page.goto('./#/hoeren?tab=videos');
-    const box = page.locator('[data-videos-pods]');
-    await expect(box).not.toHaveAttribute('open', '');
+    await expect(page.locator('[data-videos-pods]')).toHaveCount(0);
     expect(apple).toBe(0);
-    await box.locator('summary').click();
+    await page.locator('[data-videos-parts] [data-key="pods"]').click();
+    const box = page.locator('[data-videos-pods]');
     const rows = box.locator('[data-videos-list] [data-video]');
     await expect(rows).toHaveCount(1);
     await expect(rows).toContainText('Erfundenes Video zur Tour');

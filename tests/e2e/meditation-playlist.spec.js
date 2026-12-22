@@ -56,6 +56,26 @@ async function addList(page, name, url) {
 }
 
 test.describe('Meditation: Playlist', () => {
+  test('a blocked video is skipped by itself: the player reports the error, the page asks for the next video', async ({ page, context }) => {
+    const errors = await open(page, context);
+    // a made-up player: it reports «embedding blocked» (101) as soon as the page listens, and shows «video-2» after «nextVideo»
+    await context.route(/^https:\/\/www\.youtube-nocookie\.com\//, (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html><body>video-1<script>addEventListener('message',(e)=>{let m;try{m=JSON.parse(e.data)}catch{return}
+if(m.event==='listening')parent.postMessage(JSON.stringify({event:'onError',info:101}),'*');
+if(m.event==='command'&&m.func==='nextVideo')document.body.textContent='video-2';});</script></body>`,
+      }),
+    );
+    await addList(page, 'Morgen', `https://www.youtube.com/playlist?list=${LIST_A}`);
+    const card = page.locator('[data-playlist-card]');
+    await card.locator('[data-playlist-play]').click();
+    const frame = page.frameLocator('[data-playlist-player] iframe');
+    await expect(frame.locator('body')).toHaveText('video-2');
+    await expect(card.locator('[data-playlist-blocked]')).toContainText(T('{n} blocked video skipped.', { n: 1 }));
+    expect(errors).toEqual([]);
+  });
+
   test('empty, a wrong link, a playlist, the player only after a tap', async ({ page, context }) => {
     const errors = await open(page, context);
     const card = page.locator('[data-playlist-card]');

@@ -110,10 +110,11 @@ export function restorePlaylist(v, pl, at) {
 }
 
 /** The address of the embedded player («youtube-nocookie»: no cookies until it plays; plays inline on a phone). */
-export function embedUrl(pl, { autoplay = true } = {}) {
+export function embedUrl(pl, { autoplay = true, api = '' } = {}) {
   if (!pl) return '';
   const q = new URLSearchParams({ playsinline: '1', rel: '0' });
   if (autoplay) q.set('autoplay', '1');
+  if (api) (q.set('enablejsapi', '1'), q.set('origin', api)); // api: the address of this page, so the player may talk to it (messages only, no script from YouTube)
   if (pl.list) q.set('list', pl.list);
   const path = pl.video ? pl.video : 'videoseries';
   return `https://www.youtube-nocookie.com/embed/${path}?${q.toString()}`;
@@ -193,3 +194,22 @@ export function withImported(v, url, name, fallback = 'Playlist', now = Date.now
   if (same) return { store: pickPlaylist(s, same.id), pl: same, added: false };
   return { store: addPlaylist(s, pl, fallback), pl, added: true };
 }
+
+/** The embedded player's own address: only messages from it count. */
+export const YT_ORIGIN = 'https://www.youtube-nocookie.com';
+/** At most this many blocked videos are skipped one after the other (a list made only of blocked videos must not loop). */
+export const SKIP_MAX = 25;
+/** What a player message says: the error code («onError»), else null. The player sends text like {"event":"onError","info":101}. */
+export function ytError(data) {
+  try {
+    const m = typeof data === 'string' ? JSON.parse(data) : data;
+    return m && m.event === 'onError' && Number.isFinite(Number(m.info)) ? Number(m.info) : null;
+  } catch {
+    return null;
+  }
+}
+/** Errors that mean «this video cannot play here»: 100 gone or private, 101 and 150 embedding blocked by the owner. */
+export const isBlocked = (code) => code === 100 || code === 101 || code === 150;
+/** The two messages the page sends the player: «I am listening» (once it has loaded) and «next video». */
+export const YT_LISTEN = JSON.stringify({ event: 'listening', id: 1, channel: 'widget' });
+export const YT_NEXT = JSON.stringify({ event: 'command', func: 'nextVideo', args: [] });
