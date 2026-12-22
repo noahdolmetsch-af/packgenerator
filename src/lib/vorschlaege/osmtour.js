@@ -135,6 +135,26 @@ export function surfaceClass(tags = {}) {
   return 'p';
 }
 
+const SURF_A = /^(asphalt|paved|concrete|concrete:plates|concrete:lanes|paving_stones|bricks|metal)$/;
+const SURF_G = /^(gravel|fine_gravel|compacted|pebblestone|unpaved)$/;
+const SURF_E = /^(ground|dirt|earth|grass|sand|mud|woodchips)$/;
+const SURF_R = /^(rock|stone)$/;
+const SURF_C = /^(sett|cobblestone)$/;
+
+/**
+ * The surface a way says it has («Belag», Noah 22.12.2026 «a»), only from the tag `surface` and never guessed from the kind of way:
+ * 'a' asphalt or concrete, 'g' gravel, 'e' earth, grass or sand, 'r' rock, 'c' cobbles, '-' nothing entered or not known.
+ */
+export function surfaceLetter(tags = {}) {
+  const sf = String(tags.surface ?? '').split(';')[0].trim();
+  if (SURF_A.test(sf)) return 'a';
+  if (SURF_G.test(sf)) return 'g';
+  if (SURF_E.test(sf)) return 'e';
+  if (SURF_R.test(sf)) return 'r';
+  if (SURF_C.test(sf)) return 'c';
+  return '-';
+}
+
 /** Metres between a point and a stretch (flat plane around the point, good for 30 m). */
 function awayM(p, a, b) {
   const k = Math.cos((p[0] * Math.PI) / 180);
