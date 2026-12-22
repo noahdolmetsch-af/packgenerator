@@ -11,6 +11,7 @@
  */
 import { cleanCurve } from './uhrkurve.js';
 import { tiefOf } from './pulstief.js';
+import { recordOf } from './medpulsort.js';
 export { tiefOf, tiefAtOf } from './pulstief.js';
 
 export const PULS_PREFIX = 'med.puls.';
@@ -386,16 +387,29 @@ export function autoEnsure(db, sessions, { call, now = new Date(), ...rest } = {
  * → { pulsDays: ['YYYY-MM-DD', …], pulsLinks: { 'YYYY-MM-DD': '#/flow/act/meditation/s/<id>' } }.
  */
 export async function pulsDaysAhead(db, today) {
-  const none = { pulsDays: [], pulsLinks: {} };
+  const none = { pulsDays: [], pulsLinks: {}, pulsRecords: {} };
   const shift = (d, n) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  if (!db.flowSessions) return none;
   const lately = db.healthDays ? await db.healthDays.where('date').aboveOrEqual(shift(today, -3)).count().catch(() => 0) : 0;
-  if (!lately || !db.flowSessions) return none;
   const sessions = await db.flowSessions.where('day').between(shift(today, -1), today, true, true).toArray().catch(() => []);
-  const out = { pulsDays: [], pulsLinks: {} };
+  const out = { pulsDays: [], pulsLinks: {}, pulsRecords: {} };
+  let rows = null;
   for (const s of (sessions ?? []).sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
-    if (s?.actId !== 'meditation' || s.puls || !windowOfSession(s)) continue;
+    if (s?.actId !== 'meditation') continue;
     const day = shift(s.day, 1);
     if (day < today) continue; // yesterday's meditation sends this morning's message (when the time has not passed yet), nothing older
+    if (s.puls) {
+      // «Rekord» (Noah «2c» 21.12.2026): the morning after a session with the quietest low point in weeks, one message without a value
+      rows ??= await readRows(db).catch(() => []);
+      const rec = recordOf(rows, s.id);
+      if (rec) {
+        if (!out.pulsDays.includes(day)) out.pulsDays.push(day);
+        out.pulsLinks[day] = `#/flow/act/meditation/s/${encodeURIComponent(s.id)}`;
+        out.pulsRecords[day] = rec.kind;
+      }
+      continue;
+    }
+    if (!lately || !windowOfSession(s)) continue;
     if (!out.pulsDays.includes(day)) out.pulsDays.push(day);
     out.pulsLinks[day] = `#/flow/act/meditation/s/${encodeURIComponent(s.id)}`;
   }
