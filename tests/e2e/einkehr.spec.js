@@ -147,6 +147,9 @@ test('Tour page: plan the short variant as a trip, the note carries the stops', 
 
 // Noah 06.12.2026 «übernachtungsmöglichkeiten (start/ziel oder bei mehrtägigen touren)»: a tour of several days asks at once and lists the places by stage end
 const STAGES = [...FIRST200, ...MORE];
+// Klicktest Tour-Reise 2.6 (Noah 21.12.2026): «Wo schlafen» zeigt sich nur bei Touren von mindestens zwei Tagen (oder über 8 Stunden)
+// a day of more than 8 hours at the standard pace (16 km/h, 600 m/h climbing) also gets the card, but waits for a tap
+const DAYLONG = FIRST200.find((x) => !x.days && x.line?.length > 40 && x.km / 16 + x.up / 600 > 8.5);
 const MULTI = daysOf(STAGES).find((x) => x.days >= 2 && x.cuts?.length && x.line.length > 40);
 test('Tour page: where to sleep at the start, at the stage ends and at the end', async ({ page, context }) => {
   const errors = [];
@@ -258,7 +261,7 @@ test('Tour page: Camping chip, plan the tour, the night of the trip is Bivouac +
   expect(errors).toEqual([]);
 });
 
-test('Tour page: a day tour waits for a tap before it looks for a place to sleep', async ({ page, context }) => {
+test('Tour page: a long day tour waits for a tap before it looks for a place to sleep', async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   let asked = 0;
   await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
@@ -266,7 +269,7 @@ test('Tour page: a day tour waits for a tap before it looks for a place to sleep
     if ((r.request().postData() ?? '').includes('camp_site')) asked++;
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ elements: [] }) });
   });
-  await page.goto(`./#/trips/vorschlaege/${TOUR.id}`);
+  await page.goto(`./#/trips/vorschlaege/${DAYLONG.id}`);
   await ready(page);
   await expect(page.locator('[data-vs-stay-go]')).toBeVisible();
   expect(asked).toBe(0);
@@ -365,10 +368,20 @@ test('Tour page: the stop card sits right under «Does the tour fit me?» and a 
   await ready(page);
   const y = (sel) => page.locator(sel).first().evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
   // order: fit, then the stop, then where to sleep, then the heavy card with height and ground
-  const [fit, ek, stay, prof] = [await y('[data-vs-fit]'), await y('[data-vs-einkehr]'), await y('[data-vs-stay]'), await y('#vs-prof')];
+  // a short day tour has no «Where to sleep» (Klicktest Tour-Reise 2.6): the stop, then the heavy card
+  await expect(page.locator('[data-vs-stay]')).toHaveCount(0);
+  await expect(page.locator('[data-vs-jump-stay]')).toHaveCount(0);
+  const [fit, ek, prof] = [await y('[data-vs-fit]'), await y('[data-vs-einkehr]'), await y('#vs-prof')];
   expect(fit).toBeLessThan(ek);
-  expect(ek).toBeLessThan(stay);
-  expect(stay).toBeLessThan(prof);
+  expect(ek).toBeLessThan(prof);
+  await expect(page.locator('[data-vs-jump] button')).toHaveCount(2);
+  // a tour of several days keeps the place to sleep between the stop and the heavy card, and the jump row leads to it
+  await page.goto(`./#/trips/vorschlaege/${MULTI.id}`);
+  await ready(page);
+  const [fit2, ek2, stay, prof2] = [await y('[data-vs-fit]'), await y('[data-vs-einkehr]'), await y('[data-vs-stay]'), await y('#vs-prof')];
+  expect(fit2).toBeLessThan(ek2);
+  expect(ek2).toBeLessThan(stay);
+  expect(stay).toBeLessThan(prof2);
   await expect(page.locator('[data-vs-jump] button')).toHaveCount(3);
   await page.locator('[data-vs-jump-stay]').click();
   await expect.poll(() => page.locator('[data-vs-stay]').evaluate((el) => el.getBoundingClientRect().top), { timeout: 5000 }).toBeLessThan(300);

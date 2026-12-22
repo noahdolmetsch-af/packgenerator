@@ -1,5 +1,6 @@
 <script>
   import KlappZeile from '../../lib/ui/KlappZeile.svelte';
+  import BewusstseinsLinks from '../../lib/med/BewusstseinsLinks.svelte';
   /**
    * v0.86.0 «Meditation einfach» (mockup C, Noah «1-5 a» 11.10.2026): «Mehr» of the meditation page,
    * #/flow/act/meditation/mehr. Everything rare in one place, folded: one 60 px row per topic (symbol,
@@ -416,6 +417,8 @@
       <details data-fold="links">
         {@render head(t('Links'), sums.links)}
         <div class="in">
+          <!-- Noah 21.12.2026: the five areas of the BewusstseinsSchule (Robin Kaiser); «Hide» there, the way back here -->
+          <BewusstseinsLinks ids={['meditationen', 'soul', 'reflexionen', 'impulse1', 'physik']} restore />
           {#if links.length}
             <ul class="lks">
               {#each links as l (l.id)}
