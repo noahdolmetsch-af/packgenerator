@@ -22,6 +22,7 @@
   let { trip, fetcher = undefined, onitems = null, onpick = null } = $props();
 
   const FIRST = 20;
+  const REASK_MS = 10 * 60 * 1000;
   let cache = $state(null);
   let busy = $state(false);
   let failed = $state(false);
@@ -38,7 +39,11 @@
     all = false;
     if (!id) return;
     readPois(db, id).then((c) => {
-      if (trip?.id === id) cache = c;
+      if (trip?.id !== id) return;
+      cache = c;
+      // Noah 21.12.2026 (live test, La Gloria): a search where pieces got no answer asks again by itself when the tour is opened
+      // (the line under the list says so); not more often than every REASK_MS, so busy servers are not asked on every visit
+      if (c?.partial && fitsRoute(c, trip) && Date.now() - Date.parse(c.fetchedAt) > REASK_MS) untrack(() => search());
     });
   });
 

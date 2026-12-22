@@ -39,6 +39,7 @@
       {tn(sum.n, '{n} climb · {m} m up in it', '{n} climbs · {m} m up in them', { m: num(sum.gain) })}
       · {t('longest {km} km, steepest {pct} %', { km: num(sum.longestKm, 1), pct: num(sum.steepestMax, 1) })}
     </p>
+    {#if list.every((c) => c.gentle)}<p class="ich-hs" data-vs-climbs-gentle>{t('Long, even rises: no stretch reaches 4 %, so the list starts at 3 %.')}</p>{/if}
     {#if list.length > 1}
       <div class="chips" role="group" aria-label={t('Order')}>
         {#each SORTS as s (s.key)}

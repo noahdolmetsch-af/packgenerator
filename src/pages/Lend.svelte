@@ -127,7 +127,8 @@
 
 <div class="page lend">
   <PathHead crumbs={[{ label: t('Gear|place'), href: '#/gear' }]} title={t('Lent out')} sub={$lendsQ !== undefined ? tn(open.length, '{n} list open', '{n} lists open') : ''}>
-    {#if !form}<button type="button" class="btn hi" onclick={startForm}><Plus size={20} aria-hidden="true" /> {t('New lending list')}</button>{/if}
+    <!-- the empty view below has its own «New lending list» button: not twice on one screen -->
+    {#if !form && open.length}<button type="button" class="btn hi" onclick={startForm}><Plus size={20} aria-hidden="true" /> {t('New lending list')}</button>{/if}
   </PathHead>
   <p class="intro"><Lead text={t('A guest needs a helmet or a sleeping bag? Choose the things, send the list as a link or PDF, and the app remembers who has what. On the return day a reminder comes, if you switch it on under Me › Reminders.')} /></p>
   <AreaIntro place="lend" />

@@ -1014,6 +1014,7 @@ test('PF16: ride and debrief note, GPX and weather, print/PDF, photo, share link
   });
   // Ride day: a note; then the debrief shows it, and saving keeps it on this trip.
   await page.goto('./#/pack');
+  await page.locator('[data-pack-all]').click(); // changed on purpose (Klicktest Tour-Reise 3.4, 21.12.2026): packing everything is a small link, then the big button leads on
   await goBtn(page).click();
   await expect(page).toHaveURL(/#\/ride/);
   const note = page.getByRole('region', { name: T('Note for the debrief') });
@@ -1159,6 +1160,7 @@ test('Scenario 1: 2 h MTB after work: Day ride on Today, change to the Scale, pa
   await rec.check('no night item to take out', () => expect(nightOn(trip0)).toEqual([]));
   await rec.check('the Gravel items of the copied trip do not stay as Gravel bags', () => expect(Object.values(trip0.setup).filter(Boolean).every((b) => !['bag-gtp-seat14', 'bag-gtp-bar', 'bag-gtp-fork'].includes(b))).toBe(true));
   await rec.shot('list');
+  await rec.click(page.locator('[data-pack-all]')); // changed on purpose (Klicktest Tour-Reise 3.4, 21.12.2026): the one tap is a small link, the big button leads on
   await rec.click(goBtn(page));
   await expect(page).toHaveURL(/#\/ride/);
   const packed = (await table(page, 'trips')).find((x) => x.id === trip0.id);

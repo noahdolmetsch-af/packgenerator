@@ -22,6 +22,7 @@
   import MedChallenge from '../../lib/challenges/MedChallenge.svelte';
   import PlaylistCard from '../../lib/med/PlaylistCard.svelte';
   import AudioCard from '../../lib/med/AudioCard.svelte';
+  import BewusstseinsLinks from '../../lib/med/BewusstseinsLinks.svelte';
   import { db } from '../../lib/db.js';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
   import { actState, addDays } from '../../lib/flow.js';
@@ -193,6 +194,8 @@
       </section>
       <!-- Noah 30.11.2026 «1a 2a 3a 4a 5b»: the playlist card right under the timer (content first, nothing above it) -->
       {#if actId === 'meditation'}<PlaylistCard {data} {actId} {minutes} {today} done={doneToday} />{/if}
+      <!-- Noah 21.12.2026 «b»: the BewusstseinsSchule of Robin Kaiser, a card with two links that open his site in a new tab -->
+      {#if actId === 'meditation'}<BewusstseinsLinks ids={['meditationen', 'soul']} card timer={{ data, actId, minutes }} />{/if}
       <!-- Noah 05.12.2026 «4a»: own audio files, a card right under the playlist -->
       {#if actId === 'meditation'}<AudioCard {data} {actId} {minutes} />{/if}
       </div>
