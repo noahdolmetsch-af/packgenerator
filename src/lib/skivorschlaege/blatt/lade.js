@@ -5,9 +5,9 @@
  * the start of the route to the map of OpenStreetMap. Pure readers: quellen.js.
  */
 import {
-  LAYER, SNOW_NEW, SNOW_DEPTH, WEBCAMS, STATIONS_META, OVERPASS, OVERPASS_SPARE, SLF_BULLETIN,
+  LAYER, SNOW_NEW, SNOW_DEPTH, WEBCAMS, STATIONS_META, OVERPASS, OVERPASS_SPARE, SLF_BULLETIN, SLF_SECTOR,
   geojsonUrl, identifyUrl, xyOf, parseSchutz, parseWinter, parseStationLayer, parseStationMeta, parseStationNow, stationNowUrl, parseWebcams,
-  nearest, osmQuery, parseOsm, aussicht, parseBulletin,
+  nearest, osmQuery, parseOsm, aussicht, parseBulletin, parseSlfSector,
 } from './quellen.js';
 
 export const BLATT_KEY = 'vs.blatt';
@@ -33,6 +33,9 @@ const ok = (data) => ({ ok: true, data });
 const fail = () => ({ ok: false });
 
 /** The pieces of a route the sources need: { xy, start: [lat, lon], top: [lat, lon, m], topEN } or null. */
+/** The day in Zurich (yyyy-mm-dd) of a time. */
+const dayOf = (ms) => new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+
 export function geoOf(route) {
   const line = route?.line ?? [];
   if (line.length < 2) return null;
@@ -115,12 +118,26 @@ export async function loadOsm(g, fetcher, sleep = (ms) => new Promise((r) => set
   return { ...rest, view, peakCount: peaks.length };
 }
 
-/** The bulletin: { regions, region: { id, name } | null, data: the bulletin of that region | null }. */
-export async function loadBulletin(regionId, lang, fetcher) {
+/** The warning region of the top of the route (the SLF knows the map of its regions): the region id of the bulletin or null. */
+export async function findRegion(top, day, fetcher) {
+  return parseSlfSector(await ask(SLF_SECTOR(top[0], top[1], day), fetcher, { timeout: 15000 }));
+}
+
+/**
+ * The bulletin: { regions, region: { id, name } | null, auto, data: the bulletin of that region | null }. With no region of yours (regionId null) the
+ * region of the top of the route is asked from the SLF (find: () => region id); auto says the region was found that way.
+ */
+export async function loadBulletin(regionId, lang, fetcher, find = null) {
   const b = parseBulletin(await ask(SLF_BULLETIN(lang), fetcher, { timeout: 25000 }));
   if (!b.regions.length) throw new Error('bulletin shape');
-  const region = b.regions.find((r) => r.id === regionId) ?? null;
-  return { regions: b.regions, region, data: region ? b.pick(region.id) : null };
+  let id = regionId;
+  let auto = false;
+  if (!id && find) {
+    id = await find().catch(() => null);
+    auto = !!id;
+  }
+  const region = b.regions.find((r) => r.id === id) ?? null;
+  return { regions: b.regions, region, auto: auto && !!region, data: region ? b.pick(region.id) : null };
 }
 
 /**
@@ -143,7 +160,7 @@ export async function loadBlatt(db, route, opts = {}) {
     stationen: () => loadStationen(g, fetcher),
     osm: () => loadOsm(g, fetcher, opts.sleep),
     cams: () => loadCams(g, fetcher),
-    bulletin: () => loadBulletin(regionKey, opts.lang ?? 'de', fetcher),
+    bulletin: () => loadBulletin(regionKey, opts.lang ?? 'de', fetcher, () => findRegion(g.top, dayOf(now), fetcher)),
   };
   const done = await Promise.allSettled(PARTS.map((p) => jobs[p]()));
   let stale = false;
