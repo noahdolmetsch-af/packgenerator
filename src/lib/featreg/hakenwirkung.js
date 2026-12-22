@@ -11,5 +11,5 @@ export default {
       example: 'Example: «Sleep of the night after: 7.4 h against 7.1 h without a tick, 38 against 214 mornings.»',
     },
   },
-  home: { 'f.hakenwirkung': '#/me/wohl?offen=haken' },
+  home: { 'f.hakenwirkung': '#/me/wohl' },
 };
