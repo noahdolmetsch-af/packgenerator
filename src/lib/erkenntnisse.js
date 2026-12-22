@@ -18,6 +18,7 @@
  * 1 on a ticked day, 0 on the other known days); cuts are rounded to what a person would say (niceCut); the strongest levers
  * with a tip (leversOf) and what comes soon with a first trend (soonOf) are picked here, the words are in erkenntnisse/words.js.
  */
+import { tiefOf } from './flow/pulstief.js';
 import { numberOf } from './abfragen.js';
 
 /** The own questions switched off for the insights: a list of ids (settings). */
@@ -86,7 +87,7 @@ export function seriesOf({ rows = [], health = [], log = [], days = [], weather 
   // «Meditations-Puls» (Noah 21.12.2026 «5a»): the biggest drop of the lowest pulse below the average before the start, per day (only days with a meditation and a pulse)
   const pulsdrop = {};
   for (const r of pulse ?? []) {
-    const d = num(r?.pre) != null && num(r?.low) != null ? r.pre - r.low : null;
+    const d = num(r?.pre) != null && num(tiefOf(r)) != null ? r.pre - tiefOf(r) : null;
     if (r?.day && d != null && d > 0) pulsdrop[r.day] = Math.max(pulsdrop[r.day] ?? 0, d);
   }
   const answered = new Set(rows.filter((r) => r?.day && r.kind !== 'ride').map((r) => r.day));

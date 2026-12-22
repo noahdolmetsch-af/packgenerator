@@ -160,4 +160,13 @@ test('Fuer die Fahrt: gemerkte Folgen fuellen die Fahrzeit, Alle abspielen, Aufs
   await expect(tb).toContainText('Die erfundene Tourfahrt');
   await expect(tb.locator('[data-book-ride-line]')).toContainText('Für deine Tour heute');
   await expect(tb.locator('[data-book-ride-keep]')).toBeVisible();
+  // at 320 px the button stays inside the card and the screen (impeccable 22.12.: it stood 30 px over the edge)
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect
+    .poll(() => tb.evaluate((el) => {
+      const b = el.querySelector('[data-book-ride-keep]').getBoundingClientRect();
+      const c = el.closest('[data-bereit]').getBoundingClientRect();
+      return b.right <= Math.min(c.right, document.documentElement.clientWidth) + 0.5;
+    }))
+    .toBe(true);
 });

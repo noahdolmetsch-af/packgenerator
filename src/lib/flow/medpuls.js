@@ -10,6 +10,8 @@
  * Pure helpers plus `loadMedPuls` (the fetch with its cache). tests/medpuls.test.js.
  */
 import { cleanCurve } from './uhrkurve.js';
+import { tiefOf } from './pulstief.js';
+export { tiefOf, tiefAtOf } from './pulstief.js';
 
 export const PULS_PREFIX = 'med.puls.';
 /** Minutes of pulse asked for BEFORE the start of the session (the curve's minute 0 is that moment). */
@@ -73,6 +75,26 @@ export function calmOf(curve, lead, pre, endMin = Infinity) {
   return null;
 }
 
+/** The «quiet low» is the lowest average over this many minutes (Noah «1b» 21.12.2026, «tiefster Puls intelligenter»): one odd reading of the watch cannot make it. */
+export const LOW_WIN_MIN = 2;
+
+/**
+ * The quiet low point: the lowest average of the pulse over LOW_WIN_MIN minutes inside the session (a window needs at least two points that span a minute or more).
+ * → { v (whole beats), at (the middle of that window, minute counted from the START of the session) } or null when no window fits.
+ */
+export function lowCalmOf(curve, lead = LEAD_MIN, endMin = Infinity) {
+  if (!Array.isArray(curve)) return null;
+  const during = curve.filter((p) => Array.isArray(p) && p[1] > 0 && p[0] >= lead && p[0] <= endMin);
+  let best = null;
+  for (const [m] of during) {
+    const win = during.filter((p) => p[0] >= m && p[0] < m + LOW_WIN_MIN);
+    if (win.length < 2 || win.at(-1)[0] - win[0][0] < 0.9) continue;
+    const v = win.reduce((a, p) => a + p[1], 0) / win.length;
+    if (!best || v < best.v) best = { v, at: (win[0][0] + win.at(-1)[0]) / 2 - lead };
+  }
+  return best ? { v: Math.round(best.v), at: Math.round(best.at * 10) / 10 } : null;
+}
+
 /** A curve ([[minute, bpm], …], minute 0 = 10 min before the start) thinned to one whole beat per `stepS` seconds: [bpm | null, …] (the index is the stretch). */
 export function thinCurve(curve, stepS = THIN_S) {
   const w = stepS / 60;
@@ -107,10 +129,13 @@ export function summarize(c, lead = LEAD_MIN) {
     if (p[1] > top[1]) top = p;
   }
   const last = during.filter((p) => p[0] >= c.endMin - 2);
+  const calmLow = lowCalmOf(c.curve, lead, c.endMin);
   return {
     pre: before.length >= 2 ? avg(before.map((p) => p[1])) : null,
     low: low[1],
     lowAt: Math.round((low[0] - lead) * 10) / 10,
+    low2: calmLow?.v ?? null,
+    low2At: calmLow?.at ?? null,
     end: avg((last.length ? last : during.slice(-2)).map((p) => p[1])),
     post: after.length ? avg(after.map((p) => p[1])) : null,
     mean: avg(during.map((p) => p[1])),
@@ -120,7 +145,14 @@ export function summarize(c, lead = LEAD_MIN) {
 }
 
 /** How far the lowest pulse of the session lies below the average before it (beats), or null without «before». */
-export const dropOf = (r) => (r?.pre != null && r?.low != null ? r.pre - r.low : null);
+/** A row with its quiet low point worked out from its curve when it has none yet (rows kept before 21.12.2026); the same row when nothing can be added. */
+export function withTief(r) {
+  if (!r || r.low == null || r.low2 != null || !Array.isArray(r.curve)) return r;
+  const c = lowCalmOf(r.curve, LEAD_MIN, r.endMin ?? Infinity);
+  return c ? { ...r, low2: c.v, low2At: c.at } : r;
+}
+
+export const dropOf = (r) => (r?.pre != null && tiefOf(r) != null ? r.pre - tiefOf(r) : null);
 
 /** The row to keep for one session: its numbers and (while it is among the newest) its curve. */
 export function pulsRow(s, c, now = new Date(), lead = LEAD_MIN) {
@@ -156,18 +188,19 @@ export async function keepRow(db, row) {
 export function pulsOfRow(row) {
   if (row?.low == null) return null;
   const c = row.curve ? thinCurve(row.curve) : row.c ?? null;
-  return { v: 1, pre: row.pre ?? null, low: row.low, lowAt: row.lowAt ?? null, end: row.end ?? null, post: row.post ?? null, mean: row.mean ?? null, top: row.top ?? null, calm: row.calm ?? null, endMin: row.endMin ?? null, s: THIN_S, c, at: row.fetchedAt ?? null };
+  const w = withTief(row);
+  return { v: 1, pre: row.pre ?? null, low: row.low, lowAt: row.lowAt ?? null, l2: w.low2 ?? null, l2At: w.low2At ?? null, end: row.end ?? null, post: row.post ?? null, mean: row.mean ?? null, top: row.top ?? null, calm: row.calm ?? null, endMin: row.endMin ?? null, s: THIN_S, c, at: row.fetchedAt ?? null };
 }
 
 /** A row as the pages use it, made from the pulse in a session record (flowSessions); null without one. */
 export function rowOfSession(s) {
   const p = s?.[SESSION_FIELD];
   if (!s?.id || p?.low == null) return null;
-  return {
+  return withTief({
     key: PULS_PREFIX + s.id, id: s.id, day: s.day ?? String(s.at ?? '').slice(0, 10), at: s.at, endAt: s.endAt ?? null, min: Number(s.min) || null,
-    pre: p.pre ?? null, low: p.low, lowAt: p.lowAt ?? null, end: p.end ?? null, post: p.post ?? null, mean: p.mean ?? null, top: p.top ?? null, calm: p.calm ?? null,
+    pre: p.pre ?? null, low: p.low, lowAt: p.lowAt ?? null, low2: p.l2 ?? null, low2At: p.l2At ?? null, end: p.end ?? null, post: p.post ?? null, mean: p.mean ?? null, top: p.top ?? null, calm: p.calm ?? null,
     fetchedAt: p.at ?? null, curve: p.c ? unThin(p.c, p.s ?? THIN_S) : undefined, stepS: p.s ?? THIN_S, endMin: p.endMin ?? undefined, avgAll: p.mean ?? undefined, maxAll: p.top ?? undefined, inSession: true,
-  };
+  });
 }
 
 /** Writes the pulse of a kept row into the record of its session (only when the session exists and the pulse differs) → true when it wrote. */
@@ -183,7 +216,7 @@ export async function putOnSession(db, row) {
 }
 
 /** Pulse rows kept on this device (db.meta), newest first. */
-const metaRows = async (db) => (await db.meta.where('key').startsWith(PULS_PREFIX).toArray().catch(() => [])) ?? [];
+const metaRows = async (db) => ((await db.meta.where('key').startsWith(PULS_PREFIX).toArray().catch(() => [])) ?? []).map(withTief);
 const newest = (a, b) => String(b.at ?? b.day).localeCompare(String(a.at ?? a.day));
 
 /**
@@ -210,7 +243,7 @@ export async function rowsOfRange(db, from, to) {
   const out = [];
   for (const s of sessions ?? []) {
     if (s?.actId !== 'meditation') continue;
-    const r = rowOfSession(s) ?? ((await db.meta.get(PULS_PREFIX + s.id).catch(() => null)) || null);
+    const r = rowOfSession(s) ?? withTief((await db.meta.get(PULS_PREFIX + s.id).catch(() => null)) || null);
     if (r?.low != null) out.push(r);
   }
   return out.sort(newest);
@@ -233,7 +266,7 @@ export async function backfillFromMeta(db) {
 export async function loadMedPuls(db, s, { call, now = new Date(), force = false } = {}) {
   const w = windowOfSession(s);
   if (!w) return { state: 'short' };
-  const keptMeta = await db.meta.get(PULS_PREFIX + s.id).catch(() => null);
+  const keptMeta = withTief(await db.meta.get(PULS_PREFIX + s.id).catch(() => null));
   const inSess = rowOfSession(s);
   // the device cache and the session record carry the same pulse; the later one is the better
   const kept = force ? null : keptMeta?.low != null && !(inSess && String(inSess.fetchedAt ?? '') > String(keptMeta.fetchedAt ?? '')) ? keptMeta : inSess ?? keptMeta;
@@ -383,8 +416,8 @@ export function overview(rows) {
   const r = withLow(rows);
   if (!r.length) return null;
   const drops = r.map(dropOf).filter((d) => d != null);
-  const best = r.reduce((b, x) => (x.low < b.low ? x : b));
-  return { n: r.length, pre: meanOf(r.map((x) => x.pre)), low: meanOf(r.map((x) => x.low)), drop: drops.length ? Math.round((drops.reduce((a, b) => a + b, 0) / drops.length) * 10) / 10 : null, drops: drops.length, best };
+  const best = r.reduce((b, x) => (tiefOf(x) < tiefOf(b) ? x : b));
+  return { n: r.length, pre: meanOf(r.map((x) => x.pre)), low: meanOf(r.map(tiefOf)), drop: drops.length ? Math.round((drops.reduce((a, b) => a + b, 0) / drops.length) * 10) / 10 : null, drops: drops.length, best };
 }
 
 /** Length bins of a session in minutes. */

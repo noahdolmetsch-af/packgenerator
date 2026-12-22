@@ -148,7 +148,7 @@
           <b class="v num">{num(med.min)} min</b>
           <span class="d num">{med.diff == null ? t('no week before') : signed(med.diff, 'min')}</span>
           <span class="s">{tn(med.n, '{n} session', '{n} sessions', { n: med.n })}</span>
-          {#if medPuls}<span class="s" data-mine-puls>{t('Lowest pulse Ø {n}', { n: medPuls.low })}{#if medPuls.drop != null}{' · '}{t('{n} beats below the start', { n: num(medPuls.drop) })}{/if}</span>{/if}
+          {#if medPuls}<span class="s" data-mine-puls>{t('Quiet low Ø {n}', { n: medPuls.low })}{#if medPuls.drop != null}{' · '}{t('{n} beats below the start', { n: num(medPuls.drop) })}{/if}</span>{/if}
           <a class="tp-link more" href="#/flow/review/tile?k=meditation&w={monday}" data-tile-detail="meditation">{t('Course and all numbers')}</a>
         </li>
       {/if}
