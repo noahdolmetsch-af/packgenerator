@@ -1,6 +1,6 @@
 # Zeit im Tief
 
-PR #TBD · 22.12.2026 · Auftrag: Noah «1b 2c 3a 4a 5a» (Thread «Meditations-Puls speichern und auswerten»), Schritt 4 von 4 (baut auf den Schritten 1 bis 3 auf)
+PR #2645 · 22.12.2026 · Auftrag: Noah «1b 2c 3a 4a 5a» (Thread «Meditations-Puls speichern und auswerten»), Schritt 4 von 4 (baut auf den Schritten 1 bis 3 auf)
 
 ## Was ist neu
 - Die Karte «Puls» einer Sitzung zeigt **«Zeit im Tief»**: die Minuten, in denen der Puls höchstens 3 Schläge über dem ruhigen Tiefpunkt blieb.
