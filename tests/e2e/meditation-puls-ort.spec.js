@@ -49,3 +49,12 @@ test('an ordinary session: in the middle of the sessions and no record', async (
   await expect(page.locator('[data-med-puls-rekord]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('patterns: «Dein Tiefpunkt über die Zeit» shows the quiet low point per week with the minutes until calm', async ({ page, context }) => {
+  const errors = await open(page, context, '#/flow/act/meditation/muster');
+  const card = page.locator('[data-med-puls-verlauf]');
+  await expect(card).toContainText('Dein Tiefpunkt über die Zeit');
+  await expect(card.locator('[data-line="low"]')).toHaveCount(1);
+  await expect(card.locator('[data-line="calm"]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
