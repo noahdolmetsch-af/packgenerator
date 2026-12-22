@@ -12,22 +12,23 @@
    * &yt=<word> puts a search word first, ytthemen.js). forYou: { term, why } the search word that fits now (Hoeren.svelte), or null.
    */
   import { untrack } from 'svelte';
-  import { Search, Plus, X, ExternalLink, WifiOff, Maximize } from '@lucide/svelte';
+  import { Search, Plus, X, ExternalLink, Maximize } from '@lucide/svelte';
   import { t, tn } from '../i18n.svelte.js';
   import Section from '../ui/Section.svelte';
   import Btn from '../ui/Btn.svelte';
   import Empty from '../ui/Empty.svelte';
-  import Skeleton from '../ui/Skeleton.svelte';
+  import Seg from '../ui/Seg.svelte';
   import RenameSheet from '../ui/RenameSheet.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
   import VideoRow from './VideoRow.svelte';
-  import KlappZeile from '../ui/KlappZeile.svelte';
   import YtSection from './YtSection.svelte';
+  import FilmeTab from './FilmeTab.svelte';
+  import VideoPodsTab from './VideoPodsTab.svelte';
   import { pl, toggle } from './player.svelte.js';
   import { ytOf, looksLikeYoutube, newVideo, withVideo, withVideoRenamed, withoutVideo, ytStage, podStage, videoTopics } from './videos.js';
+  import { srcOf } from './filme.js';
   import { asVideo, hash36 } from './yt-api.js';
-  import { topicVideos } from './videos-api.js';
-  import { termFromHash } from './ytthemen.js';
+    import { termFromHash } from './ytthemen.js';
   import { watchOf } from './favoriten.js';
   import { qs, loadQueue, dropNext } from './queue.svelte.js';
   import { nextOf, fromVideo } from './queue.js';
@@ -130,26 +131,20 @@
   }
   let renaming = $state(null);
 
-  // «Video podcasts» of Apple (Noah «2b»): closed at the end, asked only when opened (kept a few hours)
-  const topics = $derived(videoTopics(st));
-  let podsOpen = $state(false);
-  let byTopic = $state.raw(null);
-  let podsStale = $state(false);
-  let podsFailed = $state(false);
-  async function loadPods(force = false) {
-    podsFailed = false;
-    try {
-      const a = await topicVideos(st, { force });
-      byTopic = a.byTopic;
-      podsStale = a.stale;
-    } catch {
-      podsFailed = true;
-    }
-  }
+  // the three parts: YouTube (the page below), free films, video podcasts; the address can open one (&src=filme|pods)
+  let part = $state(srcOf(hash));
+  let hashed = srcOf(hash);
   $effect(() => {
-    if (podsOpen) untrack(() => !byTopic && loadPods(false));
+    const h = srcOf(hash);
+    if (h === hashed) return;
+    hashed = h;
+    untrack(() => (part = h));
   });
-  const podShow = (e) => [e.show, e.min ? `${e.min} min` : '', e.date].filter(Boolean).join(' · ');
+  const parts = $derived([
+    { key: 'youtube', name: t('YouTube') },
+    { key: 'filme', name: t('Free films') },
+    { key: 'pods', name: t('Video podcasts') },
+  ]);
   const kindOf = (v) => (v.video && v.list ? t('Video in a playlist') : v.video ? t('YouTube video') : t('YouTube playlist'));
 </script>
 
@@ -157,7 +152,7 @@
   {#if stage}
     <section class="card stage" aria-label={t('Video')} data-video-stage={stage.kind}>
       <div class="frame" bind:this={frame}>
-        {#if stage.kind === 'yt'}
+        {#if stage.kind === 'yt' || stage.kind === 'ia'}
           <iframe title={t('Player: {name}', { name: stage.title })} src={stage.src} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         {:else}
           <!-- svelte-ignore a11y_media_has_caption -->
@@ -168,13 +163,20 @@
         <span class="sm"><b>{stage.title}</b>{#if stage.show}<small>{stage.show}</small>{/if}</span>
         <span class="rowacts">
           <Btn icon={Maximize} label={t('Full screen')} explain={t('Shows the video on the whole screen')} onclick={full} data-video-full />
-          {#if stage.open}<a class="btn" href={stage.open} target="_blank" rel="noopener noreferrer" data-explain={stage.kind === 'yt' ? t('Opens the video in YouTube') : t('Opens the episode in Apple Podcasts')}><ExternalLink size={16} aria-hidden="true" /> {stage.kind === 'yt' ? t('YouTube') : t('Podcast app')}</a>{/if}
+          {#if stage.open}<a class="btn" href={stage.open} target="_blank" rel="noopener noreferrer" data-explain={stage.kind === 'yt' ? t('Opens the video in YouTube') : stage.kind === 'ia' ? t('Opens the film in the Internet Archive') : t('Opens the episode in Apple Podcasts')}><ExternalLink size={16} aria-hidden="true" /> {stage.kind === 'yt' ? t('YouTube') : stage.kind === 'ia' ? t('Internet Archive') : t('Podcast app')}</a>{/if}
           <Btn icon={X} label={t('Close')} explain={t('Closes the video')} onclick={() => (stage = null)} data-video-close />
         </span>
       </div>
     </section>
   {/if}
 
+  <div data-videos-parts><Seg options={parts} value={part} onchange={(k) => (part = k)} label={t('Where videos come from')} /></div>
+
+  {#if part === 'filme'}
+    <FilmeTab stageId={stage?.id ?? ''} onwatch={watch} />
+  {:else if part === 'pods'}
+    <VideoPodsTab {st} stageId={stage?.id ?? ''} onwatch={watch} />
+  {:else}
   <form class="find" role="search" onsubmit={submit}>
     <div class="row">
       <input type="search" bind:this={field} bind:value={q} placeholder={t('Search videos, e.g. oil the chain')} aria-label={t('Search videos or paste a YouTube link')} enterkeyhint="search" maxlength="300" data-videos-q />
@@ -218,27 +220,8 @@
     </Section>
   </div>
 
-  <details class="pods" bind:open={podsOpen} data-videos-pods>
-    <KlappZeile>{t('Video podcasts from Apple')}</KlappZeile>
-    {#if podsFailed && !byTopic}
-      <Empty size="klein" icon={WifiOff} text={t('The video podcasts could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => loadPods(true) }} />
-    {:else if !byTopic}
-      <Skeleton kind="list" rows={2} />
-    {:else if topics.some((x) => byTopic[x.id]?.length)}
-      {#if podsStale}<p class="quiet" data-videos-stale><WifiOff size={14} aria-hidden="true" /> {t('No connection. These are the videos from the last time.')}</p>{/if}
-      {#each topics.filter((x) => byTopic[x.id]?.length) as x (x.id)}
-        <Section title={x.name} sub={tn(byTopic[x.id].length, '{n} video', '{n} videos')}>
-          <ul class="card slist" data-videos-list>
-            {#each byTopic[x.id] as e (e.id)}<VideoRow v={e} show={podShow(e)} on={stage?.id === e.id} onwatch={() => watch(podStage(e))} />{/each}
-          </ul>
-        </Section>
-      {/each}
-    {:else}
-      <Empty size="klein" text={t('Apple has no video podcast for your topics right now.')} action={{ label: t('Search videos'), onclick: toField }} />
-    {/if}
-  </details>
-
   <p class="quiet">{t('The pictures come straight from YouTube, so YouTube sees when this tab is open. A video plays only after your tap.')}</p>
+  {/if}
 </div>
 
 {#if renaming}
