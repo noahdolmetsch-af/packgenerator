@@ -17,6 +17,8 @@
  *   ?action=ov-departures&id=…                      → { stop, departures }
  *   ?action=kurse&id=gold|smi|usdchf|lik|y:SYMBOL       → the daily closes of «Kursblick» (api/_lib/kurse.js); y:NESN.SW is any Yahoo symbol
  *   ?action=youtube&q=…[&page=<token>]              → { q, items, next }  videos for Hören with Noah's key (api/_lib/youtube.js, YOUTUBE_API_KEY); page = «Mehr laden»
+ *   ?action=feed&id=<Apple show number>             → { id, name, eps }  all episodes of a podcast from its own feed (api/_lib/podfeed.js)
+ *   ?action=fyyd&q=…  |  ?action=fyyd&id=…&page=…   → { shows } | { id, name, maker, art, eps, next }  the free German directory fyyd.de
  */
 import { route, json, ApiError, pick } from './_lib/core.js';
 import { lakeNow } from './_lib/lake.js';
@@ -24,6 +26,7 @@ import { fetchRwgps, cleanRef, RwgpsError } from './_lib/rwgps.js';
 import { ovStops, ovDepartures, okStopId } from './_lib/ov.js';
 import { kursReihe, okAsset, KurseError } from './_lib/kurse.js';
 import { findVideos, okQuery, okPage, YoutubeError, YT_ENV } from './_lib/youtube.js';
+import { feedOf, fyydSearch, fyydEpisodes, okShowId, okFyydId, okWord, FeedError } from './_lib/podfeed.js';
 
 export const CACHE = 'public, max-age=300, s-maxage=1800, stale-while-revalidate=3600';
 /** Fix 21.10.2026: an answer without the preview is kept only briefly, so the next one tries again soon. */
@@ -34,7 +37,9 @@ export const BOARD_CACHE = 'public, max-age=20, s-maxage=30';
 export const KURSE_CACHE = 'public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400';
 /** Video suggestions (Hören): one search costs 100 of YouTube's 10 000 free units a day, so an answer is kept a whole day. */
 export const YT_CACHE = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
-export const ACTIONS = ['rwgps', 'ov-stops', 'ov-departures', 'kurse', 'youtube'];
+/** Podcast feeds and fyyd (Hören «Mehr Folgen», Noah 21.12.2026): a show gets new episodes about daily, so an answer is kept 6 hours. */
+export const FEED_CACHE = 'public, max-age=1800, s-maxage=21600, stale-while-revalidate=86400';
+export const ACTIONS = ['rwgps', 'ov-stops', 'ov-departures', 'kurse', 'youtube', 'feed', 'fyyd'];
 
 const RWGPS_ERRORS = {
   invalid: [400, 'Use ?action=rwgps&kind=route|trip&id=<number>.'],
@@ -150,12 +155,57 @@ export function makeHandler({ doFetch = (...a) => fetch(...a), clock = () => new
     opts,
   );
 
+  const feedFail = (err) => {
+    const code = err instanceof FeedError ? err.code : 'unreachable';
+    if (code === 'not_found') return new ApiError(404, 'not_found', 'The directory knows no such show.');
+    if (code === 'no_feed') return new ApiError(404, 'no_feed', 'This show has no feed of its own.');
+    return new ApiError(502, 'source_unreachable', 'The podcast could not be reached right now.');
+  };
+
+  const feed = route(
+    {
+      GET: async (request) => {
+        const id = okShowId(new URL(request.url).searchParams.get('id'));
+        if (!id) throw new ApiError(400, 'invalid', 'Use ?action=feed&id=<Apple show number>.');
+        try {
+          return json(request, 200, await feedOf(id, { doFetch, ...t }), { 'Cache-Control': FEED_CACHE });
+        } catch (err) {
+          throw feedFail(err);
+        }
+      },
+    },
+    'feed',
+    opts,
+  );
+
+  const fyyd = route(
+    {
+      GET: async (request) => {
+        const p = new URL(request.url).searchParams;
+        const id = okFyydId(p.get('id'));
+        const q = okWord(p.get('q'));
+        const page = Math.max(0, Math.min(200, Math.floor(Number(p.get('page') ?? 0)) || 0));
+        if (!id && !q) throw new ApiError(400, 'invalid', 'Use ?action=fyyd&q=<2 to 60 characters> or ?action=fyyd&id=<number>&page=<n>.');
+        try {
+          const body = id ? await fyydEpisodes(id, page, { doFetch, ...t }) : await fyydSearch(q, { doFetch, ...t });
+          return json(request, 200, body, { 'Cache-Control': FEED_CACHE });
+        } catch (err) {
+          throw feedFail(err);
+        }
+      },
+    },
+    'fyyd',
+    opts,
+  );
+
   return (request) => {
     const action = new URL(request.url).searchParams.get('action');
     if (action == null) return lake(request);
     if (action === 'rwgps') return rwgps(request);
     if (action === 'kurse') return kurse(request);
     if (action === 'youtube') return youtube(request);
+    if (action === 'feed') return feed(request);
+    if (action === 'fyyd') return fyyd(request);
     if (action === 'ov-stops' || action === 'ov-departures') return ov(request);
     if (request.method === 'OPTIONS') return lake(request);
     return json(request, 400, { error: 'unknown_action', code: 'unknown_action', message: `Use ?action=${ACTIONS.join(', ')} or no action.` });
