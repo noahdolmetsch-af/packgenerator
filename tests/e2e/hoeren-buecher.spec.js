@@ -1,6 +1,6 @@
 // Bereich: Kochen und Alltag
 // «Hören» › Hörbücher (Noah 19.12.2026 «3a und weiter ausbauen»; grosse Seite 21.12.2026 «1-5a»): Liste, Regale nach Art, Suche, Filter,
-// Mehr laden, Kapitel im Player, Weiterhören, Meine Hörbücher mit Rückgängig.
+// Mehr laden, Kapitel im Player, Bücherregal (Am Hören / Will ich / Gehört, Daumen, still nach dem letzten Kapitel) mit Rückgängig.
 // Das Internet Archive wird nachgebildet (erfundene Bücher, eine stille Datei pro Kapitel), nichts geht ins Netz.
 import { test, expect } from './clock.js';
 import { start } from './gesamttest/lib.js';
@@ -31,6 +31,7 @@ const SHELF_DE = [doc('erfundene_bergfahrt_librivox', 'Die erfundene Bergfahrt',
 const SHELF_EN = [doc('invented_voyage_librivox', 'An Invented Voyage', 'Jane Example')];
 const FOUND = [doc('erfundene_reise_um_die_welt_librivox', 'Erfundene Reise um die Welt', 'Jules Beispiel', '7:20:52')];
 const KRIMI = [doc('erfundener_krimi_librivox', 'Der erfundene Fall', 'Agatha Beispiel', '3:05:00')];
+const KURZ = [doc('erfundene_kurzgeschichte_librivox', 'Eine erfundene Kurzgeschichte', 'Lea Probe', '0:05:00')];
 const PAGE2 = [doc('erfundene_zweite_seite_librivox', 'Die erfundene zweite Seite', 'Otto Muster', '1:00:00')];
 const files = (id) => ({
   metadata: { identifier: id, description: 'LibriVox recording. <b>Gelesen von Erna Beispiel.</b> Eine erfundene Geschichte.' },
@@ -67,6 +68,7 @@ test.describe('Hoeren Hoerbuecher', () => {
       const u = new URL(route.request().url());
       const q = u.searchParams.get('q') ?? '';
       if (/title:\(Reise/.test(q)) return route.fulfill({ headers: cors, json: { response: { numFound: 1, docs: FOUND } } });
+      if (/title:\(Kurz/.test(q)) return route.fulfill({ headers: cors, json: { response: { numFound: 1, docs: KURZ } } });
       if (/krimi/.test(q)) return route.fulfill({ headers: cors, json: { response: { numFound: 1, docs: KRIMI } } });
       if (/language:eng/.test(q)) return route.fulfill({ headers: cors, json: { response: { numFound: 1, docs: SHELF_EN } } });
       // the list without a kind has two pages (24 rows each in the app; here 3 books in all)
@@ -75,8 +77,8 @@ test.describe('Hoeren Hoerbuecher', () => {
       return route.fulfill({ headers: cors, json: { response: { numFound: list ? 30 : docs.length, docs } } });
     });
     await context.route(/archive\.org\/metadata\//, (route) => route.fulfill({ headers: cors, json: files(decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop())) }));
-    // the first chapter is short (it ends by itself), the others are long
-    await context.route(/archive\.org\/download\//, (route) => route.fulfill({ status: 200, contentType: 'audio/wav', headers: cors, body: /_01_64kb/.test(route.request().url()) ? SHORT : LONG }));
+    // the first chapter is short (it ends by itself), the others are long; every chapter of the short story is short
+    await context.route(/archive\.org\/download\//, (route) => route.fulfill({ status: 200, contentType: 'audio/wav', headers: cors, body: /_01_64kb|kurzgeschichte/.test(route.request().url()) ? SHORT : LONG }));
     await settle(page);
   });
   test.afterEach(async () => {
@@ -103,7 +105,7 @@ test.describe('Hoeren Hoerbuecher', () => {
     // the first chapter ends by itself, the second follows
     await expect(card).toContainText('Zweites Kapitel', { timeout: 20_000 });
     await expect(card.locator('[data-podcast-chapter]')).toHaveText('Kapitel 2 von 3');
-    await expect(page.locator('[data-books-going] [data-book="erfundene_bergfahrt_librivox"]')).toBeVisible();
+    await expect(page.locator('[data-books-shelf-list="going"] [data-book="erfundene_bergfahrt_librivox"]')).toBeVisible();
     // the chapter list: each chapter plays on its own
     await book.locator('[data-book-chapters]').click();
     await book.locator('[data-book-list] [data-chapter="3"] [data-chapter-play]').click();
@@ -111,12 +113,12 @@ test.describe('Hoeren Hoerbuecher', () => {
     await expect.poll(() => keptChapter(page, 'erfundene_bergfahrt_librivox')).toBe(3);
     // after a new start the row offers to go on at chapter 3
     await page.reload();
-    await expect(page.locator('[data-books-going] [data-book-play]')).toContainText('Weiter bei Kapitel 3');
+    await expect(page.locator('[data-books-shelf-list="going"] [data-book-play]')).toContainText('Weiter bei Kapitel 3');
   });
 
-  test('Hoerbuch suchen, Stern behaelt es unter Meine Hoerbuecher, loeschen mit Rueckgaengig', async () => {
+  test('Hoerbuch suchen, Stern stellt es ins Regal unter Will ich, loeschen mit Rueckgaengig', async () => {
     await page.goto('./#/hoeren?tab=buecher');
-    await expect(page.locator('[data-books-mine]')).toHaveCount(0);
+    await expect(page.locator('[data-books-regal]')).toHaveCount(0);
     await page.locator('[data-books-q]').fill('Reise um die Welt');
     await page.locator('[data-books-search]').click();
     const found = page.locator('[data-books-all] [data-book]');
@@ -127,14 +129,15 @@ test.describe('Hoeren Hoerbuecher', () => {
     // while searching, the shelves stand aside
     await expect(page.locator('[data-books-shelf]')).toHaveCount(0);
     await found.locator('[data-book-star]').click();
-    const mine = page.locator('[data-books-mine] [data-book]');
+    const mine = page.locator('[data-books-shelf-list="want"] [data-book]');
     await expect(mine).toHaveCount(1);
+    await expect(page.locator('[data-books-fach]')).toContainText('Will ich 1');
     await expect(found.locator('[data-book-star]')).toHaveAttribute('aria-pressed', 'true');
     await mine.locator('button.dots').click();
     await page.locator('[data-menu="remove"]:visible').click();
-    await expect(page.locator('[data-books-mine]')).toHaveCount(0);
+    await expect(page.locator('[data-books-regal]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Rückgängig' }).first().click();
-    await expect(page.locator('[data-books-mine] [data-book]')).toContainText('Erfundene Reise um die Welt');
+    await expect(page.locator('[data-books-shelf-list="want"] [data-book]')).toContainText('Erfundene Reise um die Welt');
   });
 
   test('Filter Art und Laenge, Chip entfernt den Filter, Mehr laden, Regal oeffnet Buchfenster', async () => {
@@ -172,8 +175,42 @@ test.describe('Hoeren Hoerbuecher', () => {
     await expect(info.locator('[data-book-info-star]')).toHaveAttribute('aria-pressed', 'true');
     await info.locator('.vd-x').click();
     await expect(info).toHaveCount(0);
-    await expect(page.locator('[data-books-mine] [data-book="erfundene_bergfahrt_librivox"]')).toBeVisible();
+    await expect(page.locator('[data-books-regal] [data-book="erfundene_bergfahrt_librivox"]')).toBeVisible();
     await expect(page.locator('[data-books-shelf="abenteuer"] [data-shelf-book="erfundene_bergfahrt_librivox"]')).toHaveAttribute('data-on', '');
+  });
+
+  test('Letztes Kapitel zu Ende: Buch still unter Gehoert, Jahreszeile, Daumen, zurueck zu Will ich', async () => {
+    await page.goto('./#/hoeren?tab=buecher');
+    await page.locator('[data-books-q]').fill('Kurzgeschichte');
+    await page.locator('[data-books-search]').click();
+    const found = page.locator('[data-books-all] [data-book="erfundene_kurzgeschichte_librivox"]');
+    await expect(found).toBeVisible();
+    // the last chapter plays to its end: no question, the book stands under «Gehört»
+    await found.locator('[data-book-chapters]').click();
+    await found.locator('[data-book-list] [data-chapter="3"] [data-chapter-play]').click();
+    const regal = page.locator('[data-books-regal]');
+    const done = regal.locator('[data-books-shelf-list="done"] [data-book="erfundene_kurzgeschichte_librivox"]');
+    await expect(done).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(page.locator('[data-books-fach]')).toContainText('Gehört 1');
+    await expect(page.locator('[data-books-fach]')).toContainText('Am Hören 0');
+    await expect(regal).toContainText(/\d{4}: 1 Buch gehört/);
+    // a thumb is all a heard book keeps; the same again takes it away
+    const up = done.locator('[data-book-thumb="up"]');
+    await up.click();
+    await expect(up).toHaveAttribute('aria-pressed', 'true');
+    await done.locator('[data-book-thumb="down"]').click();
+    await expect(up).toHaveAttribute('aria-pressed', 'false');
+    await expect(done.locator('[data-book-thumb="down"]')).toHaveAttribute('aria-pressed', 'true');
+    // the menu moves it back to «Will ich»
+    await done.locator('button.dots').click();
+    await page.locator('[data-menu="move"]:visible').click();
+    await expect(regal.locator('[data-books-shelf-list="done"]')).toHaveCount(0);
+    await page.locator('[data-books-fach]').getByRole('radio', { name: /Will ich/ }).click();
+    await expect(regal.locator('[data-books-shelf-list="want"] [data-book="erfundene_kurzgeschichte_librivox"]')).toBeVisible();
+    // an empty compartment says why and what to do
+    await page.locator('[data-books-fach]').getByRole('radio', { name: /Gehört/ }).click();
+    await expect(regal).toContainText('Nach dem letzten Kapitel kommt ein Buch von selbst hierher.');
   });
 
   test('Handy: Filter hinter einer Zeile, Sprache Englisch', async ({ browser }, info) => {
