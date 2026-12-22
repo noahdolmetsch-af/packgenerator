@@ -3,7 +3,8 @@
  * leave Hören, with the screen locked and while you use other apps (a playing media element keeps the page alive; the lock screen shows the
  * show and title with Pause, ±15/30 s and the position through the Media Session). The sound comes straight from the show's own server (the
  * address the directory gave); nothing of ours is in between.
- * Functions: play/pause, 15 s back and 30 s on, seek, speed, sleep timer (minutes or end of the episode), the place you stopped at (kept per
+ * Functions: play/pause, 15 s back and 30 s on, seek, speed, sleep timer (minutes or end of the episode; when the minutes stop a chapter or an
+ * episode, its place goes 5 minutes back and `pl.slept` says so, schlaf.js, Noah 22.12.2026), the place you stopped at (kept per
  * episode on this device, db.meta, not in the backup), «Next up» (the next saved episode starts when one ends; the end counts as heard).
  * Starts only from a tap (the browser's rule). A meditation audio and the podcast never play together.
  * A live item (a radio station, radio.js: `live: true`) has no bar, no jumps and no speed; nothing is remembered and nothing is marked heard; Go on
@@ -28,9 +29,10 @@ import { hold } from '../holdreload.js';
 import { qs, loadQueue, dropNext } from './queue.svelte.js';
 import { isSound, hrefOf } from './queue.js';
 import { CALM_FADE_SEC } from './klaenge.js';
+import { SLEPT_KEY, sleptNote, sleptFor, sleptPassed } from './schlaf.js';
 import { POS_KEY, RATE_KEY, RATES, JUMP_BACK, JUMP_FWD, END_OF_EPISODE, LAST_KEY, clampPos, resumeAt, keepPos, sleepLeft, finished, lastFrom, lastOf, lastPos } from './player.js';
 
-export const pl = $state({ e: null, playing: false, loading: false, failed: false, t: 0, d: 0, rate: 1, sleepEnd: 0, sleepEpisode: false, sleepIn: 0, next: null, heardNote: '', restored: false });
+export const pl = $state({ e: null, playing: false, loading: false, failed: false, t: 0, d: 0, rate: 1, sleepEnd: 0, sleepEpisode: false, sleepIn: 0, next: null, heardNote: '', restored: false, slept: null });
 
 let el = null;
 let lastSave = 0;
@@ -121,6 +123,7 @@ export async function restoreLast({ maxHours } = {}) {
     pl.loading = false;
     pl.d = Number(kept?.d) || 0;
     pl.t = resumeAt(kept, pl.d);
+    loadSlept(e);
     computeNext();
     return true;
   } catch {
@@ -218,6 +221,7 @@ function ensure() {
   }
   el.addEventListener('timeupdate', () => {
     pl.t = el.currentTime;
+    if (pl.slept && pl.playing && sleptPassed(pl.slept, pl.t)) dropSlept();
     const now = Date.now();
     if (now - lastSave > 10000) {
       lastSave = now;
@@ -300,14 +304,20 @@ async function onEnded() {
 }
 
 /** Play an episode (call it from a tap). The same episode again: pause or go on. Without a sound address nothing starts and false comes back. */
-export function play(e, { next = false } = {}) {
+export function play(e, { next = false, at = null } = {}) {
   if (!e?.audio || !ensure()) return false;
-  // brought back after a new start: it starts now, at the place shown (also after a jump on the bar)
-  const startAt = pl.restored && pl.e?.id === e.id ? pl.t : null;
+  // brought back after a new start: it starts now, at the place shown (also after a jump on the bar); a bookmark: at its place
+  const startAt = at != null ? Math.max(0, Number(at) || 0) : pl.restored && pl.e?.id === e.id ? pl.t : null;
   if (pl.e?.id === e.id && !pl.failed && !pl.restored) {
+    if (at != null) {
+      seekTo(startAt);
+      if (el.paused) toggle(true);
+      return true;
+    }
     toggle();
     return true;
   }
+  if (pl.e?.id !== e.id) pl.slept = null;
   if (pl.e && !pl.restored) savePlace();
   pl.restored = false;
   if (own.on) stopOwn(0);
@@ -331,6 +341,8 @@ export function play(e, { next = false } = {}) {
   };
   if (el.readyState >= 1) go();
   else el.addEventListener('loadedmetadata', go, { once: true });
+  if (at == null) loadSlept(e);
+  else dropSlept();
   const p = el.play();
   if (p && typeof p.catch === 'function') p.catch(() => ((pl.failed = true), (pl.loading = false)));
   loadPrefs();
@@ -430,6 +442,7 @@ export function setSleep(v) {
         i += 1;
         if (el) el.volume = Math.max(0, 1 - i / steps);
         if (i >= steps) {
+          fellAsleep();
           el?.pause();
           cancelSleep();
         }
@@ -437,6 +450,40 @@ export function setSleep(v) {
     },
     Math.max(0, v * 60000 - (calm ? CALM_FADE_SEC * 1000 : 0)),
   );
+}
+
+/** The sleep timer stopped a chapter or an episode: its place goes 5 minutes back, and the player says so (schlaf.js). */
+function fellAsleep() {
+  const note = el && pl.e ? sleptNote(pl.e, el.currentTime) : null;
+  if (!note) return;
+  try {
+    el.currentTime = note.to;
+  } catch {
+    /* not seekable yet */
+  }
+  pl.t = note.to;
+  pl.slept = { from: note.from, to: note.to };
+  db.meta.put({ key: SLEPT_KEY, value: note }).catch(() => {});
+}
+/** The kept note for the item that starts (after a new start or from its row). */
+async function loadSlept(e) {
+  try {
+    const v = sleptFor((await db.meta.get(SLEPT_KEY))?.value, e.id);
+    if (pl.e?.id === e.id) pl.slept = v;
+  } catch {
+    /* a convenience */
+  }
+}
+function dropSlept() {
+  pl.slept = null;
+  db.meta.delete(SLEPT_KEY).catch(() => {});
+}
+/** «From 28:10 after all»: back to where the sleep timer stopped it. */
+export function wakeBack() {
+  const s = pl.slept;
+  if (!s || !pl.e) return;
+  dropSlept();
+  seekTo(s.from);
 }
 
 export function playNext() {
@@ -470,6 +517,7 @@ export function stop(keepPlace = true) {
     }
   }
   pl.e = null;
+  pl.slept = null;
   pl.playing = false;
   pl.loading = false;
   pl.failed = false;
