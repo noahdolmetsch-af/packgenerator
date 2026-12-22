@@ -4,9 +4,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   identifyUrl, xyOf, parseSchutz, parseWinter, parseStationLayer, parseStationMeta, parseStationNow, parseWebcams, nearest, osmQuery, parseOsm, aussicht,
-  parseBulletin, coordsOf, mapUrl, isoOfOgd, sectorOf, geojsonUrl, stationNowUrl, LAYER,
+  parseBulletin, parseSlfSector, SLF_SECTOR, coordsOf, mapUrl, isoOfOgd, sectorOf, geojsonUrl, stationNowUrl, LAYER,
 } from '../src/lib/skivorschlaege/blatt/quellen.js';
-import { loadBlatt, geoOf, keptBlatt, preload, BLATT_KEY, PARTS } from '../src/lib/skivorschlaege/blatt/lade.js';
+import { loadBlatt, loadBulletin, findRegion, geoOf, keptBlatt, preload, BLATT_KEY, PARTS } from '../src/lib/skivorschlaege/blatt/lade.js';
 
 // Hohmad (Melchtal) from Melchsee-Frutt, a public SAC route: the line as [lat, lon]
 const LINE = [[46.7755, 8.2691], [46.7761, 8.2812], [46.7822, 8.2966], [46.7886, 8.3144]];
@@ -233,10 +233,10 @@ const fetchAll = (calls = [], down = []) => async (url) => {
   if (url.includes('messnetz-webcams')) return res({ features: [] });
   if (url.includes('messwerte-')) return res({ features: [] });
   if (url.includes('overpass')) return res({ elements: [] });
+  if (url.includes('aws.slf.ch') && url.includes('/sector/')) return res({ sector_id: '4115', sector_name: 'Melchtal' });
   if (url.includes('aws.slf.ch')) return res({ bulletins: [{ regions: [{ regionID: 'CH-4115', name: 'Melchtal' }], dangerRatings: [{ mainValue: 'moderate' }] }] });
   throw new Error(`unexpected ${url}`);
 };
-
 describe('loadBlatt', () => {
   it('has the pieces of a route and none for a point', () => {
     expect(geoOf(ROUTE).top[2]).toBe(2442);
@@ -321,5 +321,46 @@ describe('the four small cards are rows of the sheet', () => {
       expect(page).toContain(`{#snippet ${k}()}`);
     }
     for (const h of ['data-sv-time', 'data-sv-mtn', 'data-sv-body', 'data-sv-pace']) expect(page).toContain(h);
+  });
+});
+
+describe('the warning region from the route (automatic)', () => {
+  it('asks the SLF with a point rounded to about 100 m and the day', () => {
+    expect(SLF_SECTOR(46.956412, 7.420768, '2026-12-22')).toBe('https://aws.slf.ch/api/warningregion/sector/findByLocWGS84?lat=46.956&lon=7.421&date=2026-12-22');
+  });
+  it('turns the answer into the region id of the bulletin and knows nothing else', () => {
+    expect(parseSlfSector({ sector_id: '1243', sector_name: 'Schreckhorn' })).toBe('CH-1243');
+    expect(parseSlfSector({ sector_id: 'x' })).toBeNull();
+    expect(parseSlfSector(null)).toBeNull();
+  });
+  it('finds the region of the top, and an unknown place gives no region', async () => {
+    expect(await findRegion([46.6, 8.0, 2400], '2026-12-22', fetchAll())).toBe('CH-4115');
+    await expect(findRegion([46.6, 8.0, 2400], '2026-12-22', async () => ({ ok: false, status: 404 }))).rejects.toThrow();
+  });
+  it('uses your own region first, else the found one (auto), else none', async () => {
+    const f = fetchAll();
+    const mine = await loadBulletin('CH-4115', 'de', f, async () => 'CH-9999');
+    expect(mine.region.name).toBe('Melchtal');
+    expect(mine.auto).toBe(false);
+    const auto = await loadBulletin(null, 'de', f, () => findRegion([46.6, 8, 0], '2026-12-22', f));
+    expect(auto.region.name).toBe('Melchtal');
+    expect(auto.auto).toBe(true);
+    expect(auto.data.ratings[0].word).toBe('moderate');
+    const unknown = await loadBulletin(null, 'de', f, async () => 'CH-0000');
+    expect(unknown.region).toBeNull();
+    expect(unknown.auto).toBe(false);
+    const failing = await loadBulletin(null, 'de', f, async () => { throw new Error('down'); });
+    expect(failing.region).toBeNull();
+  });
+  it('loadBlatt finds the region by itself when none is chosen, and keeps a chosen one', async () => {
+    const calls = [];
+    const a = await loadBlatt(memDb(), ROUTE, { fetcher: fetchAll(calls), now: 1_000_000 });
+    expect(a.parts.bulletin.data.auto).toBe(true);
+    expect(a.parts.bulletin.data.region.name).toBe('Melchtal');
+    expect(calls.some((u) => u.includes('/sector/'))).toBe(true);
+    const calls2 = [];
+    const b = await loadBlatt(memDb(), ROUTE, { fetcher: fetchAll(calls2), now: 1_000_000, region: 'CH-4115' });
+    expect(b.parts.bulletin.data.auto).toBe(false);
+    expect(calls2.some((u) => u.includes('/sector/'))).toBe(false);
   });
 });

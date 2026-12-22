@@ -13,7 +13,7 @@
   import { call } from '../../health.js';
   import { tiefOf } from '../pulstief.js';
   import { readRows, withLow, overview, dropOf, dropBins, restingCompare, pendingSessions, loadMissing, autoEnsure, MAX_PER_RUN } from '../medpuls.js';
-  import { dropFactors, bestFactor, usualDrop, belowResting, tiefCourse } from '../medpulsmuster.js';
+  import { dropFactors, bestFactor, usualDrop, belowResting, tiefCourse, holdByExercise } from '../medpulsmuster.js';
   import { WORD } from '../../auswerten/normal.js';
   import { guidedOf } from '../../ruhe/gefuehrt.js';
   import { tplName, artName, moodLabel } from './words.js';
@@ -69,6 +69,8 @@
     return { title: weekName(w), items: [{ label: t('Calm after'), value: w.calm == null ? '–' : t('{n} min', { n: one(w.calm) }), color: 'var(--ink-2)' }] };
   };
   const courseTable = $derived(course && { head: [t('Week|pulse'), t('Quiet low'), t('Calm after'), t('Sessions|pulse')], rows: [...course.weeks].reverse().map((w) => ({ key: w.week, cells: [weekName(w), w.low == null ? '–' : String(one(w.low)), w.calm == null ? '–' : t('{n} min', { n: one(w.calm) }), String(w.n)] })) });
+  // «Zeit im Tief» (Noah «4a»): which exercise holds the calm longest
+  const holds = $derived(holdByExercise({ rows, sessions }));
   const pending = $derived(pendingSessions(sessions, rows, addDays(today, -SPAN), today));
 
   const href = (r) => `${base}/s/${encodeURIComponent(r.id)}`;
@@ -167,6 +169,16 @@
       <p class="hint">{t('Average drop of the lowest pulse below the average before the start; only groups with at least 3 sessions.')}</p>
       <ul class="bins">
         {#each [...wann.length, ...wann.daytime] as b (b.id)}<li><span>{bin(b.id)}</span><b class="num">{signed(-b.drop)}</b><small>{tn(b.n, '{n} session', '{n} sessions')}</small></li>{/each}
+      </ul>
+    </div>
+  {/if}
+
+  {#if holds.length}
+    <div class="card pad" data-med-puls-halt>
+      <h3 class="h">{t('Where the calm lasts longest')}</h3>
+      <p class="hint">{t('Average minutes the pulse stayed within 3 beats of the quiet low point, by exercise; only exercises with at least 3 sessions.')}</p>
+      <ul class="bins">
+        {#each holds as b (b.id)}<li><span>{exName(b.id)}</span><b class="num">{t('{n} min', { n: one(b.min) })}</b><small>{tn(b.n, '{n} session', '{n} sessions')}</small></li>{/each}
       </ul>
     </div>
   {/if}

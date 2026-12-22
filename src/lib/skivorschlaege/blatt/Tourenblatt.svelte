@@ -19,7 +19,7 @@
   import { addDays } from '../wetter.js';
   import { CALLS } from '../../mountain/sos.js';
   import { BULLETIN_URL } from '../regeln.js';
-  import { loadBlatt, keptBlatt, loadBulletin, geoOf } from './lade.js';
+  import { loadBlatt, keptBlatt, loadBulletin, findRegion, geoOf } from './lade.js';
   import { coordsOf, mapUrl, PROBLEMS } from './quellen.js';
 
   // The four small cards of the route page live in the sheet as closed rows: the parent passes their content as snippets
@@ -65,10 +65,10 @@
     } catch {
       /* private window: the region is just not kept */
     }
-    if (!id || !sheet) return;
+    if (!sheet) return;
     bBusy = true;
     try {
-      const b = await loadBulletin(id, lang.v, (...a) => fetch(...a));
+      const b = await loadBulletin(id || null, lang.v, (...a) => fetch(...a), id || !g ? null : () => findRegion(g.top, new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }), (...a) => fetch(...a)));
       sheet = { ...sheet, parts: { ...sheet.parts, bulletin: { ok: true, data: b } } };
     } catch {
       sheet = { ...sheet, parts: { ...sheet.parts, bulletin: { ok: false } } };
@@ -169,12 +169,13 @@
     {#if bulletin}
       <label class="reg">
         <span>{t('Region of the bulletin|tb')}</span>
-        <select data-tb-region value={region ?? ''} onchange={(e) => pickRegion(e.currentTarget.value)}>
-          <option value="">{t('Choose …|tb')}</option>
+        <select data-tb-region value={region ?? bulletin.region?.id ?? ''} onchange={(e) => pickRegion(e.currentTarget.value)}>
+          <option value="">{bulletin.region ? t('Automatic, from the route|tb') : t('Choose …|tb')}</option>
           {#each bulletin.regions as x (x.id)}<option value={x.id}>{x.name}</option>{/each}
         </select>
       </label>
       {#if bBusy}<p class="age" role="status">{t('Loading the sources …')}</p>{/if}
+      {#if bulletin.auto && !region}<p class="age" data-tb-region-auto>{t('The region was found from the top of your route. Check it; you can choose another one.|tb')}</p>{/if}
     {/if}
     {#if bData}
       <div class="quote" data-tb-bulletin>
@@ -192,7 +193,7 @@
       </div>
       <p class="age">{t('Text of the SLF (CC BY 4.0), not assessed by this app. Published {at}, valid until {until}.', { at: when(bData.time), until: when(bData.until) })}</p>
     {:else if bulletin && !bulletin.region}
-      <p class="age">{t('The warning regions have no place on the map in the answer of the SLF, so you choose yours once. The choice stays on this device.')}</p>
+      <p class="age">{t('The region of your route could not be found, so you choose yours once. The choice stays on this device.')}</p>
     {:else if failed('bulletin')}
       <p class="age">{t('The bulletin could not be loaded here. Read it at the SLF.')}</p>
     {/if}
