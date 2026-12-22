@@ -36,6 +36,8 @@ export const DAY_CAPS = {
   mini: 600, // Mini-Tools 28.10.2026: questions shared by link and their answers (api/sync.js ?action=mini)
   ask: 150, // «Frag Gemini» 23.11.2026: the free tier of Gemini must not be used up by one day (api/ask.js)
   youtube: 80, // Video-Vorschläge 20.12.2026: one search costs 100 of YouTube's 10 000 free units a day (api/lake.js ?action=youtube; Vercel's cache keeps an answer a day)
+  feed: 300, // Hören «Mehr Folgen» 21.12.2026: all episodes of a podcast from its feed (api/lake.js ?action=feed; Vercel's cache keeps an answer 6 hours)
+  fyyd: 400, // Hören «Mehr Quellen» 21.12.2026: the free German directory fyyd.de (api/lake.js ?action=fyyd)
   ov: 1500, // stops and departures (api/lake.js ?action=ov-…; Vercel's cache answers most)
 };
 /**
