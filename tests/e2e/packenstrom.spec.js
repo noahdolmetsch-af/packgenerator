@@ -15,12 +15,22 @@ const fixture = () => {
   for (const trip of data.tables.trips) trip.entries = [...(trip.entries ?? []), { itemId: KIT.id, slot: 'frame', qty: 1, packed: false }];
   return data;
 };
+// an answer or a named error, never silence: a read that got no answer (database busy, store missing) kept the test waiting for its whole 90 s
+// without a message (packenstrom:49, CI 22.12.); now it says which step of the read did not answer
 const item = (page, id) =>
-  page.evaluate((x) => new Promise((ok) => {
+  page.evaluate((x) => new Promise((ok, fail) => {
+    const gone = setTimeout(() => fail(new Error('item read: no answer from IndexedDB after 8 s')), 8000);
     const r = indexedDB.open('pack-generator');
+    r.onerror = () => fail(new Error(`item read: open failed ${r.error?.name}`));
+    r.onblocked = () => fail(new Error('item read: open blocked'));
     r.onsuccess = () => {
-      const q = r.result.transaction('items').objectStore('items').get(x);
-      q.onsuccess = () => { r.result.close(); ok(q.result); };
+      try {
+        const q = r.result.transaction('items').objectStore('items').get(x);
+        q.onsuccess = () => { clearTimeout(gone); r.result.close(); ok(q.result); };
+        q.onerror = () => fail(new Error(`item read: get failed ${q.error?.name}`));
+      } catch (e) {
+        fail(new Error(`item read: ${e.message}`));
+      }
     };
   }), id);
 const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
