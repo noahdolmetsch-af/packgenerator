@@ -213,6 +213,83 @@ export function episodeFrom(x, src = 'search') {
   return { id, showId, show: String(x.collectionName ?? ''), title: String(x.trackName).trim(), min, date: String(x.releaseDate ?? '').slice(0, 10), text: cleanText(x.description), link: episodeLink(showId, id), audio: audioUrl(x.episodeUrl), genres, src };
 }
 
+/** The cover of a show from the directory (https only), or ''. */
+export const artOf = (x) => {
+  const s = String(x?.artworkUrl600 ?? x?.artworkUrl100 ?? '');
+  return /^https:\/\/[\w.-]+\.mzstatic\.com\//.test(s) ? s : '';
+};
+
+/**
+ * «Mehr Folgen» (Noah 21.12.2026, answer c): one show with all the episodes the directory lists (up to SHOW_ALL, newest first).
+ * → { id, name, maker, art, feed, eps } (feed: the show's own feed address, for its older episodes later).
+ */
+export const SHOW_ALL = 200;
+export function showFrom(results, showId) {
+  const id = String(showId ?? '');
+  const out = { id, name: '', maker: '', art: '', feed: '', eps: [] };
+  const seen = new Set();
+  for (const x of Array.isArray(results) ? results : []) {
+    if (String(x?.collectionId ?? '') !== id) continue;
+    if (x.wrapperType === 'track') {
+      out.name = String(x.collectionName ?? '').slice(0, 100);
+      out.maker = String(x.artistName ?? '').slice(0, 100);
+      out.art = artOf(x);
+      out.feed = /^https?:\/\//.test(String(x.feedUrl ?? '')) ? String(x.feedUrl) : '';
+    } else if (x.wrapperType === 'podcastEpisode') {
+      const e = episodeFrom(x, 'own');
+      if (e && !seen.has(e.id)) (seen.add(e.id), out.eps.push(e));
+    }
+  }
+  if (!out.name) out.name = out.eps[0]?.show ?? '';
+  out.eps.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  return out;
+}
+
+/**
+ * «Ältere Folgen» and fyyd (Noah 21.12.2026, answers «Dazu alle Folgen per RSS» and «Dazu fyyd»): an episode from our server's answer
+ * (api/_lib/podfeed.js: { id, title, date, min, audio, text }) as the page knows an episode. showId: the Apple number, or «fy<n>» for fyyd.
+ */
+export const FYYD_PREFIX = 'fy';
+export const isFyyd = (showId) => String(showId ?? '').startsWith(FYYD_PREFIX);
+export function serverEpisode(x, showId, show, link = '') {
+  const title = String(x?.title ?? '').trim();
+  const audio = audioUrl(x?.audio);
+  if (!x?.id || !title || !audio) return null;
+  const sid = String(showId);
+  return { id: `${sid}-${String(x.id).slice(0, 24)}`, showId: sid, show: String(show ?? '').slice(0, 100), title: title.slice(0, 200), min: Number(x.min) || 0, date: String(x.date ?? '').slice(0, 10), text: String(x.text ?? '').slice(0, 160), link: link || (isFyyd(sid) ? audio : `https://podcasts.apple.com/podcast/id${sid}`), audio, genres: [], src: 'own' };
+}
+
+/** The sound address without its query and in small letters: the same file in Apple's list and in the feed. */
+const soundKey = (u) => String(u ?? '').toLowerCase().replace(/^https?:\/\//, '').replace(/[?#].*$/, '');
+const titleKey = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** The episodes of a show plus the ones of its feed it does not have yet (same sound file or same title), newest first. → { eps, added } */
+export function withOlder(eps, more) {
+  const sounds = new Set(eps.map((e) => soundKey(e.audio)).filter(Boolean));
+  const titles = new Set(eps.map((e) => titleKey(e.title)));
+  const add = [];
+  for (const e of more ?? []) {
+    if (!e) continue;
+    const k = soundKey(e.audio);
+    const tk = titleKey(e.title);
+    if ((k && sounds.has(k)) || titles.has(tk)) continue;
+    sounds.add(k);
+    titles.add(tk);
+    add.push(e);
+  }
+  const all = [...eps, ...add].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  return { eps: all, added: add.length };
+}
+
+/** fyyd shows that Apple's answer does not have already (same name), behind Apple's. */
+export function plusFyyd(shows, fy) {
+  const names = new Set(shows.map((s) => titleKey(s.name)));
+  return [...shows, ...(fy ?? []).filter((s) => !names.has(titleKey(s.name)))];
+}
+
+/** «Mehr laden» under a topic: how many episodes it shows (3 at first, MORE_STEP more per tap). */
+export const MORE_STEP = 5;
+
 /** The answer of a lookup of shows, grouped: { [showId]: { name, eps: [episode] } } */
 export function groupLookup(results) {
   const out = {};

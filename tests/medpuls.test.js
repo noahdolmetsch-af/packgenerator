@@ -1,6 +1,6 @@
 // Bereich: Training, Woche und Challenge
 import { describe, it, expect } from 'vitest';
-import { windowOfSession, summarize, dropOf, pulsRow, needsRefresh, loadMedPuls, pendingSessions, loadMissing, overview, dropBins, restingCompare, withLow, secOf, PULS_PREFIX, KEEP_CURVES, thinCurve, unThin, calmOf, pulsOfRow, rowOfSession, putOnSession, readRows, backfillFromMeta, ensureAll, SESSION_FIELD, TRIED_KEY } from '../src/lib/flow/medpuls.js';
+import { windowOfSession, summarize, dropOf, lowCalmOf, tiefOf, tiefAtOf, withTief, pulsRow, needsRefresh, loadMedPuls, pendingSessions, loadMissing, overview, dropBins, restingCompare, withLow, secOf, PULS_PREFIX, KEEP_CURVES, thinCurve, unThin, calmOf, pulsOfRow, rowOfSession, putOnSession, readRows, backfillFromMeta, ensureAll, SESSION_FIELD, TRIED_KEY } from '../src/lib/flow/medpuls.js';
 import { lowOf } from '../src/lib/flow/pulsdiagramm.js';
 
 const sess = (id, at, min = 20, extra = {}) => ({ id, day: at.slice(0, 10), at, endAt: new Date(Date.parse(at) + min * 60_000).toISOString(), min, sec: min * 60, ...extra });
@@ -52,7 +52,10 @@ describe('numbers of a session', () => {
     expect(s.lowAt).toBe(14.5);
     expect(s.end).toBe(62);
     expect(s.post).toBe(66);
-    expect(dropOf(s)).toBe(19);
+    // since Noah «1b» 21.12.2026 the drop counts from the QUIET low point (the lowest 2-minute average, 58.5 → 59), not from the one dip of 55
+    expect(s.low2).toBe(59);
+    expect(s.low2At).toBe(14);
+    expect(dropOf(s)).toBe(15);
   });
   it('has no «after» without samples after the end and no «before» with one sample', () => {
     const s = summarize({ ...curveFor(30, () => 70, false), curve: curveFor(30, () => 70, false).curve.filter((p) => p[0] > 9) });
@@ -274,5 +277,38 @@ describe('the pulse in the session record', () => {
     // 12 hours later b is asked for again; the watch is out of reach
     const late = await ensureAll(db, list, { call: async () => { throw Object.assign(new Error('x'), { code: 'not_connected' }); }, now: new Date('2026-12-20T22:00:00Z') });
     expect(late).toMatchObject({ asked: 1, failed: 1 });
+  });
+});
+
+const half = (end, f) => {
+  const curve = [];
+  for (let m = 0.25; m < end; m += 0.5) curve.push([m, f(m)]);
+  return { curve, stepS: 30, avg: 66, max: 80, n: curve.length, tailS: 0, endMin: end };
+};
+describe('the quiet low point (Noah «1b» 21.12.2026)', () => {
+  it('is the lowest average over 2 minutes: one odd reading cannot make it', () => {
+    // one point every 30 seconds; one odd reading of 41 among 64: the window average (41 + 3 × 64) / 4 = 58.25 is the low point
+    const c = half(30, (m) => (m < 10 ? 74 : m === 20.25 ? 41 : 64));
+    const s = summarize(c);
+    expect(s.low).toBe(41);
+    expect(s.low2).toBe(58);
+    expect(tiefOf(s)).toBe(58);
+    expect(tiefAtOf(s)).toBe(s.low2At);
+    expect(dropOf(s)).toBe(16);
+  });
+  it('needs a window of two points that spans a minute, else the single value counts', () => {
+    expect(lowCalmOf([[10.5, 60]], 10, 30)).toBeNull();
+    expect(lowCalmOf([[10.5, 60], [10.9, 58]], 10, 30)).toBeNull();
+    expect(tiefOf({ low: 55, low2: null })).toBe(55);
+    expect(tiefAtOf({ low: 55, lowAt: 8, low2: null })).toBe(8);
+  });
+  it('is worked out from the curve for rows kept before, and is stored in the session record', async () => {
+    const row = { id: 'q', low: 41, lowAt: 10.25, pre: 74, endMin: 30, curve: half(30, (m) => (m < 10 ? 74 : m === 20.25 ? 41 : 64)).curve };
+    expect(row.low2).toBeUndefined();
+    expect(withTief(row).low2).toBe(58);
+    expect(pulsOfRow(row).l2).toBe(58);
+    const back = rowOfSession({ id: 'q', day: '2026-12-01', at: '2026-12-01T05:00:00.000Z', min: 20, puls: pulsOfRow(row) });
+    expect(back.low).toBe(41);
+    expect(back.low2).toBe(58);
   });
 });

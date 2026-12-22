@@ -46,6 +46,7 @@ test('Ablauf Nach der Tour: finish a day ride, no km yet says so, On the way of 
   await dlg.getByRole('button', { name: T('Create trip') }).click();
   await expect(dlg).toBeHidden();
   const go = page.locator('main .mainbar .btn.hi').first();
+  await page.locator('[data-pack-all]').click(); // changed on purpose (Klicktest Tour-Reise 3.4, 21.12.2026): the one tap is a small link, then the big button leads on
   await go.click();
   await expect(page).toHaveURL(/#\/ride/);
   await expect(go).toHaveText(new RegExp(esc(T('Start riding'))));

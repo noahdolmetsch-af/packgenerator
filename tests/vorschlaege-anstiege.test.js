@@ -64,7 +64,7 @@ describe('Anstiege der Tourenvorschläge', () => {
         expect(c.n).toBe(i + 1);
         expect(c.toKm).toBeGreaterThan(c.fromKm);
         expect(c.gain).toBeGreaterThanOrEqual(MIN_GAIN);
-        expect(c.avg).toBeGreaterThanOrEqual(4);
+        expect(c.avg).toBeGreaterThanOrEqual(c.gentle ? 3 : 4); // Klicktest 2.7: a tour without a 4 % stretch lists its even rises from 3 %
         expect(c.max).toBeGreaterThanOrEqual(c.avg - 0.1);
         expect(c.hours).toBeGreaterThan(0);
         if (c.ground) expect(c.ground.s + c.ground.u + c.ground.p).toBe(100);

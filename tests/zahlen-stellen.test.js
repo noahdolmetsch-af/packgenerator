@@ -70,7 +70,7 @@ export const FAMILIEN = [
       // Noah «4a» 13.12.2026: the range of Fragen and Analyse (signals.js bandOf) reads «üblich» here instead of its own middle 80 %
       'src/lib/analyse/signals.js',
     ],
-    waechter: ['hfv-anteil', 'ueblich-fragen-ruhepuls'],
+    waechter: ['hfv-anteil', 'ueblich-fragen-ruhepuls', 'puls-abfall-mittel'],
   },
 ];
 
