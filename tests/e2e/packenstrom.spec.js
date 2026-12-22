@@ -75,6 +75,8 @@ test('Strom im Teil: source per value, half and a quarter, light levels, the sto
   expect(saved.chargeH).toBe(3);
   expect(saved.powerSrc).toEqual({ chargeH: 'test' });
   // the stopwatch: start, an hour and a half later «Voll · stoppen» → measured
+  // the saved window takes its history step back a moment later: an address typed before that is undone (no window opens, 90 s wait)
+  await expect.poll(() => page.evaluate(() => history.state?.pgDialog ?? null)).toBeNull();
   await page.goto('./#/gear');
   await page.goto(`./#/gear?item=${LAMP.id}`);
   const fold2 = await openRow(page.locator('dialog[open]'), 'power'); // changed on purpose (Noah «1-5a» 20.12.2026): the row sits under «Mehr Angaben»

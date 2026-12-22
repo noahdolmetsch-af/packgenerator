@@ -63,8 +63,11 @@ test('a long press picks the place: Yoga at home', async ({ page, context }) => 
   await sheet.getByRole('button', { name: T('Tick off'), exact: true }).click();
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(page.locator('[data-act="yoga"]')).toHaveAttribute('aria-pressed', 'true');
+  // the closing window takes its history step back a moment later: an address typed before that is undone (the page stays on Flow)
+  await expect.poll(() => page.evaluate(() => history.state?.pgDialog ?? null)).toBeNull();
   // the studio is still open, home is done: 1/2 (Design-Refresh P8: the goal rows live on «Ziele»)
   await page.goto('./#/flow/goals');
+  await expect(page).toHaveURL(/#\/flow\/(goals|ziele)/);
   await expect(page.locator('li[data-row="yoga"] .st')).toHaveText('1 / 2');
 });
 
