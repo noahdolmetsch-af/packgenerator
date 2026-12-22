@@ -805,3 +805,7 @@ Noah «1a 2a und b 3a 4a» 21.12.2026 18:13 auf vier Fragen des Koordinators, na
 3. **Kleinigkeiten entscheide ich selbst.** Ich melde, was ich gewählt habe, und «Ändern» von dir stoppt es. Ich frage dich nur bei Kosten, grossen Umbauten oder wenn Daten verloren gehen könnten. (Noah 26.10.2026; `docs/decisions/arbeitsweise-schneller.md`)
 4. **Selbständig weiter.** Jedes Thema macht nach jedem Schritt selbst weiter, und der Koordinator geht alle zwei Stunden durch und stösst an, was stillsteht. Neue Arbeit geht an das Thema, das den Ort besitzt (Liste im Projekt-Gedächtnis), nichts wird doppelt gemacht. (Noah «a» 20.12.2026 08:57; Noah 23.11.2026 20:54)
 ~~~~
+
+## Ergänzt am 22.12.2026 11:34: Reparatur bei rotem `main` (Regel 5)
+
+Noah «a» 22.12.2026 11:34 (`docs/decisions/main-rot-vorrang.md`). Satz in Regel 5 bis dahin, wörtlich: «Reparaturen und reine Tests gehen gleich nach vorn; ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».»
