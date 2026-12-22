@@ -4,7 +4,7 @@
  * The directory allows about 20 requests a minute: the searches of the topics go one after the other with a short pause.
  */
 import { db } from '../db.js';
-import { HOEREN_CACHE, LOOKUP, SEARCH, SHOW_ALL, allShows, artOf, cacheFresh, groupLookup, searchEpisodes, showFrom, sigOf } from './hoeren.js';
+import { HOEREN_CACHE, LOOKUP, SEARCH, SHOW_ALL, FYYD_PREFIX, allShows, artOf, cacheFresh, groupLookup, plusFyyd, searchEpisodes, serverEpisode, showFrom, sigOf } from './hoeren.js';
 
 const COUNTRY = 'CH';
 const PER_SHOW_ASKED = 6;
@@ -49,10 +49,55 @@ export async function showAll(showId, fetcher = fetch) {
   return showFrom((await r.json()).results, showId);
 }
 
-/** «Suche über alle Podcasts» (Noah 21.12.2026): shows and episodes for a word, from the whole directory. → { shows, eps } */
+/**
+ * Our own small server (api/lake.js on Vercel) for what the phone cannot ask itself: a podcast's own feed (no CORS there) and fyyd.de.
+ * Only a show number or a search word goes out.
+ */
+export const POD_API = 'https://packgen-three.vercel.app/api/lake';
+
+async function server(params, fetcher) {
+  const r = await fetcher(`${POD_API}?${new URLSearchParams(params)}`);
+  if (!r.ok) {
+    const e = new Error(`server ${r.status}`);
+    e.status = r.status;
+    throw e;
+  }
+  return r.json();
+}
+
+/** «Ältere Folgen» (Noah 21.12.2026 «Dazu alle Folgen per RSS»): all episodes of an Apple show from its own feed, as page episodes. */
+export async function feedAll(showId, name = '', fetcher = fetch) {
+  const body = await server({ action: 'feed', id: String(showId) }, fetcher);
+  const show = String(body?.name || name);
+  return (Array.isArray(body?.eps) ? body.eps : []).map((x) => serverEpisode(x, showId, show)).filter(Boolean);
+}
+
+const fyShow = (s) => ({ id: `${FYYD_PREFIX}${s.id}`, name: String(s.name ?? ''), maker: String(s.maker ?? ''), art: /^https:\/\//.test(String(s.art ?? '')) ? String(s.art) : '', url: String(s.url ?? ''), n: Number(s.n) || 0, src: 'fyyd' });
+
+/** fyyd shows for a word (Noah 21.12.2026 «Dazu fyyd (deutsch)»): [{ id: 'fy<n>', name, maker, art, url, src: 'fyyd' }]. */
+export async function fyydFind(term, fetcher = fetch) {
+  const q = String(term ?? '').trim();
+  if (q.length < 2) return [];
+  const body = await server({ action: 'fyyd', q }, fetcher);
+  return (Array.isArray(body?.shows) ? body.shows : []).filter((s) => s?.id && s?.name).map(fyShow);
+}
+
+/** One fyyd show with a page of its episodes: { id, name, maker, art, url, feed: '', eps, next }. */
+export async function fyydShow(id, page = 0, fetcher = fetch) {
+  const n = String(id).replace(FYYD_PREFIX, '');
+  const body = await server({ action: 'fyyd', id: n, page: String(page) }, fetcher);
+  const s = fyShow({ ...body, id: n });
+  const eps = (Array.isArray(body?.eps) ? body.eps : []).map((x) => serverEpisode(x, s.id, s.name, s.url)).filter(Boolean);
+  return { ...s, feed: '', eps, next: Number.isFinite(body?.next) ? body.next : null };
+}
+
+/**
+ * «Suche über alle Podcasts» (Noah 21.12.2026): shows and episodes for a word, from the whole Apple directory and fyyd.de (fyyd's shows
+ * that Apple does not have come after Apple's; when fyyd does not answer, Apple's alone). → { shows, eps }
+ */
 export async function searchAll(term, fetcher = fetch) {
-  const [shows, eps] = await Promise.all([searchShows(term, fetcher, 10), searchTerm(term, fetcher, PER_SEARCH)]);
-  return { shows, eps };
+  const [shows, eps, fy] = await Promise.all([searchShows(term, fetcher, 10), searchTerm(term, fetcher, PER_SEARCH), fyydFind(term, fetcher).catch(() => [])]);
+  return { shows: plusFyyd(shows, fy), eps };
 }
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
