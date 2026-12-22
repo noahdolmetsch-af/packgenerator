@@ -4,7 +4,7 @@
  * The directory allows about 20 requests a minute: the searches of the topics go one after the other with a short pause.
  */
 import { db } from '../db.js';
-import { HOEREN_CACHE, LOOKUP, SEARCH, allShows, cacheFresh, groupLookup, searchEpisodes, sigOf } from './hoeren.js';
+import { HOEREN_CACHE, LOOKUP, SEARCH, SHOW_ALL, allShows, artOf, cacheFresh, groupLookup, searchEpisodes, showFrom, sigOf } from './hoeren.js';
 
 const COUNTRY = 'CH';
 const PER_SHOW_ASKED = 6;
@@ -38,7 +38,21 @@ export async function searchShows(term, fetcher = fetch, limit = 8) {
   const url = `${SEARCH}?${new URLSearchParams({ term: q, media: 'podcast', entity: 'podcast', limit: String(limit), country: COUNTRY })}`;
   const r = await fetcher(url);
   if (!r.ok) throw new Error(`search ${r.status}`);
-  return ((await r.json()).results ?? []).filter((x) => x.collectionId).map((x) => ({ id: String(x.collectionId), name: String(x.collectionName ?? ''), maker: String(x.artistName ?? '') }));
+  return ((await r.json()).results ?? []).filter((x) => x.collectionId).map((x) => ({ id: String(x.collectionId), name: String(x.collectionName ?? ''), maker: String(x.artistName ?? ''), art: artOf(x) }));
+}
+
+/** One show with all the episodes the directory lists (up to SHOW_ALL, newest first): hoeren.js showFrom. Only the show number goes out. */
+export async function showAll(showId, fetcher = fetch) {
+  const url = `${LOOKUP}?${new URLSearchParams({ id: String(showId), entity: 'podcastEpisode', limit: String(SHOW_ALL), country: COUNTRY })}`;
+  const r = await fetcher(url);
+  if (!r.ok) throw new Error(`lookup ${r.status}`);
+  return showFrom((await r.json()).results, showId);
+}
+
+/** «Suche über alle Podcasts» (Noah 21.12.2026): shows and episodes for a word, from the whole directory. → { shows, eps } */
+export async function searchAll(term, fetcher = fetch) {
+  const [shows, eps] = await Promise.all([searchShows(term, fetcher, 10), searchTerm(term, fetcher, PER_SEARCH)]);
+  return { shows, eps };
 }
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
