@@ -10,7 +10,7 @@
  * A live item (a radio station, radio.js: `live: true`) has no bar, no jumps and no speed; nothing is remembered and nothing is marked heard; Go on
  * after a pause starts the stream anew, so you hear what is on now. The sleep timer works the same.
  * A chapter of an audiobook (buecher.js chapterItems: `book`, `after`) keeps its place like an episode; the chapter you are at is kept per book
- * (db.meta BOOKPOS_KEY) and at its end the next chapter starts by itself. A chapter is never marked as heard.
+ * (db.meta BOOKPOS_KEY) and at its end the next chapter starts by itself. A chapter is never marked as heard; after the last chapter the book goes under «Heard» on the shelf (regal.js).
  * An item with `after` (a chapter, the list «Für die Fahrt») goes on with that one. A file kept on the phone (offline.js) plays from there through
  * the service worker part public/hoeren-offline-sw.js, with the same address; its end notes the day, so it goes after a few days.
  * «Als Nächstes» (Noah 20.12.2026 «4a», queue.svelte.js): the first entry of the list comes before anything else (a chain, a saved episode); a sound starts
@@ -23,6 +23,7 @@ import { localDay } from '../localday.js';
 import { own, stopOwn } from '../med/ownaudio.svelte.js';
 import { HOEREN_KEY, stateOf, savedEpisodes } from './hoeren.js';
 import { BOOKPOS_KEY, keepBookPos, chapterItems } from './buecher.js';
+import { isLastChapter, withDone } from './regal.js';
 import { noteHeard } from './offline.js';
 import { hold } from '../holdreload.js';
 import { qs, loadQueue, dropNext } from './queue.svelte.js';
@@ -272,12 +273,24 @@ async function markHeard(e) {
   }
 }
 
+/** The last chapter of a book ended: the book moves under «Heard» on the shelf, without a question (Noah 22.12.2026 «Am Ende, still»). */
+async function markBookDone(e) {
+  try {
+    const st = stateOf((await db.settings.get(HOEREN_KEY))?.value);
+    const next = withDone(st, { id: e.book, title: e.bookTitle, author: e.author }, localDay());
+    await db.settings.put({ key: HOEREN_KEY, value: snap(next) });
+  } catch {
+    /* the shelf is a convenience */
+  }
+}
+
 async function onEnded() {
   const e = pl.e;
   if (!e) return;
   if (e.live) return void (pl.playing = false); // a stream that ends has gone off the air
   await savePlace(true);
   if (!e.book) await markHeard(e);
+  else if (isLastChapter(e)) await markBookDone(e);
   noteHeard(e.audio).catch(() => {}); // a file kept on the phone goes after a few days (offline.js)
   if (pl.sleepEpisode) {
     cancelSleep();
@@ -340,7 +353,7 @@ export function play(e, { next = false, at = null } = {}) {
   return true;
 }
 
-/** The chapter of a book you are at (for «Go on listening» and to start there next time). */
+/** The chapter of a book you are at (for «Listening» on the shelf and to start there next time). */
 async function keepChapter(e) {
   try {
     const all = (await db.meta.get(BOOKPOS_KEY))?.value ?? {};

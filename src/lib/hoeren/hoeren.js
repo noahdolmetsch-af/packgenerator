@@ -7,7 +7,7 @@
  * Setting HOEREN_KEY (in the backup like every setting):
  *   { shelves: [{ id, name, terms: [word], lang: 'de'|'en'|'both', block: [word], genres: [genre], shows: [{ id, name }] }], marks: { [episode id]: { s, at, e? } }, off,
  *     favs: [{ id, name }], links: [{ id, name, url }], hideLinks: [id], stations: [{ id, name, url, home, info }], books: [{ id, title, author, min }] }
- *   (links and hideLinks: «Stöbern», stoebern.js; stations: «My stations», radio.js; books: «My audiobooks», buecher.js)
+ *   (links and hideLinks: «Stöbern», stoebern.js; stations: «My stations», radio.js; books: «My bookshelf», buecher.js and regal.js)
  * The episodes themselves are not kept in the backup: db.meta HOEREN_CACHE holds the last answers for a few hours (and offline).
  * Pure, tested in tests/hoeren.test.js.
  */

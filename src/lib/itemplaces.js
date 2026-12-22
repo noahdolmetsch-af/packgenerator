@@ -43,7 +43,7 @@ export const ITEM_PLACES = [
   // Hören › Radio (Noah «1a» 19.12.2026): every station under «My stations» has the menu (change the name, delete with Undo); the tab holds the list
   { name: 'My radio stations (Hören › Radio)', file: 'src/lib/hoeren/RadioTab.svelte', marker: 'StationRow', verbs: ['rename', 'remove'] },
   { name: 'Station row with its menu (Hören › Radio)', file: 'src/lib/hoeren/StationRow.svelte', marker: 'ItemMenu', verbs: [] },
-  { name: 'My audiobooks (Hören › Audiobooks)', file: 'src/lib/hoeren/BuecherTab.svelte', marker: 'BookRow', verbs: ['remove'] },
+  { name: 'My bookshelf (Hören › Audiobooks)', file: 'src/lib/hoeren/BuecherTab.svelte', marker: 'BookRow', verbs: ['move', 'remove'] },
   { name: 'Audiobook row with its menu (Hören › Audiobooks)', file: 'src/lib/hoeren/BookRow.svelte', marker: 'ItemMenu', verbs: [] },
   // Hörbuch-Idee 3 (Noah 22.12.2026 «Knopf im Player, Liste im Buch»): the bookmarks of a book in its window, delete with Undo
   { name: 'Bookmarks of a book (Hören › Audiobooks › window «Book»)', file: 'src/lib/hoeren/BuchInfo.svelte', marker: 'ItemMenu', verbs: ['remove'] },
