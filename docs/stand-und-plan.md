@@ -79,7 +79,7 @@ Jeder Punkt hat einen Stand: **online** (auf der echten Seite), **offen** (PR wa
 - **Tourenvorschläge:** dreimal so viele Touren (#1749), Anreise und «Passt zu dir» (#1650), Wetter und Neuland (#1717), Karte vor den Filtern (#1593). **Rennatlas:** richtige Karte mit drei Zoomstufen (#1723), Anmelde-Wecker aufs Handy (#1735).
 - **Wochenplan:** Standardwoche mit Fix- und Wunschplätzen (#1808), Fokus Intervalle und Kraft (#1795). **Velos:** ruhigere Seite, Pflege vor Taschen (#1627, #1645, #1702).
 - **Frag Gemini** (Assistent): Stimme, Foto und Vorlesen (#1640), Modellwahl durch den Server (#1821, #1844).
-- **Arbeitsweise:** alle Regeln an einem Ort in `docs/regeln.md`, neun Blöcke (#1680, #1694); Nachtlauf mit Morgenmeldung (#1747); Fenster passen immer in den Bildschirm (Wächter-Test).
+- **Arbeitsweise:** alle Regeln an einem Ort in `docs/regeln.md`, seit 21.12. zehn Regeln, die Abläufe in `docs/ablauf-technik.md` (#1680, #1694); Nachtlauf mit Morgenmeldung (#1747); Fenster passen immer in den Bildschirm (Wächter-Test).
 
 ### 2.0a Vom 19. bis 22.11. dazugekommen (alles online)
 

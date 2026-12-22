@@ -4,8 +4,11 @@
  * and kind, sorted by popular, new or A–Z. The kinds come from the keywords the readers gave their books (subject) and from title words, without
  * a server of ours (answer 2a). German is chosen at the start (3a). Only the search words and the filters go out. Pure rules, tested in
  * tests/hoeren-katalog.test.js; the archive: katalog-api.js.
+ * More sources (Noah 21.12.2026, package E): the filter `src` (quellen.js) chooses between the LibriVox books (as before), Old Time Radio of the
+ * same archive and the radio plays of the stations and for children as podcast episodes (quellen.js, hoerspiel-api.js).
  */
 import { ARCHIVE, cleanWords, booksFrom } from './buecher.js';
+import { START_SRC, quelleOf, artenOfSrc, hasGroup } from './quellen.js';
 
 export const PAGE_ROWS = 24;
 export const SHELF_ROWS = 10;
@@ -65,24 +68,29 @@ export const MORE_LINKS = [
   { id: 'ard', name: 'ARD Sounds', note: 'Audiobooks and radio plays of all ARD stations, often free for a time', url: 'https://www.ardaudiothek.de/' },
   { id: 'srf', name: 'SRF radio plays', note: 'Crime and radio plays from Switzerland', url: 'https://www.srf.ch/sendungen/hoerspiel' },
   { id: 'dlf', name: 'Deutschlandfunk Kultur', note: 'Radio plays and features', url: 'https://www.deutschlandfunkkultur.de/' },
+  { id: 'vorleser', name: 'vorleser.net', note: 'German audiobooks to listen to for free', url: 'https://www.vorleser.net/' },
 ];
 
 export const artOf = (id) => ARTEN.find((a) => a.id === id) ?? null;
+/** The kind (or station) of a source, by its id. */
+export const artIn = (src, id) => artenOfSrc(src, ARTEN).find((a) => a.id === id) ?? null;
 export const laengeOf = (id) => LAENGEN.find((l) => l.id === id) ?? null;
 export const sortOf = (id) => SORTS.find((s) => s.id === id) ?? SORTS[0];
 export const langOf = (id) => LANG_CHOICES.find((l) => l.id === id) ?? LANG_CHOICES[0];
 
-/** The filters, cleaned: { q, lang, art, len, sort }. */
+/** The filters, cleaned: { q, src, lang, art, len, sort }. A filter the source does not know is empty (Old Time Radio keeps no length). */
 export function filtersOf(raw = {}) {
+  const src = quelleOf(raw.src).id;
   return {
     q: String(raw.q ?? '').slice(0, 60),
+    src,
     lang: langOf(raw.lang).id,
-    art: artOf(raw.art)?.id ?? '',
-    len: laengeOf(raw.len)?.id ?? '',
+    art: artIn(src, raw.art)?.id ?? '',
+    len: hasGroup(src, 'len') ? (laengeOf(raw.len)?.id ?? '') : '',
     sort: sortOf(raw.sort).id,
   };
 }
-export const START_FILTERS = filtersOf({ lang: START_LANG });
+export const START_FILTERS = filtersOf({ lang: START_LANG, src: START_SRC });
 
 /** Something chosen beyond the start (language and order do not count: they only change what the list shows first). */
 export const isFiltered = (f) => !!(cleanWords(f.q) || f.art || f.len);
@@ -93,13 +101,14 @@ export function wordsQuery(raw) {
   return w ? `(title:(${w}) OR creator:(${w}) OR description:(${w}))` : '';
 }
 
-/** The query for the archive. */
+/** The query for the archive (LibriVox, or Old Time Radio: all of it audio, English, no language filter). */
 export function catalogQuery(f) {
-  const parts = ['collection:librivoxaudio'];
-  if (f.lang !== 'all') parts.push(`language:${langOf(f.lang).id}`);
+  const otr = f.src === 'otr';
+  const parts = otr ? ['collection:oldtimeradio', 'mediatype:audio'] : ['collection:librivoxaudio'];
+  if (!otr && f.lang !== 'all') parts.push(`language:${langOf(f.lang).id}`);
   const w = wordsQuery(f.q);
   if (w) parts.push(w);
-  const a = artOf(f.art);
+  const a = artIn(otr ? 'otr' : 'librivox', f.art);
   if (a) parts.push(a.q);
   return parts.join(' AND ');
 }
@@ -135,7 +144,7 @@ export const coverUrl = (id) => `${ARCHIVE}/services/img/${encodeURIComponent(id
 export function chipsOf(f) {
   const out = [];
   if (cleanWords(f.q)) out.push({ key: 'q', text: f.q.trim() });
-  if (f.art) out.push({ key: 'art', name: artOf(f.art).name });
+  if (f.art) out.push({ key: 'art', name: artIn(f.src, f.art).name });
   if (f.len) out.push({ key: 'len', name: laengeOf(f.len).name });
   return out;
 }

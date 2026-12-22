@@ -112,6 +112,7 @@ export const KINDS = [
   { key: 'qmidday', label: 'Midday questions', hint: 'Every day at the time you set (13:00 at the start): the questions of the middle of the day, one tap each. Not on a day you already answered at noon.' },
   { key: 'meditation', label: 'Meditation reminder', hint: 'Every morning at the time you set (6:45 at the start): a quiet reminder to sit. Not on a day you already meditated.' },
   { key: 'medpuls', label: 'Meditation pulse reminder', hint: 'The morning after a meditation whose pulse is not in the app yet (7:30 at the start): the pulse of the watch can be looked at now. Only then, and never with a value in the message.' },
+  { key: 'tourfrage', label: 'Trip question', hint: 'The morning after the last day of a planned trip (at the time you set, 8:00 at the start): did you ride? One tap on Today. Only when you have not answered yet.' },
   { key: 'weekplan', label: 'Weekly plan reminder', hint: 'Every Sunday at the time you set (18:00 at the start): plan the next week. Not when it is planned already.' },
   { key: 'weigh', label: 'Weigh-in reminder', hint: 'Every Sunday at the time you set (8:00 at the start): step on the scale. Not when the last 7 days have a weight.' },
   { key: 'moment', label: 'Evening question', hint: 'Every day at the time you set (the app suggests it after 3 evenings): one tap, how was your day? Not on a day you already answered.' },
@@ -144,7 +145,7 @@ export const KINDS = [
  * (tests/push-groups.test.js); a fold lists its switches in the order of KINDS.
  */
 export const PUSH_GROUPS = [
-  { key: 'tour', label: 'Around the tour', keys: ['eve', 'shop', 'race', 'atlaswake', 'eat'] },
+  { key: 'tour', label: 'Around the tour', keys: ['eve', 'shop', 'race', 'atlaswake', 'eat', 'tourfrage'] },
   { key: 'weather', label: 'Weather and light', keys: ['weather', 'ice', 'wxwatch', 'dark', 'rainsoon', 'air', 'fog', 'night'] },
   { key: 'bike', label: 'Bikes and gear', keys: ['wetchain', 'wear', 'workshop', 'supply', 'lend'] },
   { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'qmorning', 'qmidday', 'meditation', 'medpuls', 'moment', 'weekplan', 'weigh', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv', 'best', 'bestweek'] },
@@ -169,6 +170,8 @@ export function pushOf(value) {
   kinds.bestweek = value?.on === true && value?.kinds?.bestweek !== false;
   // «Meditations-Puls» (Noah 21.12.2026 «4b»): the message about a new pulse is on from the start once push is on, and can be switched off
   kinds.medpuls = value?.on === true && value?.kinds?.medpuls !== false;
+  // «Bist du gefahren?» (Noah «1b» 21.12.2026): the morning after a planned trip is on from the start once push is on, and can be switched off
+  kinds.tourfrage = value?.on === true && value?.kinds?.tourfrage !== false;
   // Wetter-Wecker: single tours switched off (trip ids), everything is a suggestion
   const wxOff = (Array.isArray(value?.wxOff) ? value.wxOff : []).filter((x) => typeof x === 'string').slice(0, 200);
   // Idee A1: the morning message is on unless switched off (Noah «3a»)

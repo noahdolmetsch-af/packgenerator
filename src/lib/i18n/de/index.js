@@ -482,6 +482,7 @@ import hoerenradio from './hoeren-radio.js'; // «Hören» › Radio live (Noah 
 import hoerenbuecher from './hoeren-buecher.js'; // «Hören» › Hörbücher (Noah 19.12.2026)
 import hoerenmehr from './hoeren-mehr.js'; // «Hören»: mehr Folgen und Quellen (Noah 21.12.2026)
 import hoerenkatalog from './hoeren-katalog.js'; // «Hörbücher» als grosse Seite (Noah 21.12.2026 «1-5a»)
+import hoerenquellen from './hoeren-quellen.js'; // «Hörbücher» mit mehr Quellen (Noah 21.12.2026, Paket E)
 import hoerenvideos from './hoeren-videos.js'; // «Hören» › Videos (Noah 19.12.2026)
 import hoerenuebungen from './hoeren-uebungen.js'; // «Hören» › Übungen (Noah 19.12.2026)
 import hoerenoffline from './hoeren-offline.js'; // «Hören»: Für die Fahrt und Offline hören (Noah 20.12.2026)
@@ -1040,6 +1041,7 @@ const ORDERED = [
   hoerenbuecher,
   hoerenkatalog,
   hoerenmehr,
+  hoerenquellen,
   hoerenvideos,
   hoerenuebungen,
   hoerenoffline,
