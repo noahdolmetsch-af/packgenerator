@@ -1,6 +1,6 @@
 # Belag und Aufstiegsstufe bei der Technik
 
-PR folgt · 22.12.2026 · Auftrag: Baustein E «Quellen» der Tourenplanung, Noah 22.12.2026 Karte «a Ja, als Zeile bei Technik», Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2656 · 22.12.2026 · Auftrag: Baustein E «Quellen» der Tourenplanung, Noah 22.12.2026 Karte «a Ja, als Zeile bei Technik», Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - Im Kasten «Technik entlang der Tour» steht unter dem Streifen eine Zeile mit dem Belag, den die Wege in OpenStreetMap nennen (Asphalt oder Beton, Schotter, Erde/Gras/Sand, Fels, Pflaster), mit Anteilen und dem Anteil der Strecke, für den er eingetragen ist.
