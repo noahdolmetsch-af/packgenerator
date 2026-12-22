@@ -390,7 +390,7 @@
     const w = monthWx(trip.startDate);
     if (!w) return;
     wxMonthId = trip.id;
-    changeContext((t) => ({ wx: { ...(t.wx ?? {}), ...w, ...pctOf(t) }, wxFrom: 'month' }));
+    changeContext((t) => ({ wx: { ...(t.wx ?? {}), ...w, ...pctOf(t) }, wxFrom: 'month' }), { quiet: true });
   });
   // v0.21.0: a trip without a bike ends here (with a bike: on the way).
   // v0.67.0 «Übergänge 1» (U004, U013): before its last day it asks first (EndTripSheet); then the
@@ -571,13 +571,14 @@
    */
   // v0.27.0 (Noah 1a, PF03): { ctx: true } marks a change of the trip's context (hours, days, weather):
   // the line next to Undo then says what it did to the list ("Gel: 1 → 2").
-  async function change(fn, { ctx = false } = {}) {
+  async function change(fn, { ctx = false, quiet = false } = {}) {
     const id = trip.id;
     await db.transaction('rw', db.trips, async () => {
       const cur = await db.trips.get(id);
       if (!cur) return;
-      undo = [...undo.filter((u) => u.id === id).slice(-19), { id, before: structuredClone(cur), ...(ctx ? { ctx } : {}) }];
-      if (ctx) wxChange = { id, before: structuredClone(cur) };
+      // quiet: a default the app sets by itself (the weather of the month) is no change of the person: no Undo step, no line «Changed: …»
+      if (!quiet) undo = [...undo.filter((u) => u.id === id).slice(-19), { id, before: structuredClone(cur), ...(ctx ? { ctx } : {}) }];
+      if (ctx && !quiet) wxChange = { id, before: structuredClone(cur) };
       // Touren-Ideen 43: what leaves the list is remembered, the debrief asks if it was missing
       const next = fn(structuredClone(cur));
       await db.trips.update(id, touched({ ...next, ...leftOutPatch(cur, next) }));
@@ -978,13 +979,13 @@
   const homeQ = liveQuery(() => db.settings.get('homePlace'));
   // SN2x U6 «Für nächstes Mal» (answer 7 «immer nur wenn relevant»): the points of earlier debriefs that fit this trip
   const reminders = $derived(trip && !over && trip.status !== 'done' ? remindersFor(trip, { debriefs: $debriefsQ ?? [], trips: $tripsQ ?? [], sets: $setsQ?.value ?? null, place: trip.place ?? homeOf($homeQ?.value) ?? null }) : []);
-  const changeContext = (fn) => change((cur) => {
+  const changeContext = (fn, opts = {}) => change((cur) => {
     const patch0 = fn(cur);
     const dark = ridesIntoDark({ ...cur, ...patch0 }, cur.place ?? homeOf($homeQ?.value) ?? null);
     const patch = !!cur.dark === dark ? patch0 : { ...patch0, dark };
     const next = { ...cur, ...patch };
     return hasContext(next) ? { ...patch, ...applyContext(next, items, cur) } : patch;
-  }, { ctx: true });
+  }, { ctx: true, ...opts });
   // v0.47.1 (Noah d): a range set by hand is no longer "from the forecast" (or "like the last day ride").
   const setWx = (patch) => changeContext((t) => ({ wx: { min: t.wx?.min ?? null, max: t.wx?.max ?? null, rain: t.wx?.rain ?? 'none', ...patch }, wxFrom: null, wxTouched: true }));
   // v0.47.1 (Noah a): the chips of the trip band change one fact in place, through the same change logic
