@@ -59,7 +59,7 @@ export function packBadges(trip, trips, debriefs, tips = {}, items = []) {
     if (last && (last.d.missing ?? []).some((m) => m.itemId === id)) add(id, { key: 'missed', label: t('Missed last time'), text: t('You missed it on {trip}. Good that it is on.', { trip: last.t.title }), tone: '' });
     const lastOn = hist.find(({ t }) => (t.entries ?? []).some((e) => e.itemId === id));
     if (lastOn?.d.items?.[id] === 'broken') add(id, { key: 'broke', label: t('Broke last time'), text: t('It broke on {trip}. Repaired or replaced?', { trip: lastOn.t.title }), tone: 'warn' });
-    if (tips[id]) add(id, { key: 'tip', label: t('Tip'), text: tips[id].rule, tone: '' });
+    if (tips[id]) add(id, { key: 'tip', label: t('Tip'), text: tips[id].ruleDe || tips[id].rule, rule: tips[id].rule, ruleDe: tips[id].ruleDe || '', source: tips[id].source ?? '', tone: '' });
   }
   return out;
 }

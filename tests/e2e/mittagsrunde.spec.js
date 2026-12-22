@@ -91,6 +91,9 @@ test('the line on top of Heute names the open round, counts down, and the single
   const card = page.locator('[data-daycard] [data-round-part="midday"]');
   await card.locator('[data-step="8"]').click();
   await expect(line).toContainText('1 Frage wartet');
+  // the line is counted from the saved answer, the card moves on a moment later: a second tap before it shows «Frage 2 von 2» lands on the
+  // first question again and takes its answer away («the same number again takes it away»), so the line never goes (3 of 25 red under load, 22.12.)
+  await expect(card.locator('[data-evening-step]')).toHaveText('Frage 2 von 2');
   await card.locator('[data-step="8"]').click();
   await expect(line).toHaveCount(0);
   expect(errors).toEqual([]);

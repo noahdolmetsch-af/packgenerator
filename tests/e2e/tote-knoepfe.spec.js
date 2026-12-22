@@ -68,18 +68,32 @@ test('phone: a button scrolled into view is never under the head, the thumb bar 
   for (const h of ['#/gear?unused=1', '#/gear', '#/me/data']) {
     await page.goto(`./${h}`);
     await expect(page.locator('main button:visible').first()).toBeVisible();
+    // the page draws its lower parts after the first button (lazy blocks): measure when the height has stood still for 10 frames,
+    // a button that is only covered while the page still grows is not covered (Wackler 21.12., «Was du hier tun kannst»)
+    await page.evaluate(() => new Promise((done) => {
+      let last = -1, still = 0;
+      const tick = () => {
+        const h = document.documentElement.scrollHeight;
+        still = h === last ? still + 1 : 0;
+        last = h;
+        still >= 10 ? done() : requestAnimationFrame(tick);
+      };
+      tick();
+    }));
     const btns = page.locator('main :is(button, a.btn):visible');
     const covered = [];
     for (let i = 0; i < (await btns.count()); i++) {
       const b = btns.nth(i);
       if (await b.evaluate((el) => !!el.closest('[inert], [aria-hidden="true"]'))) continue;
       await b.scrollIntoViewIfNeeded();
-      const free = await b.evaluate((el) => {
+      // a bar that slides in or out while the scroll comes to rest needs a moment: ask until the point is free (a truly covered button stays covered)
+      const isFree = () => b.evaluate((el) => {
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) return true;
         const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         return !top || el.contains(top) || top.contains(el);
       });
+      const free = await expect.poll(isFree, { timeout: 2000 }).toBe(true).then(() => true, () => false);
       if (!free) covered.push((await b.textContent()).trim().slice(0, 40) || (await b.getAttribute('aria-label')));
     }
     expect(covered, `${h}: covered buttons`).toEqual([]);

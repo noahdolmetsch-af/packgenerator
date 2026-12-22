@@ -129,11 +129,23 @@ test('An own place by a tap on the live map, then the picture to share after the
   await expect(page.locator('[data-live-sheet]')).toHaveAttribute('data-live-sheet', 'peek');
   const map = page.locator('[data-live-full] .maplibregl-canvas').first();
   await expect(map).toBeVisible();
-  const box = await map.boundingBox();
-  const at = { x: box.x + box.width / 2, y: box.y + box.height / 3 };
-  // the sheet still slides down for a moment after it says «peek» (height transition): a tap on its way down hits the sheet, not the map
-  const onMap = () => page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.maplibregl-map'), at);
-  await expect.poll(onMap).toBe(true);
+  // the sheet still slides down for a moment after it says «peek» (height transition) and the map grows with it: a tap on its way hits the sheet or a bar, not the map.
+  // The point is taken again from the map's own box on every look (a box read once while the map was still small left the point under the top bar for good:
+  // «onMap» stayed false for 10 s in two PR runs, 22.12.2026)
+  let at = { x: 0, y: 0 };
+  const onMap = async () => {
+    const box = await map.boundingBox();
+    if (!box) return false;
+    at = { x: box.x + box.width / 2, y: box.y + box.height / 3 };
+    return page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.maplibregl-map'), at);
+  };
+  try {
+    await expect.poll(onMap).toBe(true);
+  } catch (e) {
+    // name what lies over the point, so the next red run shows the cause
+    const over = await page.evaluate(({ x, y }) => document.elementsFromPoint(x, y).slice(0, 4).map((el) => `${el.tagName}.${String(el.className).slice(0, 40)}`).join(' > '), at);
+    throw new Error(`the map point (${Math.round(at.x)}, ${Math.round(at.y)}) is covered by: ${over}\n${e.message}`);
+  }
   await page.mouse.click(at.x, at.y);
   const sheet = page.locator('dialog[open]');
   await expect(sheet.locator('[data-own-name]')).toBeVisible();

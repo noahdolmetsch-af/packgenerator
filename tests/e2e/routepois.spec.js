@@ -168,8 +168,9 @@ test('route card: a piece without an answer, the card names the km, and asks aga
     'pois.test_data_gtp_trip26',
   );
   await page.reload();
-  await expect(box.locator('[data-rp-partial]')).toHaveCount(0);
+  // first the card (the list of the saved answer stands there while the app asks again), then the line goes: «no line» alone is true before the card is drawn
   await expect(box.locator('.rp-list li')).toHaveCount(3);
+  await expect(box.locator('[data-rp-partial]')).toHaveCount(0);
   expect(asked).toBeGreaterThan(0);
   expect(seen.length).toBe(before);
 });

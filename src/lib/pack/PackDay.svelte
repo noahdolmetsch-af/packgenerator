@@ -42,6 +42,9 @@
   import { ops } from '../bedienung.svelte.js';
   import { axleLoad, axleSplit } from '../trips.js';
   import BagRoll from './BagRoll.svelte';
+  import { tipGroups, sourceText } from './tippgruppen.js'; // the same tip of imported lists once under the bag, not under every row (Klicktest 4.2)
+  import { canTranslate } from './uebersetzer.js';
+  import { translateTip } from './tippuebersetzen.js';
   import '../trip/trip.css';
   import { tickPop } from '../ui/rowout.js'; // «Bewegung» 4a: the tick of an item that was just packed pops once
 
@@ -238,9 +241,32 @@
   const photoSlot = $derived(Object.values(itemsById ?? {}).some((i) => i?.photo)); // «Teil per Foto»: a list with photos keeps one place per row
   const names = (s) => s.entries.filter((e) => !e.packed).map((e) => (itemsById[e.itemId] ? nameOf(itemsById[e.itemId]) : e.itemId) + ((e.qty || 1) > 1 ? ` × ${e.qty}` : '')).join(' · ');
   const iconOf = (key) => (key === 'body' ? UserRound : key === 'mounted' ? Bike : Briefcase);
-  const shownTips = $derived(new Set(Object.values(badges).flat().filter((b) => b.key === 'tip').map((b) => b.text)));
+  const shownTips = $derived(new Set(Object.values(badges).flat().filter((b) => b.key === 'tip').map((b) => b.rule ?? b.text)));
   const newLessons = $derived(lessons.filter((l) => !shownTips.has(l.rule)));
-  const hintOf = (id) => (badges[id] ?? []).map((b) => (b.key === 'tip' ? b.text : b.label)).join(' · ');
+  const shortName = (id) => (itemsById[id] ? nameOf(itemsById[id]) : id).replace(/\s*\([^)]*\)/g, '').trim();
+  // the tips said once under their bag: the same tip on two or more rows, or an English one that is not translated yet
+  const groupMap = $derived(Object.fromEntries(steps.map((s) => [s.key, tipGroups(s.entries, badges, shortName)])));
+  const hintOf = (id, key = null) => {
+    const skip = key ? new Set((groupMap[key] ?? []).map((g) => g.rule)) : null;
+    return (badges[id] ?? []).filter((b) => !(b.key === 'tip' && skip?.has(b.rule ?? b.text))).map((b) => (b.key === 'tip' ? b.text : b.label)).join(' · ');
+  };
+  let canTr = $state(false);
+  $effect(() => {
+    canTranslate().then((v) => (canTr = v));
+  });
+  let trBusy = $state('');
+  let trFailed = $state('');
+  async function translate(g) {
+    trBusy = g.rule;
+    trFailed = '';
+    try {
+      await translateTip(g.rule);
+    } catch {
+      trFailed = g.rule;
+    } finally {
+      trBusy = '';
+    }
+  }
   // v0.105.0 P5 (T6): the line under a bag in «Taschen»: «6 Teile · 3.4 kg».
   // Impeccable 18.10.2026 (Packen 3): the same calculation as «Gewicht nach Taschen» (touren.js weightByPlace:
   // gear without food and water); a bag with food or water says so: «2.5 kg mit Essen».
@@ -434,9 +460,9 @@
   {/if}
 {/snippet}
 
-{#snippet itemRow(s, e)}
+{#snippet itemRow(s, e, once = false)}
   {@const it = itemsById[e.itemId]}
-  {@const hint = hintOf(e.itemId)}
+  {@const hint = hintOf(e.itemId, once ? s.key : null)}
   <button type="button" class="it" aria-pressed={!!e.packed} disabled={fixed} onclick={(ev) => tick(s, e, ev)} use:swipeRight={() => tick(s, e)}>
     <span class="box" aria-hidden="true">{#if e.packed}<Check size={16} strokeWidth={2.5} />{/if}</span>
     <ItemThumb item={it} size={32} slot={photoSlot} />
@@ -602,10 +628,18 @@
                   <li class:in={e.packed} animate:flip={{ duration: still() ? 0 : 250, easing: cubicOut }}>
                     <!-- UI-Grundlagen (Gestaltungsregeln B §5.3): a quiet line over the packed rows once they have slid down -->
                     {#if e.packed && i > 0 && i === openOf(s) && ordered(s).slice(i).every((x) => x.packed)}<p class="donehead">{t('Already packed · {n}', { n: s.entries.length - i })}</p>{/if}
-                    {@render itemRow(s, e)}
+                    {@render itemRow(s, e, true)}
                   </li>
                 {/each}
               </ul>
+              {#each groupMap[s.key] ?? [] as g (g.rule)}
+                <div class="tipgrp" data-tip-group>
+                  <p class="tg-text">{g.text}</p>
+                  <p class="tg-meta">{#if g.source}{t('From {source}', { source: sourceText(g.source) })}{' · '}{/if}{t('For {names}', { names: g.names.join(', ') })}</p>
+                  {#if g.english && canTr}<button type="button" class="tp-link" disabled={trBusy === g.rule} onclick={() => translate(g)} data-tip-translate>{trBusy === g.rule ? t('Translating…') : t('To German')}</button>{/if}
+                  {#if trFailed === g.rule}<p class="tg-meta" role="status">{t('The translation did not work. The text stays in English.')}</p>{/if}
+                </div>
+              {/each}
               <div class="bagfoot">
                 {#if !done && !fixed}<button type="button" class="tp-link" onclick={() => wholeBag(s)}>{t('Whole bag packed')}</button>{:else}<span class="tp-muted tp-small packed-note" aria-hidden={status && note?.from === s.key ? 'true' : undefined}>{status && note?.from === s.key ? status : t('all in')}</span>{/if}
                 {#if canUndo && !fixed}<button type="button" class="tp-link" onclick={undo}><Undo2 size={16} aria-hidden="true" />{t('Undo')}</button>{/if}
@@ -789,6 +823,10 @@
   .donehead { margin: 0; padding: 10px 0 6px; border-top: 1px solid var(--line); font-size: var(--fs-small); color: var(--ink-3); }
   li:has(> .chg) { display: flex; align-items: center; }
   .chg { flex: none; padding: 0 0 0 12px; font-size: var(--fs-small); white-space: nowrap; }
+  .tipgrp { padding: 8px 14px; border-top: 1px solid var(--line); background: var(--paper-2); }
+  .tipgrp p { margin: 0; }
+  .tg-text { font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: break-word; }
+  .tg-meta { font-size: var(--fs-small); color: var(--ink-3); overflow-wrap: break-word; }
   .bagfoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; border-top: 1px solid var(--line); }
   .bagfoot .tp-link, .all .tp-link { font-size: var(--fs-small); }
   .all { display: flex; flex-wrap: wrap; gap: 0 16px; margin: -12px 0 0; }
