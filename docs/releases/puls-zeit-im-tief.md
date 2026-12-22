@@ -13,6 +13,7 @@ PR #2645 · 22.12.2026 · Auftrag: Noah «1b 2c 3a 4a 5a» (Thread «Meditations
 - Selbsterklärend, nichts überladen, nichts schlechter: eine Zahl im bestehenden Zahlenraster, eine Karte nur bei genug Daten, nichts über dem Inhalt.
 - «Nahe am Tiefpunkt» heisst höchstens 3 Schläge darüber; die Zahl wird aus der Kurve gerechnet (kein neues Datenfeld, ältere Sitzungen rechnen mit).
 - Beobachtung statt Wertung: kein «besser» oder «schlechter».
+- Kleine Reparatur dazu: Beim Live-Test von Schritt 3 hat die Seite bei langsamem Netz gelegentlich für dieselbe Sitzung zweimal gleichzeitig bei der Uhr nachgefragt. `loadMedPuls` teilt sich jetzt eine laufende Abfrage pro Sitzung (Test in `tests/medpuls.test.js`).
 
 ## Entscheide (eigene Datei `docs/decisions/puls-zeit-im-tief.md`)
 - 21.12.2026: Noah «4a».
