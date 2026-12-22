@@ -34,7 +34,7 @@ describe('Favoriten: zaehlen', () => {
       videos: [{ id: 'v-abc', title: 'Erfundenes Video', video: 'abcdefghijk' }],
       exfavs: ['box'],
     });
-    expect(favCounts(st)).toEqual({ saved: 1, shows: 1, books: 1, stations: 1, videos: 1, exercises: 1, all: 6 });
+    expect(favCounts(st)).toEqual({ saved: 1, shows: 1, books: 1, stations: 1, videos: 1, exercises: 1, bookmarks: 0, all: 6 });
     expect(favCounts(stateOf(null)).all).toBe(0);
   });
 });

@@ -4,10 +4,18 @@
    * length, the short text of the archive (who reads it), the chapters each to play on its own; in the foot «Listen» (from where you stopped)
    * and the star (on the shelf «My bookshelf»). The text and the chapters come from the Internet Archive on opening (buecher-api.js bookInfo).
    * With a tour within a week (idea 1, answer 4a) a line «For your tour …» with «Save for the tour» stands above the chapters (TourLaden).
+   * Its bookmarks (Hörbuch-Idee 3, Noah 22.12.2026 «Knopf im Player, Liste im Buch», schlaf.js) stand above the chapters: a tap plays from there,
+   * ⋯ deletes with Undo (lesezeichen-db.js removeBookmark, offerDone).
    * b: { id, title, author, min }; at: the chapter you are at (or 0); mine: starred; ride: { min, day } of the tour or null; onstar(b, on); onclose.
    */
   import { untrack } from 'svelte';
-  import { X, Play, Pause, Star, Loader, WifiOff } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
+  import { X, Play, Pause, Star, Loader, WifiOff, Bookmark } from '@lucide/svelte';
+  import { db } from '../db.js';
+  import ItemMenu from '../ui/ItemMenu.svelte';
+  import { HOEREN_KEY, stateOf } from './hoeren.js';
+  import { bookmarksOfBook } from './schlaf.js';
+  import { removeBookmark, markPlace } from './lesezeichen-db.js';
   import { t } from '../i18n.svelte.js';
   import { backClose } from '../ui/backclose.js';
   import Btn from '../ui/Btn.svelte';
@@ -45,6 +53,10 @@
     if (!info?.items.length) return;
     play(info.items[Math.min(Math.max(1, at || 1), info.items.length) - 1]);
   }
+  const stQ = liveQuery(async () => stateOf((await db.settings.get(HOEREN_KEY))?.value));
+  const marks = $derived($stQ ? bookmarksOfBook($stQ, b.id) : []);
+  // a bookmark plays its chapter from the list of the book (so the next chapter follows), else as it was kept
+  const playMark = (m) => play(info?.items.find((c) => c.chapter === m.e.chapter) ?? m.e, { at: m.t });
   const label = $derived(playing ? t('Pause') : on ? t('Go on') : at > 1 ? t('Go on at chapter {n}', { n: at }) : t('Listen'));
 </script>
 
@@ -59,6 +71,22 @@
     </div>
     <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
   </div>
+
+  {#if marks.length}
+    <h3 class="chh">{t('Bookmarks')}</h3>
+    <ul class="chs" data-book-marks>
+      {#each marks as m (`${m.e.id}-${m.at}`)}
+        <li data-book-mark={m.e.chapter}>
+          <button type="button" class="ch" onclick={() => playMark(m)} aria-label={t('Play from {place}', { place: markPlace(m) })} data-book-mark-play>
+            <Bookmark size={16} aria-hidden="true" />
+            <span class="ct">{m.e.title}</span>
+            <span class="num len">{markPlace(m)}</span>
+          </button>
+          <ItemMenu name={`${m.e.title} · ${markPlace(m)}`} verbs={{ remove: () => removeBookmark(m) }} />
+        </li>
+      {/each}
+    </ul>
+  {/if}
 
   {#if failed}
     <p class="quiet" role="alert" data-book-info-failed><WifiOff size={14} aria-hidden="true" /> {t('The chapters could not be loaded. Probably there is no connection.')}</p>

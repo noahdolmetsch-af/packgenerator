@@ -485,6 +485,7 @@ import hoerenmehr from './hoeren-mehr.js'; // «Hören»: mehr Folgen und Quelle
 import hoerenkatalog from './hoeren-katalog.js'; // «Hörbücher» als grosse Seite (Noah 21.12.2026 «1-5a»)
 import hoerenregal from './hoeren-regal.js'; // «Hörbücher»: Bücherregal mit drei Fächern (Noah 22.12.2026, Hörbuch-Idee 2)
 import hoerenfuerdich from './hoeren-fuerdich.js'; // «Hörbücher»: Regal «Für dich» und Tour-Regal nach dem Ort (Noah 22.12.2026, Hörbuch-Idee 4)
+import hoerenschlaf from './hoeren-schlaf.js'; // «Hören»: eingeschlafen und Lesezeichen (Noah 22.12.2026, Hörbuch-Idee 3)
 import hoerenquellen from './hoeren-quellen.js'; // «Hörbücher» mit mehr Quellen (Noah 21.12.2026, Paket E)
 import hoerenvideos from './hoeren-videos.js'; // «Hören» › Videos (Noah 19.12.2026)
 import hoerenuebungen from './hoeren-uebungen.js'; // «Hören» › Übungen (Noah 19.12.2026)
@@ -1047,6 +1048,7 @@ const ORDERED = [
   hoerenkatalog,
   hoerenregal,
   hoerenfuerdich,
+  hoerenschlaf,
   hoerenmehr,
   hoerenquellen,
   hoerenvideos,
