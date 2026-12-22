@@ -23,11 +23,8 @@ test('Gesamtgewicht in Stufen und Knopf Wiegen', async ({ page, context }, info)
   await page.goto('./#/pack');
   await page.reload();
   await expect(page.locator('.calm-pack')).toBeVisible();
-  // the fixture trip lies in the past (fixed): reopen it
-  await page.locator('.list-menu summary').click();
-  await page.locator('.tz2-reopen').click();
-  await page.locator('dialog[open] button.hi', { hasText: T('Reopen') }).click();
-  await expect(page.locator('.tz2-reopen')).toHaveCount(0);
+  // the fixture trip lies in the past but nobody said «Yes, I rode it» (Noah 21.12.2026): it stays planned, so it is not fixed and needs no reopening
+  await expect(page.locator('.trip-band .kline .tst')).toHaveAttribute('data-state', 'plan');
 
   const tot = page.locator('[data-total-weight]');
   await expect(tot).toBeVisible();

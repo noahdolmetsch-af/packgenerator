@@ -59,6 +59,7 @@
       <li><i class="k tsb"></i>{t('Form {n} (fitness – fatigue)', { n: signed(data.now.form) })}</li>
     </ul>
     <p class="sum num" data-form-sum>{t('Form {form} = fitness {fit} − fatigue {fat}', { form: signed(data.now.form), fit: num(data.now.fit), fat: num(data.now.fat) })}</p>
+    <p class="cap" data-form-unit>{t('The numbers are load points per day, averaged. Alone they say little; what counts is the gap between them.')}</p>
     <p class="cap">{t('Form above zero = rather rested, below zero = rather tired. Just to look at. Rides without a power meter count with Relative Effort from the heart rate.')}</p>
   </AnaCard>
 {/if}

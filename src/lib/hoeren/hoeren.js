@@ -7,7 +7,7 @@
  * Setting HOEREN_KEY (in the backup like every setting):
  *   { shelves: [{ id, name, terms: [word], lang: 'de'|'en'|'both', block: [word], genres: [genre], shows: [{ id, name }] }], marks: { [episode id]: { s, at, e? } }, off,
  *     favs: [{ id, name }], links: [{ id, name, url }], hideLinks: [id], stations: [{ id, name, url, home, info }], books: [{ id, title, author, min }] }
- *   (links and hideLinks: «Stöbern», stoebern.js; stations: «My stations», radio.js; books: «My audiobooks», buecher.js)
+ *   (links and hideLinks: «Stöbern», stoebern.js; stations: «My stations», radio.js; books: «My bookshelf», buecher.js and regal.js)
  * The episodes themselves are not kept in the backup: db.meta HOEREN_CACHE holds the last answers for a few hours (and offline).
  * Pure, tested in tests/hoeren.test.js.
  */
@@ -243,6 +243,48 @@ export function showFrom(results, showId) {
   if (!out.name) out.name = out.eps[0]?.show ?? '';
   out.eps.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   return out;
+}
+
+/**
+ * «Ältere Folgen» and fyyd (Noah 21.12.2026, answers «Dazu alle Folgen per RSS» and «Dazu fyyd»): an episode from our server's answer
+ * (api/_lib/podfeed.js: { id, title, date, min, audio, text }) as the page knows an episode. showId: the Apple number, or «fy<n>» for fyyd.
+ */
+export const FYYD_PREFIX = 'fy';
+export const isFyyd = (showId) => String(showId ?? '').startsWith(FYYD_PREFIX);
+export function serverEpisode(x, showId, show, link = '') {
+  const title = String(x?.title ?? '').trim();
+  const audio = audioUrl(x?.audio);
+  if (!x?.id || !title || !audio) return null;
+  const sid = String(showId);
+  return { id: `${sid}-${String(x.id).slice(0, 24)}`, showId: sid, show: String(show ?? '').slice(0, 100), title: title.slice(0, 200), min: Number(x.min) || 0, date: String(x.date ?? '').slice(0, 10), text: String(x.text ?? '').slice(0, 160), link: link || (isFyyd(sid) ? audio : `https://podcasts.apple.com/podcast/id${sid}`), audio, genres: [], src: 'own' };
+}
+
+/** The sound address without its query and in small letters: the same file in Apple's list and in the feed. */
+const soundKey = (u) => String(u ?? '').toLowerCase().replace(/^https?:\/\//, '').replace(/[?#].*$/, '');
+const titleKey = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** The episodes of a show plus the ones of its feed it does not have yet (same sound file or same title), newest first. → { eps, added } */
+export function withOlder(eps, more) {
+  const sounds = new Set(eps.map((e) => soundKey(e.audio)).filter(Boolean));
+  const titles = new Set(eps.map((e) => titleKey(e.title)));
+  const add = [];
+  for (const e of more ?? []) {
+    if (!e) continue;
+    const k = soundKey(e.audio);
+    const tk = titleKey(e.title);
+    if ((k && sounds.has(k)) || titles.has(tk)) continue;
+    sounds.add(k);
+    titles.add(tk);
+    add.push(e);
+  }
+  const all = [...eps, ...add].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  return { eps: all, added: add.length };
+}
+
+/** fyyd shows that Apple's answer does not have already (same name), behind Apple's. */
+export function plusFyyd(shows, fy) {
+  const names = new Set(shows.map((s) => titleKey(s.name)));
+  return [...shows, ...(fy ?? []).filter((s) => !names.has(titleKey(s.name)))];
 }
 
 /** «Mehr laden» under a topic: how many episodes it shows (3 at first, MORE_STEP more per tap). */

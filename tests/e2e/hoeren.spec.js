@@ -108,6 +108,75 @@ test.describe('Hoeren Seite und Heute-Zeile', () => {
     await expect(page.locator('[data-sendung] [data-sendung-empty]')).toBeVisible();
   });
 
+  test('Aeltere Folgen aus dem Feed und Sendungen von fyyd im Fenster', async () => {
+    // Apple lists 3 episodes of the show 778; its own feed (through our server) has 2 more, one of them double
+    const LOOK = /itunes\.apple\.com\/lookup/;
+    const SERVER = /packgen-three\.vercel\.app\/api\/lake\?action=(feed|fyyd)/;
+    const FIND = /itunes\.apple\.com\/search/;
+    const look = (route) => {
+      const id = new URL(route.request().url()).searchParams.get('id');
+      if (id !== '778') return route.fulfill({ json: { resultCount: 0, results: [] } });
+      const eps = Array.from({ length: 3 }, (_, i) => ({ ...ep(7800 + i, `Neue Folge ${i + 1}`, 'Feed-Sendung', 30, i + 1, 'Sports', TEXT), collectionId: 778 }));
+      return route.fulfill({ json: { resultCount: 4, results: [{ wrapperType: 'track', collectionId: 778, collectionName: 'Feed-Sendung', artistName: 'Test', feedUrl: 'https://feeds.example.test/778' }, ...eps] } });
+    };
+    const asked = [];
+    const server = (route) => {
+      const q = new URL(route.request().url()).searchParams;
+      asked.push(q.toString());
+      if (q.get('action') === 'feed') {
+        return route.fulfill({ json: { id: '778', name: 'Feed-Sendung', eps: [
+          { id: 'fdup', title: 'Neue Folge 1', date: '2026-01-01', min: 30, audio: 'https://audio.example.test/x.mp3', text: '' },
+          { id: 'f1', title: 'Alte Folge A', date: '2019-05-01', min: 40, audio: 'https://audio.example.test/a.mp3', text: '' },
+          { id: 'f2', title: 'Alte Folge B', date: '2018-05-01', min: 41, audio: 'https://audio.example.test/b.mp3', text: '' },
+        ] } });
+      }
+      if (q.get('q')) return route.fulfill({ json: { shows: [{ id: '12', name: 'Velo-Gespraeche', maker: 'Erfunden', art: '', lang: 'de', n: 3, url: '' }] } });
+      const page0 = q.get('page') === '0';
+      return route.fulfill({ json: { id: '12', name: 'Velo-Gespraeche', maker: 'Erfunden', art: '', n: 3, url: '', next: page0 ? 1 : null, eps: page0
+        ? [{ id: 'y1', title: 'fyyd Folge 1', date: '2025-02-01', min: 20, audio: 'https://audio.example.test/y1.mp3', text: '' }, { id: 'y2', title: 'fyyd Folge 2', date: '2025-01-01', min: 20, audio: 'https://audio.example.test/y2.mp3', text: '' }]
+        : [{ id: 'y3', title: 'fyyd Folge 3', date: '2024-01-01', min: 20, audio: 'https://audio.example.test/y3.mp3', text: '' }] } });
+    };
+    const find = (route) => {
+      const entity = new URL(route.request().url()).searchParams.get('entity');
+      if (entity === 'podcast') return route.fulfill({ json: { resultCount: 1, results: [{ wrapperType: 'track', collectionId: 778, collectionName: 'Feed-Sendung', artistName: 'Test' }] } });
+      return route.fulfill({ json: { resultCount: 0, results: [] } });
+    };
+    await page.route(LOOK, look);
+    await page.route(SERVER, server);
+    await page.route(FIND, find);
+    await page.goto('./#/hoeren');
+    await page.locator('[data-pod-q]').fill('Velo');
+    await page.locator('[data-pod-go]').click();
+    const res = page.locator('[data-pod-results]');
+    // Apple's show first, then the one only fyyd knows
+    await expect(res.locator('[data-pod-show]')).toHaveCount(2);
+    await expect(res.locator('[data-pod-show="fy12"]')).toContainText('fyyd');
+    await res.locator('[data-pod-show="778"]').click();
+    const sheet = page.locator('[data-sendung="778"]');
+    await expect(sheet.locator('[data-episode]')).toHaveCount(3);
+    await sheet.locator('[data-sendung-older]').click();
+    await expect(sheet.locator('[data-episode]')).toHaveCount(5);
+    await expect(sheet.locator('[data-episode]').last()).toContainText('Alte Folge B');
+    await expect(sheet.locator('[data-sendung-end]')).toBeVisible();
+    await expect(sheet.locator('[data-sendung-older]')).toHaveCount(0);
+    expect(asked).toContain('action=feed&id=778');
+    await sheet.locator('.vd-x').click();
+    // a show of fyyd: page by page, no favourite star (favourites are asked at Apple)
+    await res.locator('[data-pod-show="fy12"]').click();
+    const fy = page.locator('[data-sendung="fy12"]');
+    await expect(fy.locator('[data-episode]')).toHaveCount(2);
+    await expect(fy.locator('[data-sendung-fav]')).toHaveCount(0);
+    await expect(fy.locator('[data-episode-fav]')).toHaveCount(0);
+    await fy.locator('[data-sendung-older]').click();
+    await expect(fy.locator('[data-episode]')).toHaveCount(3);
+    await expect(fy.locator('[data-sendung-end]')).toBeVisible();
+    await fy.locator('.vd-x').click();
+    await page.locator('[data-pod-clear]').click();
+    await page.unroute(LOOK, look);
+    await page.unroute(SERVER, server);
+    await page.unroute(FIND, find);
+  });
+
   test('Themen-Fenster: Suchwoerter aendern, Thema vorschlagen, Heute-Zeile abwaehlen', async () => {
     await page.goto('./#/hoeren');
     await page.locator('[data-hoeren-manage]').click();

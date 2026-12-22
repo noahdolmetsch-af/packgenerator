@@ -6,6 +6,7 @@
  * reason, so the app can compare. Observation only. Pure; tests/ruhe.test.js.
  */
 import { ruheOf, KINDS } from './anlass.js';
+import { tiefOf } from '../flow/pulstief.js';
 
 /** The short templates that suit a reason first (ids of flowmed.js SEED_TEMPLATES_3). */
 export const PREFER = {
@@ -33,7 +34,7 @@ export function learned({ rec, sessions = [], pulse = [] } = {}) {
   const days = ruheOf(rec).days;
   const kindOf = new Map(days.map((d) => [d.day, d.kind]));
   const helpedOf = new Map(days.filter((d) => d.helped).map((d) => [d.day, d.helped]));
-  const dropBy = new Map((pulse ?? []).filter((r) => r?.id && Number.isFinite(r.pre) && Number.isFinite(r.low)).map((r) => [r.id, r.pre - r.low]));
+  const dropBy = new Map((pulse ?? []).filter((r) => r?.id && Number.isFinite(r.pre) && Number.isFinite(tiefOf(r))).map((r) => [r.id, r.pre - tiefOf(r)]));
   const out = new Map();
   for (const s of sessions ?? []) {
     const kind = kindOf.get(s?.day);

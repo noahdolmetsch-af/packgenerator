@@ -11,8 +11,9 @@
   import LineChart from '../../charts/LineChart.svelte';
   import { db } from '../../db.js';
   import { call } from '../../health.js';
+  import { tiefOf } from '../pulstief.js';
   import { readRows, withLow, overview, dropOf, dropBins, restingCompare, pendingSessions, loadMissing, autoEnsure, MAX_PER_RUN } from '../medpuls.js';
-  import { dropFactors, bestFactor, usualDrop, belowResting } from '../medpulsmuster.js';
+  import { dropFactors, bestFactor, usualDrop, belowResting, tiefCourse } from '../medpulsmuster.js';
   import { WORD } from '../../auswerten/normal.js';
   import { guidedOf } from '../../ruhe/gefuehrt.js';
   import { tplName, artName, moodLabel } from './words.js';
@@ -53,6 +54,21 @@
   };
   const binName = (factor, id) =>
     factor === 'exercise' ? exName(id) : factor === 'mood' ? moodLabel(id) : ({ short: t('under 6 h of sleep'), mid: t('6 h to 7 h 30 of sleep'), long: t('over 7 h 30 of sleep'), high: t('HRV above your middle'), low: t('HRV below your middle'), work: t('Monday to Friday'), free: t('Saturday and Sunday') })[id] ?? id;
+  // «Dein Tiefpunkt über die Zeit» (Noah 21.12.2026 «3a»): the quiet low point per week and, beside it, the minutes until calm
+  const course = $derived(tiefCourse(rows));
+  const weekName = (w) => t('Week of {day}', { day: dayShort(w.week) });
+  const courseCols = $derived((course?.weeks ?? []).map((w, i, l) => ({ key: w.week, x: i === 0 || i === l.length - 1 || i === Math.floor(l.length / 2) ? dayShort(w.week) : '' })));
+  const courseLow = $derived([{ key: 'low', color: 'var(--accent)', dots: true, v: (course?.weeks ?? []).map((w) => w.low) }]);
+  const courseCalm = $derived([{ key: 'calm', color: 'var(--ink-2)', dots: true, v: (course?.weeks ?? []).map((w) => w.calm) }]);
+  const courseRead = (i) => {
+    const w = course.weeks[i];
+    return { title: weekName(w), items: [{ label: t('Quiet low'), value: w.low == null ? '–' : String(one(w.low)), color: 'var(--accent)' }, { label: t('Sessions|pulse'), value: String(w.n) }] };
+  };
+  const calmRead = (i) => {
+    const w = course.weeks[i];
+    return { title: weekName(w), items: [{ label: t('Calm after'), value: w.calm == null ? '–' : t('{n} min', { n: one(w.calm) }), color: 'var(--ink-2)' }] };
+  };
+  const courseTable = $derived(course && { head: [t('Week|pulse'), t('Quiet low'), t('Calm after'), t('Sessions|pulse')], rows: [...course.weeks].reverse().map((w) => ({ key: w.week, cells: [weekName(w), w.low == null ? '–' : String(one(w.low)), w.calm == null ? '–' : t('{n} min', { n: one(w.calm) }), String(w.n)] })) });
   const pending = $derived(pendingSessions(sessions, rows, addDays(today, -SPAN), today));
 
   const href = (r) => `${base}/s/${encodeURIComponent(r.id)}`;
@@ -60,15 +76,15 @@
   const cols = $derived(shown.map((r, i) => ({ key: r.id, x: i === 0 || i === shown.length - 1 || i === Math.floor(shown.length / 2) ? dayShort(r.day) : '' })));
   const series = $derived([
     { key: 'pre', color: 'var(--ink-2)', dashed: true, v: shown.map((r) => r.pre) },
-    { key: 'low', color: 'var(--accent)', dots: true, v: shown.map((r) => r.low) },
+    { key: 'low', color: 'var(--accent)', dots: true, v: shown.map((r) => tiefOf(r)) },
   ]);
   const readout = (i) => {
     const r = shown[i];
-    return { title: dayWhen(r), items: [{ label: t('Lowest'), value: String(r.low), color: 'var(--accent)' }, { label: t('Before the start'), value: r.pre == null ? '–' : String(r.pre) }, { label: t('Length|pulse'), value: t('{n} min', { n: r.min ?? '–' }) }] };
+    return { title: dayWhen(r), items: [{ label: t('Quiet low'), value: String(tiefOf(r)), color: 'var(--accent)' }, { label: t('Before the start'), value: r.pre == null ? '–' : String(r.pre) }, { label: t('Length|pulse'), value: t('{n} min', { n: r.min ?? '–' }) }] };
   };
   const table = $derived({
-    head: [t('Session'), t('Before the start'), t('Lowest'), t('Drop|pulse'), t('After the end')],
-    rows: [...list].reverse().map((r) => ({ key: r.id, cells: [`${dayWhen(r)} · ${t('{n} min', { n: r.min ?? '–' })}`, r.pre == null ? '–' : String(r.pre), String(r.low), dropOf(r) == null ? '–' : String(dropOf(r)), r.post == null ? '–' : String(r.post)] })),
+    head: [t('Session'), t('Before the start'), t('Quiet low'), t('Drop|pulse'), t('After the end')],
+    rows: [...list].reverse().map((r) => ({ key: r.id, cells: [`${dayWhen(r)} · ${t('{n} min', { n: r.min ?? '–' })}`, r.pre == null ? '–' : String(r.pre), String(tiefOf(r)), dropOf(r) == null ? '–' : String(dropOf(r)), r.post == null ? '–' : String(r.post)] })),
   });
 
   // «Nachtragen» (Noah 21.12.2026 «3a»): opening the patterns brings the pulse of every session up to date once, with its progress; the button below stays for what the watch had not handed over
@@ -105,13 +121,24 @@
     <p class="sum" data-med-puls-uebersicht>
       <b>{tn(ov.n, '{n} session with pulse', '{n} sessions with pulse')}</b>
       {#if ov.pre != null}{' · '}{t('before the start Ø {n}', { n: ov.pre })}{/if}
-      {' · '}{t('lowest Ø {n}', { n: ov.low })}
+      {' · '}{t('quiet low Ø {n}', { n: ov.low })}
       {#if ov.drop != null}{' · '}{t('on average {n} beats lower', { n: one(ov.drop) })}{/if}
     </p>
-    <p class="sum">{t('Lowest of all: {n} on {when}', { n: ov.best.low, when: dayWhen(ov.best) })} <a href={href(ov.best)}>{t('Open')}</a></p>
+    <p class="sum">{t('Quietest low of all: {n} on {when}', { n: tiefOf(ov.best), when: dayWhen(ov.best) })} <a href={href(ov.best)}>{t('Open')}</a></p>
     <div class="card pad">
       <LineChart id="med-puls" {cols} {series} {readout} {table} maxTop={0} height={150} unit={t('beats per minute')} label={t('Lowest pulse of each session and the average before it')} hint={t('Point at a session for its numbers, tap it to open the session.')} onopen={(i) => (location.hash = href(shown[i]))} />
       <p class="legend"><span><i class="lg low"></i>{t('Lowest in the session')}</span><span><i class="lg pre"></i>{t('Average before the start')}</span></p>
+    </div>
+  {/if}
+
+  {#if course}
+    <div class="card pad" data-med-puls-verlauf>
+      <h3 class="h">{t('Your low point over time')}</h3>
+      <p class="hint">{t('Per week: the average quiet low point of your sessions, and below it the minutes until the pulse had calmed. Weeks without a session stay empty.')}</p>
+      <p class="cap">{t('Quiet low point')}</p>
+      <LineChart id="med-puls-verlauf" cols={courseCols} series={courseLow} readout={courseRead} table={courseTable} maxTop={0} height={130} unit={t('beats per minute')} label={t('Quiet low point of your sessions per week')} hint={t('Point at the line to see a week.')} />
+      <p class="cap">{t('Calm after (minutes)')}</p>
+      <LineChart id="med-puls-verlauf-ruhe" cols={courseCols} series={courseCalm} readout={calmRead} maxTop={0} height={90} unit={t('minutes|pulse')} label={t('Minutes until calm per week')} hint={t('Point at the line to see a week.')} />
     </div>
   {/if}
 
@@ -231,6 +258,12 @@
   .bins li small {
     color: var(--ink-2);
     font-size: var(--fs-tiny);
+  }
+  .cap {
+    margin: 8px 0 0;
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: 600;
   }
   .legend {
     display: flex;

@@ -20,16 +20,21 @@
   import { tabHref } from '../tabs.js';
   import { openTrip } from '../nav.js';
   import Btn from '../ui/Btn.svelte';
-  import { asksRide } from './fixed.js';
-  import { tz2, askReopen, answerRide } from './reopen.svelte.js';
+  import { asksRide, isUnconfirmed } from './fixed.js';
+  import { tz2, askReopen } from './reopen.svelte.js';
+  import FrageTour from './FrageTour.svelte';
 
   // quietPlan (Tour-Seite, Noah 24.11.2026 «1-5a»): the plan band «Alles bleibt änderbar» is not drawn (only while «Reopened … Undo» shows); its sentence moved into «Ready to go?»
   // line (Tour-Seite, Noah 24.11.2026 «1-5a»): a rated trip is one line «Bewertet · 28. Sept.   Rückblick ändern ›»
   let { trip, info, debrief = null, tab = 'plan', ontemplate = null, bike = true, quietPlan = false, line = false } = $props();
   const oneLine = $derived(line && info?.state === 'rated');
   const ICON = { plan: Pencil, done: Flag, rated: Star };
-  const Icon = $derived(ICON[info?.state]);
+  const Icon = $derived(ICON[ask || unconf ? 'done' : info?.state]);
   const ask = $derived(asksRide(info));
+  // after 14 days without an answer the app stops asking; the trip stays «not confirmed» and a single «Yes» is still possible (Noah «4b» 21.12.2026)
+  const unconf = $derived(isUnconfirmed(info));
+  // the question is a «done»-coloured band (flag) on every tab, the quiet plan line only on Plan
+  const kind = $derived(ask || unconf ? 'done' : info?.state);
   const day = (iso) => (iso ? new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : '');
   // the day it ended: «Tour beenden» or «Ja» (finished), else its last day
   const endedOn = $derived(day(typeof trip.finished === 'string' ? trip.finished : tripEnd(trip)));
@@ -39,7 +44,7 @@
   const canDebrief = $derived(!!trip.entries?.length && !trip.noDebrief);
   const undoHere = $derived(tz2.done?.id === trip.id ? tz2.done : null);
   // the plan band on Plan only (on the packing day it would only repeat itself); done and rated everywhere
-  const shown = $derived(!!Icon && !info.early && (info.state !== 'plan' || (tab === 'plan' && (!quietPlan || !!undoHere))));
+  const shown = $derived(!!Icon && !info.early && (info.state !== 'plan' || ask || unconf || (tab === 'plan' && (!quietPlan || !!undoHere))));
   let timer;
   $effect(() => {
     if (!undoHere) return;
@@ -47,10 +52,8 @@
     timer = setTimeout(() => (tz2.done = null), UNDO_MS);
     return () => clearTimeout(timer);
   });
-  async function answer(yes) {
-    const undo = await answerRide($state.snapshot(trip), yes);
-    if (undo) tz2.done = { id: trip.id, text: yes ? t('Saved: you rode it. The list is fixed now.') : bike ? t('Marked as not ridden.') : t('Marked as not gone.'), undo };
-  }
+  // the answer's Undo shows here, in the band of the trip (FrageTour.svelte); Heute and the list use the toast
+  const answered = (text, undo) => (tz2.done = { id: trip.id, text, undo });
   async function undo() {
     const u = tz2.done;
     tz2.done = null;
@@ -59,14 +62,17 @@
 </script>
 
 {#if shown}
-  <section class="stn {info.state}" class:one={info.state === 'plan' || oneLine} class:rline={oneLine} data-state={info.state} data-rated-line={oneLine ? '' : undefined} data-ask={ask ? '' : undefined} aria-labelledby="stn-h">
+  <section class="stn {kind}" class:one={(info.state === 'plan' && !ask && !unconf) || oneLine} class:rline={oneLine} data-state={kind} data-rated-line={oneLine ? '' : undefined} data-ask={ask ? '' : undefined} aria-labelledby="stn-h">
     <span class="ic" aria-hidden="true"><Icon size={22} fill={info.state === 'rated' ? 'currentColor' : 'none'} /></span>
     <div class="tx">
-      {#if info.state === 'plan'}
-        <h2 id="stn-h">{bike ? t('Everything stays changeable until you set off.') : t('Everything stays changeable until you leave.')}</h2>
-      {:else if ask}
+      {#if ask}
         <h2 id="stn-h">{bike ? t('Date passed. Did you ride?') : t('Date passed. Did you go?')}</h2>
-        <p>{bike ? t('«Yes» ends the trip and fixes its packing list, then the debrief comes. «Not ridden» takes it out of your trips.') : t('«Yes» ends the trip and fixes its packing list, then the debrief comes. «Did not happen» takes it out of your trips.')}</p>
+        <p>{bike ? t('«Yes» ends the trip and fixes its packing list, then the debrief comes. «Not ridden» takes it out of your trips.') : t('«Yes» ends the trip and fixes its packing list, then the debrief comes. «Did not happen» takes it out of your trips.')} {t('Until you answer, it does not count as ridden.')}</p>
+      {:else if unconf}
+        <h2 id="stn-h">{bike ? t('Not confirmed: did you ride this trip?') : t('Not confirmed: did this happen?')}</h2>
+        <p>{t('The date passed more than two weeks ago, so the app stopped asking. It does not count as ridden. One tap on «Yes» puts it right.')}</p>
+      {:else if info.state === 'plan'}
+        <h2 id="stn-h">{bike ? t('Everything stays changeable until you set off.') : t('Everything stays changeable until you leave.')}</h2>
       {:else if info.state === 'done'}
         <h2 id="stn-h">{bike ? t('Completed on {date}: this is how you rode.', { date: endedOn }) : t('Completed on {date}: this is how it went.', { date: endedOn })}</h2>
         <p>{t('The packing list is fixed now.')}{#if canDebrief}{' '}{t('A debrief takes 2 minutes and improves the next trip.')}{/if}</p>
@@ -79,11 +85,10 @@
       {#if undoHere}<p class="und" role="status"><span>{undoHere.text}</span> <button type="button" class="tp-link" onclick={undo}><Undo2 size={16} aria-hidden="true" />{t('Undo')}</button></p>{/if}
     </div>
     <div class="rowacts">
-      {#if info.state === 'plan'}
+      {#if ask || unconf}
+        <FrageTour {trip} {bike} onanswered={answered} />
+      {:else if info.state === 'plan'}
         {#if ontemplate}<button type="button" class="btn btn-link tpl" onclick={ontemplate}>{t('Save as template')}</button>{/if}
-      {:else if ask}
-        <Btn label={t('Yes|rode')} onclick={() => answer(true)} />
-        <Btn label={bike ? t('Not ridden|answer') : t('Did not happen')} onclick={() => answer(false)} />
       {:else if info.state === 'done'}
         {#if canDebrief && tab !== 'debrief'}<Btn label={t('Fill in the debrief')} href={debriefHref} onclick={() => openTrip(trip.id)} />{/if}
         <Btn label={t('Reopen')} onclick={() => askReopen(trip)} />

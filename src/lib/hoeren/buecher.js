@@ -7,11 +7,15 @@
  * - A book opens to its chapters; «Listen» starts where you stopped (the chapter, and in it the place, as with an episode); at the end of a chapter
  *   the next one starts by itself.
  * - «My audiobooks»: books you starred, in the setting `hoeren` (field `books`, in the backup). The chapter you are at stays on this device
- *   (db.meta BOOKPOS_KEY, like the place in an episode).
+ *   (db.meta BOOKPOS_KEY, like the place in an episode). Since 22.12.2026 they stand on the shelf in three compartments (regal.js), a heard
+ *   book keeps its heard part (shelf, day, thumb).
  */
+
+import { shelfPart, MAX_SHELF } from './regal.js';
 
 export const ARCHIVE = 'https://archive.org';
 export const BOOKPOS_KEY = 'hoeren.bookpos';
+
 export const MAX_BOOKS = 60;
 
 /** A search word as a safe part of the query: letters (also umlauts), digits and spaces only, at most 6 words. */
@@ -73,6 +77,12 @@ export function secondsOf(len) {
   return p.length > 1 && p.every(Number.isFinite) ? p.reduce((a, n) => a * 60 + n, 0) : 0;
 }
 
+export const MAX_CHAPTERS = 500; // a collection of the archive can hold thousands of recordings: the list shows the first 500
+
+/** «Dragnet_49-06-10_ep002_Homicide.mp3» → «Dragnet 49-06-10 ep002 Homicide» (recordings without a title of their own). */
+export const nameOfFile = (name) =>
+  plain(String(name ?? '').split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/_64kb$/i, '').replace(/[_]+/g, ' '), 120);
+
 /**
  * The chapters of a book from the archive's metadata: the 64 kbit MP3 files (the ones LibriVox makes for listening), in the order of their
  * track number or name; title and length of each. Falls back to any MP3 when a book has no 64 kbit files.
@@ -80,13 +90,20 @@ export function secondsOf(len) {
 export function chaptersFrom(meta) {
   const files = Array.isArray(meta?.files) ? meta.files : [];
   let mp3 = files.filter((f) => /_64kb\.mp3$/i.test(f?.name ?? ''));
-  if (!mp3.length) mp3 = files.filter((f) => /\.mp3$/i.test(f?.name ?? ''));
+  const own = !mp3.length; // not LibriVox's 64 kbit files: the names of the files tell more than the numbers
+  if (own) {
+    mp3 = files.filter((f) => /\.mp3$/i.test(f?.name ?? ''));
+    // shows of the archive often hold the original and smaller copies of each recording: only the originals then
+    const originals = mp3.filter((f) => f.source === 'original');
+    if (originals.length) mp3 = originals;
+  }
   const id = String(meta?.metadata?.identifier ?? '');
   const track = (f) => Number.parseInt(String(f.track ?? '').split('/')[0], 10);
   return mp3
     .map((f) => ({ f, n: track(f) }))
     .sort((a, b) => (Number.isFinite(a.n) && Number.isFinite(b.n) ? a.n - b.n : 0) || a.f.name.localeCompare(b.f.name, 'en', { numeric: true }))
-    .map(({ f }, i) => ({ n: i + 1, title: plain(f.title, 120) || `${i + 1}`, sec: secondsOf(f.length), url: id ? fileUrl(id, f.name) : '' }))
+    .slice(0, MAX_CHAPTERS)
+    .map(({ f }, i) => ({ n: i + 1, title: plain(f.title, 120) || (own ? nameOfFile(f.name) : '') || `${i + 1}`, sec: secondsOf(f.length), url: id ? fileUrl(id, f.name) : '' }))
     .filter((c) => c.url);
 }
 
@@ -128,14 +145,14 @@ export function booksOf(raw) {
   const out = [];
   for (const x of Array.isArray(raw?.books) ? raw.books : []) {
     const b = bookFrom({ identifier: x?.id, title: x?.title, creator: x?.author });
-    if (b && !out.some((y) => y.id === b.id)) out.push({ ...b, min: Number(x?.min) || 0 });
+    if (b && !out.some((y) => y.id === b.id)) out.push({ ...b, min: Number(x?.min) || 0, ...shelfPart(x) });
   }
-  return { books: out.slice(0, MAX_BOOKS) };
+  return { books: out.slice(0, MAX_SHELF) };
 }
 export const isMyBook = (st, id) => (st.books ?? []).some((b) => b.id === id);
 export function withBook(st, b, on) {
   const rest = (st.books ?? []).filter((x) => x.id !== b.id);
-  return { ...st, books: on ? [{ id: b.id, title: b.title, author: b.author ?? '', min: b.min ?? 0 }, ...rest].slice(0, MAX_BOOKS) : rest };
+  return { ...st, books: on ? [{ id: b.id, title: b.title, author: b.author ?? '', min: b.min ?? 0 }, ...rest].slice(0, MAX_SHELF) : rest };
 }
 
 /** «7 h 21 min» / «45 min» (empty when unknown). */
