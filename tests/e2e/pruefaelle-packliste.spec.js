@@ -929,6 +929,8 @@ test('PF15: core screens at 320 and 390 px, keyboard, labels and status texts', 
   await page.keyboard.press('Escape');
   await rec.check('keyboard: Escape closes it', () => expect(page.getByRole('dialog', { name: T('New') })).toBeHidden({ timeout: 2000 }));
   // Status texts are announced (role=status) after an action.
+  // «New» closed with Escape takes its history step back a moment later: an address typed before that is undone (the page stays on Heute, 90 s wait)
+  await expect.poll(() => page.evaluate(() => history.state?.pgDialog ?? null)).toBeNull();
   await page.goto('./#/pack');
   await page.getByRole('button', { name: T('Add material') }).filter({ visible: true }).first().click();
   const add = page.getByRole('dialog', { name: T('Add material') });

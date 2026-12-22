@@ -227,7 +227,7 @@ test('Zahlen-Waechter: Touren zaehlen wartet-auf-Rueckblick und bewertet ueberal
   const rated = debriefs.find((d) => d.status === 'done' && trips.some((x) => x.id === d.tripId));
   expect(model, 'der Datensatz hat eine geplante Tour mit Datum in der Vergangenheit').toBeTruthy();
   expect(rated, 'der Datensatz hat einen bewerteten Rückblick').toBeTruthy();
-  const copy = (src, id, title, daysAgo) => ({ ...src, id, title, startDate: addDays(today, -daysAgo), days: 1, entries: [], reopened: false });
+  const copy = (src, id, title, daysAgo) => ({ ...src, id, title, startDate: addDays(today, -daysAgo), days: 1, entries: [], reopened: false, finished: addDays(today, -daysAgo) });
   const recent = [20, 35, 50].map((n, i) => copy(model, `${P}test_tour_${i}`, `${P}Test ${i + 1}`, n));
   const oldOpen = copy(model, `${P}test_alt_offen`, `${P}Test alt offen`, 400);
   const oldRated = copy(trips.find((x) => x.id === rated.tripId), `${P}test_alt_bewertet`, `${P}Test alt bewertet`, 420);
