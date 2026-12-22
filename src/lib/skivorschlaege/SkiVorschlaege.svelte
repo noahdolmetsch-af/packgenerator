@@ -36,6 +36,7 @@
   import Tourenblatt from './blatt/Tourenblatt.svelte'; // everything the free sources know about the route (Noah 19.12.2026)
   import { preload } from './blatt/lade.js';
   import LinkRow from '../ui/LinkRow.svelte';
+  import FlugKnopf from '../flug/FlugKnopf.svelte'; // the 3D flight over the route
   import { HUT_URL } from '../sk/links.js';
   import HomePlaceSheet from '../ich/HomePlaceSheet.svelte';
   import { lawinenLinks } from './lawinenlinks.js';
@@ -425,6 +426,7 @@
     <h2 id="sv-up" class="sh">{t('The climb')}</h2>
     <AnstiegProfil line={r.line} sac={r.hm} />
     <SkiSteil line={r.line} />
+    <LinkRow><FlugKnopf line={r.line} name={shortName(r.peak)} ski /></LinkRow>
   </section>
   <Tourenblatt {r} {hText} sunText={sn ? t('Sun {a} to {b}', { a: sn.rise, b: sn.set }) : ''}
     zeitSub={[t('about {t}', { t: hText(r.min) }), sn ? t('Sun {a} to {b}', { a: sn.rise, b: sn.set }) : ''].filter(Boolean).join(' · ')}

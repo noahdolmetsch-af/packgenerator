@@ -7,9 +7,9 @@
    * «Save to phone» in the «…» (Noah 20.12.2026 «Offline hören»): keeps the episode on this phone for a ride without the internet (offline.js); a kept one
    * says so in its line and the «…» takes it off again (with Undo).
    * e: the episode (hoeren.js episodeFrom); mark: 'saved' | 'heard' | 'hidden' | undefined; today: 'YYYY-MM-DD'; onmark(e, mark | null); fav: is its show a favourite; onfav(e, on);
-   * kept: is it on this phone.
+   * kept: is it on this phone; onshow(e): «All episodes of the show» in the «…» opens the show's window (Noah 21.12.2026, SendungSheet).
    */
-  import { Headphones, ExternalLink, Bookmark, BookmarkCheck, Check, EyeOff, Play, Pause, Star, Download, Smartphone, ListPlus, ListCheck } from '@lucide/svelte';
+  import { List, Headphones, ExternalLink, Bookmark, BookmarkCheck, Check, EyeOff, Play, Pause, Star, Download, Smartphone, ListPlus, ListCheck } from '@lucide/svelte';
   import Btn from '../ui/Btn.svelte';
   import MoreActions from '../ui/MoreActions.svelte';
   import { t, tn } from '../i18n.svelte.js';
@@ -21,7 +21,7 @@
   import { keepOffline, dropOffline, restoreOffline, canKeep } from './offline.js';
   import { offerDone } from '../ui/rename.svelte.js';
 
-  let { e, mark = undefined, today, onmark, fav = false, onfav = undefined, kept = false } = $props();
+  let { e, mark = undefined, today, onmark, fav = false, onfav = undefined, kept = false, onshow = undefined } = $props();
   let saving = $state(-1); // -1: not saving; else the share 0…1
   let note = $state('');
   async function keep() {
@@ -74,6 +74,7 @@
       actions={[
         // «Als Nächstes» (Noah 20.12.2026 «4a»)
         ...(nextQ ? [inNext ? { name: t('In «Next up»'), explain: t('Takes it out of «Next up»'), icon: ListCheck, run: () => toggleNext(nextQ), current: true } : { name: t('Next up|add'), explain: t('Puts it at the end of «Next up»'), icon: ListPlus, run: () => toggleNext(nextQ) }] : []),
+        ...(onshow && e.showId ? [{ name: t('All episodes of the show'), explain: t('Opens «{what}» with all its episodes', { what: e.show }), icon: List, run: () => onshow(e) }] : []),
         ...(e.audio ? [{ name: t('Podcast app'), explain: t('Opens the episode in your podcast app'), icon: ExternalLink, run: () => globalThis.open(e.link, '_blank', 'noopener,noreferrer') }] : []),
         ...(e.audio && kept ? [{ name: t('On this phone'), explain: t('Takes it off this phone again'), icon: Smartphone, run: unkeep, current: true }] : []),
         ...(e.audio && !kept && saving < 0 && canKeep() ? [{ name: t('Save to phone'), explain: t('Keeps it on this phone, to listen without the internet'), icon: Download, run: keep }] : []),
