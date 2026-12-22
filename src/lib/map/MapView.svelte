@@ -10,6 +10,7 @@
    * - line: [[lat, lon]] the route; segments: [{ line, i, name }] or a FeatureCollection (coloured sectors).
    * - stretches: [{ line, tone: 'night' | 'snow' | 'lies' }] wide bands under the route.
    * - points: [{ id, lat, lon, kind, name, minZoom? }] circles coloured per kind, names from zoom 13.
+   *   clusterBelow (a zoom, 0 = off): under it near points are one circle with their number; a tap zooms in.
    * - cursor: { lat, lon } the marker of the profile; me: { lat, lon, acc } your position (live map).
    * - arrows: [{ lat, lon, deg, label }] wind arrows; overlays: [{ id, url, maxzoom, opacity, attribution }].
    * - toggles: [{ key, label }] layer switches shown under the map, shown (bindable) { key: bool }.
@@ -42,6 +43,7 @@
     segments = null,
     stretches = [],
     points = [],
+    clusterBelow = 0,
     cursor = null,
     me = null,
     arrows = [],
@@ -186,10 +188,10 @@
     if (!map || !symImgs) return;
     for (const [id, data] of Object.entries(symImgs)) if (!map.hasImage(id)) map.addImage(id, data, { pixelRatio: 2 });
   }
-  function src(id, data) {
+  function src(id, data, more = {}) {
     const s = map.getSource(id);
     if (s) s.setData(data);
-    else map.addSource(id, { type: 'geojson', data });
+    else map.addSource(id, { type: 'geojson', data, ...more });
   }
   function layer(spec) {
     if (!map.getLayer(spec.id)) map.addLayer(spec);
@@ -226,7 +228,7 @@
     layer({ id: 'way-open', type: 'line', source: 'way', paint: { 'line-color': ['coalesce', ['get', 'colour'], colours['--l3']], 'line-width': 6 }, layout: { 'line-cap': 'round', 'line-join': 'round' } });
     layer({ id: 'way-done-line', type: 'line', source: 'way-done', paint: { 'line-color': colours['--ink'], 'line-width': 6, 'line-opacity': 0.4 }, layout: { 'line-cap': 'round', 'line-join': 'round' } });
     layer({ id: 'way-arrows', type: 'symbol', source: 'way', layout: { 'symbol-placement': 'line', 'symbol-spacing': 70, 'icon-image': 'way-arrow', 'icon-size': 0.28, 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
-    src('pts', empty);
+    src('pts', empty, clusterBelow > 0 ? { cluster: true, clusterMaxZoom: clusterBelow - 1, clusterRadius: 44 } : {});
     src('cursor', empty);
     src('me', empty);
     if (symImgs) addSymbols();
@@ -258,7 +260,7 @@
 
   function syncPoints() {
     const steps = zoomSteps(points);
-    const want = new Set([...steps.map((z) => `pts-z${z}`), 'pts-label']);
+    const want = new Set([...steps.map((z) => `pts-z${z}`), 'pts-label', 'pts-cluster', 'pts-cluster-n']);
     for (const l of map.getStyle()?.layers ?? []) if (l.id.startsWith('pts-') && !want.has(l.id)) map.removeLayer(l.id);
     src('pts', pointsGeo(points));
     const colour = kindColourExpr(colours);
@@ -302,6 +304,26 @@
       layout: { 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 12, 'text-offset': [0, 1.4], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 10 },
       paint: { 'text-color': colours['--ink'], 'text-halo-color': colours['--paper'], 'text-halo-width': 1.5 },
     });
+    if (clusterBelow > 0) {
+      // under the zoom where single stops are readable, near ones are one circle with their number (Noah 22.12.2026 «12»)
+      layer({
+        id: 'pts-cluster',
+        type: 'circle',
+        source: 'pts',
+        maxzoom: clusterBelow,
+        filter: ['has', 'point_count'],
+        paint: { 'circle-color': colours['--ink'], 'circle-radius': ['step', ['get', 'point_count'], 13, 10, 15, 50, 18], 'circle-stroke-color': colours['--paper'], 'circle-stroke-width': 2 },
+      });
+      layer({
+        id: 'pts-cluster-n',
+        type: 'symbol',
+        source: 'pts',
+        maxzoom: clusterBelow,
+        filter: ['has', 'point_count'],
+        layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': FONT, 'text-size': 12, 'text-allow-overlap': true, 'text-ignore-placement': true },
+        paint: { 'text-color': colours['--paper'] },
+      });
+    }
     // the cursor and your position stay on top
     for (const id of ['cursor-dot', 'me-acc', 'me-dot', 'me-arrow']) if (map.getLayer(id)) map.moveLayer(id);
   }
@@ -468,6 +490,13 @@
           onmove?.({ s: mb.getSouth(), w: mb.getWest(), n: mb.getNorth(), e: mb.getEast() });
         });
         map.on('error', (e) => console.warn('map', e?.error?.message ?? e));
+        // how many stop circles with a number are drawn now (tests read it)
+        map.on('idle', () => {
+          if (!clusterBelow || !map.getLayer('pts-cluster')) return;
+          const found = map.queryRenderedFeatures({ layers: ['pts-cluster'] });
+          el?.setAttribute('data-map-clusters', String(found.length));
+          el?.setAttribute('data-map-cluster-sizes', found.map((f) => f.properties.point_count).join(' '));
+        });
         let viewTimer = null;
         map.on('moveend', (e) => {
           // the view as an attribute (tests read it): zoom and centre
@@ -490,6 +519,8 @@
           if (g2.key !== active) newStyle(g2);
         });
         map.on('click', (e) => {
+          const cl = !adding && map.getLayer('pts-cluster') ? map.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], { layers: ['pts-cluster'] })[0] : null;
+          if (cl) return map.easeTo({ center: cl.geometry.coordinates, zoom: Math.min(clusterBelow, map.getZoom() + 2) });
           const ids = (map.getStyle()?.layers ?? []).filter((l) => l.id.startsWith('pts-z')).map((l) => l.id);
           const r = 10;
           const hit = !adding && ids.length ? map.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ids })[0] : null;
