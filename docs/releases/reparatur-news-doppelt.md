@@ -1,6 +1,6 @@
 # Reparatur: eine News-Datei statt zwei für Vergleich und Wunschtag
 
-PR folgt · 22.12.2026 · Auftrag: Noahs Regel «Reparatur von main geht vor»
+PR 2660 · 22.12.2026 · Auftrag: Noahs Regel «Reparatur von main geht vor»
 
 ## Was ist neu
 - «Was ist neu» nennt Tourenvergleich und Wetter am Wunschtag in einem Eintrag. Beides ist inhaltlich schon online; der Deploy von main war nur wegen der doppelten Versionsnummer rot.
