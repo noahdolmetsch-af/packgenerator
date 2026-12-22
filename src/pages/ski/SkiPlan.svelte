@@ -21,6 +21,7 @@
   import Empty from '../../lib/ui/Empty.svelte';
   import DateInput from '../../lib/ui/DateInput.svelte';
   import LinkRow from '../../lib/ui/LinkRow.svelte';
+  import FlugKnopf from '../../lib/flug/FlugKnopf.svelte'; // the 3D flight over the route
   import SkiMorgen from '../../lib/ski/SkiMorgen.svelte'; // «Dein Morgen» with «Fill in the times» (Noah 19.12.2026 «1-5a», Frage 5)
   import KlappZeile from '../../lib/ui/KlappZeile.svelte';
   import SkiZug from '../../lib/ski/SkiZug.svelte'; // the timetable to the start and back
@@ -98,6 +99,7 @@
           <section class="surf sk-pad box" aria-labelledby="st-h" data-plan="steep">
             <h2 id="st-h" class="sk-title">{t('Steepness of the route')}</h2>
             <SkiSteil line={routeLine} />
+            <LinkRow><FlugKnopf line={routeLine} name={trip.ski?.peak?.trim() || trip.title} ski /></LinkRow>
           </section>
           <SkiZone {trip} {plan} line={routeLine} />
           <SkiOffline {trip} line={routeLine} />

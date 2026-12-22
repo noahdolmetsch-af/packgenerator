@@ -43,6 +43,21 @@ const day = (offset) => {
 };
 const ep = (id, title) => ({ wrapperType: 'podcastEpisode', kind: 'podcast-episode', trackId: id, trackName: title, collectionId: 4001, collectionName: 'Klangsendung', trackTimeMillis: 40 * 60000, releaseDate: day(1), genres: [{ name: 'Sports' }], description: 'Eine erfundene Folge über Training und Erholung im Winter.', episodeUrl: `https://audio.example.test/${id}.wav` });
 
+// the kinds of the stored list «Als Nächstes» (db.settings «hoeren.queue»), in order
+const storedKinds = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((ok) => {
+        const q = indexedDB.open('pack-generator');
+        q.onerror = () => ok(null);
+        q.onsuccess = () => {
+          const r = q.result.transaction('settings').objectStore('settings').get('hoeren.queue');
+          r.onsuccess = () => ok((r.result?.value ?? []).map((x) => x.kind));
+          r.onerror = () => ok(null);
+        };
+      }),
+  );
+
 test.describe('Hoeren Als Naechstes', () => {
   let page;
   let context;
@@ -83,6 +98,8 @@ test.describe('Hoeren Als Naechstes', () => {
     await rows.nth(1).locator('button.dots').click();
     await page.getByRole('menuitem', { name: /Ganz nach oben/ }).click();
     await expect(rows.first()).toHaveAttribute('data-next-row', 'ep');
+    // the new order is written to the device before the new start (the card changes first, the write follows a moment later)
+    await expect.poll(() => storedKinds(page)).toEqual(['ep', 'exercise']);
     // the list stays after a new start
     await page.reload();
     await expect(rows).toHaveCount(2);

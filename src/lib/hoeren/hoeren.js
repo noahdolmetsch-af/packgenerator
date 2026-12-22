@@ -213,6 +213,41 @@ export function episodeFrom(x, src = 'search') {
   return { id, showId, show: String(x.collectionName ?? ''), title: String(x.trackName).trim(), min, date: String(x.releaseDate ?? '').slice(0, 10), text: cleanText(x.description), link: episodeLink(showId, id), audio: audioUrl(x.episodeUrl), genres, src };
 }
 
+/** The cover of a show from the directory (https only), or ''. */
+export const artOf = (x) => {
+  const s = String(x?.artworkUrl600 ?? x?.artworkUrl100 ?? '');
+  return /^https:\/\/[\w.-]+\.mzstatic\.com\//.test(s) ? s : '';
+};
+
+/**
+ * «Mehr Folgen» (Noah 21.12.2026, answer c): one show with all the episodes the directory lists (up to SHOW_ALL, newest first).
+ * → { id, name, maker, art, feed, eps } (feed: the show's own feed address, for its older episodes later).
+ */
+export const SHOW_ALL = 200;
+export function showFrom(results, showId) {
+  const id = String(showId ?? '');
+  const out = { id, name: '', maker: '', art: '', feed: '', eps: [] };
+  const seen = new Set();
+  for (const x of Array.isArray(results) ? results : []) {
+    if (String(x?.collectionId ?? '') !== id) continue;
+    if (x.wrapperType === 'track') {
+      out.name = String(x.collectionName ?? '').slice(0, 100);
+      out.maker = String(x.artistName ?? '').slice(0, 100);
+      out.art = artOf(x);
+      out.feed = /^https?:\/\//.test(String(x.feedUrl ?? '')) ? String(x.feedUrl) : '';
+    } else if (x.wrapperType === 'podcastEpisode') {
+      const e = episodeFrom(x, 'own');
+      if (e && !seen.has(e.id)) (seen.add(e.id), out.eps.push(e));
+    }
+  }
+  if (!out.name) out.name = out.eps[0]?.show ?? '';
+  out.eps.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  return out;
+}
+
+/** «Mehr laden» under a topic: how many episodes it shows (3 at first, MORE_STEP more per tap). */
+export const MORE_STEP = 5;
+
 /** The answer of a lookup of shows, grouped: { [showId]: { name, eps: [episode] } } */
 export function groupLookup(results) {
   const out = {};
