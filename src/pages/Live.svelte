@@ -1535,6 +1535,7 @@
             prefsKey="live"
             line={route?.line ?? []}
             points={allPoints}
+            clusterBelow={14}
             me={meOnMap}
             cursor={profileSpot}
             {done}
