@@ -62,6 +62,7 @@
   // SN2x: the whole Rückblick
   import Group from './Group.svelte';
   import TourMap from './TourMap.svelte';
+  import FlugKnopf from '../flug/FlugKnopf.svelte'; // the 3D flight over the ridden route
   import NextTime from './NextTime.svelte';
   import Profile from '../ui/Profile.svelte';
   import { stageCuts } from '../stages.js';
@@ -450,6 +451,8 @@
               </ul>
             {:else}
               <div class="hero"><span class="tp-okdot" aria-hidden="true"><Check size={16} /></span><h2 id="sv-h">{t('Done. Good trip!')}</h2>{#if offer}<span class="hmore"><MoreActions title={trip.title ?? ''} label={t('More for {what}', { what: trip.title ?? '' })} actions={[{ name: t('Save as a template'), explain: t('Your next day ride then starts with New → Plan a trip → From template.'), icon: BookmarkPlus, run: () => (tplOpen = true) }]} /></span>{/if}</div>
+              <!-- Klicktest Tour-Reise 6.4: the next trip is one line right under «Done», not only at the end of a long page -->
+              {#if next}<p class="nextline" data-next-line><span>{t('Next: {name}, {day}', { name: next.title, day: next.startDate ? longDay(next.startDate) : t('date open') })}</span><a class="btn btn-link" href="#/pack" onclick={() => openTrip(next.id)}>{t('See the packing list')}</a></p>{/if}
               {#if tplOpen}<TemplateOffer {trip} name={keepName} />{/if}
               {#if !tplOpen && (canKeep || tpl)}
                 <p class="tplline" data-tpl-line>
@@ -506,6 +509,7 @@
               <div class="rv-h"><div><h2 id="rt-h">{t('Route|review')}</h2><p class="rv-sub">{day != null ? t('Day {n} dark, the other days pale', { n: day + 1 }) : [trip.route?.name ?? '', routeKm ? `${n0(routeKm)} km` : '', trip.route?.gainM ? `${n0(trip.route.gainM)} Hm` : '', cuts.length ? t('one stroke per day') : ''].filter(Boolean).join(' · ')}</p></div></div>
               <div class="rv-box pad">
                 {#if line.length}<TourMap {line} km={routeKm} marks={dayMarks} {cuts} {day} cursorKm={profKm} />{/if}
+                {#if line.length > 1}<div class="flugzeile"><FlugKnopf {line} name={trip.route?.name || trip.title} ski={trip.domain === 'ski'} /></div>{/if}
                 {#if profile}<div class="prof"><!-- v0.151.0 HP2 (F13): the ridden GPX profile, the planned route dashed over it --><Profile detail onat={(k) => (profKm = k)} points={row?.rideProfile ?? profile} plan={row?.rideProfile ? row.planProfile : null} label={row?.rideProfile ? 'Elevation of the ride' : 'Elevation profile'} marks={dayMarks} cuts={cuts.map((k, i) => ({ km: k, label: t('Day {n}', { n: i + 2 }) }))} from={day != null ? (day === 0 ? 0 : cuts[day - 1] ?? null) : null} to={day != null ? (cuts[day] ?? profile.at(-1)[0]) : null} /></div>{/if}
                 <p class="rv-note pm"><MapIc size={16} aria-hidden="true" /><span>{t('Background only hinted · numbers as in the timeline')}</span></p>
               </div>
@@ -888,6 +892,11 @@
 {#if note}<UndoToast text={note.text} onundo={() => undoTaken(note.itemId)} />{/if}
 
 <style>
+  /* the flight button under the map keeps the full tap height (--tap), not the 32 px chip of a LinkRow */
+  .flugzeile {
+    display: flex;
+    margin-top: 4px;
+  }
   .saved {
     margin-top: 6px;
   }
@@ -1559,4 +1568,5 @@
   .rv-ic.unused {
     background: var(--warn-soft);
   }
+  .nextline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; color: var(--ink-2); font-size: var(--fs-small); }
 </style>
