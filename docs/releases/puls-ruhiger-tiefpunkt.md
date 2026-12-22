@@ -1,6 +1,6 @@
 # Der Puls einer Meditation zeigt seinen ruhigen Tiefpunkt
 
-PR #<Nummer> · 22.12.2026 · Auftrag: Noah «1b 2c 3a 4a 5a» (Thread «Meditations-Puls speichern und auswerten»), Schritt 1 von 4
+PR #2623 · 22.12.2026 · Auftrag: Noah «1b 2c 3a 4a 5a» (Thread «Meditations-Puls speichern und auswerten»), Schritt 1 von 4
 
 ## Was ist neu
 - Als «tiefster Puls» zählt der **ruhige Tiefpunkt**: der tiefste Durchschnitt über 2 Minuten innerhalb der Sitzung. Der einzelne tiefste Messwert der Uhr steht klein daneben («Einzelwert») und im Diagramm.
