@@ -95,7 +95,7 @@
     border-bottom: 1px solid var(--line);
     text-align: left;
     vertical-align: top;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   thead th {
     font-weight: 700;
@@ -121,12 +121,5 @@
   }
   td[data-wx-level='bad'] {
     color: var(--bad);
-  }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
   }
 </style>
