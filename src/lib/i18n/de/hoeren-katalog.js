@@ -29,7 +29,6 @@ export default {
   "Shows what the book is about and its chapters; «Listen» plays it": 'Zeigt, worum es im Buch geht, und seine Kapitel; «Anhören» spielt es',
   '{n} chapters': '{n} Kapitel',
   'Asks the archive again': 'Fragt das Archiv noch einmal',
-  'In My audiobooks': 'In Meine Hörbücher',
   'Keep|book': 'Merken',
   'in all languages': 'in allen Sprachen',
   'in {lang}': 'auf {lang}',
