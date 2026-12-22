@@ -10,14 +10,14 @@ describe('the choices', () => {
     for (const l of MORE_LINKS) expect(l.note in DE, l.note).toBe(true);
   });
   it('starts with German, popular first, nothing filtered', () => {
-    expect(START_FILTERS).toEqual({ q: '', lang: 'deu', art: '', len: '', sort: 'beliebt' });
+    expect(START_FILTERS).toEqual({ q: '', src: 'librivox', lang: 'deu', art: '', len: '', sort: 'beliebt' });
     expect(isFiltered(START_FILTERS)).toBe(false);
     expect(isFiltered({ ...START_FILTERS, lang: 'eng', sort: 'az' })).toBe(false);
     expect(isFiltered({ ...START_FILTERS, art: 'krimi' })).toBe(true);
     expect(isFiltered({ ...START_FILTERS, q: '  ' })).toBe(false);
   });
   it('cleans unknown choices', () => {
-    expect(filtersOf({ lang: 'xx', art: 'nope', len: 'nope', sort: 'nope', q: 'a'.repeat(99) })).toEqual({ q: 'a'.repeat(60), lang: 'deu', art: '', len: '', sort: 'beliebt' });
+    expect(filtersOf({ lang: 'xx', art: 'nope', len: 'nope', sort: 'nope', q: 'a'.repeat(99) })).toEqual({ q: 'a'.repeat(60), src: 'librivox', lang: 'deu', art: '', len: '', sort: 'beliebt' });
   });
   it('the shelves on top are kinds', () => {
     for (const id of PAGE_SHELVES) expect(ARTEN.some((a) => a.id === id), id).toBe(true);

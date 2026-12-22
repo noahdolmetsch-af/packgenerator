@@ -73,6 +73,12 @@ export function secondsOf(len) {
   return p.length > 1 && p.every(Number.isFinite) ? p.reduce((a, n) => a * 60 + n, 0) : 0;
 }
 
+export const MAX_CHAPTERS = 500; // a collection of the archive can hold thousands of recordings: the list shows the first 500
+
+/** «Dragnet_49-06-10_ep002_Homicide.mp3» → «Dragnet 49-06-10 ep002 Homicide» (recordings without a title of their own). */
+export const nameOfFile = (name) =>
+  plain(String(name ?? '').split('/').pop().replace(/\.[a-z0-9]+$/i, '').replace(/_64kb$/i, '').replace(/[_]+/g, ' '), 120);
+
 /**
  * The chapters of a book from the archive's metadata: the 64 kbit MP3 files (the ones LibriVox makes for listening), in the order of their
  * track number or name; title and length of each. Falls back to any MP3 when a book has no 64 kbit files.
@@ -80,13 +86,20 @@ export function secondsOf(len) {
 export function chaptersFrom(meta) {
   const files = Array.isArray(meta?.files) ? meta.files : [];
   let mp3 = files.filter((f) => /_64kb\.mp3$/i.test(f?.name ?? ''));
-  if (!mp3.length) mp3 = files.filter((f) => /\.mp3$/i.test(f?.name ?? ''));
+  const own = !mp3.length; // not LibriVox's 64 kbit files: the names of the files tell more than the numbers
+  if (own) {
+    mp3 = files.filter((f) => /\.mp3$/i.test(f?.name ?? ''));
+    // shows of the archive often hold the original and smaller copies of each recording: only the originals then
+    const originals = mp3.filter((f) => f.source === 'original');
+    if (originals.length) mp3 = originals;
+  }
   const id = String(meta?.metadata?.identifier ?? '');
   const track = (f) => Number.parseInt(String(f.track ?? '').split('/')[0], 10);
   return mp3
     .map((f) => ({ f, n: track(f) }))
     .sort((a, b) => (Number.isFinite(a.n) && Number.isFinite(b.n) ? a.n - b.n : 0) || a.f.name.localeCompare(b.f.name, 'en', { numeric: true }))
-    .map(({ f }, i) => ({ n: i + 1, title: plain(f.title, 120) || `${i + 1}`, sec: secondsOf(f.length), url: id ? fileUrl(id, f.name) : '' }))
+    .slice(0, MAX_CHAPTERS)
+    .map(({ f }, i) => ({ n: i + 1, title: plain(f.title, 120) || (own ? nameOfFile(f.name) : '') || `${i + 1}`, sec: secondsOf(f.length), url: id ? fileUrl(id, f.name) : '' }))
     .filter((c) => c.url);
 }
 
