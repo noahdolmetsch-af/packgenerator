@@ -1,3 +1,4 @@
+// Bereich: Tests, Regeln und Doku
 // Dependabot auto-merge (Noah 22.12.2026 «Dependapot verbessern»): the update merges only after the REAL checks are green.
 // A skipped check (the «labeled» runs of deploy.yml skip «build» and «e2e (desktop)» on purpose) is not a green one.
 import { describe, it, expect } from 'vitest';
