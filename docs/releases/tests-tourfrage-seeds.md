@@ -1,6 +1,6 @@
 # Reparatur: sieben Tests an die neue Frage «Bist du gefahren?» angepasst
 
-PR folgt · 22.12.2026 · Auftrag: Koordinator (main rot nach PR 2615, geplante Touren nachfragen)
+PR 2637 · 22.12.2026 · Auftrag: Koordinator (main rot nach PR 2615, geplante Touren nachfragen)
 
 ## Was ist neu
 - Sieben Browser-Tests gingen davon aus, dass eine geplante Tour mit vorbeigegangenem Datum automatisch «Abgeschlossen» ist. Seit PR 2615 bleibt sie «Geplant» und fragt «Bist du gefahren?». Die Tests legen ihre Tour jetzt so an, wie sie wirklich gefahren ist: in der App beendet (`finished`).
