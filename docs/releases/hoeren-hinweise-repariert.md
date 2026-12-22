@@ -1,6 +1,6 @@
 # Hören: klarere Hinweise beim Sender und beim Hörbuch-Regal
 
-PR folgt · 22.12.2026 · Auftrag: Noah (Foto vom Handy, Thread «Radio-Player und Hinweis bei Hörbüchern reparieren»), Reparatur ohne Frage
+PR 2662 · 22.12.2026 · Auftrag: Noah (Foto vom Handy, Thread «Radio-Player und Hinweis bei Hörbüchern reparieren»), Reparatur ohne Frage
 
 ## Was ist neu
 - Die Player-Karte sagte bei einem Sender nach dem Neustart «Hier hast du zuletzt aufgehört. «Abspielen» macht genau hier weiter.» Ein Sender (und ein Ruhe-Klang) hat aber keine Stelle. Jetzt steht dort «Dein letzter Sender. «Abspielen» schaltet ihn wieder live ein.» (Klang: «Dein letzter Klang. «Abspielen» startet ihn wieder.»).
