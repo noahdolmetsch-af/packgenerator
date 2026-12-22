@@ -23,8 +23,6 @@ export default {
   'Your own shows': 'Deine eigenen Sendungen',
   'Optional. The newest episodes of these shows are shown in addition.': 'Freiwillig. Die neuesten Folgen dieser Sendungen kommen dazu.',
   'No show of your own yet. Search one below.': 'Noch keine eigene Sendung. Suche unten eine.',
-  'Other suggestions': 'Andere Vorschläge',
-  'Shows other episodes of this topic': 'Zeigt andere Folgen zu diesem Thema',
   'No more could be loaded. Probably there is no connection.': 'Es konnte nichts Weiteres geladen werden. Wahrscheinlich gibt es keine Verbindung.',
   'More topics to add': 'Weitere Themen zum Hinzufügen',
   'Other topics': 'Andere Themen',
