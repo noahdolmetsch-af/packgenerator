@@ -1,6 +1,6 @@
 # Der ruhige Tiefpunkt bekommt einen Platz und einen Rekord
 
-PR #TBD · 22.12.2026 · Auftrag: Noah «1b 2c 3a 4a 5a» (Thread «Meditations-Puls speichern und auswerten»), Schritt 2 von 4 (baut auf PR 2623 auf)
+PR #2635 · 22.12.2026 · Auftrag: Noah «1b 2c 3a 4a 5a» (Thread «Meditations-Puls speichern und auswerten»), Schritt 2 von 4 (baut auf PR 2623 auf)
 
 ## Was ist neu
 - Die Karte «Puls» sagt in einer Zeile, wo der ruhige Tiefpunkt der Sitzung unter deinen Sitzungen liegt: im tiefsten Fünftel, mittendrin oder im höchsten Fünftel (ab 10 Sitzungen).
