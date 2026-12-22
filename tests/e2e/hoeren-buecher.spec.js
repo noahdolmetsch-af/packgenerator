@@ -244,6 +244,17 @@ test.describe('Hoeren Hoerbuecher', () => {
     await expect(ride.locator('[data-book-ride-keep]')).toHaveCount(0);
     // filtered: the tour shelf goes, like the other shelves
     await dlg.locator('.vd-x').click();
+    // «Alle zeigen» can be read: enough contrast against the page (impeccable 22.12.: it had the colour of the background)
+    const contrast = await page.locator('[data-books-shelf-all="krimi"]').evaluate((el) => {
+      const rgb = (s) => (s.match(/[\d.]+/g) || []).slice(0, 4).map(Number);
+      let bg = el;
+      while (bg && (rgb(getComputedStyle(bg).backgroundColor)[3] === 0 || getComputedStyle(bg).backgroundColor === 'transparent')) bg = bg.parentElement;
+      const lum = ([r, g, b]) => [r, g, b].map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const a = lum(rgb(getComputedStyle(el).color));
+      const b = lum(rgb(getComputedStyle(bg || document.body).backgroundColor));
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
     await page.locator('[data-books-shelf-all="krimi"]').click();
     await expect(page.locator('[data-books-tour]')).toHaveCount(0);
   });
