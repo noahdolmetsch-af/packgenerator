@@ -21,6 +21,7 @@
   import { db } from '../../lib/db.js';
   import { deleteSession, restoreSession } from '../../lib/flowdb.js';
   import { readRows, autoEnsure } from '../../lib/flow/medpuls.js';
+  import { tiefOf } from '../../lib/flow/pulstief.js';
   import { call as watchCall } from '../../lib/health.js';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import MiniPuls from '../../lib/flow/hobby/MiniPuls.svelte';
@@ -101,7 +102,7 @@
   });
   const pulsBy = $derived(new Map(($pulsQ ?? []).filter((r) => r.low != null).map((r) => [r.id, r])));
   let sort = $state('new');
-  const ordered = $derived(sort === 'long' ? [...shown].sort((a, b) => (b.min || 0) - (a.min || 0)) : sort === 'low' ? [...shown].sort((a, b) => (pulsBy.get(a.id)?.low ?? 999) - (pulsBy.get(b.id)?.low ?? 999)) : shown);
+  const ordered = $derived(sort === 'long' ? [...shown].sort((a, b) => (b.min || 0) - (a.min || 0)) : sort === 'low' ? [...shown].sort((a, b) => (tiefOf(pulsBy.get(a.id)) ?? 999) - (tiefOf(pulsBy.get(b.id)) ?? 999)) : shown);
   const list = $derived(ordered.slice(0, limit));
   const total = $derived(rows.filter((r) => r.day <= today).length);
   const artIds = $derived([...new Set([...rows.map((r) => r.art).filter(Boolean), ...arts.favs])]);
@@ -115,7 +116,7 @@
   const pulsText = (r) => {
     const p = pulsBy.get(r.id);
     if (!p) return '';
-    return p.pre != null ? t('Pulse {a} → {b}', { a: p.pre, b: p.low }) : t('Lowest pulse {n}', { n: p.low });
+    return p.pre != null ? t('Pulse {a} → {b}', { a: p.pre, b: tiefOf(p) }) : t('Lowest pulse {n}', { n: tiefOf(p) });
   };
   const rowSub = (r) => [pulsText(r), modeLine(r), r.note ? `«${r.note.length > 60 ? `${r.note.slice(0, 58)}…` : r.note}»` : r.moods.length ? `«${moodLabel(r.moods[0])}»` : '', r.tplId && tplOfId(r.tplId) ? t('Template «{name}»', { name: tplName(tplOfId(r.tplId)) }) : ''].filter(Boolean).join(' · ');
   const sHref = (r) => `${base}/s/${encodeURIComponent(r.id)}`;
@@ -249,7 +250,7 @@
             <ItemMenu name={rowName(r)} verbs={{ rename: () => (location.hash = `${base}/done/${encodeURIComponent(r.id)}?edit=1`), remove: () => removeRow(r) }}>
             <a class="row" href={sHref(r)} data-session={r.id}>
               <span class="rd num">{r.at ? whenShort(r.at).replace(' · ', '\n') : dayShort(r.day)}</span>
-              <span class="rt"><b>{artLabel(r.art)}</b>{#if rowSub(r)}<small>{rowSub(r)}</small>{/if}{#if pulsBy.get(r.id)?.curve}<span class="rp"><MiniPuls curve={pulsBy.get(r.id).curve} low={pulsBy.get(r.id).low} /></span>{/if}</span>
+              <span class="rt"><b>{artLabel(r.art)}</b>{#if rowSub(r)}<small>{rowSub(r)}</small>{/if}{#if pulsBy.get(r.id)?.curve}<span class="rp"><MiniPuls curve={pulsBy.get(r.id).curve} low={tiefOf(pulsBy.get(r.id))} /></span>{/if}</span>
               <b class="rm num">{r.min ? t('{n} min', { n: r.min }) : t('ticked')}</b>
               <ChevronRight size={20} aria-hidden="true" />
             </a>

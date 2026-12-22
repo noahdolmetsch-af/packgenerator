@@ -395,9 +395,11 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--brand-ink);
+    color: var(--accent);
     font: inherit;
     font-size: var(--fs-small);
+    text-decoration: underline;
+    text-underline-offset: 3px;
     cursor: pointer;
   }
   .more {
