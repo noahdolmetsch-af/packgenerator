@@ -19,7 +19,18 @@ test('Auftrag für den Velomech: the same orders in Care and in Workshop & recei
   page.on('pageerror', (e) => errors.push(e.message));
   await view(page, '#/bikes?tab=care');
   await expect(page.locator('#shop-h')).toHaveText(T('Order for the bike shop'));
-  const inCare = await page.locator('.ovside .olist > li').count();
+  // the orders are worked out from four separate reads (bikes, trips, tasks, visits) and the list grows as each one arrives: count only when
+  // the number has stood for 15 frames (read right after the heading it was 0 while the shop tab showed 3, 22.12.)
+  const inCare = await page.evaluate(() => new Promise((done) => {
+    let last = -1, still = 0;
+    const tick = () => {
+      const n = document.querySelectorAll('.ovside .olist > li').length;
+      still = n === last ? still + 1 : 0;
+      last = n;
+      still >= 15 ? done(n) : requestAnimationFrame(tick);
+    };
+    tick();
+  }));
   await view(page, '#/bikes?tab=shop');
   await expect(page.locator('#forshop-h')).toHaveText(T('Order for the bike shop'));
   const shop = page.locator('section.ssec').filter({ has: page.locator('#forshop-h') });
