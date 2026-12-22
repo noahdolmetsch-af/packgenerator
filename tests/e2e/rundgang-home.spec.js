@@ -203,7 +203,8 @@ test('L6: nothing planned and an old debrief: no hero question, the line in Impo
 test('L6: a fresh debrief and no trip within 14 days still asks in the hero', async ({ page, context }, info) => {
   const T = tr('en');
   const data = structuredClone(base);
-  data.tables.trips = [trip('Gestern', day(-2)), trip('Spaeter', day(20))];
+  // Noah 21.12.2026: a date that passed alone is no ridden trip any more (it asks «Bist du gefahren?»); a debrief is fresh once the trip ended
+  data.tables.trips = [trip('Gestern', day(-2), { finished: day(-2) }), trip('Spaeter', day(20))];
   await start(page, context, info, { lang: 'en', data });
   await expect(page.getByRole('region', { name: T('How was {trip}?', { trip: 'test_data_gtp_ Gestern' }) })).toBeVisible();
   const also = await imp(page, T);

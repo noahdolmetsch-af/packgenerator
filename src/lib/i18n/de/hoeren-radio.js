@@ -30,7 +30,6 @@ export default {
   'The stream stays as it is.': 'Der Stream bleibt, wie er ist.',
   'The station needs a name.': 'Der Sender braucht einen Namen.',
   'Station renamed to «{name}».': 'Sender umbenannt in «{name}».',
-  'The stream comes straight from the station. A search asks the open directory radio-browser.info; only the word you type goes out.': 'Der Ton kommt direkt vom Sender. Eine Suche fragt das offene Verzeichnis radio-browser.info; nur das Wort, das du eintippst, geht hinaus.',
   'News, talk and music from Switzerland': 'Nachrichten, Gespräche und Musik aus der Schweiz',
   'Culture, classical music and radio plays': 'Kultur, Klassik und Hörspiele',
   'Pop and rock': 'Pop und Rock',

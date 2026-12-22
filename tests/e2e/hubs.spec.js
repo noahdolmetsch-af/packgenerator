@@ -24,7 +24,7 @@ function fixture(path) {
   const bike = data.tables.bikes[0];
   const entries = data.tables.items.slice(3, 7).map((i) => ({ itemId: i.id, slot: 'seat', qty: 1, packed: true }));
   data.tables.trips = [
-    { id: PAST, domain: 'bikepacking', title: 'test_data_gtp_ Jura', startDate: day(-6), days: 3, bikeId: bike.id, bike: bike.name, setup: bike.setup, entries, ready: [], status: 'planned' },
+    { id: PAST, domain: 'bikepacking', title: 'test_data_gtp_ Jura', startDate: day(-6), days: 3, bikeId: bike.id, bike: bike.name, setup: bike.setup, entries, ready: [], status: 'planned', finished: day(-4) },
     { id: NEXT, domain: 'bikepacking', title: 'test_data_gtp_ Alpen', startDate: day(10), days: 2, bikeId: bike.id, bike: bike.name, setup: bike.setup, entries: entries.map((e) => ({ ...e, packed: false })), ready: [], status: 'planned' },
   ];
   writeFileSync(path, JSON.stringify(data));

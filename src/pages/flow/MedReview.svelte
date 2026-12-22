@@ -167,7 +167,7 @@
   {#if pulsP}
     <p class="pulsl" data-med-puls-zeitraum>
       <b>{t('Pulse')}</b>
-      {tn(pulsP.n, '{n} session with pulse', '{n} sessions with pulse')} · {t('lowest Ø {n}', { n: pulsP.low })}{#if pulsP.drop != null}{' · '}{t('on average {n} beats lower', { n: one(pulsP.drop) })}{/if}
+      {tn(pulsP.n, '{n} session with pulse', '{n} sessions with pulse')} · {t('quiet low Ø {n}', { n: pulsP.low })}{#if pulsP.drop != null}{' · '}{t('on average {n} beats lower', { n: one(pulsP.drop) })}{/if}
     </p>
   {/if}
 

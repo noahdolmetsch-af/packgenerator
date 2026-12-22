@@ -210,6 +210,7 @@ export function pageOf(hash = '', careTab = false) {
   if (h.startsWith('#/neuland')) return 'neuland'; // «Neuland» (wish #1007): Touren › Rückblick › Neuland
   if (h.startsWith('#/features')) return 'features'; // v0.30.0 (Noah 3a): what the app can do
   if (/^#\/auswerten\/fragen(\/|\?|$)/.test(h)) return 'fragen'; // «Fragen» (Plan 4a, Noah 08.11.2026 «D b»): the first tab of Auswerten
+  if (/^#\/auswerten\/fortschritt(\/|\?|$)/.test(h)) return 'fortschritt'; // «Mein Fortschritt» (Noah «1a» 21.12.2026): a tab of Auswerten › Verlauf
   if (/^#\/auswerten\/sportjahr\/[^/?]+/.test(h)) return 'sportrueckblick'; // «Rückblick pro Sportart» (Noah 21.11.2026, S4): Auswerten › Sportjahr › one sport
   if (/^#\/auswerten\/sportjahr(\/|\?|$)/.test(h)) return 'sportjahr'; // «Sportjahr» (Noah 21.11.2026 «1a dann b»): Auswerten › Sportjahr, all sports in hours
   if (/^#\/auswerten\/quellen(\/|\?|$)/.test(h)) return 'quellen'; // «Meine Datenquellen» (Noah 07.11.2026 «1a»): Auswerten › Datenquellen
@@ -466,7 +467,9 @@ const ANALYSIS_PAGES = {
   woche: { label: 'Week in review', href: '#/auswerten/woche', match: (h) => /^#\/auswerten\/woche(\/|\?|$)/.test(h) || /^#\/flow\/review\/(obs|alle|tile)(\?|$)/.test(h) }, // Beobachtung and Wochen-Detail light the same chip (Noah «3a» 09.12.2026)
   // «Auswerten neu» Teil 3: «Verlauf» (your values over time, your normal over the years, what your data shows) is the first chip of the tab «Verlauf»
   verlauf: { label: 'Course|tab', href: '#/auswerten/verlauf', match: (h) => /^#\/auswerten\/verlauf(\/|\?|$)/.test(h) },
-  start: { label: 'Overview|tab', href: '#/auswerten/uebersicht', match: (h) => /^#\/auswerten\/(?!analyse|woche|verlauf|fragen|quellen|sportjahr)/.test(h) },
+  start: { label: 'Overview|tab', href: '#/auswerten/uebersicht', match: (h) => /^#\/auswerten\/(?!analyse|woche|verlauf|fragen|quellen|sportjahr|fortschritt)/.test(h) },
+  // «Mein Fortschritt» (Noah «1a» 21.12.2026): the second chip of «Verlauf»
+  fortschritt: { label: 'Progress|tab', href: '#/auswerten/fortschritt', match: (h) => /^#\/auswerten\/fortschritt(\/|\?|$)/.test(h) },
   // «Umzüge» (Noah «3a» 13.12.2026, thread «Bereich Auswerten verbessern»): the Sports year is a chip of the Wochenblick, the data sources one of Stand
   // (before they had no chip and their path said «Übersicht»); a sport of the Sports year (#/auswerten/sportjahr/<id>) lights the same chip
   sportjahr: { label: 'Sports year', href: '#/auswerten/sportjahr', match: (h) => /^#\/auswerten\/sportjahr(\/|\?|$)/.test(h) },
@@ -648,7 +651,7 @@ export const PLACE_TABS = {
     { key: 'start', label: 'Status|tab', subs: ['heute', 'fragen', 'quellen'], quiet: ['start'] },
     // «Vereinfachen» 2 (Noah 01.12.2026, «1-9»): «Reached» is a tab of its own; what you achieved (milestones, challenges, summit book, new ground, year, heatmap) no longer hides under «Week»
     { key: 'rides', label: 'Week in review', subs: ['woche', 'sportjahr', 'rides'] },
-    { key: 'verlauf', label: 'Course|tab', subs: ['verlauf', 'form', 'body', 'weight', 'analyse'] },
+    { key: 'verlauf', label: 'Course|tab', subs: ['verlauf', 'fortschritt', 'form', 'body', 'weight', 'analyse'] },
     // «Gut tut» (Noah «2a» 13.12.2026): what does you good, the links in your data, what the app knows, the ideas, «Wi gaht's?» and the answers evaluated stand together
     { key: 'good', label: 'Good for you|tab', subs: ['wohl', 'idealwoche', 'insights', 'weiss', 'ideen', 'history', 'ticks'] },
     // «Erkenntnisse» (what the app learned from your tours) moved here from the Wochenblick (3a)
@@ -704,7 +707,7 @@ export function placeOf(page, hash = '') {
   if (page === 'templates' && FROM_MITNEHMEN.test(hash || '')) return 'bikes'; // «Mitnehmen» (Noah 01.12.2026 «3a»): the templates under the tab «Mitnehmen»
   if (page === 'inspiration') return 'trips'; // Schritt 10 (Z3): a tab of Touren, next to the dreams
   if (page === 'tools') return 'trips'; // «Alles finden 2» (Noah 22.10.2026 «4a»): the toolbox is a tab of Touren
-  if (['stravarides', 'insights', 'history', 'abfragen', 'analysis', 'quellen', 'sportjahr', 'sportrueckblick', 'fragen', 'wohl', 'idealwoche', 'weiss', 'weight', 'heatmap', 'neuland', 'gelernt', 'jahr'].includes(page)) return 'analysis'; // «Aktiv und Auswerten» 3a: the four pages of looking back
+  if (['stravarides', 'insights', 'history', 'abfragen', 'analysis', 'quellen', 'sportjahr', 'sportrueckblick', 'fragen', 'fortschritt', 'wohl', 'idealwoche', 'weiss', 'weight', 'heatmap', 'neuland', 'gelernt', 'jahr'].includes(page)) return 'analysis'; // «Aktiv und Auswerten» 3a: the four pages of looking back
   if (['trips', 'dreams', 'wuensche', 'abenteuer', 'vorschlaege', 'gemeinden', 'weg', 'tourpfad', 'between', 'pack', 'templates', 'past', 'ride', 'debrief', 'rides', 'share', 'review', 'ski', 'mountain', 'quiz', 'chronik', 'spur', 'dabei', 'tour', 'travel', 'stopps', 'race', 'raceplan', 'live', 'groupride', 'fuel', 'compare'].includes(page)) return 'trips'; // wetter: Paket Y, the weather to plan rides (no own tab: Touren has its 5)
   if (page === 'gear' || page === 'supplies' || page === 'lend' || page === 'power' || page === 'gearimport' || page === 'favorites' || page === 'blocks' || page === 'blockcheck' || page === 'packcleanup' || page === 'wardrobe') return 'bikes'; // V5: Material is part of «Velos und Material» (tab Material)
   if (page === 'bikes' || page === 'care') return 'bikes';

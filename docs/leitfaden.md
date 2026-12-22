@@ -61,4 +61,4 @@ werden alle weitergezogen, müssen aber alle gut getestet und optimiert werden.
 
 Eine selbsterklärende App, ohne den Nutzer an irgendeiner Stelle mit Informationen zu überladen oder die aktuelle Nutzer-Experience in irgendeiner Form negativ zu beeinflussen.
 
-Sie gilt als Prüfregel vor jedem PR, siehe Block 1 in `docs/regeln.md`.
+Sie gilt als Prüfregel vor jedem PR, siehe Regel 1 in `docs/regeln.md`.

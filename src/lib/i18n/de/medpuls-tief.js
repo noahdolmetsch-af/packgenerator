@@ -1,0 +1,20 @@
+/** «Tiefster Puls intelligenter» (Noah 21.12.2026 «1b 2c 3a 4a 5a»), Schritt 1: der ruhige Tiefpunkt (tiefster 2-Minuten-Durchschnitt), der Einzelwert klein daneben */
+export default {
+  'Quiet low': 'Ruhiger Tiefpunkt',
+  'single value {n}': 'Einzelwert {n}',
+  'Ø {a} · Single value {b} · Tap the curve': 'Ø {a} · Einzelwert {b} · Tippe auf die Kurve',
+  'Quiet low Ø {n}': 'Ruhiger Tiefpunkt Ø {n}',
+  'quiet low Ø {n}': 'ruhiger Tiefpunkt Ø {n}',
+  'Quietest low of all: {n} on {when}': 'Ruhigster Tiefpunkt von allen: {n} am {when}',
+  'Quiet low point: in the lowest fifth of your {n} sessions.': 'Ruhiger Tiefpunkt: im tiefsten Fünftel deiner {n} Sitzungen.',
+  'Quiet low point: in the highest fifth of your {n} sessions.': 'Ruhiger Tiefpunkt: im höchsten Fünftel deiner {n} Sitzungen.',
+  'Quiet low point: in the middle of your {n} sessions.': 'Ruhiger Tiefpunkt: mitten in deinen {n} Sitzungen.',
+  'Your quietest low point so far.': 'Dein ruhigster Tiefpunkt bisher.',
+  'Your quietest low point in {n} weeks.': 'Dein ruhigster Tiefpunkt seit {n} Wochen.',
+  'Your last meditation had your quietest low point so far.': 'Deine letzte Meditation hatte deinen ruhigsten Tiefpunkt bisher.',
+  'Your last meditation had your quietest low point in weeks.': 'Deine letzte Meditation hatte deinen ruhigsten Tiefpunkt seit Wochen.',
+  'The morning after a meditation (at the time you set, 7:30 at the start): when its pulse is not in the app yet, that it can be looked at now; when it had your quietest low point in weeks, that. Only then, and never with a value in the message.': 'Am Morgen nach einer Meditation (zu der Zeit, die du einstellst, am Anfang 7:30): wenn ihr Puls noch nicht in der App ist, dass er jetzt angesehen werden kann; wenn sie deinen ruhigsten Tiefpunkt seit Wochen hatte, das. Nur dann, und nie mit einem Wert in der Mitteilung.',
+  'Single value {b} · minute {m}': 'Einzelwert {b} · Minute {m}',
+  'The quiet low point was {n} beats below the average before the start.': 'Der ruhige Tiefpunkt lag {n} Schläge unter dem Durchschnitt vor dem Start.',
+  'The quiet low point was not below the average before the start.': 'Der ruhige Tiefpunkt lag nicht unter dem Durchschnitt vor dem Start.',
+};

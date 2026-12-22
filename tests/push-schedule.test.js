@@ -47,14 +47,15 @@ describe('push switches', () => {
     // the one exception (Noah 05.11.2026 «3a»): once push is on, the morning fog line is on unless switched off
     // and since Noah 13.12.2026 («Neue Bestwerte», from the start) the two kinds of the personal bests
     // and since Noah 21.12.2026 («4b», Meditations-Puls) the morning note about the pulse of a session, switchable off
-    expect(Object.entries(pushOf({ on: true, kinds: {} }).kinds).filter(([, v]) => v).map(([k]) => k)).toEqual(['medpuls', 'fog', 'best', 'bestweek']);
+    // and since Noah 21.12.2026 («1b», Bist du gefahren?) the morning question after a planned trip
+    expect(Object.entries(pushOf({ on: true, kinds: {} }).kinds).filter(([, v]) => v).map(([k]) => k)).toEqual(['medpuls', 'tourfrage', 'fog', 'best', 'bestweek']);
     expect(anyOn(pushOf({ on: true, kinds: { fog: false } }))).toBe(true);
-    expect(anyOn(pushOf({ on: true, kinds: { fog: false, best: false, bestweek: false, medpuls: false } }))).toBe(false);
+    expect(anyOn(pushOf({ on: true, kinds: { fog: false, best: false, bestweek: false, medpuls: false, tourfrage: false } }))).toBe(false);
     expect(anyOn(pushOf({ on: true, kinds: { eve: true } }))).toBe(true);
     expect(buildList(base({ settings: { push: { on: false, kinds: allOn.kinds } }, trips: [trip('a', '2026-10-23')] })).items).toEqual([]);
   });
   it('a kind switched off sends nothing of its kind', () => {
-    const l = buildList(base({ settings: { push: { on: true, kinds: { weather: true, fog: false } }, homePlace: { lat: 47, lon: 8 } }, trips: [trip('a', '2026-10-23')] }));
+    const l = buildList(base({ settings: { push: { on: true, kinds: { weather: true, fog: false, tourfrage: false } }, homePlace: { lat: 47, lon: 8 } }, trips: [trip('a', '2026-10-23')] }));
     expect(l.items).toEqual([]);
     expect(l.weather).toHaveLength(1);
   });

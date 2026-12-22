@@ -6,6 +6,7 @@
    * rated. The rules are pure and tested (lib/flow/rituale.js). Nothing to show, nothing shown (the place to start is «My activities»).
    */
   import { goalWords } from './zielworte.js';
+  import ZielHinweis from './ZielHinweis.svelte';
   import { tn, t, num } from '../i18n.svelte.js';
 
   /** rows: rituale(); names: Map id → shown name; prev: Map id → times in the window a year before (period only) */
@@ -34,6 +35,7 @@
             {#if r.measuredMin > 0}{' · '}{t('{n} min measured', { n: num(r.measuredMin) })}{/if}
             {#if mode === 'period' && prev?.has(r.id)}{' · '}{t('The year before: {n}', { n: num(prev.get(r.id)) })}{/if}
           </small>
+          {#if mode === 'period'}<ZielHinweis actId={r.id} goal={r.goal} perWeek={r.perWeek} weeks={r.weeks} n={r.n} />{/if}
         </li>
       {/each}
     </ul>

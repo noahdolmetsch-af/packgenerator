@@ -16,6 +16,7 @@ import { packStatus } from './readiness.js';
 import { STEP, daysFrom, endedOn, FRESH_DAYS } from './today.js';
 import { hasBike } from './domains.js';
 import { localDay } from './localday.js';
+import { tripStateInfo } from './tripstate.js';
 import { own } from './ownlive.svelte.js';
 
 /** A trip starting within this many days is urgent (Today's packing-day rule). */
@@ -47,9 +48,17 @@ const nextOf = (step, trip) => ({ step, label: STEP[step].label, href: STEP[step
  * finished without one (noDebrief), or over without a list.
  * debrief: the trip's debrief record or null.
  */
-export function tripRow(trip, debrief = null, today = localDay()) {
+export function tripRow(trip, debrief = null, today = localDay(), rides = null) {
   if (!trip || trip.skipped) return null;
   const base = { id: trip.id, title: trip.title ?? '', tripId: trip.id, bike: hasBike(trip) };
+  // «Bist du gefahren?» (Noah 21.12.2026): with the rides given, a trip whose date passed and nobody said «Yes» is no debrief yet, it asks first
+  if (Array.isArray(rides) && isOver(trip, today) && !trip.noDebrief) {
+    const info = tripStateInfo(trip, { debrief, rides, today });
+    if (info.state === 'plan' && (info.ask || info.unconfirmed)) {
+      const ended = endedOn(trip);
+      return { ...base, kind: 'ask', state: { key: 'ask', label: info.unconfirmed ? 'Not confirmed' : 'Date passed' }, next: { step: 'ask', label: 'Did you ride?', href: '#/pack', tripId: trip.id }, updatedAt: stamp(trip.updatedAt, trip.createdAt), date: ended, rank: RANK.freshDebrief };
+    }
+  }
   if (isOver(trip, today)) {
     // toDebrief's rule (answer 1a): only trips packed in the app want a debrief.
     if (trip.noDebrief || debrief?.status === 'done' || !trip.entries?.length) return null;
@@ -96,15 +105,15 @@ export function tripRow(trip, debrief = null, today = localDay()) {
  * Each row: { kind: 'trip'|'ride'|'debrief', id, title, tripId, bike, state: { key, label, done?, total?, day? },
  *   next: { step, label, href, tripId }, updatedAt, date, rank }.
  */
-export function inProgress(trips = [], debriefs = [], today = localDay()) {
+export function inProgress(trips = [], debriefs = [], today = localDay(), rides = null) {
   const byTrip = Object.fromEntries(debriefs.map((d) => [d.tripId, d]));
-  const rows = trips.map((t) => tripRow(t, byTrip[t.id] ?? null, today)).filter(Boolean);
+  const rows = trips.map((t) => tripRow(t, byTrip[t.id] ?? null, today, rides)).filter(Boolean);
   const newerFirst = (a, b) => (ms(b.updatedAt) || 0) - (ms(a.updatedAt) || 0);
   return rows.sort((a, b) => {
     if (a.rank !== b.rank) return a.rank - b.rank;
     if (a.date && b.date && a.date !== b.date) {
-      // Trips: the soonest first; debriefs: the newest end first.
-      const later = a.kind === 'debrief' ? -1 : 1;
+      // Trips: the soonest first; debriefs (and the question «Did you ride?»): the newest end first.
+      const later = a.kind === 'debrief' || a.kind === 'ask' ? -1 : 1;
       return a.date < b.date ? -later : later;
     }
     return newerFirst(a, b) || (a.title ?? '').localeCompare(b.title ?? '');

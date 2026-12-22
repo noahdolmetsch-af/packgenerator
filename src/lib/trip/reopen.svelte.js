@@ -6,7 +6,7 @@
  */
 import { db } from '../db.js';
 import { touched } from '../trips.js';
-import { reopenChanges, rideAnswerChanges, beforeOf } from './fixed.js';
+import { reopenChanges, rideAnswerChanges, answerChanges, beforeOf } from './fixed.js';
 
 export const tz2 = $state({ ask: null, done: null });
 
@@ -28,3 +28,6 @@ export const reopenPlan = (trip) => apply(trip.id, reopenChanges);
 
 /** The answer to «Did you ride?» (yes: true). → its Undo. */
 export const answerRide = (trip, yes) => apply(trip.id, (cur) => rideAnswerChanges(cur, yes));
+
+/** One of the four answers to «Did you ride?»: 'yes' | 'no' | 'moved' (arg: new start day) | 'part' (arg: days ridden). → its Undo. */
+export const answerTrip = (trip, answer, arg = null) => apply(trip.id, (cur) => answerChanges(cur, answer, arg));
