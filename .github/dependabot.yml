@@ -13,6 +13,10 @@ updates:
     groups:
       alle-bibliotheken:
         patterns: ['*']
+    # Playwright goes up only together with the CI image (mcr.microsoft.com/playwright:v…-noble in deploy.yml, volle-pruefung.yml, impeccable-nacht.yml),
+    # in one PR by hand (22.12.2026: Dependabot PR 2631 lifted it to 1.66.1 alone and made main red, tests/ci-image.test.js)
+    ignore:
+      - dependency-name: '@playwright/test'
     commit-message:
       prefix: 'deps'
   - package-ecosystem: github-actions

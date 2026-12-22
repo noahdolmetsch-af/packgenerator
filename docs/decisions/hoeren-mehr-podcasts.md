@@ -1,0 +1,5 @@
+# Hören: mehr Folgen und mehr Quellen
+
+- **21.12.2026 22:01, Noah:** «bei hören: in allen bereichen (podcasts, radio, videos, hörbücher) noch mehr episoden, folgen, etc laden können und noch mehr quellen für alle bereiche bauen.» Dann «erst nachdem alles 1-4 gebaut wurde» und gleich darauf «oder jetzt wenn sinnvoll».
+- **Fünf Karten, Noahs Antworten (22:10):** Podcasts-Folgen «Dazu alle Folgen per RSS» (Mehr laden, Seite pro Sendung und der Feed über Vercel); Podcast-Quellen «Dazu fyyd (deutsch)»; Radio «Alle + Sendungen nachhören»; Videos «Dazu Video-Podcasts»; Hörbücher «Hörspiele von SRF, ARD, DLF». Auf «und noch mehr?» zusätzlich (22:12) «alle drei»: Kinder-, Einschlaf- und Ö1-Hörspiele, englisches Old Time Radio, vorleser.net, mit einem Filter «Quelle».
+- **Reihenfolge (selbst entschieden, gemeldet):** nach Idee 1 «Hörbuch für die Tour», vor den Fragen zu den Ideen 2 bis 4; in fünf Paketen: A Podcasts ohne Server, B RSS und fyyd über Vercel, C Radio, D Videos, E Hörbücher-Quellen.

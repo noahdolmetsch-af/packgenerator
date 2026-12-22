@@ -16,13 +16,19 @@
   import EinkehrAuswahl from '../vorschlaege/EinkehrAuswahl.svelte';
   import { checkAll } from '../ui/formchecks.js';
   import { NIGHT_CHOICES } from '../context.js';
-  import { t } from '../i18n.svelte.js';
+  import { t, locale } from '../i18n.svelte.js';
   import { X } from '@lucide/svelte';
   import '../bikes/velo-dlg.css';
 
   let { title = '', sub = '', name: name0 = '', start: start0 = '', days: days0 = 2, race = false, bikes = [], nights = false, night0 = '', places = [], picks0 = [], stateAt = null, onsave, onclose } = $props();
 
   let dialog;
+  // Klicktest Tour-Reise 3.1: a day that is already filled in says which day it is; the field is empty only when nothing is suggested
+  const whenHint = $derived(
+    start
+      ? t('Suggested: {day}. Change it, or empty the field if you do not know yet.', { day: new Date(`${start}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }) })
+      : t('Leave it empty if you do not know yet.'),
+  );
   // svelte-ignore state_referenced_locally
   let name = $state(name0);
   // svelte-ignore state_referenced_locally
@@ -53,7 +59,7 @@
       t,
     );
   async function save() {
-    await onsave?.({ name: name.trim(), start: start || null, days: Number(days) || 1, bike: bikes.find((b) => b.id === bike), signupBy: signupBy || '', ...(nights ? { night: night || null } : {}), ...(places.length ? { picks: [...picks] } : {}) });
+    await onsave?.({ name: name.trim(), start: start || null, days: Number(days) || 1, bike: bikes.find((b) => b.id === bike), signupBy: signupBy || '', ...(nights && Number(days) > 1 ? { night: night || null } : {}), ...(places.length ? { picks: [...picks] } : {}) });
     dialog.close();
   }
 </script>
@@ -71,7 +77,7 @@
         {#snippet children(f)}<input class="inp" type="text" {...f.attrs} bind:value={name} autocomplete="off" maxlength="80" />{/snippet}
       </Field>
       <div class="two">
-        <Field id="pl-when" label={t('When')} optional example={t('Suggested from the season; leave it empty if you do not know yet.')} error={errors.start}>
+        <Field id="pl-when" label={t('When')} optional example={whenHint} error={errors.start}>
           {#snippet children(f)}<DateInput {...f.attrs} bind:value={start} />{/snippet}
         </Field>
         <Field id="pl-days" label={t('Days')} example={t('1 to 60')} error={errors.days}>
@@ -91,7 +97,7 @@
           {#snippet children(f)}<div {...f.attrs} data-pl-stops><EinkehrAuswahl places={shown} bind:picked={picks} /></div>{/snippet}
         </Field>
       {/if}
-      {#if nights}
+      {#if nights && Number(days) > 1}
         <Field id="pl-night" group label={t('Where do you sleep?')} optional example={t('«Bivouac + tent» brings the tent and the sleeping bag onto the packing list; you can change it in Packen.')}>
           {#snippet children(f)}<ChipChoice {...f.attrs} options={[{ value: '', label: t('Not decided') }, ...NIGHT_CHOICES.filter((c) => c.key !== 'none').map((c) => ({ value: c.key, label: t(c.name) }))]} bind:value={night} />{/snippet}
         </Field>

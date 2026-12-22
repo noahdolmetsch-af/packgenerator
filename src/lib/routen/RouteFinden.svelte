@@ -37,14 +37,15 @@
 
   const today = localDay();
   const month = Number(today.slice(5, 7));
-  let from = $state('all'); // all | own | app
+  let from = $state('app'); // all | own | app: the suggestions of the app come first (Klicktest Tour-Reise 1.3)
   let apps = $state(null); // the suggestions load only when the window opens (the data is big)
   let ctx = $state(null); // what the reasons need; the rows show without it first
   let wx = $state(null);
   let plan = $state.raw(null); // { route, name, start, days, why }
   let msg = $state('');
 
-  const own = $derived(ownRoutes(trips));
+  // «My routes» are the ones you can still plan: no ski tour here (this window is for bikes) and nothing you have already ridden (Klicktest 1.3)
+  const own = $derived(ownRoutes(trips.filter((tr) => tr?.domain !== 'ski' && tr?.status !== 'done' && !tr?.finished && !((tr?.startDate ?? '9999') < today))));
 
   onMount(async () => {
     const all = await loadAllTours().catch(() => []);
@@ -159,7 +160,6 @@
       </li>
     {/each}
   </ul>
-  {#if from !== 'own'}<p class="rf-more"><a href="#/trips/vorschlaege" onclick={() => dialog.close()}>{t('All suggestions with filters ›')}</a></p>{/if}
 
   <section class="rf-new" aria-labelledby="rf-new-h" data-rf-new>
     <h3 id="rf-new-h">{t('Plan a new route')}</h3>
@@ -174,7 +174,8 @@
     {#if msg}<p class="rf-err" role="alert">{msg}</p>{/if}
   </section>
 
-  <div class="vd-foot">
+  <div class="vd-foot rf-foot">
+    <a class="btn btn-link" href="#/trips/vorschlaege" data-rf-all onclick={() => dialog.close()}>{t('All suggestions with filters ›')}</a>
     <button type="button" class="btn" data-rf-without onclick={() => dialog.close()}>{t('Without a route')}</button>
   </div>
 </dialog>
@@ -200,7 +201,7 @@
   .rf-a { display: flex; flex-wrap: wrap; gap: 8px; }
   .rf-a .btn { min-height: var(--tap); }
   .rf-empty { margin: 0 0 12px; color: var(--ink-2); }
-  .rf-more { margin: 10px 0 0; font-size: var(--fs-small); }
+  .rf-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
   .rf-new { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
   .rf-new h3 { margin: 0; font-size: var(--fs-card); }
   .rf-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
