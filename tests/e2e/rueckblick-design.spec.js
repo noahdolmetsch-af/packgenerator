@@ -51,8 +51,7 @@ async function targets(page) {
     [...document.querySelectorAll('main a.rv-row, main button.rv-row, main label.rv-row, main .rv-chip, main .crumb a, main label.btn, main a.btn, main button.btn')]
       .filter((el) => el.offsetParent !== null)
       .filter((el) => !el.matches('.btn.sm') || matchMedia('(pointer: coarse)').matches)
-      // A chip of a LinkRow (phone, up to 700 px) is 32 px tall and keeps its 44 px tap area with an invisible border of 6 px above and below (LinkRow.svelte).
-      .map((el) => ({ h: el.getBoundingClientRect().height + (el.matches('.linkrow > .btn.btn-link') && window.innerWidth <= 700 ? 12 : 0), text: el.textContent.trim().slice(0, 40) }))
+      .map((el) => ({ h: el.getBoundingClientRect().height, text: el.textContent.trim().slice(0, 40) }))
       .filter((x) => x.h < min),
   min);
   expect(small).toEqual([]);

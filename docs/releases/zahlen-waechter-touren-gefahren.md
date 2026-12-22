@@ -19,7 +19,3 @@ Auftrag: Nachtlauf 21./22.12. (Lauf 51053477748, gesamttest desktop 6) war mit `
 
 ## Prüfschritte (nach dem Merge)
 Nichts von Hand: der nächste Nachtlauf zeigt `zahlen-waechter-seiten.spec.js` grün.
-
-## Zusatz im selben PR: rueckblick-design (T15) misst die echte Tippfläche der Linkreihe
-
-Auftrag: Handy-Teil 4 der Prüfung von PR 2634 war rot: `rueckblick-design.spec.js:85` fand «Tour-Seite» und «Reisebuch» mit 32 px Höhe. Das sind die beiden ruhigen Linkchips aus PR 2612 («der Rückblick beginnt mit der Frage», `LinkRow`). Die Chips sind absichtlich 32 px hoch und behalten ihre Tippfläche von 44 px durch einen unsichtbaren Rand von je 6 px oben und unten (`LinkRow.svelte`, Regel «Dichte am Handy»). Die App bleibt unverändert; der Test zählt für diese Chips (Handy, bis 700 px Breite) die 12 px der Tippfläche mit, die Grenze von 44 px bleibt. Selbst entschieden: nichts gelockert, sondern die Messung an die dokumentierte Tippfläche angepasst; lokal Handy und Computer 22 von 22 grün.
