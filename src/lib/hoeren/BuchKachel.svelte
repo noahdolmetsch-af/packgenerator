@@ -2,7 +2,8 @@
   /**
    * «Hörbücher» big page: one book on a shelf (cover, title, author and length). A tap opens the book's window first (Noah 21.12.2026, card
    * «Erst Kapitel und Info»: BuchInfo.svelte with text, chapters and «Listen»). The sign on the cover shows when it plays.
-   * b: { id, title, author, min }; onopen(b); note: a short line under it (the tour shelf: «About one ride», «Enough for 3 rides»).
+   * b: { id, title, author, min }; onopen(b); note: a short line under it (the tour shelf: «About one ride», «Enough for 3 rides»);
+   * place: the tour shelf found it by the place of the tour (fuerdich.js; only marks it for the tests).
    */
   import { Play, Pause } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
@@ -10,12 +11,12 @@
   import { hoursOf } from './buecher.js';
   import Cover from './BuchCover.svelte';
 
-  let { b, onopen, note = '' } = $props();
+  let { b, onopen, note = '', place = false } = $props();
   const on = $derived(pl.e?.book === b.id);
   const playing = $derived(on && pl.playing);
 </script>
 
-<li class="kach" data-shelf-book={b.id} data-on={on ? '' : undefined}>
+<li class="kach" data-shelf-book={b.id} data-on={on ? '' : undefined} data-shelf-place={place ? '' : undefined}>
   <button type="button" class="kb" onclick={() => onopen(b)} aria-label={t('«{what}»: chapters and info', { what: b.title })} data-explain={t('Shows what the book is about and its chapters; «Listen» plays it')}>
     <span class="kc">
       <Cover id={b.id} size={120} />

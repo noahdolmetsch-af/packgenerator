@@ -13,7 +13,8 @@
    * (computer: a column left; phone: one closed line), the shelves by kind (only when nothing is filtered; a cover opens the book's window,
    * BuchInfo) and the list with «Load more»; at the
    * end links to more free listening (ARD, SRF, Deutschlandfunk). With a tour within a week, a shelf «Fits your tour …» stands on top (idea 1,
-   * answer 1b: books about as long as the ride, long ones «Enough for n rides»; tourbuch.js) and the book's window offers «Save for the tour». Rules: katalog.js, buecher.js; the archive: katalog-api.js, buecher-api.js.
+   * answer 1b: books about as long as the ride, long ones «Enough for n rides»; tourbuch.js; idea 4: books about the place of the tour first,
+   * fuerdich.js) and the book's window offers «Save for the tour». Under the shelf «For you» (idea 4, FuerDich.svelte): books like your liked ones. Rules: katalog.js, buecher.js; the archive: katalog-api.js, buecher-api.js.
    * More sources (Noah 21.12.2026, package E): a row «Audiobooks · Radio plays · Children and sleep · Old Time Radio» under the search chooses
    * where the list comes from (quellen.js). Old Time Radio is the same archive with the same rows and chapters; the radio plays of the stations
    * (SRF, ARD, Deutschlandfunk, Ö1) and the children's and sleep stories are podcast episodes of Apple's free directory (hoerspiel-api.js), shown
@@ -36,6 +37,7 @@
   import BuchKachel from './BuchKachel.svelte';
   import BuchFilter from './BuchFilter.svelte';
   import BuchInfo from './BuchInfo.svelte';
+  import FuerDich from './FuerDich.svelte';
   import { lengthOf } from './hoeren.js';
   import { BOOKPOS_KEY, goingOn, isMyBook, withBook, cleanWords, hoursOf } from './buecher.js';
   import { shelvesOf, firstShelf, withDone, withWant, withThumb, yearOf } from './regal.js';
@@ -48,6 +50,7 @@
   import { rideMinutes } from './fahrt.js';
   import { tourSoon, artForTrip, rankForRide } from './tourbuch.js';
   import { tourDayText, rideNoteText } from './tourbuch-text.js';
+  import { placeWords, tourWords, placeOrder, placeFirst } from './fuerdich.js';
 
   let { st, onput, epRows = null } = $props();
 
@@ -101,7 +104,36 @@
   const tripsQ = liveQuery(() => db.trips.toArray());
   const tour = $derived(tourSoon($tripsQ ?? [], today));
   const ride = $derived(tour ? { min: rideMinutes(rideHoursOf(tour)), day: tourDayText(tour.startDate, today) } : null);
-  const tourBooks = $derived(tour && shelves && f.src === 'librivox' ? rankForRide(shelves[artForTrip(tour)] ?? [], ride.min).filter((b) => b.min > 0) : []);
+  // idea 4 «Ort zuerst, dann Art»: books about the place of the tour first, then the kind of the tour fills the shelf (fuerdich.js)
+  const place = $derived(tour ? tourWords(tour, f.lang) : []);
+  let placeHits = $state.raw([]);
+  let placeAsked = '';
+  $effect(() => {
+    const k = f.src === 'librivox' && place.length ? `${f.lang}|${place.join(' ')}` : '';
+    untrack(() => {
+      if (k === placeAsked) return;
+      placeAsked = k;
+      placeHits = [];
+      if (!k) return;
+      const words = place;
+      import('./fuerdich-api.js')
+        .then(({ placeBooks }) => placeBooks(words, f.lang))
+        .then((books) => placeAsked === k && (placeHits = books))
+        .catch(() => {});
+    });
+  });
+  const tourBooks = $derived(
+    tour && shelves && f.src === 'librivox'
+      ? placeFirst(placeOrder(rankForRide(placeHits, ride.min), placeWords(tour)), rankForRide(shelves[artForTrip(tour)] ?? [], ride.min))
+          .filter((b) => b.min > 0)
+          .slice(0, 12)
+      : [],
+  );
+  const tourSub = $derived(
+    tourBooks.some((b) => b.place)
+      ? t('About {time} riding · first books about «{place}», then {kind}', { time: lengthOf(ride.min), place: place.join(', '), kind: t(artOf(artForTrip(tour)).name) })
+      : t('About {time} riding · books about as long, long ones last for several rides', { time: ride ? lengthOf(ride.min) : '' }),
+  );
 
   const f = $derived(kept.f);
   const filtered = $derived(isFiltered(f));
@@ -257,9 +289,9 @@
 
   {#if !filtered && f.src === 'librivox' && tourBooks.length}
     <div data-books-tour>
-      <Section title={t('Fits your tour {day}', { day: ride.day })} sub={t('About {time} riding · books about as long, long ones last for several rides', { time: lengthOf(ride.min) })}>
+      <Section title={t('Fits your tour {day}', { day: ride.day })} sub={tourSub}>
         <ul class="rail">
-          {#each tourBooks as b (b.id)}<BuchKachel {b} note={rideNoteText(b.min, ride.min)} onopen={(x) => (info = x)} />{/each}
+          {#each tourBooks as b (b.id)}<BuchKachel {b} note={rideNoteText(b.min, ride.min)} onopen={(x) => (info = x)} place={b.place} />{/each}
         </ul>
       </Section>
     </div>
@@ -288,6 +320,8 @@
       </Section>
     </div>
   {/if}
+
+  {#if !filtered && f.src === 'librivox'}<FuerDich {st} lang={f.lang} onopen={(x) => (info = x)} onfind={toCatalog} />{/if}
 
   <div class="kat" class:two={cols.matches} data-books-catalog>
     {#if cols.matches}<BuchFilter {f} onchange={setF} side />{/if}
