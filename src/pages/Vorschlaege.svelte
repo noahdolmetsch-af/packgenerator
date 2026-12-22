@@ -71,7 +71,7 @@
   import { answerLine } from '../lib/flow/form/words.js';
   import { lightDay } from '../lib/wetter/licht.js';
   import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, darkAfter, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
-  import { CHOICES, cellOf, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm } from '../lib/vorschlaege/wetter.js';
+  import { CHOICES, cellOf, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm, wishLine } from '../lib/vorschlaege/wetter.js';
   import { SAVE_KEY, savedOf, savedTours, byWindow, windowOf, withToggled, withGroup, withRenamed, withoutCollection, withNote, groupsOf, notesOf, collectionsOf, idsIn } from '../lib/vorschlaege/merkliste.js';
   import Sammlungen from '../lib/vorschlaege/Sammlungen.svelte';
   import Suchen from '../lib/vorschlaege/Suchen.svelte';
@@ -498,6 +498,14 @@
   const WX_REASON = { thunder: 'Thunderstorm|wx', rain: 'Rain|wx', wind: 'Wind|wx', cold: 'Cold|wx', hot: 'Hot|wx' };
   const WX_DAY = { today: 'Today|tour', tomorrow: 'Tomorrow|tour', dayafter: 'Day after tomorrow|wx', weekend: 'Weekend|wx' };
   const wxWord = (v) => (v.level === 'good' || !v.reasons.length ? t(WX_LEVEL[v.level]) : v.reasons.map((r) => t(WX_REASON[r])).join(', '));
+  // Klicktest Tour-Reise 2.5 (Noah «a» 22.12.2026): ONE day in words, the day of the chip «Wetter?», else the coming weekend: «Sa. 26.12.: trocken, 3 bis 7 °C, Wind schwach»
+  const WISH_SKY = { thunder: 'thunderstorm|wxday', dry: 'dry|wxday', light: 'light rain|wxday', rain: 'rain|wxday', heavy: 'heavy rain|wxday' };
+  const WISH_WIND = { light: 'Wind light|wxday', moderate: 'Wind moderate|wxday', strong: 'Wind strong|wxday', storm: 'Storm|wxday' };
+  const wishText = (w) => {
+    if (!w) return '';
+    const temp = w.tmin === null || w.tmax === null ? '' : w.tmin === w.tmax ? t('{a} °C|wxday', { a: num(w.tmax) }) : t('{a} to {b} °C|wxday', { a: num(w.tmin), b: num(w.tmax) });
+    return `${dateText(w.date)}: ${[w.sky && t(WISH_SKY[w.sky]), temp, w.wind && t(WISH_WIND[w.wind])].filter(Boolean).join(', ')}`;
+  };
   const dateText = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
   // «Startzeit» and «Anziehen» (Noah 24.11.2026 «a»): the hourly forecast of the start of the open tour (the weather core, kept for the place)
   let tcore = $state(null);
@@ -893,9 +901,11 @@
     {#if wx && weekOf(open, wx, today).length}
       {@const wk = weekOf(open, wx, today)}
       {@const best = bestDay(open, wx, today)}
+      {@const wishD = wishLine(open, wx, flt.wday, today)}
       <section class="ich-sec" aria-labelledby="vs-wx" data-vs-wx-week>
         <div class="ich-h"><div><h2 id="vs-wx">{t('Weather for this tour')}</h2><p class="ich-hs">{t('The forecast for the start of the tour, the temperature counted up to its highest point. Only a forecast: look at the sky before you go.')}</p></div></div>
         <div class="card pad">
+          {#if wishD}<p class="wxbest" data-vs-wunsch-detail><span class="wxp" data-wx-level={wishD.level}>{wishText(wishD)}</span></p>{/if}
           {#if best}<p class="wxbest" data-vs-wx-best>{best.date === today ? t('Best day: today') : t('Best day: {day}', { day: dateText(best.date) })} ({wxWord(best)})</p>{:else}<p class="wxbest" data-vs-wx-best>{t('No good day in the next ten days.')}</p>{/if}
           <ul class="wxweek">
             {#each wk as d (d.date)}
@@ -1252,6 +1262,8 @@
       {#if wx}{@const w3 = ['today', 'tomorrow', 'dayafter'].map((c) => [c, verdictFor(tour, wx, c, today)])}
         {#if w3.some((x) => x[1])}
           <span class="why wxl" data-vs-wx><CloudRain size={14} aria-hidden="true" /><span class="wxs">{#each w3.filter((x) => x[1]) as [c, v] (c)}<span class="wxp" data-wx-level={v.level}>{t(WX_DAY[c])} {wxWord(v)}</span>{/each}</span></span>
+          {@const wish = wishLine(tour, wx, flt.wday, today)}
+          {#if wish}<span class="why wxl" data-vs-wunsch><span class="wxp" data-wx-level={wish.level}>{wishText(wish)}</span></span>{/if}
           {@const best = bestDay(tour, wx, today)}
           {#if best && !onlySaved && best.date !== today && w3[0][1]?.level !== 'good'}<span class="why" data-vs-wx-best>{t('Best day: {day}', { day: dateText(best.date) })} ({wxWord(best)})</span>{/if}
           {@const tr = w3[0][1]?.trail}
