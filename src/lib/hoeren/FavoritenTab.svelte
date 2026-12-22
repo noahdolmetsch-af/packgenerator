@@ -19,6 +19,7 @@
   import StationRow from './StationRow.svelte';
   import VideoRow from './VideoRow.svelte';
   import { BOOKPOS_KEY, withBook } from './buecher.js';
+  import { favBooks } from './regal.js';
   import { withStation, startStation } from './radio.js';
   import { withoutVideo } from './videos.js';
   import { exerciseOf, PLAY_PARAM } from './uebungen.js';
@@ -86,7 +87,7 @@
       <div data-favs-group="books">
         <Section title={t('Audiobooks')} sub={tn(counts.books, '{n} audiobook', '{n} audiobooks')}>
           <ul class="card slist">
-            {#each st.books as b (b.id)}
+            {#each favBooks(st) as b (b.id)}
               <BookRow {b} mine onstar={(x, on) => change(withBook(st, x, on), gone(x.title))} at={atOf(b.id)} verbs={{ remove: () => change(withBook(st, b, false), gone(b.title)) }} />
             {/each}
           </ul>
