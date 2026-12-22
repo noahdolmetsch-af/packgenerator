@@ -66,6 +66,9 @@ test('Route finden: one list of own routes and suggestions, a way without a rout
   // the source chips and the three ways to a new route
   for (const k of ['all', 'own', 'app']) await expect(win.locator(`[data-rf-from="${k}"]`)).toBeVisible();
   await expect(win.locator('[data-rf-new]')).toBeAttached();
+  // Klicktest Tour-Reise 1.3: the suggestions of the app come first, «all suggestions with filters» sits in the foot beside «Without a route»
+  await expect(win.locator('[data-rf-from="app"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(win.locator('[data-rf-all]')).toBeInViewport({ ratio: 1 });
   // the main button stays fully inside the screen (the window may still slide in, so the check waits)
   await expect(win.locator('[data-rf-without]')).toBeInViewport({ ratio: 1 });
   // «Ohne Route weiter» closes the window
