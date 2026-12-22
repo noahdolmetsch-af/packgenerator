@@ -60,10 +60,11 @@ describe('the window', () => {
 });
 
 describe('what counts as a trip', () => {
-  it('skipped trips and trips still ahead never count; debriefed, done or over ones do', () => {
+  it('skipped trips and trips still ahead never count; debriefed or done ones do; a date that passed alone does not (Noah 21.12.2026)', () => {
     expect(tripDone(trip('s', '2026-05-01', { skipped: true }), [], TODAY)).toBe(false);
     expect(tripDone(trip('f', '2026-11-01'), [], TODAY)).toBe(false);
-    expect(tripDone(trip('o', '2026-05-01', { status: 'planned' }), [], TODAY)).toBe(true);
+    expect(tripDone(trip('o', '2026-05-01', { status: 'planned' }), [], TODAY)).toBe(false); // the date passed: it asks «Did you ride?» first
+    expect(tripDone(trip('o', '2026-05-01', { status: 'planned', finished: '2026-05-01' }), [], TODAY)).toBe(true);
     expect(tripDone(trip('d', '2026-10-09', { status: 'planned' }), [done('d')], TODAY)).toBe(true);
     expect(tripDone(trip('n', '2026-10-09', { status: 'planned' }), [], TODAY)).toBe(false);
   });
