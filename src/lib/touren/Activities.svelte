@@ -123,7 +123,7 @@
       <h2 id="trips-acts">{t('All activities|rides')}</h2>
       <p class="ss" data-acts-sub>{tn(inPeriod.length, '{n} activity', '{n} activities')}{#if !phone.matches}{' · '}{t('newest first, by month')}{/if}</p>
     </div>
-    <a class="btn btn-link more" href="#/flow/training?view=list">{t('In Training')}<ChevronRight size={16} aria-hidden="true" /></a>
+    <a class="btn btn-link more" href="#/flow/alle">{t('In Training')}<ChevronRight size={16} aria-hidden="true" /></a>
   </div>
   <div class="tools">
     <Seg full={false} label={t('Period')} value={mode} options={PERIODS} onchange={setMode} />
@@ -199,7 +199,7 @@
                 </p>
               </div>
               {#if !phone.matches || r.km > 0 || r.hm}<div class="ak num"><span><b>{r.km > 0 || r.kind !== 'other' ? n1(r.km) : DASH}</b><small>km</small></span><span><b>{n0(r.hm)}</b><small>{t('Hm|col')}</small></span></div>{/if}
-              <span class="ends">{#if !picking && !r.pm && !r.grp}<ZeilenMenu kind="act" id={r.id} name={r.name || t(typeKey(r.type))} />{/if}<span class="chev" aria-hidden="true"><ChevronRight size={20} /></span></span>
+              <span class="ends">{#if !picking && !r.pm && !r.grp}<ZeilenMenu kind="act" id={r.id} name={r.name || t(typeKey(r.type))} done />{/if}<span class="chev" aria-hidden="true"><ChevronRight size={20} /></span></span>
               {#if phone.matches}
                 <!-- 0.163.0 (2b): one grey line; the zones and the other values after a tap -->
                 {@const line = lineOf(r)}

@@ -148,14 +148,14 @@
 
 <div class="tw">
   <header class="ph">
-    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training?view=list', label: t('Training|tab') }]} here={title} />
+    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/alle', label: t('Training|tab') }]} here={title} />
     {#if w}<PageHead {title} sub={[`${longDay}, ${w.start ?? ''}`.replace(/, $/, ''), named.sub, t('From your Fitbit watch')].filter(Boolean).join(' · ')} />{/if}
   </header>
 
   {#if !loaded}
     <p class="hint" role="status">{t('Loading …')}</p>
   {:else if !w}
-    <Empty text={t('This workout is not here (any more).')} action={{ label: t('All activities'), href: '#/flow/training?view=list' }} />
+    <Empty text={t('This workout is not here (any more).')} action={{ label: t('All activities'), href: '#/flow/alle' }} />
   {:else}
     <div class="lay">
       <div class="col">

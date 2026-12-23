@@ -93,7 +93,7 @@ export function trainAnswer(q, { acts = [], bounds = [], today } = {}) {
   if (has(q, ['effizient', 'efficien'])) {
     const zone = zoneIn(q);
     const { rows, total } = efficientRides(acts, bounds, zone);
-    const link = { label: t('Open the rides'), href: '#/flow/training?view=list' };
+    const link = { label: t('Open the rides'), href: '#/flow/alle' };
     const what = zone ? t('Z{z} rides|ask', { z: zone }) : t('rides|ask');
     if (!rows.length) {
       return { kind: 'efficient', title: t('No {what} with a power meter and pulse yet.|ask', { what }), lines: [t('Efficiency is watts per heartbeat. It needs a power meter, a pulse and at least {min} minutes.|ask', { min: MIN_MIN })], link, rows: [] };

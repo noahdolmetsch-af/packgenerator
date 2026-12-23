@@ -35,6 +35,8 @@ export const ITEM_PLACES = [
   { name: 'Favourites (the page)', file: 'src/pages/Quick.svelte', marker: 'FavList', verbs: [] },
   // Meditation › Sitzungen (Noah «1-4a» 13.12.2026): every row of the log has the menu (Change opens the note, Delete is gone at once with Undo)
   { name: 'Sessions in the log of the meditation', file: 'src/pages/flow/MedLog.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
+  // Meditation › Sitzungen › Protokoll (Noah «1c» 23.12.2026): the same menu on every row of the table
+  { name: 'Sessions in the protocol of the meditation (table)', file: 'src/lib/flow/hobby/MedProtokoll.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   // Hören (Noah 05.12.2026): every episode row has its own ⋯ (save, heard, do not show again; each can be taken back, with Undo); the page holds the list
   { name: 'Episode row with its menu (Hören)', file: 'src/lib/hoeren/EpisodeRow.svelte', marker: 'MoreActions', verbs: [] },
   { name: 'Podcast episodes (the page Hören)', file: 'src/pages/Hoeren.svelte', marker: 'EpisodeRow', verbs: [] },
@@ -61,6 +63,12 @@ export const ITEM_PLACES = [
   { name: 'Cards of the summit book album', file: 'src/pages/flow/Gipfelbuch.svelte', marker: 'AlbumKarte', verbs: ['rename', 'remove'] },
   { name: 'One card of the summit book album', file: 'src/lib/flow/AlbumKarte.svelte', marker: 'ItemMenu', verbs: [] },
   { name: 'Pages of the collections (summit book album)', file: 'src/lib/flow/AlbumSeite.svelte', marker: 'AlbumKarte', verbs: [] },
+  // «Nicht gemacht» (Noah 23.12.2026 «1d 2a 3a 4a»): the ⋯ of everything that counts as done has the verb `notdone` (flow/nichtgemacht.js, trip/nichtgefahren.js)
+  { name: 'Ticks in the tick history (list and «Where does the number come from?»)', file: 'src/lib/flow/HakenZeile.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
+  { name: 'Page «Done» of one tick', file: 'src/pages/flow/Geschafft.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
+  { name: 'Done chips of the calendar week on Aktiv', file: 'src/pages/flow/Week.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
+  { name: 'Card «Last activity» on Heute', file: 'src/lib/home/LetzteAktivitaet.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
+  { name: 'List of the finished activities (All activities)', file: 'src/pages/flow/AlleAktivitaeten.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
 ];
 
 /** A file that draws a list and deletes things (the things a person made): it needs the menu. */

@@ -622,7 +622,7 @@
                 {#if pastN}<a href="#/pack/past">{t('Past trips ({n})', { n: pastN })}</a>{/if}
                 <button onclick={menu(actions.newTrip)}>{t('New trip')}</button>
                 <!-- TZ-2: a fixed trip: «Wieder öffnen» first; what changes the list or the facts waits for it -->
-                {#if fixed}<button class="tz2-reopen" onclick={menu(actions.reopen)}>{t('Reopen')}</button>{/if}
+                {#if fixed}<button class="tz2-reopen" onclick={menu(actions.reopen)}>{t('Reopen')}</button>{/if}{#if fixed && !trip.skipped}<button onclick={menu(actions.notRidden)} data-not-ridden>{t('Not done|item')}</button>{/if}
                 <!-- 0.161.0 (Noah H3a): the «Test trip» switch, for every trip (a finished one too) -->
                 <button onclick={menu(actions.testTrip)} data-test-trip-toggle>{trip.testTrip === true ? t('Not a test trip') : t('Mark as test trip')}</button>
                 {#if !fixed}<button onclick={menu(actions.edit)}>{t('Edit trip')}</button>

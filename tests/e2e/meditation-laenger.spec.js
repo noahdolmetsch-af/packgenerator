@@ -12,7 +12,8 @@ const NOW = new Date(D0);
 const iso = (ms) => new Date(ms).toISOString();
 const S = 'test_data_lg_s1';
 // a session of 10 minutes that ended 3 minutes 25 seconds ago
-const END = NOW.getTime() - 205_000;
+// 2 minutes after the gong: 12:00 in all, 30 s from the rounding edges, so a slow runner (a few seconds between the page load and the tap) never tips it to 13 min
+const END = NOW.getTime() - 120_000;
 const sess = (over = {}) => ({ id: S, actId: 'meditation', day: TODAY, at: iso(END - 600_000), endAt: iso(END), min: 10, sec: 600, target: 10, art: null, tplId: null, place: null, marks: [], bowl: null, sound: 'bowl', endSound: 'bowl', ...over });
 const logOf = (s) => ({ id: s.id, actId: 'meditation', day: s.day, at: s.at, n: 1, min: s.min, via: 'timer' });
 // The pictures for Noah show 390 (phone), 1440×900 (computer) and 1440×800 (laptop): on the desktop project the same view is taken again at 1440×800
@@ -72,21 +73,21 @@ test('after the gong: «Jetzt aufgestanden» adds the time since the gong, the s
   const errors = await open(page, context, { flowLog: [logOf(s)], flowSessions: [s] }, '#/flow/act/meditation');
   const line = page.locator('[data-laenger]');
   await expect(line).toBeVisible();
-  await expect(line.locator('[data-laenger-seit]')).toContainText(/Seit dem Gong: 3:\d\d/);
+  await expect(line.locator('[data-laenger-seit]')).toContainText(/Seit dem Gong: 2:\d\d/);
   await shot(page, 'laenger-1-zeile', '[data-laenger]');
   await line.locator('[data-laenger-go]').click();
-  await expect(page.locator('.ftoast')).toContainText(/3:\d\d länger gesessen · 13 min gespeichert/);
+  await expect(page.locator('.ftoast')).toContainText(/2:\d\d länger gesessen · 12 min gespeichert/);
   await shot(page, 'laenger-2-meldung', '.ftoast');
   const saved = await readDb(page, 'flowSessions', S);
-  expect(saved.min).toBe(13);
+  expect(saved.min).toBe(12);
   expect(saved.gongSec).toBe(600);
-  expect(saved.sec).toBeGreaterThanOrEqual(805);
-  expect(saved.sec).toBeLessThan(820);
-  expect((await readDb(page, 'flowLog', S)).min).toBe(13);
+  expect(saved.sec).toBeGreaterThanOrEqual(715);
+  expect(saved.sec).toBeLessThan(755);
+  expect((await readDb(page, 'flowLog', S)).min).toBe(12);
   await expect(page.locator('[data-laenger]')).toHaveCount(0); // it grew: the line is gone
   await page.goto(`./#/flow/act/meditation/s/${S}`);
   await ready(page);
-  await expect(page.locator('[data-med-laenger]')).toContainText(/\+3:\d\d/);
+  await expect(page.locator('[data-med-laenger]')).toContainText(/\+2:\d\d/);
   await expect(page.locator('[data-med-laenger]')).toContainText('sitzen geblieben');
   await shot(page, 'laenger-3-sitzung', '[data-med-laenger]');
   // Undo (the message of the tap)
@@ -99,7 +100,7 @@ test('the message after the gong holds the button; Undo puts the old time back',
   const s = sess();
   const errors = await open(page, context, { flowLog: [logOf(s)], flowSessions: [s] }, '#/flow/act/meditation');
   await page.locator('[data-laenger-go]').click();
-  await expect(page.locator('.ftoast')).toContainText('13 min gespeichert');
+  await expect(page.locator('.ftoast')).toContainText('12 min gespeichert');
   await page.locator('.ftoast .undo', { hasText: 'Rückgängig' }).click();
   expect((await readDb(page, 'flowSessions', S)).min).toBe(10);
   expect((await readDb(page, 'flowLog', S)).min).toBe(10);

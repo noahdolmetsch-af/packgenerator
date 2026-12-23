@@ -11,6 +11,7 @@
    */
   import { liveQuery } from 'dexie';
   import FeelPick from '../../lib/training/plans/FeelPick.svelte';
+  import GefuehlMass from '../../lib/antworten/GefuehlMass.svelte'; // «Gefühl gegen Messwert»: your word next to the pulse or power (Noah «2a» 23.12.2026)
   import { ExternalLink } from '@lucide/svelte';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
@@ -114,14 +115,14 @@
 
 <div class="ta">
   <header class="ph">
-    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training?view=list', label: t('Training|tab') }]} here={stravaName(act?.name ?? '')} />
+    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/alle', label: t('Training|tab') }]} here={stravaName(act?.name ?? '')} />
     {#if act}<PageHead title={stravaName(act.name) || t(typeKey(act.type))} sub={[`${longDay}, ${act.time}`, act.kind === 'bike' && gearName ? gearName : t(typeKey(act.type))].join(' · ')} />{/if}
   </header>
 
   {#if act === undefined}
     <p class="hint" role="status">{t('Loading …')}</p>
   {:else if !act}
-    <Empty text={t('This activity is not here (any more).')} action={{ label: t('All activities'), href: '#/flow/training?view=list' }} />
+    <Empty text={t('This activity is not here (any more).')} action={{ label: t('All activities'), href: '#/flow/alle' }} />
   {:else}
     <div class="lay">
       <div class="col">
@@ -192,8 +193,8 @@
         {/if}
 
         <!-- «Trainingspläne»: the felt effort, changeable here; «Von selbst» (T3): for every sport, in three words or 1–10 -->
-        <Sec id="feel-h" title={t('How hard was it?')} sub={t('Your own answer, in three words or 1 to 10. Only on this device.')}>
-          <div class="card nt" data-section="feel"><FeelPick {act} /></div>
+        <Sec id="feel-h" title={t('How hard was it?')} sub={t('Your own answer, in three words or 1 to 10. It travels with the sync and the backup.')}>
+          <div class="card nt" data-section="feel"><FeelPick {act} /><GefuehlMass {act} /></div>
         </Sec>
 
         <Sec id="note-h" title={t('Note')}>
