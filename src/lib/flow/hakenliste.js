@@ -6,6 +6,7 @@
  */
 import { addDays, normAct } from '../flow.js';
 import { mondayOf } from './hakenverlauf.js';
+import { tickNote } from './notiztext.js';
 
 /** The source of a tick: 'strava' | 'fitbit' | 'timer' | 'plan' | 'commute' | 'tp' | 'tennis' | 'hand'. */
 export function sourceOf(e) {
@@ -46,8 +47,9 @@ export function timeOf(e) {
  * Each item: { id, day, time, actId, act (the activity or null when it is gone), n, min, sub, fbType, source, dev, rec, e }.
  * log: flowLog; acts: flowActs; from, to: the days (included); recorded: Map stravaId → the device that recorded the activity (recordedOf()).
  * rec: the recording device of a Strava tick (e.g. «Garmin Edge 1040»), '' when Strava does not know it.
+ * note: the note of the tick (Noah 23.12.2026 «Notiz zu jedem Haken»; stravaNotes: Map stravaId → the note of the Strava activity), '' when there is none.
  */
-export function listOf({ log = [], acts = [], from, to, recorded } = {}) {
+export function listOf({ log = [], acts = [], from, to, recorded, stravaNotes = null } = {}) {
   const by = new Map(acts.map((a) => [a.id, normAct(a)]));
   const byDay = new Map();
   for (const e of log) {
@@ -66,6 +68,7 @@ export function listOf({ log = [], acts = [], from, to, recorded } = {}) {
       dev: e.dev === 'phone' || e.dev === 'computer' ? e.dev : '',
       rec: e.stravaId != null && recorded ? recorded.get(String(e.stravaId)) || '' : '',
       auto: !!e.auto,
+      note: tickNote(e, stravaNotes),
       at: e.at ?? '',
       e,
     };

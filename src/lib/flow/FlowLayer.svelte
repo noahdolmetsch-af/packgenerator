@@ -45,6 +45,7 @@
   <TimerSheet {states} bowl={data.bowl} />
 {/if}
 <UnitDoneSheet st={ui.unit} />
+{#if ui.note}{#key ui.note}{#await import('./NotizSheet.svelte') then { default: NotizSheet }}<NotizSheet id={ui.note} onclose={() => (ui.note = null)} />{/await}{/key}{/if}
 {#if tm?.session}{#await import('./hobby/SessionView.svelte') then { default: SessionView }}<SessionView acts={data?.acts ?? []} />{/await}{/if}
 <StarWindow />
 
@@ -73,7 +74,7 @@
         <button type="button" class="undo x" onclick={closeToast} aria-label={t('Close')}><X size={20} aria-hidden="true" /></button>
       {/if}
       {#if ui.toast.next?.length}
-        <p class="fnx" data-toast-next><span class="fnl">{t('As next')}</span>{#each ui.toast.next as n (n.href)}<a href={n.href} onclick={closeToast} data-next-to={n.href}>{n.text}</a>{/each}</p>
+        <p class="fnx" data-toast-next><span class="fnl">{t('As next')}</span>{#each ui.toast.next as n (n.href ?? n.key)}{#if n.onclick}<button type="button" class="fnb" onclick={n.onclick} data-next-note>{n.text}</button>{:else}<a href={n.href} onclick={closeToast} data-next-to={n.href}>{n.text}</a>{/if}{/each}</p>
       {/if}
     </div>
   {/key}
@@ -209,16 +210,22 @@
     font-weight: 400;
     opacity: 0.85;
   }
-  .fnx a {
+  .fnx a,
+  .fnx .fnb {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
     padding: 0 8px;
+    border: 0;
+    background: none;
     color: var(--hi-bright);
+    font: inherit;
     font-weight: 600;
     text-decoration: none;
+    cursor: pointer;
   }
-  .fnx a:focus-visible {
+  .fnx a:focus-visible,
+  .fnx .fnb:focus-visible {
     outline-color: var(--focus-on-dark);
   }
   .undo {
