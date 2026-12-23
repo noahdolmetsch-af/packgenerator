@@ -208,7 +208,7 @@
 
       <div class="side">
         <section class="surf pad" aria-labelledby="m-review">
-          <div class="hl"><h2 id="m-review" class="h2">{t('Look back|page')}</h2><a href="{base}/rueckblick" data-to="review">{t('See everything')}<ChevronRight size={16} aria-hidden="true" /></a></div>
+          <div class="hl"><h2 id="m-review" class="h2">{t('Look back|page')}</h2><span class="hlr"><a href="{base}/log?view=protokoll" data-to="protokoll">{t('Protocol|tab')}</a><a href="{base}/rueckblick" data-to="review">{t('See everything')}<ChevronRight size={16} aria-hidden="true" /></a></span></div>
           {#if !recent.length}
             <!-- Impeccable runde 2 (onboard): before the first session one sentence instead of four zeros and seven empty circles -->
             <p class="first" data-review-empty>{t('No session yet. Then you see your streak, minutes and depth here.')}</p>
@@ -325,6 +325,11 @@
   }
   .sh2 .cap {
     margin: 16px 0 4px;
+  }
+  .hlr {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 12px;
   }
   .dial {
     display: flex;

@@ -174,3 +174,20 @@ test('without a meditation the tab says why it is empty and offers the next step
   await expect(page.locator('[data-protokoll]')).toContainText('Noch keine Meditation');
   await expect(page.locator('[data-protokoll]').getByRole('link', { name: 'Zur Meditation' })).toBeVisible();
 });
+
+// Repair after PR 2680: the tippzahl guard counts only real links with the address of the function (…?view=protokoll)
+test('the page Meditation has a visible link «Protokoll» that opens the table', async ({ page, context }) => {
+  await open(page, context, rows(), '#/flow/act/meditation');
+  const link = page.locator('a[data-to="protokoll"]');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href', '#/flow/act/meditation/log?view=protokoll');
+  await link.click();
+  await expect(page.locator('[data-protokoll]')).toBeVisible();
+  await expect(page.locator('[data-view="protokoll"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+// the test data of the tap guard has no meditation yet: the link stands in the head of «Look back», which is always there
+test('the link «Protokoll» on the page Meditation is there before the first session too', async ({ page, context }) => {
+  await open(page, context, { flowLog: [], flowSessions: [] }, '#/flow/act/meditation');
+  await expect(page.locator('a[data-to="protokoll"]')).toBeVisible();
+});
