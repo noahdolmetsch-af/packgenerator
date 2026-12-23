@@ -4,12 +4,14 @@
    * and where it came from (the device the tick was made on, Strava, the watch, the timer). Shared by the list (HakenListe) and the window
    * behind a number (BelegeSheet). item: one entry of flow/hakenliste.js listOf(); withDay: the date stands in front (the window).
    */
-  import { actName } from './ui.svelte.js';
+  import { actName, openNote } from './ui.svelte.js';
+  import ItemMenu from '../ui/ItemMenu.svelte';
   import { SOURCE_TEXT, DEVICE_TEXT } from './hakenliste.js';
   import { dayShort } from './words.js';
   import { t, tn, num } from '../i18n.svelte.js';
 
-  let { item, withDay = false } = $props();
+  // menu: the ⋯ of the line («Jedes Ding hat ein ⋯», Noah 06.12.2026): «Ändern» opens the note of the tick (Noah 23.12.2026 «2d»); not in the window behind a number
+  let { item, withDay = false, menu = false } = $props();
 
   const name = $derived(item.act ? actName(item.act) : item.name || t('Activity that no longer exists'));
   const what = $derived(
@@ -36,8 +38,13 @@
 
 <li class="hzl" data-hv-tick={item.id} data-hv-source={item.source} data-hv-dev={item.dev || undefined} data-hv-rec={item.rec || undefined}>
   <span class="tm num">{when || '–'}</span>
-  <span class="tx"><b>{name}</b>{#if what}<span class="wh">{' · '}{what}</span>{/if}</span>
+  {#if menu}
+    <span class="cell"><ItemMenu name={name} verbs={{ rename: { run: () => openNote(item.id), explain: 'Write or change the note on this tick' } }}><span class="tx"><b>{name}</b>{#if what}<span class="wh">{' · '}{what}</span>{/if}</span></ItemMenu></span>
+  {:else}
+    <span class="tx"><b>{name}</b>{#if what}<span class="wh">{' · '}{what}</span>{/if}</span>
+  {/if}
   <small class="fr">{from}</small>
+  {#if item.note}<p class="nt" data-hv-note>{item.note}</p>{/if}
 </li>
 
 <style>
@@ -71,6 +78,23 @@
   }
   .wh {
     color: var(--ink-2);
+  }
+  .cell {
+    display: flex;
+    min-width: 0;
+  }
+  .cell :global(.im) {
+    flex: 1;
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+  .nt {
+    grid-column: 2;
+    margin: 2px 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    white-space: pre-line;
+    overflow-wrap: break-word;
   }
   .fr {
     grid-column: 2;

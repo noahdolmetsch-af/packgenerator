@@ -30,7 +30,12 @@ import { UNITACTS_KEY, actForUnit, setUnitTick } from './unitdone.js';
 export const clockPick = $state({ v: null });
 /** «Zeit ausblenden» is on (the choice of the clock, `flow.medClock`): the session view and the small floating clock read it, so every time can be hidden */
 export const clockHide = $state({ v: false });
-export const ui = $state({ tick: null, tickDay: null, timerOpen: false, toast: null, sessionOpen: false, star: null, unit: null });
+export const ui = $state({ tick: null, tickDay: null, timerOpen: false, toast: null, sessionOpen: false, star: null, unit: null, note: null });
+/** «Notiz zu jedem Haken» (Noah 23.12.2026 «1d»): the small window for the note of one tick (lib/flow/NotizSheet.svelte, mounted in FlowLayer). id: the flowLog entry. */
+export const openNote = (id) => {
+  closeToast();
+  ui.note = id;
+};
 /** «Plan zuerst» (T4): the short sheet after «Done» on a unit of the weekly plan (lib/flow/UnitDoneSheet.svelte). st: { id, type, mins, monday, units, hours, today, done? } */
 export const openUnitDone = (st) => (ui.unit = st);
 
@@ -199,7 +204,7 @@ export async function tickWith(a, opts) {
   }
   // «Geschafft» (Noah 19.11.2026 «1-5a», T1): the page after a tick holds what the two links «Dein Verlauf» and «Meilensteine» held; nothing jumps by itself
   // «Haken-Verlauf nach dem Abhaken» (Noah 09.12.2026 «b»): a second, optional link to the tick history (Auswerten › Woche opens its card and jumps there)
-  toast(what, undo, null, near ? { m: near.r.m, k: near.k, left: near.left } : null, [{ href: `#/flow/geschafft?e=${encodeURIComponent(e.id)}`, text: t('What you did|next') }, { href: VERLAUF_HREF, text: t('Tick history') }], satz);
+  toast(what, undo, null, near ? { m: near.r.m, k: near.k, left: near.left } : null, [{ href: `#/flow/geschafft?e=${encodeURIComponent(e.id)}`, text: t('What you did|next') }, { text: t('Note|next'), onclick: () => openNote(e.id), key: 'note' }, { href: VERLAUF_HREF, text: t('Tick history') }], satz);
   if (won.length) ui.star = { entryId: e.id, actId: a.id, act: actName(a), icon: a.icon, stars: won.map((s) => ({ id: s.id, msId: s.msId, star: s.star, m: s.r?.m ?? null, value: s.r?.value ?? null, target: s.r?.steps?.[s.star - 1] ?? null, next: s.r?.next ?? null, nextTarget: s.r?.next ? (s.r.steps?.[s.r.next - 1] ?? null) : null, left: s.r?.next && s.r.steps?.[s.r.next - 1] != null ? Math.max(0, Math.round((s.r.steps[s.r.next - 1] - s.r.value) * 10) / 10) : null })) };
   // ER1 (Noah 14.10.2026 «er1-er3 freigabe»): once per activity «Soll ich dich in Zukunft erinnern?»
   if (opts.via !== 'commute') offerActivity(a, actName(a));

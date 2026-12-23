@@ -17,6 +17,7 @@
  */
 
 import { shiftDays, dayNum } from './daymath.js';
+import { cleanNote } from './flow/notiztext.js';
 
 export const RINGS = ['move', 'mind', 'rest', 'everyday'];
 /** «Alltag» (Noah 01.12.2026 «zähneputzen ist keine sportart»): a habit that is ticked and has its streak, but counts as no sport, no active minutes and no recovery. It has no ring of its own. */
@@ -272,13 +273,14 @@ export function gridRow(state, log = [], days = [], today, tripDayList = []) {
 export const tapSub = (state) => (state.goals.length > 1 ? state.openSub : undefined);
 
 /** A new log entry. */
-export function newEntry(act, { day, at = new Date().toISOString(), n = null, sub, min, via, unit, feel } = {}) {
+export function newEntry(act, { day, at = new Date().toISOString(), n = null, sub, min, via, unit, feel, note } = {}) {
   const e = { id: `fl-${Date.parse(at).toString(36)}-${Math.random().toString(36).slice(2, 7)}`, actId: act.id, day, at, n: Math.max(1, Math.round(Number(n ?? act.perTap) || 1)) };
   if (sub) e.sub = sub;
   if (min) e.min = Math.max(1, Math.round(Number(min)));
   if (via) e.via = via;
   if (unit) e.unit = unit; // «Plan zuerst»: the unit of the weekly plan this tick belongs to (written with the entry, not after it)
   if (feel) e.feel = feel;
+  if (cleanNote(note)) e.note = cleanNote(note); // «Notiz zu jedem Haken» (Noah 23.12.2026): written with the entry, not after it
   return e;
 }
 

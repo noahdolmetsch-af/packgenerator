@@ -125,7 +125,7 @@ export function planTicks({ activities = [], acts = [], log = [], handled = [], 
     const watch = prefs.mode === 'auto' ? log.find((e) => e.actId === act.id && e.day === a.day && e.via === WATCH && !e.stravaId && !out.replace.some((r) => r.from === e.id) && tickSameSession(e, a)) : null;
     if (watch) {
       const entry = tickEntry(act, a);
-      out.replace.push({ from: watch.id, entry: watch.feel ? { ...entry, feel: watch.feel } : entry });
+      out.replace.push({ from: watch.id, entry: { ...entry, ...(watch.feel ? { feel: watch.feel } : {}), ...(watch.note ? { note: watch.note } : {}) } });
       taken.add(k);
       continue;
     }
