@@ -193,9 +193,9 @@ export function speedOf(r) {
 }
 
 /** The columns chosen: only known keys in the order of COLS; the standard when nothing (valid) is saved. */
-export function colsOf(saved) {
-  const want = Array.isArray(saved) ? COLS.filter((c) => saved.includes(c.key)).map((c) => c.key) : [];
-  return want.length ? want : STD_COLS;
+export function colsOf(saved, all = COLS, std = STD_COLS) {
+  const want = Array.isArray(saved) ? all.filter((c) => saved.includes(c.key)).map((c) => c.key) : [];
+  return want.length ? want : std;
 }
 
 /** One cell of the csv text: a semicolon file for Excel (Swiss), quotes doubled. */
@@ -203,9 +203,9 @@ const cell = (v) => {
   const s = String(v ?? '');
   return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
-/** The rows with the columns chosen as csv text (semicolons, a line per row; time in minutes, km, Hm …). `heads` are the translated column names. */
-export function csv(rows, keys, heads = {}) {
-  const cols = keys.map((k) => COLS.find((c) => c.key === k)).filter(Boolean);
+/** The rows with the columns chosen as csv text (semicolons, a line per row; time in minutes, km, Hm …). `heads` are the translated column names; `all` the columns to choose from (the meditation log brings its own). */
+export function csv(rows, keys, heads = {}, all = COLS) {
+  const cols = keys.map((k) => all.find((c) => c.key === k)).filter(Boolean);
   const lines = [cols.map((c) => cell(heads[c.key] ?? c.label)).join(';')];
   for (const r of rows) lines.push(cols.map((c) => cell(c.csv(r))).join(';'));
   return `\ufeff${lines.join('\r\n')}\r\n`;

@@ -87,6 +87,7 @@ const LISTED = {
   'f.medlog': ['Open Meditation › Log.', 'See every session and the streak heat map.', 'Find your best time of day.'],
   'f.medopen': ['Open «New session» on the Meditation page.', 'Pick «No end» and set the gong every N minutes.', 'Start; «End» saves how long you sat.'],
   'f.medlonger': ['Keep sitting after the gong.', 'When you get up, tap «Stood up now».', 'The time since the gong is added, the pulse follows.'],
+  'f.medprotocol': ['Open Meditation › Sessions › Protocol.', 'Sort by a column or tap a row to open the session.', 'Choose the columns or save the rows as a file for Excel.'],
   'f.medaudio': ['Open Meditation and look under the playlist.', 'Tap «+ Audio» and choose a file from your phone.', 'Start with the audio: the timer runs along.'],
   'f.medplaylist': ['Open Meditation and look under the timer.', 'Add the link of a YouTube playlist.', 'Start with the playlist: the timer runs along.'],
   'f.medmore': ['Open Meditation › More.', 'Listen to the sounds.', 'Add kinds, places, quotes or your own links.'],

@@ -10,7 +10,8 @@
   import { t } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
 
-  let { keys = [], onchange, onclose } = $props();
+  // `cols` and `std`: the columns to choose from and the standard ones; the meditation log («Protokoll») brings its own and its own words (`title`, `text`)
+  let { keys = [], onchange, onclose, cols = COLS, std = STD_COLS, title = '', text = '' } = $props();
   // svelte-ignore state_referenced_locally
   const before = [...keys];
   let changed = false;
@@ -19,14 +20,14 @@
     if (dialog && !dialog.open) dialog.showModal();
   });
   const flip = (k, on) => {
-    const next = COLS.filter((c) => (c.key === k ? on : keys.includes(c.key))).map((c) => c.key);
+    const next = cols.filter((c) => (c.key === k ? on : keys.includes(c.key))).map((c) => c.key);
     if (!next.length) return;
     changed = true;
     onchange(next);
   };
   const standard = () => {
     changed = true;
-    onchange([...STD_COLS]);
+    onchange([...std]);
   };
   const closed = () => {
     if (changed) offerColsUndo(() => onchange(before));
@@ -37,14 +38,14 @@
 <dialog class="sheet vdlg" bind:this={dialog} use:backClose onclose={closed} aria-labelledby="asp-h" data-spalten-sheet>
   <div class="vd-head">
     <div class="vd-t">
-      <h2 id="asp-h">{t('Choose columns')}</h2>
-      <p class="vd-sub">{t('Switch on what you want to see for every activity. Nothing is deleted, the details stay on the page of the activity.')}</p>
+      <h2 id="asp-h">{title || t('Choose columns')}</h2>
+      <p class="vd-sub">{text || t('Switch on what you want to see for every activity. Nothing is deleted, the details stay on the page of the activity.')}</p>
     </div>
     <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
   </div>
 
   <ul class="cols" data-spalten>
-    {#each COLS as c (c.key)}
+    {#each cols as c (c.key)}
       <li>
         <label>
           <input type="checkbox" role="switch" checked={keys.includes(c.key)} onchange={(e) => flip(c.key, e.currentTarget.checked)} data-spalte={c.key} />
