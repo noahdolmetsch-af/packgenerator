@@ -10,11 +10,11 @@
  * delete itself with askDelete / offerDone / deleteWithUndo (rule «Löschen mit Rückgängig», 24.11.2026), never confirm().
  * Tested in tests/itemverbs.test.js; the places that use it are listed in src/lib/itemplaces.js.
  */
-import { Pencil, ArrowLeftRight, Copy, FolderInput, ChevronUp, ChevronDown, ArrowUpToLine, EyeOff, Trash2 } from '@lucide/svelte';
+import { Pencil, ArrowLeftRight, Copy, FolderInput, ChevronUp, ChevronDown, ArrowUpToLine, EyeOff, CircleOff, Trash2 } from '@lucide/svelte';
 import { t } from '../i18n.svelte.js';
 
 /** The verbs in the order they show. */
-export const VERBS = ['rename', 'replace', 'copy', 'move', 'up', 'down', 'top', 'hide', 'remove'];
+export const VERBS = ['rename', 'replace', 'copy', 'move', 'up', 'down', 'top', 'hide', 'notdone', 'remove'];
 
 const STD = {
   rename: { name: 'Change|item', explain: 'Change the name or the details, your history stays', icon: Pencil },
@@ -25,6 +25,7 @@ const STD = {
   down: { name: 'Move down|item', explain: 'One place down in the list', icon: ChevronDown },
   top: { name: 'To the very top|item', explain: 'First place in the list', icon: ArrowUpToLine },
   hide: { name: 'Hide|item', explain: 'Away from the view, it comes back under «Hidden»', icon: EyeOff },
+  notdone: { name: 'Not done|item', explain: 'It did not happen: it counts nowhere, Undo brings it back', icon: CircleOff },
   remove: { name: 'Delete|item', explain: 'Gone at once, with Undo', icon: Trash2 },
 };
 

@@ -796,7 +796,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
                       {#if stats}<p class="rk num" data-row-stats>{stats}</p>{/if}
                     </div>
                     <RouteShape d={shapeOf(r, (vals[r.id]?.acts ?? []))} />
-                    <span class="ends"><ZeilenMenu kind={r.kind === 'ride' ? 'ride' : 'trip'} id={r.id} name={r.title} /><button type="button" class="tog" aria-expanded={isOpen} aria-controls="det-{r.id}" aria-label="{isOpen ? t('Hide details') : t('Show details')}: {r.title}" onclick={() => toggleRow(r.id)} data-row-toggle={r.id}><ChevronDown size={20} aria-hidden="true" /></button></span>
+                    <span class="ends"><ZeilenMenu kind={r.kind === 'ride' ? 'ride' : 'trip'} id={r.id} name={r.title} done={s?.state === 'done' || s?.state === 'rated'} /><button type="button" class="tog" aria-expanded={isOpen} aria-controls="det-{r.id}" aria-label="{isOpen ? t('Hide details') : t('Show details')}: {r.title}" onclick={() => toggleRow(r.id)} data-row-toggle={r.id}><ChevronDown size={20} aria-hidden="true" /></button></span>
                     {#if isOpen}
                       <div class="det" id="det-{r.id}" data-row-details>
                         {@render values(r)}

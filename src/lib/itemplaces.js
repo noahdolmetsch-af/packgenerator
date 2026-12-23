@@ -61,6 +61,12 @@ export const ITEM_PLACES = [
   { name: 'Cards of the summit book album', file: 'src/pages/flow/Gipfelbuch.svelte', marker: 'AlbumKarte', verbs: ['rename', 'remove'] },
   { name: 'One card of the summit book album', file: 'src/lib/flow/AlbumKarte.svelte', marker: 'ItemMenu', verbs: [] },
   { name: 'Pages of the collections (summit book album)', file: 'src/lib/flow/AlbumSeite.svelte', marker: 'AlbumKarte', verbs: [] },
+  // «Nicht gemacht» (Noah 23.12.2026 «1d 2a 3a 4a»): the ⋯ of everything that counts as done has the verb `notdone` (flow/nichtgemacht.js, trip/nichtgefahren.js)
+  { name: 'Ticks in the tick history (list and «Where does the number come from?»)', file: 'src/lib/flow/HakenZeile.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
+  { name: 'Page «Done» of one tick', file: 'src/pages/flow/Geschafft.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
+  { name: 'Done chips of the calendar week on Aktiv', file: 'src/pages/flow/Week.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
+  { name: 'Card «Last activity» on Heute', file: 'src/lib/home/LetzteAktivitaet.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
+  { name: 'List of the finished activities (Training › Activities)', file: 'src/pages/flow/Training.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
 ];
 
 /** A file that draws a list and deletes things (the things a person made): it needs the menu. */

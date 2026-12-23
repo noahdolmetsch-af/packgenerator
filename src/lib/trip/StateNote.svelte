@@ -92,6 +92,7 @@
       {:else if info.state === 'done'}
         {#if canDebrief && tab !== 'debrief'}<Btn label={t('Fill in the debrief')} href={debriefHref} onclick={() => openTrip(trip.id)} />{/if}
         <Btn label={t('Reopen')} onclick={() => askReopen(trip)} />
+        <Btn label={t('Not done|item')} onclick={() => import('./nichtgefahren.js').then((m) => m.notRidden(trip, trip.title || ''))} />
       {:else if oneLine}
         <a class="btn btn-link tpl" href={debriefHref} onclick={() => openTrip(trip.id)} data-change-debrief>{t('Change debrief')}<ChevronRight size={16} aria-hidden="true" /></a>
       {:else}

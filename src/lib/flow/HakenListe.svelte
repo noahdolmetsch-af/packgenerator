@@ -2,7 +2,7 @@
   /**
    * «Haken-Verlauf › Liste» (Noah 29.11.2026, Punkt 5 des Pakets «Haken-Verlauf», Idee «ein Logbuch aller abgehakten Aktivitäten, aufklappbar, mit
    * Datum, Uhrzeit, Gerät und was genau geloggt wurde»): the same period as the grid, but every tick as one line. Weeks fold open and shut (the
-   * current one is open); a day holds its ticks, newest first. Only looking: a tick is taken back on Heute or in the tick window.
+   * current one is open); a day holds its ticks, newest first. Only looking, except the ⋯ of each line: «Nicht gemacht» takes the tick back (Noah 23.12.2026).
    * acts, log: what the page already read; today: the local day; span: the period in days (flow/haken-zeitraum.svelte.js).
    */
   import { liveQuery } from 'dexie';

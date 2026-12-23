@@ -6,6 +6,7 @@
    */
   import { actName, openNote } from './ui.svelte.js';
   import ItemMenu from '../ui/ItemMenu.svelte';
+  import { notDone } from './nichtgemacht.js'; // «Nicht gemacht» (Noah 23.12.2026 «2a»): in the ⋯ of every tick that counts as done
   import { SOURCE_TEXT, DEVICE_TEXT } from './hakenliste.js';
   import { dayShort } from './words.js';
   import { t, tn, num } from '../i18n.svelte.js';
@@ -33,24 +34,28 @@
           ? [t(SOURCE_TEXT[item.source]), item.rec].join(' · ') // a Strava tick: the device that recorded it, when Strava knows it
           : t(SOURCE_TEXT[item.source]),
   );
+  const canNotDone = $derived(!!item.e && item.e.via !== 'trip'); // a tour day (trip:<day>) is only calculated, never a tick
   const when = $derived([withDay ? dayShort(item.day) : '', item.time].filter(Boolean).join(' · '));
 </script>
 
 <li class="hzl" data-hv-tick={item.id} data-hv-source={item.source} data-hv-dev={item.dev || undefined} data-hv-rec={item.rec || undefined}>
   <span class="tm num">{when || '–'}</span>
   {#if menu}
-    <span class="cell"><ItemMenu name={name} verbs={{ rename: { run: () => openNote(item.id), explain: 'Write or change the note on this tick' } }}><span class="tx"><b>{name}</b>{#if what}<span class="wh">{' · '}{what}</span>{/if}</span></ItemMenu></span>
+    <span class="cell"><ItemMenu name={name} verbs={{ rename: { run: () => openNote(item.id), explain: 'Write or change the note on this tick' }, ...(canNotDone ? { notdone: () => notDone([item.e], { act: item.act }) } : {}) }}><span class="tx"><b>{name}</b>{#if what}<span class="wh">{' · '}{what}</span>{/if}</span></ItemMenu></span>
   {:else}
     <span class="tx"><b>{name}</b>{#if what}<span class="wh">{' · '}{what}</span>{/if}</span>
   {/if}
   <small class="fr">{from}</small>
+  {#if canNotDone && !menu}
+    <span class="mn" data-hv-menu><ItemMenu {name} verbs={{ notdone: () => notDone([item.e], { act: item.act }) }} /></span>
+  {/if}
   {#if item.note}<p class="nt" data-hv-note>{item.note}</p>{/if}
 </li>
 
 <style>
   .hzl {
     display: grid;
-    grid-template-columns: var(--tw, 52px) minmax(0, 1fr);
+    grid-template-columns: var(--tw, 52px) minmax(0, 1fr) auto;
     column-gap: var(--sp-2);
     row-gap: 2px;
     padding: var(--sp-2) 0;
@@ -78,6 +83,13 @@
   }
   .wh {
     color: var(--ink-2);
+  }
+  /* the ⋯ sits at the end of the two lines, without making the row taller */
+  .mn {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin-block: -6px;
   }
   .cell {
     display: flex;

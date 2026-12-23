@@ -451,7 +451,7 @@
                       <td class="n num">{n0(r.km)}</td>
                       <td class="ph-hide">{rainText(r.rain, r.days)}</td>
                       <td class="n num ph-hide">{temps(r.tmin, r.tmax)}</td>
-                      <td class="mn"><ZeilenMenu kind={r.kind === 'ride' ? 'ride' : 'trip'} id={r.id} name={r.title} /></td>
+                      <td class="mn"><ZeilenMenu kind={r.kind === 'ride' ? 'ride' : 'trip'} id={r.id} name={r.title} done={states[r.id]?.state === 'done' || states[r.id]?.state === 'rated'} /></td>
                     </tr>
                   {/each}
                 </tbody>
