@@ -1,6 +1,6 @@
 # Planen und Route ansehen bei den Runden von zuhause
 
-PR folgt · 23.12.2026 · Auftrag: Noah 23.12.2026 «c Beides nacheinander» (Gravel, Schritt b2), Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2675 · 23.12.2026 · Auftrag: Noah 23.12.2026 «c Beides nacheinander» (Gravel, Schritt b2), Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - Auf der Karte jeder Runde von zuhause steht neben «Als Tour planen» der Knopf «Planen und Route ansehen». Er legt die Tour mit der Runde an und öffnet ihre Routenseite: Kennzahlen, Anstiege, Belag und Technik laut OpenStreetMap, Wetter, Einkehr, Sammlungen, wie bei einem Tourenvorschlag. «Rückgängig» nimmt die Tour weg.
