@@ -10,6 +10,7 @@
  *   up      = most metres up first
  *   steep   = steepest on average first (metres up per km)
  *   high    = highest point first
+ *   gravel  = most gravel and paths first (the share of unpaved ground; tours without data last)
  *   taste   = «Your taste»: the tours with the most traits that pleased you in the debrief first (geschmack.js; only offered once the app has learned one)
  */
 import { hoursOf } from './regeln.js';
@@ -18,7 +19,7 @@ import { doableToday } from './passt.js';
 import { neuSort } from './neuland.js';
 import { tasteSort } from './geschmack.js';
 
-export const SORTS = ['default', 'fit', 'travel', 'neu', 'length', 'longer', 'up', 'steep', 'high', 'taste'];
+export const SORTS = ['default', 'fit', 'travel', 'neu', 'length', 'longer', 'up', 'steep', 'high', 'gravel', 'taste'];
 export const SORT_NAME = {
   default: 'As suggested',
   fit: 'Fits you today',
@@ -29,6 +30,7 @@ export const SORT_NAME = {
   up: 'Most metres up',
   steep: 'Steepest on average',
   high: 'Highest point',
+  gravel: 'Most gravel and paths',
   taste: 'Your taste',
 };
 
@@ -43,6 +45,7 @@ export function sortTours(tours = [], key = 'default', ctx = {}) {
   if (key === 'up') return by((x) => -(x.up ?? 0));
   if (key === 'steep') return by((x) => -((x.km ?? 0) > 0 ? (x.up ?? 0) / x.km : 0));
   if (key === 'high') return by((x) => -(x.max ?? 0));
+  if (key === 'gravel') return by((x) => -(x.unpaved ?? -1));
   if (key === 'travel') {
     return by((x) => {
       const a = anreiseOf(x, ctx.home ?? null, ctx.mode ?? 'pt');
