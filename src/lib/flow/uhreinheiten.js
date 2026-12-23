@@ -10,7 +10,7 @@
  * Pure; tests/uhreinheiten.test.js.
  */
 import { fitFamily, isWalk, joinPieces, coveredBy, tooLong } from './dieselbe.js';
-import { exKey, wordOfEx, saneExercises } from './healthfeel.js';
+import { exKey, wordOfEx, noteOfEx, saneExercises } from './healthfeel.js';
 import { idOf, typeOf, actFor, zurichAt } from './fitbittraining.js';
 import { normAct } from '../flow.js';
 import { isIndoorText } from './innen.js';
@@ -58,6 +58,7 @@ export function watchActs(rows = [], acts = [], value = null, declined = []) {
         elapsedS: Math.round(e.min * 60),
         hrAvg: Number.isFinite(e.hr) ? e.hr : undefined,
         ...(word ? { feelWord: word } : {}),
+        ...(noteOfEx(value, r.date, e) ? { note: noteOfEx(value, r.date, e) } : {}), // «Notiz zu jedem Haken» (Noah 23.12.2026 «3a»)
         fromWatch: true,
       });
     }

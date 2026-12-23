@@ -134,6 +134,7 @@
           {#each tiles as x (x.k)}<li data-val={x.k}><b>{valueOf(x)}</b><small>{t(LABEL[x.k])}</small></li>{/each}
         </ul>
       {/if}
+      {#if r.note}<p class="nt" data-letzte-note>{r.note}</p>{/if}
       {#if rm}<p class="rm" data-letzte-rueckmeldung data-kind={rm.kind}>{rm.text}{#if rm.href}{' '}<a class="rml" href={rm.href} data-letzte-rueckmeldung-link>{rm.label}</a>{/if}</p>{/if}
       {#if secs}
         <div class="zn"><ZoneBar {secs} /><p class="zl">{zoneLine}{#if zoneLine}{' · '}{/if}{sourceText('strava', r)}</p></div>
@@ -235,6 +236,14 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
     line-height: 1.35;
+  }
+  .nt {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    line-height: 1.4;
+    white-space: pre-line;
+    overflow-wrap: break-word;
   }
   .rm {
     margin: 0;

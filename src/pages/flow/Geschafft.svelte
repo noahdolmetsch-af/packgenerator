@@ -26,6 +26,7 @@
   import { canAskKm } from '../../lib/flow/velokm.js';
   import { removeTickKm, restoreTickKm } from '../../lib/flow/velokmdb.js';
   import { FEEL_KEY } from '../../lib/flow/feelword.js';
+  import { MAX_NOTE, tickNote, saveTickNote } from '../../lib/flow/notiz.js'; // «Notiz zu jedem Haken» (Noah 23.12.2026 «1d 2d 3a»)
   import { BLOCKS_KEY, blocksMap, blockFor, standardBlock, blockChips, saveBlockSize, rememberBlocks, restoreBlocks } from '../../lib/flow/bloecke.js';
   import { offerDone } from '../../lib/ui/rename.svelte.js';
   import ItemMenu from '../../lib/ui/ItemMenu.svelte'; // «Nicht gemacht» (Noah 23.12.2026 «2a»): the ⋯ of the tick
@@ -117,6 +118,34 @@
   $effect(() => {
     if (satzBoxH) rememberH(window.innerWidth, satzBoxH);
   });
+
+  // «Notiz zu jedem Haken»: a free text on the tick (for a tick of a Strava activity it is the note of that activity); it saves when you leave the field
+  const stravaQ = $derived(entry?.stravaId != null ? liveQuery(() => db.activities.get(String(entry.stravaId))) : null);
+  const stravaAct = $derived(stravaQ ? $stravaQ : null);
+  const savedNote = $derived(entry ? tickNote(entry, stravaAct?.note ? new Map([[String(entry.stravaId), stravaAct.note]]) : null) : '');
+  let noteText = $state('');
+  let noteDirty = false;
+  let noteFor = '';
+  let noteSaved = $state(false);
+  $effect(() => {
+    const s = savedNote;
+    const id = entry?.id ?? '';
+    if (id !== noteFor) {
+      noteFor = id;
+      noteDirty = false;
+      noteSaved = false;
+    }
+    if (!noteDirty) noteText = s;
+  });
+  async function saveNote() {
+    if (!entry || noteText.trim() === savedNote.trim()) return void (noteDirty = false);
+    const was = savedNote;
+    const e = entry;
+    const res = await saveTickNote(db, e, noteText);
+    noteDirty = false;
+    noteSaved = !!res;
+    if (res) offerDone(noteText.trim() ? t('Note saved.') : t('Note removed.'), () => saveTickNote(db, e, was));
+  }
 
   const FEEL_TEXT = FEEL_KEY;
   // «Haken zuerst»: both are optional and can be taken back by tapping the chosen chip again
@@ -235,6 +264,11 @@
         {#each FEELS as f (f)}
           <button type="button" class="chip" class:on={entry.feel === f} aria-pressed={entry.feel === f} data-feel={f} onclick={() => chooseFeel(f)}>{t(FEEL_TEXT[f])}</button>
         {/each}
+      </div>
+      <div class="notiz" data-geschafft-notiz>
+        <label class="cl" for="geschafft-note">{t('Note (optional)')}</label>
+        <textarea id="geschafft-note" class="inp" rows="2" maxlength={MAX_NOTE} bind:value={noteText} oninput={() => ((noteDirty = true), (noteSaved = false))} onblur={saveNote} placeholder={t('Who was there, what was it like?')} data-geschafft-note></textarea>
+        {#if noteSaved}<small class="saved" role="status" data-geschafft-note-saved>{t('Saved')}</small>{/if}
       </div>
       {#if canAskKm(entry, act) || entry.kmId}<VeloKm {entry} />{/if}
       <small>{t('Both are optional. Tap a chosen one again to take it back. Your own length goes in the field.')}</small>
@@ -423,6 +457,26 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
     font-weight: 600;
+  }
+  .notiz {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: var(--sp-3);
+  }
+  .notiz .cl {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .notiz textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: var(--row-m);
+  }
+  .notiz .saved {
+    color: var(--ink-3);
+    font-size: var(--fs-small);
   }
   .chip {
     min-height: var(--tap);

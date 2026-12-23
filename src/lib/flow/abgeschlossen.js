@@ -63,6 +63,7 @@ export function abgeschlossen({ activities = [], acts = [], log = [], set = {}, 
       hm: null,
       hrAvg: null,
       ...(u.feel ? { feel: u.feel } : {}),
+      ...(u.note ? { note: u.note } : {}),
       fromTick: true,
     });
   }
