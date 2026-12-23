@@ -193,11 +193,11 @@
     await saveGpx(gpxString({ name: nameOf(c), line: c.round.line, stops }), `runde-${Math.round(c.round.km)}-km`);
   }
 
-  async function plan(c) {
+  async function plan(c, to = 'pack') {
     if (busy) return;
     busy = true;
     try {
-      const res = await planRound(db, c.round, { trips, name: t('Round for me'), note: t('Round planned: {km} km. Undo deletes the trip.', { km: num(Math.round(c.round.km)) }) });
+      const res = await planRound(db, c.round, { trips, name: t('Round for me'), note: t('Round planned: {km} km. Undo deletes the trip.', { km: num(Math.round(c.round.km)) }), to });
       if (res === 'nobike') err = t('First add a bike: Bikes › «Add bike».');
       else close?.();
     } finally {
@@ -313,6 +313,7 @@
         {/each}
         <div class="rb-row rb-act">
           <button type="button" class="btn hi" disabled={busy} onclick={() => plan(c)} data-rb-plan><Route size={20} aria-hidden="true" />{t('Plan as a trip')}</button>
+          <button type="button" class="btn" disabled={busy} onclick={() => plan(c, 'route')} data-rb-route><Mountain size={20} aria-hidden="true" />{t('Plan and see the route|runde')}</button>
           <button type="button" class="btn" disabled={busy} onclick={() => gpx(c)} data-rb-gpx><Download size={20} aria-hidden="true" />{t('GPX for the Edge')}</button>
         </div>
         <EdgeKurs line={c.round.line} km={c.round.km} name={nameOf(c)} stops={c.items ? stopsOf(c.items) : []} />
