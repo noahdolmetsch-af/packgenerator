@@ -11,6 +11,8 @@
   import { RefreshCw, Columns3, Download, Search, ChevronRight } from '@lucide/svelte';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
+  import ItemMenu from '../../lib/ui/ItemMenu.svelte';
+  import { notDoneRow } from '../../lib/flow/nichtgemacht.js';
   import PasstHier from '../../lib/ui/PasstHier.svelte'; // Zwift and Indoor (older rides), the plan from TrainingPeaks
   import Empty from '../../lib/ui/Empty.svelte';
   import TrainingTabs from '../../lib/training/TrainingTabs.svelte'; // Woche, Aktivitäten, Analysen: «Aktivitäten» is this page
@@ -282,6 +284,7 @@
                   </th>
                 {/each}
                 <th class="k"></th>
+                <th class="k"></th>
               </tr>
             </thead>
             <tbody>
@@ -299,6 +302,8 @@
                     </td>
                   {/each}
                   <td class="k"><a href={hrefOfRow(a)} class="go" aria-label={t('Open the activity')}><ChevronRight size={18} aria-hidden="true" /></a></td>
+                  <!-- «Nicht gemacht» (Noah 23.12.2026 «2a»): the ⋯ of a finished activity (a tick, a Strava activity or a workout of the watch) -->
+                  <td class="k" data-activity-menu={a.id}><ItemMenu name={titleOf(a)} verbs={{ notdone: () => notDoneRow(a) }} /></td>
                 </tr>
               {/each}
             </tbody>
@@ -310,7 +315,7 @@
       <section class="card tl" data-section="activities">
         <ul class="plist">
           {#each sorted.slice(0, shown) as a (a.id)}
-            <li>
+            <li class="lr">
               <a class="prow" href={hrefOfRow(a)} data-activity={a.id} data-from-watch={a.fromWatch ? '' : undefined}>
                 <span class="ki"><KindIcon kind={a.kind} /></span>
                 <span class="nm"><b>{titleOf(a)}</b>{#if subOf(a)}<small>{subOf(a)}</small>{/if}</span>
@@ -319,6 +324,7 @@
                 {#if a.note}<span class="pn">{a.note}</span>{/if}
                 <ChevronRight size={18} aria-hidden="true" class="go" />
               </a>
+              <span class="mn" data-activity-menu={a.id}><ItemMenu name={titleOf(a)} verbs={{ notdone: () => notDoneRow(a) }} /></span>
             </li>
           {/each}
         </ul>
@@ -531,6 +537,13 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  /* the ⋯ stands next to the row (the row itself is one link) */
+  .lr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 var(--sp-1);
   }
   .prow {
     display: grid;

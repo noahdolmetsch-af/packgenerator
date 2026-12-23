@@ -2,10 +2,11 @@
  * «Haken-Verlauf › Liste» (Noah 29.11.2026, Thread «Abhaken auf einen Blick verbessern», Punkt 5 des Pakets): every tick that was written,
  * one line each, newest first: date, time, activity, what exactly was logged and where it came from (which device, Strava, the watch, the
  * timer). The same lines open behind a number («Woher kommt die Zahl?», flow/belege.js). Pure rules, no page, no database.
- * Observation only: nothing can be changed here. A tick is taken back on Heute or in the tick window, never in this list.
+ * Since 23.12.2026 (Noah «2a») each line has the ⋯ with «Nicht gemacht» (flow/nichtgemacht.js); nothing else is changed in this list.
  */
 import { addDays, normAct } from '../flow.js';
 import { mondayOf } from './hakenverlauf.js';
+import { tickNote } from './notiztext.js';
 
 /** The source of a tick: 'strava' | 'fitbit' | 'timer' | 'plan' | 'commute' | 'tp' | 'tennis' | 'hand'. */
 export function sourceOf(e) {
@@ -46,8 +47,9 @@ export function timeOf(e) {
  * Each item: { id, day, time, actId, act (the activity or null when it is gone), n, min, sub, fbType, source, dev, rec, e }.
  * log: flowLog; acts: flowActs; from, to: the days (included); recorded: Map stravaId → the device that recorded the activity (recordedOf()).
  * rec: the recording device of a Strava tick (e.g. «Garmin Edge 1040»), '' when Strava does not know it.
+ * note: the note of the tick (Noah 23.12.2026 «Notiz zu jedem Haken»; stravaNotes: Map stravaId → the note of the Strava activity), '' when there is none.
  */
-export function listOf({ log = [], acts = [], from, to, recorded } = {}) {
+export function listOf({ log = [], acts = [], from, to, recorded, stravaNotes = null } = {}) {
   const by = new Map(acts.map((a) => [a.id, normAct(a)]));
   const byDay = new Map();
   for (const e of log) {
@@ -66,6 +68,7 @@ export function listOf({ log = [], acts = [], from, to, recorded } = {}) {
       dev: e.dev === 'phone' || e.dev === 'computer' ? e.dev : '',
       rec: e.stravaId != null && recorded ? recorded.get(String(e.stravaId)) || '' : '',
       auto: !!e.auto,
+      note: tickNote(e, stravaNotes),
       at: e.at ?? '',
       e,
     };

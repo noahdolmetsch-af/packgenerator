@@ -17,6 +17,8 @@
   import { health } from '../../lib/health/client.svelte.js';
   import { windowOfSession } from '../../lib/flow/medpuls.js';
   import Sugg from '../../lib/flow/hobby/Sugg.svelte';
+  import LaengerKnopf from '../../lib/flow/hobby/LaengerKnopf.svelte';
+  import { applyEnd, undoEnd, withEnd, endAtTime, hhmmOf, clockOf, extraSecOf } from '../../lib/flow/laenger.js';
   import { db } from '../../lib/db.js';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
   import { msContext, actMilestones, evaluate, isOff, newStars } from '../../lib/flowms.js';
@@ -91,12 +93,40 @@
     if (ready && !first) first = snap();
   });
   async function finish() {
-    if (snap() !== first) {
-      await saveNote(db, id, { note: note.trim(), depth, moods, helped, art });
-      toast(t('Note saved'));
+    // «Ende ändern» (Noah 23.12.2026 «1c»): first the new end (the session grows or shrinks, its pulse is asked again), then the note on what the database holds now
+    let res = null;
+    if (endChanged) {
+      if (!endPreview) {
+        toast(t('The end must lie after the start and not in the future.'));
+        return;
+      }
+      res = await applyEnd(db, id, endMs);
     }
+    if (snap() !== first) await saveNote(db, id, { note: note.trim(), depth, moods, helped, art });
+    if (res) toast(t('End changed: {n} min saved', { n: res.after.entry.min }), () => undoEnd(db, res));
+    else if (snap() !== first) toast(t('Note saved'));
     location.hash = after;
   }
+
+  /* «Ende ändern»: the time of day you got up; «Jetzt» takes this very moment */
+  let endText = $state('');
+  let endNowMs = $state(null);
+  $effect(() => {
+    if (!endText && sess?.endAt) endText = hhmmOf(Date.parse(sess.endAt));
+  });
+  const endWas = $derived(Date.parse(sess?.endAt ?? ''));
+  const endMs = $derived.by(() => {
+    if (!sess || !endText) return null;
+    if (endNowMs != null && hhmmOf(endNowMs) === endText) return endNowMs;
+    if (endText === hhmmOf(endWas)) return endWas;
+    return endAtTime(sess, endText);
+  });
+  const endChanged = $derived(editing && !!sess && endMs != null && Math.abs(endMs - endWas) >= 1000);
+  const endPreview = $derived(endChanged ? withEnd($state.snapshot(sess), $state.snapshot(entry), endMs) : null);
+  const endNow = () => {
+    endNowMs = Date.now();
+    endText = hhmmOf(endNowMs);
+  };
 
   // «Diese Sitzung löschen» (Noah 13.12.2026 «1-4a»): noticed only here that it was not a real one: gone at once, with Undo (the same as on the page of the session)
   async function remove() {
@@ -190,10 +220,26 @@
       <h1 class="big num" tabindex="-1" data-page-title>{min ? (early ? t('{n} of {b} minutes.', { n: min, b: target }) : tn(min, '{n} minute.', '{n} minutes.')) : t('Ticked off, without minutes.')}</h1>
       <p class="facts">{facts}</p>
       {#if quietLine}<p class="won" data-won><Star size={14} aria-hidden="true" />{quietLine}</p>{/if}
+      {#if !editing}<LaengerKnopf {sess} />{/if}
       {#if pulsLater}<p class="pf" data-med-puls-folgt><Activity size={14} aria-hidden="true" />{t('Your pulse follows once the watch has synced. You will see it on the page of the session and in the log.')}</p>{/if}
     </header>
 
     <div class="col">
+      {#if editing && sess?.endAt}
+        <!-- «Ende ändern» (Noah 23.12.2026 «1c»): when you got up; the session and its pulse follow -->
+        <section class="note ende" aria-labelledby="ende-h" data-ende>
+          <h2 id="ende-h" class="nk">{t('When did you get up?')}</h2>
+          <div class="erow">
+            <input class="inp" type="time" bind:value={endText} aria-labelledby="ende-h" data-end-time />
+            <button type="button" class="btn" onclick={endNow} data-end-now>{t('Now|time')}</button>
+          </div>
+          <p class="hint" data-end-line>
+            {#if !endChanged}{t('The gong was at {time}.', { time: hhmmOf(endWas) })}
+            {:else if endPreview}{t('{total} min sat in all', { total: clockOf(endPreview.session.sec) })}{#if endPreview.extra}{' · '}{t('{extra} after the gong', { extra: `+${clockOf(endPreview.extra)}` })}{/if}
+            {:else}{t('The end must lie after the start and not in the future.')}{/if}
+          </p>
+        </section>
+      {/if}
       <section class="note" aria-labelledby="note-h">
         <h2 id="note-h" class="nk">{t('How was it? · optional')}</h2>
         {#if sess?.moodBefore}
@@ -297,6 +343,15 @@
   }
   .back {
     margin: 0;
+  }
+  .erow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .erow .inp {
+    width: 9rem;
   }
   .back a {
     display: inline-flex;

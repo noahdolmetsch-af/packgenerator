@@ -3,13 +3,13 @@
 // Nur erfundene Antworten; nichts geht ins Netz.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import 'fake-indexeddb/auto';
-import { ARTEN, KLASSIKER, TRICK, artOf, okFilmId, wordOf, queryOf, filmUrl, minOf, lengthParts, filmOf, pageFrom, addFilms, posterUrl, filmStage, srcOf, PAGE_ROWS } from '../src/lib/hoeren/filme.js';
+import { ARTEN, KLASSIKER, TRICK, NATUR, BERGE, REISEN, DOKUS, artOf, okFilmId, wordOf, queryOf, filmUrl, minOf, lengthParts, filmOf, pageFrom, addFilms, posterUrl, filmStage, srcOf, PAGE_ROWS } from '../src/lib/hoeren/filme.js';
 import { filmPage, firstFilms, moreFilms } from '../src/lib/hoeren/filme-api.js';
 
 describe('the places', () => {
-  it('four places and «All»; the hand-picked lists have no double and only safe ids', () => {
-    expect(ARTEN.map((a) => a.id)).toEqual(['klassiker', 'stumm', 'lehr', 'trick', 'alle']);
-    for (const l of [KLASSIKER, TRICK]) {
+  it('eight places and «All»; the hand-picked lists have no double and only safe ids', () => {
+    expect(ARTEN.map((a) => a.id)).toEqual(['klassiker', 'stumm', 'lehr', 'trick', 'natur', 'berge', 'reisen', 'doku', 'alle']);
+    for (const l of [KLASSIKER, TRICK, NATUR, BERGE, REISEN, DOKUS]) {
       expect(new Set(l).size).toBe(l.length);
       expect(l.every((id) => okFilmId(id) === id)).toBe(true);
     }

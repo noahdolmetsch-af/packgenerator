@@ -2,7 +2,7 @@
   /**
    * «Haken-Verlauf › Liste» (Noah 29.11.2026, Punkt 5 des Pakets «Haken-Verlauf», Idee «ein Logbuch aller abgehakten Aktivitäten, aufklappbar, mit
    * Datum, Uhrzeit, Gerät und was genau geloggt wurde»): the same period as the grid, but every tick as one line. Weeks fold open and shut (the
-   * current one is open); a day holds its ticks, newest first. Only looking: a tick is taken back on Heute or in the tick window.
+   * current one is open); a day holds its ticks, newest first. Only looking, except the ⋯ of each line: «Nicht gemacht» takes the tick back (Noah 23.12.2026).
    * acts, log: what the page already read; today: the local day; span: the period in days (flow/haken-zeitraum.svelte.js).
    */
   import { liveQuery } from 'dexie';
@@ -12,6 +12,7 @@
   import { liteAll } from '../actlite.js';
   import HakenZeile from './HakenZeile.svelte';
   import { listOf, weeksOf, monthsOf, recordedOf, rangeOfSpan } from './hakenliste.js';
+  import { stravaNotesOf } from './notiztext.js';
   import { mondayOf } from './hakenverlauf.js';
   import { hakenAlles, pickAlles } from './haken-zeitraum.svelte.js';
   import { dayShort, wd } from './words.js';
@@ -20,15 +21,20 @@
   let { acts = [], log = [], today, span } = $props();
 
   // the device that recorded a Strava activity (Noah 30.11.2026 «2a»); the summary of the activities is enough, no curves are read
-  const rq = liveQuery(async () => recordedOf(await liteAll(db)));
-  const recorded = $derived($rq);
+  // «Notiz zu jedem Haken» (Noah 23.12.2026 «2d»): the note of a Strava activity stands on its tick (the summary rows hold it)
+  const rq = liveQuery(async () => {
+    const rows = await liteAll(db);
+    return { recorded: recordedOf(rows), stravaNotes: stravaNotesOf(rows) };
+  });
+  const recorded = $derived($rq?.recorded);
+  const stravaNotes = $derived($rq?.stravaNotes);
 
   const range = $derived(rangeOfSpan(today, span));
   // «All» (Noah 30.11.2026 «1a»): every tick since the beginning; what lies before the chosen period comes in months, not in weeks (a list of 240 weeks is too long)
-  const olderDays = $derived(listOf({ log, acts, recorded, to: addDays(range.from, -1) }));
+  const olderDays = $derived(listOf({ log, acts, recorded, stravaNotes, to: addDays(range.from, -1) }));
   const older = $derived(olderDays.reduce((n, d) => n + d.items.length, 0));
   const alles = $derived(hakenAlles.v && older > 0);
-  const days = $derived(listOf({ log, acts, recorded, ...range }));
+  const days = $derived(listOf({ log, acts, recorded, stravaNotes, ...range }));
   const weeks = $derived(weeksOf(days));
   const months = $derived(alles ? monthsOf(olderDays) : []);
   const total = $derived(days.reduce((n, d) => n + d.items.length, 0));
@@ -72,7 +78,7 @@
             <div class="dy" data-hl-day={d.day}>
               <h3 class="dh">{wd(d.day)} {dayShort(d.day)}</h3>
               <ul>
-                {#each d.items as item (item.id)}<HakenZeile {item} />{/each}
+                {#each d.items as item (item.id)}<HakenZeile {item} menu />{/each}
               </ul>
             </div>
           {/each}
@@ -92,7 +98,7 @@
               <div class="dy" data-hl-day={d.day}>
                 <h3 class="dh">{wd(d.day)} {dayShort(d.day)}</h3>
                 <ul>
-                  {#each d.items as item (item.id)}<HakenZeile {item} />{/each}
+                  {#each d.items as item (item.id)}<HakenZeile {item} menu />{/each}
                 </ul>
               </div>
             {/each}

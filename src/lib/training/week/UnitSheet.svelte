@@ -34,7 +34,7 @@
 
   <div class="acts">
     {#if live && !released}
-      <button type="button" class="btn" onclick={() => ontick(!ticked)} data-wp-tick-btn={u.id}><Check size={16} aria-hidden="true" />{ticked ? t('Take the tick back') : t('Tick off')}</button>
+      <button type="button" class="btn" onclick={() => ontick(!ticked)} data-wp-tick-btn={u.id}><Check size={16} aria-hidden="true" />{ticked ? t('Not done|unit') : t('Tick off')}</button>
     {/if}
     {#if canMove}
       <button type="button" class="btn" aria-expanded={open} onclick={() => (open = !open)} data-wp-move-btn={u.id}><Move size={16} aria-hidden="true" />{t('Move')}</button>

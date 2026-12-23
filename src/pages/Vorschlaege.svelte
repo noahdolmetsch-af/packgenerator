@@ -572,9 +572,13 @@
     const v = verdictFor(tour, wx, 'today', today);
     return v ? { today: v, best: bestDay(tour, wx, today) } : null;
   }
+  // the weather figure of the sheet on top: today, with the best day
+  const sheetWx = $derived(open ? weatherOf(open) : null);
   const NEU_NAME = { sort: 'Newest first|nl', half: 'Mostly new|nl', places: 'With a new pass or peak|nl', canton: 'New canton|nl' };
   const KIND_NAME = { pass: 'Pass|nl', peak: 'Peak|nl' };
   const spotsText = (list) => list.slice(0, 2).map((s) => s.name).join(', ') + (list.length > 2 ? ` +${list.length - 2}` : '');
+  // with the gravel sort or the gravel filter the tag also says how much of the tour is unpaved (Noah 23.12.2026 «c Beides nacheinander»)
+  const gravelFirst = $derived(sortKey === 'gravel' || flt.arts.includes('gravel'));
   const ART_NAME = { trail: 'Single trail|tour', downhill: 'Downhill|tour', gravel: 'Gravel and paths|tour', loop: 'Round trip|tour' };
   const regionCount = $derived(tours ? tours.reduce((a, x) => ({ ...a, [x.region]: (a[x.region] ?? 0) + 1 }), {}) : {});
   const massN = $derived(tours ? massCounts(tours) : {});
@@ -798,9 +802,9 @@
   const tourClass = (tour) => (tour.kind === 'descent' ? 'Downhill|tour' : tour.kind === 'oneway' || tour.kind === 'line' ? 'One way|tour' : 'Round trip|tour');
 </script>
 
-{#snippet levels(tour)}
+{#snippet levels(tour, onTop = false)}
   <span class="lv">
-    {#if tour.cond}<span class="lvp" class:usual={usualHard(tour)} data-lv={tour.cond}>{t('Fitness|tour')}: {levelName(tour.cond)}{#if tour.est}{' '}<small data-vs-est>({t('estimated')})</small>{/if}</span>{/if}
+    {#if tour.cond && !onTop}<span class="lvp" class:usual={usualHard(tour)} data-lv={tour.cond}>{t('Fitness|tour')}: {levelName(tour.cond)}{#if tour.est}{' '}<small data-vs-est>({t('estimated')})</small>{/if}</span>{/if}
     {#if tour.tech}<span class="lvp" data-lv={tour.tech}>{t('Skill|tour')}: {levelName(tour.tech)}</span>{/if}
     {#if tour.src === 'osm'}<span class="lvp" data-vs-osm>OpenStreetMap</span>{/if}
   </span>
@@ -829,13 +833,16 @@
       <li><b class="num">+{num(open.up)} m</b><small>{t('Climb|tour')}</small></li>
       <li><b class="num">{hoursText(hoursOf(open, pace))}</b><small>{pace.mine ? t('At your pace') : t('Time|tour')}</small></li>
       {#if open.single != null}<li><b class="num">{num(open.single)} %</b><small>{t('Single trail|tour')}</small></li>{/if}
+      <!-- «Tour-Blatt» (Noah 22.12.2026 «a Ja, wie bei den Skitouren»): the six figures on top: length, climb, time, ground, fitness, weather -->
+      {#if open.cond}<li data-vs-fact="level"><b>{levelName(open.cond)}</b><small>{t('Fitness|tour')}{#if open.est}{' '}<span data-vs-est>({t('estimated')})</span>{/if}</small></li>{/if}
+      {#if sheetWx}<li data-vs-fact="weather"><b class="wxp" data-wx-level={sheetWx.today.level}>{wxWord(sheetWx.today)}</b><small>{sheetWx.best && sheetWx.best.date !== today && sheetWx.today.level !== 'good' ? t('Best day: {day}', { day: dateText(sheetWx.best.date) }) : t(WX_DAY.today)}</small></li>{/if}
     </ul>
     <LinkRow class="jump" data-vs-jump aria-label={t('Jump to')}>
       <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-einkehr]')} data-vs-jump-ek>{t('Stop on the way|jump')}</button>
       {#if sleepRelevant}<button type="button" class="btn btn-link" onclick={() => jump('[data-vs-stay]')} data-vs-jump-stay>{t('Where to sleep')}</button>{/if}
       <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-fahrplan]')} data-vs-jump-fp>{t('Journey by train')}</button>
     </LinkRow>
-    {@render levels(open)}
+    {@render levels(open, true)}
 
     {#if warns.length}
       <section class="warn" role="note" data-vs-warn>
@@ -1284,7 +1291,7 @@
       <span class="nums num"><span><Clock size={14} aria-hidden="true" />{hoursText(hoursOf(tour, pace))}</span><span>{num(tour.km)} km</span><span>+{num(tour.up)} m</span></span>
       <Miniprofil ele={tour.ele} label={t('Height profile of the tour')} />
       {@render levels(tour)}
-      {#if artsOf(tour).length}<span class="lv">{#each artsOf(tour) as k (k)}<span class="lvp">{t(ART_NAME[k])}</span>{/each}</span>{/if}
+      {#if artsOf(tour).length}<span class="lv">{#each artsOf(tour) as k (k)}<span class="lvp" data-vs-art-tag={k}>{t(ART_NAME[k])}{#if k === 'gravel' && gravelFirst && tour.unpaved != null}{' '}{num(tour.unpaved)} %{/if}</span>{/each}</span>{/if}
       {#if grey}
         <span class="why"><Snowflake size={14} aria-hidden="true" />{t('Snow is likely at {m} m in this month.', { m: num(tour.max) })}</span>
       {:else if snowOf(tour, month) === 'possible'}

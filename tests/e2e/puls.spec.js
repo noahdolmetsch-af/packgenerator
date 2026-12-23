@@ -102,7 +102,7 @@ test('Puls pro Fahrt: ledger, Rückblick, Touren, Aktiv, one ride, Today', async
   // Garmin-Übersicht (0.170.0, changed on purpose): «Deine Woche in Zahlen» now stands under «Letzte 7 Tage»;
   // 0.171.0: on a phone behind the row «Überblick und letzte 7 Tage»
   await openOverview(page);
-  await expect(page.getByRole('heading', { name: T('Last 7 days') })).toBeVisible();
+  await expect(page.getByRole('heading', { name: T('This week so far') })).toBeVisible();
   await expect(page.locator('[data-last7]')).toBeVisible();
   await shot(page, info, 'P4-aktiv');
 

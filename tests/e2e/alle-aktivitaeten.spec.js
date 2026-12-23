@@ -42,6 +42,8 @@ test('Alle Aktivitaeten: Tabelle, Filter, Summe, Spalten und Datei', async ({ pa
   const total = await rows.count();
   expect(total).toBeGreaterThanOrEqual(8);
   await expect(page.locator('[data-fetch-state]')).toBeVisible();
+  // every row has the ⋯ of the app («Nicht gemacht»)
+  await expect(page.locator('[data-activity-menu]')).toHaveCount(total);
   await expect(page.locator('[data-sum]')).toContainText('Alles');
 
   // a chip per sport, the quiet ones apart; the sum follows the choice

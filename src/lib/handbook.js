@@ -1283,6 +1283,11 @@ const LISTED = {
     steps: ['Open Meditation and tap «Set the clock» (or «New session»).', 'Pick «No end» next to the durations, set «Gong every» minutes, and choose the clock.', 'Tap «Start · no end». «End» saves the time you sat. Save it as a template to reuse it.'],
     example: 'Example: «No end · every 10»; or 20 minutes with the hourglass and «Gong at the start» off.',
   },
+  'f.medlonger': {
+    on: null,
+    steps: ['Let the timer end and keep sitting; the gong saves the session at once.', 'When you get up, tap «Stood up now» in the message or under the start on the Meditation page.', 'The app adds the time since the gong, minutes and seconds. To change it later: open the session, «Change», «When did you get up?».'],
+    example: 'Example: a 10-minute session, you sit on until 06:47: tap at 06:47, the session shows 13 min with «+3:25 after the gong».',
+  },
   'f.medaudio': {
     on: null,
     steps: ['Open Meditation and find the card «Own audios» under the playlist.', 'Tap «+ Audio», choose a file from your phone and rename it if you like.', 'Tap «Start with audio» to run the timer along, or «Just play».'],

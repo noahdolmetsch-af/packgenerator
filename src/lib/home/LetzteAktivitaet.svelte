@@ -14,6 +14,8 @@
   import KindIcon from '../strava/KindIcon.svelte';
   import ZoneBar from '../strava/ZoneBar.svelte';
   import ActionRow from '../ui/ActionRow.svelte';
+  import ItemMenu from '../ui/ItemMenu.svelte'; // «Nicht gemacht» (Noah 23.12.2026 «2a»)
+  import { notDoneRow } from '../flow/nichtgemacht.js';
   import { checkHist, ceilingOf } from '../flow/pulsquelle.js';
   import { sourceText } from '../flow/pulsquelletext.js';
   import UhrPuls from './UhrPuls.svelte'; // the pulse of a workout of the watch: zones and curve (Noah 07.12.2026 «1a»)
@@ -121,7 +123,7 @@
     <section class="la surf" aria-labelledby="la-h" data-letzte data-letzte-mode="card">
       <div class="hd">
         <h2 id="la-h">{t('Last activity')}</h2>
-        <NichtJetzt id="letzte" {today} />
+        <span class="hdr"><NichtJetzt id="letzte" {today} /><ItemMenu name={title} verbs={{ notdone: () => notDoneRow(r) }} /></span>
       </div>
       <a class="act" {href} data-letzte-open>
         <span class="nm"><KindIcon kind={r.kind} size={16} /><b title={title}>{title}</b></span>
@@ -132,6 +134,7 @@
           {#each tiles as x (x.k)}<li data-val={x.k}><b>{valueOf(x)}</b><small>{t(LABEL[x.k])}</small></li>{/each}
         </ul>
       {/if}
+      {#if r.note}<p class="nt" data-letzte-note>{r.note}</p>{/if}
       {#if rm}<p class="rm" data-letzte-rueckmeldung data-kind={rm.kind}>{rm.text}{#if rm.href}{' '}<a class="rml" href={rm.href} data-letzte-rueckmeldung-link>{rm.label}</a>{/if}</p>{/if}
       {#if secs}
         <div class="zn"><ZoneBar {secs} /><p class="zl">{zoneLine}{#if zoneLine}{' · '}{/if}{sourceText('strava', r)}</p></div>
@@ -166,6 +169,11 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-2);
+  }
+  .hdr {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
   }
   h2 {
     margin: 0;
@@ -228,6 +236,14 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
     line-height: 1.35;
+  }
+  .nt {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    line-height: 1.4;
+    white-space: pre-line;
+    overflow-wrap: break-word;
   }
   .rm {
     margin: 0;

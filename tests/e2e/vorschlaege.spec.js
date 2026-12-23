@@ -321,6 +321,10 @@ test('Tour suggestions: weather light on every tour, best day, filter by day, th
   await expect(week.locator('ul.wxweek li')).toHaveCount(7);
   await expect(week.locator('ul.wxweek li').first()).toHaveAttribute('data-wx-level', 'bad');
   await expect(week.locator('[data-vs-wx-best]')).toContainText(T('Best day: {day}').replace(' {day}', ''));
+  // the sheet on top: the row of figures also holds the fitness and the weather of today (rain, with the best day)
+  await expect(page.locator('[data-vs-facts] [data-vs-fact="level"]')).toBeVisible();
+  await expect(page.locator('[data-vs-facts] [data-vs-fact="weather"] [data-wx-level="bad"]')).toHaveCount(1);
+  await expect(page.locator('[data-vs-facts] [data-vs-fact="weather"] small')).toContainText(T('Best day: {day}').replace(' {day}', ''));
   // start time (the hourly forecast: dry in the morning, rain from 13:00) and what to wear (cold: gloves)
   await expect(week.locator('[data-vs-wx-starts] li')).toHaveCount(3);
   await expect(week.locator('[data-vs-wx-start="best"]')).toHaveCount(1);
