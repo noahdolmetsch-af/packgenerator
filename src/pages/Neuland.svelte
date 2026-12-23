@@ -26,6 +26,8 @@
   import FundList from '../lib/neuland/FundList.svelte'; // N10 «Eine Fundliste»
   import GemeindeZiel from '../lib/neuland/GemeindeZiel.svelte'; // Noah 27.11.2026 «1a»: the goal «all municipalities» first
   import { keepFrom } from '../lib/neuland/jagd.js'; // the count for the line on Heute
+  import SeenZiel from '../lib/neuland/SeenZiel.svelte'; // Noah «1a 2b 3a» 23.12.2026: the goal «all lakes», two stages
+  import { keepSeen, stageOf } from '../lib/neuland/seen.js';
   import OsmBox from '../lib/neuland/OsmBox.svelte'; // N18 «Neue Sammlungen» from OpenStreetMap
   import { refreshOsmIfDue } from '../lib/neuland/osm.js';
   import ItemSheet from '../lib/neuland/ItemSheet.svelte';
@@ -63,7 +65,7 @@
     if (!raw) return;
     let live = true;
     computeFrom(raw, { today })
-      .then((r) => live && ((result = r), (failed = false), keepFrom(db, r, today)))
+      .then((r) => live && ((result = r), (failed = false), keepFrom(db, r, today), keepSeen(db, r, today)))
       .catch((err) => {
         console.error(err);
         if (live) failed = true;
@@ -322,6 +324,8 @@
           <Seg small full={false} label={t('Which years')} value={mode} onchange={(v) => ((mode = v), (showAll = false))} options={[{ key: 'year', name: t('This year') }, { key: 'all', name: t('All years') }]} />
         </div>
 
+        {#if cur.id === 'lakes'}<SeenZiel {result} {year} />{/if}
+
         <div class="nl-lay">
           <div class="nl-col">
             {#if mapOf}
@@ -363,7 +367,7 @@
                       </button>
                       <button type="button" class="nm" aria-haspopup="dialog" onclick={() => (itemOpen = { cid: cur.id, id: it.id })}>
                         <b>{label}</b>
-                        <small>{v ? `${dayLong(v.day)}${v.tripId && tripNames[v.tripId] ? ` · ${tripNames[v.tripId]}` : ''}${v.by === 'hand' ? ` · ${t('by hand')}` : ''}` : state.nope[cur.id]?.[it.id] ? t('Marked «not there»') : t('Not yet')}</small>
+                        <small>{v ? `${dayLong(v.day)}${v.tripId && tripNames[v.tripId] ? ` · ${tripNames[v.tripId]}` : ''}${cur.id === 'lakes' ? ` · ${stageOf(v) === 'there' ? t('Been there') : t('Passed by')}` : v.by === 'hand' ? ` · ${t('by hand')}` : ''}` : state.nope[cur.id]?.[it.id] ? t('Marked «not there»') : t('Not yet')}</small>
                       </button>
                       {#if mapOf && (it.rings || Number.isFinite(it.lat))}
                         <button type="button" class="loc" aria-label={t('Show «{name}» on the map', { name: label })} title={t('Show on the map')} data-nl-locate onclick={() => locate(it)}><MapPin size={20} aria-hidden="true" /></button>
@@ -417,10 +421,12 @@
       tripName={(id) => tripNames[id] ?? ''}
       reachKm={reachOf(c, openIt)}
       passes={c.id === 'passes'}
+      lake={c.id === 'lakes'}
       tracks={result?.tracks ?? []}
       {today}
       ontick={(day) => save(tick(state, c.id, openIt.id, day))}
       onuntick={() => save(untick(state, c.id, openIt.id, { found: !!c.found[openIt.id], day: today }))}
+      onpassed={() => save(untick(state, c.id, openIt.id, { found: false, day: today }))}
       onclearnope={() => save(clearNope(state, c.id, openIt.id))}
       onedit={() => startName('item', c, openIt)}
       onhide={() => hide(c, openIt)}
