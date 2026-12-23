@@ -22,7 +22,6 @@ export const GLEICHE_SEITE = [
   ['#/auswerten/sportjahr', '#/flow/auswertung'],
   ['#/day/abhaken', '#/flow'],
   ['#/flow/sport/act', '#/flow/sports'],
-  ['#/flow/training', '#/flow/training?view=list'],
   ['#/flow/wochenplan', '#/flow/wochenplan?view=std'],
   ['#/gear?tab=wishlist', '#/gear?view=wish'],
   ['#/gear', '#/gear?view=home', '#/gear?tab=tidy'], // «view=home» zeigt nur die Ansicht «Bleibt zu Hause» derselben Material-Seite (Rückblick-Frage «Darf das zu Hause bleiben?», PR 2516); «tab=tidy» ist die Hilfe «Material in Ordnung bringen» auf derselben Seite unter ihrem Titel (PR 2580, wie Wiegen und Inventur)

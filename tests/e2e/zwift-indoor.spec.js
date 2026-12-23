@@ -14,14 +14,14 @@ test('Training › Aktivitäten: Indoor / Zwift in der Liste und im Filter', asy
   const mk = (id, back, name, type) => ({ ...activities()[1], id, name, type, start: `${day(-back)}T18:00:00Z`, startLocal: `${day(-back)}T19:00:00Z`, km: 28.4, hm: 0, movingS: 3600, elapsedS: 3700, gearId: null, wAvg: 182, wMax: 420, wDevice: true, wNorm: 195 });
   const acts = [...activities().slice(0, 8), mk('9001', 1, 'Zwift - Gruppenfahrt Muster auf Watopia', 'VirtualRide'), mk('9002', 3, 'Rolle Grundlage', 'VirtualRide')];
   await seedActivities(page, { acts });
-  await page.goto('./#/flow/training?view=list');
+  await page.goto('./#/flow/alle');
   await page.reload();
   await ready(page);
   const rows = page.locator('[data-section="activities"] a[data-activity]');
   await expect(rows.first()).toBeVisible();
   const total = await rows.count();
-  await expect(page.locator('[data-activity="9001"] .nm small')).toHaveText('Indoor / Zwift');
-  await expect(page.locator('[data-activity="9002"] .nm small')).toHaveText('Indoor / Zwift');
+  await expect(page.locator('[data-activity="9001"] small')).toHaveText('Indoor / Zwift');
+  await expect(page.locator('[data-activity="9002"] small')).toHaveText('Indoor / Zwift');
   const chip = page.locator('[data-indoor-filter]');
   await expect(chip).toContainText('2');
   await page.locator('[data-activity="9001"]').scrollIntoViewIfNeeded();

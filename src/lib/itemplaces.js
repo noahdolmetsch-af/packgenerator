@@ -66,7 +66,7 @@ export const ITEM_PLACES = [
   { name: 'Page «Done» of one tick', file: 'src/pages/flow/Geschafft.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
   { name: 'Done chips of the calendar week on Aktiv', file: 'src/pages/flow/Week.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
   { name: 'Card «Last activity» on Heute', file: 'src/lib/home/LetzteAktivitaet.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
-  { name: 'List of the finished activities (Training › Activities)', file: 'src/pages/flow/Training.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
+  { name: 'List of the finished activities (All activities)', file: 'src/pages/flow/AlleAktivitaeten.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
 ];
 
 /** A file that draws a list and deletes things (the things a person made): it needs the menu. */

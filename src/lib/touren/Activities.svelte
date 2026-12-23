@@ -123,7 +123,7 @@
       <h2 id="trips-acts">{t('All activities|rides')}</h2>
       <p class="ss" data-acts-sub>{tn(inPeriod.length, '{n} activity', '{n} activities')}{#if !phone.matches}{' · '}{t('newest first, by month')}{/if}</p>
     </div>
-    <a class="btn btn-link more" href="#/flow/training?view=list">{t('In Training')}<ChevronRight size={16} aria-hidden="true" /></a>
+    <a class="btn btn-link more" href="#/flow/alle">{t('In Training')}<ChevronRight size={16} aria-hidden="true" /></a>
   </div>
   <div class="tools">
     <Seg full={false} label={t('Period')} value={mode} options={PERIODS} onchange={setMode} />

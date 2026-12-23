@@ -346,7 +346,7 @@
         <a class="lk" href={sportHref(act)} data-geschafft-all>{t('All numbers of this training')}<ChevronRight size={16} aria-hidden="true" /></a>
         <a class="lk" href="#/flow/milestones?act={encodeURIComponent(entry.actId)}" data-geschafft-ms>{t('Milestones')}<ChevronRight size={16} aria-hidden="true" /></a>
         <a class="lk" href="#/auswerten/woche" data-geschafft-review>{t('Week in review')}<ChevronRight size={16} aria-hidden="true" /></a>
-        {#if more?.actN > 0}<a class="lk" href="#/flow/training?view=list" data-geschafft-activities>{t('See all activities with heart rate')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
+        {#if more?.actN > 0}<a class="lk" href="#/flow/alle" data-geschafft-activities>{t('See all activities with heart rate')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
         <button type="button" class="lk" onclick={back} data-geschafft-undo><Undo2 size={16} aria-hidden="true" />{t('Undo')}</button>
       </div>
     </section>

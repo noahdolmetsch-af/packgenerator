@@ -91,7 +91,7 @@ test('Training: the card Last activity on Heute, every activity with its zones, 
   await expect(card.locator('[data-letzte-values]')).toContainText('138');
   await expect(card.locator('[data-zones]')).toHaveAttribute('aria-label', /Z1 10 min, Z2 30 min, Z3 15 min, Z4 5 min, Z5 1 min/);
   await expect(card).toContainText(/Z2 \d+ min \(\d+ %\)/);
-  await expect(card.locator('[data-letzte-list]')).toHaveAttribute('href', '#/flow/training?view=list');
+  await expect(card.locator('[data-letzte-list]')).toHaveAttribute('href', '#/flow/alle');
   // the tile «Strava» (under «Mehr») no longer draws the activity a second time: it keeps the fetch and the way to the Strava page
   const tile = page.locator('[data-section="strava"]');
   await expect(tile.locator('[data-last-activity]')).toHaveCount(0);
@@ -145,17 +145,18 @@ test('Training: the card Last activity on Heute, every activity with its zones, 
   await shot(page, info, 'TR3');
 
   // TR2: Aktiv › Training, every activity (the run and the hike too); a chip filters
-  await page.goto('./#/flow/training?view=list');
-  await expect(page.getByRole('heading', { level: 1, name: 'Training' })).toBeVisible();
+  await page.goto('./#/flow/alle');
+  await expect(page.getByRole('heading', { level: 1, name: 'Alle Aktivitäten' })).toBeVisible();
   const rows = page.locator('[data-section="activities"] a[data-activity]');
-  await expect(rows).toHaveCount(4);
+  // five rows: the four of Strava (ride, run, hike, older ride) and the ticked walk, which the page lists under «Ruhe»
+  await expect(rows).toHaveCount(5);
   await expect(rows.first()).toContainText(`${P}Abendrunde`);
   await expect(page.locator('a[data-activity="2002"]')).toContainText('Laufen');
-  await expect(page.locator('a[data-activity="2003"]')).toContainText('Wandern');
+  await expect(page.locator('a[data-activity="2003"]')).toContainText('Spaziergang');
   await page.getByRole('button', { name: /Laufen 1/ }).click();
   await expect(rows).toHaveCount(1);
-  await page.getByRole('button', { name: /Alle 4/ }).click();
-  await expect(rows).toHaveCount(4);
+  await page.getByRole('button', { name: /Alle 5/ }).click();
+  await expect(rows).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   await shot(page, info, 'TR2');
 
@@ -169,7 +170,7 @@ test('Training: the card Last activity on Heute, every activity with its zones, 
   await zs.getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByText('deine eigenen Zonen')).toBeVisible();
   const details = server.log.filter((x) => x.step === 'detail').length;
-  await page.goto('./#/flow/training?view=list');
+  await page.goto('./#/flow/alle');
   await page.locator('a[data-activity="2001"]').click();
   await expect(page.locator('[data-section="zone-time"] li[data-zone="1"]')).toContainText('40 min');
   await expect(page.locator('[data-note]')).toHaveValue('Beine gut, Wind am Pass');
