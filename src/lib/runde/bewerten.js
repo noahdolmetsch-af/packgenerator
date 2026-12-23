@@ -85,7 +85,7 @@ export function measure(round) {
 }
 
 /**
- * The score of a measured round against the wish { km, maxGain (m or null), maxEle (m or null) }. Lower is better.
+ * The score of a measured round against the wish { km, maxGain (m or null), maxEle (m or null), road (true: asphalt counts, not tracks) }. Lower is better.
  * The length counts up to 12 % off lightly and beyond that heavily; asphalt, the same way twice, too much climb, a high point in
  * winter, steps and a reserve router (which hardly looks for tracks) all cost points.
  */
@@ -93,7 +93,8 @@ export function score(m, want) {
   let s = 0;
   const miss = want.km > 0 ? Math.abs(m.km - want.km) / want.km : 0;
   s += miss > 0.12 ? 0.36 + (miss - 0.12) * 20 : miss * 3;
-  const off = m.track ?? (m.unpaved !== null ? m.unpaved : 0.3);
+  // a road bike wants asphalt (the share of paved ways), every other ride wants tracks (Noah 23.12.2026 «c Beides nacheinander»)
+  const off = want.road ? (m.paved ?? (m.unpaved !== null ? 1 - m.unpaved : 0.7)) : (m.track ?? (m.unpaved !== null ? m.unpaved : 0.3));
   s += (1 - off) * 2.5;
   s += m.twice * 3;
   if (want.maxGain && m.gainM !== null && m.gainM > want.maxGain) s += ((m.gainM - want.maxGain) / want.maxGain) * 4;
