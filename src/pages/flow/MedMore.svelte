@@ -418,7 +418,7 @@
         {@render head(t('Links'), sums.links)}
         <div class="in">
           <!-- Noah 21.12.2026: the five areas of the BewusstseinsSchule (Robin Kaiser); «Hide» there, the way back here -->
-          <BewusstseinsLinks ids={['meditationen', 'soul', 'reflexionen', 'impulse1', 'physik']} restore />
+          <BewusstseinsLinks ids={['meditationen', 'soul', 'reflexionen', 'impulse1', 'physik', 'podcast']} restore />
           {#if links.length}
             <ul class="lks">
               {#each links as l (l.id)}

@@ -51,6 +51,7 @@ export const ITEM_PLACES = [
   { name: 'Own breathing exercises (Hören › Exercises)', file: 'src/lib/hoeren/UebungenTab.svelte', marker: 'ItemMenu', verbs: ['rename', 'copy', 'remove'] },
   { name: 'My videos (Hören › Videos)', file: 'src/lib/hoeren/VideoTab.svelte', marker: 'VideoRow', verbs: ['rename', 'remove'] },
   { name: 'Video row with its menu (Hören › Videos)', file: 'src/lib/hoeren/VideoRow.svelte', marker: 'ItemMenu', verbs: [] },
+  { name: 'My films (Hören › Videos › Free films)', file: 'src/lib/hoeren/FilmeTab.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   // «Als Nächstes» (Noah 20.12.2026 «4a»): the list of what comes next in Hören; drag or Move up / down / To the very top, Delete with Undo
   { name: 'Next up (Hören)', file: 'src/lib/hoeren/AlsNaechstes.svelte', marker: 'ItemMenu', verbs: ['up', 'down', 'top', 'remove'] },
   { name: 'Verbs of the own words (Aktiv, Meditation)', file: 'src/lib/ui/OwnWords.svelte', marker: 'verbs(', verbs: ['rename', 'replace', 'remove'] },

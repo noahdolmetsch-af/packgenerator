@@ -2,8 +2,8 @@
 export default {
   'Favourites ({n})': 'Favoriten ({n})',
   'Your favourites land here': 'Hier landen deine Favoriten',
-  'Tap ☆ at an episode, an audiobook, a station or an exercise, or keep a video: it lands here, all in one place.':
-    'Tippe ☆ bei einer Folge, einem Hörbuch, einem Sender oder einer Übung, oder behalte ein Video: Es landet hier, alles an einem Ort.',
+  'Tap ☆ at an episode, an audiobook, a station or an exercise, or keep a video or a film: it lands here, all in one place.':
+    'Tippe ☆ bei einer Folge, einem Hörbuch, einem Sender oder einer Übung, oder behalte ein Video oder einen Film: Es landet hier, alles an einem Ort.',
   'To the podcasts': 'Zu den Podcasts',
   'To the audiobooks': 'Zu den Hörbüchern',
   'No new episode right now': 'Gerade keine neue Folge',

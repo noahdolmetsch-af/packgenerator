@@ -111,6 +111,7 @@
   }
   .tile {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* Gesamttest 23.12.: a long word («Reissverschlusstaschen») widened the tile and pushed the page sideways */
     gap: 6px;
     align-content: start;
     color: var(--ink);
@@ -136,6 +137,7 @@
     font-size: var(--fs-small);
     line-height: 1.25;
     overflow-wrap: break-word;
+    hyphens: auto;
   }
   .un {
     color: var(--ink-3);

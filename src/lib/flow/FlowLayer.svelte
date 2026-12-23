@@ -11,7 +11,7 @@
   import UnitDoneSheet from './UnitDoneSheet.svelte';
   import StarWindow from './hobby/StarWindow.svelte';
   import { flowQuery } from './data.svelte.js';
-  import { ui, clockState, clockHide, togglePause, openTimer, runUndo, closeToast, actName, pauseFlowToast, resumeFlowToast } from './ui.svelte.js';
+  import { ui, clockState, clockHide, togglePause, openTimer, runUndo, runAct, closeToast, actName, pauseFlowToast, resumeFlowToast } from './ui.svelte.js';
   import { flowStates } from '../flow.js';
   import { shownSec, isDone, clock } from '../flowtimer.js';
   import { localDay } from '../localday.js';
@@ -72,6 +72,9 @@
       {#if ui.toast.link}
         <a class="undo lk" href={ui.toast.link.href} onclick={closeToast} data-toast-link>{ui.toast.link.text}<ChevronRight size={16} aria-hidden="true" /></a>
         <button type="button" class="undo x" onclick={closeToast} aria-label={t('Close')}><X size={20} aria-hidden="true" /></button>
+      {/if}
+      {#if ui.toast.act}
+        <p class="fnx" data-toast-act><span class="fnl">{ui.toast.act.label}</span><button type="button" class="fnb" onclick={runAct} data-toast-act-run>{ui.toast.act.text}</button></p>
       {/if}
       {#if ui.toast.next?.length}
         <p class="fnx" data-toast-next><span class="fnl">{t('As next')}</span>{#each ui.toast.next as n (n.href ?? n.key)}{#if n.onclick}<button type="button" class="fnb" onclick={n.onclick} data-next-note>{n.text}</button>{:else}<a href={n.href} onclick={closeToast} data-next-to={n.href}>{n.text}</a>{/if}{/each}</p>
@@ -222,6 +225,20 @@
     font: inherit;
     font-weight: 600;
     text-decoration: none;
+    cursor: pointer;
+  }
+  .fnx[data-toast-act] .fnb {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0 12px;
+    margin-left: 4px;
+    border: 1px solid var(--hi-bright);
+    border-radius: 999px;
+    background: none;
+    color: var(--hi-bright);
+    font: inherit;
+    font-weight: 600;
     cursor: pointer;
   }
   .fnx a:focus-visible,

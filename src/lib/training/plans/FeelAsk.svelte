@@ -17,6 +17,8 @@
    * Noah «1-5a» 19.12.2026 (Thread «Lücken in meinen Daten erfassen», 1a, docs/decisions/freude-wie-wars.md): after a word the row asks once
    * «And the fun?» with three faces (a little, good, a lot) or «Skip»; the answer is kept as `joy` (Strava) or next to the word (watch,
    * healthfeel.js). It stays optional: the row goes after one tap, and a page reload asks no more (the word is already kept).
+   * Noah «1c 2a 3b 4a 5a» 23.12.2026 (docs/decisions/wiewars-nutzen.md): after a word the row says what it gives back, under the word: «The 2nd hard
+   * session this week.» and the last time of the same sport with its word (antworten/wiewars.js afterTap); the note under the card tells where the answers count.
    */
   import { liveQuery } from 'dexie';
   import { Gauge } from '@lucide/svelte';
@@ -33,6 +35,9 @@
   import { stravaFacts, healthFacts } from '../../flow/actfacts.js';
   import { actName } from '../../flow/ui.svelte.js';
   import { offerDone } from '../../ui/rename.svelte.js';
+  import { readAbgeschlossen } from '../../flow/abgeschlossen-lesen.js';
+  import { abgeschlossen } from '../../flow/abgeschlossen.js';
+  import { afterTap, afterTapLines, PEER_DAYS } from '../../antworten/wiewars.js';
   import { watchHref, watchTitle } from '../../flow/uhrkurve.js'; // the name of a watch workout opens its page with the pulse over time (Noah 01.12.2026)
 
   /** Noah 27.11.2026 «3b»: the open ones stand as a small list; the first SHOWN are visible, the rest behind one button. */
@@ -68,7 +73,9 @@
     const msg = word === 'later' ? t('Not asked again.') : t('Kept: {word}.', { word: t(FEEL_KEY[word]) });
     // after a word the same row asks «And the fun?» once; Undo takes that question away again
     const ask = () => {
-      if (word !== 'later') joyRows = [{ ...it, word }, ...joyRows.filter((r) => r.id !== it.id)];
+      if (word === 'later') return;
+      joyRows = [{ ...it, word, lines: [] }, ...joyRows.filter((r) => r.id !== it.id)];
+      void giveBack(it);
     };
     const unask = () => (joyRows = joyRows.filter((r) => r.id !== it.id));
     if (it.watch) {
@@ -88,6 +95,17 @@
       unask();
       await db.activities.update(a.id, before);
     });
+  }
+
+  /** What the word gives back (Noah «1c» 23.12.2026): lines under the kept word. Read after the answer is kept, so it counts itself; a failure only means no lines. */
+  async function giveBack(it) {
+    try {
+      const rows = abgeschlossen(await readAbgeschlossen(shiftDay(today, -(PEER_DAYS + 3))));
+      const lines = afterTapLines(afterTap(rows, it.watch ? `watch|${it.a.key}` : it.a.id, today), t, (w) => t(FEEL_KEY[w]), (d) => dayWhen(d));
+      joyRows = joyRows.map((r) => (r.id === it.id ? { ...r, lines } : r));
+    } catch {
+      /* the lines are a bonus; the answer is kept anyway */
+    }
   }
 
   /** «And the fun?»: keeps a face (1–3) or, with 'skip', only lets the question go. Undo (8 s) takes the face back. */
@@ -118,6 +136,7 @@
         {#each joyRows as it (it.id)}
           <li class="fr" data-joy-row>
             <p class="fn">{title(it)} · {t('Kept: {word}.', { word: t(FEEL_KEY[it.word]) })}</p>
+            {#each it.lines ?? [] as l (l.key)}<p class="fs back" data-wiewars-zeile={l.key}>{l.text}</p>{/each}
             <div class="fw" role="group" aria-label={`${t('And the fun?')} ${title(it)}`}>
               <span class="jq">{t('And the fun?')}</span>
               {#each JOY_FACES as f (f.n)}
@@ -144,7 +163,7 @@
         <button type="button" class="btn btn-link sm fmore" onclick={() => (all = true)} data-feel-more>{t('Show {n} more', { n: hidden })}</button>
       {/if}
       <!-- the answer for a Strava activity counts for the plans; a watch workout counts in the felt effort of Auswerten (Noah 27.11.2026 «1a») -->
-      <p class="fs fnote">{rows.some((r) => !r.watch) ? t('Your answer helps the training plans when there is no heart rate. Only on this device.') : t('Only on this device.')}</p>
+      <p class="fs fnote">{t('Your answer counts in Auswerten, in the hint of the week on Heute and, for Strava activities without heart rate, in the plans. It travels with the sync and the backup.')} <a href="#/me/weiss" data-wiewars-wohin>{t('Where your answers go')}</a></p>
     </div>
   </section>
 {/if}
@@ -162,6 +181,8 @@
   .fl-go { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .fl-w { color: var(--ink-2); font-weight: 400; }
   .fnote { margin: 10px 0 0; }
+  .fnote a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .back { margin: 0 0 2px; }
   .fmore { margin-top: 6px; }
   .fw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .jq { flex-basis: 100%; color: var(--ink); font: 600 var(--fs-small) var(--font-body); }
