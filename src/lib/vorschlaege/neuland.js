@@ -5,14 +5,18 @@
  *   3. new cantons: a tour in a canton you have never ridden in (cantonNew; Neuland › Cantons counts them);
  *   4. passes and peaks on the way (spotsAlong), which of them are new for you (the same list as Neuland, so nothing is counted twice);
  *   5. a quiet goal for the month («3 tours with over 60 % new»), ticked by hand, switched off with one tap (goalOf and the rest).
+ *   6. lakes on the way (lakeList, lakesAlong; Noah «2b» 23.12.2026, Thread «Seen-Challenge»): the lakes of Neuland that the line comes near
+ *      by the same rule as Neuland (within 300 m of the shore, a small lake: its radius plus 300 m), which of them are new for you, and the
+ *      filter «With a new lake».
  * Pure functions, tested in tests/vorschlaege.test.js. The data (Neuland's computeFrom) is read by pages/Vorschlaege.svelte.
  */
 import { densify, rodeNear } from './regeln.js';
 import { nearestOnLine } from '../spur/kmmarks.js';
+import { ringsKm, inRings } from '../neuland/geo.js';
 
 /** A pass or a peak counts as «on the way» when it lies this close to the line (km). */
 export const NEAR_KM = 0.5;
-export const NEU_MODES = ['sort', 'half', 'places', 'canton'];
+export const NEU_MODES = ['sort', 'half', 'places', 'lakes', 'canton'];
 /** The share of new line from which a tour is «mostly new». */
 export const HALF = 0.5;
 
@@ -86,6 +90,59 @@ export function toursNear(tours = [], lat, lon, { km = NEAR_KM, max = 3 } = {}) 
   return out.sort((x, y) => x.away - y.away).slice(0, max);
 }
 
+/* ---------- the lakes on the way (Seen) ---------- */
+
+/** The rule of Neuland for a lake: a line within this many km of the shore (of the middle plus the radius for a small lake) counts as «passed by». */
+export const LAKE_NEAR_KM = 0.3;
+
+/**
+ * The lakes of Neuland (collection 'lakes', the ones switched on) as one list: [{ id, name, kind: 'lake', alt, reach (km), lat, lon }] for the
+ * small ones and [{ …, rings, bbox }] for the big ones with a shape (Zürichsee …).
+ */
+export function lakeList(collections = []) {
+  const c = collections.find((x) => x.id === 'lakes');
+  const out = [];
+  for (const it of c?.items ?? []) {
+    if (it.rings?.length && it.bbox) out.push({ id: it.id, name: it.name, kind: 'lake', alt: it.alt ?? null, reach: LAKE_NEAR_KM, rings: it.rings, bbox: it.bbox });
+    else if (Number.isFinite(it?.lat) && Number.isFinite(it?.lon)) out.push({ id: it.id, name: it.name, kind: 'lake', alt: it.alt ?? null, reach: (it.r ?? 0) + LAKE_NEAR_KM, lat: it.lat, lon: it.lon });
+  }
+  return out;
+}
+
+/** The lake ids you have reached (passed by or been there), from computeFrom(). */
+export const reachedLakes = (collections = []) => new Set(collections.find((x) => x.id === 'lakes')?.visited?.keys?.() ?? []);
+
+/** The lakes on the way of a tour, in the order of the tour: [{ …lake, km (along the tour) }]. */
+export function lakesAlong(tour, lakes = []) {
+  if (!tour?.line?.length) return [];
+  const [a, b, c, d] = boxOf(tour);
+  let dense = null;
+  const out = [];
+  for (const l of lakes) {
+    if (l.rings) {
+      // a big lake: some point of the line within the reach of the shore, tested along the line in steps of 300 m
+      const pad = l.reach / 70;
+      if (b < l.bbox[1] - pad || a > l.bbox[3] + pad || d < l.bbox[0] - pad * 1.5 || c > l.bbox[2] + pad * 1.5) continue;
+      dense ??= densify(tour.line, 300);
+      const hit = dense.find(([lat, lon]) => lon >= l.bbox[0] - pad && lon <= l.bbox[2] + pad && lat >= l.bbox[1] - pad && lat <= l.bbox[3] + pad && (inRings(lon, lat, l.rings) || ringsKm([lat, lon], l.rings) <= l.reach));
+      if (hit) out.push({ ...l, km: Math.round((nearestOnLine(tour.line, hit)?.km ?? 0) * 10) / 10 });
+      continue;
+    }
+    const pad = l.reach / 70;
+    if (l.lat < a - pad || l.lat > b + pad || l.lon < c - pad * 1.5 || l.lon > d + pad * 1.5) continue;
+    const r = nearestOnLine(tour.line, [l.lat, l.lon]);
+    if (r && r.away <= l.reach) out.push({ ...l, km: Math.round(r.km * 10) / 10 });
+  }
+  return out.sort((x, y) => x.km - y.km);
+}
+
+/** The lakes of every tour at once: Map(tour id → list). */
+export function lakeIndex(tours = [], lakes = []) {
+  const m = new Map();
+  for (const t of tours) m.set(t.id, lakesAlong(t, lakes));
+  return m;
+}
+
 /** What is new on the list: the spots you have not reached. */
 export const freshSpots = (list = [], reached = new Set()) => list.filter((s) => !reached.has(s.id));
 
@@ -119,6 +176,7 @@ export function runsOf(line = [], grid, near = 150) {
 export function neuOk(mode, ctx = {}) {
   if (mode === 'half') return ctx.share === null || ctx.share === undefined ? true : ctx.share >= HALF;
   if (mode === 'places') return (ctx.fresh?.length ?? 0) > 0;
+  if (mode === 'lakes') return (ctx.freshLakes?.length ?? 0) > 0;
   if (mode === 'canton') return ctx.canton === true;
   return true;
 }

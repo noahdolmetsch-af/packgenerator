@@ -25,4 +25,13 @@ export default {
   'Read how many lakes you have reached and where most is missing.': 'Lies, wie viele Seen du erreicht hast und wo am meisten fehlt.',
   'Open a lake and tap «I was at the lake» when you were really there.': 'Öffne einen See und tippe «Ich war am See», wenn du wirklich dort warst.',
   'Example: «84 of 396», 13 new this year, 22 of the mountain lakes from 1500 m.': 'Beispiel: «84 von 396», 13 neu in diesem Jahr, 22 der Bergseen ab 1500 m.',
+  // Tourenvorschläge: Seen am Weg (Noah «2b» 23.12.2026)
+  'With a new lake|nl': 'Mit neuem See',
+  'Lake|nl': 'See',
+  'New lake on the way: {list}': 'Neuer See am Weg: {list}',
+  'New lakes on the way: {list}': 'Neue Seen am Weg: {list}',
+  'Lakes on the way': 'Seen am Weg',
+  'A lake counts as passed by when the line comes within 300 m of its shore. Only you can say you were at the lake.': 'Ein See gilt als vorbeigefahren, wenn die Linie bis auf 300 m an sein Ufer kommt. Dass du am See warst, kannst nur du sagen.',
+  'Lakes in Neuland': 'Seen in Neuland',
+  'No lake of Neuland lies on this tour.': 'Kein See von Neuland liegt an dieser Tour.',
 };

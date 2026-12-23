@@ -81,11 +81,11 @@
   import SammlungWahl from '../lib/vorschlaege/SammlungWahl.svelte';
   import Notiz from '../lib/vorschlaege/Notiz.svelte';
   import { offerDone } from '../lib/ui/rename.svelte.js';
-  import { NEU_MODES, spotList, reachedOf, spotIndex, freshSpots, cantonNew, runsOf, neuOk, neuSort, GOAL_KEY, GOAL_NS, GOAL_PCTS, goalOf, monthOf, doneIn, tickTour } from '../lib/vorschlaege/neuland.js';
+  import { NEU_MODES, spotList, reachedOf, spotIndex, freshSpots, lakeList, reachedLakes, lakeIndex, cantonNew, runsOf, neuOk, neuSort, GOAL_KEY, GOAL_NS, GOAL_PCTS, goalOf, monthOf, doneIn, tickTour } from '../lib/vorschlaege/neuland.js';
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
   import { ITEMS_KEY } from '../lib/woche.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
-  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset, Trees, FolderOpen, StickyNote, Scale } from '@lucide/svelte';
+  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset, Trees, FolderOpen, StickyNote, Scale, Waves } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const today = localDay();
@@ -347,14 +347,18 @@
     $ridesQ;
     $nlQ;
     let gone = false;
-    import('../lib/neuland/store.js').then((m) => m.computeNeuland(db, { only: ['cantons', 'passes', 'peaks'] })).then((r) => !gone && (nl = r.collections)).catch(() => {});
+    import('../lib/neuland/store.js').then((m) => m.computeNeuland(db, { only: ['cantons', 'passes', 'peaks', 'lakes'] })).then((r) => !gone && (nl = r.collections)).catch(() => {});
     return () => (gone = true);
   });
   const spotMap = $derived(nl && tours ? spotIndex(tours, spotList(nl)) : null);
   const reached = $derived(nl ? reachedOf(nl) : new Set());
   const freshOf = (tour) => (spotMap ? freshSpots(spotMap.get(tour.id) ?? [], reached) : []);
+  // the lakes on the way (Noah «2b» 23.12.2026): the same rule as Neuland, which of them are new for you
+  const lakeMap = $derived(nl && tours ? lakeIndex(tours, lakeList(nl)) : null);
+  const reachedLake = $derived(nl ? reachedLakes(nl) : new Set());
+  const freshLakesOf = (tour) => (lakeMap ? freshSpots(lakeMap.get(tour.id) ?? [], reachedLake) : []);
   const shareMap = $derived(grid && tours ? new Map(tours.map((x) => [x.id, newShare(x, grid)])) : null);
-  const neuFn = $derived(flt.neu && flt.neu !== 'sort' && (flt.neu === 'half' || nl) ? (x) => neuOk(flt.neu, { share: shareMap?.get(x.id) ?? null, fresh: freshOf(x), canton: nl ? cantonNew(x, nl) : null }) : null);
+  const neuFn = $derived(flt.neu && flt.neu !== 'sort' && (flt.neu === 'half' || nl) ? (x) => neuOk(flt.neu, { share: shareMap?.get(x.id) ?? null, fresh: freshOf(x), freshLakes: freshLakesOf(x), canton: nl ? cantonNew(x, nl) : null }) : null);
   const goalQ = liveQuery(async () => (await db.settings.get(GOAL_KEY))?.value ?? null);
   const goal = $derived(goalOf($goalQ));
   const thisMonth = monthOf(today);
@@ -574,8 +578,8 @@
   }
   // the weather figure of the sheet on top: today, with the best day
   const sheetWx = $derived(open ? weatherOf(open) : null);
-  const NEU_NAME = { sort: 'Newest first|nl', half: 'Mostly new|nl', places: 'With a new pass or peak|nl', canton: 'New canton|nl' };
-  const KIND_NAME = { pass: 'Pass|nl', peak: 'Peak|nl' };
+  const NEU_NAME = { sort: 'Newest first|nl', half: 'Mostly new|nl', places: 'With a new pass or peak|nl', lakes: 'With a new lake|nl', canton: 'New canton|nl' };
+  const KIND_NAME = { pass: 'Pass|nl', peak: 'Peak|nl', lake: 'Lake|nl' };
   const spotsText = (list) => list.slice(0, 2).map((s) => s.name).join(', ') + (list.length > 2 ? ` +${list.length - 2}` : '');
   // with the gravel sort or the gravel filter the tag also says how much of the tour is unpaved (Noah 23.12.2026 «c Beides nacheinander»)
   const gravelFirst = $derived(sortKey === 'gravel' || flt.arts.includes('gravel'));
@@ -601,6 +605,7 @@
   const runs = $derived(open && grid ? runsOf(open.line, grid) : null);
   const oldRuns = $derived(runs ? runs.filter((r) => !r.fresh) : null);
   const along = $derived(open && spotMap ? spotMap.get(open.id) ?? [] : []);
+  const lakesOnWay = $derived(open && lakeMap ? lakeMap.get(open.id) ?? [] : []);
   // «A stop on the way» (Noah 06.12.2026): the places for a bite, drawn on the map as squares beside the passes and peaks
   let foodStops = $state([]);
   // «Höhenprofil und Karte gemeinsam bewegen» Schritt 2 (Noah 20.12.2026): the places of «A stop on the way» as dots in the profile; near the cursor the line names them
@@ -986,6 +991,21 @@
           {:else}
             <p class="ich-hs">{t('Loading…')}</p>
           {/if}
+          <h3 class="neuh">{t('Lakes on the way')}</h3>
+          {#if lakesOnWay.length}
+            <ul class="spots" data-vs-lakes>
+              {#each lakesOnWay as lk (lk.id)}
+                <li data-vs-lake={lk.id} data-fresh={reachedLake.has(lk.id) ? 'no' : 'yes'}>
+                  <Waves size={14} aria-hidden="true" />
+                  <span><b>{lk.name}</b>{lk.alt ? ` ${num(lk.alt)} m` : ''} <small>({t(KIND_NAME.lake)}, {t('km {a}', { a: num(lk.km) })})</small></span>
+                  <span class="sp-state" class:fresh={!reachedLake.has(lk.id)}>{reachedLake.has(lk.id) ? t('Already reached') : t('New for you')}</span>
+                </li>
+              {/each}
+            </ul>
+            <p class="ich-hs">{t('A lake counts as passed by when the line comes within 300 m of its shore. Only you can say you were at the lake.')} <a href="#/neuland?c=lakes">{t('Lakes in Neuland')}</a></p>
+          {:else if nl}
+            <p class="ich-hs" data-vs-lakes-none>{t('No lake of Neuland lies on this tour.')}</p>
+          {/if}
           {#if goal.on}
             <div class="tick">
               <button type="button" class="btn" aria-pressed={ticked} data-vs-goal-tick onclick={() => saveGoal(tickTour(goal, thisMonth, open.id, !ticked))}><Check size={16} aria-hidden="true" />{ticked ? t('Ticked for the goal') : t('Tick for the goal')}</button>
@@ -1279,6 +1299,7 @@
 {#snippet card(tour, grey)}
   {@const share = shareMap ? shareMap.get(tour.id) ?? null : null}
   {@const fresh = freshOf(tour)}
+  {@const freshLakes = freshLakesOf(tour)}
   {@const newCanton = nl ? cantonNew(tour, nl) : false}
   {@const trip = anreiseOf(tour, home, flt.mode)}
   {@const todayOk = doableDay ? doableFn(tour) : level || win ? doableToday(tour, { level, win, pace, home, mode: flt.mode }) : null}
@@ -1319,6 +1340,7 @@
       {#if taste}{@const tm = tasteMatch(tour, taste)}{#if tm.score}<span class="why" data-vs-taste><Sparkles size={14} aria-hidden="true" />{tasteText(tm)}</span>{/if}{/if}
       {#if share !== null}<span class="why"><MapPin size={14} aria-hidden="true" />{t('About {n} % new for you', { n: Math.round(share * 100) })}</span>{/if}
       {#if fresh.length}<span class="why" data-vs-card-fresh><Mountain size={14} aria-hidden="true" />{t('New for you: {list}', { list: spotsText(fresh) })}</span>{/if}
+      {#if freshLakes.length}<span class="why" data-vs-card-lakes><Waves size={14} aria-hidden="true" />{tn(freshLakes.length, 'New lake on the way: {list}', 'New lakes on the way: {list}', { list: spotsText(freshLakes) })}</span>{/if}
       {#if newCanton}<span class="why" data-vs-card-canton><MapPin size={14} aria-hidden="true" />{t('A new canton for you: {name}.', { name: regionName(tour.region) })}</span>{/if}
     </a>
     <div class="cacts">
