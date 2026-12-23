@@ -29,7 +29,7 @@ export function withExFav(st, id, on) {
 /** How many favourites there are per group, and in all (the tab name and the empty state use it). */
 export function favCounts(st) {
   const saved = Object.values(st.marks ?? {}).filter((m) => m?.s === 'saved' && m.e).length;
-  const c = { saved, shows: (st.favs ?? []).length, books: favBooks(st).length, stations: (st.stations ?? []).length, videos: (st.videos ?? []).length, exercises: (st.exfavs ?? []).length, bookmarks: (st.bookmarks ?? []).length };
+  const c = { saved, shows: (st.favs ?? []).length, books: favBooks(st).length, stations: (st.stations ?? []).length, videos: (st.videos ?? []).length, films: (st.films ?? []).length, exercises: (st.exfavs ?? []).length, bookmarks: (st.bookmarks ?? []).length };
   return { ...c, all: Object.values(c).reduce((a, b) => a + b, 0) };
 }
 
