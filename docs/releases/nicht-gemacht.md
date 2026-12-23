@@ -1,6 +1,6 @@
 # «Nicht gemacht»: Erledigtes zurücknehmen, überall
 
-PR folgt · 23.12.2026 · Auftrag: Noah «1d 2a 3a 4a» (Thread «Erledigtes als «nicht gemacht» markieren»)
+PR 2671 · 23.12.2026 · Auftrag: Noah «1d 2a 3a 4a» (Thread «Erledigtes als «nicht gemacht» markieren»)
 
 ## Was ist neu
 - Im ⋯ jeder erledigten Sache steht der neue Punkt **«Nicht gemacht»** (nach «Ausblenden», vor «Löschen», Rückgängig inklusive).
