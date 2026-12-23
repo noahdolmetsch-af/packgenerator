@@ -1,6 +1,6 @@
 # Auswerten › Übersicht: «Diese Woche bisher» statt «Letzte 7 Tage»
 
-PR folgt · 23.12.2026 · Auftrag: Noah («Gesamttest mit Backup vom 23.12.»), Reparatur ohne Frage
+PR 2668 · 23.12.2026 · Auftrag: Noah («Gesamttest mit Backup vom 23.12.»), Reparatur ohne Frage
 
 ## Was ist neu
 - Auf Auswerten › Übersicht zeigte «Im Fokus» für das Velo 64.8 km (17.–23. Dez., wirklich die letzten 7 Tage), und eine Liste darunter hiess «Letzte 7 Tage» und zeigte «1× Velo 8.6 km». Die Liste zählt aber seit dem 05.12. (Noah «1a», «überall Montag bis Sonntag») die laufende Kalenderwoche von Montag bis heute (21.–23. Dez.), wie die Zeile «Zeitraum: Woche · 21. Dez. – 23. Dez.» direkt darüber sagt. Der Name stimmte also nicht mit der Zahl überein.
