@@ -223,6 +223,30 @@ test('Runde für mich: drei Runden bauen, Wald zählen, GPX speichern, Tour plan
   expect(errors).toEqual([]);
 });
 
+test('Runde fuer mich: planen und die Route wie einen Vorschlag ansehen', async ({ page, context }, info) => {
+  test.setTimeout(150_000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const seen = { router: [], overpass: [] };
+  await load(page, context, info, seen);
+  await page.goto('./#/trips/vorschlaege');
+  await settle(page, { sameTrips: false });
+  await page.locator('[data-vs-round]').click();
+  const win = page.locator('[data-surprise]');
+  await win.locator('[data-rb-go]').click();
+  await expect(win.locator('[data-rb-result]')).toBeVisible({ timeout: 100_000 });
+  const cards = win.locator('[data-rb-card]');
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(2);
+  // «Plan and see the route» makes the trip and opens its route page, with the figures of a tour suggestion
+  await shot(page, 'B1-knopf', { el: cards.first().locator('[data-rb-route]'), frame: cards.first() });
+  await cards.first().locator('[data-rb-route]').click();
+  await expect(win).toBeHidden();
+  await expect(page).toHaveURL(/#\/trips\/vorschlaege\/own-/);
+  await expect(page.locator('[data-vs-facts]')).toBeVisible({ timeout: 30_000 });
+  await shot(page, 'B2-route');
+  expect(errors).toEqual([]);
+});
+
 test('Runde für mich: ohne Wohnort sagt das Fenster, was fehlt', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
