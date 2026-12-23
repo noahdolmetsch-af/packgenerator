@@ -34,4 +34,17 @@ export default {
   'A lake counts as passed by when the line comes within 300 m of its shore. Only you can say you were at the lake.': 'Ein See gilt als vorbeigefahren, wenn die Linie bis auf 300 m an sein Ufer kommt. Dass du am See warst, kannst nur du sagen.',
   'Lakes in Neuland': 'Seen in Neuland',
   'No lake of Neuland lies on this tour.': 'Kein See von Neuland liegt an dieser Tour.',
+  // Unbekannte Seen in der Nähe und Seen-Runde (Noah «4b» 23.12.2026)
+  'Unknown lakes nearby': 'Unbekannte Seen in der Nähe',
+  'Set your home place, then the app shows the lakes you have not reached around it.': 'Lege deinen Heimatort fest, dann zeigt die App die Seen in der Nähe, an denen du noch nicht warst.',
+  'No unknown lake within {n} km of your home. Nice!': 'Kein unbekannter See im Umkreis von {n} km um dein Zuhause. Schön!',
+  '{n} lake you have not reached within 60 km of home, the nearest first.': '{n} See, an dem du noch nicht warst, im Umkreis von 60 km um dein Zuhause, der nächste zuerst.',
+  '{n} lakes you have not reached within 60 km of home, the nearest first.': '{n} Seen, an denen du noch nicht warst, im Umkreis von 60 km um dein Zuhause, die nächsten zuerst.',
+  '{n} km from home': '{n} km von zuhause',
+  'Lake round': 'Seen-Runde',
+  'One round from home past {name}.': 'Eine Runde ab Zuhause an {name} vorbei.',
+  'No round for now: the unknown lakes lie too far apart.': 'Gerade keine Runde: die unbekannten Seen liegen zu weit auseinander.',
+  'Lake round: {name}': 'Seen-Runde: {name}',
+  'A round from home past lakes you have never been to.': 'Eine Runde ab Zuhause an Seen vorbei, an denen du noch nie warst.',
+  'From home past {name} and back.': 'Von zuhause an {name} vorbei und zurück.',
 };

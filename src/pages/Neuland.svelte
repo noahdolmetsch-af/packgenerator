@@ -26,6 +26,7 @@
   import FundList from '../lib/neuland/FundList.svelte'; // N10 «Eine Fundliste»
   import GemeindeZiel from '../lib/neuland/GemeindeZiel.svelte'; // Noah 27.11.2026 «1a»: the goal «all municipalities» first
   import { keepFrom } from '../lib/neuland/jagd.js'; // the count for the line on Heute
+  import SeenNah from '../lib/neuland/SeenNah.svelte'; // Noah «4b» 23.12.2026: unknown lakes nearby and the lake round
   import SeenZiel from '../lib/neuland/SeenZiel.svelte'; // Noah «1a 2b 3a» 23.12.2026: the goal «all lakes», two stages
   import { keepSeen, stageOf } from '../lib/neuland/seen.js';
   import OsmBox from '../lib/neuland/OsmBox.svelte'; // N18 «Neue Sammlungen» from OpenStreetMap
@@ -324,7 +325,7 @@
           <Seg small full={false} label={t('Which years')} value={mode} onchange={(v) => ((mode = v), (showAll = false))} options={[{ key: 'year', name: t('This year') }, { key: 'all', name: t('All years') }]} />
         </div>
 
-        {#if cur.id === 'lakes'}<SeenZiel {result} {year} />{/if}
+        {#if cur.id === 'lakes'}<SeenZiel {result} {year} /><SeenNah {result} />{/if}
 
         <div class="nl-lay">
           <div class="nl-col">
