@@ -15,7 +15,7 @@
   // «Nie abgeschnitten» (Noah 24.11.2026): the list stands fixed at the button, so a table or a card that scrolls or clips never cuts it
   // off; it opens upwards when there is no room below (23.12.2026, with the second entry «Nicht gemacht» it no longer fits under every row)
   let at = $state('');
-  $effect(() => {
+  function place() {
     if (!open || !pop || !btn) {
       at = '';
       return;
@@ -25,7 +25,9 @@
     const right = Math.max(8, Math.round(window.innerWidth - r.right));
     const below = r.bottom + 4 + h <= window.innerHeight - 8 || r.top < h + 12;
     at = below ? `top:${Math.round(r.bottom + 4)}px;right:${right}px` : `bottom:${Math.round(window.innerHeight - r.top + 4)}px;right:${right}px`;
-  });
+  }
+  // it follows the button when the page or a table scrolls under it (closing on a scroll made a tap that scrolls the row into view lose the list)
+  $effect(place);
 
   function away(e) {
     if (open && root && !root.contains(e.target)) open = false;
@@ -46,7 +48,7 @@
   });
 </script>
 
-<svelte:window onpointerdown={away} onkeydown={key} onresize={() => (open = false)} onscrollcapture={(e) => open && !root?.contains(e.target) && (open = false)} />
+<svelte:window onpointerdown={away} onkeydown={key} onresize={place} onscrollcapture={place} />
 
 <span class="rm" bind:this={root}>
   <button type="button" class="rm-btn noswipe" bind:this={btn} aria-haspopup="menu" aria-expanded={open} aria-label={t('More for {name}', { name })} data-row-menu onclick={() => (open = !open)}><Ellipsis size={20} aria-hidden="true" /></button>
