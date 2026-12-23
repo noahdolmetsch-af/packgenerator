@@ -135,6 +135,68 @@ test('Freie Filme am Handy: zwei Karten nebeneinander, nichts schiebt die Seite 
   await context.close();
 });
 
+test('Meine Filme: Stern, Chip, Umbenennen, Loeschen mit Rueckgaengig, Favoriten, neue Sammlungen', async ({ browser }, info) => {
+  const { context, page, seen } = await setup(browser, info);
+  await page.goto('./#/hoeren?tab=videos&src=filme');
+  const cards = page.locator('[data-filme-list] [data-film-card]');
+  await expect(cards).toHaveCount(2);
+  // the new collections are chips of the row; the last chip is «Meine Filme»
+  await expect(page.locator('[data-filme] .seg button')).toHaveText(['Klassiker', 'Stummfilme', 'Lehrfilme', 'Trickfilme', 'Natur', 'Berge', 'Reisen', 'Dokumentarfilme', 'Alle', 'Meine Filme']);
+  await page.locator('[data-filme] [data-key="natur"]').click();
+  await expect(cards).toHaveCount(2);
+  expect(seen.archive.at(-1).q).toContain('identifier:("ParkCons1938"');
+  expect(seen.archive.at(-1).q).toContain('-collection:nsfw');
+  await page.locator('[data-filme] [data-key="klassiker"]').click();
+  await expect(cards).toHaveCount(2);
+  // nothing kept yet: the chip explains how to keep a film
+  await page.locator('[data-filme] [data-key="mine"]').click();
+  await expect(page.getByText('Tippe ☆ bei einem Film: Er bleibt hier und im Reiter «Favoriten».')).toBeVisible();
+  await page.getByRole('button', { name: 'Alle Filme zeigen' }).last().click();
+  await expect(cards).toHaveCount(2);
+  // a star keeps the first film; the star is pressed and the film has its menu
+  const star = cards.first().locator('[data-film-star]');
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('ist jetzt unter Meine Filme').first()).toBeVisible();
+  await expect(cards.first().locator('button.dots')).toHaveCount(1);
+  await expect(cards.nth(1).locator('button.dots')).toHaveCount(0);
+  // under «Meine Filme»: it stands there (no archive question needed), rename through the menu
+  const asked = seen.archive.length;
+  await page.locator('[data-filme] [data-key="mine"]').click();
+  const mine = page.locator('[data-filme-mine] [data-film-card]');
+  await expect(mine).toHaveCount(1);
+  await expect(mine).toContainText('Erfundener Klassiker Eins');
+  expect(seen.archive.length).toBe(asked);
+  await mine.locator('button.dots').click();
+  await page.locator('[data-menu="rename"]:visible').click();
+  const dlg = page.locator('dialog[open]').last();
+  await dlg.locator('input').fill('Mein Lieblingsfilm');
+  await dlg.getByRole('button', { name: 'Speichern' }).click();
+  await expect(mine).toContainText('Mein Lieblingsfilm');
+  // the tab Favourites has the group «Filme»; «Ansehen» plays the film in the tab Videos
+  await page.goto('./#/hoeren?tab=favoriten');
+  const group = page.locator('[data-favs-group="films"]');
+  await expect(group).toContainText('Mein Lieblingsfilm');
+  await group.locator('[data-video-play]').click();
+  await expect(page.locator('[data-video-stage="ia"] iframe')).toHaveAttribute('src', 'https://archive.org/embed/erfunden_klassiker_1');
+  await expect(page.locator('[data-filme] [data-key="mine"]')).toHaveAttribute('aria-pressed', 'true');
+  // delete through the menu, then Undo brings it back
+  await page.locator('[data-video-close]').click();
+  const kept = page.locator('[data-filme-mine] [data-film-card]');
+  await kept.locator('button.dots').click();
+  await page.locator('[data-menu="remove"]:visible').click();
+  await expect(page.locator('[data-filme-mine]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Rückgängig' }).first().click();
+  await expect(kept).toContainText('Mein Lieblingsfilm');
+  // the star at a card takes it out again
+  await page.locator('[data-filme] [data-key="klassiker"]').click();
+  await expect(cards.first().locator('[data-film-star]')).toHaveAttribute('aria-pressed', 'true');
+  await cards.first().locator('[data-film-star]').click();
+  await expect(cards.first().locator('[data-film-star]')).toHaveAttribute('aria-pressed', 'false');
+  await context.close();
+});
+
 test('Video-Podcasts: eigener Teil mit Suchfeld, vier zuerst und Mehr Videos', async ({ browser }, info) => {
   const { context, page, seen } = await setup(browser, info);
   await page.goto('./#/hoeren?tab=videos');

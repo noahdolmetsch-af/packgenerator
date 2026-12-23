@@ -79,6 +79,13 @@ describe('Neue Sortierungen', () => {
     expect(sortTours([a, b, c], 'steep').map((x) => x.id)).toEqual(['a', 'c', 'b']); // 50, 45, 10 m per km
     expect(sortTours([a, b, c], 'high').map((x) => x.id)).toEqual(['b', 'a', 'c']);
   });
+  it('am meisten Schotter und Wege zuerst, Touren ohne Angabe zuletzt', () => {
+    const x = mk('x', 10, 100, { unpaved: 30 });
+    const y = mk('y', 10, 100, { unpaved: 80 });
+    const z = mk('z', 10, 100, { unpaved: undefined });
+    expect(sortTours([x, z, y], 'gravel').map((e) => e.id)).toEqual(['y', 'x', 'z']);
+    expect(SORT_NAME.gravel).toBeTruthy();
+  });
   it('jede Sortierung hat einen Namen und die Eingabe bleibt unverändert', () => {
     for (const k of SORTS) expect(SORT_NAME[k]).toBeTruthy();
     const input = [a, b, c];

@@ -577,6 +577,8 @@
   const NEU_NAME = { sort: 'Newest first|nl', half: 'Mostly new|nl', places: 'With a new pass or peak|nl', canton: 'New canton|nl' };
   const KIND_NAME = { pass: 'Pass|nl', peak: 'Peak|nl' };
   const spotsText = (list) => list.slice(0, 2).map((s) => s.name).join(', ') + (list.length > 2 ? ` +${list.length - 2}` : '');
+  // with the gravel sort or the gravel filter the tag also says how much of the tour is unpaved (Noah 23.12.2026 «c Beides nacheinander»)
+  const gravelFirst = $derived(sortKey === 'gravel' || flt.arts.includes('gravel'));
   const ART_NAME = { trail: 'Single trail|tour', downhill: 'Downhill|tour', gravel: 'Gravel and paths|tour', loop: 'Round trip|tour' };
   const regionCount = $derived(tours ? tours.reduce((a, x) => ({ ...a, [x.region]: (a[x.region] ?? 0) + 1 }), {}) : {});
   const massN = $derived(tours ? massCounts(tours) : {});
@@ -1289,7 +1291,7 @@
       <span class="nums num"><span><Clock size={14} aria-hidden="true" />{hoursText(hoursOf(tour, pace))}</span><span>{num(tour.km)} km</span><span>+{num(tour.up)} m</span></span>
       <Miniprofil ele={tour.ele} label={t('Height profile of the tour')} />
       {@render levels(tour)}
-      {#if artsOf(tour).length}<span class="lv">{#each artsOf(tour) as k (k)}<span class="lvp">{t(ART_NAME[k])}</span>{/each}</span>{/if}
+      {#if artsOf(tour).length}<span class="lv">{#each artsOf(tour) as k (k)}<span class="lvp" data-vs-art-tag={k}>{t(ART_NAME[k])}{#if k === 'gravel' && gravelFirst && tour.unpaved != null}{' '}{num(tour.unpaved)} %{/if}</span>{/each}</span>{/if}
       {#if grey}
         <span class="why"><Snowflake size={14} aria-hidden="true" />{t('Snow is likely at {m} m in this month.', { m: num(tour.max) })}</span>
       {:else if snowOf(tour, month) === 'possible'}
