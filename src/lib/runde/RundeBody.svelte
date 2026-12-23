@@ -26,6 +26,7 @@
   import { buildRounds, MAX_TRIES } from './bauen.js';
   import { stockRounds } from './bestand.js';
   import { loadWald, waldKeyOf } from './wald.js';
+  import { climbsOfRound } from './anstiege.js';
   import { dayLines } from './winter.js';
   import { loadPlaces, placesOf, stopsOf, remember } from './orte.js';
   import { loadPeaks } from './gipfel.js';
@@ -111,6 +112,13 @@
       c.items = p?.items ?? null;
       await remember(db, c.round, { waldKey: waldKeyOf(c.round) }).catch(() => {});
     }
+  }
+
+  /** The climbs of a round, once per card (the line does not change): the one line of numbers or null. */
+  const climbsKept = new WeakMap();
+  function climbsOf(round) {
+    if (!climbsKept.has(round)) climbsKept.set(round, climbsOfRound(round).sum);
+    return climbsKept.get(round);
   }
 
   async function go(again = false) {
@@ -278,6 +286,13 @@
           <b>{c.round.gainM == null ? t('{km} km · about {time}', { km: num(Math.round(c.round.km)), time: timeOf(c.round.min) }) : t('{km} km · {up} m up · about {time}', { km: num(Math.round(c.round.km)), up: num(c.round.gainM), time: timeOf(c.round.min) })}</b>
           {#if c.round.maxEle != null}<span>{t('Highest point {m} m', { m: num(c.round.maxEle) })}</span>{/if}
         </p>
+        {#if climbsOf(c.round)}
+          {@const cl = climbsOf(c.round)}
+          <p class="rb-fact" data-rb-climbs>
+            <Mountain size={14} aria-hidden="true" />
+            {tn(cl.n, '{n} climb · {m} m up in it', '{n} climbs · {m} m up in them', { m: num(cl.gain) })} · {t('longest {km} km, steepest {pct} %', { km: num(Math.round(cl.longestKm * 10) / 10), pct: num(Math.round(cl.steepestMax * 10) / 10) })}
+          </p>
+        {/if}
         {#if c.plan?.station}
           <p class="rb-fact" data-rb-train>
             <TrainFront size={14} aria-hidden="true" />

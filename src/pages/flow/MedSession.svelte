@@ -17,6 +17,7 @@
   import { startSession, clockState, ui, actName, toast } from '../../lib/flow/ui.svelte.js';
   import { tplName, artName, msName, stageName, placeLabel, sessionWhen, marksLine, moodLabel, helpedLabel } from '../../lib/flow/hobby/words.js';
   import { clock } from '../../lib/flowtimer.js';
+  import { extraSecOf, clockOf, hhmmOf } from '../../lib/flow/laenger.js';
   import { localDay } from '../../lib/localday.js';
   import { t } from '../../lib/i18n.svelte.js';
 
@@ -46,6 +47,9 @@
     const w = bowlWords(sess?.bowl ? bowlOf(sess.bowl) : { mode: 'marks', marks });
     return t(w.key, w.vars);
   });
+  // «Länger gesessen» (Noah 23.12.2026): the seconds after the gong, when the session grew
+  const extra = $derived(extraSecOf(sess));
+  const hhmm = $derived(hhmmOf(Date.parse(sess?.endAt ?? '')));
   const soundName = (x) => t(SOUNDS.find((s) => s.id === x)?.name ?? '');
   const whenLine = $derived(entry ? [sessionWhen(sess ?? entry), placeLabel(sess?.place)].filter(Boolean).join(' · ') : '');
   const won = $derived(act && data && entry ? starsOfSession({ act, acts: data.acts, log: data.log, sessions: data.sessions, today, tripDays: data.tripDays, tune: data.tune }, id) : []);
@@ -114,6 +118,7 @@
             <dl class="facts">
               {#if tpl}<div><dt>{t('Template')}</dt><dd><b>{tplName(tpl)}</b></dd></div>{/if}
               <div><dt>{t('Duration')}</dt><dd><b class="num">{t('{n} min', { n: min })}</b>{#if target !== min}<small>{t('planned {n}', { n: target })}</small>{/if}</dd></div>
+              {#if extra}<div data-med-laenger><dt>{t('After the gong')}</dt><dd><b class="num">+{clockOf(extra)}</b><small>{t('sat on, end {time}', { time: hhmm })}</small></dd></div>{/if}
               {#if marks.length}<div><dt>{t('Sounds')}</dt><dd class="num">{marksLine(marks)}</dd></div>{/if}
               {#if sess?.sound}<div><dt>{t('Sound')}</dt><dd>{soundName(sess.sound)}</dd></div>{/if}
             </dl>

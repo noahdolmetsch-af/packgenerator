@@ -15,6 +15,7 @@ import { strokesOf, soundAt, playSound, vibrate, schedulePlan, cancelPlan, playe
 import { endSessionAudio, pauseSessionAudio } from '../med/ownaudio.svelte.js';
 import { sessionRecords, CLOCK_KEY, OPEN_FORGOT_MIN } from '../flowmed.js';
 import { saveSession, putSetting } from '../flowdb.js';
+import { applyEnd, undoEnd, canSitLonger, clockOf, MIN_EXTRA_SEC } from './laenger.js';
 import { offerActivity, offerActivityById } from '../remind/ask.svelte.js';
 import { starsAfterTick } from './starcheck.js';
 import { almostOf } from './almost.js';
@@ -76,18 +77,19 @@ let toastTimer = null;
 // hint { m, k, left }: «Fast geschafft» under the message, the next star is near (PR 4)
 // next [{ href, text }]: «Als Nächstes» under the message (Aktiv und Auswerten 7): where one tap goes on after a tick
 // satz: «Der Satz nach dem Haken» (Noah 27.11.2026 «2a»), the first line of the page «Geschafft» as a short line under the message
-export function toast(text, undo = null, link = null, hint = null, next = null, satz = '') {
+// act { label, text, run }: a button in the second line («Länger gesessen? [Jetzt aufgestanden]», Noah 23.12.2026), the toast stays until it is tapped or closed
+export function toast(text, undo = null, link = null, hint = null, next = null, satz = '', act = null) {
   clearTimeout(toastTimer);
-  ui.toast = { text, undo, link, hint, next, satz, id: Date.now() };
+  ui.toast = { text, undo, link, hint, next, satz, act, id: Date.now() };
   toastLeft = null;
   toastEnd = Date.now() + UNDO_MS;
-  if (!link) toastTimer = setTimeout(() => (ui.toast = null), UNDO_MS);
+  if (!link && !act) toastTimer = setTimeout(() => (ui.toast = null), UNDO_MS);
 }
 let toastEnd = 0;
 let toastLeft = null;
 /** The note of the flow pages: its time stands still while a finger, the mouse or the focus is on it. */
 export function pauseFlowToast() {
-  if (!ui.toast || ui.toast.link || toastLeft != null) return;
+  if (!ui.toast || ui.toast.link || ui.toast.act || toastLeft != null) return;
   clearTimeout(toastTimer);
   toastLeft = Math.max(0, toastEnd - Date.now());
 }
@@ -108,6 +110,13 @@ export async function runUndo() {
   ui.toast = null;
   clearTimeout(toastTimer);
   if (u) await u();
+}
+/** The button of a message with an action (`act`): the message closes, the action runs. */
+export async function runAct() {
+  const a = ui.toast?.act;
+  ui.toast = null;
+  clearTimeout(toastTimer);
+  if (a?.run) await a.run();
 }
 
 /* ---------- one tap ---------- */
@@ -429,7 +438,8 @@ async function saveDone() {
         // hobby pages 3 (H11a): after the gong the evaluation is offered (B3); the end gong rings out.
         // Rule A (Noah 14.10.2026 «a a»): no jump by itself, a message with a link instead
         leaveSession();
-        toast(t('Done · {n} min saved', { n: rec.entry.min }), null, { href: doneHref(tm.actId, rec.entry.id), text: t('How was it?|med') });
+        // «Länger gesessen» (Noah 23.12.2026 «1a»): one tap when you get up, the app counts the time since the gong
+        toast(t('Done · {n} min saved', { n: rec.entry.min }), null, { href: doneHref(tm.actId, rec.entry.id), text: t('How was it?|med') }, null, null, '', { label: t('Sat longer?'), text: t('Stood up now'), run: () => sitLonger(rec.entry.id) });
       } else {
         clockState.tm = { ...clockState.tm, saved: 'none', savedMin: 0 };
         keep();
@@ -438,6 +448,29 @@ async function saveDone() {
   } finally {
     saving = false;
   }
+}
+/**
+ * «Jetzt aufgestanden» (Noah 23.12.2026 «1a»): the time from the gong to this tap is added to the session that the gong saved (minutes and seconds), its pulse is asked
+ * from the watch again for the whole time. The message says what was added and holds «Rückgängig». → true when the session grew.
+ */
+export async function sitLonger(id) {
+  const now = Date.now();
+  const s = await db.flowSessions.get(id).catch(() => null);
+  if (!canSitLonger(s, now)) {
+    toast(t('Nothing to add: the gong was too long ago. Change the end on the page of the session.'));
+    return false;
+  }
+  if ((now - Date.parse(s.endAt)) / 1000 < MIN_EXTRA_SEC) {
+    toast(t('Less than 10 seconds after the gong: nothing added.'));
+    return false;
+  }
+  const res = await applyEnd(db, id, now, now);
+  if (!res) {
+    toast(t('Nothing changed.'));
+    return false;
+  }
+  toast(t('Sat {extra} longer · {n} min saved', { extra: clockOf(res.extra), n: res.after.entry.min }), () => undoEnd(db, res), null, null, [{ href: doneHref(s.actId, id), text: t('How was it?|med') }]);
+  return true;
 }
 /**
  * «Beenden»: save what ran (from one minute on) and close. When the time was up the session is saved

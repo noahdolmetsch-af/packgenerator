@@ -10,7 +10,7 @@
  * Stored in the setting `hoeren` (hoeren.js stateOf): links: [{ id, name, url }] (yours), hideLinks: [built-in id].
  * name of a built-in link: an English key for t(); brand: a name that is the same in every language (not translated).
  */
-import { BS_AREAS } from '../bewusstseinsschule.js';
+import { BS_AREAS, BS_PODCAST } from '../bewusstseinsschule.js';
 
 export const STORE = 'ch'; // Apple's Swiss store: German titles and the shows people in Switzerland hear
 export const MAX_OWN = 40;
@@ -98,8 +98,8 @@ export const LINK_GROUPS = [
     // Noah 21.12.2026 «2c»: the talks of the BewusstseinsSchule (Robin Kaiser) to listen to; his meditations stand under Exercises
     id: 'bewusstsein',
     name: 'Awareness and meditation',
-    sub: 'Talks and videos of Robin Kaiser; each one opens his site',
-    links: BS_AREAS.filter((a) => ['reflexionen', 'impulse1', 'physik'].includes(a.id)).map((a) => ({ id: `bs-${a.id}`, name: a.name, brand: true, note: a.note, url: a.url })),
+    sub: 'Talks, videos and podcast of Robin Kaiser; each one opens in a new tab',
+    links: BS_AREAS.filter((a) => ['reflexionen', 'impulse1', 'physik'].includes(a.id)).map((a) => ({ id: `bs-${a.id}`, name: a.name, brand: true, note: a.note, url: a.url })).concat({ id: 'bs-podcast', name: BS_PODCAST.name, brand: true, note: BS_PODCAST.note, url: BS_PODCAST.url }),
   },
 ];
 
