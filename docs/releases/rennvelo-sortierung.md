@@ -1,6 +1,6 @@
 # Rennvelo zuerst bei den Tourenvorschlägen
 
-PR folgt · 23.12.2026 · Auftrag: Noah 23.12.2026 «c Beides nacheinander» (Rennvelo-Katalog, Schritt a), Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2681 · 23.12.2026 · Auftrag: Noah 23.12.2026 «c Beides nacheinander» (Rennvelo-Katalog, Schritt a), Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - Neue Sortierung «Am meisten Asphalt, flach» im Feld über der Liste (Touren › Tourenvorschläge): die Touren mit dem grössten Anteil asphaltierter Strecke stehen vorne, bei gleichem Anteil die flachere.
