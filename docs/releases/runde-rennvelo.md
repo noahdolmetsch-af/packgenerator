@@ -1,6 +1,6 @@
 # «Runde für mich» fürs Rennvelo
 
-PR folgt · 23.12.2026 · Auftrag: Noah 23.12.2026 «c Beides nacheinander» (Rennvelo-Katalog, Schritt b), Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2682 · 23.12.2026 · Auftrag: Noah 23.12.2026 «c Beides nacheinander» (Rennvelo-Katalog, Schritt b), Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - «Runde für mich» hat unter «Wie fährst du?» die dritte Wahl «Rennvelo»: die Runden folgen schnellen, geteerten Strassen (Profil fastbike), die mit dem meisten Asphalt stehen vorne.
