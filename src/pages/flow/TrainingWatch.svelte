@@ -24,7 +24,9 @@
   import { zones } from '../../lib/strava/zones.svelte.js';
   import { STRAVA_HASH } from '../../lib/strava/client.svelte.js';
   import { FITBIT_HASH } from '../../lib/health/client.svelte.js';
-  import { HEALTH_FEEL_KEY } from '../../lib/flow/healthfeel.js';
+  import { HEALTH_FEEL_KEY, exKey, noteOfEx, withNoteEx } from '../../lib/flow/healthfeel.js';
+  import { MAX_NOTE } from '../../lib/flow/notiztext.js';
+  import { offerDone } from '../../lib/ui/rename.svelte.js';
   import { typeOf } from '../../lib/flow/fitbittraining.js';
   import { parseId, workoutOf, loadCurve, curveZones, sameOnStrava, stravaOfDay, watchTitle, similarBefore } from '../../lib/flow/uhrkurve.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
@@ -45,6 +47,21 @@
   // the cardio fitness: the day's value and the one 3 to 5 weeks before (a few rows of the watch, nothing stored)
   const fitQ = $derived(p ? liveQuery(async () => (await db.healthDays.where('date').between(shiftDay(p.date, -36), p.date, true, true).toArray()) ?? []) : null);
   const fitness = $derived(p ? kardioFitness($fitQ ?? [], p.date) : null);
+
+  // «Notiz zu jedem Haken» (Noah 23.12.2026 «3a»): a workout that only the watch knows has no tick; its note lives with its answers (healthfeel.js `n`)
+  const savedNote = $derived(p && w ? noteOfEx($rowQ?.[1] ?? null, p.date, w) : '');
+  let note = $state('');
+  $effect(() => {
+    note = savedNote;
+  });
+  async function saveNote() {
+    if (!p || !w || note.trim() === savedNote.trim()) return;
+    const was = savedNote;
+    const key = exKey(p.date, w);
+    const put = async (text) => db.settings.put({ key: HEALTH_FEEL_KEY, value: withNoteEx((await db.settings.get(HEALTH_FEEL_KEY))?.value ?? null, key, text) });
+    await put(note);
+    offerDone(note.trim() ? t('Note saved.') : t('Note removed.'), () => put(was));
+  }
 
   // the same session on Strava (the Strava page is the better one, the watch's curve stays here to compare)
   let stravaActs = $state([]);
@@ -192,6 +209,13 @@
             </div>
           </Sec>
         {/if}
+
+        <Sec id="note-h" title={t('Note')}>
+          <div class="card nt">
+            <label class="sr" for="watch-note">{t('Note on this workout')}</label>
+            <textarea id="watch-note" class="inp" rows="3" maxlength={MAX_NOTE} bind:value={note} onblur={saveNote} placeholder={t('Who was there, what was it like?')} data-note></textarea>
+          </div>
+        </Sec>
       </div>
     </div>
   {/if}
@@ -259,6 +283,13 @@
     padding: 12px 20px;
     color: var(--ink);
     text-decoration: none;
+  }
+  .nt {
+    padding: 14px 20px;
+  }
+  .nt textarea {
+    width: 100%;
+    box-sizing: border-box;
   }
   .hint {
     margin: 0 0 10px;

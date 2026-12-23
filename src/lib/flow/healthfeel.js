@@ -11,6 +11,7 @@
 import { WORD_FEEL } from '../training.js';
 import { coveredBy, fitFamily, isWalk, joinPieces, tooLong } from './dieselbe.js';
 import { joyWhole } from './freude-sport.js';
+import { cleanNote } from './notiztext.js';
 
 export const HEALTH_FEEL_KEY = 'training.healthfeel';
 const MAX = 200;
@@ -22,7 +23,7 @@ export const exKey = (date, e) => `${date}|${e?.start ?? ''}|${e?.type ?? ''}`;
 /** The answers map of the stored setting value (anything else reads as none). */
 export function mapOf(value) {
   const m = value && typeof value === 'object' && value.map && typeof value.map === 'object' ? value.map : {};
-  return Object.fromEntries(Object.entries(m).filter(([, v]) => v && typeof v === 'object' && (v.w in WORD_FEEL || v.skip === true || v.fix > 0 || joyWhole(v.joy))));
+  return Object.fromEntries(Object.entries(m).filter(([, v]) => v && typeof v === 'object' && (v.w in WORD_FEEL || v.skip === true || v.fix > 0 || joyWhole(v.joy) || cleanNote(v.n))));
 }
 
 /**
@@ -108,7 +109,7 @@ export const healthToAsk = (rows, acts, value, today, shift) => healthAllToAsk(r
 export function withAnswer(value, key, answer) {
   const map = mapOf(value);
   // the minutes given to a too long recording and the answer «And the fun?» stay
-  const keep = { ...(map[key]?.fix > 0 ? { fix: map[key].fix } : {}), ...(joyWhole(map[key]?.joy) ? { joy: map[key].joy } : {}) };
+  const keep = { ...(map[key]?.fix > 0 ? { fix: map[key].fix } : {}), ...(joyWhole(map[key]?.joy) ? { joy: map[key].joy } : {}), ...(cleanNote(map[key]?.n) ? { n: map[key].n } : {}) };
   const fix = Object.keys(keep).length ? keep : null;
   const put = (v) => (v || fix ? (map[key] = { ...(fix ?? {}), ...(v ?? {}) }) : delete map[key]);
   if (answer === 'later') put({ skip: true });
@@ -116,6 +117,21 @@ export function withAnswer(value, key, answer) {
   else put(null);
   const keys = Object.keys(map).sort();
   for (const k of keys.slice(0, Math.max(0, keys.length - MAX))) delete map[k];
+  return { v: 1, map };
+}
+
+/** The note kept for a workout of the watch ('' = none; «Notiz zu jedem Haken», Noah 23.12.2026 «1d 2d 3a»: also a workout that only the watch knows). */
+export const noteOfEx = (value, date, e) => cleanNote(mapOf(value)[exKey(date, e)]?.n);
+
+/** The new setting value with the note of a workout; an empty text takes it away. The answers, the fun and the minutes stay. */
+export function withNoteEx(value, key, text) {
+  const map = mapOf(value);
+  const n = cleanNote(text);
+  if (!key) return { v: 1, map };
+  const { n: had, ...rest } = map[key] ?? {}; // eslint-disable-line no-unused-vars
+  const next = n ? { ...rest, n } : rest;
+  if (Object.keys(next).length) map[key] = next;
+  else delete map[key];
   return { v: 1, map };
 }
 
