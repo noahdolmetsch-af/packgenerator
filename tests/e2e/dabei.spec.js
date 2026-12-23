@@ -147,3 +147,40 @@ test('a trip without a kept list shows today\'s gear and says so; every item kno
   await expect(page.locator('[data-dabei] [data-dabei-tile]').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('a long word in a name does not push the page sideways or over its neighbour tile', async ({ page, context }, info) => {
+  // Gesamttest 23.12.2026: «Kurze Hose (Reissverschlusstaschen)» widened its column; the tile covered the next one and the page scrolled sideways
+  const errors = await start(page, context, info);
+  await page.evaluate(
+    () =>
+      new Promise((ok, no) => {
+        const r = indexedDB.open('pack-generator');
+        r.onerror = () => no(r.error);
+        r.onsuccess = () => {
+          const tx = r.result.transaction('items', 'readwrite');
+          const st = tx.objectStore('items');
+          const g = st.get('EL01');
+          g.onsuccess = () => st.put({ ...g.result, name: 'Reissverschlusstaschenreparaturset (Zelt/Isomatte/Tasche)' });
+          tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = () => no(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(`./#/dabei/${encodeURIComponent(SEE)}`);
+  const tile = page.locator('[data-dabei-tile="EL01"]');
+  await expect(tile).toBeVisible();
+  await expect(tile.locator('.nm')).toContainText('Reissverschlusstaschen');
+  const fits = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+  expect(fits).toBe(true);
+  // no tile covers the one next to it
+  const boxes = await page.locator('[data-dabei] [data-dabei-tile] .pic').evaluateAll((l) => l.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.top, r.right, r.bottom]));
+  for (let i = 0; i < boxes.length; i++)
+    for (let j = i + 1; j < boxes.length; j++) {
+      const [a, b] = [boxes[i], boxes[j]];
+      const overlap = Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 1 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1;
+      expect(overlap).toBe(false);
+    }
+  expect(errors).toEqual([]);
+});
