@@ -8,6 +8,8 @@
  *   6. lakes on the way (lakeList, lakesAlong; Noah «2b» 23.12.2026, Thread «Seen-Challenge»): the lakes of Neuland that the line comes near
  *      by the same rule as Neuland (within 300 m of the shore, a small lake: its radius plus 300 m), which of them are new for you, and the
  *      filter «With a new lake».
+ *   7. huts, lookout towers, suspension bridges and waterfalls on the way (sightList; Noah «5a und c» 23.12.2026, Seen step 4): the same list as Neuland,
+ *      new ones named on the card, the filter «With a new sight».
  * Pure functions, tested in tests/vorschlaege.test.js. The data (Neuland's computeFrom) is read by pages/Vorschlaege.svelte.
  */
 import { densify, rodeNear } from './regeln.js';
@@ -16,7 +18,7 @@ import { ringsKm, inRings } from '../neuland/geo.js';
 
 /** A pass or a peak counts as «on the way» when it lies this close to the line (km). */
 export const NEAR_KM = 0.5;
-export const NEU_MODES = ['sort', 'half', 'places', 'lakes', 'canton'];
+export const NEU_MODES = ['sort', 'half', 'places', 'lakes', 'sights', 'canton'];
 /** The share of new line from which a tour is «mostly new». */
 export const HALF = 0.5;
 
@@ -143,6 +145,29 @@ export function lakeIndex(tours = [], lakes = []) {
   return m;
 }
 
+/* ---------- huts, towers, bridges and waterfalls on the way (Noah «5a und c» 23.12.2026, Seen step 4) ---------- */
+
+/** The collections of Neuland that count as «sights» on a tour, with the kind each one gets. Passes and peaks stay in spotList (they have their own marks on the map). */
+export const SIGHT_KINDS = { huts: 'hut', towers: 'tower', bridges: 'bridge', waterfalls: 'waterfall' };
+
+/** The huts, lookout towers, suspension bridges and waterfalls of Neuland as one list: [{ id, name, kind, lat, lon, alt }]. Use spotsAlong / spotIndex for the tours. */
+export function sightList(collections = []) {
+  const out = [];
+  for (const c of collections) {
+    const kind = SIGHT_KINDS[c.id];
+    if (!kind) continue;
+    for (const it of c.items ?? []) if (Number.isFinite(it?.lat) && Number.isFinite(it?.lon)) out.push({ id: it.id, name: it.name, kind, lat: it.lat, lon: it.lon, alt: it.alt ?? null });
+  }
+  return out;
+}
+
+/** The ids of those sights you have reached, from computeFrom(). */
+export function reachedSights(collections = []) {
+  const out = new Set();
+  for (const c of collections) if (SIGHT_KINDS[c.id]) for (const id of c.visited?.keys?.() ?? []) out.add(id);
+  return out;
+}
+
 /** What is new on the list: the spots you have not reached. */
 export const freshSpots = (list = [], reached = new Set()) => list.filter((s) => !reached.has(s.id));
 
@@ -177,6 +202,7 @@ export function neuOk(mode, ctx = {}) {
   if (mode === 'half') return ctx.share === null || ctx.share === undefined ? true : ctx.share >= HALF;
   if (mode === 'places') return (ctx.fresh?.length ?? 0) > 0;
   if (mode === 'lakes') return (ctx.freshLakes?.length ?? 0) > 0;
+  if (mode === 'sights') return (ctx.freshSights?.length ?? 0) > 0;
   if (mode === 'canton') return ctx.canton === true;
   return true;
 }
