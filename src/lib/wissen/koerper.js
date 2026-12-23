@@ -43,6 +43,7 @@ export default {
   'f.timer': "Name the timer before you start; after a break it tells you what it was running for.",
   'f.medopen': "Without an end you do not watch the clock: the gong every ten minutes tells you the time has passed, and the app counts for you.",
   'f.medlonger': "The time since the gong is counted to the second; you do not have to watch the clock. Tap when you really get up, or change the end afterwards.",
+  'f.medprotocol': "The protocol only shows what you noted and what the watch measured: no number is a verdict. The file stays on this device; nothing is sent anywhere.",
   'f.medaudio': "Put the file on the phone once; it plays without internet. A file is stored only here: on a new phone you choose it again.",
   'f.medplaylist': "A guided sitting works best at the same time each day; if you want to listen with the screen locked, open the list in YouTube.",
   'f.medmore': "Try a sound for a week before you switch; the first days every new sound feels strange.",
