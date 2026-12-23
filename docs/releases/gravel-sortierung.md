@@ -1,6 +1,6 @@
 # Gravel zuerst bei den Tourenvorschlägen
 
-PR folgt · 23.12.2026 · Auftrag: Noah 23.12.2026 «c Beides nacheinander» (Gravel-Katalog, Schritt a), Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2664 · 23.12.2026 · Auftrag: Noah 23.12.2026 «c Beides nacheinander» (Gravel-Katalog, Schritt a), Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - Neue Sortierung «Am meisten Schotter und Wege» im Feld über der Liste (Touren › Tourenvorschläge): die Touren mit dem grössten Anteil ungeteerter Strecke stehen vorne.
