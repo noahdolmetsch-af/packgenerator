@@ -183,8 +183,8 @@ export default {
   'Minutes in your pulse zones (Training › Zones), from the pulse of your Strava activities.': 'Minuten in deinen Pulszonen (Training › Zonen), aus dem Puls deiner Strava-Aktivitäten.',
   'Your meditation ticks in Aktiv; a tick without minutes counts as 10.': 'Deine Meditations-Häkchen in «Heute abhaken»; ein Häkchen ohne Minuten zählt 10.',
   'Your rides with a temperature from the device (Strava or FIT file). Warm rides often have a higher pulse.': 'Deine Fahrten mit einer Temperatur vom Gerät (Strava oder FIT-Datei). Bei Wärme ist der Puls oft höher.',
-  // Handy-Längenbudget: «Überblick» and «Letzte 7 Tage» folded on a phone
-  'Overview and last 7 days': 'Überblick und letzte 7 Tage',
+  // Handy-Längenbudget: «Überblick» and «Diese Woche bisher» folded on a phone (renamed 23.12.2026: the week counts from Monday)
+  'Overview and this week': 'Überblick und diese Woche',
   '{n} bpm at rest': '{n} bpm in Ruhe',
   // Fitbit überall (Noah 20.10.2026): Erholung and the data widget
   '{what}: no value yet': '{what}: noch kein Wert',
