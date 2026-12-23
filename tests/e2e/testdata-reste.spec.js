@@ -31,7 +31,19 @@ test('Test and example leftovers: the list finds them by name, deletes one row, 
   await expect(sheet.locator('[data-reste-row="template"]')).toHaveCount(1);
   await expect(sheet.getByText('Herbstrunde')).toHaveCount(0);
   await expect(sheet.getByText('Weekend loop')).toHaveCount(0);
-  // the main button and every row are fully inside the window
+  // the main button and every row are fully inside the window; measured when the window has stopped sliding in (it started from below the
+  // screen: the bottom edge read 1637 px instead of 845 once, 22.12.). Standing still = the same edges for 10 frames, not a time.
+  await sheet.evaluate((el) => new Promise((done) => {
+    let last = '', still = 0;
+    const tick = () => {
+      const r = el.getBoundingClientRect();
+      const k = `${Math.round(r.top)}:${Math.round(r.bottom)}`;
+      still = k === last ? still + 1 : 0;
+      last = k;
+      still >= 10 ? done() : requestAnimationFrame(tick);
+    };
+    tick();
+  }));
   const box = await sheet.boundingBox();
   const vp = page.viewportSize();
   expect(box.y + box.height).toBeLessThanOrEqual(vp.height + 1);

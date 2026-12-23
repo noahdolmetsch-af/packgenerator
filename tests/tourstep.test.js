@@ -42,6 +42,11 @@ describe('Planen: «Fehlt noch» (#5)', () => {
     expect(keys).toEqual(['weather', 'route']);
     expect(missingText(keys).close).toBe('Both can also come later.');
   });
+  it('the weather of the month is only an estimate: «Weather» stays missing until a forecast or a choice', () => {
+    expect(missingOf(trip({ wx: { min: 8, max: 16 }, wxFrom: 'month', route: { km: 120 } }))).toEqual(['weather']);
+    expect(missingOf(trip({ wx: { min: 8, max: 16 }, wxFrom: 'month', wxTouched: true, route: { km: 120 } }))).toEqual([]);
+    expect(missingOf(trip({ wx: { min: 8, max: 16 }, wxFrom: 'forecast', route: { km: 120 } }))).toEqual([]);
+  });
   it('with weather, a route and 4 things without weight', () => {
     const keys = missingOf(trip({ wx: { min: 8, max: 16 }, route: { km: 120 } }), { unweighed: 4 });
     expect(keys).toEqual(['weights']);

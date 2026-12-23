@@ -8,12 +8,13 @@
    * directory has not answered yet.
    */
   import { liveQuery } from 'dexie';
-  import { Star, Play, Wind, Brain, PersonArmsSpread } from '@lucide/svelte';
+  import { Star, Play, Wind, Brain, PersonArmsSpread, Bookmark } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t, tn } from '../i18n.svelte.js';
   import Section from '../ui/Section.svelte';
   import Empty from '../ui/Empty.svelte';
   import ItemMenu from '../ui/ItemMenu.svelte';
+  import Btn from '../ui/Btn.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
   import BookRow from './BookRow.svelte';
   import StationRow from './StationRow.svelte';
@@ -25,6 +26,8 @@
   import { exerciseOf, PLAY_PARAM } from './uebungen.js';
   import { favCounts, withExFav, watchHref } from './favoriten.js';
   import { withFav } from './hoeren.js';
+  import { play } from './player.svelte.js';
+  import { removeBookmark, markPlace } from './lesezeichen-db.js';
 
   let { st, onput, rows, saved = [], favEps = [], loading = false } = $props();
 
@@ -89,6 +92,25 @@
           <ul class="card slist">
             {#each favBooks(st) as b (b.id)}
               <BookRow {b} mine onstar={(x, on) => change(withBook(st, x, on), gone(x.title))} at={atOf(b.id)} verbs={{ remove: () => change(withBook(st, b, false), gone(b.title)) }} />
+            {/each}
+          </ul>
+        </Section>
+      </div>
+    {/if}
+
+    {#if counts.bookmarks}
+      <div data-favs-group="bookmarks">
+        <Section title={t('Bookmarks')} sub={tn(counts.bookmarks, '{n} bookmark', '{n} bookmarks')}>
+          <ul class="card slist" data-favs-bookmarks>
+            {#each st.bookmarks as m (`${m.e.id}-${m.at}`)}
+              <li class="srow" data-favs-bookmark>
+                <Bookmark size={20} aria-hidden="true" />
+                <span class="sm"><b>{m.e.title}</b><small>{[m.e.book ? m.e.bookTitle : m.e.show, markPlace(m)].filter(Boolean).join(' · ')}</small></span>
+                <span class="rowacts">
+                  <Btn kind="hi" icon={Play} label={t('Play')} explain={t('Plays from the bookmark')} onclick={() => play(m.e, { at: m.t })} data-favs-bookmark-play />
+                  <ItemMenu name={`${m.e.title} · ${markPlace(m)}`} verbs={{ remove: () => removeBookmark(m) }} />
+                </span>
+              </li>
             {/each}
           </ul>
         </Section>

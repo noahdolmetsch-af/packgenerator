@@ -445,7 +445,7 @@ test('Tour suggestions: technique strip, real timetable with the home station, p
   const tour = TOURS.find((x) => x.id === FIRST);
   // the first 12 points are steps (a carry place), the rest is a path of level S2
   const geom = (from, to) => tour.line.slice(from, to).map(([lat, lon]) => ({ lat, lon }));
-  const overpass = { elements: [{ type: 'way', tags: { highway: 'steps' }, geometry: geom(0, 12) }, { type: 'way', tags: { highway: 'path', 'mtb:scale': '2' }, geometry: geom(11, tour.line.length) }] };
+  const overpass = { elements: [{ type: 'way', tags: { highway: 'steps' }, geometry: geom(0, 12) }, { type: 'way', tags: { highway: 'path', 'mtb:scale': '2', 'mtb:scale:uphill': '3', surface: 'gravel' }, geometry: geom(11, tour.line.length) }] };
   const asked = [];
   await context.route(/^https?:\/\/(?!localhost[:/])(?!127\.0\.0\.1)/, (r) => r.abort());
   await context.route(/interpreter/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(overpass) }));
@@ -466,6 +466,9 @@ test('Tour suggestions: technique strip, real timetable with the home station, p
   await expect(page.locator('[data-vs-technik-share]')).toContainText('100 %');
   await expect(page.locator('[data-vs-technik-carry]')).toContainText(T('Carry or push'));
   await expect(page.locator('[data-vs-technik]')).toContainText('S2');
+  // the surface the ways name (only where entered) and the level of the climb
+  await expect(page.locator('[data-vs-technik-surface]')).toContainText(T('Gravel|belag'));
+  await expect(page.locator('[data-vs-technik]')).toContainText('S3');
 
   // timetable: without a home station only a field; only names are sent
   await expect(page.locator('[data-vs-home-input]')).toBeVisible();

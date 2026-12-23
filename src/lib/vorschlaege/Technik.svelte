@@ -47,6 +47,9 @@
     return out;
   });
   const stretches = $derived(carryStretches(rec?.str));
+  // «Belag» (Noah 22.12.2026 «a»): the surface the ways name, biggest share first; only where entered, an older kept answer has none
+  const SURF = { a: 'Asphalt or concrete|belag', g: 'Gravel|belag', e: 'Earth, grass or sand|belag', r: 'Rock|belag', c: 'Cobbles|belag' };
+  const surfList = $derived(rec?.surfShares && rec.surfEntered > 0 ? Object.entries(rec.surfShares).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${t(SURF[k])} ${v} %`) : []);
   const KEY = [
     ['0', 'S0 or S1 (easy)'],
     ['2', 'S2'],
@@ -73,7 +76,8 @@
       {/each}
     </ul>
     <p class="note" data-vs-technik-share>{t('Entered for {pct} % of the route, only where someone has entered it.', { pct: rec.entered })}</p>
-    {#if rec.scaleMax != null}<p class="note">{t('Hardest level entered: S{n}.', { n: rec.scaleMax })}</p>{/if}
+    {#if rec.scaleMax != null}<p class="note">{t('Hardest level entered: S{n}.', { n: rec.scaleMax })}{#if rec.upMax != null}{' '}{t('Climbs: up to S{n}.', { n: rec.upMax })}{/if}</p>{/if}
+    {#if surfList.length}<p class="note" data-vs-technik-surface>{t('Surface in OpenStreetMap, entered for {pct} % of the route: {list}.', { pct: rec.surfEntered, list: surfList.join(', ') })}</p>{/if}
     {#if stretches.length}
       <p class="carry" data-vs-technik-carry>
         <b>{t('Carry or push')}</b>

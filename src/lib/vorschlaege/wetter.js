@@ -202,6 +202,33 @@ export function verdictFor(tour, wx, choice, today) {
   return best;
 }
 
+/** Klicktest Tour-Reise 2.5 (Noah 21.12.2026): the wish day is looked at only this many days ahead (a weekend is never further). */
+export const WISH_AHEAD = 7;
+/** Gusts (km/h) → how the wind reads on the wish line: 'light' | 'moderate' | 'strong' | 'storm', or null without a value. */
+export const windKind = (gust) => (!fin(gust) ? null : gust < 25 ? 'light' : gust < LIMITS.gustFair ? 'moderate' : gust < LIMITS.gustBad ? 'strong' : 'storm');
+/** The sky of one day for the wish line: 'thunder' | 'dry' | 'light' | 'rain' | 'heavy', or null without a value. */
+export function skyKind(day) {
+  if (fin(day?.code) && day.code >= 95) return 'thunder';
+  if (!fin(day?.rain)) return null;
+  return day.rain < 0.5 ? 'dry' : day.rain < LIMITS.rainFair ? 'light' : day.rain < LIMITS.rainBad ? 'rain' : 'heavy';
+}
+/**
+ * «Wetter am Wunschtag»: the weather of ONE day for one tour, as the line «Sa. 26.12.: trocken, 3 bis 7 °C, Wind schwach».
+ * The day is the one of the chip «Wetter?» (choice), else the coming weekend (the better of Saturday and Sunday; today when it is one);
+ * never further than WISH_AHEAD days. → { date, level, sky, wind, tmin, tmax } or null (no forecast for that day).
+ */
+export function wishLine(tour, wx, choice, today) {
+  const cell = wx?.[cellOf(tour)];
+  if (!cell) return null;
+  const v = verdictFor(tour, wx, choice || 'weekend', today);
+  if (!v) return null;
+  const n = Math.round((Date.parse(`${v.date}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 864e5);
+  if (n < 0 || n > WISH_AHEAD) return null;
+  const d = cell.days[indexOfDate(cell.days, v.date)];
+  if (!d) return null;
+  return { date: v.date, level: v.level, sky: skyKind(d), wind: windKind(d.gust), tmin: fin(d.tmin) ? Math.round(d.tmin) : null, tmax: fin(d.tmax) ? Math.round(d.tmax) : null };
+}
+
 /** The best day of the next BEST_DAYS days (the first good one, else the first so-so one; none when every day is bad): { date, level, reasons, top } or null. */
 export function bestDay(tour, wx, today) {
   const cell = wx?.[cellOf(tour)];

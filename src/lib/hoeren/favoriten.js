@@ -1,6 +1,6 @@
 /**
  * «Favoriten» on Hören (Noah 20.12.2026 «zudem müssen wir einen Ort schaffen, an dem die Favoriten landen»): one tab where everything you
- * starred or kept in Hören lands: saved episodes, favourite shows, audiobooks, stations, videos and exercises. The lists themselves stay where
+ * starred or kept in Hören lands: saved episodes, favourite shows, audiobooks, bookmarks (schlaf.js), stations, videos and exercises. The lists themselves stay where
  * they were (setting `hoeren`, the backup carries them); this file adds the star of the exercises (field `exfavs`) and counts.
  */
 
@@ -29,7 +29,7 @@ export function withExFav(st, id, on) {
 /** How many favourites there are per group, and in all (the tab name and the empty state use it). */
 export function favCounts(st) {
   const saved = Object.values(st.marks ?? {}).filter((m) => m?.s === 'saved' && m.e).length;
-  const c = { saved, shows: (st.favs ?? []).length, books: favBooks(st).length, stations: (st.stations ?? []).length, videos: (st.videos ?? []).length, exercises: (st.exfavs ?? []).length };
+  const c = { saved, shows: (st.favs ?? []).length, books: favBooks(st).length, stations: (st.stations ?? []).length, videos: (st.videos ?? []).length, exercises: (st.exfavs ?? []).length, bookmarks: (st.bookmarks ?? []).length };
   return { ...c, all: Object.values(c).reduce((a, b) => a + b, 0) };
 }
 
