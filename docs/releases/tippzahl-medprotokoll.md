@@ -1,6 +1,6 @@
 # Reparatur: «Protokoll» der Meditation wieder höchstens 3 Tipps von Heute
 
-PR folgt · 23.12.2026 · Reparatur (Regel 5: bricht main einen Test, geht die Reparatur vor), gefunden im Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2684 · 23.12.2026 · Reparatur (Regel 5: bricht main einen Test, geht die Reparatur vor), gefunden im Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - «Alles hier» im Bereich Aktiv zeigt jetzt auch die Funktion «Protokoll» (Meditation › Reiter «Protokoll»), gleich nach dem «Meditationslog». Damit ist die Seite wieder in höchstens 3 Tipps von Heute erreichbar.
