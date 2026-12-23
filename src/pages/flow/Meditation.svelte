@@ -225,7 +225,7 @@
             {#each week as g (g.day)}<span class="wd" class:on={g.on} class:today={g.day === today}><i aria-hidden="true"></i><small>{wd(g.day)}</small></span>{/each}
             <span class="sr">{t('{n} of 7 days', { n: weekDays })} · {t('{n} min', { n: weekMin })}</span>
           </a>
-          <div class="sh2"><p class="cap">{t('Last sessions')}</p><a href="{base}/log" data-to="log">{t('Sessions|log')}<ChevronRight size={16} aria-hidden="true" /></a></div>
+          <div class="sh2"><p class="cap">{t('Last sessions')}</p><span class="sh2r"><a href="{base}/log?view=protokoll" data-to="protokoll">{t('Protocol|tab')}</a><a href="{base}/log" data-to="log">{t('Sessions|log')}<ChevronRight size={16} aria-hidden="true" /></a></span></div>
           <ul class="ses" data-row="log">
             {#each recent as r (r.e.id)}
               {@const n = noteOf(r.s)}
@@ -325,6 +325,11 @@
   }
   .sh2 .cap {
     margin: 16px 0 4px;
+  }
+  .sh2r {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 12px;
   }
   .dial {
     display: flex;
