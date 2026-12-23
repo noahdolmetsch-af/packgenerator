@@ -70,6 +70,7 @@ export default {
   "A list of finds is a small diary of curiosity: a look at it before a free day shows where you have not been for a long time.":
     "Eine Fundliste ist ein kleines Tagebuch der Neugier: ein Blick darauf vor einem freien Tag zeigt, wo du lange nicht warst.",
   'A lake counts as passed by when your ride comes within 300 m of its shore. Only you can say you were at the lake: tap «I was at the lake» when you swam, rested or just sat there.': 'Ein See gilt als vorbeigefahren, wenn deine Fahrt bis auf 300 m an sein Ufer kommt. Dass du am See warst, kannst nur du sagen: Tippe «Ich war am See», wenn du gebadet, gerastet oder einfach dagesessen hast.',
+  'The lake round is a suggestion from the straight way between the lakes; the router prefers small roads, so check gravel and steep parts on the map before you leave.': 'Die Seen-Runde ist ein Vorschlag nach der Luftlinie zwischen den Seen; der Router bevorzugt kleine Strassen, schau Schotter und steile Stücke vor der Abfahrt auf der Karte an.',
   'A municipality counts when a ride runs through it. Many open ones lie close together: one round through a valley can bring five at once.':
     'Eine Gemeinde zählt, wenn eine Fahrt durch sie führt. Viele offene liegen nah beieinander: eine Runde durch ein Tal kann fünf auf einmal bringen.',
   'How it felt counts more than the number. A windy 8 degrees is colder than a calm 4, so tap «Colder» when it felt that way.':
