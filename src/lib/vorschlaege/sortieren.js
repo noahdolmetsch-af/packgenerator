@@ -11,6 +11,7 @@
  *   steep   = steepest on average first (metres up per km)
  *   high    = highest point first
  *   gravel  = most gravel and paths first (the share of unpaved ground; tours without data last)
+ *   road    = most asphalt first, the flatter one first when equal (the share of paved ground, then metres up per km; tours without data last; Noah 23.12.2026 «c Beides nacheinander», road bike)
  *   taste   = «Your taste»: the tours with the most traits that pleased you in the debrief first (geschmack.js; only offered once the app has learned one)
  */
 import { hoursOf } from './regeln.js';
@@ -19,7 +20,7 @@ import { doableToday } from './passt.js';
 import { neuSort } from './neuland.js';
 import { tasteSort } from './geschmack.js';
 
-export const SORTS = ['default', 'fit', 'travel', 'neu', 'length', 'longer', 'up', 'steep', 'high', 'gravel', 'taste'];
+export const SORTS = ['default', 'fit', 'travel', 'neu', 'length', 'longer', 'up', 'steep', 'high', 'gravel', 'road', 'taste'];
 export const SORT_NAME = {
   default: 'As suggested',
   fit: 'Fits you today',
@@ -31,6 +32,7 @@ export const SORT_NAME = {
   steep: 'Steepest on average',
   high: 'Highest point',
   gravel: 'Most gravel and paths',
+  road: 'Most asphalt, flat',
   taste: 'Your taste',
 };
 
@@ -46,6 +48,8 @@ export function sortTours(tours = [], key = 'default', ctx = {}) {
   if (key === 'steep') return by((x) => -((x.km ?? 0) > 0 ? (x.up ?? 0) / x.km : 0));
   if (key === 'high') return by((x) => -(x.max ?? 0));
   if (key === 'gravel') return by((x) => -(x.unpaved ?? -1));
+  // paved share first (rounded to 5 % so that a hair of difference does not beat a much flatter tour), then the flatter one
+  if (key === 'road') return by((x) => (x.paved == null ? 1e6 : -Math.round(x.paved / 5) * 1000 + ((x.km ?? 0) > 0 ? (x.up ?? 0) / x.km : 0)));
   if (key === 'travel') {
     return by((x) => {
       const a = anreiseOf(x, ctx.home ?? null, ctx.mode ?? 'pt');

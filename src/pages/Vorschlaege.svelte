@@ -1292,6 +1292,7 @@
       <Miniprofil ele={tour.ele} label={t('Height profile of the tour')} />
       {@render levels(tour)}
       {#if artsOf(tour).length}<span class="lv">{#each artsOf(tour) as k (k)}<span class="lvp" data-vs-art-tag={k}>{t(ART_NAME[k])}{#if k === 'gravel' && gravelFirst && tour.unpaved != null}{' '}{num(tour.unpaved)} %{/if}</span>{/each}</span>{/if}
+      {#if sortKey === 'road' && tour.paved != null}<span class="lv"><span class="lvp" data-vs-art-tag="road">{t('Asphalt {pct} %', { pct: num(tour.paved) })}</span></span>{/if}
       {#if grey}
         <span class="why"><Snowflake size={14} aria-hidden="true" />{t('Snow is likely at {m} m in this month.', { m: num(tour.max) })}</span>
       {:else if snowOf(tour, month) === 'possible'}
