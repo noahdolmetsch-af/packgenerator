@@ -3,11 +3,11 @@ export default {
   features: [
     { id: 'f.allactivities', group: 'active', title: 'All activities as a table', text: 'One table of everything you did, newest first: Strava, your Fitbit watch (Google Health), what you ticked and the quiet things (meditation, sauna). Filter by sport, race or quiet, search a name or a note, choose the columns (resting pulse, sleep before, power, calories …), see the sum of your choice and save the rows as a file for Excel. The top line says when Strava and Google Health were last fetched.', href: '#/flow/alle', words: 'alle aktivitaeten tabelle liste training strava google health fitbit abgehakt meditation sauna tennis rennen filter spalten ruhepuls schlaf notiz excel csv datei summe sortieren suche logbuch uebersicht all activities table', moment: 'zurueck' },
   ],
-  howto: { 'f.allactivities': ['Open Training › Activities (or tap «All activities» on Today).', 'Tap a sport, «Races» or «Quiet», or type a word in the search.', 'Tap «Columns» to choose what the table shows, or «As file» to save the rows.'] },
+  howto: { 'f.allactivities': ['Open Training › Activities (or tap «All activities» on Today).', 'Tap a sport, «Races» or «Quiet», or type a word in the search.', 'Tap «Columns» to choose what it shows, or «As file» to save the rows.'] },
   handbook: {
     'f.allactivities': {
       on: 'Needs Strava, your Fitbit watch or a ticked sport',
-      steps: ['Open Training › Activities (or tap «All activities» on Today).', 'Tap a sport, «Races» or «Quiet», or type a word in the search.', 'Tap «Columns» to choose what the table shows, or «As file» to save the rows.'],
+      steps: ['Open Training › Activities (or tap «All activities» on Today).', 'Tap a sport, «Races» or «Quiet», or type a word in the search.', 'Tap «Columns» to choose what it shows, or «As file» to save the rows.'],
       example: 'Example: tap «Tennis» and see every game with its length, your resting pulse that day and your note.',
     },
   },

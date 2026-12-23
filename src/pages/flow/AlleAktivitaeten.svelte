@@ -301,7 +301,7 @@
                       {:else}<span class="num">{cellText(c, a)}</span>{/if}
                     </td>
                   {/each}
-                  <td class="k"><a href={hrefOfRow(a)} class="go" aria-label={t('Open the activity')}><ChevronRight size={18} aria-hidden="true" /></a></td>
+                  <td class="k"><a href={hrefOfRow(a)} class="go" aria-label={t('Open the activity')}><ChevronRight size={20} aria-hidden="true" /></a></td>
                   <!-- «Nicht gemacht» (Noah 23.12.2026 «2a»): the ⋯ of a finished activity (a tick, a Strava activity or a workout of the watch) -->
                   <td class="k" data-activity-menu={a.id}><ItemMenu name={titleOf(a)} verbs={{ notdone: () => notDoneRow(a) }} /></td>
                 </tr>
@@ -322,7 +322,7 @@
                 <span class="dt num">{dayWhen(a.day)} {a.time}</span>
                 <span class="pv num">{cols.filter((c) => !['date', 'name', 'zones', 'note'].includes(c.key)).map((c) => ({ c, v: cellText(c, a) })).filter((x) => x.v !== dash).map((x) => (['km', 'time', 'hm'].includes(x.c.key) ? (x.c.key === 'km' ? `${x.v} km` : x.c.key === 'hm' ? `${x.v} ${t('Hm|short')}` : x.v) : `${t(x.c.label)} ${x.v}`)).join(' · ')}</span>
                 {#if a.note}<span class="pn">{a.note}</span>{/if}
-                <ChevronRight size={18} aria-hidden="true" class="go" />
+                <ChevronRight size={20} aria-hidden="true" class="go" />
               </a>
               <span class="mn" data-activity-menu={a.id}><ItemMenu name={titleOf(a)} verbs={{ notdone: () => notDoneRow(a) }} /></span>
             </li>
@@ -426,7 +426,7 @@
     min-height: var(--tap);
     padding: 0 14px;
     border: 1px solid var(--line);
-    border-radius: 99px;
+    border-radius: var(--r-pill);
     background: var(--paper);
     color: var(--ink);
     font: 500 var(--fs-body) / 1 var(--font-body);
@@ -577,7 +577,7 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
     font-style: italic;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .prow :global(.go) {
     grid-area: go;

@@ -14,7 +14,9 @@ export default {
     'Tap «As file»: the rows of your choice are saved as a file for Excel.',
   ],
   since: ['f.allactivities'],
+  ohneBild: 'The new page is shown in the pictures of the pull request (390, 1440×800 and 1440×900).',
   de: {
+    'The new page is shown in the pictures of the pull request (390, 1440×800 and 1440×900).': 'Die neue Seite steht in den Bildern des Pull Requests (390, 1440×800 und 1440×900).',
     'All your activities in one table': 'Alle deine Aktivitäten in einer Tabelle',
     'A new page lists everything you did, newest first: Strava, your watch and what you ticked.': 'Eine neue Seite listet alles, was du gemacht hast, die neuste zuerst: Strava, deine Uhr und was du abgehakt hast.',
     'Training › Activities is now the page «All activities»: one table with a sport chip per sport, «Races» and «Quiet»': 'Training › Aktivitäten ist jetzt die Seite «Alle Aktivitäten»: eine Tabelle mit einem Chip je Sportart, «Rennen» und «Ruhe»',
