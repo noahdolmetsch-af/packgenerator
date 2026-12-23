@@ -24,7 +24,7 @@ export default {
   '{n} time sat on': '{n} Mal länger gesessen',
   '{n} times sat on': '{n} Mal länger gesessen',
   // Funktionsliste, Handbuch, So geht's, Gut zu wissen
-  'Meditation protocol': 'Meditationsprotokoll',
+  'Protocol tab': 'Protokoll',
   'Every finished meditation as a row of a table: date, length, planned, sat on after the gong, depth, mood, pulse, place, what helped and your note. Sort by a column, choose the columns, save the rows as a file for Excel.':
     'Jede abgeschlossene Meditation als Zeile einer Tabelle: Datum, Dauer, Geplantes, Zeit nach dem Gong, Tiefe, Stimmung, Puls, Ort, was geholfen hat und deine Notiz. Nach einer Spalte sortieren, Spalten wählen, die Zeilen als Datei für Excel speichern.',
   'Open Meditation › Sessions and tap the tab «Protocol».': 'Öffne Meditation › Sitzungen und tippe auf den Reiter «Protokoll».',
