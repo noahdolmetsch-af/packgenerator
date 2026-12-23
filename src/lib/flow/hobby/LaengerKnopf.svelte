@@ -32,7 +32,7 @@
 {#if show}
   <div class="lk" data-laenger>
     <span class="lt"><b>{t('Sat longer?')}</b><small class="num" data-laenger-seit>{t('Since the gong: {time}', { time: clockOf(since) })}</small></span>
-    <button type="button" class="btn" onclick={go} disabled={busy || since < MIN_EXTRA_SEC} data-laenger-go>{t('Stood up now')}</button>
+    <button type="button" class="lgbtn" onclick={go} disabled={busy || since < MIN_EXTRA_SEC} data-laenger-go>{t('Stood up now')}</button>
   </div>
 {/if}
 
@@ -56,7 +56,7 @@
   .lt small {
     color: var(--ink-2);
   }
-  .btn {
+  .lgbtn {
     min-height: var(--tap);
   }
 </style>

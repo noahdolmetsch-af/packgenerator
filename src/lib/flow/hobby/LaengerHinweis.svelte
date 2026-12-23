@@ -32,7 +32,7 @@
   <div class="lh" data-laenger-hinweis>
     <p>{t('You sat on after the gong in {n} of your last {total} sessions, usually about {m} min.', { n: usual.longer, total: usual.n, m: usual.min })}</p>
     <span class="la">
-      <button type="button" class="btn" onclick={() => onpick(sug)} data-laenger-pick={sug}>{t('Choose {n} min', { n: sug })}</button>
+      <button type="button" class="lgbtn" onclick={() => onpick(sug)} data-laenger-pick={sug}>{t('Choose {n} min', { n: sug })}</button>
       <button type="button" class="lnk" onclick={later} data-laenger-later>{t('Not now')}</button>
     </span>
   </div>
@@ -58,7 +58,7 @@
     align-items: center;
     gap: 8px;
   }
-  .btn {
+  .lgbtn {
     min-height: var(--tap);
   }
   .lnk {
