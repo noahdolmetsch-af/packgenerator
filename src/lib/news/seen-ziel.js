@@ -13,6 +13,7 @@ export default {
     'Open a lake you only passed and tap «I was at the lake»: the list now says «Been there» next to it.',
     'Switch on «Also small ponds»: the total grows; switch it off again.',
   ],
+  ohneBild: 'the card needs invented lake visits that only the seen-ziel spec sets up; the pictures were shown to Noah in the thread before the PR',
   since: ['f.seenziel'],
   de: {
     'All the lakes': 'Alle Seen',
