@@ -289,6 +289,31 @@ test('Runde fuer mich: Mountainbike und Gipfel als Ziel', async ({ page, context
   expect(errors).toEqual([]);
 });
 
+test('Runde fuer mich: Rennvelo fragt schnelle Strassen und zeigt den Belag', async ({ page, context }, info) => {
+  test.setTimeout(150_000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const seen = { router: [], overpass: [] };
+  await load(page, context, info, seen);
+  await page.goto('./#/trips/vorschlaege');
+  await settle(page, { sameTrips: false });
+  await page.locator('[data-vs-round]').click();
+  const win = page.locator('[data-surprise]');
+  await win.locator('[data-rb-ride="fastbike"]').click();
+  await expect(win.locator('[data-rb-ride="fastbike"]')).toHaveAttribute('aria-pressed', 'true');
+  await shot(page, 'W1-wahl', { frame: win.locator('[data-rb-ride]').first().locator('xpath=../..') });
+  await win.locator('[data-rb-go]').click();
+  await expect(win.locator('[data-rb-result]')).toBeVisible({ timeout: 100_000 });
+  const cards = win.locator('[data-rb-card]');
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(2);
+  // the router was asked for the road bike profile; the card names the asphalt and has no forest line
+  expect(seen.router.every((u) => u.includes('profile=fastbike'))).toBe(true);
+  await expect(cards.first().locator('[data-rb-belag]')).toContainText(/Belag: asphaltiert \d+ %/);
+  await expect(cards.first().locator('[data-rb-wald]')).toHaveCount(0);
+  await shot(page, 'W2-karte', { el: cards.first(), frame: cards.first().locator('[data-rb-belag]') });
+  expect(errors).toEqual([]);
+});
+
 test('Runde fuer mich: mit dem Zug hin, Velo heim', async ({ page, context }, info) => {
   test.setTimeout(150_000);
   const errors = [];
