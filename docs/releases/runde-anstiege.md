@@ -1,6 +1,6 @@
 # Anstiege in den Runden von zuhause
 
-PR folgt · 23.12.2026 · Auftrag: Noah 23.12.2026 «c Beides nacheinander» (Gravel, Schritt b1), Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2674 · 23.12.2026 · Auftrag: Noah 23.12.2026 «c Beides nacheinander» (Gravel, Schritt b1), Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - Die Karte jeder Runde von zuhause («Runde für mich») hat eine Zeile mit den Anstiegen: «2 Anstiege · 640 Hm darin · längster 4,2 km, steilster 11 %». Die Höhen kommen vom Router; nichts wird gefragt oder gespeichert.
