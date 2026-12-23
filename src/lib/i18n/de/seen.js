@@ -47,4 +47,10 @@ export default {
   'Lake round: {name}': 'Seen-Runde: {name}',
   'A round from home past lakes you have never been to.': 'Eine Runde ab Zuhause an Seen vorbei, an denen du noch nie warst.',
   'From home past {name} and back.': 'Von zuhause an {name} vorbei und zurück.',
+  // Katalog: Seen-Runde
+  'Under the goal of the lakes: the lakes you have not reached yet, nearest to home first, and one round from home past two or three of them. The free bike router plans it once per tap; plan it as a trip or take the GPX for the Garmin.': 'Unter dem Ziel der Seen: die Seen, an denen du noch nicht warst, die nächsten zuerst, und eine Runde ab Zuhause an zwei oder drei davon vorbei. Der freie Velo-Router plant sie einmal pro Tipp; plane sie als Tour oder nimm die GPX für den Garmin.',
+  'Open Neuland and choose «Lakes».': 'Öffne Neuland und wähle «Seen».',
+  'Under the goal card read which lakes near home you have not reached.': 'Lies unter der Ziel-Karte, an welchen Seen in der Nähe deines Zuhauses du noch nicht warst.',
+  'Tap «Lake round», then «Plan as a trip» or «GPX for the Garmin».': 'Tippe «Seen-Runde», dann «Als Tour planen» oder «GPX für den Garmin».',
+  'Example: «Lake round: Wichelsee, Sarnersee», about 45 km from home and back.': 'Beispiel: «Seen-Runde: Wichelsee, Sarnersee», etwa 45 km von zuhause und zurück.',
 };
