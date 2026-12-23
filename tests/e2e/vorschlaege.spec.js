@@ -321,6 +321,10 @@ test('Tour suggestions: weather light on every tour, best day, filter by day, th
   await expect(week.locator('ul.wxweek li')).toHaveCount(7);
   await expect(week.locator('ul.wxweek li').first()).toHaveAttribute('data-wx-level', 'bad');
   await expect(week.locator('[data-vs-wx-best]')).toContainText(T('Best day: {day}').replace(' {day}', ''));
+  // the sheet on top: the row of figures also holds the fitness and the weather of today (rain, with the best day)
+  await expect(page.locator('[data-vs-facts] [data-vs-fact="level"]')).toBeVisible();
+  await expect(page.locator('[data-vs-facts] [data-vs-fact="weather"] [data-wx-level="bad"]')).toHaveCount(1);
+  await expect(page.locator('[data-vs-facts] [data-vs-fact="weather"] small')).toContainText(T('Best day: {day}').replace(' {day}', ''));
   // start time (the hourly forecast: dry in the morning, rain from 13:00) and what to wear (cold: gloves)
   await expect(week.locator('[data-vs-wx-starts] li')).toHaveCount(3);
   await expect(week.locator('[data-vs-wx-start="best"]')).toHaveCount(1);
@@ -441,7 +445,7 @@ test('Tour suggestions: technique strip, real timetable with the home station, p
   const tour = TOURS.find((x) => x.id === FIRST);
   // the first 12 points are steps (a carry place), the rest is a path of level S2
   const geom = (from, to) => tour.line.slice(from, to).map(([lat, lon]) => ({ lat, lon }));
-  const overpass = { elements: [{ type: 'way', tags: { highway: 'steps' }, geometry: geom(0, 12) }, { type: 'way', tags: { highway: 'path', 'mtb:scale': '2' }, geometry: geom(11, tour.line.length) }] };
+  const overpass = { elements: [{ type: 'way', tags: { highway: 'steps' }, geometry: geom(0, 12) }, { type: 'way', tags: { highway: 'path', 'mtb:scale': '2', 'mtb:scale:uphill': '3', surface: 'gravel' }, geometry: geom(11, tour.line.length) }] };
   const asked = [];
   await context.route(/^https?:\/\/(?!localhost[:/])(?!127\.0\.0\.1)/, (r) => r.abort());
   await context.route(/interpreter/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(overpass) }));
@@ -462,6 +466,9 @@ test('Tour suggestions: technique strip, real timetable with the home station, p
   await expect(page.locator('[data-vs-technik-share]')).toContainText('100 %');
   await expect(page.locator('[data-vs-technik-carry]')).toContainText(T('Carry or push'));
   await expect(page.locator('[data-vs-technik]')).toContainText('S2');
+  // the surface the ways name (only where entered) and the level of the climb
+  await expect(page.locator('[data-vs-technik-surface]')).toContainText(T('Gravel|belag'));
+  await expect(page.locator('[data-vs-technik]')).toContainText('S3');
 
   // timetable: without a home station only a field; only names are sent
   await expect(page.locator('[data-vs-home-input]')).toBeVisible();
