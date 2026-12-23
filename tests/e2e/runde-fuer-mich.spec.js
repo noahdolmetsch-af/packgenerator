@@ -39,7 +39,16 @@ function geo(url) {
   let total = 0;
   const coords = [];
   way.forEach((p, i) => {
-    if (i) total += km(way[i - 1], p);
+    if (i) {
+      // a hill on every leg: a point every 200 m, 250 m up and down over the leg (so the round has climbs to count)
+      const a = way[i - 1];
+      const steps = Math.max(2, Math.round(km(a, p) / 0.2));
+      for (let k = 1; k < steps; k++) {
+        const f = k / steps;
+        coords.push([a.lon + (p.lon - a.lon) * f, a.lat + (p.lat - a.lat) * f, 520 + (i % 2) * 60 + i * 5 + Math.round(250 * Math.sin(Math.PI * f))]);
+      }
+      total += km(a, p);
+    }
     coords.push([p.lon, p.lat, 520 + (i % 2) * 60 + i * 5]);
   });
   const dist = Math.round(total * 1000);
@@ -187,6 +196,9 @@ test('Runde für mich: drei Runden bauen, Wald zählen, GPX speichern, Tour plan
   await expect(first).toContainText(T('Type of way: field and forest {track} % · surface: asphalt {paved} %', { track: '100', paved: '0' }));
   await expect(first.locator('[data-rb-wald]')).toContainText('%', { timeout: 60_000 });
   await expect(first.locator('[data-rb-wald]')).toContainText(T('Forest and forest edge: roughly {pct} %', { pct: '100' }));
+  // the climbs of the round, from the heights of the line (Noah 23.12.2026)
+  await expect(first.locator('[data-rb-climbs]')).toContainText(/längster .+ km, steilster .+ %/);
+  await expect(first.locator('[data-rb-climbs]')).toContainText(/\d+ (Anstieg|Anstiege)/);
   await expect(first.locator('[data-rb-line]').first()).toBeVisible();
   await expect(first.locator('[data-rb-places]')).toBeVisible({ timeout: 60_000 });
   await expect(cards.nth(1).locator('[data-rb-wald]')).toContainText('%', { timeout: 60_000 });
