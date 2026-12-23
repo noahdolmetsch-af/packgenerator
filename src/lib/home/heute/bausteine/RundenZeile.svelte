@@ -30,12 +30,16 @@
     return () => (rundenZeile.line = null);
   });
   const Icon = $derived(line?.part === 'morning' ? Sunrise : line?.part === 'evening' ? Moon : Sun);
-  // midday and evening are asked right in the card of the day (when it stands on Heute), the morning round in its window
+  // midday and evening are asked right in the card of the day (when it stands on Heute), the morning round in its window.
+  // Repair 23.12.2026 (Noah «Morgen Runde nicht öffenbar nachdem ich 1 Frage beantwortet habe»): the line counts every question of the round that
+  // is not answered yet, the window only the ones whose time has come; when the window would stay shut the tap goes to the page of the round
+  // (all its questions, answerable now) instead of doing nothing
   function open(e) {
     e.preventDefault();
     const card = line && line.part !== 'morning' ? document.querySelector(`[data-round-part="${line.part}"]`) : null;
     if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    else h.askRound?.();
+    else if (h.abDue > 0) h.askRound?.();
+    else location.hash = line?.part === 'evening' ? '#/check/evening' : '#/check/morning';
   }
 </script>
 
