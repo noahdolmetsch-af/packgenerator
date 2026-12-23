@@ -146,16 +146,17 @@ test('Training: the card Last activity on Heute, every activity with its zones, 
 
   // TR2: Aktiv › Training, every activity (the run and the hike too); a chip filters
   await page.goto('./#/flow/alle');
-  await expect(page.getByRole('heading', { level: 1, name: 'Training' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Alle Aktivitäten' })).toBeVisible();
   const rows = page.locator('[data-section="activities"] a[data-activity]');
-  await expect(rows).toHaveCount(4);
+  // five rows: the four of Strava (ride, run, hike, older ride) and the ticked walk, which the page lists under «Ruhe»
+  await expect(rows).toHaveCount(5);
   await expect(rows.first()).toContainText(`${P}Abendrunde`);
   await expect(page.locator('a[data-activity="2002"]')).toContainText('Laufen');
-  await expect(page.locator('a[data-activity="2003"]')).toContainText('Wandern');
+  await expect(page.locator('a[data-activity="2003"]')).toContainText('Spaziergang');
   await page.getByRole('button', { name: /Laufen 1/ }).click();
   await expect(rows).toHaveCount(1);
-  await page.getByRole('button', { name: /Alle 4/ }).click();
-  await expect(rows).toHaveCount(4);
+  await page.getByRole('button', { name: /Alle 5/ }).click();
+  await expect(rows).toHaveCount(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
   await shot(page, info, 'TR2');
 
