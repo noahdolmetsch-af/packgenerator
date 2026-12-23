@@ -1,6 +1,6 @@
 # Was war dabei: lange Namen passen
 
-PR folgt · 23.12.2026 · Auftrag: Noah («Gesamttest mit Backup vom 23.12.»), Reparatur ohne Frage
+PR 2666 · 23.12.2026 · Auftrag: Noah («Gesamttest mit Backup vom 23.12.»), Reparatur ohne Frage
 
 ## Was ist neu
 - Auf der Seite «Was war dabei» (`#/dabei/<Tour>`) schob ein langes Wort im Namen eines Teils («Kurze Hose (Reissverschlusstaschen)», «Reparatur Zelt/Isomatte/Tasche», «Snack (Biber/Banane/Sandwich/Nüsse)») seine Kachel in die Breite. Die Kachel überdeckte die Nachbarkachel, und die Seite liess sich am Handy zur Seite schieben (477 statt 390 Pixel; am Laptop 1454 statt 1440). Gefunden im Gesamttest mit dem Backup vom 23.12. bei 16 von 67 Touren am Handy.
