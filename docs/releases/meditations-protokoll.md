@@ -8,6 +8,7 @@ PR (nach Bildern) · 23.12.2026 · Auftrag: Noah «1c 2b 3a» (Thread «Länger 
 - **«Als Datei»** speichert die gewählten Zeilen und Spalten als Datei für Excel.
 - Ein Tipp auf eine Zeile öffnet die Sitzung; das ⋯ ändert oder löscht sie (mit «Rückgängig»), wie in der Liste.
 - «Alle Aktivitäten» sieht gleich aus und sortiert gleich: Die Tabelle, die Werkzeugzeile und das Spaltenfenster sind jetzt je ein gemeinsamer Baustein (`DatenTabelle`, `TabellenLeiste`, `AlleSpalten`).
+- Nebenbei (Wackelliste): Der Test «Training › Nächste Woche» las die Stunden vom Knopf zu früh und war lokal unter Last einmal rot; er liest jetzt, bis zwei Lesungen gleich sind. Keine Änderung an der App.
 
 ## Was fällt weg oder rutscht tiefer
 - nichts. Die Liste und die Übersicht bei Sitzungen bleiben, wie sie sind.

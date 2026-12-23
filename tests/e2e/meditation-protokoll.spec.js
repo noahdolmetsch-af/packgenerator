@@ -136,6 +136,7 @@ test('chips and the search narrow the rows and the line adds up only the choice;
   await expect(page.locator('[data-sum]')).toContainText('In deiner Auswahl:');
   await expect(page.locator('[data-sum]')).toContainText('1 Sitzung');
   await expect(page.locator('[data-sum]')).toContainText('1 Mal länger gesessen');
+  await shot(page, 'protokoll-1-auswahl', '[data-sum]');
   await page.locator('[data-chip-longer]').click();
   await page.locator('[data-find]').fill('bodyscan');
   await expect(page.locator('[data-section="protokoll"] a[data-session]')).toHaveCount(0);
@@ -153,7 +154,6 @@ test('chips and the search narrow the rows and the line adds up only the choice;
   expect(lines).toHaveLength(4);
   // A: minutes, planned, seconds after the gong, depth as numbers
   expect(lines.find((l) => l.includes('Fictional: quiet'))).toMatch(/;13;10;205;\d\d:\d\d;4;/);
-  await shot(page, 'protokoll-1-auswahl', '[data-sum]');
 });
 
 test('a row opens its session; the ⋯ deletes it with Undo', async ({ page, context }) => {
