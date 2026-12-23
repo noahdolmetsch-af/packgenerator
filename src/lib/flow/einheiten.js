@@ -42,7 +42,8 @@ const looseId = (a) => `strava:${sportKey(a.type, !!a.trainer)}`;
  * the Strava table (strava.ticks.map); watch: ready-made units of the watch's own workouts (uhreinheiten.js watchUnits, source 'fitbit',
  * default none). → units, oldest first.
  */
-export function einheiten({ log = [], activities = [], acts = [], usual = {}, map = {}, watch = [] } = {}) {
+export function einheiten({ log = [], activities: all = [], acts = [], usual = {}, map = {}, watch = [] } = {}) {
+  const activities = all.filter((a) => !a?.notDone); // «Nicht gemacht» (Noah 23.12.2026 «4a»): a Strava activity marked so counts nowhere, it stays in the data
   const actOf = new Map(acts.map((a) => [a.id, normAct(a)]));
   const stravaById = new Map(activities.map((a) => [String(a.id), a]));
   const used = new Set();

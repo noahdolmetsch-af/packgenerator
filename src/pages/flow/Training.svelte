@@ -16,6 +16,8 @@
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
+  import ItemMenu from '../../lib/ui/ItemMenu.svelte';
+  import { notDoneRow } from '../../lib/flow/nichtgemacht.js';
   import Empty from '../../lib/ui/Empty.svelte';
   import TrainingTabs from '../../lib/training/TrainingTabs.svelte'; // Woche, Aktivitäten, Analysen and the three pages of the week (Planen und Rückschau, Schritt 2)
   import TrainingWeek from './TrainingWeek.svelte';
@@ -184,7 +186,7 @@
       </div>
       <ul>
         {#each list.slice(0, shown) as a (a.id)}
-          <li>
+          <li class="lr">
             <a class="row" href={rowHref(a)} data-activity={a.id} data-from-watch={isWatch(a) ? '' : undefined}>
               <span class="ki"><KindIcon kind={a.kind} /></span>
               <span class="dt num">{dayWhen(a.day)}<small>{a.time}</small></span>
@@ -197,6 +199,8 @@
               <span class="zb">{#if !isTick(a)}<ZoneBar secs={pulse(a)?.secs ?? null} />{#if zline(a)}<small class="zc num" data-zone-line>{zline(a)}</small>{/if}{/if}</span>
               <span class="go" aria-hidden="true"><ChevronRight size={20} /></span>
             </a>
+            <!-- «Nicht gemacht» (Noah 23.12.2026 «2a»): the ⋯ of a finished activity (a tick, a Strava activity or a workout of the watch) -->
+            <span class="mn" data-activity-menu={a.id}><ItemMenu name={titleOf(a)} verbs={{ notdone: () => notDoneRow(a) }} /></span>
           </li>
         {/each}
       </ul>
@@ -286,6 +290,16 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  /* the ⋯ stands next to the row (the row itself is one link) */
+  .lr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 var(--sp-1);
+  }
+  .tl > .row.head {
+    padding-inline-end: calc(var(--tap-sq, 36px) + var(--sp-1));
   }
   .row {
     display: grid;

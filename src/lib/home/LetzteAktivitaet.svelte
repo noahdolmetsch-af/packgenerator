@@ -14,6 +14,8 @@
   import KindIcon from '../strava/KindIcon.svelte';
   import ZoneBar from '../strava/ZoneBar.svelte';
   import ActionRow from '../ui/ActionRow.svelte';
+  import ItemMenu from '../ui/ItemMenu.svelte'; // «Nicht gemacht» (Noah 23.12.2026 «2a»)
+  import { notDoneRow } from '../flow/nichtgemacht.js';
   import { checkHist, ceilingOf } from '../flow/pulsquelle.js';
   import { sourceText } from '../flow/pulsquelletext.js';
   import UhrPuls from './UhrPuls.svelte'; // the pulse of a workout of the watch: zones and curve (Noah 07.12.2026 «1a»)
@@ -121,7 +123,7 @@
     <section class="la surf" aria-labelledby="la-h" data-letzte data-letzte-mode="card">
       <div class="hd">
         <h2 id="la-h">{t('Last activity')}</h2>
-        <NichtJetzt id="letzte" {today} />
+        <span class="hdr"><NichtJetzt id="letzte" {today} /><ItemMenu name={title} verbs={{ notdone: () => notDoneRow(r) }} /></span>
       </div>
       <a class="act" {href} data-letzte-open>
         <span class="nm"><KindIcon kind={r.kind} size={16} /><b title={title}>{title}</b></span>
@@ -166,6 +168,11 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-2);
+  }
+  .hdr {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
   }
   h2 {
     margin: 0;

@@ -28,6 +28,8 @@
   import { FEEL_KEY } from '../../lib/flow/feelword.js';
   import { BLOCKS_KEY, blocksMap, blockFor, standardBlock, blockChips, saveBlockSize, rememberBlocks, restoreBlocks } from '../../lib/flow/bloecke.js';
   import { offerDone } from '../../lib/ui/rename.svelte.js';
+  import ItemMenu from '../../lib/ui/ItemMenu.svelte'; // «Nicht gemacht» (Noah 23.12.2026 «2a»): the ⋯ of the tick
+  import { notDone } from '../../lib/flow/nichtgemacht.js';
   import { isUnitEntry, weekOfEntry, setUnitTick } from '../../lib/flow/unitdone.js';
   import { sportHref } from '../../lib/flow/mysports.js';
   import { GOAL_KEY, PLAN_KEY, plannerSessions as planSessionsOf } from '../../lib/training.js';
@@ -183,6 +185,7 @@
         <h1 tabindex="-1" data-page-title>{t('Done page: {name}', { name: actName(act) })}{#if amount || entry.feel}{' '}<span class="amt">· {[amount, entry.feel ? t(FEEL_TEXT[entry.feel]) : ''].filter(Boolean).join(' · ')}</span>{/if}</h1>
         <p class="src" data-geschafft-source>{when} · {t(SOURCE[sourceKey(entry)])}</p>
       </div>
+      <span class="mn" data-geschafft-menu><ItemMenu name={actName(act)} verbs={{ notdone: async () => { if (await notDone([entry], { act })) location.hash = '#/flow'; } }} /></span>
     </section>
 
     {#if satz.length}
@@ -334,6 +337,10 @@
     display: flex;
     align-items: center;
     gap: 14px;
+  }
+  .mn {
+    flex: none;
+    margin-inline-start: auto;
   }
   .check {
     display: grid;

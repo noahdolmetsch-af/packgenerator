@@ -2,7 +2,7 @@
  * «Haken-Verlauf › Liste» (Noah 29.11.2026, Thread «Abhaken auf einen Blick verbessern», Punkt 5 des Pakets): every tick that was written,
  * one line each, newest first: date, time, activity, what exactly was logged and where it came from (which device, Strava, the watch, the
  * timer). The same lines open behind a number («Woher kommt die Zahl?», flow/belege.js). Pure rules, no page, no database.
- * Observation only: nothing can be changed here. A tick is taken back on Heute or in the tick window, never in this list.
+ * Since 23.12.2026 (Noah «2a») each line has the ⋯ with «Nicht gemacht» (flow/nichtgemacht.js); nothing else is changed in this list.
  */
 import { addDays, normAct } from '../flow.js';
 import { mondayOf } from './hakenverlauf.js';

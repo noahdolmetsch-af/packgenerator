@@ -11,6 +11,21 @@
   let open = $state(false);
   let root = $state();
   let btn = $state();
+  let pop = $state();
+  // «Nie abgeschnitten» (Noah 24.11.2026): the list stands fixed at the button, so a table or a card that scrolls or clips never cuts it
+  // off; it opens upwards when there is no room below (23.12.2026, with the second entry «Nicht gemacht» it no longer fits under every row)
+  let at = $state('');
+  $effect(() => {
+    if (!open || !pop || !btn) {
+      at = '';
+      return;
+    }
+    const r = btn.getBoundingClientRect();
+    const h = pop.offsetHeight;
+    const right = Math.max(8, Math.round(window.innerWidth - r.right));
+    const below = r.bottom + 4 + h <= window.innerHeight - 8 || r.top < h + 12;
+    at = below ? `top:${Math.round(r.bottom + 4)}px;right:${right}px` : `bottom:${Math.round(window.innerHeight - r.top + 4)}px;right:${right}px`;
+  });
 
   function away(e) {
     if (open && root && !root.contains(e.target)) open = false;
@@ -31,12 +46,12 @@
   });
 </script>
 
-<svelte:window onpointerdown={away} onkeydown={key} />
+<svelte:window onpointerdown={away} onkeydown={key} onresize={() => (open = false)} onscrollcapture={(e) => open && !root?.contains(e.target) && (open = false)} />
 
 <span class="rm" bind:this={root}>
   <button type="button" class="rm-btn noswipe" bind:this={btn} aria-haspopup="menu" aria-expanded={open} aria-label={t('More for {name}', { name })} data-row-menu onclick={() => (open = !open)}><Ellipsis size={20} aria-hidden="true" /></button>
   {#if open}
-    <div class="rm-pop" role="menu" data-row-menu-open>
+    <div class="rm-pop" role="menu" data-row-menu-open bind:this={pop} style={at || 'visibility:hidden;top:0;right:0'}>
       {#each items as it (it.key)}
         {#if it.sep}<hr />{/if}
         <button type="button" role="menuitem" class="rm-it" class:danger={it.danger} disabled={it.disabled} data-menu={it.key} onclick={() => pick(it)}>
@@ -70,10 +85,8 @@
     outline-offset: -2px;
   }
   .rm-pop {
-    position: absolute;
-    right: 0;
-    top: 100%;
-    z-index: 20;
+    position: fixed;
+    z-index: 60;
     min-width: 210px;
     padding: 4px;
     border: 1px solid var(--line);

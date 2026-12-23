@@ -30,7 +30,7 @@ import { byNewest } from '../training.js';
  */
 export function abgeschlossen({ activities = [], acts = [], log = [], set = {}, health = [], declined = [] } = {}) {
   const live = acts.map(normAct);
-  const strava = activities.filter((a) => a?.day);
+  const strava = activities.filter((a) => a?.day && !a.notDone); // «Nicht gemacht» (Noah 23.12.2026): left out, the recording stays in the data
   const watch = watchActs(health, strava, set[HEALTH_FEEL_KEY] ?? null, declined).map((w) => ({ ...w, time: w.time ?? '00:00', hrAvg: w.hrAvg ?? null }));
   // the ticks of the watch's own workouts are those workouts (same id), and a sport ticked by hand on the day of the same sport's workout too (the workout has the pulse)
   const watchIds = new Set(watch.map((w) => idOf(w.day, { start: w.time })));

@@ -5,6 +5,8 @@
    * behind a number (BelegeSheet). item: one entry of flow/hakenliste.js listOf(); withDay: the date stands in front (the window).
    */
   import { actName } from './ui.svelte.js';
+  import ItemMenu from '../ui/ItemMenu.svelte'; // «Nicht gemacht» (Noah 23.12.2026 «2a»): the ⋯ of every tick that counts as done
+  import { notDone } from './nichtgemacht.js';
   import { SOURCE_TEXT, DEVICE_TEXT } from './hakenliste.js';
   import { dayShort } from './words.js';
   import { t, tn, num } from '../i18n.svelte.js';
@@ -38,12 +40,15 @@
   <span class="tm num">{when || '–'}</span>
   <span class="tx"><b>{name}</b>{#if what}<span class="wh">{' · '}{what}</span>{/if}</span>
   <small class="fr">{from}</small>
+  {#if item.e && item.e.via !== 'trip'}
+    <span class="mn" data-hv-menu><ItemMenu {name} verbs={{ notdone: () => notDone([item.e], { act: item.act }) }} /></span>
+  {/if}
 </li>
 
 <style>
   .hzl {
     display: grid;
-    grid-template-columns: var(--tw, 52px) minmax(0, 1fr);
+    grid-template-columns: var(--tw, 52px) minmax(0, 1fr) auto;
     column-gap: var(--sp-2);
     row-gap: 2px;
     padding: var(--sp-2) 0;
@@ -71,6 +76,13 @@
   }
   .wh {
     color: var(--ink-2);
+  }
+  /* the ⋯ sits at the end of the two lines, without making the row taller */
+  .mn {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin-block: -6px;
   }
   .fr {
     grid-column: 2;

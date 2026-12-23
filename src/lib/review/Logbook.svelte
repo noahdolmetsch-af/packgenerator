@@ -178,7 +178,7 @@
                   <span class="lpill"><TripState state={s?.state} extra={stateExtraText(s?.extra)} /></span>
                   <ChevronRight class="chev" size={20} aria-hidden="true" />
                 </a>
-                <span class="lmn"><ZeilenMenu kind={e.kind === 'ride' ? 'ride' : 'trip'} id={e.id} name={e.title} /></span>
+                <span class="lmn"><ZeilenMenu kind={e.kind === 'ride' ? 'ride' : 'trip'} id={e.id} name={e.title} done={s?.state === 'done' || s?.state === 'rated'} /></span>
               {:else if e.ev.source === 'excel'}
                 <div class="row ro">
                   <span class="lic" aria-hidden="true"><BookOpen size={20} /></span>
