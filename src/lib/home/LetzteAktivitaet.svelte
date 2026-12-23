@@ -111,9 +111,9 @@
     if (rm?.kind === 'neu' && rm.neuId && $seenQ && $seenQ[rm.neuId] == null) markSeen(db, rm.neuId, rm.rowId);
   });
 
-  const href = $derived(r ? hrefOfRow(r) : '#/flow/training?view=list');
+  const href = $derived(r ? hrefOfRow(r) : '#/flow/alle');
   const mainLabel = $derived(isTick ? t('See it|la') : isWatch ? t('Heart rate and zones') : t('All evaluations'));
-  const LIST = '#/flow/training?view=list';
+  const LIST = '#/flow/alle';
 </script>
 
 {#if pick && r}

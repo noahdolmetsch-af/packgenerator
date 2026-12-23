@@ -1,4 +1,4 @@
-// Bereich: Training
+// Bereich: Training, Woche und Challenge
 // «Alle Aktivitäten» (Noah 23.12.2026 «1c 2a 3a 4abcd 5a»): the rows of the page (Strava, the watch, ticks and the quiet things with resting pulse, sleep and note),
 // the filters, the sums of a choice, the columns and the file for Excel. Only invented data.
 import { describe, it, expect } from 'vitest';

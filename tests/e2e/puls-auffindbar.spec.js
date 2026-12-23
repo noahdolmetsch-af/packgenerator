@@ -37,7 +37,7 @@ test('search for Puls: the first hit leads to Training Aktivitaeten, which names
   const first = results.locator('li button:visible, li a:visible').first();
   await expect(first).toContainText(T('Heart rate over time of an activity'));
   await press(first, info);
-  await expect(page).toHaveURL(/#\/flow\/training\?view=list/);
+  await expect(page).toHaveURL(/#\/flow\/alle/);
   await expect(page.locator('main')).toContainText(T('Open any activity: heart rate over time, zones, route.'));
   expect(errors).toEqual([]);
 });
@@ -74,9 +74,9 @@ test('Geschafft: with activities a link leads to the list of activities', async 
   const link = page.locator('[data-geschafft-activities]');
   await expect(link).toBeVisible();
   await expect(link).toContainText(T('See all activities with heart rate'));
-  await expect(link).toHaveAttribute('href', '#/flow/training?view=list');
+  await expect(link).toHaveAttribute('href', '#/flow/alle');
   await press(link, info);
-  await expect(page).toHaveURL(/#\/flow\/training\?view=list/);
+  await expect(page).toHaveURL(/#\/flow\/alle/);
   await expect(page.locator('main')).toContainText(T('Open any activity: heart rate over time, zones, route.'));
   expect(errors).toEqual([]);
 });

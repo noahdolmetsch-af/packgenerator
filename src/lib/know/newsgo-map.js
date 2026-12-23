@@ -146,7 +146,7 @@ export const GO = {
   'Bike this month also counts Strava rides that lie in a bike\'s start km; rides still to check are named': { href: '#/flow', where: 'Open Aktiv › Heute: «Bike this month» counts your Strava rides; the timer log shows a meditation with its kind.' },
   'Neater display: even rows in What\'s new, no broken words or numbers, all five heart rate zones in one row, one tile row on Aktiv': 'f.training',
   'Aktiv › Meditation with a look back, and a timer for anything else that keeps running on every page': { href: '#/flow/act/meditation', where: 'Open Aktiv › Meditation; tap «Like last time» and stop the session.' },
-  'Aktiv › Training: every activity from Strava, runs and hikes too': { href: '#/flow/training?view=list', where: 'Open Aktiv › Training › Week: tap + on a day, plan 60 minutes in Z2 and save.' },
+  'Aktiv › Training: every activity from Strava, runs and hikes too': { href: '#/flow/alle', where: 'Open Aktiv › Training › Week: tap + on a day, plan 60 minutes in Z2 and save.' },
   'A QR bill from your own account, with TWINT as a second way to pay; send it by mail, as a PDF or as a pay link': { href: '#/me/pay/invoices/new', where: 'Open Ich › Bezahlen › Rechnungen and tap «New QR invoice». Enter a fictional account once, then a name, an amount and what for: the preview shows TWINT and the payment part.' },
   'A tip a day on Aktiv › Heute, with «Did you know» facts and a sentence that fits the weather': { href: '#/flow', where: 'Open Aktiv › Heute: under the title is one tip. Tap «All tips ›»: all tips of the page, each with a switch.' },
   'Inspiration: your own links, the kind comes from the address; a note becomes a packing rule': 'f.inspiration',

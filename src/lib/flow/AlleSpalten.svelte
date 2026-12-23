@@ -5,7 +5,7 @@
    */
   import { X } from '@lucide/svelte';
   import { backClose } from '../ui/backclose.js';
-  import { offerDone } from '../ui/rename.svelte.js';
+  import { offerColsUndo } from './spalten-undo.js';
   import { COLS, STD_COLS } from './alle-aktivitaeten.js';
   import { t } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
@@ -29,7 +29,7 @@
     onchange([...STD_COLS]);
   };
   const closed = () => {
-    if (changed) offerDone(t('Columns changed.'), () => onchange(before));
+    if (changed) offerColsUndo(() => onchange(before));
     onclose?.();
   };
 </script>

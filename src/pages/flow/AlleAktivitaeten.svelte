@@ -4,14 +4,16 @@
    * (Google Health), the sports ticked by hand and the quiet things (meditation, sauna) — with filters (sport, race, quiet, month, text), columns the person
    * chooses (2a), the sums of the choice, a file for Excel, and the state of both fetches with «Jetzt holen» (5a). A tap on a row opens its own page.
    * The rows come from flow/alle-aktivitaeten.js (on top of abgeschlossen.js, the list of Heute and Training). Only reading; observation only.
-   * `?v=a|b|c` is the look (a table, b cards by month, c rows that open); the pictures for Noah show all three.
+   * Look «A» (Noah 23.12.2026): a table with column heads on a computer, one row per activity with its numbers on a phone.
    */
   import { untrack } from 'svelte';
   import { liveQuery } from 'dexie';
-  import { RefreshCw, Columns3, Download, Search, ChevronRight, ChevronDown } from '@lucide/svelte';
+  import { RefreshCw, Columns3, Download, Search, ChevronRight } from '@lucide/svelte';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
+  import PasstHier from '../../lib/ui/PasstHier.svelte'; // Zwift and Indoor (older rides), the plan from TrainingPeaks
   import Empty from '../../lib/ui/Empty.svelte';
+  import TrainingTabs from '../../lib/training/TrainingTabs.svelte'; // Woche, Aktivitäten, Analysen: «Aktivitäten» is this page
   import ZoneBar from '../../lib/strava/ZoneBar.svelte';
   import KindIcon from '../../lib/strava/KindIcon.svelte';
   import AlleSpalten from '../../lib/flow/AlleSpalten.svelte';
@@ -27,7 +29,7 @@
   import { actName } from '../../lib/flow/ui.svelte.js';
   import { watchTitle } from '../../lib/flow/uhrkurve.js';
   import { stravaName } from '../../lib/stravanames.js';
-  import { typeKey, monthsOf } from '../../lib/training.js';
+  import { typeKey, monthsOf, isIndoorBike } from '../../lib/training.js';
   import { dayWhen } from '../../lib/strava/when.js';
   import { dauer, dauerSek } from '../../lib/dauer.js';
   import { phone } from '../../lib/media.svelte.js';
@@ -38,7 +40,6 @@
 
   const COLS_KEY = 'aktivitaeten.spalten';
   const PAGE = 50;
-  const look = $derived(['b', 'c'].includes(params.get('v')) ? params.get('v') : 'a');
 
   const rowsQ = alleQ();
   const rows = $derived($rowsQ ?? []);
@@ -53,29 +54,39 @@
   const gearName = (a) => strava.prefs.gear.find((g) => g.id === a.gearId)?.name ?? '';
   const sourceOf = (a) => (a.fromTick ? t('Ticked') : a.fromWatch ? t('Fitbit watch') : 'Strava');
   const nameOf = (r) => titleOf(r);
-  // the line under the title: the sport (when the title is not already it) and «Race»
-  const subOf = (a) => [sportLabel(a.sport) !== titleOf(a) ? sportLabel(a.sport) : '', a.race ? t('Race') : ''].filter(Boolean).join(' · ');
+  // the line under the title (the same words as the old list): «Ticked» for a ticked sport, «From your Fitbit watch» for a workout only the watch knows, «Indoor / Zwift»
+  // for a ride on the trainer, else the sport when the title is not already it, the bike of a ride, «Race»
+  const subOf = (a) =>
+    (a.fromTick
+      ? [t('Ticked')]
+      : a.fromWatch
+        ? [watchName(a).sub, t('From your Fitbit watch')]
+        : isIndoorBike(a)
+          ? [t('Indoor / Zwift'), gearName(a)]
+          : [sportLabel(a.sport) !== titleOf(a) ? sportLabel(a.sport) : '', a.kind === 'bike' ? gearName(a) : '', a.race ? t('Race') : '']
+    )
+      .filter(Boolean)
+      .join(' · ');
   const sportLabel = (s) => (s.own ? s.label : s.typeKey ? t(typeKey(s.typeKey)) : s.label);
 
   // the filters
   let sport = $state('');
   let race = $state(false);
   let ruhe = $state(false);
+  let indoor = $state(false); // «Indoor / Zwift» (Noah 19.11.2026): only the rides on the trainer or in Zwift
   let month = $state('');
   let q = $state('');
   let shown = $state(PAGE);
   let sortKey = $state('date');
   let dir = $state(-1);
-  let open = $state(new Set());
   let colsOpen = $state(false);
 
   const chips = $derived(sportChips(rows));
   const raceN = $derived(rows.filter((r) => r.race).length);
   const ruheN = $derived(rows.filter((r) => r.ruhe).length);
   const months = $derived(monthsOf(rows));
-  const chosen = $derived(
-    filtere(rows, { sport, race, ruhe, q }, nameOf).filter((r) => !month || r.day.startsWith(month)),
-  );
+  const indoorN = $derived(rows.filter(isIndoorBike).length);
+  const chosen = $derived(filtere(rows, { sport, race, ruhe, q }, nameOf).filter((r) => (!month || r.day.startsWith(month)) && (!indoor || isIndoorBike(r))));
   const sorted = $derived.by(() => {
     const c = COLS.find((x) => x.key === sortKey) ?? COLS[0];
     const list = [...chosen];
@@ -89,8 +100,8 @@
   });
   const sum = $derived(summe(chosen));
   const monthName = (m) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', month: 'long', year: 'numeric' });
-  const reset = () => ((sport = ''), (race = false), (ruhe = false), (month = ''), (q = ''), (shown = PAGE));
-  const filtered = $derived(!!(sport || race || ruhe || month || q.trim()));
+  const reset = () => ((sport = ''), (race = false), (ruhe = false), (indoor = false), (month = ''), (q = ''), (shown = PAGE));
+  const filtered = $derived(!!(sport || race || ruhe || indoor || month || q.trim()));
   const sortBy = (c) => {
     if (c.key === 'zones') return;
     if (sortKey === c.key) dir = -dir;
@@ -212,29 +223,16 @@
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
-  const flip = (id) => {
-    const next = new Set(open);
-    next.has(id) ? next.delete(id) : next.add(id);
-    open = next;
-  };
-  const byMonth = $derived.by(() => {
-    const g = [];
-    for (const r of sorted.slice(0, shown)) {
-      const m = r.day.slice(0, 7);
-      if (!g.length || g[g.length - 1].m !== m) g.push({ m, rows: [] });
-      g[g.length - 1].rows.push(r);
-    }
-    return g.map((x) => ({ ...x, sum: summe(chosen.filter((r) => r.day.startsWith(x.m))) }));
-  });
   const sumLine = (s) => [tn(s.n, '{n} activity', '{n} activities'), s.min ? dauer(s.min) : '', s.km ? `${num(s.km)} km` : '', s.hm ? `${num(s.hm)} ${t('Hm|short')}` : '', s.hr ? `Ø ${s.hr}` : ''].filter(Boolean).join(' · ');
   const more = $derived(sorted.length - shown);
 </script>
 
-<div class="al" data-alle data-look={look}>
+<div class="al" data-alle>
   <header class="ph">
     <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training', label: t('Training|tab') }]} here={t('All activities')} />
-    <PageHead title={t('All activities')} text={t('Everything you did, newest first: Strava, your watch and what you ticked.')} />
+    <PageHead title={t('All activities')} text={`${t('Everything you did, newest first: Strava, your watch and what you ticked.')} ${t('Open any activity: heart rate over time, zones, route.')}`} />
   </header>
+  <div class="vw"><TrainingTabs view="list" /></div>
 
   {#if !rows.length}
     <Empty icon={RefreshCw} title={t('No activities yet')} text={strava.key ? t('The next fetch from Strava brings them, with their heart rate.') : t('Connect Strava once: then every activity comes by itself.')} action={{ label: strava.key ? t('Fetch now') : t('To Strava'), ...(strava.key ? { onclick: holen } : { href: '#/bikes?tab=care&view=strava' }) }} />
@@ -262,6 +260,7 @@
       <button type="button" class="chip" aria-pressed={!filtered} onclick={reset}>{t('All|activities')} <span class="num">{rows.length}</span></button>
       {#if raceN}<button type="button" class="chip" aria-pressed={race} onclick={() => ((race = !race), (shown = PAGE))} data-chip-race>{t('Races')} <span class="num">{raceN}</span></button>{/if}
       {#if ruheN}<button type="button" class="chip" aria-pressed={ruhe} onclick={() => ((ruhe = !ruhe), (shown = PAGE))} data-chip-ruhe>{t('Quiet|activities')} <span class="num">{ruheN}</span></button>{/if}
+      {#if indoorN}<button type="button" class="chip" aria-pressed={indoor} onclick={() => ((indoor = !indoor), (shown = PAGE))} data-indoor-filter>{t('Indoor / Zwift')} <span class="num">{indoorN}</span></button>{/if}
       {#each chips as c (c.key)}<button type="button" class="chip" aria-pressed={sport === c.key} onclick={() => ((sport = sport === c.key ? '' : c.key), (shown = PAGE))} data-chip-sport={c.key}>{sportLabel(c.sport)} <span class="num">{c.n}</span></button>{/each}
     </div>
 
@@ -269,60 +268,8 @@
 
     {#if !sorted.length}
       <Empty size="klein" text={t('No activity for this choice.')} action={{ label: t('Show all'), onclick: reset }} />
-    {:else if look === 'b'}
-      <!-- B: cards by month, every chosen column as a small number -->
-      <div class="months" data-section="activities">
-        {#each byMonth as g (g.m)}
-          <section class="card mon">
-            <h2 class="mh">{monthName(g.m)} <small class="num">{sumLine(g.sum)}</small></h2>
-            <ul class="cards">
-              {#each g.rows as a (a.id)}
-                <li>
-                  <a class="cd" href={hrefOfRow(a)} data-activity={a.id}>
-                    <span class="ki"><KindIcon kind={a.kind} /></span>
-                    <span class="nm"><b>{titleOf(a)}</b><small>{[`${dayWhen(a.day)} ${a.time}`, subOf(a)].filter(Boolean).join(' · ')}</small></span>
-                    <dl class="kv">
-                      {#each cols.filter((c) => !['date', 'name', 'zones'].includes(c.key)) as c (c.key)}
-                        {#if cellText(c, a) !== dash}<div><dt>{t(c.label)}</dt><dd class="num">{cellText(c, a)}</dd></div>{/if}
-                      {/each}
-                    </dl>
-                    <ChevronRight size={18} aria-hidden="true" class="go" />
-                  </a>
-                </li>
-              {/each}
-            </ul>
-          </section>
-        {/each}
-      </div>
-    {:else if look === 'c'}
-      <!-- C: slim rows (date, activity, time, km); a tap opens every chosen column below the row -->
-      <section class="card tl" data-section="activities">
-        <ul class="slim">
-          {#each sorted.slice(0, shown) as a (a.id)}
-            {@const on = open.has(a.id)}
-            <li class:on>
-              <button type="button" class="srow" aria-expanded={on} onclick={() => flip(a.id)} data-activity={a.id}>
-                <span class="ki"><KindIcon kind={a.kind} /></span>
-                <span class="nm"><b>{titleOf(a)}</b><small>{dayWhen(a.day)} {a.time}</small></span>
-                <span class="num r">{a.movingS ? dauerSek(a.movingS) : dash}</span>
-                <span class="num r km">{a.km ? `${num(a.km)} km` : dash}</span>
-                <ChevronDown size={18} aria-hidden="true" class="chev" />
-              </button>
-              {#if on}
-                <div class="open">
-                  <dl class="kv big">
-                    {#each cols.filter((c) => !['date', 'name', 'zones'].includes(c.key) && cellText(c, a) !== dash) as c (c.key)}<div><dt>{t(c.label)}</dt><dd class="num">{cellText(c, a)}</dd></div>{/each}
-                    {#if keys.includes('zones') && !a.fromTick}<div class="zz"><dt>{t('Time in heart rate zones')}</dt><dd><ZoneBar secs={pulse(a)?.secs ?? null} /></dd></div>{/if}
-                  </dl>
-                  <a class="btn" href={hrefOfRow(a)}>{t('Open the activity')} <ChevronRight size={16} aria-hidden="true" /></a>
-                </div>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      </section>
     {:else if !phone.matches}
-      <!-- A on a computer: the table -->
+      <!-- on a computer: the table -->
       <section class="card tl" data-section="activities">
         <div class="scroll">
           <table class="tab" data-table>
@@ -339,12 +286,13 @@
             </thead>
             <tbody>
               {#each sorted.slice(0, shown) as a (a.id)}
-                <tr data-activity={a.id}>
+                <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+                <tr class="clk" onclick={(e) => !e.target.closest('a,button') && (location.hash = hrefOfRow(a))}>
                   <td class="k"><span class="ki"><KindIcon kind={a.kind} /></span></td>
                   {#each cols as c (c.key)}
                     <td class:r={alignR(c)} class:nmc={c.key === 'name'} class:wide={c.key === 'note'}>
                       {#if c.key === 'name'}
-                        <a href={hrefOfRow(a)} class="tl-a"><b>{titleOf(a)}</b><small>{subOf(a)}</small></a>
+                        <a href={hrefOfRow(a)} class="nm tl-a" data-activity={a.id} data-from-watch={a.fromWatch ? '' : undefined}><b>{titleOf(a)}</b>{#if subOf(a)}<small>{subOf(a)}</small>{/if}</a>
                       {:else if c.key === 'zones'}
                         {#if !a.fromTick}<ZoneBar secs={pulse(a)?.secs ?? null} />{/if}
                       {:else}<span class="num">{cellText(c, a)}</span>{/if}
@@ -358,14 +306,15 @@
         </div>
       </section>
     {:else}
-      <!-- A on a phone: rows with the chosen numbers in one line -->
+      <!-- on a phone: rows with the chosen numbers in one line -->
       <section class="card tl" data-section="activities">
         <ul class="plist">
           {#each sorted.slice(0, shown) as a (a.id)}
             <li>
-              <a class="prow" href={hrefOfRow(a)} data-activity={a.id}>
+              <a class="prow" href={hrefOfRow(a)} data-activity={a.id} data-from-watch={a.fromWatch ? '' : undefined}>
                 <span class="ki"><KindIcon kind={a.kind} /></span>
-                <span class="nm"><b>{titleOf(a)}</b><small>{dayWhen(a.day)} {a.time}</small></span>
+                <span class="nm"><b>{titleOf(a)}</b>{#if subOf(a)}<small>{subOf(a)}</small>{/if}</span>
+                <span class="dt num">{dayWhen(a.day)} {a.time}</span>
                 <span class="pv num">{cols.filter((c) => !['date', 'name', 'zones', 'note'].includes(c.key)).map((c) => ({ c, v: cellText(c, a) })).filter((x) => x.v !== dash).map((x) => (['km', 'time', 'hm'].includes(x.c.key) ? (x.c.key === 'km' ? `${x.v} km` : x.c.key === 'hm' ? `${x.v} ${t('Hm|short')}` : x.v) : `${t(x.c.label)} ${x.v}`)).join(' · ')}</span>
                 {#if a.note}<span class="pn">{a.note}</span>{/if}
                 <ChevronRight size={18} aria-hidden="true" class="go" />
@@ -378,6 +327,7 @@
 
     {#if more > 0}<button type="button" class="btn more" onclick={() => (shown += PAGE)} data-more>{t('Show more')} <span class="num">({more})</span></button>{/if}
     {#if keys.includes('zones')}<div class="lg"><ZoneBar bar={false} legend /></div>{/if}
+    <PasstHier place="training" />
   {/if}
 </div>
 
@@ -394,6 +344,9 @@
   }
   .al :global(.pagehead) {
     margin: 0;
+  }
+  .vw {
+    align-self: flex-start;
   }
   .stand {
     display: flex;
@@ -513,6 +466,9 @@
     vertical-align: middle;
     white-space: nowrap;
   }
+  .tab tr.clk {
+    cursor: pointer;
+  }
   .tab tr:hover td {
     background: var(--paper-2);
   }
@@ -571,9 +527,7 @@
     color: var(--ink-2);
   }
   /* phone rows */
-  .plist,
-  .slim,
-  .cards {
+  .plist {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -581,7 +535,7 @@
   .prow {
     display: grid;
     grid-template-columns: 30px minmax(0, 1fr) auto;
-    grid-template-areas: 'ki nm go' 'ki pv go' 'ki pn go';
+    grid-template-areas: 'ki nm go' 'ki dt go' 'ki pv go' 'ki pn go';
     gap: 2px 12px;
     padding: 10px 0;
     border-bottom: 1px solid var(--line);
@@ -594,6 +548,11 @@
   }
   .prow .nm {
     grid-area: nm;
+  }
+  .prow .dt {
+    grid-area: dt;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
   }
   .prow .pv {
     grid-area: pv;
@@ -610,109 +569,6 @@
   .prow :global(.go) {
     grid-area: go;
     align-self: center;
-  }
-  /* B: cards by month */
-  .months {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-3);
-  }
-  .mon {
-    padding: 12px 14px;
-  }
-  .mh {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px 12px;
-    margin: 0 0 8px;
-    font: 600 var(--fs-section) / 1.25 var(--font-body);
-  }
-  .mh small {
-    color: var(--ink-2);
-    font: 400 var(--fs-small) / 1.3 var(--font-body);
-  }
-  .cd {
-    display: grid;
-    grid-template-columns: 30px minmax(0, 220px) minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 6px 14px;
-    padding: 10px 6px;
-    border-top: 1px solid var(--line);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .cd:hover {
-    background: var(--paper-2);
-  }
-  .kv {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 18px;
-    margin: 0;
-  }
-  .kv > div {
-    display: flex;
-    flex-direction: column;
-  }
-  .kv dt {
-    color: var(--ink-2);
-    font-size: var(--fs-tiny);
-  }
-  .kv dd {
-    margin: 0;
-    font-weight: 600;
-  }
-  .kv.big {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px 16px;
-  }
-  .open .kv {
-    align-self: stretch;
-  }
-  .zz {
-    grid-column: 1 / -1;
-  }
-  /* C: rows that open */
-  .srow {
-    display: grid;
-    grid-template-columns: 30px minmax(0, 1fr) auto auto 20px;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: var(--row);
-    padding: 8px 0;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    background: none;
-    color: var(--ink);
-    text-align: left;
-    font: inherit;
-    cursor: pointer;
-  }
-  .srow .r {
-    text-align: right;
-  }
-  .srow .km {
-    min-width: 5.5em;
-  }
-  .slim :global(.chev) {
-    color: var(--ink-2);
-    transition: transform 0.15s;
-  }
-  .slim li.on :global(.chev) {
-    transform: rotate(180deg);
-  }
-  .open {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 12px 12px 14px 42px;
-    background: var(--paper-2);
-    border-bottom: 1px solid var(--line);
   }
   .more {
     align-self: flex-start;
@@ -737,21 +593,6 @@
     }
     .chip {
       flex: none;
-    }
-    .cd {
-      grid-template-columns: 30px minmax(0, 1fr) auto;
-    }
-    .cd .kv {
-      grid-column: 2 / 3;
-    }
-    .srow .km {
-      display: none;
-    }
-    .srow {
-      grid-template-columns: 30px minmax(0, 1fr) auto 20px;
-    }
-    .open {
-      padding-left: 12px;
     }
   }
 </style>
