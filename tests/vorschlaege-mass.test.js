@@ -86,6 +86,14 @@ describe('Neue Sortierungen', () => {
     expect(sortTours([x, z, y], 'gravel').map((e) => e.id)).toEqual(['y', 'x', 'z']);
     expect(SORT_NAME.gravel).toBeTruthy();
   });
+  it('am meisten Asphalt zuerst, bei gleichem Anteil die flachere, ohne Angabe zuletzt', () => {
+    const x = mk('x', 10, 500, { paved: 80 });
+    const y = mk('y', 10, 100, { paved: 80 });
+    const z = mk('z', 10, 100, { paved: 20 });
+    const w = mk('w', 10, 100, { paved: undefined });
+    expect(sortTours([z, x, w, y], 'road').map((e) => e.id)).toEqual(['y', 'x', 'z', 'w']);
+    expect(SORT_NAME.road).toBeTruthy();
+  });
   it('jede Sortierung hat einen Namen und die Eingabe bleibt unverändert', () => {
     for (const k of SORTS) expect(SORT_NAME[k]).toBeTruthy();
     const input = [a, b, c];
