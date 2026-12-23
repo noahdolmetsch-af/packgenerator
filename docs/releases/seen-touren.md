@@ -16,6 +16,8 @@ PR (Nummer folgt) · 23.12.2026 · Auftrag: Noah «1a 2b 3a 4b 5a und c» (Threa
 - Keine Seen-Punkte auf der Karte der Tour (die Karte zeigt weiter Pässe und Gipfel): das hätte die Kartenzeichnung berührt und ist nicht nötig, um zu sehen, welche Seen am Weg liegen.
 - Die kleinen Weiher zählen hier nicht, solange du sie in Neuland nicht eingeschaltet hast; es wird nur gezeigt, was auch in Neuland sichtbar ist.
 
+- Reparatur aus Schritt 1: der Test «Jede Funktion höchstens 3 Tipps von Heute» fand «Ziel: alle Seen» (`#/neuland?c=lakes`) nur zufällig; sie hat jetzt eine Kachel in «Alles hier» auf der Seite Touren (zwei Tipps von Heute).
+
 ## Entscheide (eigene Datei `docs/decisions/seen-touren.md`)
 - 23.12.2026: Wahl «2b», siehe Datei.
 
