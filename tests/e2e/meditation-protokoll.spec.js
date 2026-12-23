@@ -185,3 +185,9 @@ test('the page Meditation has a visible link «Protokoll» that opens the table'
   await expect(page.locator('[data-protokoll]')).toBeVisible();
   await expect(page.locator('[data-view="protokoll"]')).toHaveAttribute('aria-pressed', 'true');
 });
+
+// the test data of the tap guard has no meditation yet: the link stands in the head of «Look back», which is always there
+test('the link «Protokoll» on the page Meditation is there before the first session too', async ({ page, context }) => {
+  await open(page, context, { flowLog: [], flowSessions: [] }, '#/flow/act/meditation');
+  await expect(page.locator('a[data-to="protokoll"]')).toBeVisible();
+});

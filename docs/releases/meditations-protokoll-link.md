@@ -3,13 +3,13 @@
 Reparatur · 23.12.2026 · Auftrag: Bündler-Meldung (Test «every function is at most 3 taps from Heute» rot auf main seit PR 2680)
 
 ## Was ist neu
-- Auf der Seite **Meditation** hat die Zeile «Letzte Sitzungen» neben «Sitzungen» jetzt den Link **«Protokoll»**, der gleich die Tabelle aller Meditationen öffnet. Vorher war der Reiter nur über Sitzungen erreichbar (4 Tipps von Heute statt höchstens 3).
+- Auf der Seite **Meditation** hat der Teil «Rückblick» neben «Alles ansehen» jetzt den Link **«Protokoll»**, der gleich die Tabelle aller Meditationen öffnet. Vorher war der Reiter nur über Sitzungen erreichbar (4 Tipps von Heute statt höchstens 3).
 
 ## Was fällt weg oder rutscht tiefer
 - nichts.
 
 ## Selbst entschieden
-- Der Link steht in der bestehenden Zeile über der Liste der letzten Sitzungen, kein neuer Block über dem Inhalt (Content first).
+- Der Link steht in der bestehenden Kopfzeile des Teils «Rückblick» (immer sichtbar, auch ohne Sitzung, weil der Tipp-Zähler mit den erfundenen Daten ohne Sitzungen läuft), kein neuer Block über dem Inhalt (Content first).
 
 ## Entscheide (eigene Datei `docs/decisions/<name>.md`)
 - keine neue; Ursache und Lehre: der Tipp-Zähler sieht nur echte Links mit genau der Adresse der Funktion (`?view=protokoll`), nicht Reiter-Knöpfe und nicht Zeilen des «?»-Fensters.
@@ -18,5 +18,5 @@ Reparatur · 23.12.2026 · Auftrag: Bündler-Meldung (Test «every function is a
 - keine Änderung
 
 ## Prüfschritte (nach dem Merge auf der echten Seite)
-1. Meditation öffnen: in der Zeile «Letzte Sitzungen» steht neben «Sitzungen» der Link «Protokoll».
+1. Meditation öffnen: im Teil «Rückblick» steht neben «Alles ansehen» der Link «Protokoll».
 2. «Protokoll» antippen: die Tabelle öffnet sich.
