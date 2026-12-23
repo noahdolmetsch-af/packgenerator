@@ -8,7 +8,8 @@
  *   - «Classics» and «Cartoons»: films picked by hand (the ids below; titles, years and lengths still come from the archive).
  *   - «Silent films»: the archive's own collection `silent_films` (all of them, as far as «More» goes).
  *   - «Educational films»: the Prelinger collection `prelinger` (school, travel, bike and safety films of the last century).
- *   - «All»: the four together. A search word looks at title, maker and keywords of the chosen place.
+ *   - «Nature», «Mountains», «Travel», «Documentaries»: more hand-picked lists (Noah 23.12.2026 «D»), each film looked at one by one.
+ *   - «All»: everything together. A search word looks at title, maker and keywords of the chosen place.
  * The app stores nothing of the films (only the first page of a place for a few hours, for a calm start and for offline).
  */
 
@@ -58,13 +59,57 @@ export const TRICK = [
   'DaffyDuckAndTheDinosaur1939',
 ];
 
+/**
+ * Hand-picked lists «Nature», «Mountains», «Travel», «Documentaries» (Noah 23.12.2026 «D»). Each id was looked at one by one on 23.12.2026: it is a
+ * film on archive.org, free (public domain or the staff collection `silent_films`), plays in the archive's player, and is calm to watch (no
+ * nudity, no propaganda, no sales films). Titles, years and lengths still come from the archive.
+ */
+export const NATUR = [
+  'ParkCons1938',
+  'BirdsofP1938',
+  'Dayatthe1928',
+  'PrivateL1947',
+  'Animalsi1937',
+  'NaturesC1930',
+  'Visionin1957',
+  'RedwoodS1940',
+];
+export const BERGE = [
+  'silent-the-epic-of-everest',
+  '0434_Skiing_in_the_Swiss_Mountains_01_33_41_00',
+  'silent-max-fait-du-ski-aka-max-goes-ski-ing',
+  '0978SkiRacingOnMtRainier',
+];
+export const REISEN = [
+  'TripDown1905',
+  'SeeingLo1920',
+  '6113_Seeing_Paris_Part_One_On_the_Boulevards_00_00_59_05',
+  'wonderful_world_1',
+  'Wherethe1955',
+  'DesertEm1948',
+  'MidwestH1952',
+];
+export const DOKUS = [
+  'silent-nanook-of-the-north',
+  'silent-manhatta',
+  'BerlinSymphonyofaGreatCity',
+  'ChelovekskinoapparatomManWithAMovieCamera',
+  'silent-grass-a-nations-battle-for-life',
+  'SteelASy1936',
+  'Rainfort1937',
+];
+
 /** The places. name: the English text (through t()). ids: a hand-picked list; coll: a collection of the archive; both: «All». */
 export const ARTEN = [
   { id: 'klassiker', name: 'Classics', ids: KLASSIKER },
   { id: 'stumm', name: 'Silent films', coll: 'silent_films' },
   { id: 'lehr', name: 'Educational films', coll: 'prelinger' },
   { id: 'trick', name: 'Cartoons', ids: TRICK },
-  { id: 'alle', name: 'All', ids: [...KLASSIKER, ...TRICK], coll: ['silent_films', 'prelinger'] },
+  { id: 'natur', name: 'Nature|films', ids: NATUR },
+  { id: 'berge', name: 'Mountains|films', ids: BERGE },
+  { id: 'reisen', name: 'Travel|films', ids: REISEN },
+  { id: 'doku', name: 'Documentaries', ids: DOKUS },
+  { id: 'alle', name: 'All', ids: [...new Set([...KLASSIKER, ...TRICK, ...NATUR, ...BERGE, ...REISEN, ...DOKUS])], coll: ['silent_films', 'prelinger'] },
 ];
 export const artOf = (id) => ARTEN.find((a) => a.id === id) ?? ARTEN[0];
 
