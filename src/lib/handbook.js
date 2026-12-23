@@ -1283,6 +1283,11 @@ const LISTED = {
     steps: ['Open Meditation and tap «Set the clock» (or «New session»).', 'Pick «No end» next to the durations, set «Gong every» minutes, and choose the clock.', 'Tap «Start · no end». «End» saves the time you sat. Save it as a template to reuse it.'],
     example: 'Example: «No end · every 10»; or 20 minutes with the hourglass and «Gong at the start» off.',
   },
+  'f.medprotocol': {
+    on: null,
+    steps: ['Open Meditation › Sessions and tap the tab «Protocol».', 'Every finished meditation is one row; tap a column head to sort, or a row to open the session.', 'Tap «Columns» to switch columns on or off, «As file» to save the rows for Excel.'],
+    example: 'Example: sort by «Depth» and see which exercise and which time of day gave your deepest sessions.',
+  },
   'f.medlonger': {
     on: null,
     steps: ['Let the timer end and keep sitting; the gong saves the session at once.', 'When you get up, tap «Stood up now» in the message or under the start on the Meditation page.', 'The app adds the time since the gong, minutes and seconds. To change it later: open the session, «Change», «When did you get up?».'],

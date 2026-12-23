@@ -35,6 +35,8 @@ export const ITEM_PLACES = [
   { name: 'Favourites (the page)', file: 'src/pages/Quick.svelte', marker: 'FavList', verbs: [] },
   // Meditation › Sitzungen (Noah «1-4a» 13.12.2026): every row of the log has the menu (Change opens the note, Delete is gone at once with Undo)
   { name: 'Sessions in the log of the meditation', file: 'src/pages/flow/MedLog.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
+  // Meditation › Sitzungen › Protokoll (Noah «1c» 23.12.2026): the same menu on every row of the table
+  { name: 'Sessions in the protocol of the meditation (table)', file: 'src/lib/flow/hobby/MedProtokoll.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   // Hören (Noah 05.12.2026): every episode row has its own ⋯ (save, heard, do not show again; each can be taken back, with Undo); the page holds the list
   { name: 'Episode row with its menu (Hören)', file: 'src/lib/hoeren/EpisodeRow.svelte', marker: 'MoreActions', verbs: [] },
   { name: 'Podcast episodes (the page Hören)', file: 'src/pages/Hoeren.svelte', marker: 'EpisodeRow', verbs: [] },

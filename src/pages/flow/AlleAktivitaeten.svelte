@@ -8,7 +8,7 @@
    */
   import { untrack } from 'svelte';
   import { liveQuery } from 'dexie';
-  import { RefreshCw, Columns3, Download, Search, ChevronRight } from '@lucide/svelte';
+  import { RefreshCw } from '@lucide/svelte';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
   import ItemMenu from '../../lib/ui/ItemMenu.svelte';
@@ -19,6 +19,8 @@
   import ZoneBar from '../../lib/strava/ZoneBar.svelte';
   import KindIcon from '../../lib/strava/KindIcon.svelte';
   import AlleSpalten from '../../lib/flow/AlleSpalten.svelte';
+  import DatenTabelle from '../../lib/ui/DatenTabelle.svelte';
+  import TabellenLeiste from '../../lib/ui/TabellenLeiste.svelte';
   import { db } from '../../lib/db.js';
   import { alleQ } from '../../lib/flow/abgeschlossen-lesen.js';
   import { hrefOfRow } from '../../lib/flow/abgeschlossen.js';
@@ -182,6 +184,19 @@
     }
   }
   const FEEL = { easy: 'Easy', good: 'Good', hard: 'Hard' };
+  // a row on a phone: title, the line under it, when, the chosen numbers in one line, the note
+  const phoneOf = (a) => ({
+    title: titleOf(a),
+    sub: subOf(a),
+    when: `${dayWhen(a.day)} ${a.time}`,
+    vals: cols
+      .filter((c) => !['date', 'name', 'zones', 'note'].includes(c.key))
+      .map((c) => ({ c, v: cellText(c, a) }))
+      .filter((x) => x.v !== dash)
+      .map((x) => (x.c.key === 'km' ? `${x.v} km` : x.c.key === 'hm' ? `${x.v} ${t('Hm|short')}` : x.c.key === 'time' ? x.v : `${t(x.c.label)} ${x.v}`))
+      .join(' · '),
+    note: a.note || '',
+  });
   const alignR = (c) => !!c.num;
 
   async function saveCols(next) {
@@ -244,19 +259,7 @@
       <button type="button" class="lk quiet" onclick={holen} disabled={busy} data-fetch-now><RefreshCw size={16} aria-hidden="true" /> {busy ? t('Fetching …') : t('Fetch now')}</button>
     </div>
 
-    <div class="tools">
-      <label class="find"><span class="sr">{t('Search')}</span><Search size={16} aria-hidden="true" />
-        <input type="search" placeholder={t('Search name, sport or note')} bind:value={q} oninput={() => (shown = PAGE)} data-find />
-      </label>
-      <label class="mo"><span class="sr">{t('Month')}</span>
-        <select class="sel" bind:value={month} onchange={() => (shown = PAGE)}>
-          <option value="">{t('All months')}</option>
-          {#each months as m (m)}<option value={m}>{monthName(m)}</option>{/each}
-        </select>
-      </label>
-      <button type="button" class="lk" onclick={() => (colsOpen = true)} data-spalten-open><Columns3 size={16} aria-hidden="true" /> {t('Columns')}</button>
-      <button type="button" class="lk" onclick={toFile} disabled={!sorted.length} data-csv><Download size={16} aria-hidden="true" /> {t('As file')}</button>
-    </div>
+    <TabellenLeiste bind:q bind:month {months} {monthName} placeholder={t('Search name, sport or note')} canFile={!!sorted.length} oncolumns={() => (colsOpen = true)} onfile={toFile} onfilter={() => (shown = PAGE)} />
 
     <div class="chips" role="group" aria-label={t('Filter by sport')} data-chips>
       <button type="button" class="chip" aria-pressed={!filtered} onclick={reset}>{t('All|activities')} <span class="num">{rows.length}</span></button>
@@ -270,65 +273,33 @@
 
     {#if !sorted.length}
       <Empty size="klein" text={t('No activity for this choice.')} action={{ label: t('Show all'), onclick: reset }} />
-    {:else if !phone.matches}
-      <!-- on a computer: the table -->
-      <section class="card tl" data-section="activities">
-        <div class="scroll">
-          <table class="tab" data-table>
-            <thead>
-              <tr>
-                <th class="k"></th>
-                {#each cols as c (c.key)}
-                  <th class:r={alignR(c)} aria-sort={sortKey === c.key ? (dir > 0 ? 'ascending' : 'descending') : 'none'}>
-                    {#if c.key === 'zones'}{t(c.label)}{:else}<button type="button" class="sb" onclick={() => sortBy(c)}>{t(c.label)}{sortKey === c.key ? (dir > 0 ? ' ↑' : ' ↓') : ''}</button>{/if}
-                  </th>
-                {/each}
-                <th class="k"></th>
-                <th class="k"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each sorted.slice(0, shown) as a (a.id)}
-                <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-                <tr class="clk" onclick={(e) => !e.target.closest('a,button') && (location.hash = hrefOfRow(a))}>
-                  <td class="k"><span class="ki"><KindIcon kind={a.kind} /></span></td>
-                  {#each cols as c (c.key)}
-                    <td class:r={alignR(c)} class:nmc={c.key === 'name'} class:wide={c.key === 'note'}>
-                      {#if c.key === 'name'}
-                        <a href={hrefOfRow(a)} class="nm tl-a" data-activity={a.id} data-from-watch={a.fromWatch ? '' : undefined}><b>{titleOf(a)}</b>{#if subOf(a)}<small>{subOf(a)}</small>{/if}</a>
-                      {:else if c.key === 'zones'}
-                        {#if !a.fromTick}<ZoneBar secs={pulse(a)?.secs ?? null} />{/if}
-                      {:else}<span class="num">{cellText(c, a)}</span>{/if}
-                    </td>
-                  {/each}
-                  <td class="k"><a href={hrefOfRow(a)} class="go" aria-label={t('Open the activity')}><ChevronRight size={20} aria-hidden="true" /></a></td>
-                  <!-- «Nicht gemacht» (Noah 23.12.2026 «2a»): the ⋯ of a finished activity (a tick, a Strava activity or a workout of the watch) -->
-                  <td class="k" data-activity-menu={a.id}><ItemMenu name={titleOf(a)} verbs={{ notdone: () => notDoneRow(a) }} /></td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        </div>
-      </section>
     {:else}
-      <!-- on a phone: rows with the chosen numbers in one line -->
-      <section class="card tl" data-section="activities">
-        <ul class="plist">
-          {#each sorted.slice(0, shown) as a (a.id)}
-            <li class="lr">
-              <a class="prow" href={hrefOfRow(a)} data-activity={a.id} data-from-watch={a.fromWatch ? '' : undefined}>
-                <span class="ki"><KindIcon kind={a.kind} /></span>
-                <span class="nm"><b>{titleOf(a)}</b>{#if subOf(a)}<small>{subOf(a)}</small>{/if}</span>
-                <span class="dt num">{dayWhen(a.day)} {a.time}</span>
-                <span class="pv num">{cols.filter((c) => !['date', 'name', 'zones', 'note'].includes(c.key)).map((c) => ({ c, v: cellText(c, a) })).filter((x) => x.v !== dash).map((x) => (['km', 'time', 'hm'].includes(x.c.key) ? (x.c.key === 'km' ? `${x.v} km` : x.c.key === 'hm' ? `${x.v} ${t('Hm|short')}` : x.v) : `${t(x.c.label)} ${x.v}`)).join(' · ')}</span>
-                {#if a.note}<span class="pn">{a.note}</span>{/if}
-                <ChevronRight size={20} aria-hidden="true" class="go" />
-              </a>
-              <span class="mn" data-activity-menu={a.id}><ItemMenu name={titleOf(a)} verbs={{ notdone: () => notDoneRow(a) }} /></span>
-            </li>
-          {/each}
-        </ul>
-      </section>
+      <!-- one table for the computer and one row per entry for the phone: the same part as the meditation log (ui/DatenTabelle.svelte, Noah 23.12.2026 «1c») -->
+      <DatenTabelle
+        cols={cols.map((c) => ({ ...c, name: c.key === 'name', wide: c.key === 'note', sortable: c.key !== 'zones' }))}
+        rows={sorted.slice(0, shown)}
+        {sortKey}
+        {dir}
+        onsort={sortBy}
+        phone={phone.matches}
+        hrefOf={hrefOfRow}
+        section="activities"
+        menuAttr="data-activity-menu"
+        openLabel={t('Open the activity')}
+        linkAttrs={(a) => ({ 'data-activity': a.id, 'data-from-watch': a.fromWatch ? '' : undefined })}
+        phoneOf={phoneOf}
+      >
+        {#snippet lead(a)}<KindIcon kind={a.kind} />{/snippet}
+        {#snippet cell(c, a)}
+          {#if c.key === 'name'}
+            <a href={hrefOfRow(a)} class="nm tl-a" data-activity={a.id} data-from-watch={a.fromWatch ? '' : undefined}><b>{titleOf(a)}</b>{#if subOf(a)}<small>{subOf(a)}</small>{/if}</a>
+          {:else if c.key === 'zones'}
+            {#if !a.fromTick}<ZoneBar secs={pulse(a)?.secs ?? null} />{/if}
+          {:else}<span class="num">{cellText(c, a)}</span>{/if}
+        {/snippet}
+        <!-- «Nicht gemacht» (Noah 23.12.2026 «2a»): the ⋯ of a finished activity (a tick, a Strava activity or a workout of the watch) -->
+        {#snippet menu(a)}<ItemMenu name={titleOf(a)} verbs={{ notdone: () => notDoneRow(a) }} />{/snippet}
+      </DatenTabelle>
     {/if}
 
     {#if more > 0}<button type="button" class="btn more" onclick={() => (shown += PAGE)} data-more>{t('Show more')} <span class="num">({more})</span></button>{/if}
@@ -390,33 +361,6 @@
     opacity: 0.6;
     cursor: default;
   }
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  .find {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1 1 220px;
-    min-height: var(--tap);
-    padding: 0 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-ctl);
-    background: var(--paper);
-    color: var(--ink-2);
-  }
-  .find input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: var(--ink);
-    font: inherit;
-  }
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -444,64 +388,6 @@
   .sum b {
     color: var(--ink);
   }
-  .tl {
-    padding: 4px 12px 12px;
-  }
-  .scroll {
-    overflow-x: auto;
-  }
-  .tab {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--fs-body);
-  }
-  .tab th {
-    position: sticky;
-    top: 0;
-    padding: 8px 10px;
-    background: var(--paper);
-    border-bottom: 1px solid var(--line);
-    color: var(--ink-2);
-    font: 600 var(--fs-tiny) / 1.2 var(--font-body);
-    text-align: left;
-    white-space: nowrap;
-  }
-  .tab td {
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--line);
-    vertical-align: middle;
-    white-space: nowrap;
-  }
-  .tab tr.clk {
-    cursor: pointer;
-  }
-  .tab tr:hover td {
-    background: var(--paper-2);
-  }
-  .tab .r {
-    text-align: right;
-  }
-  .tab .k {
-    width: 1%;
-    padding-inline: 4px;
-  }
-  .tab td.nmc {
-    white-space: normal;
-    min-width: 200px;
-  }
-  .tab td.wide {
-    white-space: normal;
-    min-width: 220px;
-    max-width: 360px;
-  }
-  .sb {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
   .tl-a {
     display: flex;
     flex-direction: column;
@@ -521,82 +407,10 @@
   .nm b {
     overflow-wrap: break-word;
   }
-  .ki {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: var(--radius);
-    background: var(--paper-2);
-  }
-  .go {
-    color: var(--ink-2);
-  }
-  /* phone rows */
-  .plist {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  /* the ⋯ stands next to the row (the row itself is one link) */
-  .lr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0 var(--sp-1);
-  }
-  .prow {
-    display: grid;
-    grid-template-columns: 30px minmax(0, 1fr) auto;
-    grid-template-areas: 'ki nm go' 'ki dt go' 'ki pv go' 'ki pn go';
-    gap: 2px 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--line);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .prow .ki {
-    grid-area: ki;
-    align-self: start;
-  }
-  .prow .nm {
-    grid-area: nm;
-  }
-  .prow .dt {
-    grid-area: dt;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
-  .prow .pv {
-    grid-area: pv;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
-  .prow .pn {
-    grid-area: pn;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-    font-style: italic;
-    overflow-wrap: break-word;
-  }
-  .prow :global(.go) {
-    grid-area: go;
-    align-self: center;
-  }
   .more {
     align-self: flex-start;
   }
   @media (max-width: 899px) {
-    .find {
-      flex: 1 1 100%;
-    }
-    .mo {
-      flex: 1 1 0;
-      min-width: 0;
-    }
-    .mo .sel {
-      width: 100%;
-    }
     .chips {
       flex-wrap: nowrap;
       overflow-x: auto;

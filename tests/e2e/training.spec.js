@@ -697,7 +697,17 @@ test('Training › Nächste Woche: the look back offers hours for next week and 
   await expect(card).toBeVisible();
   await expect(card.locator('[data-next-reason]')).toBeVisible();
   // the fixture activities of last week count too: take the hours from the button
-  const hoursOnButton = ((await card.locator('[data-next-pick="more"]').innerText()).match(/· ([\d.,]+) h/) ?? [])[1];
+  // the hours on the button change while the rows of the week are still coming in (seen once under two workers, 23.12.2026: 5.5 h instead of 10 h): read them when two reads in a row agree
+  let prevText = null;
+  await expect
+    .poll(async () => {
+      const now = await card.locator('[data-next-pick="more"]').innerText();
+      const stable = now === prevText;
+      prevText = now;
+      return stable;
+    }, { intervals: [250] })
+    .toBe(true);
+  const hoursOnButton = (prevText.match(/· ([\d.,]+) h/) ?? [])[1];
   expect(hoursOnButton).toBeTruthy();
   await card.locator('[data-next-pick="more"]').click();
   const sug = page.locator('[data-suggest]');
