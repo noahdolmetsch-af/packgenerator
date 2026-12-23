@@ -96,7 +96,7 @@ test.describe('Meditation und Hören: BewusstseinsSchule', () => {
     await page.locator('[data-fold="links"] summary').click();
     await expect(page.locator('[data-bs-links]')).toHaveCount(0);
     await page.locator('[data-bs-show]').click();
-    await expect(page.locator('[data-fold="links"] [data-bs]')).toHaveCount(5);
+    await expect(page.locator('[data-fold="links"] [data-bs]')).toHaveCount(6);
     await page.goto('./#/hoeren?tab=uebungen');
     await expect(page.locator('[data-bs-section] [data-bs]')).toHaveCount(2);
     await page.locator('[data-bs-section] [data-bs-hide]').click();
@@ -105,11 +105,12 @@ test.describe('Meditation und Hören: BewusstseinsSchule', () => {
     await expect(page.locator('[data-bs-section] [data-bs]')).toHaveCount(2);
   });
 
-  test('Mehr › Links lists five areas, Hören › Übungen two, Hören › Stöbern three talks', async ({ page, context }, info) => {
+  test('Mehr › Links lists five areas and the podcast, Hören › Übungen two, Hören › Stöbern three talks and the podcast', async ({ page, context }, info) => {
     await open(page, context, '#/flow/act/meditation/mehr');
     await page.locator('[data-fold="links"] summary').click();
     const mehr = page.locator('[data-fold="links"] [data-bs]');
-    await expect(mehr).toHaveCount(5);
+    await expect(mehr).toHaveCount(6);
+    await expect(page.locator('[data-fold="links"] [data-bs="podcast"]')).toHaveAttribute('href', 'https://www.radio.de/podcast/robin-kaiser');
     await expect(page.locator('[data-fold="links"] [data-bs="physik"]')).toContainText('Physik und Metaphysik');
     await shot(page, info, 'mehr-links', '[data-fold="links"]');
     await page.goto('./#/hoeren?tab=uebungen');
@@ -126,7 +127,8 @@ test.describe('Meditation und Hören: BewusstseinsSchule', () => {
     await part.locator('summary').click();
     const g = part.locator('[data-stoebern-group="bewusstsein"]');
     await expect(g).toContainText('Bewusstsein und Meditation');
-    await expect(g.locator('[data-stoebern-link]')).toHaveCount(3);
+    await expect(g.locator('[data-stoebern-link]')).toHaveCount(4);
+    await expect(g.locator('[data-stoebern-link="bs-podcast"]')).toHaveAttribute('href', 'https://www.radio.de/podcast/robin-kaiser');
     await expect(g.locator('[data-stoebern-link="bs-reflexionen"]')).toHaveAttribute('href', /robinkaiser\.eu/);
     await shot(page, info, 'stoebern', '[data-stoebern-group="bewusstsein"]');
   });
