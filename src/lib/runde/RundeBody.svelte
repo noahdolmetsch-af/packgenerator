@@ -43,7 +43,7 @@
     { key: 2000, name: 'Up to 2000 m' },
   ];
 
-  let ride = $state('gravel'); // the router profile: 'gravel' | 'mtb'
+  let ride = $state('gravel'); // the router profile: 'gravel' | 'mtb' | 'fastbike' (road bike, Noah 23.12.2026)
   let target = $state('any'); // 'any' | 'peak'
   let looking = $state(false);
   let lookKind = $state('peaks'); // what the app looks for before it builds: 'peaks' | 'stations'
@@ -65,7 +65,8 @@
   // the choice starts with the bike you rode last: a mountain bike asks for trails, any other bike for gravel
   onMount(async () => {
     const bikes = sortBikes((await db.bikes.toArray().catch(() => [])).map((b) => ({ ...b })));
-    if (suggestProfile(bikes[0]) === 'mtb') ride = 'mtb';
+    const p = suggestProfile(bikes[0]);
+    if (p === 'mtb' || p === 'fastbike') ride = p;
   });
 
   onDestroy(() => {
@@ -159,7 +160,7 @@
       if (mine !== run) return;
       shown = [...shown, ...res.rounds.map((b) => b.plan.id)];
       source = res.reserve ? 'reserve' : '';
-      cards = res.rounds.map((b) => ({ round: b.round, measure: b.measure, plan: b.plan, lines: [], wald: null, places: null, items: null }));
+      cards = res.rounds.map((b) => ({ round: b.round, measure: b.measure, plan: b.plan, road: ride === 'fastbike', lines: [], wald: null, places: null, items: null }));
       busy = false;
       await enrich(cards, place, mine);
     } catch (e) {
@@ -219,6 +220,7 @@
   <div class="rb-row">
     <button type="button" class="rb-chip" aria-pressed={ride === 'gravel'} onclick={() => (ride = 'gravel')} data-rb-ride="gravel">{t('Gravel')}</button>
     <button type="button" class="rb-chip" aria-pressed={ride === 'mtb'} onclick={() => (ride = 'mtb')} data-rb-ride="mtb">{t('Mountain bike')}</button>
+    <button type="button" class="rb-chip" aria-pressed={ride === 'fastbike'} onclick={() => (ride = 'fastbike')} data-rb-ride="fastbike">{t('Road bike')}</button>
   </div>
 </fieldset>
 {#if from !== 'train'}
@@ -303,15 +305,19 @@
             {:else}{t('Take the train to {name}. Choose your home station once under «Journey by train» on the page of a tour to see the times.', { name: c.plan.station.name })}{/if}
           </p>
         {/if}
-        {#if c.measure.track != null}
+        {#if c.road && c.measure.paved != null}
+          <p class="rb-fact" data-rb-belag><Route size={14} aria-hidden="true" /> {t('Surface: asphalt {paved} %|runde', { paved: pct(c.measure.paved) })}</p>
+        {:else if c.measure.track != null}
           <p class="rb-fact"><Route size={14} aria-hidden="true" /> {t('Type of way: field and forest {track} % · surface: asphalt {paved} %', { track: pct(c.measure.track), paved: pct(c.measure.paved ?? 0) })}</p>
         {/if}
+        {#if !c.road}
         <p class="rb-fact" data-rb-wald>
           <Trees size={14} aria-hidden="true" />
           {#if c.wald === 'load' || c.wald === null}{t('Forest share: counting…')}
           {:else if c.wald?.share != null}{t('Forest and forest edge: roughly {pct} %', { pct: pct(c.wald.share) })}
           {:else}{t('Forest share: not available right now')}{/if}
         </p>
+        {/if}
         {#if c.places === 'load' || c.places === null}
           <p class="rb-fact"><Utensils size={14} aria-hidden="true" /> {t('Places for a bite: searching…')}</p>
         {:else if c.places}

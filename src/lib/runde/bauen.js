@@ -23,7 +23,7 @@ const RETRY = ['busy', 'timeout', 'failed'];
  * → { rounds: [{ round, score, measure, cells, plan }] (at most 3, best first), tried, failed, factor, reserve }.
  * Throws the last router error when no loop could be made (the screen puts it through routerMsg).
  * opts: { home, km, maxGain, maxEle, trips, rnd, skip (ids shown before), tries, fetcher, onProgress({ done, total, ok }), signal,
- *         profile ('gravel' | 'mtb', the router profile), peaks (named peaks as the target: the loops go to them, gipfel.js),
+ *         profile ('gravel' | 'mtb' | 'fastbike', the router profile), peaks (named peaks as the target: the loops go to them, gipfel.js),
  *         stations (railway stations as the start: the rides go from a station home, bahnhof.js),
  *         route, reserveRoute (for tests), wait }
  */
@@ -89,6 +89,6 @@ export async function buildRounds(opts = {}) {
     onProgress?.({ done: i + 1, total: list.length, ok: made.length, reserve });
   }
   if (!made.length) throw lastErr ?? new Error('failed');
-  const best = pickBest(made, { km, maxGain, maxEle }).map((b) => ({ ...b, plan: b.round.plan }));
+  const best = pickBest(made, { km, maxGain, maxEle, road: profile === 'fastbike' }).map((b) => ({ ...b, plan: b.round.plan }));
   return { rounds: best, tried: list.length, failed, factor, reserve };
 }
