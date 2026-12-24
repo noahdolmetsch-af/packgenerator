@@ -19,7 +19,6 @@
    * the name), the small charts and all columns folded; the last ride's details folded at the end.
    */
   import HintCard from '../pageinfo/HintCard.svelte';
-  import QuickLinks from '../ui/QuickLinks.svelte';
   import TipLine from '../pageinfo/TipLine.svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
@@ -288,11 +287,14 @@
       {/if}
       {#if stats}<p class="page-sub num">{ridesLine({ mode, n: stats.stats[0].value ?? 0, year, rides: rideRows })}</p>{/if}
     </div>
-    <div class="hacts">
-      <Seg full={false} label={t('Period')} value={mode} options={PERIODS} onchange={setMode} />
-    </div>
   </header>
-  <ListenUmschalter current="rueckblicke" />
+  {#snippet periodAndMore()}
+    <select class="per" aria-label={t('Period')} data-period value={mode} onchange={(e) => setMode(e.currentTarget.value)}>
+      {#each PERIODS as p (p.key)}<option value={p.key}>{p.name}</option>{/each}
+    </select>
+    <a class="btn btn-link more" href="#/debrief/mehr" data-fahrten-mehr>{t('More|trips')}<ChevronRight size={16} aria-hidden="true" /></a>
+  {/snippet}
+  <ListenUmschalter current="rueckblicke" extra={periodAndMore} />
   <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the card «Was hier steht» under the title; the Einstieg carries
     the tip of the day (as on Aktiv), the tip line only when the Einstieg is taken away -->
   <!-- Noah 19.10 «2a»: one card per page; the Einstieg lives in the card «Was hier steht» (its own card only while the page is empty) -->
@@ -306,8 +308,6 @@
     <Empty icon={Upload} title={t('Nothing to look back on yet.')} text={t('A trip shows up here the day after it ends, an uploaded ride at once.')} action={{ label: t('Upload ride'), href: '#/debrief/ride' }} />
     <TipLine page="debrief" name={t('Rides|trips')} />
   {:else}
-    <!-- «Alles finden 2» (new proposal): the pages of «Mehr» further down, as one row right under the title -->
-    <QuickLinks label={t('More in Look back')} links={[{ key: 'sammlung', href: '#/debrief/sammlung', label: t('Collection wall') }, { key: 'heatmap', href: '#/heatmap', label: t('Heatmap') }, { key: 'neuland', href: '#/neuland', label: t('New ground') }, { key: 'chronik', href: '#/chronik', label: t('Chronicle') }, { key: 'jahr', href: '#/jahr', label: t('Your year as pictures') }, { key: 'quiz', href: '#/quiz', label: t('Quiz|short') }, { key: 'gelernt', href: '#/gelernt', label: t('Learned|review') }, { key: 'paesse', href: '#/debrief/paesse', label: t('Passes') }, { key: 'tourenpass', href: '#/debrief/tourenpass', label: t('Tour pass') }]} />
     {#if openList.length}
       <!-- SN2: the trip whose debrief is missing, with the one main button «Bewerten» -->
       {@const r = openList[0]}
@@ -602,14 +602,27 @@
     gap: 8px 16px;
     margin-bottom: 16px;
   }
+  .head .ht {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
   .head .page-sub {
     margin-bottom: 0;
   }
-  .hacts {
-    display: flex;
-    flex-wrap: wrap;
+  .per {
+    min-height: var(--tap);
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+  }
+  .more {
+    display: inline-flex;
     align-items: center;
-    gap: 8px 16px;
+    gap: 2px;
+    font-weight: 600;
   }
   .muted {
     color: var(--ink-3);
