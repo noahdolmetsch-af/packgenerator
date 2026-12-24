@@ -66,3 +66,43 @@ export async function keepSeen(db, result, day) {
     console.error(err);
   }
 }
+
+/* ---------- the quiet line on Heute for the other collections (Noah «Ja» 24.12.2026, after «5a und c» 23.12.2026) ---------- */
+
+/** The collections that share one quiet line on Heute: passes, huts, lookout towers, suspension bridges, waterfalls. */
+export const SAMMEL_IDS = ['passes', 'huts', 'towers', 'bridges', 'waterfalls'];
+/** db.meta SAMMEL_SNAP_KEY = { parts: [{ id, total, been }], at }: the kept counts; db.settings SAMMEL_ROW_KEY = { on: false } hides the line. */
+export const SAMMEL_SNAP_KEY = 'sammel.stand';
+export const SAMMEL_ROW_KEY = 'sammel.heute';
+export const sammelRowOn = (v) => v?.on !== false;
+
+export function sammelSnapRead(v) {
+  const n = (x) => (Number.isInteger(x) && x >= 0 ? x : null);
+  const parts = (Array.isArray(v?.parts) ? v.parts : []).filter((p) => SAMMEL_IDS.includes(p?.id) && n(p.total) && n(p.been) !== null).map((p) => ({ id: p.id, total: p.total, been: p.been }));
+  return parts.length ? { parts, at: typeof v.at === 'string' ? v.at : '' } : null;
+}
+
+/** The counts of the five collections from a computeFrom() result (only those that are switched on and hold places). */
+export function sammelParts(result) {
+  const out = [];
+  for (const id of SAMMEL_IDS) {
+    const c = result?.collections?.find((x) => x.id === id);
+    if (!c?.items?.length) continue;
+    out.push({ id, total: c.items.length, been: c.items.filter((it) => c.visited?.has?.(it.id)).length });
+  }
+  return out;
+}
+
+/** Keeps those counts for the line on Heute; never throws, Heute works without it. */
+export async function keepSammel(db, result, day) {
+  try {
+    const parts = sammelParts(result);
+    if (!parts.length) return;
+    const next = { parts, at: day };
+    const old = sammelSnapRead((await db.meta.get(SAMMEL_SNAP_KEY))?.value);
+    if (old && old.at === day && JSON.stringify(old.parts) === JSON.stringify(parts)) return;
+    await db.meta.put({ key: SAMMEL_SNAP_KEY, value: next });
+  } catch (err) {
+    console.error(err);
+  }
+}
