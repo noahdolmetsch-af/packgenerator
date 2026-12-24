@@ -82,13 +82,18 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  /* a long middle step (a trip name) shortens first; «Touren» and the page's own word keep their room (a page title may take 60 %) */
+  /* a long middle step (a trip name) shortens first; «Touren» and the page's own word keep their room (a page title may take 45 %, the first step 40 %) */
   .pz:has(.mid) a.first,
   .pz:has(.mid) .here {
     flex-shrink: 0;
   }
+  /* the two never take more than 85 % of the line together, so the long middle step can shrink to nothing and the line still fits
+     (a bike with a long name on a bag setup page was 15 px too wide with 60 % for the page's own word alone) */
+  .pz:has(.mid) a.first {
+    max-width: 40%;
+  }
   .pz:has(.mid) .here {
-    max-width: 60%;
+    max-width: 45%;
   }
   .pz a > span,
   .here {

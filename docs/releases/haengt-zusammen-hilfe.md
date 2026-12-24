@@ -7,6 +7,8 @@ Auftrag: Impeccable-Test «Touren» (Thread «Touren mit impeccable prüfen», 2
 - «Weiter zu» am Seitenende war auf diesen Seiten ersetzt worden; es kommt zurück (`WeiterZu.svelte`), weil jede Seite mit einem nächsten Schritt enden muss (Sackgassen-Wächter, Noah «5a» 13.12.2026).
 - Tests: `tests/e2e/touren-hilfe-verbindung.spec.js` (neu), `weiter-zu.spec.js` und `vorschlaege-ski.spec.js` lesen die Chips jetzt im Fenster.
 
+- Reparatur der Pfadzeile (Fehler aus meinem PR 2691, den der Test `taschen-setups.spec.js` gefunden hat): Mit einem langen mittleren Schritt (Velo mit langem Namen) und einem langen eigenen Wort war die Zeile am Handy 15 px zu breit. Jetzt darf «erster Schritt» höchstens 40 % und das eigene Wort höchstens 45 % der Zeile nehmen; der lange mittlere Schritt kürzt zuerst.
+
 ## Was fällt weg oder rutscht tiefer
 - Die Zeile «Hängt zusammen mit» über dem Titel fällt weg; sie rutscht ins «?»-Fenster.
 
