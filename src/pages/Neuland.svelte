@@ -29,7 +29,7 @@
   import SeenNah from '../lib/neuland/SeenNah.svelte'; // Noah «4b» 23.12.2026: unknown lakes nearby and the lake round
   import SammelZiel from '../lib/neuland/SammelZiel.svelte'; // Noah «5a und c» 23.12.2026: the same goal for passes, huts, towers, bridges, waterfalls
   import SeenZiel from '../lib/neuland/SeenZiel.svelte'; // Noah «1a 2b 3a» 23.12.2026: the goal «all lakes», two stages
-  import { keepSeen, stageOf } from '../lib/neuland/seen.js';
+  import { keepSeen, keepSammel, stageOf } from '../lib/neuland/seen.js';
   import OsmBox from '../lib/neuland/OsmBox.svelte'; // N18 «Neue Sammlungen» from OpenStreetMap
   import { refreshOsmIfDue } from '../lib/neuland/osm.js';
   import ItemSheet from '../lib/neuland/ItemSheet.svelte';
@@ -67,7 +67,7 @@
     if (!raw) return;
     let live = true;
     computeFrom(raw, { today })
-      .then((r) => live && ((result = r), (failed = false), keepFrom(db, r, today), keepSeen(db, r, today)))
+      .then((r) => live && ((result = r), (failed = false), keepFrom(db, r, today), keepSeen(db, r, today), keepSammel(db, r, today)))
       .catch((err) => {
         console.error(err);
         if (live) failed = true;

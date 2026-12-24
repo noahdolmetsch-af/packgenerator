@@ -78,4 +78,7 @@ export default {
   'Huts, towers, bridges and waterfalls on the way': 'Hütten, Türme, Brücken und Wasserfälle am Weg',
   'Neuland counts them by itself when a ride comes close.': 'Neuland zählt sie von selbst, wenn eine Fahrt in die Nähe kommt.',
   'Sights in Neuland': 'Sehenswürdigkeiten in Neuland',
+  // the quiet line on Heute for the five collections (SammelZeile.svelte, Noah «Ja» 24.12.2026)
+  '{name} {n} of {total}': '{name} {n} von {total}',
+  'A tap shows what is still missing.': 'Ein Tipp zeigt, was noch fehlt.',
 };

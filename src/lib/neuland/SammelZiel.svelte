@@ -6,7 +6,9 @@
    * computeFrom, so it costs nothing extra; the counting is seenGoal (seen.js), the one place for it.
    */
   import { loadBase } from './load.js';
-  import { seenGoal } from './seen.js';
+  import { liveQuery } from 'dexie';
+  import { db } from '../db.js';
+  import { seenGoal, SAMMEL_ROW_KEY, sammelRowOn } from './seen.js';
   import { localDay } from '../localday.js';
   import { addDays } from '../flow.js';
   import ZielErreicht from '../ui/ZielErreicht.svelte';
@@ -33,6 +35,8 @@
   const open = $derived(goal ? goal.cantons.filter((c) => c.open > 0) : []);
   const bar = (c) => Math.round((100 * c.been) / c.all);
   const w = $derived(WORDS[cid] ?? null);
+  const rowQ = liveQuery(async () => (await db.settings.get(SAMMEL_ROW_KEY))?.value ?? null);
+  const setRow = (e) => db.settings.put({ key: SAMMEL_ROW_KEY, value: { on: e.currentTarget.checked } });
 </script>
 
 {#if w && goal && goal.total}
@@ -67,6 +71,7 @@
         </details>
       {/if}
     {/if}
+    <label class="sz-row"><input type="checkbox" checked={sammelRowOn($rowQ)} onchange={setRow} data-sz-row />{t('Show the line on Today')}</label>
   </section>
 {/if}
 
@@ -87,4 +92,5 @@
   .sz-b { height: 8px; border-radius: var(--r-pill); background: var(--paper-2); border: 1px solid var(--line); overflow: hidden; }
   .sz-b i { display: block; height: 100%; background: var(--accent); opacity: 0.7; }
   .sz-kt small { color: var(--ink-3); white-space: nowrap; }
+  .sz-row { display: flex; align-items: center; gap: 8px; min-height: var(--tap); color: var(--ink-2); }
 </style>

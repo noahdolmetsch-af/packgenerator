@@ -2,6 +2,7 @@
 // «Seen» Schritt 4 (Noah «5a und c» 23.12.2026): huts, lookout towers, suspension bridges and waterfalls on the way of a tour suggestion and the
 // filter «With a new sight». Made-up tours and places; no network.
 import { describe, it, expect } from 'vitest';
+import { sammelParts, sammelSnapRead, sammelRowOn, SAMMEL_IDS } from '../src/lib/neuland/seen.js';
 import { sightList, reachedSights, spotIndex, freshSpots, neuOk, NEU_MODES, SIGHT_KINDS, spotList, reachedOf } from '../src/lib/vorschlaege/neuland.js';
 
 const TOUR = { id: 't1', line: [[47.0, 8.0], [47.0, 8.05], [47.0, 8.1], [47.0, 8.15], [47.0, 8.2]] };
@@ -52,5 +53,28 @@ describe('the filter «With a new sight»', () => {
     expect(neuOk('sights', { freshSights: [{ id: 'a' }] })).toBe(true);
     expect(neuOk('sights', { freshSights: [] })).toBe(false);
     expect(neuOk('sights', {})).toBe(false);
+  });
+});
+
+describe('the quiet line on Heute (Noah «Ja» 24.12.2026)', () => {
+  const result = { collections: [
+    { id: 'passes', items: [{ id: 'a' }, { id: 'b' }, { id: 'c' }], visited: new Map([['a', {}]]) },
+    { id: 'huts', items: [], visited: new Map() },
+    { id: 'waterfalls', items: [{ id: 'w' }], visited: new Map() },
+    { id: 'lakes', items: [{ id: 'l' }], visited: new Map() },
+  ] };
+  it('counts the five collections that hold places and leaves the rest out', () => {
+    expect(sammelParts(result)).toEqual([{ id: 'passes', total: 3, been: 1 }, { id: 'waterfalls', total: 1, been: 0 }]);
+    expect(sammelParts({})).toEqual([]);
+  });
+  it('reads the kept count and ignores what is wrong', () => {
+    expect(sammelSnapRead({ parts: [{ id: 'passes', total: 3, been: 1 }, { id: 'lakes', total: 5, been: 1 }, { id: 'huts', total: 0, been: 0 }], at: '2026-12-24' })).toEqual({ parts: [{ id: 'passes', total: 3, been: 1 }], at: '2026-12-24' });
+    expect(sammelSnapRead(null)).toBeNull();
+    expect(sammelSnapRead({ parts: [] })).toBeNull();
+  });
+  it('the line is on unless it was hidden', () => {
+    expect(sammelRowOn(null)).toBe(true);
+    expect(sammelRowOn({ on: false })).toBe(false);
+    expect(SAMMEL_IDS).toEqual(['passes', 'huts', 'towers', 'bridges', 'waterfalls']);
   });
 });

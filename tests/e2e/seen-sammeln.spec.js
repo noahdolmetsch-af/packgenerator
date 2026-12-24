@@ -73,6 +73,17 @@ test('Goal cards for passes and waterfalls, and new sights on the way of a tour'
   await expect(falls).toContainText('Ziel: alle Wasserfälle');
   await expect(falls.locator('[data-sz-count]')).toContainText('von 1');
 
+  // Heute: ONE quiet line for the five collections, it can be hidden
+  await page.goto('./#/');
+  await ready(page);
+  const zeile = page.locator('[data-sammel-zeile]');
+  await expect(zeile).toBeVisible();
+  await expect(zeile).toContainText('Alpenpässe 0 von 130');
+  await expect(zeile).toContainText('Wasserfälle 0 von 1');
+  await shot(page, info, 'SZ0-heute', zeile);
+  await zeile.locator('[data-sammel-zeile-hide]').click();
+  await expect(page.locator('[data-sammel-zeile]')).toHaveCount(0);
+
   // the tour: the waterfall is on the way and new, the card names it, the filter keeps the tour
   await page.goto('./#/trips/vorschlaege/sm-291');
   await ready(page);
