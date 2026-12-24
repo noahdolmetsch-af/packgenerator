@@ -2,16 +2,17 @@
   /**
    * «Weiter zu …» (Noah 23.11.2026 «ja», Punkt 3 «Keine Sackgassen»): at the end of a page whose only link led back to its place, one quiet
    * line with the way on (src/lib/nav/weiter.js). Never above the content (Content first). Nothing is shown where the list has no entry.
+   * 24.12.2026 (Noah «1a», Impeccable-Test «Touren»): on a Touren page the same list also stands as chips in the «?» window (nav/Verbindung.svelte) and no
+   * longer above the title; the line at the end stays, so every page still ends with a next step (Sackgassen-Wächter, Noah «5a» 13.12.2026).
    */
   import { t } from '../i18n.svelte.js';
   import { weiterOf } from './weiter.js';
-  import { verbunden } from './verbindung.svelte.js';
 
   let { hash = '' } = $props();
   const steps = $derived(weiterOf(hash));
 </script>
 
-{#if steps.length && verbunden.hash !== hash}
+{#if steps.length}
   <nav class="weiter" aria-label={t('Continue to')} data-weiter>
     <span class="weiter-t">{t('Continue to')}</span>
     <ul>

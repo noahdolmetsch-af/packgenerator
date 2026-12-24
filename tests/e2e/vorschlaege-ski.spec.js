@@ -283,9 +283,12 @@ test('Ski suggestions: map preview, climb profile, usual climb, climb filter and
   await open(page, context, info, '#/trips/vorschlaege/ski', seedMine);
   await expect(page.locator('[data-sv-hero]')).toBeVisible();
 
-  // the path line does not name the page itself («Hängt zusammen mit: Tourenvorschläge» was a link to itself)
-  const rel = page.locator('[data-verbindung] a[href="#/trips/vorschlaege"]');
-  await expect(rel).toHaveCount(0);
+  // «Hängt zusammen mit» (now in the «?» window) does not name the page itself («Hängt zusammen mit: Tourenvorschläge» was a link to itself)
+  await page.locator('[data-help-open]:visible').first().click();
+  await expect(page.locator('[data-help]')).toBeVisible();
+  await expect(page.locator('[data-help] [data-verbindung] a[href="#/trips/vorschlaege"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-help]')).toBeHidden();
 
   // a map under the route of the day and under every card, a climb in big numbers, the source of the time
   await expect(page.locator('[data-sv-hero] .pic svg').first()).toBeVisible();
