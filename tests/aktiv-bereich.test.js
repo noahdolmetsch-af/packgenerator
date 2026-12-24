@@ -174,8 +174,12 @@ describe('Heatmap, Neuland, Gelernt and Jahr stand in Auswerten («Aktiv und Aus
     expect(placeOf(pageOf('#/gelernt/2026-10'), '#/gelernt/2026-10')).toBe('analysis');
   });
   it('Touren › Rückblick keeps its buttons to them, and its tab no longer claims them', () => {
+    // changed on purpose (Impeccable Touren 24.12.2026, Noah «1-5a», point 2): the second chip row of the Hub is gone; its buttons
+    // stand on the page behind «Mehr» (FahrtenMehr), and the Hub keeps the one link «Mehr» to it
     const hub = readFileSync(new URL('../src/lib/review/Hub.svelte', import.meta.url), 'utf8');
-    for (const [hash] of FOUR) expect(hub, hash).toContain(`href: '${hash}'`);
+    const mehr = readFileSync(new URL('../src/lib/review/FahrtenMehr.svelte', import.meta.url), 'utf8');
+    expect(hub).toContain('#/debrief/mehr');
+    for (const [hash] of FOUR) expect(mehr, hash).toContain(`href="${hash}"`);
     const look = PLACE_TABS.trips.find((x) => x.key === 'lookback');
     for (const [hash] of FOUR) expect(look.match(hash), hash).toBe(false);
     expect(look.match('#/debrief')).toBe(true);
