@@ -1068,7 +1068,6 @@
   {:else}
     <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub={t('Mountain bike tours from the official network of SchweizMobil')} />
     <SportWahl sport="mtb" onpick={pickSport} />
-    <p class="intro">{t('The app suggests tours you can ride. Everything is a suggestion: change the filters, hide what is not for you.')}</p>
     <LinkRow data-vs-rund><button type="button" class="btn btn-link" onclick={() => (roundOpen = true)} data-vs-round><Trees size={16} aria-hidden="true" />{t('Round for me')}</button></LinkRow>
 
     {#snippet filtersBox()}
@@ -1079,16 +1078,16 @@
           <button type="button" class="btn sm" data-vs-reset onclick={resetFilters} disabled={!filtersChanged}>{t('Reset|vs')}</button>
         </div>
         {#if onlyHard}
-          <p class="only" data-vs-only-hard><span>{t('Only hard tours')}<small class="only-why" data-vs-only-why>{t('You start with the tours that are hard for fitness.')}</small></span><button type="button" class="btn btn-link" data-vs-only-hard-off onclick={() => (flt.conds = [...LEVELS])}>{t('Show all fitness levels')}</button></p>
+          <p class="only" data-vs-only-hard title={t('You start with the tours that are hard for fitness.')}><span>{t('Only hard tours')}</span><button type="button" class="btn btn-link" data-vs-only-hard-off onclick={() => (flt.conds = [...LEVELS])}>{t('Show all fitness levels')}</button></p>
         {/if}
       {/if}
-      <Suchen value={$suchenQ} current={() => ({ flt: $state.snapshot(flt), sort: sortKey })} active={activeSearch($suchenQ, flt, sortKey, normalise)} onapply={applySearch} onput={putSuchen} />
       <div class="grp" role="group" aria-label={t('Region|tour')}>
         <span class="gl">{t('Region|tour')}</span>
         {#each REGIONS.filter((r) => regionCount[r.key]) as r (r.key)}
           <button type="button" class="chip" aria-pressed={flt.regions.includes(r.key)} aria-label={regionName(r.key)} title={regionName(r.key)} data-vs-region={r.key} onclick={() => toggle('regions', r.key)}>{r.key.toUpperCase()}</button>
         {/each}
       </div>
+      <Suchen value={$suchenQ} current={() => ({ flt: $state.snapshot(flt), sort: sortKey })} active={activeSearch($suchenQ, flt, sortKey, normalise)} onapply={applySearch} onput={putSuchen} />
       <div class="grp" role="group" aria-label={t('Kind of tour')} data-vs-arts>
         <span class="gl">{t('Kind of tour')}</span>
         {#each ARTS.filter((k) => artCount[k]) as k (k)}
@@ -1389,11 +1388,9 @@
   .fcol .grp .chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--sp-2); font-size: var(--fs-small); }
   .fcol .gl { flex-basis: 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .fcol :global(.help) { flex-basis: 100%; }
-  .only-why { display: block; font-weight: 400; font-size: var(--fs-small); color: var(--ink-2); }
   .only :global(.btn-link) { min-height: 0; padding: 2px 0; font-weight: 600; }
   .fhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .only { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: 0; padding: 6px 10px; border: 1px solid var(--accent); border-radius: var(--r-2, 12px); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
-  .intro { max-width: 65ch; margin: 0 0 var(--sp-4); color: var(--ink-2); }
+  .only { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--sp-3); margin: 0; padding: 2px 10px; font-size: var(--fs-small); border: 1px solid var(--accent); border-radius: var(--r-2, 12px); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
   .pad { padding: var(--sp-3); }
   .filters { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-4); }
   .vs.wide .filters { margin-top: var(--sp-4); }
