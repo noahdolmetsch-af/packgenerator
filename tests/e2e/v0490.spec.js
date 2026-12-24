@@ -79,7 +79,7 @@ test('a) one Rückblick page: last ride, 12 months, trips compared, one level be
   await expect(km).toContainText('1’541');
   await expect(km).toContainText('Ø 171 km');
   await expect(km).toContainText('Sommertour drei Etappen: 498');
-  await main.getByRole('group', { name: 'Zeitraum' }).getByRole('button', { name: 'Alle' }).click();
+  await main.getByRole('combobox', { name: 'Zeitraum' }).selectOption('all'); // Impeccable 24.12.2026: the period is a small choice in the row of the view
   await expect(per.getByRole('heading', { level: 2, name: 'Alle Jahre' })).toBeVisible();
   await expect(per.getByRole('columnheader', { name: 'Vorjahr' })).toHaveCount(0);
   // 3. trips compared: a table of the last 10 with their state; 7 small charts folded; «Gleiche Art» keeps the day rides
