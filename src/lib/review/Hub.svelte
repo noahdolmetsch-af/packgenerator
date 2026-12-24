@@ -431,6 +431,9 @@
         <ChronikKarte trips={data.trips} debriefs={data.debriefs} rides={data.rides} {today} frame="section" />
       </div>
     </div>
+    <!-- Impeccable Touren 24.12.2026 (Noah «1-5a», point 2): the second chip row of the head is gone («Mehr» holds all of it);
+         the two places that would stand four taps from Heute behind «Mehr» keep a quiet link at the end of the page (tests/e2e/tippzahl.spec.js) -->
+    <div class="rv-end" data-fahrten-end><a class="btn btn-link" href="#/debrief/paesse">{t('Passes')}</a><a class="btn btn-link" href="#/debrief/tourenpass">{t('Tour pass')}</a></div>
   {/if}
 </div>
 
@@ -1190,4 +1193,6 @@
   .lprof {
     margin: 4px 0 14px;
   }
+  /* the two quiet links at the end of the page: normal 44 px buttons (rueckblick-design T15 asks for them in the Rückblick) */
+  .rv-end { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: var(--sp-4) 0 0; }
 </style>

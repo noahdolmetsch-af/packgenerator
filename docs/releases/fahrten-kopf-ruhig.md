@@ -12,6 +12,7 @@ Auftrag: Impeccable-Test «Touren» (Thread «Touren mit impeccable prüfen», 2
 - Die Chip-Reihe «Mehr im Rückblick» fällt weg und rutscht hinter «Mehr»; der Zeitraum ist nicht mehr oben rechts neben dem Titel.
 
 ## Selbst entschieden
+- «Pässe» und «Tourenpass» stehen als zwei ruhige Links am Ende der Seite Fahrten (normale 44-px-Knöpfe): hinter «Mehr» wären sie vier Tipps von Heute entfernt, der Test «höchstens 3 Tipps» (`tippzahl.spec.js`) verlangt es anders. Der Test `aktiv-bereich.test.js` prüft jetzt die Seite hinter «Mehr».
 - Nur die Seite Fahrten (Rückblicke) bekommt das Auswahlfeld; «Vergangene Touren» (Tabelle) hat ihren eigenen Zeitraum-Schalter mit «Art» in einer Zeile und bleibt, damit der Eingriff klein ist.
 - Am Handy bleiben es zwei Zeilen (Ansicht, dann Zeitraum und Mehr): sechs Wörter plus «Mehr» passen auf 390 px nicht nebeneinander.
 - Der Satz «Auf dieser Seite» mit den Sprungchips bleibt, wie er war.
