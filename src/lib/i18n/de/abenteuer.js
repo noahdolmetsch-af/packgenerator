@@ -46,6 +46,7 @@ export default {
   // Als Nächstes
   'Looking at the days…': 'Ich schaue mir die Tage an …',
   'This week fits': 'Diese Woche passt',
+  'The weather is missing. The week needs the internet once.': 'Das Wetter fehlt. Die Woche braucht einmal Internet.',
   'Fog sea|day': 'Nebel­meer',
   'Round|day': 'Runde',
   'Short|day': 'Kurz',
