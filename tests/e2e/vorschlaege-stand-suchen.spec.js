@@ -34,7 +34,7 @@ test('Tour suggestions: the stand of a tour and saved searches', async ({ page, 
   await expect(page.locator('[data-vs-tour="sm-332"]')).toBeVisible();
 
   // keep this search under a name
-  await expect(page.locator('[data-vs-suchen-hint]')).toBeVisible();
+  await expect(page.locator('[data-vs-suche-keep]')).toHaveAttribute('title', /.+/); // the hint is the chip's own title (one row, Impeccable 24.12.2026)
   await page.locator('[data-vs-suche-keep]').click();
   const field = page.getByRole('textbox').last();
   await field.fill('Meine Ideen');
