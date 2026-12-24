@@ -61,7 +61,7 @@ test('Tour-Seite: the route stands before the list, the list before the guess an
   // the row «On this page» of the help card is gone; one row of chips and «Alle n» stand in its place
   await expect(main.locator('[data-onpage="pack"]')).toHaveCount(0);
   const nav = main.locator('[data-core-line]').getByRole('navigation', { name: T('Jump to') });
-  expect(await nav.locator('button').count()).toBeLessThanOrEqual(6); // the five questions and «Alle n»
+  expect(await nav.locator('button').count()).toBeLessThanOrEqual(7); // «Was noch fehlt», the five questions and «Alle n»
   await expect(nav.locator('[data-jump-all]')).toContainText(/Alle \d+/);
   expect((await sideways(page)).wide).toEqual([]);
   if (SHOTS) {
