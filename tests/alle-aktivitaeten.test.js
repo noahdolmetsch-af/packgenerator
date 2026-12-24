@@ -2,7 +2,7 @@
 // «Alle Aktivitäten» (Noah 23.12.2026 «1c 2a 3a 4abcd 5a»): the rows of the page (Strava, the watch, ticks and the quiet things with resting pulse, sleep and note),
 // the filters, the sums of a choice, the columns and the file for Excel. Only invented data.
 import { describe, it, expect } from 'vitest';
-import { alleZeilen, ruheRows, sportChips, filtere, summe, colsOf, STD_COLS, csv, COLS, isRace, speedOf } from '../src/lib/flow/alle-aktivitaeten.js';
+import { alleZeilen, ruheRows, sportOf, sportChips, filtere, summe, colsOf, STD_COLS, csv, COLS, isRace, speedOf } from '../src/lib/flow/alle-aktivitaeten.js';
 
 const acts = [
   { id: 'tennis', name: 'Tennis', nameDe: 'Tennis spielen', ring: 'move', goals: [] },
@@ -102,5 +102,17 @@ describe('filter, sums, columns, file', () => {
     expect(text.startsWith('\ufeff')).toBe(true);
     expect(lines[0]).toBe('Datum;Aktivität;Dauer;Ruhepuls;Notiz');
     expect(lines[1]).toMatch(/^2026-12-04 \d\d:\d\d;"Tennis ""Doppel""; Abend";60;54;Rückhand lief gut$/); // the clock time is the device's
+  });
+});
+
+describe('sportOf: a watch workout without an act of its own is named by the watch', () => {
+  it('«Schwimmen» and «Rudergerät», not the raw types SWIMMING and ROWING_MACHINE', () => {
+    const swim = sportOf({ fromWatch: true, name: 'Schwimmen', exType: 'SWIMMING' }, { acts: [] });
+    expect(swim).toMatchObject({ key: 'type:SWIMMING', label: 'Schwimmen' });
+    expect(sportOf({ fromWatch: true, name: 'Rudergerät', exType: 'ROWING_MACHINE' }, { acts: [] }).label).toBe('Rudergerät');
+  });
+  it('without a name the raw type still stands, and Strava rows are not touched', () => {
+    expect(sportOf({ fromWatch: true, name: '', exType: 'SWIMMING' }, { acts: [] }).label).toBe('SWIMMING');
+    expect(sportOf({ type: 'Kayaking', name: 'Morgens' }, { acts: [] }).label).toBe('Kayaking');
   });
 });

@@ -65,7 +65,9 @@ export function sportOf(row, { acts = [], map = {}, log = [] } = {}) {
   const act = actId ? byId.get(actId) : null;
   if (act) return { key: `act:${act.id}`, actId: act.id, label: act.nameDe || act.name, own: true };
   const t0 = String(row.type ?? row.exType ?? row.name ?? '').trim() || 'other';
-  return { key: `type:${t0}`, actId: null, label: t0, own: false, typeKey: row.type ?? null };
+  // A watch workout without an act of its own: its key stays the raw type, its label is the name the watch wrote («Schwimmen»), not «SWIMMING» or «ROWING_MACHINE» (Gesamttest 24.12.2026).
+  const label = row.fromWatch && String(row.name ?? '').trim() ? String(row.name).trim() : t0;
+  return { key: `type:${t0}`, actId: null, label, own: false, typeKey: row.type ?? null };
 }
 
 /** Is this row a race (Strava's workout type «race», or «Rennen» / «Race» in the name)? */
