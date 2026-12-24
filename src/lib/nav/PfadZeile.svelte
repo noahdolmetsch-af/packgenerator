@@ -7,7 +7,8 @@
    * steps: [{ label, href }] (every step before the page, already fitted), here: the page's own name or '', cls: the class the heads
    * always had (pcrumbs, crumbs, crumb, pathline: tests and styles know them), label: the aria-label of the line,
    * back: { href, label } = «‹ Back to Heute» (Aktiv: the page you came from).
-   * On a phone the line stays ONE line (a long step shortens with «…»), so the title starts higher (F3).
+   * On a phone the line stays ONE line (a long step shortens with «…»), so the title starts higher (F3). The step just before the
+   * page itself (often a long trip name) gives way first: the place at the front and the page's own word stay whole (impeccable Touren 24.12.2026).
    */
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
@@ -40,7 +41,7 @@
   <nav class="pz {cls}" aria-label={label || t('Path')} data-pfadzeile {...rest}>
     {#if back}<a class="back" href={back.href} data-crumb-back title={t('Back to {place}', { place: back.label })}><ChevronLeft size={14} aria-hidden="true" /><span>{t('Back to {place}', { place: back.label })}</span></a>{#if steps.length || here}<ChevronRight class="sep psep" size={14} aria-hidden="true" />{/if}{/if}
     {#each steps as c, n (n)}
-      <a class:first={n === 0 && !back} href={c.href} title={c.label}>{#if n === 0 && !back}<ChevronLeft size={14} aria-hidden="true" />{/if}<span>{c.label}</span></a>{#if here || n < steps.length - 1}<ChevronRight class="sep psep" size={14} aria-hidden="true" />{/if}
+      <a class:first={n === 0 && !back} class:mid={n > 0 && n === steps.length - 1 && !!here} href={c.href} title={c.label}>{#if n === 0 && !back}<ChevronLeft size={14} aria-hidden="true" />{/if}<span>{c.label}</span></a>{#if here || n < steps.length - 1}<ChevronRight class="sep psep" size={14} aria-hidden="true" />{/if}
     {/each}
     {#if here}<span class="here" aria-current="page" title={here}>{here}</span>{/if}
     {#if related.length}<span class="rel" data-verbindung><span class="rel-t">{t('Goes with|path')}</span>{#each related as r, n (r.href)}{n ? ', ' : ' '}<a href={r.href}>{t(r.label)}</a>{/each}</span>{/if}
@@ -76,6 +77,14 @@
     color: var(--ink);
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  /* a long middle step (a trip name) shortens first; «Touren» and the page's own word keep their room (a page title may take 60 %) */
+  .pz:has(.mid) a.first,
+  .pz:has(.mid) .here {
+    flex-shrink: 0;
+  }
+  .pz:has(.mid) .here {
+    max-width: 60%;
   }
   .pz a > span,
   .here {

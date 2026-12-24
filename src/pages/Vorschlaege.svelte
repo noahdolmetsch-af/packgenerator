@@ -1375,8 +1375,9 @@
   .vs { max-width: 900px; }
   .vs.wide { max-width: 1440px; }
   .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--sp-3); }
-  .sortl { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--ink-2); font-weight: 600; }
-  .vs-sortsel { min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-2, 12px); background: var(--card); color: var(--ink); font: inherit; }
+  .sortl { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; max-width: 100%; color: var(--ink-2); font-weight: 600; }
+  .sortl > span { flex: none; }
+  .vs-sortsel { min-width: 0; flex: 0 1 auto; max-width: 100%; text-overflow: ellipsis; min-height: var(--tap); padding: 0 var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-2, 12px); background: var(--card); color: var(--ink); font: inherit; }
   .cmpbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--sp-3); padding: 6px 10px; border: 1px solid var(--accent); border-radius: var(--r-2, 12px); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
   .cmpbar .hint-s { font-weight: 400; font-size: var(--fs-small); color: var(--ink-2); }
   .stand { font-style: normal; font-weight: 600; color: var(--accent-ink); }
