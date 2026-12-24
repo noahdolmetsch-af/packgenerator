@@ -422,6 +422,7 @@
   ];
   const mainJumps = $derived(STEPS.map(([key, label]) => (jumps.some((j) => j.key === key) ? { key, label: t(label) } : null)).filter(Boolean));
   let jumpSheet = $state(false);
+  let missingOpen = $state(false); // «What is still missing» is the first chip of the jump row and opens its sentence below the row (Impeccable 24.12.2026)
   let jumpEl = $state();
   $effect(() => {
     if (jumpSheet && jumpEl && !jumpEl.open) jumpEl.showModal();
@@ -453,21 +454,28 @@
 {#snippet core(alone = false)}
   <div class="core" class:alone data-core-line={alone ? undefined : ''} data-core-alone={alone ? '' : undefined}>
     <p class="core-l num">{coreLine}</p>
-    <!-- Klicktest Tour-Reise 3.2: the sentence is one closed line, so the first screen starts with the content sooner -->
-    {#if missing && !alone}<details class="core-m" data-plan-missing><KlappZeile>{t('What is still missing')}</KlappZeile><p>{missing}</p></details>{/if}
-    <!-- Klicktest Tour-Reise 3.4: a day ride ticks everything off in one tap only on purpose (small link, then a line with Undo); the big button leads to Pack -->
-    {#if tickedN && !alone}<p class="core-pack" role="status" data-pack-all-done><Check size={16} aria-hidden="true" /><span>{tn(tickedN, '{n} thing ticked off.', '{n} things ticked off.')}</span><button type="button" class="btn btn-link" onclick={untickAll} data-pack-all-undo>{t('Undo')}</button></p>
-    {:else if dayRide && !alone && !fixed && trip.entries?.some((e) => !e.packed)}<button type="button" class="btn btn-link core-pack" onclick={tickAll} data-pack-all>{t('Tick everything off in one tap')}</button>{/if}
-    {#if jumps.length > 1}
+    {#if jumps.length > 1 || (missing && !alone)}
       <!-- Tourenplanung (Noah 30.11.2026 «4a»): one row of chips with the five questions (route, time and weather, packing, food and light, ready) and «All n ›»,
-           which opens every jump mark of the page -->
+           which opens every jump mark of the page. Impeccable Touren 24.12.2026 (Noah «1-5a», point 3): «What is still missing» is the first chip of the same row
+           (it was a line of its own), its sentence opens under the row; the tick-all link and the weather line stand after the first section (coreTail) -->
       <nav class="core-j" aria-label={t('Jump to')}>
         <ArrowDown class="core-a" size={16} aria-hidden="true" />
+        {#if missing && !alone}<button type="button" class="tp-chip core-c core-miss" aria-expanded={missingOpen} aria-controls="core-missing" data-plan-missing-chip onclick={() => (missingOpen = !missingOpen)}>{t('What is still missing')}<ChevronRight class="core-miss-a" size={14} aria-hidden="true" /></button>{/if}
         {#each mainJumps as j (j.key)}<button type="button" class="tp-chip core-c" data-jump={j.key} onclick={() => jump(j.key)}>{j.label}{#if j.key === 'ready' && readyTotal && readyCount < readyTotal}<small class="core-n num"> {readyCount}/{readyTotal}</small>{/if}</button>{/each}
         {#if jumps.length > mainJumps.length}<button type="button" class="tp-chip core-c core-all" data-jump-all onclick={() => (jumpSheet = true)}>{t('All {n}', { n: jumps.length })}<ChevronRight size={14} aria-hidden="true" /></button>{/if}
       </nav>
     {/if}
-    {#if weatherLine && !alone}<button type="button" class="core-w" data-weather-line onclick={() => jump('weather')}><CloudSun size={16} aria-hidden="true" /><span>{weatherLine}</span><ChevronRight size={16} aria-hidden="true" /></button>{/if}
+    {#if missing && !alone}<p class="core-m" id="core-missing" data-plan-missing hidden={!missingOpen}>{missing}</p>{/if}
+  </div>
+{/snippet}
+
+<!-- Impeccable Touren 24.12.2026 (Noah «1-5a», point 3): what used to stand in the head under the jump chips now follows the first section (route, bike), so the first screen shows content -->
+{#snippet coreTail()}
+  <div class="core-tail">
+    <!-- Klicktest Tour-Reise 3.4: a day ride ticks everything off in one tap only on purpose (small link, then a line with Undo); the big button leads to Pack -->
+    {#if tickedN}<p class="core-pack" role="status" data-pack-all-done><Check size={16} aria-hidden="true" /><span>{tn(tickedN, '{n} thing ticked off.', '{n} things ticked off.')}</span><button type="button" class="btn btn-link" onclick={untickAll} data-pack-all-undo>{t('Undo')}</button></p>
+    {:else if dayRide && !fixed && trip.entries?.some((e) => !e.packed)}<button type="button" class="btn btn-link core-pack" onclick={tickAll} data-pack-all>{t('Tick everything off in one tap')}</button>{/if}
+    {#if weatherLine}<button type="button" class="core-w" data-weather-line onclick={() => jump('weather')}><CloudSun size={16} aria-hidden="true" /><span>{weatherLine}</span><ChevronRight size={16} aria-hidden="true" /></button>{/if}
   </div>
 {/snippet}
 
@@ -540,6 +548,7 @@
         </div>
       </div>
     {/if}
+    {@render coreTail()}
     <!-- Tour-Seite: Hauptsache zuerst (Noah 24.11.2026 «1-5a»): the packing list comes right after the head; the cards below it
          (power, the guess for the effort, a recipe, the tip) follow the list instead of standing in front of it -->
     <div class="tp-grid2">
@@ -838,13 +847,16 @@
   /* Impeccable Planen 1: the core line and the jump marks under the step bar; they wrap, never scroll sideways */
   .core { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0 0 16px; min-width: 0; }
   .core-l { flex: 1 1 280px; min-width: 0; margin: 0; color: var(--ink); font-weight: 500; overflow-wrap: break-word; }
-  .core-pack { order: 4; flex: 1 1 100%; justify-content: flex-start; padding-inline: 0; }
+  .core-tail { display: grid; gap: 0; margin: 0 0 var(--sp-3); }
+  .core-tail:not(:has(*)) { display: none; }
+  .core-pack { justify-self: start; padding-inline: 0; }
   p.core-pack { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
-  .core-m { flex: 1 1 100%; order: 3; margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
-  .core-m p { margin: 0 0 6px; }
+  .core-m { flex: 1 1 100%; margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
+  .core-miss[aria-expanded='true'] { border-color: var(--line-strong); color: var(--ink); }
+  .core-miss[aria-expanded='true'] :global(.core-miss-a) { transform: rotate(90deg); }
   .core-all { display: inline-flex; align-items: center; gap: 2px; color: var(--ink); }
   /* one quiet line before the list: the weather and the onion; a tap goes to the conditions below the list */
-  .core-w { flex: 1 1 100%; order: 4; display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-small); text-align: left; cursor: pointer; }
+  .core-w { display: flex; width: 100%; align-items: center; gap: 8px; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-small); text-align: left; cursor: pointer; }
   .core-w span { flex: 1; min-width: 0; overflow-wrap: break-word; }
   .core-w :global(svg) { flex: none; color: var(--ink-3); }
   @media (hover: hover) { .core-w:hover { color: var(--ink); } }
@@ -854,6 +866,14 @@
   .jump-all button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--tap-m); padding: 6px 2px; border: 0; background: none; color: var(--ink); font: 500 var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
   .core-j { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
   .core-j :global(.core-a) { flex: none; color: var(--ink-3); }
+  /* the line «Abschnitte» follows right under the chip row on a phone: no extra gap between them (Handy-Dichte-Wächter #/pack@330) */
+  @media (max-width: 899px) { .core:not(.alone) { margin-bottom: 4px; } }
+  /* Impeccable Touren 24.12.2026 (point 3): on a phone the chips are one line you swipe (the page itself never scrolls sideways), so the route and the bike show on the first screen */
+  @media (max-width: 899px) {
+    .core-j { flex: 1 1 100%; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .core-j::-webkit-scrollbar { display: none; }
+    .core-j :global(.tp-chip) { flex: none; white-space: nowrap; }
+  }
   .core-c { padding: 6px 11px; border-color: var(--line); color: var(--ink-2); font-size: var(--fs-small); }
   @media (hover: hover) { .core-c:hover { border-color: var(--line-strong); color: var(--ink); } }
   /* Paket E CI (D6 «Handy quer»): a phone turned sideways keeps the band compact, as with the crumb and the kicker;
@@ -970,6 +990,7 @@
     .flow .plan-top, .flow .tp-grid2, .flow .pcol { display: contents; }
     .flow :global(.es) { order: 0; }
     .flow :global(.rc) { order: 1; }
+    .flow .core-tail { order: 1; } /* after the route (same order, later in the page), before the conditions */
     .flow :global(.tw) { order: 2; }
     .flow .left { order: 3; }
     .flow :global(.tbike) { order: 4; }
