@@ -866,6 +866,8 @@
   .jump-all button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--tap-m); padding: 6px 2px; border: 0; background: none; color: var(--ink); font: 500 var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
   .core-j { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
   .core-j :global(.core-a) { flex: none; color: var(--ink-3); }
+  /* the line «Abschnitte» follows right under the chip row on a phone: no extra gap between them (Handy-Dichte-Wächter #/pack@330) */
+  @media (max-width: 899px) { .core:not(.alone) { margin-bottom: 4px; } }
   /* Impeccable Touren 24.12.2026 (point 3): on a phone the chips are one line you swipe (the page itself never scrolls sideways), so the route and the bike show on the first screen */
   @media (max-width: 899px) {
     .core-j { flex: 1 1 100%; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
