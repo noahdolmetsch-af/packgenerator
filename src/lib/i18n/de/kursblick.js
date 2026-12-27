@@ -706,4 +706,9 @@ export default {
   'Set the cost rates': 'Kostensätze einstellen',
   'in % a year': 'in % pro Jahr',
   'Write the rate as a number from 0 to 10.': 'Schreibe den Satz als Zahl von 0 bis 10.',
+  'Your portfolio and the same money in the index, day by day. The numbers mark your purchases and sales.': 'Dein Depot und das gleiche Geld im Index, Tag für Tag. Die Zahlen markieren deine Käufe und Verkäufe.',
+  'Portfolio and index over time': 'Depot und Index im Verlauf',
+  'Purchase and sale': 'Kauf und Verkauf',
+  'Your portfolio gained {pct} % at the last close, CHF {chf}.': 'Dein Depot hat beim letzten Schluss {pct} % zugelegt, das sind CHF {chf}.',
+  'Your portfolio lost {pct} % at the last close, CHF {chf}.': 'Dein Depot hat beim letzten Schluss {pct} % nachgegeben, das sind CHF {chf}.',
 };
