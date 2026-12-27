@@ -15,4 +15,4 @@ Noah 27.12.2026 11:47–11:53, Thread «Karte «Datum vorbei» am Handy reparier
 ## Selbst entschieden
 - Die Knöpfe nach «Ja» brechen am Handy in Reihen um und teilen sich die Breite, statt zu schrumpfen.
 - Bei einer unbeantworteten Tour ist alles änderbar (nicht nur das Datum), weil sie «Geplant» ist.
-- Weitere Stellen, die Skitouren nach Datum zählen, habe ich nicht gesucht ausser Saison, Skitage und «Letzte Tour dieser Art» (`skiday.js`); Auswerten, Jahresübersicht und Serien folgen schon `tripstate.js`.
+- «Letztes Mal hier» (`skiday.js`) bleibt bei `isPastSki`: es zeigt Notizen einer früheren Tour und zählt nichts. Auswerten, Jahresübersicht und Serien folgen schon `tripstate.js`; weitere Stellen, die Skitouren nach Datum zählen, habe ich nicht gesucht.
