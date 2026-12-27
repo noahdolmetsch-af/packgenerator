@@ -33,10 +33,12 @@ const LOADERS = {
   bridges: () => osmBase('bridges'),
   waterfalls: () => osmBase('waterfalls'),
   lakes: async () => {
-    const [shapes, pts] = await Promise.all([import('./data/lakes-shapes.js'), import('./data/lakes-points.js')]);
+    const [shapes, pts, osm] = await Promise.all([import('./data/lakes-shapes.js'), import('./data/lakes-points.js'), import('./data/lakes-osm.js')]);
     const big = areas(shapes.default, (it) => ({ kind: 'lake', km2: it.km2 }));
     const small = pts.default.map(([name, lat, lon, r, region]) => ({ id: `lk-${slug(name)}`, name, kind: 'point', lat, lon, r, region }));
-    return [...big, ...small];
+    // «Seen» (Noah «1a» 23.12.2026): the named lakes, reservoirs and ponds from OpenStreetMap; `minor` ones show only on request (store.js)
+    const more = osm.default.map(([name, lat, lon, r, region, alt, osmId, minor]) => ({ id: `lo-${osmId}`, name, kind: 'point', lat, lon, r, region, ...(alt ? { alt } : {}), ...(minor ? { minor: true } : {}) }));
+    return [...big, ...small, ...more];
   },
 };
 

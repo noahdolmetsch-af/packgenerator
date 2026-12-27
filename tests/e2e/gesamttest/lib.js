@@ -182,7 +182,8 @@ export const sideways = (page) =>
         // a row you swipe on purpose (the chips under the tabs) holds its content inside: its chips do not widen the page
         for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
           const ox = getComputedStyle(p).overflowX;
-          if (ox === 'auto' || ox === 'scroll' || ox === 'hidden') return p.getBoundingClientRect().right > document.documentElement.clientWidth + 1;
+          // a button that only clips its own text (overflow hidden, nothing hidden inside) is not the swipe row: look further up
+          if (ox === 'auto' || ox === 'scroll' || (ox === 'hidden' && p.scrollWidth > p.clientWidth)) return p.getBoundingClientRect().right > document.documentElement.clientWidth + 1;
         }
         return true;
       })

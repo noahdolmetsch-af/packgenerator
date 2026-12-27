@@ -226,7 +226,7 @@ test('Vergangene Touren: «Dein 2026», chips per state, «Bewerten» in the row
   // «Ansehen» opens the Rückblick on this year, with the same numbers as the card
   await card.getByRole('link', { name: T('View|review') }).click();
   await expect(page).toHaveURL(/#\/debrief$/);
-  await expect(page.getByRole('group', { name: T('Period') }).getByRole('button', { name: yearKey })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('combobox', { name: T('Period') })).toHaveValue('year');
   const yTrips = int(await page.locator('section.period .rv-tile').first().locator('b').textContent());
   expect(cardText).toContain(T('{n} trips', { n: yTrips }));
   const yRain = int(await page.locator('section.period .rv-tile').nth(3).locator('b').textContent());

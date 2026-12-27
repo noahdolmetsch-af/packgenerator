@@ -149,6 +149,9 @@
 {:else if route[0] === 'training' && route[1] === 'w'}
   <!-- «Fitbit-Einheiten mit Pulsverlauf» (Noah 01.12.2026): one workout of the watch, loaded only when opened -->
   {#await import('./flow/TrainingWatch.svelte') then m}{#key sub}<m.default id={decodeURIComponent(route[2] ?? '')} />{/key}{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
+{:else if route[0] === 'alle'}
+  <!-- «Alle Aktivitäten» (Noah 23.12.2026 «1c»): one table of everything done; loaded only when opened -->
+  {#await import('./flow/AlleAktivitaeten.svelte') then m}<m.default {params} />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
 {:else if route[0] === 'training'}
   <Training {params} />
 {:else if route[0] === 'plans'}

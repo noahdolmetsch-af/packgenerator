@@ -46,6 +46,7 @@ export const ALL_HERE = {
     'f.tripcheck',
     'f.departsheet',
     'f.dreams',
+    'f.seenziel', // Noah «2b» 23.12.2026: the lakes goal of Neuland; its page is `#/neuland?c=lakes`, which the robot of tippzahl.spec otherwise only finds by chance
     'f.weg',
     'f.race',
     'f.racecheck',

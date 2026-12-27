@@ -11,7 +11,7 @@
   // view: 'week' | 'plan' | 'plans' | 'list' | 'ana'
   let { view = 'week' } = $props();
   const inWeek = $derived(view === 'week' || view === 'plan' || view === 'plans');
-  const TOP = { week: '#/flow/training', list: '#/flow/training?view=list', ana: '#/flow/training?view=ana' };
+  const TOP = { week: '#/flow/training', list: '#/flow/alle', ana: '#/flow/training?view=ana' };
   const go = (h) => (location.hash = h);
 </script>
 

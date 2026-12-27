@@ -1,0 +1,167 @@
+// Bereich: Kurse und Bezahlen
+// «Kursblick» Depot wie bei der Bank (Noah «1c 2a 3abc 4a 5abcd» 27.12.2026): the transactions of a bank app are pasted as they are, each
+// bank name gets its symbol once, the positions stand in a table like the bank's, «Real profit» shows the profit after fees, the whole
+// picture has «What if I buy …», and «Your portfolio, looked at closer» shows the biggest position, the swing and the running costs.
+// Invented names and numbers; the price service is answered with invented series (kursblick-data.js).
+// KURS_SHOTS=<folder> saves the screenshots for the pull request.
+import { test, expect } from './clock.js';
+import { mkdirSync } from 'node:fs';
+import DE from '../../src/lib/i18n/de/index.js';
+import { answer, FIXTURE, titelAnswer } from './kursblick-data.js';
+
+const T = (en, vars) => {
+  const text = DE[en] ?? en.replace(/\|[a-z0-9]+$/, '');
+  return vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m) : text;
+};
+const SHOTS = process.env.KURS_SHOTS;
+
+const BANK = `Transaktionen
+-12'000.00 CHF
+60 × Muster Schweiz Fonds 100.00 CHF Kauf 4. Dezember 2026
+50 × Muster Welt Fonds ... 120.50 CHF
+Kauf
+3. Dezember 2026
+20 × Muster Schweiz Fonds 101.00 CHF Kauf 3. Dezember 2026
+20000.00 CHF Zahlung 2. Dezember 2026`;
+
+async function start(page, context) {
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.route('https://packgen-three.vercel.app/api/lake?action=kurse*', (route) => {
+    const id = new URL(route.request().url()).searchParams.get('id');
+    const body = FIXTURE[id] ? answer(id) : id?.startsWith('y:') ? titelAnswer(id) : null;
+    return body ? route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) }) : route.fulfill({ status: 404, body: '{}' });
+  });
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  return errors;
+}
+async function put(page, pairs) {
+  await page.evaluate((list) => new Promise((ok) => {
+    const rq = indexedDB.open('pack-generator');
+    rq.onsuccess = () => {
+      const tx = rq.result.transaction('settings', 'readwrite');
+      for (const [key, value] of list) tx.objectStore('settings').put({ key, value });
+      tx.oncomplete = () => { rq.result.close(); ok(); };
+    };
+  }), pairs);
+}
+async function frame(page, ...sels) {
+  if (!SHOTS) return;
+  await page.evaluate((list) => list.forEach((q) => document.querySelectorAll(q).forEach((el) => { el.style.outline = '3px solid #e8590c'; el.style.outlineOffset = '3px'; })), sels);
+}
+async function shot(page, info, name) {
+  if (!SHOTS) return;
+  mkdirSync(SHOTS, { recursive: true });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${SHOTS}/${name}-${info.project.name === 'desktop' ? '1440' : '390'}.png`, fullPage: true });
+}
+
+test('Kursblick Bank: Zeilen der Bank einfuegen, Tabelle, echter Gewinn, Was waere wenn, Depot genauer', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 2200 : 3600 });
+  await page.goto('./#/kurse');
+  await put(page, [['kurse.journal', { depots: [{ id: 'd1', name: 'Mein Depot', art: 'echt', eintraege: [] }] }]]);
+  await page.goto('./#/kurse/anlagen/depot');
+
+  // paste the bank text: three buys with their real days, a payment is skipped; each name asks for its symbol once
+  await page.locator('[data-liste-neu]').click();
+  const sheet = page.locator('[data-liste-sheet]');
+  await sheet.locator('[data-liste-text]').fill(BANK);
+  await expect(sheet.locator('[data-liste-stand]')).toContainText('3');
+  await expect(sheet.locator('[data-liste-save]')).toBeDisabled();
+  const felder = sheet.locator('[data-bank-symbol]');
+  await expect(felder).toHaveCount(2);
+  await felder.nth(0).fill('mfch.sw');
+  await expect(sheet.locator('[data-liste-save]')).toBeDisabled();
+  await felder.nth(1).fill('mfwt.sw');
+  await expect(sheet.locator('[data-liste-save]')).toBeEnabled();
+  await sheet.locator('[data-liste-save]').click();
+  await expect(sheet).toHaveCount(0);
+
+  // the journal has the three buys with their real days (no «Opening»)
+  const journal = page.locator('[data-journal]');
+  await expect(journal.locator('[data-eintrag]')).toHaveCount(3);
+  await expect(journal).not.toContainText(T('Opening'));
+
+  // the table like the bank's: two positions, the biggest value first, a tap on a heading explains the column
+  const tab = page.locator('[data-positionen]');
+  await expect(tab.locator('[data-position]')).toHaveCount(2);
+  await expect(tab.locator('[data-position="MFCH.SW"]')).toContainText('80');
+  await expect(tab.locator('[data-position="MFWT.SW"]')).toContainText('50');
+  await tab.locator('[data-spalte="schnitt"]').click();
+  await expect(tab.locator('[data-spalte-hilfe]')).toContainText(T('The average price you paid per piece, over all your buys. A sale keeps the average price of the pieces that stay.'));
+  await frame(page, '[data-positionen]');
+
+  // reading the same text again: the names are remembered (symbols filled in), nothing is written twice
+  await page.locator('[data-liste-neu]').click();
+  await sheet.locator('[data-liste-text]').fill(BANK);
+  await expect(felder.nth(0)).toHaveValue('MFCH.SW');
+  await expect(sheet.locator('[data-liste-save]')).toBeEnabled();
+  await sheet.locator('[data-liste-save]').click();
+  await expect(sheet.locator('[data-liste-fehler]')).toBeVisible();
+  await sheet.getByRole('button', { name: T('Cancel') }).click();
+  await expect(journal.locator('[data-eintrag]')).toHaveCount(3);
+
+  // real profit: without a fee table only the stamp duty is inside; with a table the brokerage counts, the stamp rate can be set per title
+  const echt = page.locator('[data-echt]');
+  await expect(echt.locator('[data-echt-summe]')).toContainText('CHF');
+  await expect(echt.locator('[data-echt-ohne-tabelle]')).toBeVisible();
+  const vorher = await echt.locator('[data-echt-verkauf]').innerText();
+  await put(page, [['kurse.gebuehren', { stufen: [{ bis: null, fix: 20, prozent: 0 }] }]]);
+  await page.reload();
+  await expect(echt.locator('[data-echt-ohne-tabelle]')).toHaveCount(0);
+  await expect(echt.locator('[data-echt-verkauf]')).not.toHaveText(vorher);
+  const mitTabelle = await echt.locator('[data-echt-verkauf]').innerText();
+  await echt.locator('[data-stempel] summary').click();
+  await echt.locator('[data-stempel-standard]').fill('0.075');
+  await echt.locator('[data-stempel-standard]').blur();
+  await expect(echt.locator('[data-echt-verkauf]')).not.toHaveText(mitTabelle);
+  await echt.locator('[data-stempel-standard]').fill('9');
+  await echt.locator('[data-stempel-standard]').blur();
+  await expect(echt.locator('[data-stempel-fehler]')).toBeVisible();
+  await frame(page, '[data-echt]');
+
+  // the whole picture with goals: what if I buy for 1000 francs in the world group
+  await put(page, [['kurse.verteilung', {
+    gruppen: [{ id: 'g1', name: 'Schweiz', ziel: 10 }, { id: 'g2', name: 'Welt', ziel: 80 }, { id: 'g3', name: 'Bargeld', ziel: 0 }],
+    spielraum: 5,
+    zuordnung: { 'MFCH.SW': 'g1', 'MFWT.SW': 'g2' },
+    hand: [{ id: 'h1', name: 'Konto', gruppe: 'g3', wert: 20000 }],
+  }]]);
+  await page.reload();
+  const ww = page.locator('[data-waswaere]');
+  await expect(ww).toBeVisible();
+  await ww.locator('[data-ww-gruppe]').selectOption('g2');
+  await ww.locator('[data-ww-aus]').selectOption('g3');
+  await expect(ww.locator('[data-ww-ziel]')).toBeVisible();
+  await ww.locator('[data-ww-ziel-nehmen]').click();
+  await expect(ww.locator('[data-ww-ergebnis]')).toBeVisible();
+  await expect(ww.locator('[data-ww-zeile="g2"]')).toContainText('%');
+  await ww.locator('[data-ww-betrag]').fill('x');
+  await expect(ww.locator('[data-ww-fehler]')).toBeVisible();
+  await ww.locator('[data-ww-betrag]').fill('1000');
+  await expect(ww.locator('[data-ww-ergebnis]')).toBeVisible();
+  await frame(page, '[data-waswaere]');
+
+  // the portfolio looked at closer: the biggest position, the swing, the running costs of the funds
+  const da = page.locator('[data-analyse]');
+  await expect(da.locator('[data-da-gross]')).toContainText('%');
+  await expect(da.locator('[data-da-waehrung]')).toContainText('CHF');
+  await expect(da.locator('[data-da-schwankung]')).toBeVisible();
+  await expect(da.locator('[data-da-ter-leer]')).toBeVisible();
+  await da.locator('[data-ter] summary').click();
+  await da.locator('[data-ter-titel="MFCH.SW"]').fill('0,2');
+  await da.locator('[data-ter-titel="MFCH.SW"]').blur();
+  await expect(da.locator('[data-da-ter]')).toContainText('20');
+  await frame(page, '[data-analyse]');
+  await shot(page, info, 'kursblick-bank');
+
+  // nothing runs off the side on a small phone
+  const size = page.viewportSize();
+  for (const w of [320, 390]) {
+    await page.setViewportSize({ width: w, height: size.height });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+  expect(errors).toEqual([]);
+});

@@ -11,6 +11,8 @@
   import { liveQuery } from 'dexie';
   import { db } from '../../lib/db.js';
   import PageHead from '../../lib/ui/PageHead.svelte';
+  import ItemMenu from '../../lib/ui/ItemMenu.svelte';
+  import { notDoneDay } from '../../lib/flow/nichtgemacht.js';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import { flowQuery, seedIfNeeded } from '../../lib/flow/data.svelte.js';
@@ -137,7 +139,8 @@
               <div class="evs">
                 {#each d.items as x (`${x.kind}:${x.actId}:${x.time ?? ''}`)}
                   {#if x.kind === 'done'}
-                    <span class="ev done" data-done={x.actId}>{doneText(x)}</span>
+                    <!-- «Nicht gemacht» (Noah 23.12.2026 «2a»): the ⋯ of a done chip takes the ticks of that sport on that day back -->
+                    <ItemMenu name={name(x.actId)} verbs={{ notdone: () => notDoneDay(x.actId, d.day, { act: actOf.get(x.actId) }) }}><span class="ev done" data-done={x.actId}>{doneText(x)}</span></ItemMenu>
                   {:else if x.kind === 'fix'}
                     <span class="ev fix" data-fix={x.actId}><Clock size={16} aria-hidden="true" />{name(x.actId)} {x.time}</span>
                   {:else if x.kind === 'plan'}

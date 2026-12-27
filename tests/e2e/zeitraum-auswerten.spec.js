@@ -37,7 +37,7 @@ test('ZR-1 the week is the start; Month pages back with ‹ ›; the list follow
   const bar = page.locator('[data-period-bar]');
   await expect(bar.getByRole('button', { name: T('Week|period'), exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-period-next]')).toBeDisabled();
-  await expect(await listTitle(page)).toHaveText(T('Last 7 days'));
+  await expect(await listTitle(page)).toHaveText(T('This week so far'));
   await pick(page, T('Month|period'));
   await expect(page.locator('[data-period-label]')).toHaveText('Oktober 2026');
   await expect(await listTitle(page)).toHaveText('Oktober 2026');
@@ -51,7 +51,7 @@ test('ZR-1 the week is the start; Month pages back with ‹ ›; the list follow
   await pick(page, T('Year|period'));
   await expect(page.locator('[data-period-label]')).toHaveText('2026');
   await pick(page, T('Week|period'));
-  await expect(await listTitle(page)).toHaveText(T('Last 7 days'));
+  await expect(await listTitle(page)).toHaveText(T('This week so far'));
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 

@@ -35,4 +35,6 @@ export default {
   'Favourite shows': 'Favoriten-Sendungen',
   'Play here': 'Hier abspielen',
   'Where you stopped last time. Play goes on from here.': 'Hier hast du zuletzt aufgehört. «Abspielen» macht genau hier weiter.',
+  'Your last station. Play tunes in again, live.': 'Dein letzter Sender. «Abspielen» schaltet ihn wieder live ein.',
+  'Your last calm sound. Play starts it again.': 'Dein letzter Klang. «Abspielen» startet ihn wieder.',
 };

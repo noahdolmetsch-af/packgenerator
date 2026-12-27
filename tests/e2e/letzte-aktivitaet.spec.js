@@ -88,7 +88,7 @@ test('Heute: the last activity stands at the top, with its numbers, its zones an
   // it is the first block under the greeting (above «Frage des Moments» and «Heute abhaken»)
   expect(await card.evaluate((el) => el.previousElementSibling?.classList.contains('ghead'))).toBe(true);
   await shot(page, info, 'heute-karte');
-  await expect(card.locator('[data-letzte-list]')).toHaveAttribute('href', '#/flow/training?view=list');
+  await expect(card.locator('[data-letzte-list]')).toHaveAttribute('href', '#/flow/alle');
   await card.locator('[data-letzte-main]').click();
   await expect(page).toHaveURL(/#\/flow\/training\/a\/3001/);
   await expect(page.locator('[data-section="values"]')).toBeVisible();
@@ -111,7 +111,7 @@ test('A sport that was only ticked is the last activity too, and the list holds 
   await shot(page, info, 'heute-abgehakt');
   await card.locator('[data-letzte-main]').click();
   await expect(page).toHaveURL(/#\/flow\/geschafft\?e=test_gym_today/);
-  await page.goto('./#/flow/training?view=list');
+  await page.goto('./#/flow/alle');
   const row = page.locator('[data-activity="test_gym_today"]');
   await expect(row).toContainText('Gym');
   await expect(row).toContainText('Abgehakt');

@@ -7,7 +7,8 @@
    * steps: [{ label, href }] (every step before the page, already fitted), here: the page's own name or '', cls: the class the heads
    * always had (pcrumbs, crumbs, crumb, pathline: tests and styles know them), label: the aria-label of the line,
    * back: { href, label } = «‹ Back to Heute» (Aktiv: the page you came from).
-   * On a phone the line stays ONE line (a long step shortens with «…»), so the title starts higher (F3).
+   * On a phone the line stays ONE line (a long step shortens with «…»), so the title starts higher (F3). The step just before the
+   * page itself (often a long trip name) gives way first: the place at the front and the page's own word stay whole (impeccable Touren 24.12.2026).
    */
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
@@ -16,7 +17,8 @@
   import { verbunden, pfadZeigt } from './verbindung.svelte.js';
 
   let { steps = [], here = '', cls = '', label = '', back = null, ...rest } = $props();
-  // «Wo bin ich, wie hängt es zusammen?» (Noah «1-5a» 07.12.2026): on a Touren page the right half of the line says what it goes with
+  // «Wo bin ich, wie hängt es zusammen?» (Noah «1-5a» 07.12.2026): on a Touren page the list of what it goes with is known here; since 24.12.2026
+  // (Noah «1a», Impeccable-Test «Touren») it is not drawn above the title but stands in the «?» window (nav/Verbindung.svelte)
   const route = $derived(helpHere.route || (typeof location !== 'undefined' ? location.hash : ''));
   const related = $derived(steps.length || back ? ohneWeg(verbindungOf(route), [...steps, ...(back ? [back] : [])]) : []);
   const drawn = $derived(steps.length > 0 || !!back);
@@ -30,8 +32,12 @@
   $effect(() => {
     if (!related.length) return;
     verbunden.hash = route;
+    verbunden.list = related;
     return () => {
-      if (verbunden.hash === route) verbunden.hash = '';
+      if (verbunden.hash === route) {
+        verbunden.hash = '';
+        verbunden.list = [];
+      }
     };
   });
 </script>
@@ -40,10 +46,9 @@
   <nav class="pz {cls}" aria-label={label || t('Path')} data-pfadzeile {...rest}>
     {#if back}<a class="back" href={back.href} data-crumb-back title={t('Back to {place}', { place: back.label })}><ChevronLeft size={14} aria-hidden="true" /><span>{t('Back to {place}', { place: back.label })}</span></a>{#if steps.length || here}<ChevronRight class="sep psep" size={14} aria-hidden="true" />{/if}{/if}
     {#each steps as c, n (n)}
-      <a class:first={n === 0 && !back} href={c.href} title={c.label}>{#if n === 0 && !back}<ChevronLeft size={14} aria-hidden="true" />{/if}<span>{c.label}</span></a>{#if here || n < steps.length - 1}<ChevronRight class="sep psep" size={14} aria-hidden="true" />{/if}
+      <a class:first={n === 0 && !back} class:mid={n > 0 && n === steps.length - 1 && !!here} href={c.href} title={c.label}>{#if n === 0 && !back}<ChevronLeft size={14} aria-hidden="true" />{/if}<span>{c.label}</span></a>{#if here || n < steps.length - 1}<ChevronRight class="sep psep" size={14} aria-hidden="true" />{/if}
     {/each}
     {#if here}<span class="here" aria-current="page" title={here}>{here}</span>{/if}
-    {#if related.length}<span class="rel" data-verbindung><span class="rel-t">{t('Goes with|path')}</span>{#each related as r, n (r.href)}{n ? ', ' : ' '}<a href={r.href}>{t(r.label)}</a>{/each}</span>{/if}
   </nav>
 {/if}
 
@@ -77,28 +82,25 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  /* a long middle step (a trip name) shortens first; «Touren» and the page's own word keep their room (a page title may take 45 %, the first step 40 %) */
+  .pz:has(.mid) a.first,
+  .pz:has(.mid) .here {
+    flex-shrink: 0;
+  }
+  /* the two never take more than 85 % of the line together, so the long middle step can shrink to nothing and the line still fits
+     (a bike with a long name on a bag setup page was 15 px too wide with 60 % for the page's own word alone) */
+  .pz:has(.mid) a.first {
+    max-width: 40%;
+  }
+  .pz:has(.mid) .here {
+    max-width: 45%;
+  }
   .pz a > span,
   .here {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  /* the right half: what the page goes with; on a narrow screen it wraps under the path, still inside the one line */
-  .pz:has(.rel) {
-    flex-wrap: wrap;
-  }
-  .rel {
-    flex: 0 1 auto;
-    margin-left: 8px;
-    min-width: 0;
-    color: var(--ink-3);
-  }
-  .rel a {
-    display: inline;
-    color: var(--ink-2);
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
   .back {
     color: var(--ink);

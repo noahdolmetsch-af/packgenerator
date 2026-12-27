@@ -11,6 +11,7 @@ import { topicName } from '../review/topicname.js';
 /** The kinds this file adds to `KIND` (search.js): name (English key) and how many rows show before «N more». */
 export const MORE_KIND = {
   ride: { name: 'Rides', max: 4 },
+  tick: { name: 'Ticks', max: 3 }, // «Notiz zu jedem Haken» (Noah 23.12.2026 «2d»): a tick is found by the words of its note
   place: { name: 'Places', max: 3 },
   learning: { name: 'Learnings', max: 3 },
   care: { name: 'Bike care', max: 3 },
@@ -29,13 +30,18 @@ const SETTINGS = FEATURES.filter((f) => String(f.href ?? '').startsWith('#/me'))
  * data: what loadMore returned (missing = nothing yet). Health: nothing here.
  */
 export function moreGroups(hit, data = {}) {
-  const { rides = [], places = [], learnings = [], visits = [], sessions = [], tasks = [] } = data;
+  const { rides = [], ticks = [], places = [], learnings = [], visits = [], sessions = [], tasks = [] } = data;
   const byDay = (a, b) => String(b.sub?.day ?? b.day ?? '').localeCompare(String(a.sub?.day ?? a.day ?? ''));
   return {
     ride: rides
-      .filter((r) => hit(r.name, r.day, r.bike, r.gear, r.src, r.kind))
+      .filter((r) => hit(r.name, r.day, r.bike, r.gear, r.src, r.kind, r.note))
       .sort(byDay)
       .map((r) => ({ id: r.id, title: r.name || t('Ride'), sub: [day(r.day), r.km ? `${num(r.km)} km` : '', r.bike, r.src === 'Strava' ? 'Strava' : ''].filter(Boolean).join(' · '), href: '#/trips/rides' })),
+    // a tick whose NOTE has the words (the name of the activity helps, but a tick without a note is not a hit): the page «Geschafft» of that tick
+    tick: ticks
+      .filter((x) => x.note && hit(x.note, x.name))
+      .sort(byDay)
+      .map((x) => ({ weak: !hit(x.name), id: x.id, title: x.name || t('Activity'), sub: [day(x.day), x.note.length > 70 ? `${x.note.slice(0, 67)}…` : x.note].filter(Boolean).join(' · '), href: `#/flow/geschafft?e=${encodeURIComponent(x.id)}` })),
     place: places.filter((p) => hit(p.name)).map((p) => ({ id: p.id, title: p.name, sub: p.ele ? `${num(p.ele)} m` : '', href: '#/flow/gipfelbuch' })),
     learning: learnings.filter((l) => hit(l.topic, l.topic ? topicName(l.topic) : '', l.rule, l.action)).map((l) => ({ id: l.id, title: [l.rule, l.action].filter(Boolean).join(' · ').slice(0, 80) || (l.topic ? topicName(l.topic) : ''), sub: l.topic ? topicName(l.topic) : '', href: '#/debrief/learnings' })),
     care: visits

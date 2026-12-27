@@ -39,7 +39,16 @@ function geo(url) {
   let total = 0;
   const coords = [];
   way.forEach((p, i) => {
-    if (i) total += km(way[i - 1], p);
+    if (i) {
+      // a hill on every leg: a point every 200 m, 250 m up and down over the leg (so the round has climbs to count)
+      const a = way[i - 1];
+      const steps = Math.max(2, Math.round(km(a, p) / 0.2));
+      for (let k = 1; k < steps; k++) {
+        const f = k / steps;
+        coords.push([a.lon + (p.lon - a.lon) * f, a.lat + (p.lat - a.lat) * f, 520 + (i % 2) * 60 + i * 5 + Math.round(250 * Math.sin(Math.PI * f))]);
+      }
+      total += km(a, p);
+    }
     coords.push([p.lon, p.lat, 520 + (i % 2) * 60 + i * 5]);
   });
   const dist = Math.round(total * 1000);
@@ -187,6 +196,9 @@ test('Runde für mich: drei Runden bauen, Wald zählen, GPX speichern, Tour plan
   await expect(first).toContainText(T('Type of way: field and forest {track} % · surface: asphalt {paved} %', { track: '100', paved: '0' }));
   await expect(first.locator('[data-rb-wald]')).toContainText('%', { timeout: 60_000 });
   await expect(first.locator('[data-rb-wald]')).toContainText(T('Forest and forest edge: roughly {pct} %', { pct: '100' }));
+  // the climbs of the round, from the heights of the line (Noah 23.12.2026)
+  await expect(first.locator('[data-rb-climbs]')).toContainText(/längster .+ km, steilster .+ %/);
+  await expect(first.locator('[data-rb-climbs]')).toContainText(/\d+ (Anstieg|Anstiege)/);
   await expect(first.locator('[data-rb-line]').first()).toBeVisible();
   await expect(first.locator('[data-rb-places]')).toBeVisible({ timeout: 60_000 });
   await expect(cards.nth(1).locator('[data-rb-wald]')).toContainText('%', { timeout: 60_000 });
@@ -208,6 +220,30 @@ test('Runde für mich: drei Runden bauen, Wald zählen, GPX speichern, Tour plan
   await expect(win).toBeHidden();
   await expect(page.getByText(T('Round for me')).first()).toBeVisible();
 
+  expect(errors).toEqual([]);
+});
+
+test('Runde fuer mich: planen und die Route wie einen Vorschlag ansehen', async ({ page, context }, info) => {
+  test.setTimeout(150_000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const seen = { router: [], overpass: [] };
+  await load(page, context, info, seen);
+  await page.goto('./#/trips/vorschlaege');
+  await settle(page, { sameTrips: false });
+  await page.locator('[data-vs-round]').click();
+  const win = page.locator('[data-surprise]');
+  await win.locator('[data-rb-go]').click();
+  await expect(win.locator('[data-rb-result]')).toBeVisible({ timeout: 100_000 });
+  const cards = win.locator('[data-rb-card]');
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(2);
+  // «Plan and see the route» makes the trip and opens its route page, with the figures of a tour suggestion
+  await shot(page, 'B1-knopf', { el: cards.first().locator('[data-rb-route]'), frame: cards.first() });
+  await cards.first().locator('[data-rb-route]').click();
+  await expect(win).toBeHidden();
+  await expect(page).toHaveURL(/#\/trips\/vorschlaege\/own-/);
+  await expect(page.locator('[data-vs-facts]')).toBeVisible({ timeout: 30_000 });
+  await shot(page, 'B2-route');
   expect(errors).toEqual([]);
 });
 
@@ -250,6 +286,31 @@ test('Runde fuer mich: Mountainbike und Gipfel als Ziel', async ({ page, context
   expect(seen.router.every((u) => u.includes('profile=mtb'))).toBe(true);
   await expect(cards.first().locator('h3')).toContainText(new RegExp(`${T('Peak {name}, {m} m', { name: 'Hochfluh', m: 'XX' }).replace('XX', '1.?510')}`));
   await shot(page, 'M2-karten', { el: cards.first(), frame: win.locator('[data-rb-result]') });
+  expect(errors).toEqual([]);
+});
+
+test('Runde fuer mich: Rennvelo fragt schnelle Strassen und zeigt den Belag', async ({ page, context }, info) => {
+  test.setTimeout(150_000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const seen = { router: [], overpass: [] };
+  await load(page, context, info, seen);
+  await page.goto('./#/trips/vorschlaege');
+  await settle(page, { sameTrips: false });
+  await page.locator('[data-vs-round]').click();
+  const win = page.locator('[data-surprise]');
+  await win.locator('[data-rb-ride="fastbike"]').click();
+  await expect(win.locator('[data-rb-ride="fastbike"]')).toHaveAttribute('aria-pressed', 'true');
+  await shot(page, 'W1-wahl', { frame: win.locator('[data-rb-ride]').first().locator('xpath=../..') });
+  await win.locator('[data-rb-go]').click();
+  await expect(win.locator('[data-rb-result]')).toBeVisible({ timeout: 100_000 });
+  const cards = win.locator('[data-rb-card]');
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(2);
+  // the router was asked for the road bike profile; the card names the asphalt and has no forest line
+  expect(seen.router.every((u) => u.includes('profile=fastbike'))).toBe(true);
+  await expect(cards.first().locator('[data-rb-belag]')).toContainText(/Belag: asphaltiert \d+ %/);
+  await expect(cards.first().locator('[data-rb-wald]')).toHaveCount(0);
+  await shot(page, 'W2-karte', { el: cards.first(), frame: cards.first().locator('[data-rb-belag]') });
   expect(errors).toEqual([]);
 });
 

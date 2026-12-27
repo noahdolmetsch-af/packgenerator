@@ -12,10 +12,13 @@ Alle Daten liegen in der App (offline, keine Kosten, kein Dienst mit Schlüssel)
 | `huts.js` | SAC-Hütten und weitere Berghütten in der Schweiz | eigene Zusammenstellung, Koordinaten gerundet | frei, ohne fremde Rechte |
 | `peaks.js` | Gipfel ab 3000 m in der Schweiz, alle Viertausender | eigene Zusammenstellung, Koordinaten gerundet | frei, ohne fremde Rechte |
 | `lakes-points.js` | kleinere Seen (Mitte und ungefährer Radius) | eigene Zusammenstellung, Koordinaten gerundet | frei, ohne fremde Rechte |
+| `lakes-osm.js` | rund 1060 benannte Seen, Stauseen und Weiher der Schweiz (Mitte, ungefährer Radius, Kanton, Höhe, «klein»-Marke) | © OpenStreetMap-Mitwirkende (Overpass-Server von OSM Schweiz); Höhen ohne `ele`-Angabe vom Höhendienst von swisstopo | ODbL: Quellenangabe «© OpenStreetMap-Mitwirkende» |
 
 ## Erzeugen
 
 `scripts/neuland/build.mjs` macht aus den beiden npm-Paketen die Dateien `cantons.js`, `municipalities.js`, `lakes-shapes.js` und `countries.js` (Bögen vereinfacht, Ganzzahlen, Delta-Kodierung). Die Pakete kommen nur für das Skript in einen Notizordner (`npm pack swiss-maps@4.7.0 world-atlas@2.0.2`), nie in `package.json`.
+
+`scripts/neuland/build-seen.mjs <Notizordner>` macht `lakes-osm.js` (Noah «1a» 23.12.2026): fragt die benannten Seen (`natural=water`, `water=lake` oder `reservoir`, oder ein Name mit See, Lac, Lago, Lai, Lej, Weiher), lässt Becken und Tanks weg, fasst Teile eines Sees zusammen, lässt weg, was die 22 Umrisse und die 39 Hand-Orte schon haben, und schreibt Mitte, Radius (aus dem Kasten des Sees), Kanton, Höhe und die Marke «klein» (unter 0,1 km², nicht in Wikipedia). Die Rohdaten bleiben im Notizordner, nicht im Repo. Ids: `lo-` + OpenStreetMap-Nummer, so bleiben sie gleich, wenn sich ein Name ändert.
 
 ## Eigene Zusammenstellung
 

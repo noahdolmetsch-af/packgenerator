@@ -38,7 +38,7 @@ async function open(page, context, { server = 'ok', reply = null, data = rows } 
   await page.goto('./#/flow');
   await ready(page);
   await put(page, data());
-  await page.goto('./#/flow/training?view=list');
+  await page.goto('./#/flow/alle');
   await page.reload();
   await ready(page);
   return { asked, errors };
@@ -97,7 +97,7 @@ test('Fitbit workout: an address without a workout says so and leads back to the
   await page.goto('./#/flow/training/w/2026-01-01%7C10%3A00%7CWEIGHTS');
   await ready(page);
   await expect(page.getByText('Diese Einheit ist nicht (mehr) hier.')).toBeVisible();
-  await expect(page.locator('a[href="#/flow/training?view=list"]').last()).toBeVisible();
+  await expect(page.locator('a[href="#/flow/alle"]').last()).toBeVisible();
 });
 
 test('Fitbit workout: «Wie war\'s?» shows no «0 km» and its name opens the page with the pulse', async ({ page, context }) => {

@@ -18,6 +18,7 @@
   import GuideSheet from '../ui/GuideSheet.svelte';
   import SeitenInhaltListe from '../ui/SeitenInhaltListe.svelte';
   import GehoertDazu from '../know/GehoertDazu.svelte';
+  import Verbindung from './Verbindung.svelte';
   import VorschlagZeile from '../inspiration/VorschlagZeile.svelte';
   import HierGeaendert from '../know/HierGeaendert.svelte';
   import { changedHere } from '../know/hiergeaendert.js';
@@ -111,6 +112,7 @@
         {/each}
       </ul>
     {/if}
+    <Verbindung {hash} onpick={close} />
     <GehoertDazu {hash} onpick={close} />
     <VorschlagZeile {hash} onpick={close} />
     <HierGeaendert rows={changed} prOf={all?.prOf} newest={all?.WHATS_NEW?.[0]?.version} onpick={close} />

@@ -13,7 +13,7 @@
   import { call } from '../../health.js';
   import { tiefOf } from '../pulstief.js';
   import { readRows, withLow, overview, dropOf, dropBins, restingCompare, pendingSessions, loadMissing, autoEnsure, MAX_PER_RUN } from '../medpuls.js';
-  import { dropFactors, bestFactor, usualDrop, belowResting, tiefCourse, holdByExercise } from '../medpulsmuster.js';
+  import { dropFactors, bestFactor, usualDrop, belowResting, tiefCourse, holdByExercise, longerDrop } from '../medpulsmuster.js';
   import { WORD } from '../../auswerten/normal.js';
   import { guidedOf } from '../../ruhe/gefuehrt.js';
   import { tplName, artName, moodLabel } from './words.js';
@@ -43,6 +43,7 @@
   const rest = $derived(restingCompare(health, days, from, today, 5, (d) => addDays(d, -1)));
   // «Was dir guttut» (Noah 21.12.2026 «3a»): what goes with a big fall of the pulse, your usual fall, and the lowest pulse against the resting pulse of the watch
   const top = $derived(bestFactor(dropFactors({ rows, sessions, health })));
+  const longer = $derived(longerDrop({ rows, sessions }));
   const lastDrop = $derived(list.length ? dropOf(list.at(-1)) : null);
   const usual = $derived(usualDrop(rows, today, lastDrop));
   const below = $derived(belowResting(rows, health));
@@ -183,13 +184,21 @@
     </div>
   {/if}
 
-  {#if top || usual || below}
+  {#if top || usual || below || longer}
     <div class="card pad" data-med-puls-guttut>
       <h3 class="h">{t('What helps your pulse fall')}</h3>
       {#if top}
         <p class="hint" data-med-puls-faktor={top.factor}>{t('Biggest difference: {factor}. Average drop of the lowest pulse below the average before the start; only groups with at least 3 sessions.', { factor: t(FACTOR[top.factor]) })}</p>
         <ul class="bins">
           {#each top.bins as b (b.id)}<li><span>{binName(top.factor, b.id)}</span><b class="num">{signed(-b.drop)}</b><small>{tn(b.n, '{n} session', '{n} sessions')}</small></li>{/each}
+        </ul>
+      {/if}
+      {#if longer}
+        <!-- «Länger gesessen» (Noah 23.12.2026 «2c»): the drop in sessions where you sat on after the gong, against the others -->
+        <p class="hint" data-med-puls-laenger>{t('Sat on after the gong or not: average drop of the lowest pulse below the average before the start; only with at least 3 sessions in each group.')}</p>
+        <ul class="bins">
+          <li><span>{t('Sat on after the gong')}</span><b class="num">{signed(-longer.yes.drop)}</b><small>{tn(longer.yes.n, '{n} session', '{n} sessions')}</small></li>
+          <li><span>{t('As planned')}</span><b class="num">{signed(-longer.no.drop)}</b><small>{tn(longer.no.n, '{n} session', '{n} sessions')}</small></li>
         </ul>
       {/if}
       {#if usual}<p class="sum usu" data-med-puls-ueblich><b>{t('Pulse drop|usual')}</b> {t(WORD.range, { lo: one(usual.q1), hi: one(usual.q3) })} {t(WORD.days, { n: usual.n })}</p>{/if}

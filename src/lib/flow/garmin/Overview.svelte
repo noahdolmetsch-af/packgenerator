@@ -161,7 +161,7 @@
 {/if}
 
 {#if tail}
-<Sec id="km-h" title={asWeek ? t('Last 7 days') : range.title} sub={asWeek ? t('compared with your usual week') : ''}>
+<Sec id="km-h" title={asWeek ? t('This week so far') : range.title} sub={asWeek ? t('compared with your usual week') : ''}>
   {#if asWeek || week.kinds.length || tickList.length || week.rhr != null || week.kcal != null}
   <ul class="card l7" data-last7>
     {#each week.kinds as k (k.kind)}
@@ -192,7 +192,7 @@
 {#if top}{@render lead?.()}{/if}
 {#if phone.matches}
   <div class="card ovfold" data-ov-fold>
-    <FoldRow icon={LayoutGrid} label={asWeek ? t('Overview and last 7 days') : t('Overview and period')} summary={foldSum} bind:open={more}>{@render body()}</FoldRow>
+    <FoldRow icon={LayoutGrid} label={asWeek ? t('Overview and this week') : t('Overview and period')} summary={foldSum} bind:open={more}>{@render body()}</FoldRow>
   </div>
   {@render children?.()}
 {:else}

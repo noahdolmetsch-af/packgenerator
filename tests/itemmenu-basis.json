@@ -322,7 +322,6 @@
   "src/pages/WochePlanen.svelte",
   "src/pages/Wohl.svelte",
   "src/pages/analyse/Ansichten.svelte",
-  "src/pages/flow/Geschafft.svelte",
   "src/pages/flow/Ideas.svelte",
   "src/pages/flow/Stats.svelte",
   "src/pages/flow/TrainingPlans.svelte",

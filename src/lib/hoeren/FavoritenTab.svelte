@@ -1,7 +1,7 @@
 <script>
   /**
    * «Favoriten» on Hören (Noah 20.12.2026 «zudem müssen wir einen Ort schaffen, an dem die Favoriten landen»): everything you starred or kept
-   * in Hören in one place, by kind: episodes saved for later, the newest of your favourite shows, audiobooks, stations, videos and exercises.
+   * in Hören in one place, by kind: episodes saved for later, the newest of your favourite shows, audiobooks, stations, videos, films and exercises.
    * Each group shows only when it has something; each row plays from here (a video and an exercise open their tab and start there).
    * Taking one out goes through its star or its «…» › Delete, with Undo. The lists stay in the setting `hoeren` (favoriten.js).
    * st: the state of Hören; onput(next): saves it; rows: the episode rows of the page (snippet); saved, favEps: the episodes; loading: the
@@ -23,6 +23,7 @@
   import { favBooks } from './regal.js';
   import { withStation, startStation } from './radio.js';
   import { withoutVideo } from './videos.js';
+  import { withoutFilm, filmHref } from './meinefilme.js';
   import { exerciseOf, PLAY_PARAM } from './uebungen.js';
   import { favCounts, withExFav, watchHref } from './favoriten.js';
   import { withFav } from './hoeren.js';
@@ -52,7 +53,7 @@
     <Empty
       icon={Star}
       title={t('Your favourites land here')}
-      text={t('Tap ☆ at an episode, an audiobook, a station or an exercise, or keep a video: it lands here, all in one place.')}
+      text={t('Tap ☆ at an episode, an audiobook, a station or an exercise, or keep a video or a film: it lands here, all in one place.')}
       action={{ label: t('To the podcasts'), href: '#/hoeren' }}
       action2={{ label: t('To the audiobooks'), href: '#/hoeren?tab=buecher' }}
     />
@@ -135,6 +136,18 @@
           <ul class="card slist">
             {#each st.videos as v (v.id)}
               <VideoRow {v} yt show={t('Plays in the tab Videos')} onwatch={() => (location.hash = watchHref(v.id))} verbs={{ remove: () => change(withoutVideo(st, v.id), gone(v.title)) }} />
+            {/each}
+          </ul>
+        </Section>
+      </div>
+    {/if}
+
+    {#if counts.films}
+      <div data-favs-group="films">
+        <Section title={t('Films')} sub={tn(counts.films, '{n} film', '{n} films')}>
+          <ul class="card slist">
+            {#each st.films as f (f.id)}
+              <VideoRow v={f} show={t('Plays in the tab Videos, under Free films')} onwatch={() => (location.hash = filmHref(f.id))} verbs={{ remove: () => change(withoutFilm(st, f.id), gone(f.title)) }} />
             {/each}
           </ul>
         </Section>

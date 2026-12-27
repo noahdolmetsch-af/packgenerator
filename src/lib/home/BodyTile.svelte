@@ -33,6 +33,9 @@
   import { t, tn, locale } from '../i18n.svelte.js';
   import { outdoorActs } from '../outdoorquelle.js';
   import { heute } from './heute/kontext.js';
+  import { abgeschlossenQ } from '../flow/abgeschlossen-lesen.js';
+  import { hardHint } from '../antworten/wiewars.js';
+  import { mondayOf } from '../training.js';
 
   let { today } = $props();
 
@@ -71,11 +74,14 @@
   const recq = $derived(liveQuery(() => loadRecoveryHint(db, today)));
   // «Neue Bestwerte» (Noah 13.12.2026): today's resting pulse or HFV is the best for a long time (auswerten/bestwert.js)
   const bestq = $derived(liveQuery(() => loadBestHint(db, today)));
+  // «Wie war's?» (Noah «3b» 23.12.2026): the sessions of this week with their word, from the one list of all activities; three hard ones make the line (wiewars.js)
+  const weekq = $derived(abgeschlossenQ(mondayOf(today)));
+  const hardH = $derived(hardHint($weekq ?? [], today));
   const spark = $derived(hfvSpark($hq ?? [], today, { min: cleanHfv($setq?.[4]?.value).min }));
   // all hints of today in their fixed order (Noah «4a»); the first is the line, the others wait behind «+ n more» (Noah «3b»)
   const hints = $derived(
     $setq
-      ? bodyHints({ hfv: $hfvq ?? null, recovery: $recq ?? null, best: $bestq ?? null, health: $hq ?? [], today, marked: markedDays($setq[0]?.value), settings: cleanSettings($setq[1]?.value), rec: od?.rec, activities: od?.acts ?? [], place: $setq[2]?.value ?? null, now: new Date(minute), no: nq })
+      ? bodyHints({ hfv: $hfvq ?? null, recovery: $recq ?? null, best: $bestq ?? null, hard: hardH, health: $hq ?? [], today, marked: markedDays($setq[0]?.value), settings: cleanSettings($setq[1]?.value), rec: od?.rec, activities: od?.acts ?? [], place: $setq[2]?.value ?? null, now: new Date(minute), no: nq })
       : [],
   );
   const hint = $derived(hints[0] ?? null);
@@ -98,9 +104,10 @@
     if (h.kind === 'best') return bestSentence(h, today, { long: false });
     if (h.kind === 'pulse') return tn(h.n, 'Your resting pulse has been {above} beats above your usual for {n} day.', 'Your resting pulse has been {above} beats above your usual for {n} days.', { above: h.above });
     if (h.kind === 'load') return t(h.dir > 0 ? 'Active zone minutes of the last 7 days: {a}, {pct} % more than a week on average in the 4 weeks before ({b}).' : 'Active zone minutes of the last 7 days: {a}, {pct} % fewer than a week on average in the 4 weeks before ({b}).', { a: h.recent, pct: h.pct, b: h.base });
+    if (h.kind === 'hard') return t('This week (Monday to today) you called {n} sessions «hard».', { n: h.n });
     return h.latest ? t('Daylight until {set}. To get the {n} outdoor minutes still missing, start by {latest}.', { set: h.set, n: h.missing, latest: h.latest }) : t('Daylight until {set}. It gets short for the {n} outdoor minutes still missing.', { set: h.set, n: h.missing });
   };
-  const HINT_GO = { recovery: '#/flow/form', hfv: '#/flow/form', best: '#/flow/form', pulse: '#/flow/form', load: '#/flow/stats/azm', light: '#/flow' };
+  const HINT_GO = { recovery: '#/flow/form', hfv: '#/flow/form', best: '#/flow/form', pulse: '#/flow/form', load: '#/flow/stats/azm', light: '#/flow', hard: '#/auswerten/woche' };
   const hintNo = (h) => putSetting(db, NO_KEY, { ...nq, [h.kind]: today });
   // today's level from Form und Erholung (the same answer as on Aktiv); the big calculation loads only now, not at the start
   let formLevel = $state(null);

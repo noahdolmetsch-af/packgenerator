@@ -17,6 +17,7 @@ import { booksOf } from './buecher.js';
 import { bookmarksOf } from './schlaf.js';
 import { videosOf } from './videos.js';
 import { exfavsOf } from './favoriten.js';
+import { filmsOf } from './meinefilme.js';
 import { breathsOf } from './atem.js';
 
 export const HOEREN_KEY = 'hoeren';
@@ -151,7 +152,7 @@ export function stateOf(raw, tr = (s) => s) {
     const id = String(x?.id ?? '');
     if (/^\d{3,}$/.test(id) && !favs.some((f) => f.id === id)) favs.push({ id, name: String(x?.name ?? '').slice(0, 100) });
   }
-  return { shelves, marks, favs: favs.slice(0, 100), off: !!raw?.off, ...linksOf(raw), ...stationsOf(raw), ...booksOf(raw), ...videosOf(raw), ...exfavsOf(raw), ...breathsOf(raw), ...bookmarksOf(raw) };
+  return { shelves, marks, favs: favs.slice(0, 100), off: !!raw?.off, ...linksOf(raw), ...stationsOf(raw), ...booksOf(raw), ...videosOf(raw), ...exfavsOf(raw), ...filmsOf(raw), ...breathsOf(raw), ...bookmarksOf(raw) };
 }
 
 /** Every show number of all topics, once (one lookup asks for all of them). */

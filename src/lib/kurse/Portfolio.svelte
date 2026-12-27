@@ -26,12 +26,17 @@
   import KopieSheet from './KopieSheet.svelte';
   import DepotVergleich from './DepotVergleich.svelte';
   import Kosten from './Kosten.svelte';
+  import BankTabelle from './BankTabelle.svelte';
+  import EchterGewinn from './EchterGewinn.svelte';
+  import DepotAnalyse from './DepotAnalyse.svelte';
+  import { GEBUEHREN_KEY, liesGebuehren } from './kosten.js';
   import WunschIndex from './WunschIndex.svelte';
   import DepotIndex from './DepotIndex.svelte';
   import Tagebuch from './Tagebuch.svelte';
   import { wunschDepot } from './wunsch.js';
   import Verteilung from './Verteilung.svelte';
   import { meldung } from './meldungen.js';
+  import { BANKNAME_KEY, leseBank, liesNamen, merkeNamen, alsListe } from './bank.js';
   import { BESTAND_KEY, lies as liesBestand } from './bestand.js';
   import {
     JOURNAL_KEY, GOLD, lies, neuesDepot, aendereDepot, loescheDepot, schiebeDepot, neuerEintrag, aendereEintrag, loescheEintrag, geordnet, rechne, kasse as kasseVon, kopiereDepot, exportListe, setzeDepotZurueck, leseListe, uebernimmListe, BEISPIEL, hatBeispiel, beispielDepot, bewerteRechnung, symbole, uebernehmen,
@@ -47,6 +52,8 @@
 
   let jr = $state.raw(lies(null));
   let best = $state.raw(liesBestand(null));
+  let gebuehren = $state.raw(liesGebuehren(null)); // the fee table of «Costs at your bank», read here too for the real profit
+  let bankNamen = $state.raw({}); // the symbols remembered for the names of the bank (Noah «1c» 27.12.2026), no amount in it
   let geladen = $state(false);
   let extra = $state.raw({});
   let gewaehlt = $state('');
@@ -89,6 +96,8 @@
     try {
       jr = lies((await db.settings.get(JOURNAL_KEY))?.value);
       best = liesBestand((await db.settings.get(BESTAND_KEY))?.value);
+      bankNamen = liesNamen((await db.settings.get(BANKNAME_KEY))?.value);
+      gebuehren = liesGebuehren((await db.settings.get(GEBUEHREN_KEY))?.value);
     } catch {
       /* nothing saved: no portfolio yet */
     }
@@ -210,14 +219,23 @@
   }
 
   // ---- a list read in (title;pieces;price;fee)
-  async function leseEin(text, tag) {
-    const { zeilen } = leseListe(text);
+  async function leseEin(text, tag, symbole = {}) {
+    let zeilen;
+    const bank = leseBank(text);
+    if (bank.zeilen.length) {
+      // the transactions of a bank app: each name gets its symbol once and it is remembered (a name and a symbol, no amount)
+      const m = merkeNamen(bankNamen, symbole, bank.zeilen);
+      if (m.fehlt) return t('Give each name its symbol first.');
+      bankNamen = m.namen;
+      await db.settings.put({ key: BANKNAME_KEY, value: JSON.parse(JSON.stringify(m.namen)) }).catch(() => {});
+      zeilen = alsListe(bank.zeilen, m.namen);
+    } else zeilen = leseListe(text).zeilen;
     if (!zeilen.length) return meldung('liste');
     // the lines without a price get the close of the day (one title after the other: the service is asked for each symbol once)
     const mitPreis = [];
     for (const z of zeilen) {
       if (z.preis) mitPreis.push(z);
-      else mitPreis.push({ ...z, preis: (await kursAm(z.titel, tag).catch(() => null))?.preis ?? null });
+      else mitPreis.push({ ...z, preis: (await kursAm(z.titel, z.tag ?? tag).catch(() => null))?.preis ?? null });
     }
     const prev = jr;
     const r = uebernimmListe(jr, depot.id, mitPreis, tag);
@@ -330,27 +348,16 @@
   </section>
 
   {#if wert?.positionen.length}
-    <section class="card p-karte" data-positionen>
-      <h2>{t('Positions')}</h2>
-      <ul class="j-liste">
-        {#each wert.positionen as p (p.titel)}
-          <li class="j-zeile" data-position={p.titel}>
-            <div class="j-text">
-              <b>{nameOf(p.titel)}</b>
-              <small class="muted num">{anzahl(p.menge, 4)} {einheit(p.titel)} · {t('Average price')} {chf(p.schnitt, 2)}</small>
-            </div>
-            <span class="num r {tone(p.gewinn)}">{p.gewinn == null ? '–' : `${vorzeichen(p.gewinn, 0)} · ${pctText(p.pct)}`}</span>
-          </li>
-        {/each}
-      </ul>
-    </section>
+    <BankTabelle positionen={wert.positionen} reihen={basis} {nameOf} {einheit} />
+    {#if depot.art === 'echt'}<EchterGewinn {depot} positionen={wert.positionen} {gebuehren} {nameOf} />{/if}
+    {#if !wunsch && !wert.fehlt.length}<DepotAnalyse positionen={wert.positionen} reihen={basis} {nameOf} />{/if}
   {/if}
 
   {#if wunsch}<WunschIndex {depot} {basis} />{:else}<DepotIndex {depot} {basis} {wert} />{/if}
 
   <Tagebuch {depot} {basis} />
 
-  <Kosten {depot} />
+  <Kosten {depot} onchange={(next) => (gebuehren = next)} />
 
   {#if jr.depots.length > 1 && !wunsch}<DepotVergleich {jr} {basis} aId={depot.id} />{/if}
 
@@ -408,7 +415,7 @@
   <KopieSheet depot={kopieOffen} onsave={kopiere} onclose={() => (kopieOffen = null)} />
 {/if}
 {#if listeOffen && depot}
-  <ListeSheet onsave={leseEin} onclose={() => (listeOffen = false)} />
+  <ListeSheet namen={bankNamen} onsave={leseEin} onclose={() => (listeOffen = false)} />
 {/if}
 {#if depotLoeschen}
   <GroupDeleteSheet

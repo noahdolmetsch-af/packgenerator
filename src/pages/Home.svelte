@@ -871,6 +871,7 @@
   /* ---------- «Heute neu» A «Ein Blick» (Noah 20.10.2026 10:14 «1A 2 … 3a 4a 5b») ---------- */
   // «Up now»: the round (when it waits), meditation and the idea for today first, then what is due (important)
   let abAsk = $state(false); // set → AbCard opens its window again
+  let abDue = $state(0); // how many questions the window of AbCard can show right now (0: it would not open)
   const medQ = $derived(flowQuery(today));
   const nachtragActs = $derived($medQ ? flowStates($medQ.acts, $medQ.log, today, $medQ.tripDays).filter((x) => !x.resting).map((x) => x.act) : []);
   const medSt = $derived($medQ ? (flowStates($medQ.acts, $medQ.log, today, $medQ.tripDays).find((x) => isMedAct(x.act) && !x.act.paused) ?? null) : null);
@@ -1277,6 +1278,7 @@
     get visits() { return visits; },
     get weight() { return weight; },
     get wochen() { return wochen; },
+    get abDue() { return abDue; },
     askRound: () => (abAsk = true),
     openHabits: () => (habitsOpen = true),
     markWeighed: () => (weighedNow = true),
@@ -1310,7 +1312,7 @@
 
   <Bausteine slot="vor-abfrage" />
   <!-- AB3 «Deine Abfragen» (replaces SN2l): what is due now, a calm card under the greeting -->
-  {#if ready}<AbCard {today} bind:busy={roundOpen} bind:ask={abAsk} />{/if}
+  {#if ready}<AbCard {today} bind:busy={roundOpen} bind:ask={abAsk} bind:due={abDue} />{/if}
   <!-- Fenster (Noah 19.10.2026 «1a 3a»): the evening before a trip and Sunday's review, only after the round window -->
   {#if ready}<HomeWindow now={stampOf(now)} trips={allTrips} {itemsById} name={nameOf} blocked={roundOpen || showFirst || touring} />{/if}
   <!-- «App-Wartung» (Noah 13.10.2026): one calm line when a key runs out, a link fails or Strava's limit is near -->

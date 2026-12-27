@@ -29,6 +29,7 @@
   import '../lib/training/charts.css'; // the chart colours (--ch-w …) must be there when this page is the first one opened (the bars were black otherwise)
   import BarChart from '../lib/charts/BarChart.svelte';
   import NormalBand from '../lib/auswerten/NormalBand.svelte';
+  import WocheWiewars from '../lib/antworten/WocheWiewars.svelte'; // «Wie war's?» im Zeitraum: the words of all sports, and where word and pulse do not go together (Noah «2a 3b 4a» 23.12.2026)
   import WocheGefuehl from '../lib/antworten/WocheGefuehl.svelte'; // «Wie du dich gefühlt hast»: your answers next to the training (Noah «1a 2a» 08.12.2026)
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
@@ -257,8 +258,9 @@
               </CardFold>
             {/if}
             {#if mehrShown}
-            <CardFold id="wo:gefuehl" label={t('How you felt')} hint={t('Battery, mood and satisfaction from your answers')} keep>
+            <CardFold id="wo:gefuehl" label={t('How you felt')} hint={t('Battery, mood, satisfaction and «How was it?»')} keep>
               <WocheGefuehl {win} before={before} {today} />
+              <WocheWiewars {win} {today} />
             </CardFold>
             <p class="mv" data-woche-uhren><a href="#/auswerten/verlauf">{t('Activity against resting pulse, Garmin against Fitbit and after hard days: under Verlauf')} <ChevronRight size={16} aria-hidden="true" /></a></p>
             {/if}

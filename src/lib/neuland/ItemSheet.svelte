@@ -15,7 +15,7 @@
   import { t } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
 
-  let { item, what = '', label = '', visit = null, auto = null, nope = false, tripName = () => '', reachKm = 0.5, tracks = [], passes = false, today, ontick, onuntick, onclearnope, onedit, onhide, onremove, onclose } = $props();
+  let { item, what = '', label = '', visit = null, auto = null, nope = false, tripName = () => '', reachKm = 0.5, tracks = [], passes = false, lake = false, today, ontick, onuntick, onpassed, onclearnope, onedit, onhide, onremove, onclose } = $props();
 
   let dialog;
   // svelte-ignore state_referenced_locally
@@ -44,13 +44,27 @@
       <div>
         <p><b>{t('First time: {day}', { day: dayLong(visit.day) })}</b></p>
         {#if visit.tripId}<p><a href="#/debrief/{visit.tripId}">{trip ? t('On the trip «{name}»', { name: trip }) : t('Open the trip')}</a></p>{/if}
-        <p class="q">{visit.by === 'hand' ? t('Ticked by you.') : t('Found by the app on your route.')}</p>
+        <p class="q">{lake ? (visit.by === 'hand' ? t('Been there: ticked by you.') : t('Passed by: the app found it on your route.')) : visit.by === 'hand' ? t('Ticked by you.') : t('Found by the app on your route.')}</p>
       </div>
     </div>
     <ItemProof {item} found={auto} hand={visit.by === 'hand'} {reachKm} {tracks} />
     <ItemWays {item} {reachKm} {tracks} {passes} />
+    {#if lake && visit.by !== 'hand'}
+      <!-- the second stage (Noah «3a» 23.12.2026): the ride passed the lake; «been there» is a tap of yours, with the day -->
+      <div class="tick">
+        <label class="nl-lbl" for="nli-day">{t('Been at the lake on')}</label>
+        <DateInput id="nli-day" bind:value={day} max={today} />
+      </div>
+    {/if}
     <div class="vd-foot">
-      <button type="button" class="btn" onclick={() => (onuntick?.(), close())}><Undo2 size={16} aria-hidden="true" />{t('I was not there')}</button>
+      {#if lake && visit.by === 'hand' && auto}
+        <button type="button" class="btn" data-nli-passed onclick={() => (onpassed?.(), close())}><Undo2 size={16} aria-hidden="true" />{t('Only passed by')}</button>
+      {:else}
+        <button type="button" class="btn" onclick={() => (onuntick?.(), close())}><Undo2 size={16} aria-hidden="true" />{t('I was not there')}</button>
+      {/if}
+      {#if lake && visit.by !== 'hand'}
+        <button type="button" class="btn hi" data-nli-there onclick={() => (ontick?.(day || today), close())}><Check size={16} aria-hidden="true" />{t('I was at the lake')}</button>
+      {/if}
     </div>
   {:else}
     <div class="st">
@@ -59,12 +73,12 @@
     </div>
     {#if nope && auto}<ItemProof {item} found={auto} {reachKm} {tracks} />{/if}
     <div class="tick">
-      <label class="nl-lbl" for="nli-day">{t('Been there on')}</label>
+      <label class="nl-lbl" for="nli-day">{lake ? t('Been at the lake on') : t('Been there on')}</label>
       <DateInput id="nli-day" bind:value={day} max={today} />
     </div>
     <div class="vd-foot">
       {#if nope}<button type="button" class="btn" onclick={() => (onclearnope?.(), close())}>{t('Let the app decide again')}</button>{/if}
-      <button type="button" class="btn hi" onclick={() => (ontick?.(day || today), close())}><Check size={16} aria-hidden="true" />{t('I was there')}</button>
+      <button type="button" class="btn hi" onclick={() => (ontick?.(day || today), close())}><Check size={16} aria-hidden="true" />{lake ? t('I was at the lake') : t('I was there')}</button>
     </div>
   {/if}
 

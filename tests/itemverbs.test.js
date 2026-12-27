@@ -6,8 +6,8 @@ import { itemActions, VERBS } from '../src/lib/ui/itemverbs.js';
 const noop = () => {};
 describe('the verbs of every menu', () => {
   it('are always in the same order, whatever order the place gives them', () => {
-    expect(VERBS).toEqual(['rename', 'replace', 'copy', 'move', 'up', 'down', 'top', 'hide', 'remove']);
-    const keys = itemActions({ remove: noop, hide: noop, top: noop, down: noop, up: noop, rename: noop, copy: noop, replace: noop, move: noop }).map((a) => a.key);
+    expect(VERBS).toEqual(['rename', 'replace', 'copy', 'move', 'up', 'down', 'top', 'hide', 'notdone', 'remove']);
+    const keys = itemActions({ remove: noop, notdone: noop, hide: noop, top: noop, down: noop, up: noop, rename: noop, copy: noop, replace: noop, move: noop }).map((a) => a.key);
     expect(keys).toEqual(VERBS);
   });
   it('show only the verbs the place gives, and nothing for a verb without a function', () => {
@@ -15,6 +15,9 @@ describe('the verbs of every menu', () => {
     expect(itemActions({ rename: { explain: 'x' } }).map((a) => a.key)).toEqual([]);
     expect(itemActions({ copy: { run: noop, disabled: true } })).toEqual([]);
     expect(itemActions()).toEqual([]);
+  });
+  it('put «Not done» between Hide and Delete (Noah 23.12.2026)', () => {
+    expect(itemActions({ remove: noop, notdone: noop, hide: noop, rename: noop }).map((a) => a.key)).toEqual(['rename', 'hide', 'notdone', 'remove']);
   });
   it('make Delete red and set it apart, last', () => {
     const list = itemActions({ rename: noop, remove: noop });
@@ -26,7 +29,7 @@ describe('the verbs of every menu', () => {
     expect(a.explain).toBe('Own words');
   });
   it('give every entry a name, a line and a symbol', () => {
-    for (const a of itemActions({ rename: noop, replace: noop, copy: noop, move: noop, up: noop, down: noop, top: noop, hide: noop, remove: noop })) {
+    for (const a of itemActions({ rename: noop, replace: noop, copy: noop, move: noop, up: noop, down: noop, top: noop, hide: noop, notdone: noop, remove: noop })) {
       expect(a.name && a.explain && a.icon && typeof a.run === 'function').toBeTruthy();
     }
   });

@@ -23,6 +23,8 @@
   import PlaylistCard from '../../lib/med/PlaylistCard.svelte';
   import AudioCard from '../../lib/med/AudioCard.svelte';
   import BewusstseinsLinks from '../../lib/med/BewusstseinsLinks.svelte';
+  import LaengerKnopf from '../../lib/flow/hobby/LaengerKnopf.svelte';
+  import LaengerHinweis from '../../lib/flow/hobby/LaengerHinweis.svelte';
   import { db } from '../../lib/db.js';
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
   import { actState, addDays } from '../../lib/flow.js';
@@ -112,6 +114,8 @@
     const w = bowlWords(main.bowl);
     return t('Gong {when}', { when: t(w.key, w.vars) });
   });
+  // «Länger gesessen» (Noah 23.12.2026): the newest session of the activity; the line shows only for an hour after its gong
+  const newestSess = $derived((data?.sessions ?? []).reduce((a, x) => (!a || String(x.endAt ?? '') > String(a.endAt ?? '') ? x : a), null));
   const startMain = () => main && beginMed(actId, data, { ...main, minutes, open: openMain });
   const startTpl = (x) => beginMed(actId, data, tplStart(x));
 
@@ -164,6 +168,7 @@
             {#if running}{t('Open the running session')}{:else if openMain}{t('Start · no end')}{:else if mins != null && mins !== main.minutes}{t('Start · {n} min', { n: minutes })}{:else if ls}{t('Like last time · {n} min', { n: main.minutes })}{:else}{t('Start now · {n} min', { n: main.minutes })}{/if}
           </button>
           {#if mainLine}<p class="ml">{mainLine}</p>{/if}
+          {#if !running}<LaengerKnopf sess={newestSess} />{/if}
         {:else}
           <a class="btn hi go" href="{base}/timer?new=1">{t('Set the clock')}</a>
         {/if}
@@ -174,6 +179,7 @@
           {/each}
           <a class="tchip new" href="{base}/timer?new=1">{t('own|duration')}</a>
         </div>
+        {#if data && !openMain}<LaengerHinweis sessions={data.sessions} {actId} {minutes} {today} onpick={(n) => (mins = n)} />{/if}
         <!-- Impeccable week F4 (Noah «1-5a»): the start sits on top, the challenge right under the duration, the clock below -->
         {#if actId === 'meditation'}<MedChallenge {today} />{/if}
         {#if main}
@@ -202,7 +208,7 @@
 
       <div class="side">
         <section class="surf pad" aria-labelledby="m-review">
-          <div class="hl"><h2 id="m-review" class="h2">{t('Look back|page')}</h2><a href="{base}/rueckblick" data-to="review">{t('See everything')}<ChevronRight size={16} aria-hidden="true" /></a></div>
+          <div class="hl"><h2 id="m-review" class="h2">{t('Look back|page')}</h2><span class="hlr"><a href="{base}/log?view=protokoll" data-to="protokoll">{t('Protocol|tab')}</a><a href="{base}/rueckblick" data-to="review">{t('See everything')}<ChevronRight size={16} aria-hidden="true" /></a></span></div>
           {#if !recent.length}
             <!-- Impeccable runde 2 (onboard): before the first session one sentence instead of four zeros and seven empty circles -->
             <p class="first" data-review-empty>{t('No session yet. Then you see your streak, minutes and depth here.')}</p>
@@ -319,6 +325,11 @@
   }
   .sh2 .cap {
     margin: 16px 0 4px;
+  }
+  .hlr {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 12px;
   }
   .dial {
     display: flex;

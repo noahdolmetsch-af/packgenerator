@@ -5,7 +5,7 @@
 > «Schluss mit vergessenen Regenjacken und leeren Akkus. Der Packgenerator weiss, wohin du fährst, was du brauchst und wann deine Kette Öl will. Und mit jeder Fahrt, jeder Nacht und jeder Antwort lernt er dich besser kennen, bis er merkt, was dir guttut, noch bevor du es selbst merkst. Und alles bleibt bei dir.»
 
 
-Schnappschuss vom **20. Dezember 2026**. Für Noah, in einfachem Deutsch. Der Schnappschuss ist dafür da, dass nichts verloren geht, wenn ein Thread endet. Was die App **heute kann**, steht in [App-Stand](app-stand.md). Wie sie gebaut ist: [Aufbau](aufbau.md) und [Technik-Handbuch](technik-handbuch.md). Was früher geschah und warum: [Verlauf und Entscheide](verlauf-und-entscheide.md). Was du selbst wissen und tun musst: [Noah-Wissen](noah-wissen.md).
+Schnappschuss vom **27. Dezember 2026**. Für Noah, in einfachem Deutsch. Der Schnappschuss ist dafür da, dass nichts verloren geht, wenn ein Thread endet. Was die App **heute kann**, steht in [App-Stand](app-stand.md). Wie sie gebaut ist: [Aufbau](aufbau.md) und [Technik-Handbuch](technik-handbuch.md). Was früher geschah und warum: [Verlauf und Entscheide](verlauf-und-entscheide.md). Was du selbst wissen und tun musst: [Noah-Wissen](noah-wissen.md).
 
 **Wie aktuell ist diese Datei?** Sie ist ein Schnappschuss und wird beim Sonntags-Brief nachgeführt (siehe unten, «So bleibt sie aktuell»). Die echte, immer frische Liste der offenen Änderungen steht auf GitHub unter [Pull requests](https://github.com/noahdolmetsch-af/packgenerator/pulls). Wo hier etwas anders steht als dort, gilt GitHub. Eine Versionsnummer steht hier absichtlich nicht (Regel 13): die aktuelle zeigt die App unter Ich › Was ist neu.
 
@@ -13,21 +13,34 @@ Schnappschuss vom **20. Dezember 2026**. Für Noah, in einfachem Deutsch. Der Sc
 
 ---
 
-## 1. Offene Änderungen (PRs) am 20.12.2026
+## 1. Offene Änderungen (PRs) am 27.12.2026
 
-Stand: 20.12., Sonntag abends (Zürich). Welche PRs gerade in der Prüfung sind, zeigt GitHub unter [Pull requests](https://github.com/noahdolmetsch-af/packgenerator/pulls). Seit dem letzten Brief (13.12., 18 Uhr) sind **198 Änderungen online** gegangen (darunter 2 Updates von Bibliotheken). Was davon wo in der App zu sehen ist, steht unten in Abschnitt 2.0d. Einzelheiten je PR stehen in `docs/releases/`.
+Stand: 27.12., Sonntag abends (Zürich). Welche PRs gerade in der Prüfung sind, zeigt GitHub unter [Pull requests](https://github.com/noahdolmetsch-af/packgenerator/pulls). Seit dem letzten Brief (20.12., 18 Uhr) sind **135 Änderungen online** gegangen (darunter 4 Updates von Bibliotheken und 1 Doku-PR); die Woche war wegen der Feiertage kürzer. Was davon wo in der App zu sehen ist, steht unten in Abschnitt 2.0e. Einzelheiten je PR stehen in `docs/releases/`.
 
-**Zum Zeitpunkt des Briefs offen (3 PRs):** Hören «Für die Fahrt» (Fahrzeit füllen, Folgen und Kapitel offline aufs Handy, #2548); «Wi gaht's» mit Mittags-Runde, Fragedichte «Wenig · Mehr · Alle» und Fragen gleich in der Runde ausblenden (#2557); Etappen-Karte mit antippbaren Nächten und Betten und Ankunftszeit pro Tag (#2559). Alle drei tragen «ok» und «voll» und gehen bei Grün von selbst online. Die beiden Altlasten vom 13.12. sind erledigt: der kompaktere Kopf der Tour-Seite (#2318) und «Dependabot und Auto-Merge aus» (#2187) wurden am 17.12. geschlossen, weil Funktionsstopp und «wartungsfrei» entfallen sind.
+**Zum Zeitpunkt des Briefs offen (4 PRs):** Kursblick: Verlauf gegen den Index mit Kauftagen und eine Zeile auf Heute (Teil 2, #2702) und «Gefahrene Touren: Zahl als Link, Ohne Datum planen» (#2700), beide mit «ok» und «voll»; Tourenseite «Verkehr und Radweg» und «Wasser und Rast» (#2703, neu); die Regel «Bricht `main` einen Test, geht die Reparatur vor» (Regel 5, #2644, seit dem 22.12. offen).
 
-**Nachtlauf:** Der **Wächter** und der **Live-Check** sind grün (zuletzt 20.12.). Die **Volle Prüfung** war in den Nächten auf den 18., 19. und 20.12. rot, jedes Mal wegen eines Tests, der zu einer neuen Zeile oder einem neuen Reiter nicht mehr passte (Reparaturen #2462, #2486, #2535, #2536); der Lauf vom 20.12. mittags ist wieder grün. Auf der Wackelliste stehen weiterhin die Tests, die in zwei Nächten gewackelt haben (`docs/wackelliste.md`).
+**Nachtlauf:** In der Nacht auf den 27.12. waren der **Nacht-Rundgang** und die **Volle Prüfung** rot (Block «Ausprobieren» Teil 2 und die Prüfung Teil 6); die Volle Prüfung vom Mittag war auf demselben Stand nochmals rot und um 14:01 UTC grün. Das sieht nach einem Wackler aus; die Ursache ist noch nicht untersucht. Wächter und Live-Check sind grün. Nach zwei roten Nächten in Folge gibt es keine neuen Funktionen (Regel vom 21.12.).
 
-**Arbeitsweise (neu seit dem 13.12.):** Funktionsstopp, Einfrieren und «wartungsfrei» entfallen (Noah 16.12., #2399); der Bündler mischt `main` nur bei einem echten Konflikt ein (Noah 18.12., #2466); ein PR mit gezeigten Bildern wird nach 30 Minuten ohne «Ändern» ohne zweite Karte eingereiht, auch nachts und auch bei Daten (Noah 20.12., #2530); Karte nur noch für Schliessen, Force-Push und Workflow. Threads machen nach jedem Schritt selbst weiter (Noah 20.12.).
+**Arbeitsweise (neu seit dem 20.12.):** Seit dem 22.12. gilt nur noch `docs/regeln.md` mit zehn Regeln, die Abläufe stehen in `docs/ablauf-technik.md` (Noah 21.12., #2590). Noah 21.12.: Threads stellen vor jedem neuen Baustein zuerst zwei bis vier Ideen als a/b/c/d und bauen erst nach seiner Wahl; nur kleine Verbesserungen bauen sie selbst ein und melden sie. Bricht `main` einen Test, hat die Reparatur sofort Vorrang, und der Bündler startet abgebrochene Läufe nach 15 Minuten selbst neu (Noah 22.12.). Dependabot mergt erst nach den echten Tests (#2632, #2634).
 
 ---
 
 ## 2. Alles, was geplant ist (nach Thema)
 
 Jeder Punkt hat einen Stand: **online** (auf der echten Seite), **offen** (PR wartet), **beschlossen** (du hast ja gesagt, noch nicht gebaut), **Idee** (gesammelt, nicht entschieden). Quelle der Beschlüsse sind deine Antworten («1a 2b …») in den Threads; die Ordner `notes/…` im Projektordner enthalten die Einzelheiten.
+
+### 2.0e Seit dem 20.12. dazugekommen (online, 135 Änderungen)
+
+- **Hören:** «Für die Fahrt» füllt die Fahrzeit und lädt Folgen und Kapitel aufs Handy (#2548); Reiter «Favoriten», «Als Nächstes» und Weiterhören nach einem Update (#2581, #2586, #2569); Hörbücher als grosse Seite mit Quellen, Regalen «Für dich» und Lesezeichen (#2596, #2629, #2640, #2646, #2650); Radio mit allen Sendern (#2621), Videos und Filme (#2582, #2627, #2672), Ruhe-Klänge und eigene Atemübung (#2592), mehr Podcast-Folgen (#2614, #2620); BewusstseinsSchule in Meditation und Hören (#2606).
+- **Heute:** «Immer so?» fragt nach dreimal Gleichem (#2570, Probe); «Wi gaht's» mit Mittags-Runde, Runden-Zeile oben und Nachfassen (#2557, #2567, #2670); Notiz zu jedem Haken (#2669); «Nicht gemacht» lässt sich im ⋯ zurücknehmen (#2671); Karte «Datum vorbei» am Handy repariert (#2699); Zeilen für Seen und Sehenswürdigkeiten (#2683, #2688).
+- **Touren und Tourenvorschläge:** Etappen-Karte mit antippbaren Betten (#2559); die Einkehr verteilt sich überall gleich (#2562); Höhenprofil und Karte laufen gemeinsam, mit Stopps und kleiner Karte (#2565, #2572, #2593); Flug über die Tour (#2617); Tourenvorschläge mit Karte und Profil auf jeder Karte, ruhigerem Anfang und «Gravel zuerst» (#2605, #2693, #2664); Rennvelo-Sortierung und «Runde für mich» mit Rennvelo (#2681, #2682); Belag und Aufstiegsstufe bei der Technik (#2656) und sechs Kennzahlen im Tour-Blatt (#2657); geplante Touren zählen erst als gefahren, wenn du es bestätigst (#2615); Touren nebeneinander vergleichen (#2655).
+- **Klicktest «Tour-Reise»:** vier Fehler, ruhigeres Planen, Rückblick mit der Frage zuerst, Wetter nach dem Monat, Tagestour-Liste, Doppeltes zusammenführen, Live-Karte rät weit weg von der Strecke nicht (#2595, #2607, #2612, #2618, #2622, #2625, #2628, #2638, #2647).
+- **Auswerten und Zahlen:** «Zahlen stimmen überall» (#2594), «Mein Fortschritt» als eigene Seite (#2602), «Was bewirkt dieser Haken?» (#2603), «Ziel anpassen?» (#2604), «Diese Woche bisher» statt «Letzte 7 Tage» (#2668), Sportart-Seiten mit Jahr als Start und «Rhythmus» (#2601), alle Aktivitäten als Tabelle (#2678, #2689), Tourenjahr zählt gleich (#2698); «Wie war's?»-Antworten geben etwas zurück (#2676).
+- **Meditation:** Puls in der Sitzung speichern und an mehr Stellen zeigen (#2597); ruhiger Tiefpunkt, Rekord-Marke und Wochenverlauf (#2623, #2635, #2636, #2645); «Länger gesessen» und das Meditationsprotokoll als Tabelle (#2673, #2680).
+- **Material und Vorlagen:** Teil-Fenster mit dem Wichtigen zuerst (#2560); «Material in Ordnung bringen» statt drei Werkzeugen (#2574, #2580, #2584, #2585); Vorlagen zeigen nur passende Bausteine und das Taschen-Setup des Velos (#2564, #2576); Automatik am Handy kürzer (#2587); Packen und Rückblick mit Bausteinen als Zeile (#2609).
+- **Seen und Kursblick:** rund 1060 Seen mit Ziel «alle Seen», Bergseen, Seen-Runde sowie Ziele für Pässe, Hütten, Türme, Brücken und Wasserfälle (#2683, #2686, #2687); Kursblick: Depot wie bei der Bank mit echtem Gewinn und weiteren Analysen (#2701).
+- **Skitouren:** Weitere Stimmen bei Skitouren (#2575), Bulletin-Region findet sich selbst (#2649).
+- **Technik und Regeln:** zehn Regeln (#2590); Nachtlauf baut die App einmal (#2591, #2610); Dependabot mit echten Tests (#2632, #2634); viele Reparaturen und Wackler-Fixes (#2563, #2566, #2568, #2579, #2589, #2619, #2626, #2630, #2637, #2639, #2642, #2651, #2652, #2653, #2661); Bibliotheken-Erneuerung (#2631, #2665, #2690, #2697).
 
 ### 2.0d Seit dem 13.12. dazugekommen (online, 198 Änderungen)
 
@@ -207,9 +220,9 @@ Foto-KI für Material, Live-Sync über Drive, fremde Einbettungen (nur Links), P
 
 ## 3. Was auf dich wartet (höchstens die wichtigsten)
 
-1. **Nichts zum Freigeben:** die drei PRs in der Prüfung haben dein «ok» oder gehen bei Grün von selbst online. «Ändern» im Thread stoppt einen PR.
-2. **Von dir selbst zu tun:** die alte, kaputte Datei `pack-generator-latest.json` im alten Drive-Ordner «packgenerator» löschen und den Kopplungscode erneuern (Thread «Leere App am Handy dringend reparieren»); deine Liste zu «Selten gebraucht» (Thread «App vereinfachen, Doppeltes entfernen»); den Booking-Link der Etappen-Karte am Handy ausprobieren.
-3. **Offene Fragen an dich:** die fünf Fragen zum Gesamtbild «Faden» (Thread «App-Bereiche zu einem Ganzen verbinden», vom 12.12.): ohne Antwort gilt seit dem 15.12. die ★-Empfehlung. Einzelne a/b-Fragen stehen in den Threads (zum Beispiel Material einfacher, Skitouren «alle Infos», Suche); hier steht nur, was neu offen ist.
+1. **Nichts zum Freigeben:** die Änderungen in der Prüfung tragen dein «ok» oder gehen bei Grün von selbst online. «Ändern» im Thread stoppt einen PR.
+2. **Von dir zu tun:** den Thread «Skipiste als Abhaken-Aktivität erfassen» weiterführen (die App über das Symbol auf dem Startbildschirm öffnen und «Speichern» nochmals probieren; Schritte stehen im Thread); die fünf Fragen zum Kursblick «Bank-Depot abbilden» beantworten; ein frisches Backup vom Sonntag in den privaten Ordner legen, damit «Deine Woche in Worten» die ganze Woche sieht.
+3. **Noch offen aus den Vorwochen** (falls nicht erledigt): die alte Drive-Datei löschen und den Kopplungscode erneuern; die Liste «Selten gebraucht»; den Booking-Link der Etappen-Karte am Handy testen.
 4. **Kurs-Check** im Wochenbrief: eine a/b-Frage.
 
 Alles Weitere: [Noah-Wissen](noah-wissen.md).

@@ -23,6 +23,7 @@
   import { lastSeven } from '../home/habits.js';
   import { wd } from './words.js';
   import { streaks } from '../flowmed.js';
+  import { MAX_NOTE } from './notiztext.js';
 
   const MIN_BUTTONS = [15, 30, 45, 60];
   // `log`: the ticks of Aktiv, for the week circles (Noah 05.12.2026 «1a»: the own rows with the circles left Heute, the circles show here)
@@ -32,6 +33,7 @@
   let amount = $state(null);
   let own = $state('');
   let min = $state(null);
+  let note = $state(''); // «Notiz zu jedem Haken» (Noah 23.12.2026 «1d»): written with the tick
   let today = $state(localDay());
   let whenKey = $state(localDay()); // a quick day (YYYY-MM-DD) or 'other'
   let otherDay = $state('');
@@ -48,6 +50,7 @@
       amount = st.act.perTap;
       own = '';
       min = null;
+      note = '';
       today = localDay();
       // «Gestern nichts abgehakt? Nachtragen» opens the window with the day already chosen
       const pre = untrack(() => ui.tickDay);
@@ -84,7 +87,7 @@
     picks = on ? keep : [];
     if (!on) whenKey = keep[0] ?? today;
   }
-  const rest = () => ({ sub: sub ?? undefined, n: a.perTap > 1 ? n : undefined, min: min ?? undefined });
+  const rest = () => ({ sub: sub ?? undefined, n: a.perTap > 1 ? n : undefined, min: min ?? undefined, note: note || undefined });
   async function go() {
     if (!a || !days.length || manyBad) return;
     if (multi && days.length > 1) await tickMany(a, rest(), days, (d) => momentOf(d, time, today));
@@ -93,7 +96,7 @@
   }
   async function commute() {
     if (!days.length || manyBad) return;
-    await tickWith(a, { via: 'commute', n: 1, ...(multi ? { day: days[0] !== today ? days[0] : undefined, at: momentOf(days[0], time, today) } : when) });
+    await tickWith(a, { via: 'commute', n: 1, note: note || undefined, ...(multi ? { day: days[0] !== today ? days[0] : undefined, at: momentOf(days[0], time, today) } : when) });
     close();
   }
   async function hide() {
@@ -152,6 +155,8 @@
       <Seg chips full={false} labelledby="tick-n" value={amount} onchange={(k) => (amount = k)} options={[{ key: a.perTap, name: `+${a.perTap}` }, { key: a.perTap * 2, name: `+${a.perTap * 2}` }, { key: 'own', name: t('own number') }]} />
       {#if amount === 'own'}<input class="inp own" type="number" inputmode="numeric" min="1" bind:value={own} aria-label={t('How many')} />{/if}
     {/if}
+    <label class="lbl" for="tick-note">{t('Note (optional)')}</label>
+    <textarea id="tick-note" class="inp nt" rows="2" maxlength={MAX_NOTE} bind:value={note} placeholder={t('Who was there, what was it like?')} data-tick-note></textarea>
     <div class="rw">
       <span class="ib" aria-hidden="true"><Timer size={20} /></span>
       <span class="rt"><b>{t('Stopwatch')}</b><small>{t('runs until you are done, then ticks off')}</small></span>
@@ -254,6 +259,11 @@
     font-size: var(--fs-small);
     font-weight: 600;
     white-space: nowrap;
+  }
+  dialog .nt {
+    width: 100%;
+    resize: vertical;
+    min-height: var(--row-m);
   }
   .own {
     margin-top: 8px;

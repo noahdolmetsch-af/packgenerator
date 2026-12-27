@@ -55,6 +55,8 @@
   const advQ = liveQuery(async () => (await db.settings.get(ADV_KEY))?.value ?? null);
   const adv = $derived($advQ !== undefined ? adventureFor(advCfg($advQ), monthOf(today)) : null);
   const days = $derived(loaded ? strip(loaded.lagen) : []);
+  // no weather for any day (offline and nothing kept): the week would be seven dashes and «Go» would say no day fits, which is not true: the weather is missing
+  const noWx = $derived(!!loaded?.home && loaded.lagen.length > 0 && loaded.lagen.every((l) => !l.wx));
   const day = $derived(days.find((d) => d.day === picked) ?? days.find((d) => d.best) ?? null);
   // Heute reads the small answer kept here (abenteuer/snapshot.js): it is made again when the days or the triggers change
   $effect(() => {
@@ -71,10 +73,14 @@
     {#if loaded.home}
       <section class="card pad" aria-labelledby="nv-week" data-woche>
         <h2 id="nv-week" class="h">{t('This week fits')}</h2>
-        <WocheStreifen {days} picked={day?.day ?? null} onpick={(d) => { picked = d; traum = null; }} />
+        {#if noWx}
+          <p class="nowx" role="status" data-woche-ohne-wetter>{t('The weather is missing. The week needs the internet once.')}</p>
+        {:else}
+          <WocheStreifen {days} picked={day?.day ?? null} onpick={(d) => { picked = d; traum = null; }} />
+        {/if}
       </section>
     {/if}
-    <LosKarte day={day} {traum} home={!!loaded.home} />
+    {#if !noWx}<LosKarte day={day} {traum} home={!!loaded.home} />{/if}
     <TraumAusloeser {dreams} lagen={loaded.lagen} onlos={(d, l) => { traum = d; picked = l.day; }} />
   {/if}
   {#if neuland}<GemeindeZiel result={neuland} year={today.slice(0, 4)} />{/if}
@@ -88,6 +94,7 @@
   .pad { padding: var(--sp-3); }
   .h { margin: 0 0 var(--sp-2); font-size: var(--fs-section); font-weight: 700; }
   .load { color: var(--ink-3); margin: 0; }
+  .nowx { margin: 0; color: var(--ink-2); }
   .adv { display: flex; gap: 10px; align-items: center; min-height: var(--tap-m); padding: 10px 14px; border-radius: 12px; background: var(--paper-2); color: var(--ink); text-decoration: none; }
   .adv :global(svg) { flex: none; }
   .tx { display: grid; min-width: 0; }

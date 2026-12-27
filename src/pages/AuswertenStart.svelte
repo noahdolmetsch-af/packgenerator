@@ -54,7 +54,7 @@
   {#if kmWaiting}<a class="kmwait" href={CHECK_HASH} data-km-waiting>{tn(kmWaiting, '{n} Strava ride without a bike waits in «To check»: it counts after «Fits»', '{n} Strava rides without a bike wait in «To check»: they count after «Fits»')} ›</a>{/if}
 {/snippet}
 
-<!-- «Zeitraum» (Noah 24.11.2026 «1-5a»): one line right above «Overview and last 7 days»; «Change» unfolds the known switch -->
+<!-- «Zeitraum» (Noah 24.11.2026 «1-5a»): one line right above «Overview and this week»; «Change» unfolds the known switch -->
 {#snippet zeitraum()}
   <PeriodLine {today} />
 {/snippet}

@@ -89,7 +89,7 @@
   import { mainStep, afterPacking, endNeedsAsk, packedAll, goDayOf } from '../lib/phase.js';
   import { endTrip as endTripNow } from '../lib/trip/ending.js';
   import { tripStateInfo } from '../lib/tripstate.js';
-  import { isFixed } from '../lib/trip/fixed.js';
+  import { isFixed, waitsForAnswer } from '../lib/trip/fixed.js';
   import { askReopen } from '../lib/trip/reopen.svelte.js';
   import EndTripSheet from '../lib/trip/EndTripSheet.svelte';
   import ChargeSheet from '../lib/trip/ChargeSheet.svelte';
@@ -271,7 +271,9 @@
   const ridesQ = liveQuery(() => db.rides.toArray());
   const stInfo = $derived(trip && $debriefsQ ? tripStateInfo(trip, { debrief: $debriefsQ.find((d) => d.tripId === trip.id) ?? null, rides: $ridesQ ?? [], today }) : null);
   const fixed = $derived(isFixed(stInfo));
-  const locked = $derived(fixed || (over && !stInfo?.reopened));
+  // Noah 27.12.2026: a planned trip whose date passed without an answer («Datum vorbei. Bist du gefahren?») is still planned and counts as nothing:
+  // its date (and the rest) stay changeable, otherwise «moved» was only possible in the question's «Anders …» window
+  const locked = $derived(fixed || (over && !stInfo?.reopened && !waitsForAnswer(stInfo)));
   // Start page "Print list": #/pack?print opens the print dialog once the trip is there.
   let printed = false;
   $effect(() => {
@@ -1284,6 +1286,8 @@
       // 0.161.0 (Noah H3a): only this switch hides a trip as a test, also a finished one (with Undo)
       testTrip: () => change(() => ({ testTrip: trip.testTrip !== true })),
       reopen: () => askReopen(trip),
+      // «Nicht gemacht» (Noah 23.12.2026 «2a»): a ridden or rated tour becomes «not ridden», with Undo (trip/nichtgefahren.js)
+      notRidden: async () => (await import('../lib/trip/nichtgefahren.js')).notRidden(trip, trip.title || ''),
     }}>
     {#snippet onion(onswap)}{#if onionCk}<Onion check={onionCk} {moments} moment={atMoment?.key ?? 'cold'} onmoment={(k) => (onionAt = k)} onswap={locked ? null : onswap} {kit} plan={kitP} {offset} wait={Number(trip.waitMin) || 0} {chill} onwait={setWait} {itemsById} added={onionAdd?.tripId === trip.id ? onionAdd.ids : []} kitAdded={onionAdd?.tripId === trip.id ? onionAdd : null} onadd={onionItems} onkit={onionKit} {twice} ontwiceok={locked ? null : twiceOk} onremove={locked ? null : twiceHome} />{/if}{#if clothes}<ClothesAt info={clothes} {itemsById} have={new Set(trip.entries.map((e) => e.itemId))} onadd={onionItems} />{/if}{/snippet}
     {#snippet suggest()}{#if placeRows.length}<PlaceSuggest rows={placeRows} {itemsById} {bags} onapply={applyRows} ondismiss={dismissRow} />{/if}{#if trip.status !== 'done'}<TourSky {trip} {items} {lights} parts={['sun', 'wind']} place={skyPlace} onadd={helperAdd} oncreate={createAndPack} onhide={hideSky} />{/if}{/snippet}

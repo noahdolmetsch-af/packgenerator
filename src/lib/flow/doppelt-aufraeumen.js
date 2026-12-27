@@ -77,7 +77,7 @@ export function uhrHakenNebenStrava({ log = [], activities = [], skip = new Set(
     if (!list) continue;
     const tick = { day: e.day, time: tickClock(e.at), min: e.min, kind: tickKind(e.actId) };
     const hit = list.find((a) => watchTickCovered(tick, [a], []));
-    if (hit) out.push({ id: e.id, stravaId: String(hit.id), ...(e.feel ? { feel: e.feel } : {}) });
+    if (hit) out.push({ id: e.id, stravaId: String(hit.id), ...(e.feel ? { feel: e.feel } : {}), ...(e.note ? { note: e.note } : {}) });
   }
   return out;
 }
@@ -109,6 +109,7 @@ export async function raeume(db, { now = new Date() } = {}) {
       // the kilometres of a bike are never touched: a ride that sits in the ride ledger stays (the next fetch would write its row again), the pair is left for the person
       if (kmRows.length) continue;
       await trashed(rec.name || 'Strava', async () => {
+        if (rec.note && !kept.note) await db.activities.update(keep, { note: rec.note }); // «Notiz zu jedem Haken» (Noah 23.12.2026): a note is never lost in the tidy-up
         await deleteActivity(db, drop);
         if (ticks.length) await db.flowLog.bulkDelete(ticks.map((e) => e.id));
         // the sport counted once: the tick of the dropped activity moves to the one that stays
@@ -130,9 +131,9 @@ export async function raeume(db, { now = new Date() } = {}) {
       if (!e) continue;
       const act = await db.flowActs.get(e.actId);
       await trashed(act?.nameDe || act?.name || 'Fitbit', async () => {
-        if (d.feel) {
+        if (d.feel || d.note) {
           const s = await db.flowLog.get(`fl-strava-${d.stravaId}`);
-          if (s && !s.feel) await db.flowLog.put({ ...s, feel: d.feel });
+          if (s && ((d.feel && !s.feel) || (d.note && !s.note))) await db.flowLog.put({ ...s, ...(d.feel && !s.feel ? { feel: d.feel } : {}), ...(d.note && !s.note ? { note: d.note } : {}) });
         }
         await db.flowLog.delete(d.id);
       }, { db });

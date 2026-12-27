@@ -84,14 +84,15 @@
       {/if}
       {#if undoHere}<p class="und" role="status"><span>{undoHere.text}</span> <button type="button" class="tp-link" onclick={undo}><Undo2 size={16} aria-hidden="true" />{t('Undo')}</button></p>{/if}
     </div>
-    <div class="rowacts">
+    <div class="rowacts" class:rwrap={info.state === 'done' || info.state === 'rated'}>
       {#if ask || unconf}
-        <FrageTour {trip} {bike} onanswered={answered} />
+        <div class="frg"><FrageTour {trip} {bike} onanswered={answered} /></div>
       {:else if info.state === 'plan'}
         {#if ontemplate}<button type="button" class="btn btn-link tpl" onclick={ontemplate}>{t('Save as template')}</button>{/if}
       {:else if info.state === 'done'}
         {#if canDebrief && tab !== 'debrief'}<Btn label={t('Fill in the debrief')} href={debriefHref} onclick={() => openTrip(trip.id)} />{/if}
         <Btn label={t('Reopen')} onclick={() => askReopen(trip)} />
+        <Btn label={t('Not done|item')} onclick={() => import('./nichtgefahren.js').then((m) => m.notRidden(trip, trip.title || ''))} />
       {:else if oneLine}
         <a class="btn btn-link tpl" href={debriefHref} onclick={() => openTrip(trip.id)} data-change-debrief>{t('Change debrief')}<ChevronRight size={16} aria-hidden="true" /></a>
       {:else}
@@ -166,6 +167,32 @@
   .stn.rline .ic {
     align-self: center;
     margin-top: 0;
+  }
+  /* «Bist du gefahren?»: FrageTour draws up to two siblings (the line «Ich sehe eine Fahrt …» and the buttons); .rowacts does not wrap,
+     so the line sat as a narrow column left of the buttons and ran out past the screen edge (Noah 27.12.2026, Handy). Own wrapping box: line above, buttons under it */
+  .frg {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px 8px;
+    min-width: 0;
+    max-width: min(100%, 30rem);
+  }
+  /* done / rated: «Rückblick ausfüllen», «Wieder öffnen», «Nicht gemacht» are three labels that never wrap (Btn); on a phone they ran out past the
+     edge and over each other (Noah 27.12.2026). They wrap into rows instead and share the width of their row. */
+  @media (max-width: 719px) {
+    .rowacts.rwrap {
+      flex-wrap: wrap;
+    }
+    .rowacts.rwrap > :global(.btn:not(.dots):not(.btn-link)) {
+      flex: 1 1 auto;
+      min-width: max-content;
+    }
+  }
+  .frg > :global(.seen) {
+    text-align: left;
   }
   .tpl {
     min-height: var(--tap);

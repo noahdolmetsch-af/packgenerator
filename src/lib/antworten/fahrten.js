@@ -16,14 +16,15 @@ export const LOOK_DAYS = 365;
 /**
  * The rides with an answer: [{ day, feel, sleep }] — feel: the mean felt effort of the bike rides of that day (answers leicht 2, gut 5, hart 8 or a number),
  * sleep: the minutes the watch measured for the night before that day (the watch dates a night by the day you wake up).
- * table: Map day → { sleep, acts }.
+ * table: Map day → { sleep, acts }. watch: Map day → number[], the answers to the bike workouts of the watch (healthfeel.js fitFeelByDay): they count like
+ * the Strava rides (Noah «4a» 23.12.2026: every answer counts the same, wherever the workout was recorded).
  */
-export function rideDays(table, today) {
+export function rideDays(table, today, watch = new Map()) {
   const from = addDays(today, -(LOOK_DAYS - 1));
   const out = [];
   for (const [day, row] of table ?? []) {
     if (day < from || day > today) continue;
-    const v = (row?.acts ?? []).filter((a) => a?.kind === 'bike').map(feelOf).filter((x) => x != null);
+    const v = [...(row?.acts ?? []).filter((a) => a?.kind === 'bike').map(feelOf), ...(watch.get(day) ?? [])].filter((x) => x != null);
     if (!v.length || !Number.isFinite(row?.sleep) || row.sleep <= 0) continue;
     out.push({ day, feel: v.reduce((a, b) => a + b, 0) / v.length, sleep: row.sleep });
   }

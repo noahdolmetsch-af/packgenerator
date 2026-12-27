@@ -53,9 +53,11 @@ describe('Playlist per Adresse hinzufügen (erfundene Liste)', () => {
 });
 
 describe('Stöbern: die Vorträge der BewusstseinsSchule', () => {
-  it('the group holds the three talk areas, once each, as brand names', () => {
+  it('the group holds the three talk areas and the podcast on radio.de, once each, as brand names', () => {
     const g = LINK_GROUPS.find((x) => x.id === 'bewusstsein');
-    expect(g.links.map((l) => l.id)).toEqual(['bs-reflexionen', 'bs-impulse1', 'bs-physik']);
-    expect(g.links.every((l) => l.brand && l.url.startsWith('https://robinkaiser.eu/'))).toBe(true);
+    expect(g.links.map((l) => l.id)).toEqual(['bs-reflexionen', 'bs-impulse1', 'bs-physik', 'bs-podcast']);
+    expect(g.links.every((l) => l.brand)).toBe(true);
+    expect(g.links.slice(0, 3).every((l) => l.url.startsWith('https://robinkaiser.eu/'))).toBe(true);
+    expect(g.links[3].url).toBe('https://www.radio.de/podcast/robin-kaiser');
   });
 });

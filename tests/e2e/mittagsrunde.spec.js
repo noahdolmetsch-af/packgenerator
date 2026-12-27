@@ -98,3 +98,16 @@ test('the line on top of Heute names the open round, counts down, and the single
   await expect(line).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+// Repair 23.12.2026 (Noah «Morgen Runde nicht oeffenbar nachdem ich 1 Frage daraus beantwortet habe»): before the round time the line counts the
+// questions of the round that wait, but the window of the morning round has nothing due yet; the tap then goes to the page of the round
+test('the line of the morning round opens the page of the round when the window has nothing due yet', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openHome(page, context, info, { data: withWall(homeFixture()), hour: 6 });
+  const line = page.locator('[data-runden-zeile]');
+  await expect(line).toHaveAttribute('data-round-part-line', 'morning');
+  await line.click();
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#/check/morning');
+  expect(errors).toEqual([]);
+});

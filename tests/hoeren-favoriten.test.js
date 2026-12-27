@@ -32,9 +32,10 @@ describe('Favoriten: zaehlen', () => {
       books: [{ id: 'erfundene_bergfahrt_librivox', title: 'Die erfundene Bergfahrt', author: 'Erna Beispiel' }],
       stations: [{ id: 'srf3', name: 'SRF 3', url: 'https://stream.example.test/srf3' }],
       videos: [{ id: 'v-abc', title: 'Erfundenes Video', video: 'abcdefghijk' }],
+      films: [{ id: 'erfunden_film_1', title: 'Erfundener Film' }],
       exfavs: ['box'],
     });
-    expect(favCounts(st)).toEqual({ saved: 1, shows: 1, books: 1, stations: 1, videos: 1, exercises: 1, bookmarks: 0, all: 6 });
+    expect(favCounts(st)).toEqual({ saved: 1, shows: 1, books: 1, stations: 1, videos: 1, films: 1, exercises: 1, bookmarks: 0, all: 7 });
     expect(favCounts(stateOf(null)).all).toBe(0);
   });
 });

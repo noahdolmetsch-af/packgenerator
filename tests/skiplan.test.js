@@ -79,7 +79,8 @@ describe('the season', () => {
     expect(courseDue({}, '2026-12-01')).toBe(false);
   });
   it('counts ski days per week over eight weeks', () => {
-    const trips = [trip('a', '2026-12-12', {}), trip('b', '2026-12-07', {}), trip('c', '2026-10-01', {}), trip('d', '2026-12-20', {}), trip('e', '2026-12-08', {}, { skipped: true })];
+    const fin = (d) => ({ finished: d });
+    const trips = [trip('a', '2026-12-12', {}, fin('2026-12-12')), trip('b', '2026-12-07', {}, fin('2026-12-07')), trip('c', '2026-10-01', {}, fin('2026-10-01')), trip('d', '2026-12-20', {}), trip('e', '2026-12-08', {}, { skipped: true }), trip('f', '2026-12-09', {})]; // f: date passed, never answered: no ski day
     const w = skiWeeks(trips, '2026-12-14');
     expect(w).toHaveLength(8);
     expect(w[7]).toEqual({ start: '2026-12-14', n: 0 });
@@ -92,9 +93,9 @@ describe('the season', () => {
   });
   it('sums last season and the metres per ski', () => {
     const trips = [
-      trip('a', '2026-01-10', { hm: 1000, peak: 'Piz Beispiel', skiItemId: 'S1' }),
-      trip('b', '2026-12-10', { hm: 800, skiItemId: 'S1' }),
-      trip('c', '2026-12-11', { hm: 1500, skiItemId: 'S2' }),
+      trip('a', '2026-01-10', { hm: 1000, peak: 'Piz Beispiel', skiItemId: 'S1' }, { finished: '2026-01-10' }),
+      trip('b', '2026-12-10', { hm: 800, skiItemId: 'S1' }, { finished: '2026-12-10' }),
+      trip('c', '2026-12-11', { hm: 1500, skiItemId: 'S2' }, { finished: '2026-12-11' }),
     ];
     const last = lastSeason(trips, '2026-12-14');
     expect(last).toMatchObject({ id: '2025/26', tours: 1, hm: 1000 });

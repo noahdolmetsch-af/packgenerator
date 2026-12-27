@@ -35,7 +35,7 @@
 </script>
 
 <div class="grp" role="group" aria-label={t('Saved searches')} data-vs-suchen>
-  <span class="gl">{t('Saved searches')}</span>
+  {#if list.length}<span class="gl">{t('Saved searches')}</span>{/if}
   {#each list as s (s.id)}
     <ItemMenu
       name={s.name}
@@ -51,9 +51,8 @@
     </ItemMenu>
   {/each}
   {#if list.length < MAX_SEARCHES}
-    <button type="button" class="chip add" data-vs-suche-keep onclick={() => (naming = true)}><BookmarkPlus size={16} aria-hidden="true" />{t('Keep this search')}</button>
+    <button type="button" class="chip add" data-vs-suche-keep title={t('Set the filters, then keep them under a name. One tap puts them back.')} onclick={() => (naming = true)}><BookmarkPlus size={16} aria-hidden="true" />{t('Keep this search')}</button>
   {/if}
-  {#if !list.length}<span class="hint" data-vs-suchen-hint>{t('Set the filters, then keep them under a name. One tap puts them back.')}</span>{/if}
 </div>
 
 {#if naming}

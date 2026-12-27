@@ -10,6 +10,9 @@
   import { qText } from '../abfragen/words.js';
   import { SHORT } from '../abfragen/kern.js';
   import { useRows, PLACES, MIN_USE, USE_DAYS } from './nutzung.js';
+  import { abgeschlossenQ } from '../flow/abgeschlossen-lesen.js';
+  import { countWords } from './wiewars.js';
+  import { addDays } from '../flow.js';
 
   const today = localDay();
   const hist = historyQuery();
@@ -21,11 +24,27 @@
     { key: 'none', title: t('Not used anywhere yet'), items: list.filter((x) => x.state === 'none') },
   ].filter((g) => g.items.length));
   const total = $derived(list.reduce((s, x) => s + x.total, 0));
+  // «Wie war's?» after training (Noah «5a» 23.12.2026): the words light, good, hard of all sports, and where they are used (wiewars.js)
+  const wq = abgeschlossenQ(addDays(today, -(USE_DAYS - 1)));
+  const words = $derived(countWords($wq ?? [], addDays(today, -(USE_DAYS - 1)), today));
   /** The short name of the four core questions, else the question as asked. */
   const nameOf = (x) => (SHORT[x.id] ? t(SHORT[x.id]) : qText(x.q));
   /** «72 Tage · Form und Erholung · Wochenblick»: the days, then the places. */
   const meta = (x) => [tn(x.days, '{n} day', '{n} days'), ...x.places.map((k) => t(PLACES[k].name))].join(' · ');
 </script>
+
+{#if words.n > 0}
+  <section class="card pad wohin" aria-labelledby="wohin-w-h" data-weiss-wohin-wiewars>
+    <h2 id="wohin-w-h" class="wh">{t('«How was it?» after training')}</h2>
+    <p class="intro">{tn(words.n, 'In the last {d} days you answered {n} time with light, good or hard.', 'In the last {d} days you answered {n} times with light, good or hard.', { d: USE_DAYS })}</p>
+    <ul class="ww">
+      <li><a href="#/auswerten/woche">{t('Auswerten › Week: your words and where word and pulse do not go together')}</a></li>
+      <li>{t('Heute: one quiet line when three or more sessions of a week were hard')}</li>
+      <li>{t('Under the word: the hard sessions of the week and the last time of the same sport')}</li>
+      <li>{t('Training plans: for Strava activities without heart rate')}</li>
+    </ul>
+  </section>
+{/if}
 
 {#if list.length && total > 0}
   <section class="card pad wohin" aria-labelledby="wohin-h" data-weiss-wohin>
@@ -90,5 +109,16 @@
   }
   .more {
     justify-self: start;
+  }
+  .ww {
+    margin: 0;
+    padding-left: var(--sp-4);
+    display: grid;
+    gap: var(--sp-1);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .ww a {
+    color: inherit;
   }
 </style>

@@ -38,8 +38,8 @@ describe('recoveryHint', () => {
 describe('the hints of the day in their order', () => {
   const rec = { kind: 'recovery', sleep: { min: 300, usual: 420, diff: 120 }, hrv: null };
   const hfv = { kind: 'hfv', v: 96, via: 'min', min: 80, usual: 64, share: 97 };
-  it('has six kinds, what could hurt first, then the best, then the high HFV', () => {
-    expect(KINDS).toEqual(['recovery', 'pulse', 'best', 'hfv', 'load', 'light']);
+  it('has seven kinds, what could hurt first, then the best, then the high HFV, and «hart» (the words of the week, 23.12.2026) last', () => {
+    expect(KINDS).toEqual(['recovery', 'pulse', 'best', 'hfv', 'load', 'light', 'hard']);
   });
   it('lists recovery before a high HFV, and the first is the line', () => {
     const list = bodyHints({ health: [], today: T, recovery: rec, hfv });

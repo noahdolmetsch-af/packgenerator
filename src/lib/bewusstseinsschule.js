@@ -23,8 +23,11 @@ export const BS_AREAS = [
   area('physik', 'Physik und Metaphysik', 'Videos on physics and consciousness'),
 ];
 
+/** The podcast of Robin Kaiser on radio.de (Noah 23.12.2026 «verlinken»): a link next to the areas, not an area of the school. */
+export const BS_PODCAST = { id: 'podcast', name: 'Robin Kaiser Podcast', note: 'The podcast on radio.de', url: 'https://www.radio.de/podcast/robin-kaiser' };
+
 /** The areas for these ids, in the order asked; an unknown id is left out. */
-export const areasOf = (ids) => (ids ?? []).map((id) => BS_AREAS.find((a) => a.id === id)).filter(Boolean);
+export const areasOf = (ids) => (ids ?? []).map((id) => [...BS_AREAS, BS_PODCAST].find((a) => a.id === id)).filter(Boolean);
 
 /** Is the whole thing switched off (the stored setting)? */
 export const bsOffOf = (v) => v?.off === true;

@@ -224,6 +224,22 @@ describe('Messen und Wählen', () => {
     expect(score({ ...base, reserve: true }, want)).toBeGreaterThan(score(base, want));
     expect(score({ ...base, maxEle: 1100 }, { ...want, maxEle: 900 })).toBeGreaterThan(score(base, { ...want, maxEle: 900 }));
   });
+  it('score fürs Rennvelo: mehr Asphalt ist besser, Feldwege zählen nicht', () => {
+    const want = { km: 100, maxGain: null, maxEle: null, road: true };
+    const base = { km: 100, gainM: 800, maxEle: 600, track: 0.6, paved: 0.3, unpaved: 0.1, twice: 0, steps: 0, reserve: false };
+    expect(score({ ...base, paved: 0.8 }, want)).toBeLessThan(score(base, want));
+    // der Feldweg-Anteil ändert die Wertung fürs Rennvelo nicht
+    expect(score({ ...base, track: 0.9 }, want)).toBe(score(base, want));
+    // ohne Belagsangabe: aus dem Ungeteerten geschätzt, nicht als «alles Asphalt»
+    expect(score({ ...base, paved: null, unpaved: 0.6 }, want)).toBeGreaterThan(score({ ...base, paved: 0.8 }, want));
+    // beim Gravel bleibt es wie bisher
+    expect(score({ ...base, track: 0.8 }, { ...want, road: false })).toBeLessThan(score(base, { ...want, road: false }));
+  });
+  it('pickBest mit Rennvelo wählt die asphaltreichste Runde zuerst', () => {
+    const mk = (dLat, track, paved) => ({ km: 100, gainM: 1000, line: loopLine().map(([la, lo]) => [la + dLat, lo, 500]), surface: surface(track, paved) });
+    const best = pickBest([mk(0, 80, 15), mk(0.5, 10, 85), mk(1, 40, 55)], { km: 100, road: true });
+    expect(best.map((b) => b.measure.paved)).toEqual([0.85, 0.55, 0.15]);
+  });
   it('pickBest: die drei besten, die sich deutlich unterscheiden', () => {
     const mk = (dLat, track) => ({ km: 100, gainM: 1000, line: loopLine().map(([la, lo]) => [la + dLat, lo, 500]), surface: surface(track, 100 - track) });
     const rounds = [mk(0, 80), mk(0.0005, 85), mk(0.5, 60), mk(1, 50), mk(1.5, 40)];

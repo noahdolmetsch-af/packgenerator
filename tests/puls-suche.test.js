@@ -19,7 +19,7 @@ describe('Pulsverlauf auffindbar', () => {
 
   it('the first page hit for each pulse word leads to Training, Aktivitaeten', () => {
     for (const q of ['puls', 'Puls', 'pulsverlauf', 'herzfrequenz', 'puls über die zeit']) {
-      expect(first(q)?.href, q).toBe('#/flow/training?view=list');
+      expect(first(q)?.href, q).toBe('#/flow/alle');
     }
   });
 
@@ -29,11 +29,11 @@ describe('Pulsverlauf auffindbar', () => {
   });
 
   it('Ruhepuls does not lead with the curve', () => {
-    expect(first('ruhepuls')?.href).not.toBe('#/flow/training?view=list');
+    expect(first('ruhepuls')?.href).not.toBe('#/flow/alle');
     expect(findFeatures('ruhepuls')[0]?.featureId).not.toBe(PULSE_CURVE);
   });
 
   it('the function leads to the list of activities', () => {
-    expect(FEATURE[PULSE_CURVE].href).toBe('#/flow/training?view=list');
+    expect(FEATURE[PULSE_CURVE].href).toBe('#/flow/alle');
   });
 });

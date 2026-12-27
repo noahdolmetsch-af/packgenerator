@@ -25,7 +25,7 @@
   import { readLite } from '../actlite.js';
   import { actFor as stravaAct } from '../stravaticks.js';
   import { typeKey } from '../training.js';
-  import { HEALTH_FEEL_KEY, joysOfWatch } from '../flow/healthfeel.js';
+  import { HEALTH_FEEL_KEY, joysOfWatch, fitFeelByDay } from '../flow/healthfeel.js';
   import { watchTitle } from '../flow/uhrkurve.js';
   import { joyLines } from '../flow/freude-sport.js';
 
@@ -39,11 +39,13 @@
   const series = $derived($hint ? seriesOf({ rows: $hint.rows, health: $hint.health, log: $hint.log, days: lastDays(today, WINDOW_DAYS + 1), weather: $hint.weather, events: $hint.events, outdoor: $hint.outdoor }) : {});
   const levers = $derived($hint ? leversOf(insights(series, today)) : []);
   const tq = tableQuery(); // the rides with their answer «light / good / hard» (Noah «2a» 08.12.2026)
-  const rides = $derived($tq ? fahrtenLines(rideDays($tq, today), t, (x) => num(x)) : []);
   // «And the fun?» after a workout (Noah «1-5a» 19.12.2026): a Strava activity is named like the activity it ticks, a watch workout like on the card
   const joyActsQ = liveQuery(() => readLite(db, (T) => T.filter((a) => !!a.joy).toArray()));
   const myActsQ = liveQuery(() => db.flowActs.toArray());
   const feelQ = liveQuery(() => db.settings.get(HEALTH_FEEL_KEY));
+  // the answers to the bike workouts of the watch count like the Strava rides (Noah «4a» 23.12.2026)
+  const watchFeel = $derived($tq ? fitFeelByDay([...$tq].map(([date, r]) => ({ date, exercises: r?.fit?.exercises })), $feelQ?.value ?? null) : new Map());
+  const rides = $derived($tq ? fahrtenLines(rideDays($tq, today, watchFeel), t, (x) => num(x)) : []);
   const stravaSport = (a, acts) => {
     const id = stravaAct(a, acts);
     return actName(acts.find((x) => x.id === id)) || t(typeKey(a.type));

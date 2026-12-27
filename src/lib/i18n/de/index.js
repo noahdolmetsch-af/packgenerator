@@ -501,6 +501,7 @@ import lernenquiz from './lernenquiz.js';
 import lernenrueckschau from './lernenrueckschau.js'; // Chronik, Was die App gelernt hat, Jahr als Bildgeschichte // Quiz am Vorabend, 3 Beobachtungen pro Woche
 import neuland from './neuland.js';
 import neulandZiel from './neuland-ziel.js';
+import seen from './seen.js'; // «Seen» (Noah «1a 2b 3a 4b 5a und c» 23.12.2026)
 import kurs from './kurs.js'; // «Auf Kurs?» (Noah 29.11.2026)
 import challengeWoche from './challenge-woche.js'; // «Wochen-Challenges» (Noah «13» «15» 09.12.2026)
 import challengeSatz from './challenge-satz.js'; // «Eine Challenge in einem Satz» (Noah «17» 09.12.2026)
@@ -1063,6 +1064,7 @@ const ORDERED = [
   lernenrueckschau,
   neuland,
   neulandZiel,
+  seen,
   kurs,
   draussenJahr,
   ersteMale,

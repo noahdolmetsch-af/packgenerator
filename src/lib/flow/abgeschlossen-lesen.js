@@ -10,6 +10,7 @@ import { USUAL_KEY } from './usualmin.js';
 import { TICKS_KEY } from '../stravaticks.js';
 import { HEALTH_FEEL_KEY } from './healthfeel.js';
 import { abgeschlossen } from './abgeschlossen.js';
+import { alleZeilen } from './alle-aktivitaeten.js';
 
 /** → the input of `abgeschlossen` for the days from `from` on. */
 export async function readAbgeschlossen(from = '') {
@@ -26,3 +27,6 @@ export async function readAbgeschlossen(from = '') {
 
 /** A live store of the rows (newest first) of the days from `from` on. */
 export const abgeschlossenQ = (from = '') => liveQuery(async () => abgeschlossen(await readAbgeschlossen(from)));
+
+/** «Alle Aktivitäten» (Noah 23.12.2026): every day, with the quiet things, the resting pulse and the sleep before, the note — a live store, newest first. */
+export const alleQ = () => liveQuery(async () => alleZeilen(await readAbgeschlossen('')));

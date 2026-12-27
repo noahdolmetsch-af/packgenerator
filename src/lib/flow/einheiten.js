@@ -42,7 +42,8 @@ const looseId = (a) => `strava:${sportKey(a.type, !!a.trainer)}`;
  * the Strava table (strava.ticks.map); watch: ready-made units of the watch's own workouts (uhreinheiten.js watchUnits, source 'fitbit',
  * default none). → units, oldest first.
  */
-export function einheiten({ log = [], activities = [], acts = [], usual = {}, map = {}, watch = [] } = {}) {
+export function einheiten({ log = [], activities: all = [], acts = [], usual = {}, map = {}, watch = [] } = {}) {
+  const activities = all.filter((a) => !a?.notDone); // «Nicht gemacht» (Noah 23.12.2026 «4a»): a Strava activity marked so counts nowhere, it stays in the data
   const actOf = new Map(acts.map((a) => [a.id, normAct(a)]));
   const stravaById = new Map(activities.map((a) => [String(a.id), a]));
   const used = new Set();
@@ -72,6 +73,7 @@ export function einheiten({ log = [], activities = [], acts = [], usual = {}, ma
     if (s.hr) u.hr = s.hr;
     if (e.stravaId) u.stravaId = String(e.stravaId);
     if (e.zus?.length) u.zus = e.zus; // ticks of the same sport a few minutes apart, merged into this one (doppelt-ticks.js)
+    if (e.note) u.note = e.note; // «Notiz zu jedem Haken» (Noah 23.12.2026): only passed on
     if (e.feel) u.feel = e.feel; // the feeling arrives with «Training erfassen»; only passed on
     if (a ? isIndoorStrava(a) : isIndoorText(e.fbType)) u.innen = true; // a treadmill or trainer ride: «indoor gerannt» (the watch says «Treadmill»)
     return u;

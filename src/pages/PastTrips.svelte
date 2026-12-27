@@ -328,7 +328,7 @@
                       <a class="chev" href={r.href} onclick={() => go(r)} tabindex="-1" aria-label={t('Open {trip}', { trip: r.title })}><ChevronRight size={20} aria-hidden="true" /></a>
                     {/if}
                   </td>
-                  <td class="mn"><ZeilenMenu kind={r.kind === 'ride' ? 'ride' : 'trip'} id={r.id} name={r.title} /></td>
+                  <td class="mn"><ZeilenMenu kind={r.kind === 'ride' ? 'ride' : 'trip'} id={r.id} name={r.title} done={s?.state === 'done' || s?.state === 'rated'} /></td>
                 </tr>
                 {#if openC === r.id && on('comment') && v?.comment.state === 'text'}
                   <tr class="cmt" data-comment-for={r.id}>

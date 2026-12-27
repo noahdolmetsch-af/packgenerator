@@ -10,11 +10,13 @@
  *   - typicalCurve: the middle of your other sessions as a curve, to hold against one session.
  *   - holdByExercise: how long the pulse stays near the quiet low point, per exercise (the minutes of «Zeit im Tief»).
  *   - tiefCourse: the quiet low point and the minutes until calm per week, over the time.
+ *   - longerDrop: the average drop in sessions where you sat on after the gong, against the others («Länger gesessen», Noah 23.12.2026 «2c»).
  */
 import { dropOf, withLow } from './medpuls.js';
 import { tiefOf, zeitImTief } from './pulstief.js';
 import { exKey } from '../ruhe/uebung.js';
 import { normalOf, placeIn } from '../auswerten/normal.js';
+import { extraSecOf, LONGER_SEC } from './laenger.js';
 
 /** Sessions needed in a group, and beats between the best and the worst group, before a sentence is said. */
 export const MIN_BIN = 3;
@@ -181,4 +183,25 @@ export function holdByExercise({ rows = [], sessions = [], minN = MIN_BIN } = {}
   }
   const bins = [...groups.entries()].filter(([, l]) => l.length >= minN).map(([id, l]) => ({ id, n: l.length, min: mean1(l) }));
   return bins.length >= 2 ? bins.sort((a, b) => b.min - a.min) : [];
+}
+
+/**
+ * «Länger gesessen» (Noah 23.12.2026 «2c»): the average drop of the lowest pulse below the pulse before the start in the sessions where you sat on after the gong
+ * (at least LONGER_SEC), against the others with a fixed time; only with at least `minN` sessions in each group. Observation only: more time also means more time to fall.
+ * → { yes: { n, drop }, no: { n, drop }, diff } or null.
+ */
+export function longerDrop({ rows = [], sessions = [], minN = MIN_BIN } = {}) {
+  const sess = new Map(sessions.map((s) => [s.id, s]));
+  const yes = [];
+  const no = [];
+  for (const r of withLow(rows)) {
+    const d = dropOf(r);
+    const s = sess.get(r.id);
+    if (d == null || !s || s.open) continue;
+    (extraSecOf(s) >= LONGER_SEC ? yes : no).push(d);
+  }
+  if (yes.length < minN || no.length < minN) return null;
+  const a = mean1(yes);
+  const b = mean1(no);
+  return { yes: { n: yes.length, drop: a }, no: { n: no.length, drop: b }, diff: Math.round((a - b) * 10) / 10 };
 }

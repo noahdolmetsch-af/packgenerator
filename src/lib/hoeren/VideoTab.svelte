@@ -5,7 +5,8 @@
    * screen»). Then one field that searches YouTube in the app (a pasted YouTube link goes to «My videos»), then one long page with a section
    * per topic (YtSection.svelte: «For you» first, the topics of Hören, bike care; each asks YouTube only when it comes near the screen), the
    * videos as cards with picture and length (VideoCard.svelte; the pictures come straight from YouTube, «1a»). ☆ keeps a video under «My
-   * videos» (Change the name and Delete with Undo in their «…»; also in the tab «Favourites»). At the end, closed, the video podcasts of
+   * videos» (Change the name and Delete with Undo in their «…»; also in the tab «Favourites»). The same star at a free film (FilmeTab) keeps it
+   * under «My films» (setting `hoeren`, field `films`, meinefilme.js). At the end, closed, the video podcasts of
    * Apple's free directory («2b», videos-api.js; asked only when opened).
    * A video and the player of Hören never play together: a video pauses the player, the player closes the video.
    * st: the state of Hören; onput(next): saves it; this part offers the Undo. hash: the address (&watch=<id> plays a video of yours,
@@ -26,7 +27,8 @@
   import VideoPodsTab from './VideoPodsTab.svelte';
   import { pl, toggle } from './player.svelte.js';
   import { ytOf, looksLikeYoutube, newVideo, withVideo, withVideoRenamed, withoutVideo, ytStage, podStage, videoTopics } from './videos.js';
-  import { srcOf } from './filme.js';
+  import { srcOf, filmStage } from './filme.js';
+  import { filmFromHash } from './meinefilme.js';
   import { asVideo, hash36 } from './yt-api.js';
     import { termFromHash } from './ytthemen.js';
   import { watchOf } from './favoriten.js';
@@ -35,6 +37,7 @@
 
   let { st, onput, hash = '', forYou = null } = $props();
   const mine = $derived(st.videos ?? []);
+  const myFilms = $derived(st.films ?? []);
   const CARE = { id: 'velopflege', name: 'Bike care', term: 'Velo Pflege Tipps' };
 
   // the stage: one video at a time; the player of Hören steps aside, and when it plays again the video closes
@@ -58,6 +61,17 @@
     if (!v) return;
     watched = id;
     untrack(() => watch(ytStage(v)));
+  });
+
+  // from the tab «Favourites» (#/hoeren?tab=videos&src=filme&film=<id>): that kept film plays on top, once per address
+  let filmed = '';
+  $effect(() => {
+    const id = filmFromHash(hash);
+    if (!id || id === filmed) return;
+    const f = myFilms.find((x) => x.id === id);
+    if (!f) return;
+    filmed = id;
+    untrack(() => watch(filmStage(f)));
   });
 
   // from «Als Nächstes» (#/hoeren?tab=videos&next=<qid>): that video plays on top and leaves the list
@@ -173,7 +187,7 @@
   <div data-videos-parts><Seg options={parts} value={part} onchange={(k) => (part = k)} label={t('Where videos come from')} /></div>
 
   {#if part === 'filme'}
-    <FilmeTab stageId={stage?.id ?? ''} onwatch={watch} />
+    <FilmeTab {st} {onput} start={filmFromHash(hash) ? 'mine' : ''} stageId={stage?.id ?? ''} onwatch={watch} />
   {:else if part === 'pods'}
     <VideoPodsTab {st} stageId={stage?.id ?? ''} onwatch={watch} />
   {:else}

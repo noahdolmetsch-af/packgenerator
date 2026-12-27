@@ -25,6 +25,7 @@
   import { call as watchCall } from '../../lib/health.js';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import MiniPuls from '../../lib/flow/hobby/MiniPuls.svelte';
+  import MedProtokoll from '../../lib/flow/hobby/MedProtokoll.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import Rows from '../../lib/flow/kit/Rows.svelte';
   import TrophyShelf from '../../lib/flow/kit/TrophyShelf.svelte';
@@ -34,7 +35,7 @@
   import { medQuery, seedMed } from '../../lib/flow/data.svelte.js';
   import { artsOf, sortTemplates, bowlWords, logRows, filterRows, filterOf, filterQuery, filterCount, LOG_DEFAULT, DUR, TOD, RANGES, heatmap, weekMinutes } from '../../lib/flowmed.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
-  import { tplName, artName, whenShort, marksLine, monthWord, moodLabel, msName, starLine, dayWord, val, helpedLabel } from '../../lib/flow/hobby/words.js';
+  import { tplName, artName, whenShort, marksLine, monthWord, moodLabel, msName, starLine, dayWord, val, helpedLabel, placeLabel } from '../../lib/flow/hobby/words.js';
   import { dayShort } from '../../lib/flow/words.js';
   import { localDay } from '../../lib/localday.js';
   import { phone } from '../../lib/media.svelte.js';
@@ -63,12 +64,12 @@
   $effect.pre(() => {
     if (inited) return;
     f = filterOf(params);
-    tab = params.get('view') === 'list' || filterCount(f) > 0 ? 'list' : 'over';
+    tab = params.get('view') === 'protokoll' ? 'protokoll' : params.get('view') === 'list' || filterCount(f) > 0 ? 'list' : 'over';
     inited = true;
   });
   function write() {
     const q = filterQuery({ ...f, view: LOG_DEFAULT.view }).slice(1);
-    const s = [tab === 'list' && !filterCount(f) ? 'view=list' : '', q].filter(Boolean).join('&');
+    const s = [tab === 'protokoll' ? 'view=protokoll' : tab === 'list' && !filterCount(f) ? 'view=list' : '', q].filter(Boolean).join('&');
     try {
       history.replaceState(null, '', `${location.pathname}${location.search}${base}/log${s ? `?${s}` : ''}`);
     } catch {
@@ -120,6 +121,8 @@
   };
   const rowSub = (r) => [pulsText(r), modeLine(r), r.note ? `«${r.note.length > 60 ? `${r.note.slice(0, 58)}…` : r.note}»` : r.moods.length ? `«${moodLabel(r.moods[0])}»` : '', r.tplId && tplOfId(r.tplId) ? t('Template «{name}»', { name: tplName(tplOfId(r.tplId)) }) : ''].filter(Boolean).join(' · ');
   const sHref = (r) => `${base}/s/${encodeURIComponent(r.id)}`;
+  // the words of ids for the table «Protokoll» (kind, mood, place, what helped, template)
+  const labels = { art: (r) => artLabel(r.art), mood: moodLabel, place: placeLabel, helped: helpedLabel, tpl: (r) => tplName(tplOfId(r.tplId)) };
   // the menu of a row (Noah 13.12.2026 «3a»): change opens the note, delete is gone at once with Undo
   const rowName = (r) => `${dayShort(r.day)}${r.min ? ` · ${t('{n} min', { n: r.min })}` : ''}`;
   const removeRow = (r) =>
@@ -196,6 +199,7 @@
     <div class="tabs" role="group" aria-label={t('View')}>
       <button type="button" class="tb" aria-pressed={tab === 'over'} onclick={() => setTab('over')} data-view="over">{t('Overview|log')}</button>
       <button type="button" class="tb" aria-pressed={tab === 'list'} onclick={() => setTab('list')} data-view="list">{t('List|view')}</button>
+      <button type="button" class="tb" aria-pressed={tab === 'protokoll'} onclick={() => setTab('protokoll')} data-view="protokoll">{t('Protocol|tab')}</button>
     </div>
     {#if tab === 'over'}<span class="range">{t('Period: last {n} weeks', { n: 13 })}</span>{/if}
   </div>
@@ -260,7 +264,10 @@
       </ul>
     {/snippet}
 
-    {#if tab === 'list'}
+    {#if tab === 'protokoll'}
+      <!-- «Protokoll» (Noah 23.12.2026 «1c 2b 3a»): every finished meditation as a row of the table of «Alle Aktivitäten» -->
+      <MedProtokoll rows={past} {pulsBy} {labels} {base} {data} />
+    {:else if tab === 'list'}
       <section class="card pad" aria-labelledby="ls-h">
         <div class="sh-row"><h2 id="ls-h" class="sh">{listTitle}</h2><span class="cnt num">{t('{n} of {m}', { n: shown.length, m: total })}</span>
           <label class="so"><span class="sr">{t('Order|pulse sort')}</span>

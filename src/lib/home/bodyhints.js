@@ -5,6 +5,7 @@
  *   2. load:  the active zone minutes of the last 7 days are far from your usual week (the 4 weeks before)
  *   3. light: the daylight left is getting short for the minutes of the outdoors challenge still missing
  * Observation only: never a cause, never advice, never good or bad. «Not today» hides a hint for the day (setting NO_KEY).
+ * Since 23.12.2026 a seventh kind, `hard`: the sessions of the week that you called «hard» (the last of the order).
  * Pure; tests/body.test.js.
  */
 import { addDays } from '../health.js';
@@ -15,7 +16,7 @@ import { valueOf } from './body.js';
 
 /** The setting with the days a hint was sent away: { pulse: 'YYYY-MM-DD', load: …, light: … }. */
 export const NO_KEY = 'body.hint.no';
-export const KINDS = ['recovery', 'pulse', 'best', 'hfv', 'load', 'light'];
+export const KINDS = ['recovery', 'pulse', 'best', 'hfv', 'load', 'light', 'hard'];
 /** The week counts as «far from usual» from this share away from the weeks before. */
 export const LOAD_SHARE = 0.3;
 /** At least so many zone minutes a week in the weeks before, so small numbers do not make a «+300 %». */
@@ -98,7 +99,7 @@ export function lightHint({ rec, activities = [], today, place, now = new Date()
  * resting pulse up, a best (new), a high HFV, zone minutes, daylight. Only those that stand out and were not sent away today. The first one is the line,
  * the others wait behind «+ n more» (Noah «3b»). recovery and hfv are counted by the tile (they need the last 12 months). → [hint]
  */
-export function bodyHints({ health, today, marked, settings, rec, activities, place, now, no = {}, hfv = null, recovery = null, best = null }) {
+export function bodyHints({ health, today, marked, settings, rec, activities, place, now, no = {}, hfv = null, recovery = null, best = null, hard = null }) {
   const gone = (k) => no?.[k] === today;
   const out = [];
   if (recovery && !gone('recovery')) out.push(recovery);
@@ -122,6 +123,8 @@ export function bodyHints({ health, today, marked, settings, rec, activities, pl
     const h = lightHint({ rec, activities, today, place, now });
     if (h) out.push(h);
   }
+  // «Wie war's?» (Noah «3b» 23.12.2026): three or more sessions of this week that you called «hard»; only said, never a suggestion (wiewars.js hardHint)
+  if (hard && !gone('hard')) out.push(hard);
   return out;
 }
 
