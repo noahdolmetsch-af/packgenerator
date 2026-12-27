@@ -6,7 +6,7 @@
  */
 import { db } from '../db.js';
 import { touched } from '../trips.js';
-import { reopenChanges, rideAnswerChanges, answerChanges, beforeOf } from './fixed.js';
+import { reopenChanges, undatedChanges, rideAnswerChanges, answerChanges, beforeOf } from './fixed.js';
 
 export const tz2 = $state({ ask: null, done: null });
 
@@ -25,6 +25,9 @@ async function apply(id, changesOf) {
 
 /** «Wieder öffnen»: the trip is planned again (a saved debrief stays as it is). → its Undo. */
 export const reopenPlan = (trip) => apply(trip.id, reopenChanges);
+
+/** «Ohne Datum planen»: planned again without a start day. → its Undo. */
+export const planWithoutDate = (trip) => apply(trip.id, undatedChanges);
 
 /** The answer to «Did you ride?» (yes: true). → its Undo. */
 export const answerRide = (trip, yes) => apply(trip.id, (cur) => rideAnswerChanges(cur, yes));
