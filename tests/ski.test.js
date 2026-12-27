@@ -90,7 +90,8 @@ describe('the season', () => {
     const trips = [
       ski('a', '2026-12-05', { ski: { peak: 'Piz Beispiel', hm: 1350, savedAt: 'x' } }),
       ski('b', '2027-01-09', { ski: { peak: 'Muster-Gipfel', hm: '1180', savedAt: 'x' } }),
-      ski('c', '2027-01-20'), // over, without notes: a tour, no metres
+      ski('c', '2027-01-20', { finished: '2027-01-20' }), // ended, without notes: a tour, no metres
+      ski('g', '2027-01-25'), // date passed, never answered: does not count (Noah 27.12.2026)
       ski('d', '2027-02-20'), // still to come
       ski('e', '2026-03-01', { ski: { hm: 900, savedAt: 'x' } }), // the season before
       ski('f', '2027-01-10', { skipped: true, ski: { hm: 500 } }),

@@ -14,7 +14,7 @@
  * wind, notes, startM, peakM (heights of the start and the peak in m, for the temperatures by height) }; trip.ski.peakAt (the «Gipfel erreicht» tap) and trip.ski.turnAt / trainAt (Start-Check)
  * stay where they were. The settings 'ski.goal', 'ski.wishes', 'ski.lvs', 'ski.courses'.
  */
-import { seasonId, seasonTrips, seasonStats, hmOf, isPastSki, hasNotes } from './ski.js';
+import { seasonId, seasonTrips, seasonStats, hmOf, isDoneSki } from './ski.js';
 
 export const GOAL_KEY = 'ski.goal';
 export const WISHES_KEY = 'ski.wishes';
@@ -167,7 +167,7 @@ export function skiWeeks(trips, today, weeks = 8) {
   const out = Array.from({ length: weeks }, (_, i) => ({ start: addDays(first, 7 * i), n: 0 }));
   for (const t of trips ?? []) {
     if (t?.domain !== 'ski' || t.skipped || !t.startDate || t.startDate < first || t.startDate > today) continue;
-    if (!(hasNotes(t) || isPastSki(t, today))) continue;
+    if (!isDoneSki(t)) continue;
     const i = Math.floor((Date.parse(`${mondayOf(t.startDate)}T12:00:00Z`) - Date.parse(`${first}T12:00:00Z`)) / (7 * 864e5));
     if (out[i]) out[i].n += Math.max(1, Number(t.days) || 1);
   }

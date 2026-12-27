@@ -89,7 +89,7 @@
   import { mainStep, afterPacking, endNeedsAsk, packedAll, goDayOf } from '../lib/phase.js';
   import { endTrip as endTripNow } from '../lib/trip/ending.js';
   import { tripStateInfo } from '../lib/tripstate.js';
-  import { isFixed } from '../lib/trip/fixed.js';
+  import { isFixed, waitsForAnswer } from '../lib/trip/fixed.js';
   import { askReopen } from '../lib/trip/reopen.svelte.js';
   import EndTripSheet from '../lib/trip/EndTripSheet.svelte';
   import ChargeSheet from '../lib/trip/ChargeSheet.svelte';
@@ -271,7 +271,9 @@
   const ridesQ = liveQuery(() => db.rides.toArray());
   const stInfo = $derived(trip && $debriefsQ ? tripStateInfo(trip, { debrief: $debriefsQ.find((d) => d.tripId === trip.id) ?? null, rides: $ridesQ ?? [], today }) : null);
   const fixed = $derived(isFixed(stInfo));
-  const locked = $derived(fixed || (over && !stInfo?.reopened));
+  // Noah 27.12.2026: a planned trip whose date passed without an answer («Datum vorbei. Bist du gefahren?») is still planned and counts as nothing:
+  // its date (and the rest) stay changeable, otherwise «moved» was only possible in the question's «Anders …» window
+  const locked = $derived(fixed || (over && !stInfo?.reopened && !waitsForAnswer(stInfo)));
   // Start page "Print list": #/pack?print opens the print dialog once the trip is there.
   let printed = false;
   $effect(() => {
