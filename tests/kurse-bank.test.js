@@ -1,6 +1,6 @@
 // Bereich: Kurse und Bezahlen
 import { describe, it, expect } from 'vitest';
-import { leseBank, liesNamen, symbolFuer, merkeNamen, alsListe, nameKey } from '../src/lib/kurse/bank.js';
+import { leseBank, liesNamen, symbolFuer, merkeNamen, alsListe, nameKey, betragEin, gebuehrenAusNetto } from '../src/lib/kurse/bank.js';
 import { leseListe, uebernimmListe, lies, standardJournal, neuesDepot, tagLesen } from '../src/lib/kurse/journal.js';
 
 // invented numbers in the shape of a bank app
@@ -78,5 +78,63 @@ describe('a list with days', () => {
     expect(tagLesen('5.1.2027')).toBe('2027-01-05');
     expect(tagLesen('2027-01-05')).toBe('2027-01-05');
     expect(tagLesen('morgen')).toBe(null);
+  });
+});
+
+// the net amount of the bank and the fees worked out from it (Noah «a» 27.12.2026); invented numbers
+const MIT_NETTO = `Transaktionen
+Nettobetrag für ausgewählte Zeitspanne
+17. Dezember 2026 - 27. Dezember 2026
+-81.50 CHF
+10 × Muster Fonds Alpha 100.00 CHF
+Kauf
+23. Dezember 2026
+5 × Muster Welt UCITS 200.00 CHF Kauf 22. Dezember 2026
+2'000.00 CHF
+Zahlung 22. Dezember 2026`;
+
+describe('the net amount', () => {
+  it('reads numbers as the bank writes them', () => {
+    expect(betragEin("-1'234.50")).toBe(-1234.5);
+    expect(betragEin('−12')).toBe(-12);
+    expect(betragEin('abc')).toBeNull();
+    expect(betragEin('')).toBeNull();
+  });
+  it('finds the net amount and the payments in the pasted text', () => {
+    const b = leseBank(MIT_NETTO);
+    expect(b.netto).toBe(-81.5);
+    expect(b.zahlungen).toBe(2000);
+    expect(b.zeilen).toHaveLength(2);
+    expect(leseBank(TEXT).netto).toBe(-1000);
+    expect(leseBank('10 × X 1 CHF Kauf 3. März 2026').netto).toBeNull();
+  });
+  it('works out all fees: payments + sales - buys - net, and shares them by the estimate', () => {
+    const b = leseBank(MIT_NETTO);
+    const g = gebuehrenAusNetto(b.zeilen, b, (z) => (z.name.includes('Alpha') ? 10 : 20));
+    expect(g.gesamt).toBe(81.5);
+    expect(g.gebuehren).toEqual([27.17, 54.33]);
+    expect(g.gebuehren.reduce((a, c) => a + c, 0)).toBeCloseTo(81.5, 6);
+  });
+  it('shares by the value of the line without an estimate and keeps the sum exact', () => {
+    const b = leseBank(MIT_NETTO);
+    const g = gebuehrenAusNetto(b.zeilen, b);
+    expect(g.gebuehren.reduce((a, c) => a + c, 0)).toBeCloseTo(81.5, 6);
+    expect(g.gebuehren[0]).toBeCloseTo(40.75, 2);
+  });
+  it('counts sales as money that came in', () => {
+    const zeilen = [{ name: 'A', menge: 10, preis: 100, art: 'kauf', tag: '2026-12-01' }, { name: 'A', menge: 5, preis: 120, art: 'verkauf', tag: '2026-12-02' }];
+    expect(gebuehrenAusNetto(zeilen, { netto: -410, zahlungen: 0 }).gesamt).toBe(10);
+  });
+  it('says no when the amounts do not fit', () => {
+    const b = leseBank(MIT_NETTO);
+    expect(gebuehrenAusNetto(b.zeilen, { netto: -5000, zahlungen: 2000 })).toEqual({ fehler: 'netto' });
+    expect(gebuehrenAusNetto(b.zeilen, { netto: 500, zahlungen: 2000 })).toEqual({ fehler: 'netto' });
+    expect(gebuehrenAusNetto(b.zeilen, {})).toEqual({ fehler: 'netto' });
+  });
+  it('puts the fees on the lines of the list', () => {
+    const b = leseBank(MIT_NETTO);
+    const l = alsListe(b.zeilen, { 'muster fonds alpha': 'ABC.SW', 'muster welt ucits': 'WLT.SW' }, [27.17, 54.33]);
+    expect(l.map((z) => z.gebuehr)).toEqual([27.17, 54.33]);
+    expect(alsListe(b.zeilen, { 'muster fonds alpha': 'ABC.SW', 'muster welt ucits': 'WLT.SW' }).map((z) => z.gebuehr)).toEqual([0, 0]);
   });
 });

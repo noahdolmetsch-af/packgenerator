@@ -36,7 +36,8 @@
   import { wunschDepot } from './wunsch.js';
   import Verteilung from './Verteilung.svelte';
   import { meldung } from './meldungen.js';
-  import { BANKNAME_KEY, leseBank, liesNamen, merkeNamen, alsListe } from './bank.js';
+  import { BANKNAME_KEY, leseBank, liesNamen, merkeNamen, alsListe, symbolFuer, gebuehrenAusNetto } from './bank.js';
+  import { STEMPEL_KEY, liesStempel, auftragKosten } from './echtgewinn.js';
   import { BESTAND_KEY, lies as liesBestand } from './bestand.js';
   import {
     JOURNAL_KEY, GOLD, lies, neuesDepot, aendereDepot, loescheDepot, schiebeDepot, neuerEintrag, aendereEintrag, loescheEintrag, geordnet, rechne, kasse as kasseVon, kopiereDepot, exportListe, setzeDepotZurueck, leseListe, uebernimmListe, BEISPIEL, hatBeispiel, beispielDepot, bewerteRechnung, symbole, uebernehmen,
@@ -219,7 +220,7 @@
   }
 
   // ---- a list read in (title;pieces;price;fee)
-  async function leseEin(text, tag, symbole = {}) {
+  async function leseEin(text, tag, symbole = {}, netto = null) {
     let zeilen;
     const bank = leseBank(text);
     if (bank.zeilen.length) {
@@ -228,7 +229,15 @@
       if (m.fehlt) return t('Give each name its symbol first.');
       bankNamen = m.namen;
       await db.settings.put({ key: BANKNAME_KEY, value: JSON.parse(JSON.stringify(m.namen)) }).catch(() => {});
-      zeilen = alsListe(bank.zeilen, m.namen);
+      // the fees of the buys from the net amount of the bank (Noah «a» 27.12.2026), shared by what each order would cost by the fee table and the stamp duty
+      let ausNetto = [];
+      if (Number.isFinite(netto)) {
+        const st = liesStempel((await db.settings.get(STEMPEL_KEY).catch(() => null))?.value);
+        const schaetze = (z) => auftragKosten(gebuehren, st, symbolFuer(m.namen, z.name), z.menge * z.preis);
+        const g = gebuehrenAusNetto(bank.zeilen, { netto, zahlungen: bank.zahlungen }, schaetze);
+        if (!g.fehler) ausNetto = g.gebuehren;
+      }
+      zeilen = alsListe(bank.zeilen, m.namen, ausNetto);
     } else zeilen = leseListe(text).zeilen;
     if (!zeilen.length) return meldung('liste');
     // the lines without a price get the close of the day (one title after the other: the service is asked for each symbol once)
