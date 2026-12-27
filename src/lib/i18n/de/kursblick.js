@@ -712,4 +712,9 @@ export default {
   'Fees worked out from the net amount: CHF {sum} for {n} orders, shared by what each would cost.': 'Aus dem Nettobetrag gerechnete Gebühren: CHF {sum} für {n} Aufträge, verteilt nach dem, was jeder kosten würde.',
   'Give the net amount shown above your transactions and Kursblick works out the fees of each buy. Without it the buys are read in without fees.': 'Schreibe den Nettobetrag, der über deinen Transaktionen steht, dann rechnet Kursblick die Gebühren jedes Kaufs aus. Ohne ihn werden die Käufe ohne Gebühren eingelesen.',
   'Write the net amount as a number, for example -1234.50.': 'Schreibe den Nettobetrag als Zahl, zum Beispiel -1234.50.',
+  'Your portfolio and the same money in the index, day by day. The numbers mark your purchases and sales.': 'Dein Depot und das gleiche Geld im Index, Tag für Tag. Die Zahlen markieren deine Käufe und Verkäufe.',
+  'Portfolio and index over time': 'Depot und Index im Verlauf',
+  'Purchase and sale': 'Kauf und Verkauf',
+  'Your portfolio gained {pct} % at the last close, CHF {chf}.': 'Dein Depot hat beim letzten Schluss {pct} % zugelegt, das sind CHF {chf}.',
+  'Your portfolio lost {pct} % at the last close, CHF {chf}.': 'Dein Depot hat beim letzten Schluss {pct} % nachgegeben, das sind CHF {chf}.',
 };

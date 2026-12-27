@@ -28,6 +28,10 @@ export const waitsForAnswer = (info) => asksRide(info) || isUnconfirmed(info);
  * planAgainChanges) and the trip marked reopened. */
 export const reopenChanges = (trip) => ({ finished: null, endReason: null, ...(trip.status === 'done' ? { status: 'planned' } : {}), reopened: true });
 
+/** «Ohne Datum planen» (Noah 27.12.2026 «a»): a tour that counts as ridden becomes a planned tour without a start day; packing list and debrief stay.
+ * `reopened` keeps it planned even with a saved debrief (tripstate.js rule 2), `startDate: null` is the same «no date set» as an idea. */
+export const undatedChanges = (trip) => ({ ...reopenChanges(trip), startDate: null });
+
 /** The fields of the answer to «Did you ride?»: yes ends the trip on its last day, no skips it. */
 export const rideAnswerChanges = (trip, yes) => (yes ? { finished: tripEnd(trip), reopened: null } : { skipped: true });
 
