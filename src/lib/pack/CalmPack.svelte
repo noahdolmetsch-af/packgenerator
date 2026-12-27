@@ -74,6 +74,7 @@
   import { pastTrips } from '../hubs.js';
   import { localDay } from '../localday.js';
   import { mainStep, packedAll } from '../phase.js';
+  import { showQuestion } from '../trip/fixed.js';
   import '../trip/trip.css';
   import { onMount, untrack } from 'svelte';
   import { ArrowDown, ArrowUp, CloudRain, Star, X, Check } from '@lucide/svelte';
@@ -484,6 +485,7 @@
   {:else if nextHere && (nx.key === 'packen' || nx.onPage)}<button class="btn hi go" onclick={goTourNext} data-next-key={nx.key}>{nx.button}<ArrowRight size={20} aria-hidden="true" /></button>
   {:else if nextHere}<a class="btn hi go" href={nx.href} onclick={() => actions.choose(trip.id)} data-next-key={nx.key}>{nx.button}<ArrowRight size={20} aria-hidden="true" /></a>
   {:else if main.href === '#/pack?day'}<button class="btn hi go" onclick={toPack}>{t(main.label)}<ArrowRight size={20} aria-hidden="true" /></button>
+  {:else if main.kind === 'ask'}<button type="button" class="btn hi go" onclick={showQuestion} data-ask-go>{t(main.label)}<ArrowRight size={20} aria-hidden="true" /></button>
   {:else if main.kind === 'go'}<a class="btn hi go" href={main.href} onclick={() => actions.choose(trip.id)}>{t(main.label)}<ArrowRight size={20} aria-hidden="true" /></a>{/if}
 {/snippet}
 {#snippet plus()}<button type="button" class="tp-icon-btn" aria-label={t('Add material')} onclick={() => show('add')} data-add-mat><Plus size={24} aria-hidden="true" /></button>{/snippet}

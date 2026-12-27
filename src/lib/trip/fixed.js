@@ -66,3 +66,11 @@ export function asksOnMorning(trips = [], day = '') {
   const last = before.toISOString().slice(0, 10);
   return (trips ?? []).some((x) => x && !x.skipped && !x.archivedAt && !x.idea && x.testTrip !== true && !x.finished && x.status !== 'done' && !x.fromRide && !x.reopened && tripEnd(x) === last);
 }
+
+/** The main button «Did it take place?» (phase.js mainStep, kind 'ask'): brings the question of the page (StateNote, `data-ask`) into view and puts the focus on its first answer. */
+export function showQuestion() {
+  const band = typeof document === 'undefined' ? null : document.querySelector('[data-ask]');
+  if (!band) return;
+  band.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  band.querySelector('button, a')?.focus({ preventScroll: true });
+}

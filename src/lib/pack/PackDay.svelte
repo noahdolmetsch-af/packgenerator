@@ -1,4 +1,5 @@
 <script>
+  import { showQuestion } from '../trip/fixed.js';
   import ItemThumb from '../ui/ItemThumb.svelte'; // «Teil per Foto»: the small photo before the name
   import { backClose } from '../ui/backclose.js'; // Regeln der App (14.10.2026): back closes this window first
   /**
@@ -431,6 +432,7 @@
 {#snippet go()}{#if packFirst && nextBag}<button type="button" class="btn hi go" onclick={packNext} data-pack-next title={t('Pack {bag}|next', { bag: nextBag.title })} aria-label={`${t('Pack {bag}|next', { bag: nextBag.title })} ${t('({done} of {n})|next', { done: nextBag.done, n: nextBag.entries.length })}`}><span class="golbl">{t('Pack {bag}|next', { bag: nextBag.title })}</span><span class="gocnt">{' '}{t('({done} of {n})|next', { done: nextBag.done, n: nextBag.entries.length })}</span><span class="gophone" aria-hidden="true">{t('Continue packing')}<small>{nextBag.title}</small></span><ArrowRight size={20} aria-hidden="true" /></button>
 {:else if main.kind === 'finish'}<button type="button" class="btn hi go" onclick={next}><span class="golbl wrap">{t(main.label)}</span><ArrowRight size={20} aria-hidden="true" /></button>
 {:else if main.kind === 'end'}<button type="button" class="btn hi go" onclick={onend}><span class="golbl wrap">{t(main.label)}</span><ArrowRight size={20} aria-hidden="true" /></button>
+{:else if main.kind === 'ask'}<button type="button" class="btn hi go" onclick={showQuestion} data-ask-go>{t(main.label)}<ArrowRight size={20} aria-hidden="true" /></button>
 {:else if main.kind === 'go'}<a class="btn hi go" href={main.href}>{t(main.label)}<ArrowRight size={20} aria-hidden="true" /></a>{/if}{/snippet}
 <!-- Paket H «4a und b»: «Read aloud» next to the ring, at the thumb on a phone; the window explains the rest -->
 {#snippet aside()}{@render ring(52)}{#if onread}<button type="button" class="tp-icon-btn pd-read" aria-label={t('Read aloud')} title={t('Read aloud')} onclick={onread}><Volume2 size={24} aria-hidden="true" /></button>{/if}{/snippet}
