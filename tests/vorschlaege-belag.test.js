@@ -32,7 +32,7 @@ describe('uphillOf', () => {
 describe('technikOf: surface', () => {
   it('counts the shares of the cuts where the surface is entered', () => {
     const r = technikOf({ elements: [way({ surface: 'gravel', 'mtb:scale': '2', 'mtb:scale:uphill': '3' })] }, line2);
-    expect(r.v).toBe(2);
+    expect(r.v).toBe(3);
     expect(r.surfEntered).toBe(100);
     expect(r.surfShares.g).toBe(100);
     expect(r.surfShares.a).toBe(0);
@@ -48,18 +48,21 @@ describe('technikOf: surface', () => {
 });
 
 describe('loadTechnik: an older kept answer is asked again', () => {
-  it('uses the kept answer of version 2 and asks again for one without a version', async () => {
+  it('uses the kept answer of version 3 and asks again for one of version 2 or without a version', async () => {
     const tour = { id: 'sm-1', km: 1.1, line: line2 };
     const { lineHash } = await import('../src/lib/route/pois.js');
     const hash = lineHash(line2, 1.1);
     const mk = (rec) => ({ meta: { get: async () => ({ value: { hash, at: Date.now(), rec } }), put: async () => {} } });
     const calls = [];
     const fetcher = async (url) => (calls.push(url), { ok: true, json: async () => ({ elements: [way({ surface: 'asphalt' })] }) });
-    const fresh = await loadTechnik(mk({ v: 2, str: '0'.repeat(12) }), tour, { fetcher });
-    expect(fresh.rec.v).toBe(2);
+    const fresh = await loadTechnik(mk({ v: 3, str: '0'.repeat(12) }), tour, { fetcher });
+    expect(fresh.rec.v).toBe(3);
     expect(calls.length).toBe(0);
+    const v2 = await loadTechnik(mk({ v: 2, str: '0'.repeat(12) }), tour, { fetcher });
+    expect(calls.length).toBe(1);
+    expect(v2.rec.v).toBe(3);
     const old = await loadTechnik(mk({ str: '0'.repeat(12) }), tour, { fetcher });
-    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.length).toBe(2);
     expect(old.rec.surfShares.a).toBe(100);
   });
 });
