@@ -210,6 +210,8 @@ test('Kursblick Bank: der Nettobetrag der Bank ergibt die Gebuehren der Kaeufe',
   expect(gebuehren).toHaveLength(3);
   expect(gebuehren.every((g) => g > 0)).toBe(true);
   expect(gebuehren.reduce((a, b) => a + b, 0)).toBeCloseTo(50, 6);
+  expect(errors).toEqual([]);
+});
 
 test('Kursblick Bank: Verlauf des Depots gegen den Index mit den Kauftagen als Marken', async ({ page, context }, info) => {
   const errors = await start(page, context);
