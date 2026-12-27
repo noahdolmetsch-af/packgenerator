@@ -14,7 +14,7 @@ export default {
   ],
   small: [],
   test: [
-    'Open Trips: under the title it says «n trips ridden in 12 months».',
+    'Open Trips: the line under the title says «n trips ridden in 12 months».',
     'Open Evaluate › Year: «Your trip year» shows the same number of trips (when all your trips are from this year).',
   ],
   since: [],
@@ -25,7 +25,7 @@ export default {
     'Evaluate › Year: the number under «Your trip year».': 'Auswerten › Jahr: die Zahl unter «Dein Tourenjahr».',
     'The data sources, the year row and the learned and chronicle pages count the same trips as well': 'Die Datenquellen, die Jahreszeile und die Seiten «Gelernt» und «Chronik» zählen dieselben Touren',
     'Evaluate › Data sources: the line of «Trips and debriefs».': 'Auswerten › Datenquellen: die Zeile von «Touren und Rückblicke».',
-    'Open Trips: under the title it says «n trips ridden in 12 months».': 'Touren öffnen: unter dem Titel steht «n Touren gefahren in 12 Monaten».',
+    'Open Trips: the line under the title says «n trips ridden in 12 months».': 'Touren öffnen: unter dem Titel steht «n Touren gefahren in 12 Monaten».',
     'Open Evaluate › Year: «Your trip year» shows the same number of trips (when all your trips are from this year).': 'Auswerten › Jahr öffnen: «Dein Tourenjahr» zeigt dieselbe Zahl Touren (wenn alle deine Touren aus diesem Jahr sind).',
   },
 };
