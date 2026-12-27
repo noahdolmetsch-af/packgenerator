@@ -573,7 +573,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       {:else}
       <h1 class="title"><AreaTile place="trips" />{t('Trips|place')}</h1>
       <!-- 0.161.0 B1 (Noah 2a): completed and rated count the chosen period, as the chips, and say which -->
-      {#if counts && $dataQ}<p class="cnt num" data-counts>{tn(counts.plan, '{n} planned', '{n} planned')}<span class="cntsep">{' · '}</span>{#if stCounts.trips}<!-- Noah 27.12.2026: the number is a way: it shows ALL the trips it counts (no filter), each with its «⋯» menu --><button type="button" class="btn btn-link cntgo cntride" onclick={showAllRidden} data-ridden-go>{ridesLine({ mode: yearSel ? 'year' : mode, n: stCounts.trips, year: yearSel || year })}<ChevronRight size={14} aria-hidden="true" /></button>{:else}{ridesLine({ mode: yearSel ? 'year' : mode, n: stCounts.trips, year: yearSel || year })}{/if}{#if stCounts.done && !openTop}<span class="cntsep">{' · '}</span><!-- UI-Prüfung T2: the number is a way: it shows the trips that wait for a Rückblick --><button type="button" class="btn btn-link cntgo" onclick={showWaiting} data-waiting-go>{tn(stCounts.done, '{n} waits for your review', '{n} wait for your review')}<ChevronRight size={14} aria-hidden="true" /></button>{/if}</p>{/if}
+      {#if counts && $dataQ}<p class="cnt num" data-counts>{tn(counts.plan, '{n} planned', '{n} planned')}{' · '}{#if stCounts.trips}<!-- Noah 27.12.2026: the number is a way: it shows ALL the trips it counts (no filter), each with its «⋯» menu --><button type="button" class="cntride" onclick={showAllRidden} data-ridden-go>{ridesLine({ mode: yearSel ? 'year' : mode, n: stCounts.trips, year: yearSel || year })}</button>{:else}{ridesLine({ mode: yearSel ? 'year' : mode, n: stCounts.trips, year: yearSel || year })}{/if}{#if stCounts.done && !openTop}<span class="cntsep">{' · '}</span><!-- UI-Prüfung T2: the number is a way: it shows the trips that wait for a Rückblick --><button type="button" class="btn btn-link cntgo" onclick={showWaiting} data-waiting-go>{tn(stCounts.done, '{n} waits for your review', '{n} wait for your review')}<ChevronRight size={14} aria-hidden="true" /></button>{/if}</p>{/if}
       {#if hiddenTests}<p class="cnt tests" data-hidden-tests>{tn(hiddenTests, '{n} test trip hidden', '{n} test trips hidden')} · <button type="button" class="btn btn-link" onclick={() => (tidyOpen = true)}>{t('Clean up test data')}</button></p>{/if}
       {/if}
     </div>
@@ -1077,10 +1077,19 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     padding: 0 4px;
     font: inherit;
   }
+  /* the number stays in its line («5 geplant · 24 Touren gefahren in 12 Monaten ›», Handy-Dichte-Wächter): a text link in the size of the line */
   .cntride {
-    display: inline-flex;
-    align-items: center;
+    display: inline;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
     text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
   }
   /* on a phone the number that leads on stands on its own line (no dot left at the end of the line above) */
   @media (max-width: 719px) {
