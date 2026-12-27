@@ -6,3 +6,8 @@
 - **Fund B (Widerspruch, als Frage an Noah, nicht gebaut):** Zwei «übliche Woche»: Woche und Woche planen nennen «6 h 37» (Mitte der letzten vier ganzen Wochen, `usualWeekMins` in `src/lib/training/wiemeistens.js`, Entscheid «Woche planen einfacher» 07.12.2026), Heute und Auswerten nennen «7 h 55» (Mitte der bis zu 50 Wochen davor, `weekrhythm.js`).
 - **Fund C (Widerspruch, als Frage an Noah, nicht gebaut):** Kopf von Woche sagt «1 Velo-Arbeit offen» (zählt einen Vorschlag mit, `sums.bike` in `src/lib/woche.js`), das Wochen-Abschluss darunter «nichts: keine offene Aufgabe oder Velo-Arbeit» (zählt nur eigene Einträge, `weekClose`).
 - **Fund D (Beschriftung, Kleinigkeit):** «Letzte Woche: … 159 km» (alle Fahrten) und «8.6 km Velo, −104.5 km zur Vorwoche» auf Heute (nur Velo, Vorwoche 113.1 km) nennen nicht, was sie zählen.
+
+## Noahs Antworten (27.12.2026 «1b 2b 3a»)
+- **1b:** Woche und Woche planen behalten die Rechnung der letzten vier Wochen und **sagen es**: «Mehr als deine letzten vier Wochen (6 h 37)», «Deine letzten vier Wochen: … (die Mitte davon)». «Deine übliche Woche» (Heute, Auswerten) bleibt die Mitte von bis zu 50 Wochen.
+- **2b:** Das Wochen-Abschluss nennt die nicht eingeplanten Velo-Arbeiten («1 Velo-Arbeit noch nicht eingeplant», `weekClose` mit `ideas`); der Kopf von Woche zählt sie weiter als «Velo-Arbeit offen».
+- **3a:** Beschriftung der Kilometer. Beim Nachrechnen zeigte sich, dass die Zahlen selbst verschieden sind (Woche 159 km mit einer von Hand eingetragenen Fahrt von 46 km, Heute und Auswerten 113.1 km Velo ohne sie, `weekcalc.js` zählt Dateifahrten und Strava, nicht die Hand-Fahrten des Kilometerbuchs); darum noch nicht gebaut, Rückfrage an Noah.

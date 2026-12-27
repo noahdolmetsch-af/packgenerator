@@ -17,13 +17,13 @@
 
 <section class="wl" data-week-line aria-label={t('The week in numbers')}>
   <p class="big"><b data-week-line-planned>{hours(st.planned)}</b> <span>{t('planned|line')}</span>{#if word}<em data-week-line-word={st.word}>{word}</em>{/if}</p>
-  <div class="bar" role="img" aria-label={t('Planned {planned}, usual {usual}', { planned: hours(st.planned), usual: st.usual ? hours(st.usual) : '–' })}>
+  <div class="bar" role="img" aria-label={t('Planned {planned}, last four weeks {usual}', { planned: hours(st.planned), usual: st.usual ? hours(st.usual) : '–' })}>
     <i style:width={pct(st.planned)}></i>
-    {#if st.usual}<span class="mark" style:left={pct(st.usual)} title={t('Usual week')}></span>{/if}
+    {#if st.usual}<span class="mark" style:left={pct(st.usual)} title={t('Last four weeks')}></span>{/if}
     {#if st.goal}<span class="mark goal" style:left={pct(st.goal)} title={t('Weekly goal')}></span>{/if}
   </div>
   <p class="legend">
-    {#if st.usual}<span data-week-line-usual>{t('Usual week: {h} (the middle of your last four weeks)', { h: hours(st.usual) })}</span>{:else}<span>{t('No usual week yet: it needs a few weeks of ticks in Aktiv.')}</span>{/if}
+    {#if st.usual}<span data-week-line-usual>{t('Your last four weeks: {h} (the middle of them)', { h: hours(st.usual) })}</span>{:else}<span>{t('No usual week yet: it needs a few weeks of ticks in Aktiv.')}</span>{/if}
     {#if st.goal}<span data-week-line-goal>{t('Weekly goal: {h}', { h: hours(st.goal) })}</span>{/if}
   </p>
 </section>

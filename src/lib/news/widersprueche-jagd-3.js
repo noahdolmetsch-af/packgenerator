@@ -7,10 +7,15 @@ export default {
       text: 'The hint «{over} more than the {goal} of your weekly plan» shows its sentence again on Week and on Plan the week, with the longest open session that could go',
       go: { href: '#/week' },
     },
+    {
+      text: 'Week and Plan the week say what they compare with («your last four weeks»), and the week wrap-up says «1 bike job not planned yet» when the head counts a bike job that is only suggested',
+      go: { href: '#/week' },
+    },
   ],
   test: ['Open Week with more planned time than your weekly plan: under «Last week» a line with the sentence «… more than the … of your weekly plan» stands, no empty line with a symbol.'],
   since: [],
   de: {
+    'Week and Plan the week say what they compare with («your last four weeks»), and the week wrap-up says «1 bike job not planned yet» when the head counts a bike job that is only suggested': 'Woche und Woche planen sagen, womit sie vergleichen («deine letzten vier Wochen»), und das Wochen-Abschluss sagt «1 Velo-Arbeit noch nicht eingeplant», wenn der Kopf eine nur vorgeschlagene Velo-Arbeit zählt',
     'The hint «more than your weekly plan» has its words again': 'Der Hinweis «mehr als dein Wochenplan» hat seine Worte wieder',
     'On Week and Plan the week, the hint that the week holds more time than the weekly plan of your training was an empty line with a symbol.': 'Auf Woche und Woche planen war der Hinweis, dass die Woche mehr Zeit enthält als der Wochenplan deines Trainings, eine leere Zeile mit einem Symbol.',
     'The hint «{over} more than the {goal} of your weekly plan» shows its sentence again on Week and on Plan the week, with the longest open session that could go': 'Der Hinweis «{over} mehr als die {goal} deines Wochenplans» zeigt auf Woche und Woche planen wieder seinen Satz, mit der längsten offenen Einheit, die wegfallen könnte',

@@ -36,9 +36,11 @@
             <li><label><input type="checkbox" checked={!off.includes(x.id)} data-wrap-pick={x.id} onchange={() => toggle(x.id)} /><span>{x.title}<small>{dayName(x.day)}</small></span></label></li>
           {/each}
         </ul>
-      {:else}
+      {:else if !close.ideas}
         <span>{t('nothing: no open to-do or bike job')}</span>
       {/if}
+      <!-- Widersprüche-Jagd 27.12.2026 (Noah «2b»): a bike job the week only suggests is not «nothing»; the head of the week counts it too -->
+      {#if close.ideas}<span data-wrap-ideas>{tn(close.ideas, '{n} bike job not planned yet', '{n} bike jobs not planned yet')}</span>{/if}
     </div>
     {#if close.move.length}<p class="why">{t('Your own open to-dos and bike jobs. Untick what should stay as it is.')}</p>{/if}
   {/if}
