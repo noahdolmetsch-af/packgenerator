@@ -10,7 +10,7 @@
   import { liveQuery } from 'dexie';
   import { X, ChevronLeft, ChevronRight } from '@lucide/svelte';
   import { db } from '../lib/db.js';
-  import { homeTrips } from '../lib/home/heute.js';
+  import { listTrips } from '../lib/touren/aufraeumen.js'; // «Tourenzahlen gleich»: ohne die zwei Beispiel-Touren, wie Touren und Rückblick
   import { allTripPhotos } from '../lib/lernen/fotos.js';
   import { storySlides, yearOfHash, stepTo } from '../lib/lernen/jahrstory.js';
   import { yearsWithData } from '../lib/lernen/gelernt.js';
@@ -25,7 +25,7 @@
   let year = $state(yearOfHash(hash, today));
   const dataQ = liveQuery(async () => {
     const [trips, debriefs, rides, learnings, photos] = await Promise.all([db.trips.toArray(), db.debriefs.toArray(), db.rides.toArray(), db.learnings.toArray(), allTripPhotos(db)]);
-    return { trips: homeTrips(trips), debriefs, rides, learnings: learnings.filter((l) => !l.archivedAt), photos };
+    return { trips: listTrips(trips), debriefs, rides, learnings: learnings.filter((l) => !l.archivedAt), photos };
   });
   const data = $derived($dataQ);
   const slides = $derived(data ? storySlides({ ...data, year, neu, today }) : []);

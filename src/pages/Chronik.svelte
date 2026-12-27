@@ -13,7 +13,7 @@
   import Empty from '../lib/ui/Empty.svelte';
   import ChronikKarte from '../lib/lernen/ChronikKarte.svelte';
   import { db } from '../lib/db.js';
-  import { homeTrips } from '../lib/home/heute.js';
+  import { listTrips } from '../lib/touren/aufraeumen.js'; // «Tourenzahlen gleich»: ohne die zwei Beispiel-Touren, wie Touren und Rückblick
   import { timeline, monthPage, CHRONIK_FILTERS, FILTER_KEYS } from '../lib/lernen/zeitachse.js';
   import { localDay } from '../lib/localday.js';
   import { dates, monthLong, monthShort } from '../lib/review/fmt.js';
@@ -28,7 +28,7 @@
     // Impeccable bug: a report from the error page («Error on the page …») is no part of your chronicle
     const report = /^(Error on the page|Fehler auf der Seite) «/;
     const own = notes.filter((n) => !report.test(String(n.text ?? n.body ?? n.title ?? '').trim()));
-    return { trips: homeTrips(trips), debriefs, rides, activities, visits, maintenance, flowLog, notes: own, bikes };
+    return { trips: listTrips(trips), debriefs, rides, activities, visits, maintenance, flowLog, notes: own, bikes };
   });
   const data = $derived($dataQ);
   const entries = $derived(data ? timeline({ ...data, today }) : []);

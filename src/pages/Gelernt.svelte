@@ -13,7 +13,7 @@
   import Seg from '../lib/ui/Seg.svelte';
   import Btn from '../lib/ui/Btn.svelte';
   import { db } from '../lib/db.js';
-  import { homeTrips } from '../lib/home/heute.js';
+  import { listTrips } from '../lib/touren/aufraeumen.js'; // «Tourenzahlen gleich»: ohne die zwei Beispiel-Touren, wie Touren und Rückblick
   import { PACE_KEY } from '../lib/pace.js';
   import { CLOTHING_OFFSET } from '../lib/wardrobe.js';
   import { monthCard, yearLetter, monthsWithData, yearsWithData } from '../lib/lernen/gelernt.js';
@@ -27,7 +27,7 @@
   const today = localDay();
   const dataQ = liveQuery(async () => {
     const [trips, debriefs, rides, learnings, items, pace, offset] = await Promise.all([db.trips.toArray(), db.debriefs.toArray(), db.rides.toArray(), db.learnings.toArray(), db.items.toArray(), db.settings.get(PACE_KEY), db.settings.get(CLOTHING_OFFSET)]);
-    return { trips: homeTrips(trips), debriefs, rides, learnings: learnings.filter((l) => !l.archivedAt), items, pace: pace?.value ?? null, offset: offset ?? null };
+    return { trips: listTrips(trips), debriefs, rides, learnings: learnings.filter((l) => !l.archivedAt), items, pace: pace?.value ?? null, offset: offset ?? null };
   });
   const data = $derived($dataQ);
 

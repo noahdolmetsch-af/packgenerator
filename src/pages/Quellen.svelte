@@ -14,7 +14,7 @@
   import { db } from '../lib/db.js';
   import { strava, readKey } from '../lib/strava/client.svelte.js';
   import { health } from '../lib/health/client.svelte.js';
-  import { homeTrips } from '../lib/home/heute.js';
+  import { listTrips } from '../lib/touren/aufraeumen.js'; // ohne die zwei Beispiel-Touren, wie Touren und Rückblick
   import { quellenRows, allEmpty } from '../lib/quellen/quellen.js';
   import { localDay } from '../lib/localday.js';
   import { t, tn, locale } from '../lib/i18n.svelte.js';
@@ -36,7 +36,7 @@
       db.maintenance.count(),
     ]);
     const lastCheck = checkCount ? (await db.flowChecks.orderBy('day').last())?.day ?? null : null;
-    return { fitDays: fitDays.map(String), fitCount, fitLast: fitLast?.date ?? null, stravaCount, checkDays: checkDays.map(String), checkCount, lastCheck, trips: homeTrips(trips).length, debriefs: debriefs.filter((d) => d.status === 'done').length, bikes: bikes.length, maintenance };
+    return { fitDays: fitDays.map(String), fitCount, fitLast: fitLast?.date ?? null, stravaCount, checkDays: checkDays.map(String), checkCount, lastCheck, trips: listTrips(trips).length, debriefs: debriefs.filter((d) => d.status === 'done').length, bikes: bikes.length, maintenance };
   });
   const d = $derived($q);
   // «Pro Wert» (Datenvertrag P0, Noah «3b» 16.12.2026): the list loads the Analyse data only once the line is open

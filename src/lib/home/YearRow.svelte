@@ -18,14 +18,14 @@
   import { sentencesOf } from '../charts/sentence.js';
   import { YEAR_GOALS_KEY, goalsOf } from '../flow/yeargoals.js';
   import ChartSheet from '../charts/ChartSheet.svelte';
-  import { homeTrips } from './heute.js';
+  import { listTrips } from '../touren/aufraeumen.js'; // «Tourenzahlen gleich»: ohne die zwei Beispiel-Touren, wie Touren und Rückblick
   import { readSeries } from './series-data.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
   let { today } = $props();
 
   const dataQ = liveQuery(() => loadReview(db));
-  const data = $derived($dataQ ? { ...$dataQ, trips: homeTrips($dataQ.trips) } : null);
+  const data = $derived($dataQ ? { ...$dataQ, trips: listTrips($dataQ.trips) } : null);
   const review = $derived(data ? yearReview({ ...data, today }) : null);
   const months = $derived(review ? review.months.slice(-12) : []);
   // «Diagramme überall verbessern» (Noah 23.11.2026 «ja»): a dashed line at one twelfth of your own km goal of the year, only when you set one
