@@ -1,6 +1,6 @@
 # Verkehr, Radweg, Wasser und Rast auf der Tour
 
-PR folgt · 27.12.2026 · Auftrag: Noah 27.12.2026 «A und c» (Mehr OSM-Angaben), Thread «Beste Tourenplanung aller Welten skizzieren»
+PR 2703 · 27.12.2026 · Auftrag: Noah 27.12.2026 «A und c» (Mehr OSM-Angaben), Thread «Beste Tourenplanung aller Welten skizzieren»
 
 ## Was ist neu
 - Unter «Höhe und Untergrund» zeigt ein zweiter Streifen «Verkehr und Radweg», wo die Tour auf einem Radweg, einem Weg ohne Autos, einer Strasse mit Radstreifen, einer ruhigen Strasse oder einer Strasse mit Autos führt, dazu die längste Strecke mit Autos. Er kommt aus derselben OpenStreetMap-Frage wie der Technik-Streifen (keine zusätzliche Frage).
