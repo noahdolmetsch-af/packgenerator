@@ -1078,10 +1078,11 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     font: inherit;
   }
   /* the number stays in its line («5 geplant · 24 Touren gefahren in 12 Monaten ›», Handy-Dichte-Wächter): a text link in the size of the line */
+  /* the 44 px tap area (guard.spec: every target) is padding that the negative margin takes back, so the line keeps its height */
   .cntride {
-    display: inline;
-    margin: 0;
-    padding: 0;
+    display: inline-block;
+    margin: -11px 0;
+    padding: 11px 0;
     border: 0;
     background: none;
     color: inherit;
