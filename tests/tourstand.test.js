@@ -72,7 +72,7 @@ describe('tourStand: the phase by date and by what is done', () => {
 describe('tourStand: the rows', () => {
   it('Packen counts: none, begun, all', () => {
     expect(rowOf(tourStand(trip({ entries: [] }), { today: D0 }), 'packen')).toMatchObject({ state: 'open', facts: { packed: 0, total: 0 } });
-    expect(rowOf(tourStand(trip({ entries: es(32, 24) }), { today: D0 }), 'packen')).toMatchObject({ state: 'part', facts: { packed: 24, total: 32 }, href: '#/pack?day' });
+    expect(rowOf(tourStand(trip({ entries: es(32, 24) }), { today: D0 }), 'packen')).toMatchObject({ state: 'part', facts: { packed: 24, total: 32 }, href: '#/pack?day&trip=test_data_t1' });
     expect(rowOf(tourStand(trip({ entries: es(4, 4) }), { today: D0 }), 'packen').state).toBe('done');
   });
   it('the main button skips notes (warn, hint) and goes to the packing that is begun', () => {

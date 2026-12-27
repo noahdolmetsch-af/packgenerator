@@ -66,7 +66,8 @@
   import { useOwn } from './lib/ownlive.svelte.js';
   import { checkPart } from './lib/flowcheck.js';
   import { recordError } from './lib/fehler/felog.js';
-  import { pageOf, isUnknown, placeOf, redirectOf, tabOf, subOf, keepTab, ALL_PLACES, PLACE_TABS } from './lib/nav.js';
+  import { pageOf, isUnknown, placeOf, redirectOf, tabOf, subOf, keepTab, ALL_PLACES, PLACE_TABS, openTrip, currentTripId } from './lib/nav.js';
+import { tripParam } from './lib/tripaddress.js';
   import PlaceTabs from './lib/nav/PlaceTabs.svelte';
   import Explorer from './lib/nav/Explorer.svelte';
   import TabTitle from './lib/nav/TabTitle.svelte'; // «Seitentitel im Browser-Tab» (Noah 23.11.2026 «2a»)
@@ -98,6 +99,13 @@
   // v0.78.0 «Fünf Orte» 2 (Noah O2.6a): the old address that led here, shown once in a small note.
   let moved = $state(null);
   const follow = (h) => {
+    // «Jede Tour, eine eigene Adresse»: #/pack?trip=<id> makes that tour the open one, the address stays clean
+    const own = tripParam(h);
+    if (own) {
+      openTrip(own.id);
+      history.replaceState(null, '', `${location.pathname}${location.search}${own.hash}`);
+      h = own.hash;
+    }
     const r = redirectOf(h);
     if (!r) return h;
     history.replaceState(null, '', `${location.pathname}${location.search}${r.hash}`);
@@ -142,7 +150,10 @@
       spot = '';
       moved = null;
       const from = hash;
+      const wanted = tripParam(location.hash)?.id;
+      const before = wanted ? currentTripId() : null;
       hash = follow(location.hash);
+      if (wanted && wanted !== before) switchN++; // another tour: the page that stays open is built afresh
       noteHashMove(from, hash); // «Zurück zu Heute»: the value pages of Analyse remember where you came from
       clearTimeout(slideTimer);
       const dir = slideDir(from, hash);
