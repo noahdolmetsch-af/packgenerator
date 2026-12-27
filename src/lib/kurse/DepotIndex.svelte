@@ -13,7 +13,10 @@
   import { schlussAm } from './preise.js';
   import { closeOnOrBefore } from './rechnen.js';
   import { gleichesGeld } from './analysen.js';
-  import { zahl } from './format.js';
+  import LineChart from '../charts/LineChart.svelte';
+  import { depotKurve, kurvenTage } from './depotkurve.js';
+  import { geordnet } from './journal.js';
+  import { zahl, tagKurz, tagText, tagMitte } from './format.js';
 
   let { depot, basis = {}, wert } = $props();
   const WELT = 'SWDA.SW';
@@ -40,6 +43,27 @@
         ].filter((z) => z.g),
   );
   const chf = (v) => `CHF ${zahl(v, 0)}`;
+
+  // the course over time (Noah «5a» 27.12.2026): the portfolio and the same money in the indexes, the days of the purchases marked
+  const kurve = $derived.by(() => {
+    const es = depot?.eintraege ?? [];
+    const erster = geordnet(es).find((e) => e.art === 'kauf' || e.art === 'verkauf')?.tag;
+    if (!erster || !basis.smi?.points?.length) return null;
+    const tage = kurvenTage(basis.smi.points.map((p) => p[0]), erster);
+    const preisAm = (titel, tag) => schlussAm(titel, tag, basis)?.preis ?? null;
+    const indexe = [{ key: 'smi', preisAm: smiAm }, ...(welt ? [{ key: 'welt', preisAm: weltAm }] : [])];
+    return depotKurve(es, tage, preisAm, indexe);
+  });
+  const farbe = { smi: 'var(--bad)', welt: 'var(--warn)' };
+  const strich = { smi: '8 5', welt: '2 4' };
+  const namen = $derived({ depot: depot?.name ?? '', smi: t('SMI'), welt: t('World ETF|kurs') });
+  const cols = $derived((kurve?.tage ?? []).map((d, i, all) => ({ key: d, x: i === 0 || i === all.length - 1 ? tagKurz(d) : all.length > 8 && i === Math.floor((all.length - 1) / 2) ? tagMitte(d, true) : '' })));
+  const keys = $derived(['depot', ...Object.keys(kurve?.indexe ?? {})]);
+  const wertVon = (key, i) => (key === 'depot' ? kurve.depot[i] : kurve.indexe[key][i]);
+  const series = $derived(kurve ? keys.map((k) => ({ key: k, color: k === 'depot' ? 'var(--accent)' : farbe[k], dash: k === 'depot' ? undefined : strich[k], v: k === 'depot' ? kurve.depot : kurve.indexe[k] })) : []);
+  const readout = (i) => ({ title: tagText(kurve.tage[i]), items: keys.map((k) => ({ label: namen[k], value: wertVon(k, i) == null ? '–' : zahl(wertVon(k, i), 0), color: k === 'depot' ? 'var(--accent)' : farbe[k] })) });
+  const table = $derived(kurve ? { head: [t('Day|kurs'), ...keys.map((k) => namen[k])], rows: kurve.tage.map((d, i) => ({ key: d, cells: [tagText(d), ...keys.map((k) => (wertVon(k, i) == null ? '–' : zahl(wertVon(k, i), 0)))] })).reverse() } : null);
+  const artText = (arten) => (arten.length > 1 ? t('Purchase and sale') : arten[0] === 'verkauf' ? t('Sale') : t('Buy'));
   const tone = (v) => (!v ? '' : v > 0 ? 'up' : 'down');
 </script>
 
@@ -57,6 +81,20 @@
         </div>
       {/each}
     </dl>
+    {#if kurve}
+      <figure class="di-kurve" data-di-kurve>
+        <figcaption class="muted small">{t('Your portfolio and the same money in the index, day by day. The numbers mark your purchases and sales.')}</figcaption>
+        <LineChart id="depotindex" {cols} {series} {readout} {table} marks={kurve.marken.map((m) => ({ at: m.at, nr: m.nr }))} label={t('Portfolio and index over time')} height={200} maxTop={0} hint={t('Point at the lines, or touch them and slide, to read the day and the value of each.')} />
+        <ul class="di-legende">
+          {#each keys as k (k)}
+            <li><svg class="di-muster" viewBox="0 0 36 8" aria-hidden="true"><path d="M0 4H36" style:stroke={k === 'depot' ? 'var(--accent)' : farbe[k]} stroke-dasharray={k === 'depot' ? null : strich[k]} /></svg> {namen[k]}</li>
+          {/each}
+        </ul>
+        <ol class="di-marken" data-di-marken>
+          {#each kurve.marken as m (m.nr)}<li data-di-marke={m.nr}><b class="num">{m.nr}</b> {tagKurz(m.tag)} · {artText(m.arten)}</li>{/each}
+        </ol>
+      </figure>
+    {/if}
     <p class="muted small">{t('The SMI without its dividends; the world fund keeps them inside. The past, not a forecast.')}</p>
   </section>
 {/if}
@@ -104,6 +142,26 @@
     flex-basis: 100%;
     text-align: right;
     font-size: var(--fs-small);
+  }
+  .di-kurve {
+    margin: 0;
+  }
+  .di-legende,
+  .di-marken {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-3);
+    list-style: none;
+    margin: var(--sp-2) 0 0;
+    padding: 0;
+    font-size: var(--fs-small);
+  }
+  .di-muster {
+    width: 36px;
+    height: 8px;
+    vertical-align: middle;
+    fill: none;
+    stroke-width: 2;
   }
   .muted {
     color: var(--ink-2);
