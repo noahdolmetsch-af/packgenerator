@@ -1,4 +1,5 @@
 <script>
+  import SkippedTour from '../lib/trip/SkippedTour.svelte'; // «Abgesagte Tour ruhig» (Noah 27.12.2026 «1a»)
   import { mergeDoubles } from '../lib/pack/doppelt.js';
   import AskClaude from '../lib/assistent/AskClaude.svelte';
   import { askDelete } from '../lib/ui/ask.js';
@@ -1085,6 +1086,8 @@
   </Empty>
 <!-- v0.59.0: the list waits for the gear too. Without it a worn jersey is not known as clothing for a
      moment: the bag «On me» flashed up and went again when the card «On me» took the clothes (CI abnahme044). -->
+{:else if trip?.skipped}
+  <SkippedTour {trip} />
 {:else if trip && stats && $itemsQ}
     {#snippet layers()}
       <p class="hint">{t('Review suggestions before adding them to your packing list.')}</p>

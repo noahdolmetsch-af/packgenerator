@@ -55,6 +55,7 @@ import hobby3 from './hobby3.js';
 import ausstattung from './ausstattung.js';
 import medeinfach from './medeinfach.js';
 import aufraeumen from './aufraeumen.js';
+import abgesagtRuhig from './abgesagt-ruhig.js';
 import speicherkarte from './speicherkarte.js';
 import medwunsch from './medwunsch.js';
 import rueckblickantippen from './rueckblickantippen.js';
@@ -847,6 +848,7 @@ const ORDERED = [
   ausstattung,
   medeinfach,
   aufraeumen,
+  abgesagtRuhig,
   speicherkarte,
   rueckblickantippen,
   medwunsch,

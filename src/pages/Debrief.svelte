@@ -1,4 +1,5 @@
 <script>
+  import SkippedTour from '../lib/trip/SkippedTour.svelte'; // «Abgesagte Tour ruhig» (Noah 27.12.2026 «1a»)
   import { leftOutToAsk } from '../lib/pack/leftout.js';
   import AskClaude from '../lib/assistent/AskClaude.svelte';
   import SpeakButton from '../lib/ui/SpeakButton.svelte'; // «Diktat» (Noah 19.10.2026 «5a»)
@@ -529,6 +530,8 @@
     <Skeleton rows={3} />
   {:else if !trip}
     <p class="card">{t('This trip does not exist any more.')} <a href="#/debrief">{t('Back to Debrief')}</a></p>
+  {:else if trip.skipped}
+    <SkippedTour {trip} />
   {:else if early}
     <!-- L7: before the last day there is nothing to look back on yet: a calm placeholder, no save.
          A trip ended early (finished) or over keeps the whole debrief. -->
