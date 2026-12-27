@@ -12,6 +12,7 @@
    * - Abend: the evening round, the debrief, log km, bike care.
    * - Nacht: calm; the trip of tomorrow, if there is one.
    * - On a Saturday, outside the night: one line with the sentence of the week of Kursblick (KursWocheZeile, Noah «5b» 19.12.2026).
+   * - Outside the night, when the real portfolios of Kursblick moved 2 % or more at the last close: one line (DepotBewegungZeile, Noah «5d» 27.12.2026).
    * The tiles it took over left the wall (tiles.js REMOVED_0155); everything stays a suggestion: the card
    * can be taken away like any tile, then Im Flow shows the round again.
    */
@@ -21,6 +22,7 @@
   import WearToday from './WearToday.svelte';
   import AktivTile from './AktivTile.svelte';
   import KursWocheZeile from './KursWocheZeile.svelte';
+  import DepotBewegungZeile from './DepotBewegungZeile.svelte';
   import { flowQuery } from '../flow/data.svelte.js';
   import { flowStates } from '../flow.js';
   import { actName } from '../flow/ui.svelte.js';
@@ -210,7 +212,7 @@
       {/if}
     </div>
   {/if}
-  {#if part !== 'night'}<KursWocheZeile {now} />{/if}
+  {#if part !== 'night'}<KursWocheZeile {now} /><DepotBewegungZeile {now} />{/if}
 </section>
 
 <style>

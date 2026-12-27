@@ -1,4 +1,4 @@
-# Kursblick: Depot wie bei der Bank, echter Gewinn und weitere Analysen (Teil 1)
+# Kursblick: Depot wie bei der Bank, echter Gewinn und weitere Analysen
 
 Auftrag: Noah «1c 2a 3 a b c 4a 5 a b c d» (27.12.2026), Entscheide in `docs/decisions/kursblick-bank.md`.
 
@@ -8,6 +8,8 @@ Auftrag: Noah «1c 2a 3 a b c 4a 5 a b c d» (27.12.2026), Entscheide in `docs/d
 - **Echter Gewinn** (`EchterGewinn.svelte`, `echtgewinn.js`, nur für echte Depots): Gewinn nach Kurs (wie die Bank, ohne Gebühren), minus Gebühren der Käufe (eingetragene oder geschätzte), minus was alles heute zu verkaufen kosten würde (Stempelsteuer und Gebührentabelle aus «Kosten bei deiner Bank»); Stempelsatz als Standard und je Titel einstellbar (`kurse.stempel`).
 - **Was wäre, wenn ich kaufe …** (`WasWaere.svelte`, `waswaere.js`) in «Dein Gesamtbild»: Gruppe, Betrag und «Bezahlt aus» (eine andere Gruppe wie Bargeld oder von ausserhalb); zeigt die Anteile vorher und nachher und den Betrag bis zum Ziel.
 - **Dein Depot genauer** (`DepotAnalyse.svelte`, `depotanalyse.js`): grösster Posten, Währungen, tiefster Rückgang und Schwankung der letzten 12 Monate mit den Stücken von heute, laufende Fondskosten (TER je Fonds, `kurse.ter`) pro Jahr und über 20 Jahre bei gleichem Wert.
+- **Verlauf gegen den Index** (`depotkurve.js`, Karte «Das gleiche Geld im Index» in `DepotIndex.svelte`): unter den Zahlen ein Diagramm mit dem Wert des Depots (Posten plus bisherige Dividenden) und dem gleichen Geld im SMI und im Welt-Fonds, Tag für Tag ab dem ersten Kauf; an jedem Tag eines Kaufs oder Verkaufs steht eine nummerierte Marke, darunter die Liste der Nummern mit Tag und Art.
+- **Zeile auf Heute** (`heutedepot.js`, `DepotBewegungZeile.svelte` in der Tageskarte): eine ruhige Zeile, wenn die echten Depots zusammen beim letzten Schluss 2 % oder mehr gegen den Schluss davor zugelegt oder nachgegeben haben (Stücke von heute); an einem ruhigen Tag erscheint nichts. Liest nur das Journal und die gespeicherten Kurse auf dem Gerät; ohne echtes Depot wird von Kursblick nichts geladen (Tempo).
 
 ## Was fällt weg oder rutscht tiefer
 - Die Liste «Posten» (Name, Stück, Durchschnittspreis, Gewinn) ist durch die Tabelle ersetzt; alle Zahlen stehen weiter da, «Durchschnittspreis» heisst jetzt Spalte «Einstandskurs».
@@ -17,7 +19,7 @@ Auftrag: Noah «1c 2a 3 a b c 4a 5 a b c d» (27.12.2026), Entscheide in `docs/d
 - Stempelsteuer: Standard 0.15 %, je Titel einstellbar, weil die App nicht wissen kann, ob ein Fonds in der Schweiz oder im Ausland domiziliert ist.
 - «Echter Gewinn» nur für echte Depots (Übungsdepots haben keine echten Gebühren).
 - Die «Veränderung» ist der letzte Schlusskurs gegen den davor (an einem Sonntag der letzte Handelstag), nicht ein Tageswert wie bei der Bank.
-- Teil 2 (folgt): Verlauf mit Kauftagen (5a) und eine Zeile auf Heute (5d).
+- Schwelle der Zeile auf Heute: 2 % (`SCHWELLE` in `heutedepot.js`), höchstens 4 Tage alter Schluss; ein Fonds, der 2 % in einem Tag bewegt, ist kein Alltag. Nur eine Zeile, kein Hinweis über dem Inhalt (Content first: auf Heute erlaubt).
 - Fertig-Regel: Absprung ist die Zeile «Kursblick» unter Ich (unverändert); leere Zustände sagen, was fehlt; Zeile in `docs/app-stand.md` ergänzt; Kursblick steht nicht in `features.js`.
 
 ## Entscheide
@@ -31,3 +33,5 @@ Auftrag: Noah «1c 2a 3 a b c 4a 5 a b c d» (27.12.2026), Entscheide in `docs/d
 2. Die Tabelle «Posten» zeigt Anzahl, Totalwert, Gewinn/Verlust, Preis und Einstandskurs wie die Bank-App.
 3. «Echter Gewinn»: trage unter «Kosten bei deiner Bank» die Stufen deiner Bank ein und stelle bei «Stempelsteuer einstellen» den Satz je Fonds ein.
 4. «Dein Gesamtbild»: Gruppen und Ziele einstellen, dann «Was wäre, wenn ich kaufe …».
+5. «Das gleiche Geld im Index»: unter den Zahlen das Diagramm mit den nummerierten Marken an den Kauftagen.
+6. Heute: nach einem Schluss mit 2 % oder mehr Bewegung steht eine Zeile in der Tageskarte; sonst keine.

@@ -155,6 +155,7 @@ test('Kursblick Bank: Zeilen der Bank einfuegen, Tabelle, echter Gewinn, Was wae
   await da.locator('[data-ter-titel="MFCH.SW"]').blur();
   await expect(da.locator('[data-da-ter]')).toContainText('20');
   await frame(page, '[data-analyse]');
+
   await shot(page, info, 'kursblick-bank');
 
   // nothing runs off the side on a small phone
@@ -163,5 +164,26 @@ test('Kursblick Bank: Zeilen der Bank einfuegen, Tabelle, echter Gewinn, Was wae
     await page.setViewportSize({ width: w, height: size.height });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Bank: Verlauf des Depots gegen den Index mit den Kauftagen als Marken', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 1600 : 2400 });
+  await page.goto('./#/kurse');
+  const eintraege = [
+    { id: 'k1', art: 'kauf', titel: 'MFCH.SW', tag: '2026-11-04', menge: 50, preis: 100, gebuehr: 0 },
+    { id: 'k2', art: 'kauf', titel: 'MFCH.SW', tag: '2026-11-12', menge: 20, preis: 101, gebuehr: 0 },
+    { id: 'k3', art: 'verkauf', titel: 'MFCH.SW', tag: '2026-11-17', menge: 10, preis: 103, gebuehr: 0 },
+  ];
+  await put(page, [['kurse.journal', { depots: [{ id: 'd1', name: 'Mein Depot', art: 'echt', eintraege }] }]]);
+  await page.goto('./#/kurse/anlagen/depot');
+  const dk = page.locator('[data-di-kurve]');
+  await expect(dk).toBeVisible();
+  await expect(dk.locator('[data-di-marke]')).toHaveCount(3);
+  await expect(dk.locator('[data-di-marke="3"]')).toContainText(T('Sale'));
+  await expect(dk.locator('[data-mark-nr]')).toHaveCount(3);
+  await frame(page, '[data-depot-index]');
+  await shot(page, info, 'kursblick-verlauf');
   expect(errors).toEqual([]);
 });
