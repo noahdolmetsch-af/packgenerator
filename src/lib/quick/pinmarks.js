@@ -86,7 +86,7 @@ export function placePin(card, title, w, free = () => true, size = 44, lines = [
  * box that covers no text wins; where all do (a title that runs the whole width), the one above at the right. title: { top, right, height },
  * w: the page width, lines: boxes of the text lines. Pure.
  */
-export function titleRowPin(title, w, size = 44, lines = [], dotFree = () => true) {
+export function titleRowPin(title, w, size = 44, lines = [], dotFree = () => true, graze = () => false) {
   const clamp = (x) => Math.max(0, Math.min(x, w - size));
   const inset0 = (size - (size * 30) / 44) / 2;
   // P-1 (Noah 04.12.2026): a title that is only as wide as its words (Velos) has its star right behind the words, on the title row, if the dot fits there without covering anything; the star above the title lay on the tabs
@@ -100,5 +100,9 @@ export function titleRowPin(title, w, size = 44, lines = [], dotFree = () => tru
   const inset = (size - (size * 30) / 44) / 2;
   const covers = (b) =>
     lines.some((l) => Math.min(l.right, b.x + size - inset) - Math.max(l.left, b.x + inset) > 2 && Math.min(l.bottom, b.y + size - inset) - Math.max(l.top, b.y + inset) > 2);
-  return cands.find((b) => !covers(b)) ?? cands[1];
+  // First a place with no letter box and nothing to tap under the dot. Then one where the dot, a little smaller than the check measures it, has nothing to
+  // tap and no letter under it (`graze`: a line box or the tap area of a link under the title only grazes the dot by a pixel or two). Only then, as before,
+  // a place with no letter box. Before, a star with no clean place went above the title and lay on the tabs («Alle 9») whenever the link under the title
+  // (Touren: «5 Touren gefahren in 12 Monaten», in a font wider than Inter) reached up into the title row: the old fallback asked for letters only.
+  return cands.find((b) => !covers(b) && dotFree({ ...b, w: size, h: size })) ?? cands.find((b) => graze({ ...b, w: size, h: size })) ?? cands.find((b) => !covers(b)) ?? cands[1];
 }

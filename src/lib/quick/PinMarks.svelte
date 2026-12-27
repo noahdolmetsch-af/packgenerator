@@ -129,9 +129,9 @@
   }
 
   /** The 30 px dot in the box: no thing to tap and no letter under it (the dot alone is what the eye sees). */
-  function dotFree(b) {
+  function dotFree(b, dot = (b.w * 30) / 44) {
     const view = (px, py) => [px - scrollX, py - scrollY];
-    const inset = (b.w - (b.w * 30) / 44) / 2;
+    const inset = (b.w - dot) / 2;
     const [x0, y0] = view(b.x + inset, b.y + inset);
     const x1 = x0 + b.w - 2 * inset;
     const y1 = y0 + b.h - 2 * inset;
@@ -176,7 +176,15 @@
       const lines = rects.filter((q) => q.width > 1).map((q) => ({ left: q.left + scrollX, right: q.right + scrollX, top: q.top + scrollY, bottom: q.bottom + scrollY }));
       let at = placePin(doc(r), doc(tr), w, free, 44 * z, lines); // the 44 px pin is 44 * z screen pixels wide while zoomed
       // Test «App aus einem Guss» F11: the star of a page always has its place, at the right end of the title row
-      if (!at && (f.view || found1.head)) at = titleRowPin(doc(tr), w, 44 * z, lines, (b) => dotFree({ ...b, w: 44 * z, h: 44 * z }));
+      if (!at && (f.view || found1.head)) at = titleRowPin(
+          doc(tr),
+          w,
+          44 * z,
+          lines,
+          (b) => dotFree({ ...b, w: 44 * z, h: 44 * z }),
+          // the dot is 26 px on a phone (30 px otherwise): a pixel or two of its edge on the tap area of a link is no cover (the test counts more than 2 px)
+          (b) => dotFree({ ...b, w: 44 * z, h: 44 * z }, ((matchMedia('(max-width: 640px)').matches ? 26 : 30) - 4) * z),
+        );
       if (at) next.push({ id: f.id, view: f.view, viewTitle: f.viewTitle, x: at.x / z, y: at.y / z });
     }
     marks = next;

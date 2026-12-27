@@ -155,6 +155,7 @@ test('Kursblick Bank: Zeilen der Bank einfuegen, Tabelle, echter Gewinn, Was wae
   await da.locator('[data-ter-titel="MFCH.SW"]').blur();
   await expect(da.locator('[data-da-ter]')).toContainText('20');
   await frame(page, '[data-analyse]');
+
   await shot(page, info, 'kursblick-bank');
 
   // nothing runs off the side on a small phone
@@ -163,5 +164,72 @@ test('Kursblick Bank: Zeilen der Bank einfuegen, Tabelle, echter Gewinn, Was wae
     await page.setViewportSize({ width: w, height: size.height });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }
+  expect(errors).toEqual([]);
+});
+
+// the fees of the buys worked out from the net amount of the bank (Noah «a» 27.12.2026); invented numbers
+const BANK_NETTO = `Transaktionen
+Nettobetrag für ausgewählte Zeitspanne
+1. Dezember 2026 - 27. Dezember 2026
+5'905.00 CHF
+60 × Muster Schweiz Fonds 100.00 CHF Kauf 4. Dezember 2026
+50 × Muster Welt Fonds 120.50 CHF Kauf 3. Dezember 2026
+20 × Muster Schweiz Fonds 101.00 CHF Kauf 3. Dezember 2026
+20000.00 CHF Zahlung 2. Dezember 2026`;
+
+test('Kursblick Bank: der Nettobetrag der Bank ergibt die Gebuehren der Kaeufe', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  await page.goto('./#/kurse');
+  await put(page, [['kurse.journal', { depots: [{ id: 'd1', name: 'Mein Depot', art: 'echt', eintraege: [] }] }]]);
+  await page.goto('./#/kurse/anlagen/depot');
+  await page.locator('[data-liste-neu]').click();
+  const sheet = page.locator('[data-liste-sheet]');
+  await sheet.locator('[data-liste-text]').fill(BANK_NETTO);
+  // found in the text: the fees come out as 50.00 in all
+  await expect(sheet.locator('[data-bank-gebuehr]')).toContainText('50');
+  await sheet.locator('[data-bank-symbol]').nth(0).fill('mfch.sw');
+  await sheet.locator('[data-bank-symbol]').nth(1).fill('mfwt.sw');
+  // a net amount that does not fit is said, and the buys would come without fees
+  await sheet.locator('[data-bank-netto]').fill('-99999');
+  await expect(sheet.locator('[data-bank-gebuehr]')).toContainText(T('The net amount does not fit the lines (the fees would be below 0 or above 5 %). The buys are read in without fees.'));
+  await sheet.locator('[data-bank-netto]').fill('');
+  await expect(sheet.locator('[data-bank-gebuehr]')).toContainText('50');
+  await frame(page, '[data-bank-netto-feld]', '[data-bank-gebuehr]');
+  await shot(page, info, 'kursblick-gebuehr-netto');
+  await sheet.locator('[data-liste-save]').click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator('[data-journal] [data-eintrag]')).toHaveCount(3);
+  // the three buys carry the 50.00 shared out, the sum exact
+  const gebuehren = await page.evaluate(() => new Promise((ok) => {
+    const rq = indexedDB.open('pack-generator');
+    rq.onsuccess = () => {
+      const get = rq.result.transaction('settings').objectStore('settings').get('kurse.journal');
+      get.onsuccess = () => { rq.result.close(); ok(get.result.value.depots[0].eintraege.map((e) => e.gebuehr)); };
+    };
+  }));
+  expect(gebuehren).toHaveLength(3);
+  expect(gebuehren.every((g) => g > 0)).toBe(true);
+  expect(gebuehren.reduce((a, b) => a + b, 0)).toBeCloseTo(50, 6);
+  expect(errors).toEqual([]);
+});
+
+test('Kursblick Bank: Verlauf des Depots gegen den Index mit den Kauftagen als Marken', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 1600 : 2400 });
+  await page.goto('./#/kurse');
+  const eintraege = [
+    { id: 'k1', art: 'kauf', titel: 'MFCH.SW', tag: '2026-11-04', menge: 50, preis: 100, gebuehr: 0 },
+    { id: 'k2', art: 'kauf', titel: 'MFCH.SW', tag: '2026-11-12', menge: 20, preis: 101, gebuehr: 0 },
+    { id: 'k3', art: 'verkauf', titel: 'MFCH.SW', tag: '2026-11-17', menge: 10, preis: 103, gebuehr: 0 },
+  ];
+  await put(page, [['kurse.journal', { depots: [{ id: 'd1', name: 'Mein Depot', art: 'echt', eintraege }] }]]);
+  await page.goto('./#/kurse/anlagen/depot');
+  const dk = page.locator('[data-di-kurve]');
+  await expect(dk).toBeVisible();
+  await expect(dk.locator('[data-di-marke]')).toHaveCount(3);
+  await expect(dk.locator('[data-di-marke="3"]')).toContainText(T('Sale'));
+  await expect(dk.locator('[data-mark-nr]')).toHaveCount(3);
+  await frame(page, '[data-depot-index]');
+  await shot(page, info, 'kursblick-verlauf');
   expect(errors).toEqual([]);
 });

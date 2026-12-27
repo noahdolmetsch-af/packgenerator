@@ -317,6 +317,9 @@ test('Kursblick Analysen: groesster Rueckschlag und Franken-Effekt auf der Titel
   const smi = gleichesGeld(eintraege, (tag) => closeOnOrBefore(FIXTURE.smi.points, tag)?.[1] ?? null, FIXTURE.smi.points.at(-1)[0]);
   await expect(di.locator('[data-di-zeile="smi"] dd')).toContainText(num(smi.wert));
   await expect(di.locator('[data-di-zeile="welt"]')).toBeVisible();
+  // the course over time with the days of the purchases marked (Noah «5a» 27.12.2026)
+  await expect(di.locator('[data-di-kurve]')).toBeVisible();
+  expect(await di.locator('[data-di-marke]').count()).toBeGreaterThan(0);
   await frame(page, '[data-depot-index]');
   await shot(page, info, 'kursblick-depot-index');
 
