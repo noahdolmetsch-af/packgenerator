@@ -16,7 +16,7 @@
   import { GEBUEHREN_KEY, liesGebuehren, mitStufe, ohneStufe, beispiele, kostenJahr } from './kosten.js';
   import { zahl } from './format.js';
 
-  let { depot } = $props();
+  let { depot, onchange } = $props();
   let st = $state.raw(liesGebuehren(null));
   let offen = $state(false);
   let bis = $state('');
@@ -29,6 +29,7 @@
   });
   const save = (next) => {
     st = next;
+    onchange?.(next);
     return db.settings.put({ key: GEBUEHREN_KEY, value: JSON.parse(JSON.stringify(next)) }).catch(() => {});
   };
   const bsp = $derived(beispiele(st));
