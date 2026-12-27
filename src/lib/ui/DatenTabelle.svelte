@@ -140,6 +140,7 @@
   }
   .nm b {
     overflow-wrap: break-word;
+    hyphens: auto; /* a long name with no space breaks at a syllable, not in the middle of a word (the phone row of «Alle Aktivitäten» at 320 px) */
   }
   .ki {
     display: grid;
