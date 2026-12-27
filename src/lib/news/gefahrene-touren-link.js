@@ -7,6 +7,7 @@ export default {
     { text: 'In the menu ⋯ of a ridden trip: «Plan without a date» puts it back under «Planned» (packing list and debrief stay), «Not done» takes it out of your trips; both have Undo', go: { href: '#/trips', where: 'Trips › My trips: the menu ⋯ at the end of a row.' } },
   ],
   small: [],
+  ohneBild: 'The number, the list and the menu are shown in the pictures of the pull request (390 and 1440×800); the news pictures need the fixture of ridden trips.',
   test: [
     'Open Trips and tap the number «n trips ridden in 12 months»: the list of those trips opens.',
     'Open the menu ⋯ of a row and tap «Plan without a date»: the trip stands under «Planned» without a date.',
