@@ -3,17 +3,20 @@
    * «Kursblick» Journal (Noah 24.11.2026 «mit stückzahlen»): one window to read a list of titles with pieces and prices into the
    * portfolio at once, as «Opening» purchases on one day. The list is a file (CSV or text) or pasted text, one line a title:
    * title;pieces;price;fee. The price and the fee are optional: without a price the close of the day is used.
-   * onsave(text, tag) saves and returns '' or the text of an error. PRIVATE: the file is read here, on the device, and goes nowhere.
+   * A fifth cell may give the real day of the purchase (Noah «1c» 27.12.2026). The transactions of a bank app can be pasted as they are
+   * (bank.js): then each bank name gets its symbol once, Kursblick remembers it (`namen`, name → symbol).
+   * onsave(text, tag, symbole) saves and returns '' or the text of an error. PRIVATE: the file is read here, on the device, and goes nowhere.
    */
   import { X } from '@lucide/svelte';
   import DateInput from '../ui/DateInput.svelte';
   import { backClose } from '../ui/backclose.js';
   import { t, tn } from '../i18n.svelte.js';
   import { localDay } from '../localday.js';
-  import { leseListe } from './journal.js';
+  import { leseListe, titelKey } from './journal.js';
+  import { leseBank, verschiedeneNamen, symbolFuer } from './bank.js';
   import '../bikes/velo-dlg.css';
 
-  let { onsave, onclose } = $props();
+  let { onsave, onclose, namen = {} } = $props();
 
   let text = $state('');
   let tag = $state(localDay());
@@ -25,6 +28,13 @@
   });
 
   const gelesen = $derived(leseListe(text));
+  // the transactions of a bank app, pasted as they are: one symbol per bank name
+  const bank = $derived(leseBank(text));
+  const bankNamen = $derived(verschiedeneNamen(bank.zeilen));
+  let eingabe = $state({});
+  const symbolVon = (name) => eingabe[name] ?? symbolFuer(namen, name);
+  const symbolFehlt = $derived(bankNamen.some((n) => !titelKey(symbolVon(n))));
+  const bereit = $derived(bank.zeilen.length ? !symbolFehlt : gelesen.zeilen.length > 0);
   const fehlerNrn = $derived(gelesen.fehler.map((f) => f.nr).join(', '));
 
   async function datei(e) {
@@ -39,7 +49,7 @@
     busy = true;
     error = '';
     try {
-      const problem = await onsave?.(text, tag);
+      const problem = await onsave?.(text, tag, Object.fromEntries(bankNamen.map((n) => [n, symbolVon(n)])));
       if (problem) return (error = problem);
       dialog.close();
     } finally {
@@ -59,17 +69,23 @@
       <label>{t('Or paste the list')}
         <textarea class="inp" rows="6" bind:value={text} oninput={() => (error = '')} spellcheck="false" placeholder={'NESN.SW;100;90.5\nMSFT;50'} data-liste-text></textarea>
       </label>
-      <label>{t('They count from this day')} <DateInput bind:value={tag} aria-label={t('They count from this day')} /></label>
+      {#if !bank.zeilen.length}<label>{t('They count from this day')} <DateInput bind:value={tag} aria-label={t('They count from this day')} /></label>{/if}
+      {#each bankNamen as n (n)}
+        <label data-bank-name={n}>{t('Symbol for «{name}»', { name: n })}
+          <input class="inp" value={symbolVon(n)} oninput={(e) => (eingabe = { ...eingabe, [n]: e.currentTarget.value })} placeholder="NESN.SW" autocapitalize="characters" spellcheck="false" data-bank-symbol />
+        </label>
+      {/each}
     </div>
     <p class="hint" data-liste-stand aria-live="polite">
-      {#if !text.trim()}{t('One line a title: title;pieces;price;fee. The price and the fee are optional: without a price the close of the day is used.')}
+      {#if !text.trim()}{t('One line a title: title;pieces;price;fee;day. The price, the fee and the day are optional: without a price the close of the day is used. Or paste the transactions of your bank as they are.')}
+      {:else if bank.zeilen.length}{tn(bank.zeilen.length, '{n} buy or sale found with its real day. Give each name its symbol once; Kursblick remembers it.', '{n} buys and sales found with their real days. Give each name its symbol once; Kursblick remembers it.')}
       {:else}{tn(gelesen.zeilen.length, '{n} line ready.', '{n} lines ready.')}{#if gelesen.fehler.length}{' '}{t('Not understood: lines {nr}.', { nr: fehlerNrn })}{/if}{/if}
-      {t('The real day of the purchase is not known, so each position counts from this day. What you read in stays on your devices.')}
+      {#if !bank.zeilen.length && !gelesen.zeilen.some((z) => z.tag)}{t('The real day of the purchase is not known, so each position counts from this day. What you read in stays on your devices.')}{:else}{t('What you read in stays on your devices.')}{/if}
     </p>
     {#if error}<p class="err" role="alert" data-liste-fehler>{error}</p>{/if}
     <div class="vd-foot">
       <button type="button" class="btn" onclick={() => dialog.close()}>{t('Cancel')}</button>
-      <button type="submit" class="btn hi" disabled={busy || !gelesen.zeilen.length} data-liste-save>{t('Read in')}</button>
+      <button type="submit" class="btn hi" disabled={busy || !bereit} data-liste-save>{t('Read in')}</button>
     </div>
   </form>
 </dialog>
