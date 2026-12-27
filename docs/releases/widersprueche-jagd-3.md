@@ -1,0 +1,23 @@
+# Hinweis «mehr als dein Wochenplan» hat wieder Text
+
+PR folgt · 27.12.2026 · Auftrag: Noah «4 weiter» (Widersprüche-Jagd: Zahlen, Heute und Woche; Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»)
+
+## Was ist neu
+- Auf Woche und Woche planen steht der Hinweis, dass die Woche mehr Zeit enthält als der Wochenplan deines Trainings, wieder als Satz («… mehr als die … deines Wochenplans. Eine Einheit zu verschieben oder wegzulassen ist in Ordnung.») mit der längsten offenen Einheit. Vorher war es eine leere Zeile mit einem Symbol.
+- Die kleine Zeile unter einem Eintrag der Woche (`subOf`) greift nicht mehr auf eine Variable zu, die dort nicht existiert (sie hätte bei einem unbekannten Zusatz einen Fehler geworfen).
+
+## Was fällt weg oder rutscht tiefer
+- nichts.
+
+## Selbst entschieden
+- Der Satz selbst und seine Schwelle bleiben unverändert; nur der Zweig steht wieder in der Funktion der Hinweise (`hintText` in `src/lib/woche/words.js`).
+- Selbsterklärend: keine neue Stelle; eine leere Zeile wird zum Satz.
+
+## Entscheide (eigene Datei `docs/decisions/widersprueche-jagd-3.md`)
+- 27.12.2026: Fund A der Runde 3 (leerer Hinweis); zwei Widersprüche der Zahlen sind als Fragen an Noah gestellt, nichts davon gebaut.
+
+## Stand im Plan (roadmap.md / vorhaben.md)
+- keine Änderung.
+
+## Prüfschritte (nach dem Merge auf der echten Seite)
+1. Woche öffnen, in einer Woche mit mehr eingeplanter Zeit als dein Wochenplan: unter den Zeilen «Letzte Woche» steht der Satz, keine leere Zeile mit Symbol.

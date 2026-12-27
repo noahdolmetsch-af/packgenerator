@@ -1,0 +1,19 @@
+// «Widersprüche-Jagd» Runde 3 (Noah 27.12.2026 «weiter»: Zahlen, Heute und Woche)
+export default {
+  title: 'The hint «more than your weekly plan» has its words again',
+  lead: 'On Week and Plan the week, the hint that the week holds more time than the weekly plan of your training was an empty line with a symbol.',
+  points: [
+    {
+      text: 'The hint «{over} more than the {goal} of your weekly plan» shows its sentence again on Week and on Plan the week, with the longest open session that could go',
+      go: { href: '#/week' },
+    },
+  ],
+  test: ['Open Week with more planned time than your weekly plan: under «Last week» a line with the sentence «… more than the … of your weekly plan» stands, no empty line with a symbol.'],
+  since: [],
+  de: {
+    'The hint «more than your weekly plan» has its words again': 'Der Hinweis «mehr als dein Wochenplan» hat seine Worte wieder',
+    'On Week and Plan the week, the hint that the week holds more time than the weekly plan of your training was an empty line with a symbol.': 'Auf Woche und Woche planen war der Hinweis, dass die Woche mehr Zeit enthält als der Wochenplan deines Trainings, eine leere Zeile mit einem Symbol.',
+    'The hint «{over} more than the {goal} of your weekly plan» shows its sentence again on Week and on Plan the week, with the longest open session that could go': 'Der Hinweis «{over} mehr als die {goal} deines Wochenplans» zeigt auf Woche und Woche planen wieder seinen Satz, mit der längsten offenen Einheit, die wegfallen könnte',
+    'Open Week with more planned time than your weekly plan: under «Last week» a line with the sentence «… more than the … of your weekly plan» stands, no empty line with a symbol.': 'Öffne Woche mit mehr eingeplanter Zeit als dein Wochenplan: unter «Letzte Woche» steht eine Zeile mit dem Satz «… mehr als die … deines Wochenplans», keine leere Zeile mit Symbol.',
+  },
+};
