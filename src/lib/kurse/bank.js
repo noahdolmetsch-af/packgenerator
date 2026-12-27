@@ -18,9 +18,19 @@ const ZEILE = /(\d[\d'’ ]*?)\s*[×x]\s+(.+?)\s+(\d[\d'’]*(?:\.\d+)?)\s*CHF\s
 /** The key of a bank name: lower case, one space, no «…» at the end (the bank cuts long names). */
 export const nameKey = (s) => String(s ?? '').toLowerCase().replace(/(\.{2,}|…)\s*$/, '').replace(/\s+/g, ' ').trim();
 
+const NETTO = /Nettobetrag.*?\d{4}\s*[-–]\s*\d{1,2}\.\s*[A-Za-zäöüÄÖÜ]+\.?\s*\d{4}\s*([-−–]?\s*\d[\d'’]*(?:\.\d+)?)\s*CHF/;
+const ZAHLUNG = /([-−–]?\s*\d[\d'’]*(?:\.\d+)?)\s*CHF\s+Zahlung/g;
+
+/** A number as the bank writes it («-1'234.50», «2'000.00») → number, or null. */
+export const betragEin = (s) => {
+  const t = String(s ?? '').replace(/[−–]/g, '-').replace(/[\s'’]/g, '');
+  return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+};
+
 /**
- * Bank text → the transactions in it: { zeilen: [{ name, menge, preis, art: 'kauf' | 'verkauf', tag }] } in the order of the text.
- * Anything else in the text (a payment, a heading, the net amount) is skipped. Line breaks may be anywhere between the parts.
+ * Bank text → the transactions in it: { zeilen: [{ name, menge, preis, art: 'kauf' | 'verkauf', tag }], netto, zahlungen } in the order of the text.
+ * netto: the net amount shown above the transactions (or null); zahlungen: the sum of the «Zahlung» lines (what was paid in or out).
+ * Anything else in the text (a heading) is skipped. Line breaks may be anywhere between the parts.
  */
 export function leseBank(text) {
   const t = String(text ?? '').replace(/\s+/g, ' ');
@@ -33,7 +43,35 @@ export function leseBank(text) {
     const tag = `${m[7]}-${String(mon).padStart(2, '0')}-${m[5].padStart(2, '0')}`;
     zeilen.push({ name: m[2].trim(), menge, preis, art: m[4] === 'Verkauf' ? 'verkauf' : 'kauf', tag });
   }
-  return { zeilen };
+  const netto = betragEin(t.match(NETTO)?.[1]);
+  let zahlungen = 0;
+  for (const m of t.matchAll(ZAHLUNG)) zahlungen += betragEin(m[1]) ?? 0;
+  return { zeilen, netto, zahlungen };
+}
+
+const rund2 = (v) => Math.round(v * 100) / 100;
+
+/**
+ * The fees of the transactions worked out from the net amount of the bank (Noah «a» 27.12.2026): the bank shows no fee per buy, but
+ * net amount = payments + sales − buys − fees, so all fees together are payments + sales − buys − net. They are shared out over the
+ * lines by `schaetze(zeile)` (what each line would cost by the fee table and the stamp duty; without it by the value of the line), the
+ * last cents go to the biggest line so the sum is exact.
+ * → { gesamt, gebuehren: [per line] } or { fehler: 'netto' } when the fees come out negative or above 5 % of the value (the text does not fit).
+ */
+export function gebuehrenAusNetto(zeilen, { netto, zahlungen = 0 } = {}, schaetze = null) {
+  if (!zeilen?.length || !Number.isFinite(netto)) return { fehler: 'netto' };
+  const wert = (z) => z.menge * z.preis;
+  const kauf = zeilen.filter((z) => z.art !== 'verkauf').reduce((a, z) => a + wert(z), 0);
+  const verkauf = zeilen.filter((z) => z.art === 'verkauf').reduce((a, z) => a + wert(z), 0);
+  const gesamt = rund2(zahlungen + verkauf - kauf - netto);
+  if (!(gesamt >= 0) || gesamt > 0.05 * (kauf + verkauf)) return { fehler: 'netto' };
+  let w = zeilen.map((z) => Math.max(0, schaetze?.(z) ?? 0));
+  if (!(w.reduce((a, b) => a + b, 0) > 0)) w = zeilen.map(wert);
+  const summe = w.reduce((a, b) => a + b, 0);
+  const gebuehren = w.map((x) => rund2((gesamt * x) / summe));
+  const gross = w.indexOf(Math.max(...w));
+  gebuehren[gross] = rund2(gebuehren[gross] + rund2(gesamt - gebuehren.reduce((a, b) => a + b, 0)));
+  return { gesamt, gebuehren };
 }
 
 /** What was saved (or nothing) → { [nameKey]: symbol } with every pair usable. */
@@ -69,6 +107,6 @@ export function merkeNamen(namen, eingabe, zeilen) {
   return fehlt.length ? { fehlt } : { namen: next };
 }
 
-/** The lines as a list for the journal ({ titel, menge, preis, gebuehr: 0, tag, art }) once every name has its symbol. */
-export const alsListe = (zeilen, namen) =>
-  zeilen.map((z) => ({ titel: symbolFuer(namen, z.name), menge: z.menge, preis: z.preis, gebuehr: 0, tag: z.tag, art: z.art })).filter((z) => z.titel);
+/** The lines as a list for the journal ({ titel, menge, preis, gebuehr, tag, art }) once every name has its symbol. gebuehren: the fee per line, if known. */
+export const alsListe = (zeilen, namen, gebuehren = []) =>
+  zeilen.map((z, i) => ({ titel: symbolFuer(namen, z.name), menge: z.menge, preis: z.preis, gebuehr: gebuehren[i] > 0 ? gebuehren[i] : 0, tag: z.tag, art: z.art })).filter((z) => z.titel);

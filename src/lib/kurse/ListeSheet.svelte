@@ -13,7 +13,8 @@
   import { t, tn } from '../i18n.svelte.js';
   import { localDay } from '../localday.js';
   import { leseListe, titelKey } from './journal.js';
-  import { leseBank, verschiedeneNamen, symbolFuer } from './bank.js';
+  import { leseBank, verschiedeneNamen, symbolFuer, betragEin, gebuehrenAusNetto } from './bank.js';
+  import { zahl } from './format.js';
   import '../bikes/velo-dlg.css';
 
   let { onsave, onclose, namen = {} } = $props();
@@ -34,6 +35,11 @@
   let eingabe = $state({});
   const symbolVon = (name) => eingabe[name] ?? symbolFuer(namen, name);
   const symbolFehlt = $derived(bankNamen.some((n) => !titelKey(symbolVon(n))));
+  // the net amount of the bank: found in the pasted text or typed; the fees of the buys are worked out from it (Noah «a» 27.12.2026)
+  let nettoEingabe = $state('');
+  const nettoWert = $derived(nettoEingabe.trim() ? betragEin(nettoEingabe) : bank.netto);
+  const nettoFehlerhaft = $derived(nettoEingabe.trim() !== '' && nettoWert == null);
+  const aus = $derived(bank.zeilen.length && nettoWert != null ? gebuehrenAusNetto(bank.zeilen, { netto: nettoWert, zahlungen: bank.zahlungen }) : null);
   const bereit = $derived(bank.zeilen.length ? !symbolFehlt : gelesen.zeilen.length > 0);
   const fehlerNrn = $derived(gelesen.fehler.map((f) => f.nr).join(', '));
 
@@ -49,7 +55,7 @@
     busy = true;
     error = '';
     try {
-      const problem = await onsave?.(text, tag, Object.fromEntries(bankNamen.map((n) => [n, symbolVon(n)])));
+      const problem = await onsave?.(text, tag, Object.fromEntries(bankNamen.map((n) => [n, symbolVon(n)])), aus && !aus.fehler ? nettoWert : null);
       if (problem) return (error = problem);
       dialog.close();
     } finally {
@@ -75,7 +81,21 @@
           <input class="inp" value={symbolVon(n)} oninput={(e) => (eingabe = { ...eingabe, [n]: e.currentTarget.value })} placeholder="NESN.SW" autocapitalize="characters" spellcheck="false" data-bank-symbol />
         </label>
       {/each}
+      {#if bank.zeilen.length}
+        <label data-bank-netto-feld>{t('Net amount of your bank (optional)')}
+          <input class="inp" inputmode="decimal" value={nettoEingabe} placeholder={bank.netto != null ? zahl(bank.netto, 2) : "-1'234.50"} oninput={(e) => (nettoEingabe = e.currentTarget.value)} data-bank-netto />
+        </label>
+      {/if}
     </div>
+    {#if aus}
+      <p class="hint" data-bank-gebuehr aria-live="polite">
+        {#if aus.fehler}{t('The net amount does not fit the lines (the fees would be below 0 or above 5 %). The buys are read in without fees.')}
+        {:else}{tn(bank.zeilen.length, 'Fees worked out from the net amount: CHF {sum} for {n} order, shared by what each would cost.', 'Fees worked out from the net amount: CHF {sum} for {n} orders, shared by what each would cost.', { sum: zahl(aus.gesamt, 2) })}{/if}
+      </p>
+    {:else if bank.zeilen.length}
+      <p class="hint" data-bank-gebuehr-hinweis>{t('Give the net amount shown above your transactions and Kursblick works out the fees of each buy. Without it the buys are read in without fees.')}</p>
+    {/if}
+    {#if nettoFehlerhaft}<p class="err" role="alert">{t('Write the net amount as a number, for example -1234.50.')}</p>{/if}
     <p class="hint" data-liste-stand aria-live="polite">
       {#if !text.trim()}{t('One line a title: title;pieces;price;fee;day. The price, the fee and the day are optional: without a price the close of the day is used. Or paste the transactions of your bank as they are.')}
       {:else if bank.zeilen.length}{tn(bank.zeilen.length, '{n} buy or sale found with its real day. Give each name its symbol once; Kursblick remembers it.', '{n} buys and sales found with their real days. Give each name its symbol once; Kursblick remembers it.')}

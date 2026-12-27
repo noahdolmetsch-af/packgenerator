@@ -706,4 +706,10 @@ export default {
   'Set the cost rates': 'Kostensätze einstellen',
   'in % a year': 'in % pro Jahr',
   'Write the rate as a number from 0 to 10.': 'Schreibe den Satz als Zahl von 0 bis 10.',
+  'Net amount of your bank (optional)': 'Nettobetrag deiner Bank (freiwillig)',
+  'The net amount does not fit the lines (the fees would be below 0 or above 5 %). The buys are read in without fees.': 'Der Nettobetrag passt nicht zu den Zeilen (die Gebühren wären unter 0 oder über 5 %). Die Käufe werden ohne Gebühren eingelesen.',
+  'Fees worked out from the net amount: CHF {sum} for {n} order, shared by what each would cost.': 'Aus dem Nettobetrag gerechnete Gebühren: CHF {sum} für {n} Auftrag, verteilt nach dem, was jeder kosten würde.',
+  'Fees worked out from the net amount: CHF {sum} for {n} orders, shared by what each would cost.': 'Aus dem Nettobetrag gerechnete Gebühren: CHF {sum} für {n} Aufträge, verteilt nach dem, was jeder kosten würde.',
+  'Give the net amount shown above your transactions and Kursblick works out the fees of each buy. Without it the buys are read in without fees.': 'Schreibe den Nettobetrag, der über deinen Transaktionen steht, dann rechnet Kursblick die Gebühren jedes Kaufs aus. Ohne ihn werden die Käufe ohne Gebühren eingelesen.',
+  'Write the net amount as a number, for example -1234.50.': 'Schreibe den Nettobetrag als Zahl, zum Beispiel -1234.50.',
 };
