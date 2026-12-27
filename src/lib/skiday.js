@@ -7,7 +7,7 @@
  *   SKB3 «Tageslicht»: sunrise and sunset at the place (offline, NOAA formula), only as times.
  *   SKB5/SKB6 «Unterwegs»: the time left to the turnaround, the decision points ticked with their time.
  */
-import { isPastSki, skiTrips, turnTime } from './ski.js';
+import { isDoneSki, skiTrips, turnTime } from './ski.js';
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
 const placeOf = (trip) => norm(trip?.ski?.place || trip?.place?.name);
@@ -28,7 +28,7 @@ export function lastHere(trip, trips, today) {
   const place = placeOf(trip);
   if (!peak && !place) return null;
   const same = (x) => (peak && norm(x.ski?.peak) === peak) || (!peak && place && placeOf(x) === place);
-  const hit = skiTrips(trips).find((x) => x.id !== trip.id && !x.skipped && isPastSki(x, today) && (x.startDate ?? '') < (trip.startDate ?? '9999') && same(x));
+  const hit = skiTrips(trips).find((x) => x.id !== trip.id && !x.skipped && isDoneSki(x) && (x.startDate ?? '') < (trip.startDate ?? '9999') && same(x));
   if (!hit) return null;
   const s = hit.ski ?? {};
   return { trip: hit, day: hit.startDate, activeMin: Number.isFinite(s.activeMin) ? s.activeMin : null, note: (s.good || s.change || s.learning || '').trim() };

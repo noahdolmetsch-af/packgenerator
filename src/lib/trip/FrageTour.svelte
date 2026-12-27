@@ -81,13 +81,13 @@
     min-height: var(--tap);
   }
   @media (max-width: 700px) {
+    /* «Yes, that was it» is long: the buttons wrap into a second row instead of squeezing it (its text was cut, Noah 27.12.2026) */
     .fa {
       width: 100%;
-      flex-wrap: nowrap;
     }
     .fa > :global(.hi) {
       flex: 1 1 auto;
-      min-width: 0;
+      min-width: max-content;
     }
     .fa > :global(:not(.hi)) {
       flex: none;

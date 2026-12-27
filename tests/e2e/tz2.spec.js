@@ -5,7 +5,9 @@
 // horizontal scroll. Which trip is in which state comes from the app's own rule (src/lib/tripstate.js).
 import { tapMin } from './tapmin.js';
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import DE from '../../src/lib/i18n/de/index.js';
 import { tripStates, STATE_NAMES } from '../../src/lib/tripstate.js';
@@ -73,6 +75,24 @@ test('Tour-Kopf: the band of each state, the fixed list, «Wieder öffnen» with
   await expect(note.locator('h2')).toContainText(T('Completed on {date}: this is how you rode.', { date: 'X' }).split('X')[0]);
   await expect(note.getByText(T('The packing list is fixed now.'), { exact: false })).toBeVisible();
   await expect(note.getByRole('link', { name: T('Fill in the debrief') })).toHaveAttribute('href', new RegExp(`#/debrief/${esc(encodeURIComponent(DONE.id))}$`));
+  // Handy 27.12.2026: the three buttons lie inside the band, none over another
+  {
+    const nb = await note.boundingBox();
+    const boxes = [];
+    for (const l of [note.getByRole('link', { name: T('Fill in the debrief') }), note.getByRole('button', { name: T('Reopen') }), note.getByRole('button', { name: T('Not done|item') })]) {
+      const b = await l.boundingBox();
+      expect(b.x, 'left edge').toBeGreaterThanOrEqual(nb.x - 0.5);
+      expect(b.x + b.width, 'right edge').toBeLessThanOrEqual(nb.x + nb.width + 0.5);
+      boxes.push(b);
+    }
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const p = boxes[i];
+        const q = boxes[j];
+        const apart = p.x + p.width <= q.x + 0.5 || q.x + q.width <= p.x + 0.5 || p.y + p.height <= q.y + 0.5 || q.y + q.height <= p.y + 0.5;
+        expect(apart, 'buttons do not overlap').toBe(true);
+      }
+  }
   await expect(page.locator('.add-mat')).toHaveCount(0);
   await expect(page.getByRole('button', { name: T('Add material') })).toHaveCount(0);
   await expect(page.locator('.bag-group').first()).toBeVisible();
@@ -125,12 +145,55 @@ test('Tour-Kopf: «Datum vorbei. Bist du gefahren?» – Ja closes the trip, Und
   await openTrip(page, ASK.id);
   await expect(note).toHaveAttribute('data-ask', '');
   await expect(note.locator('h2')).toHaveText(T('Date passed. Did you ride?'));
+  // Noah 27.12.2026: a planned trip whose date passed keeps a changeable date (the chip opens the date window)
+  await page.locator('.trip-band .fact').first().click();
+  await expect(page.locator('dialog.fact-sheet[open]').first()).toBeVisible();
+  await page.keyboard.press('Escape');
   await note.getByRole('button', { name: T('Yes|rode'), exact: true }).click();
   await expect(note).not.toHaveAttribute('data-ask', '');
   await expect(note.locator('h2')).toContainText(T('Completed on {date}: this is how you rode.', { date: 'X' }).split('X')[0]);
   await expect(page.locator('.trip-band .kline .tst')).not.toContainText(T('date passed'));
   await note.getByRole('button', { name: T('Undo') }).click();
   await expect(note).toHaveAttribute('data-ask', '');
+  expect(await wide(page)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+// Handy 27.12.2026 (Noah, Thread «Karte Datum vorbei am Handy reparieren»): with a ride the app saw, the band showed «Ich sehe eine Fahrt …»
+// as a narrow column left of the buttons, cut off at the screen edge. The line stands above the buttons and everything lies inside the band.
+test('Tour-Kopf: «Datum vorbei» with a seen ride keeps the line and the buttons inside the band', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const data = JSON.parse(readFileSync(FIX, 'utf8'));
+  const base = data.tables.rides[0];
+  data.tables.rides.push({ ...base, id: 'ride-frage-sicht', tripId: null, date: ASK.endDate ?? ASK.startDate, km: 42 });
+  const file = join(mkdtempSync(join(tmpdir(), 'tz2-')), 'daten.json');
+  writeFileSync(file, JSON.stringify(data));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.clock.setFixedTime(new Date(`${TODAY}T10:00:00+02:00`));
+  await page.goto('./');
+  await importAndSettle(page, file);
+  await openTrip(page, ASK.id);
+  const note = page.locator('.trip-band .stn');
+  await expect(note).toHaveAttribute('data-ask', '');
+  const seen = note.locator('[data-frage-vorschlag]');
+  await expect(seen).toBeVisible();
+  const box = await note.boundingBox();
+  const vw = page.viewportSize().width;
+  const inside = async (loc) => {
+    const b = await loc.boundingBox();
+    expect(b.x, 'left edge').toBeGreaterThanOrEqual(box.x - 0.5);
+    expect(b.x + b.width, 'right edge').toBeLessThanOrEqual(Math.min(box.x + box.width, vw) + 0.5);
+  };
+  await inside(seen);
+  for (const k of ['yes', 'no', 'other']) await inside(note.locator(`[data-frage="${k}"]`));
+  // no label is cut inside its button
+  for (const k of ['yes', 'no', 'other']) expect(await note.locator(`[data-frage="${k}"]`).evaluate((b) => b.scrollWidth - b.clientWidth), `label of ${k} fits`).toBeLessThanOrEqual(1);
+  // the line above the buttons, not beside them
+  const sb = await seen.boundingBox();
+  const yb = await note.locator('[data-frage="yes"]').boundingBox();
+  expect(sb.y + sb.height, 'line above the buttons').toBeLessThanOrEqual(yb.y + 0.5);
   expect(await wide(page)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });

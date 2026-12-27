@@ -89,6 +89,12 @@ export const planHmOf = (trip) => Math.max(0, Math.round(Number(trip?.ski?.plan?
 
 /** A ski trip that is over (finished, or its day has passed), not skipped. */
 export const isPastSki = (trip, today) => isSki(trip) && !trip.skipped && (!!trip.finished || trip.status === 'done' || (!!trip.startDate && trip.startDate < today));
+/**
+ * A ski trip that counts as done (Noah 27.12.2026: «eine geplante Skitour zählt nie automatisch als gemacht»): the date passing is not enough, it
+ * was ended («Yes», «Tour beenden»), made from a ride, or has «Nach der Tour» notes. Season numbers and ski weeks count only these;
+ * isPastSki stays the question «is it time to ask / to note?».
+ */
+export const isDoneSki = (trip) => isSki(trip) && !trip.skipped && (!!trip.finished || trip.status === 'done' || !!trip.fromRide || !!trip?.ski?.savedAt);
 /** «Nach der Tour» saved? */
 export const hasNotes = (trip) => !!trip?.ski?.savedAt;
 
@@ -128,7 +134,7 @@ export const hmOf = (trip) => Math.max(0, Math.round(Number(trip?.ski?.hm) || 0)
  */
 export function seasonStats(trips, today) {
   const id = seasonId(today);
-  const done = seasonTrips(trips, id).filter((t) => hasNotes(t) || isPastSki(t, today));
+  const done = seasonTrips(trips, id).filter((t) => isDoneSki(t));
   return {
     id,
     tours: done.length,
