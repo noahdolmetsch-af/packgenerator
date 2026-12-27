@@ -1,4 +1,4 @@
-// Bereich: Woche
+// Bereich: Training, Woche und Challenge
 // Widersprüche-Jagd 27.12.2026: der Hinweis «über dem Wochenplan» ('over') hatte keinen Text (leere Zeile mit Symbol auf Woche und Woche planen),
 // weil sein Zweig in der Funktion der kleinen Zeile unter einem Eintrag stand, wo `h` nicht existiert.
 import { describe, it, expect } from 'vitest';
