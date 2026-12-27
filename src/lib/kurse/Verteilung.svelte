@@ -10,6 +10,7 @@
    * PRIVATE: the setting `kurse.verteilung` (src/lib/kurse/verteilung.js), on the devices, in the backup and sealed in the sync.
    * jr: the journal (read by Portfolio), basis: the price series the page and the journal have loaded, goldChf: the gold series in francs.
    */
+  import WasWaere from './WasWaere.svelte';
   import { onMount } from 'svelte';
   import { Plus, Pencil, Trash2, ArrowUp, ArrowDown, PieChart } from '@lucide/svelte';
   import GroupActions from '../ui/GroupActions.svelte';
@@ -206,6 +207,7 @@
     <div class="v-fuss">
       <button type="button" class="btn" onclick={() => (neueGruppeOffen = true)} data-vgruppe-neu><PieChart size={16} aria-hidden="true" /> {t('New group')}</button>
     </div>
+    {#if v.total > 0 && zielSumme > 0}<WasWaere gruppen={st.gruppen.map((g) => ({ id: g.id, name: gname(g), ziel: g.ziel }))} werte={stand.werte} />{/if}
     {#if zielSumme > 0 && Math.round(zielSumme) !== 100}<p class="muted small" data-ziel-summe>{t('Your goals add up to {p} %. They do not have to make 100.', { p: zahl(zielSumme, 0) })}</p>{/if}
 
     {#if widerspruch}

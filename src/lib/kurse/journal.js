@@ -97,6 +97,9 @@ export function lies(saved) {
         if (e.ohneTag === true) x.ohneTag = true;
         const q = text(e.quelle, 40);
         if (q) x.quelle = q;
+      } else if (typeof e.quelle === 'string' && e.quelle.startsWith('liste:')) {
+        // a line of a list with its own day (Noah «1c» 27.12.2026): the source keeps reading the same list twice from doubling it
+        x.quelle = text(e.quelle, 80);
       }
       eseen.add(eid);
       depot.eintraege.push(x);
@@ -479,13 +482,22 @@ export function setzeDepotZurueck(state, id) {
 
 /* ---------- from a list ---------- */
 
+/** A day as typed: «2026-12-23» or «23.12.2026» → «2026-12-23», or null. */
+export function tagLesen(s) {
+  const t = String(s ?? '').trim();
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t) ?? (() => { const d = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(t); return d ? [t, d[3], d[2].padStart(2, '0'), d[1].padStart(2, '0')] : null; })();
+  if (!m) return null;
+  const iso = `${m[1]}-${m[2]}-${m[3]}`;
+  return dayOk(iso) ? iso : null;
+}
+
 /** The cells of a line: separated by «;» or by a tab (a comma is a decimal sign in Switzerland). */
 const zellen = (zeile) => zeile.split(zeile.includes(';') ? ';' : '\t').map((c) => c.trim());
 
 /**
  * A list as text → what can be written down. One line a title: `title;pieces;price;fee`, the price and the fee in francs per piece
- * (gold: per gram) and optional; more cells are ignored. The first line may be a heading (its pieces are no number). Empty lines are skipped.
- * → { zeilen: [{ titel, menge, preis (null when not given), gebuehr }], fehler: [{ nr, grund: 'titel' | 'menge' | 'preis' | 'gebuehr' }] }.
+ * (gold: per gram) and optional; a fifth cell is the day of the purchase (optional); more cells are ignored. The first line may be a heading (its pieces are no number). Empty lines are skipped.
+ * → { zeilen: [{ titel, menge, preis (null when not given), gebuehr }], fehler: [{ nr, grund: 'titel' | 'menge' | 'preis' | 'gebuehr' | 'tag' }] }.
  */
 export function leseListe(text) {
   const zeilen = [];
@@ -506,7 +518,13 @@ export function leseListe(text) {
     if (c[2] && !(preis > 0)) return fehler.push({ nr: i + 1, grund: 'preis' });
     const gebuehr = c[3] ? zahlEin(c[3]) : 0;
     if (gebuehr == null || gebuehr < 0) return fehler.push({ nr: i + 1, grund: 'gebuehr' });
-    zeilen.push({ titel, menge, preis, gebuehr });
+    // a fifth cell is the real day of the purchase (Noah «1c» 27.12.2026): 2026-12-23 or 23.12.2026
+    let tag = null;
+    if (c[4]) {
+      tag = tagLesen(c[4]);
+      if (!tag) return fehler.push({ nr: i + 1, grund: 'tag' });
+    }
+    zeilen.push({ titel, menge, preis, gebuehr, ...(tag ? { tag } : {}) });
   });
   return { zeilen, fehler };
 }
@@ -521,12 +539,24 @@ export function leseListe(text) {
 export function uebernimmListe(state, depotId, zeilen, tag, idFn = newId, { ohneTag = true } = {}) {
   const depot = state.depots.find((x) => x.id === depotId);
   if (!depot) return { error: 'gone' };
-  if (!dayOk(tag)) return { error: 'tag' };
+  if (!dayOk(tag) && !(zeilen ?? []).every((z) => z.tag)) return { error: 'tag' };
   const vorhanden = new Set(depot.eintraege.filter((e) => e.quelle?.startsWith('liste:')).map((e) => e.quelle));
   const eintraege = [];
   const schon = [];
   const ohnePreis = [];
   for (const z of zeilen ?? []) {
+    if (z.tag) {
+      // a line with its own day: a real purchase (or sale) on that day, no «Opening»; the same line twice is the same entry
+      if (!dayOk(z.tag)) continue;
+      const quelle = `liste:${z.titel}:${z.tag}:${z.art === 'verkauf' ? 'v' : 'k'}${z.menge}`;
+      if (vorhanden.has(quelle)) schon.push(z.titel);
+      else if (!(z.preis > 0)) ohnePreis.push(z.titel);
+      else {
+        vorhanden.add(quelle);
+        eintraege.push({ id: idFn('e'), art: z.art === 'verkauf' ? 'verkauf' : 'kauf', titel: z.titel, tag: z.tag, menge: z.menge, preis: z.preis, gebuehr: z.gebuehr ?? 0, quelle });
+      }
+      continue;
+    }
     const quelle = `liste:${z.titel}`;
     if (vorhanden.has(quelle)) schon.push(z.titel);
     else if (!(z.preis > 0)) ohnePreis.push(z.titel);
