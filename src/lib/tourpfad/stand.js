@@ -34,6 +34,7 @@ import { hasBike } from '../domains.js';
 import { readyDone } from '../trips.js';
 import { stageDays, ownStages } from '../stages.js';
 import { tabHref } from '../tabs.js';
+import { withTrip } from '../tripaddress.js';
 import { isSki, START_CHECKS } from '../ski.js';
 
 /** The four phases in order. */
@@ -65,7 +66,7 @@ function skiRowsOf(trip, c) {
     R('planen', 'ski-plan', plan.level ? 'done' : planned ? 'part' : 'open', `#/ski/plan/${id}`, { level: plan.level ?? null }),
     R('vorbereiten', 'ski-check', !entries.length ? 'open' : packedAll(trip) ? 'done' : packed ? 'part' : 'open', `#/ski/check/${id}`, { packed, total: entries.length }),
     R('vorbereiten', 'ski-start', checks.length && checked === START_CHECKS.length ? 'done' : untilStart != null && untilStart > 0 ? 'later' : checked ? 'part' : 'open', `#/ski/start/${id}`, { done: checked, total: START_CHECKS.length }),
-    R('unterwegs', 'ankommen', trip.finished ? 'done' : 'open', tabHref('ride', trip)),
+    R('unterwegs', 'ankommen', trip.finished ? 'done' : 'open', withTrip(tabHref('ride', trip), trip.id)),
     R('danach', 'rueckblick', c.debriefDone || !!trip.ski?.savedAt ? 'done' : 'open', `#/ski/after/${id}`),
   ].filter((r) => !c.hidden?.includes(r.key));
 }
@@ -83,15 +84,17 @@ function rowsOf(trip, c) {
   const untilStart = trip.startDate ? daysFrom(c.today, trip.startDate) : null;
   const R = (phase, key, state, href, facts = {}, hint = false) => ({ key, phase, state, href, hint, facts });
   const rows = [];
+  // every link of a tour's path leads to THIS tour (Noah 27.12.2026): the pages show the open tour, so the address names it
+  const to = (href) => withTrip(href, trip.id);
 
   // Planen (A1 to A5)
-  rows.push(R('planen', 'ziel', trip.startDate && has(trip.title) ? 'done' : 'open', '#/pack', { date: trip.startDate ?? null, days }));
-  if (bike) rows.push(R('planen', 'route', hasRoute(trip.route) ? 'done' : 'open', '#/pack', { km: kmOf(trip) || null }));
-  rows.push(R('planen', 'wetter', trip.wx?.min != null || trip.wx?.max != null ? 'done' : 'open', '#/pack'));
+  rows.push(R('planen', 'ziel', trip.startDate && has(trip.title) ? 'done' : 'open', to('#/pack'), { date: trip.startDate ?? null, days }));
+  if (bike) rows.push(R('planen', 'route', hasRoute(trip.route) ? 'done' : 'open', to('#/pack'), { km: kmOf(trip) || null }));
+  rows.push(R('planen', 'wetter', trip.wx?.min != null || trip.wx?.max != null ? 'done' : 'open', to('#/pack')));
   const travel = trip.arrival || c.travelChosen > 0;
-  rows.push(R('planen', 'anreise', travel ? 'done' : 'open', '#/pack', { arrival: trip.arrival ?? null, chosen: c.travelChosen ?? null }));
-  if (days > 1) rows.push(R('planen', 'etappen', ownStages(trip) ? 'done' : hasRoute(trip.route) ? 'part' : 'open', '#/pack', { days }));
-  rows.push(R('planen', 'verpflegung', c.fuelPlan === true ? 'done' : 'open', '#/trips/fuel'));
+  rows.push(R('planen', 'anreise', travel ? 'done' : 'open', to('#/pack'), { arrival: trip.arrival ?? null, chosen: c.travelChosen ?? null }));
+  if (days > 1) rows.push(R('planen', 'etappen', ownStages(trip) ? 'done' : hasRoute(trip.route) ? 'part' : 'open', to('#/pack'), { days }));
+  rows.push(R('planen', 'verpflegung', c.fuelPlan === true ? 'done' : 'open', `#/trips/fuel?trip=${encodeURIComponent(trip.id)}`));
 
   // Vorbereiten (B1 to B4)
   rows.push(R('vorbereiten', 'koerper', c.form === 'good' || c.form === 'ok' ? 'done' : c.form === 'low' ? 'warn' : 'open', '#/flow/form', { form: c.form ?? null }));
@@ -99,16 +102,16 @@ function rowsOf(trip, c) {
     rows.push(R('vorbereiten', 'koerper-tour', perDay > c.longestKm ? 'warn' : 'done', '#/flow/form', { perDay: Math.round(perDay), longestKm: Math.round(c.longestKm), days }, true));
   }
   if (bike) rows.push(R('vorbereiten', 'velo', c.careDue == null ? 'open' : c.careDue > 0 ? 'warn' : 'done', '#/bikes?tab=care', { careDue: c.careDue ?? null }));
-  rows.push(R('vorbereiten', 'packen', !entries.length ? 'open' : packedAll(trip) ? 'done' : packed ? 'part' : 'open', tabHref('pack', trip), { packed, total: entries.length }));
+  rows.push(R('vorbereiten', 'packen', !entries.length ? 'open' : packedAll(trip) ? 'done' : packed ? 'part' : 'open', to(tabHref('pack', trip)), { packed, total: entries.length }));
   if (ready.length) {
     const soon = untilStart != null && untilStart > 1; // «Letzte 24 Stunden» opens the day before
-    rows.push(R('vorbereiten', 'letzte24', readyN === ready.length ? 'done' : soon ? 'later' : readyN ? 'part' : 'open', tabHref('pack', trip), { done: readyN, total: ready.length }));
+    rows.push(R('vorbereiten', 'letzte24', readyN === ready.length ? 'done' : soon ? 'later' : readyN ? 'part' : 'open', to(tabHref('pack', trip)), { done: readyN, total: ready.length }));
   }
 
   // Unterwegs (C1, C5)
   const gone = Object.keys(trip.goDays ?? {}).length > 0;
-  if (bike) rows.push(R('unterwegs', 'losfahren', gone || trip.finished ? 'done' : 'open', tabHref('ride', trip)));
-  rows.push(R('unterwegs', 'ankommen', trip.finished ? 'done' : 'open', tabHref('ride', trip)));
+  if (bike) rows.push(R('unterwegs', 'losfahren', gone || trip.finished ? 'done' : 'open', to(tabHref('ride', trip))));
+  rows.push(R('unterwegs', 'ankommen', trip.finished ? 'done' : 'open', to(tabHref('ride', trip))));
 
   // Danach (D2, D3)
   rows.push(R('danach', 'rueckblick', c.debriefDone ? 'done' : 'open', tabHref('debrief', trip)));

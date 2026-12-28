@@ -16,6 +16,7 @@
   import { isSki } from '../ski.js';
   import { serviceDue, checkState } from '../care.js';
   import { CloudSun, Package, Wrench, BatteryCharging, ShieldAlert } from '@lucide/svelte';
+  import { withTrip } from '../tripaddress.js';
   import '../bikes/velo-dlg.css';
 
   // blocked (Paket C): the Tages-Check window is open or loading; this one waits and comes after it
@@ -44,7 +45,7 @@
   // Skitour «planen bis Abfahrt» 19.12.2026: the bulletin goes into «Plan the tour» of this tour (the danger level lives there), the
   // transceiver into its Start-Check; a ski tour packs in its Rucksack-Check (the five ski groups), not in the bike-shaped list
   const tid = $derived(encodeURIComponent(win?.trip?.id ?? ''));
-  const packHref = $derived(isSki(win?.trip) ? `#/ski/check/${tid}` : '#/pack');
+  const packHref = $derived(isSki(win?.trip) ? `#/ski/check/${tid}` : withTrip('#/pack', win?.trip?.id));
   const hintGo = (h) => (h.key === 'bulletin' ? { href: `#/ski/plan/${tid}`, label: t('Plan the tour') } : h.kind === 'safety' ? { href: `#/ski/start/${tid}`, label: t('Start check') } : h.kind === 'bike' ? { href: `#/bikes?tab=care&bike=${encodeURIComponent(win.trip.bikeId)}`, label: t('Bike care') } : h.key === 'charge' ? { href: '#/pack?charge', label: t('Charge list') } : { href: packHref, label: t('Packing list') });
   const put = (value) => db.settings.put({ key: WINDOWS_KEY, value: JSON.parse(JSON.stringify(value)) });
 
