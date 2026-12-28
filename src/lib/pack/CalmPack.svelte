@@ -868,11 +868,10 @@
   .core-j :global(.core-a) { flex: none; color: var(--ink-3); }
   /* the line «Abschnitte» follows right under the chip row on a phone: no extra gap between them (Handy-Dichte-Wächter #/pack@330) */
   @media (max-width: 899px) { .core:not(.alone) { margin-bottom: 4px; } }
-  /* Impeccable Touren 24.12.2026 (point 3): on a phone the chips are one line you swipe (the page itself never scrolls sideways), so the route and the bike show on the first screen */
+  /* Noah 27.12.2026 «4a» (replaces 24.12.2026 point 3, the swiped line): on a phone the chips break into a second row, so none is cut off at the edge («Essen und Lic…») */
   @media (max-width: 899px) {
-    .core-j { flex: 1 1 100%; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-    .core-j::-webkit-scrollbar { display: none; }
-    .core-j :global(.tp-chip) { flex: none; white-space: nowrap; }
+    .core-j { flex: 1 1 100%; max-width: 100%; flex-wrap: wrap; }
+    .core-j :global(.tp-chip) { flex: 1 1 auto; justify-content: center; white-space: nowrap; } /* the chips fill their rows, so no row stays half empty (Handy-Dichte-Wächter) */
   }
   .core-c { padding: 6px 11px; border-color: var(--line); color: var(--ink-2); font-size: var(--fs-small); }
   @media (hover: hover) { .core-c:hover { border-color: var(--line-strong); color: var(--ink); } }
