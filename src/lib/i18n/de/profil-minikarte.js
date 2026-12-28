@@ -5,4 +5,5 @@ export default {
   'The map service did not answer for {miss} of {total} km of the route: places may be missing there. The app asks again the next time you open the tour.': 'Für {miss} von {total} km der Strecke hat der Kartendienst nicht geantwortet: Dort können Orte fehlen. Die App fragt beim nächsten Öffnen der Tour nochmals.',
   'Nothing found so far within {m} m of the route.': 'Bis jetzt nichts gefunden bis {m} m neben der Strecke.',
   'The map services asked to wait until {when}, because they were asked too often. Try again after that.': 'Die Kartendienste haben gebeten, bis {when} zu warten, weil sie zu oft gefragt wurden. Versuch es danach nochmals.',
+  'Searching along the route … part {i} of {n}': 'Suche entlang der Strecke … Stück {i} von {n}',
 };

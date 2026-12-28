@@ -254,7 +254,7 @@ export const fitsRoute = (cache, trip) => !!cache && cache.hash === lineHash(tri
  * The card's one call. The stored answer when it fits the route (unless force), else a new one (stored).
  * On an error: the stored one that fits, with error set, or { error: true, items: null }.
  */
-export async function loadPois(db, trip, { fetcher, force = false, now = new Date(), urls } = {}) {
+export async function loadPois(db, trip, { fetcher, force = false, now = new Date(), urls, onprogress = null } = {}) {
   const line = trip?.route?.line;
   const km = trip?.route?.km;
   const hash = lineHash(line, km);
@@ -272,7 +272,9 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
     let failed = 0;
     let last = null;
     let busyRow = 0;
-    for (const piece of pieces) {
+    for (const [i, piece] of pieces.entries()) {
+      // Noah 28.12.2026 (picture: «Suche entlang der Strecke …» for minutes): the card shows which piece is asked
+      if (pieces.length > 1 && busyRow < 2) onprogress?.(i + 1, pieces.length);
       // Noah 28.12.2026: two pieces in a row where every server was busy: the rest is not asked now (asking again right after
       // «busy» gets the address blocked for hours); those km count as without an answer and are asked when the tour is opened again
       if (busyRow >= 2) {

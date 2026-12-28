@@ -77,4 +77,12 @@ describe('a long tour on a busy day', () => {
     expect(Date.parse(r.waitUntil)).toBeGreaterThan(Date.now() + 3500_000);
     db.close();
   });
+  it('says which piece is asked, so the card can show «Stück 3 von 19»', async () => {
+    const db = createDb(`serverpause-${Math.random()}`);
+    const PIECES = piecesOf(LONG).length;
+    const seen = [];
+    await loadPois(db, tour, { fetcher: async () => ok({ elements: [] }), urls: ['https://a.test'], onprogress: (i, n) => seen.push(`${i}/${n}`) });
+    expect(seen).toEqual(Array.from({ length: PIECES }, (_, i) => `${i + 1}/${PIECES}`));
+    db.close();
+  });
 });
