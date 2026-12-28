@@ -5,6 +5,7 @@
    * missing (3a). A tour with a saved Rückblick shows the list as it was packed, with the tiny photos kept then; every other tour is built
    * from its list and the gear of today and says so (4a). A tap on a tile opens the item in Material. Reads only; no data is changed.
    */
+  import SkippedTour from '../lib/trip/SkippedTour.svelte'; // «Abgesagte Tour ruhig» (Noah 27.12.2026 «1a»)
   import { liveQuery } from 'dexie';
   import { db } from '../lib/db.js';
   import { t, tn, nameOf, locale } from '../lib/i18n.svelte.js';
@@ -39,6 +40,8 @@
   {:else if !trip}
     <PathHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('What was along')} />
     <Empty text={t('This trip is not there any more.')} action={{ label: t('To the trips'), href: '#/trips' }} />
+  {:else if trip.skipped}
+    <SkippedTour {trip} />
   {:else}
     <PathHead {crumbs} here={t('What was along')} title={t('What was along')} {sub} />
     {#if !snap.n}

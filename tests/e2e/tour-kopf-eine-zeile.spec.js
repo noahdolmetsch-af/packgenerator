@@ -1,6 +1,6 @@
 // Bereich: Touren
 // Impeccable Touren 24.12.2026 (Noah «1-5a», Punkt 3): the head of the tour page. «Was noch fehlt» is the first chip of the one
-// jump row (not a line of its own); the weather line follows the route; on a phone the chips are one line, so the route shows
+// jump row (not a line of its own); the weather line follows the route; on a phone the chips break into rows (Noah «4a» 27.12.2026), the route still shows
 // on the first screen. German UI, fictional data (sn2x-fixture.js), clock Friday 9 Oct 2026.
 import { test, expect } from '@playwright/test';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -49,10 +49,12 @@ test('Tour-Kopf: missing and jump marks are one row; the route comes before the 
     await chip.click();
     await expect(sentence).toBeHidden();
   }
-  // one row: every chip stands on the same line, on a phone too (it is a row you swipe)
+  // one row on a computer; on a phone the chips break into a second row (Noah «4a» 27.12.2026), none is cut off at the edge
   const tops = await nav.locator('button').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(tops.length).toBeGreaterThan(2);
-  expect(new Set(tops).size, `chip tops ${tops}`).toBe(1);
+  if (!phone(info)) expect(new Set(tops).size, `chip tops ${tops}`).toBe(1);
+  const rights = await nav.locator('button').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().right)));
+  expect(Math.max(...rights), `chip rights ${rights}`).toBeLessThanOrEqual(page.viewportSize().width);
   // the page itself never scrolls sideways
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   // the weather line follows the route
