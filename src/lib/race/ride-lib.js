@@ -67,11 +67,13 @@ export function toBed(bed, km, now, kmh) {
 }
 
 /** The day of the race (1 = start day) at a moment. */
-export function stageOf(startMs, now) {
+export function stageOf(startMs, now, days = Infinity) {
   if (!Number.isFinite(startMs)) return 1;
   const a = Date.parse(`${dayOfMs(startMs)}T12:00:00Z`);
   const b = Date.parse(`${dayOfMs(now)}T12:00:00Z`);
-  return Math.max(1, Math.round((b - a) / 864e5) + 1);
+  // never past the last day of the race: a race of 2025 opened in 2026 says «day 2», not «day 556» (Widersprüche-Jagd 28.12.2026)
+  const last = Number(days) >= 1 ? Math.floor(Number(days)) : Infinity;
+  return Math.min(last, Math.max(1, Math.round((b - a) / 864e5) + 1));
 }
 
 /** The calendar days of a trip ('YYYY-MM-DD'). */

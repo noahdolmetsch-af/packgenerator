@@ -53,7 +53,7 @@
   // stayed open, though the window had just said when it is done. The page does the tick and offers Undo (onmarkdone).
   async function markDone() {
     await onmarkdone?.(key);
-    dialog.close();
+    dialog?.close();
   }
   const takeBack = () => upd((cur) => tickPatch(cur, key, false));
 
@@ -80,13 +80,13 @@
   }
 </script>
 
-<dialog class="sheet vdlg plsheet" bind:this={dialog} use:backClose={() => dialog.close()} onclose={() => onclose?.()} aria-labelledby="pls-h" data-planung-sheet={key}>
+<dialog class="sheet vdlg plsheet" bind:this={dialog} use:backClose={() => dialog?.close()} onclose={() => onclose?.()} aria-labelledby="pls-h" data-planung-sheet={key}>
   <div class="vd-head">
     <div class="vd-t">
       <p class="kick">{ctx.trip.title}</p>
       <h2 id="pls-h">{t(point.title)}</h2>
     </div>
-    <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
+    <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog?.close()}><X size={20} aria-hidden="true" /></button>
   </div>
 
   <div class="pls-body">
@@ -201,9 +201,9 @@
     {#if point.go}<a class="btn" href={point.href} data-planung-goto>{t('Open the place')}</a>{/if}
     {#if point.ticked}
       <button type="button" class="btn" onclick={takeBack} data-planung-untick>{t('Take the tick back|planung')}</button>
-      <button type="button" class="btn hi" onclick={() => dialog.close()} data-planung-close>{t('Close')}</button>
+      <button type="button" class="btn hi" onclick={() => dialog?.close()} data-planung-close>{t('Close')}</button>
     {:else if point.auto}
-      <button type="button" class="btn hi" onclick={() => dialog.close()} data-planung-close>{t('Close')}</button>
+      <button type="button" class="btn hi" onclick={() => dialog?.close()} data-planung-close>{t('Close')}</button>
     {:else}
       <button type="button" class="btn hi" onclick={markDone} data-planung-markdone>{t('Mark as done|planung')}</button>
     {/if}

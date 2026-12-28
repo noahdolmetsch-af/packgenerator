@@ -14,7 +14,7 @@
   const sum = $derived(contactSummary(list));
   let parts = $state({});
   let setup = $state('');
-  const stage = $derived(stageOf(ctx.plan?.start, now));
+  const stage = $derived(stageOf(ctx.plan?.start, now, ctx.trip?.days));
 
   async function add() {
     const before = await ctx.save({ contacts: [...list, { id: newId('c'), at: new Date().toISOString(), stage, parts: { ...parts }, setup: setup.trim() }] });

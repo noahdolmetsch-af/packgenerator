@@ -18,6 +18,7 @@
   import { PARTS, raceHref } from './parts.js';
   import { localDay } from '../localday.js';
   import SampleBar from './SampleBar.svelte';
+  import SkippedTour from '../trip/SkippedTour.svelte'; // «Abgesagte Tour ruhig» (Noah 27.12.2026 «1a»): a race that does not take place looks cancelled here too
   import RaceJumps from './RaceJumps.svelte';
   import { withSampleFine } from './sample.js';
   import { atlasLine } from './atlas.js';
@@ -124,6 +125,8 @@
     <p class="rc-text">{t('Its trip was deleted or is on another device.')}</p>
     <a class="btn" href="#/race">{t('To the races')}</a>
   </div>
+{:else if trip.skipped}
+  <SkippedTour {trip} />
 {:else if part === 'brief'}
   {#if ctx}<LazyPage load={LOAD.brief} {ctx} />{/if}
 {:else if part === 'routenbuch' && $bookQ?.data}
