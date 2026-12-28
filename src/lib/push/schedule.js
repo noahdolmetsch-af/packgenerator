@@ -42,6 +42,7 @@ import { ABEND_STD, abendUrl, abendFacts, abendBody, savedDay } from './abend.js
 import { chargeList, isCharged } from '../charge.js';
 import { quickHints } from '../quickcare.js';
 import { rainLimit } from '../rainlimit.svelte.js';
+import { withTrip } from '../tripaddress.js';
 
 export const PUSH_KEY = 'push';
 export const AHEAD_DAYS = 14;
@@ -265,7 +266,7 @@ export function buildList(data) {
       if (!ridesIntoDark(tr, place)) continue;
       const sun = place ? sunTimes(tr.startDate, place.lat, place.lon) : null;
       const set = sun ? new Date(sun.set + offsetFor(tr.startDate) * 6e4).toISOString().slice(11, 16) : null;
-      add({ key: `dark:${tr.id}:${tr.startDate}`, at: atMs(addDays(tr.startDate, -1), hm(eveAt)), title: t('Light alarm'), body: set ? t('{trip}: you ride after sunset ({time}). Pack the light and the reflective vest.', { trip: tourName(tr), time: set }) : t('{trip}: you ride into the dark. Pack the light and the reflective vest.', { trip: tourName(tr) }), url: '#/pack' });
+      add({ key: `dark:${tr.id}:${tr.startDate}`, at: atMs(addDays(tr.startDate, -1), hm(eveAt)), title: t('Light alarm'), body: set ? t('{trip}: you ride after sunset ({time}). Pack the light and the reflective vest.', { trip: tourName(tr), time: set }) : t('{trip}: you ride into the dark. Pack the light and the reflective vest.', { trip: tourName(tr) }), url: withTrip('#/pack', tr.id) });
     }
   // Regen-Warnung unterwegs (Paket G): the expected place every 30 minutes of each riding day
   const rain = [];
@@ -285,7 +286,7 @@ export function buildList(data) {
           if (p && at + 30 * 60 * 1000 > ms) points.push({ at, lat: p.lat, lon: p.lon });
         }
       }
-      if (points.length) rain.push({ key: `rain:${tr.id}:${tr.startDate}`, title: tourName(tr), url: '#/pack', points });
+      if (points.length) rain.push({ key: `rain:${tr.id}:${tr.startDate}`, title: tourName(tr), url: withTrip('#/pack', tr.id), points });
     }
   }
   if (on('weather') || on('air')) {
@@ -294,7 +295,7 @@ export function buildList(data) {
       const place = tr.route?.start ?? (home && Number.isFinite(home.lat) ? home : null);
       if (!place || !Number.isFinite(place.lat) || !Number.isFinite(place.lon)) continue;
       const at = atMs(tr.startDate, WEATHER_AT);
-      if (at > ms) weather.push({ key: `wx:${tr.id}:${tr.startDate}`, at, date: tr.startDate, lat: place.lat, lon: place.lon, title: tourName(tr), url: '#/pack' });
+      if (at > ms) weather.push({ key: `wx:${tr.id}:${tr.startDate}`, at, date: tr.startDate, lat: place.lat, lon: place.lon, title: tourName(tr), url: withTrip('#/pack', tr.id) });
     }
   }
   if (on('ice')) {
@@ -381,7 +382,7 @@ export function buildList(data) {
       if (tr.startDate < tomorrow || tr.startDate > addDays(today, WATCH_AHEAD) || p.wxOff.includes(tr.id)) continue;
       const place = tr.route?.start ?? (home && Number.isFinite(home.lat) ? home : null);
       if (!place || !Number.isFinite(place.lat) || !Number.isFinite(place.lon)) continue;
-      watch.push({ key: `ww:${tr.id}:${tr.startDate}`, at: first, date: tr.startDate, days: Math.min(Math.max(Number(tr.days) || 1, 1), 5), lat: place.lat, lon: place.lon, title: tourName(tr), url: '#/pack' });
+      watch.push({ key: `ww:${tr.id}:${tr.startDate}`, at: first, date: tr.startDate, days: Math.min(Math.max(Number(tr.days) || 1, 1), 5), lat: place.lat, lon: place.lon, title: tourName(tr), url: withTrip('#/pack', tr.id) });
     }
   }
   if (on('workshop')) {
