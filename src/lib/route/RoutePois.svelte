@@ -26,6 +26,7 @@
   let cache = $state(null);
   let busy = $state(false);
   let failed = $state(false);
+  let waitUntil = $state(null);
   let all = $state(false);
   let kinds = $state(['water', 'shop', 'repair']);
   let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine !== false);
@@ -66,6 +67,7 @@
   const KIND = { water: () => t('Fountain|poi'), shop: () => t('Bike shop|poi'), repair: () => t('Pump or repair stand|poi') };
   const ICON = { water: Droplet, shop: Wrench, repair: MapPin };
   const when = (iso) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
+  const whenTime = (iso) => new Date(iso).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   const kmOf = (km) => num(km < 10 ? Math.round(km * 10) / 10 : Math.round(km));
 
   async function search(force = false) {
@@ -76,6 +78,7 @@
     try {
       const r = await loadPois(db, $state.snapshot(trip), { ...(fetcher ? { fetcher } : {}), force });
       failed = !!r?.error;
+      waitUntil = r?.waitUntil ?? null;
       if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, items: r.items, cut: r.cut, partial: r.partial, pieces: r.pieces };
     } finally {
       busy = false;
@@ -101,7 +104,7 @@
     </button>
     {#if failed}
       <p class="rp-warn" role="alert">
-        {online ? t('The map service did not answer right now. It is often busy; try again in a minute.') : t('Offline. The search needs the internet once; afterwards the list stays on this device.')}
+        {!online ? t('Offline. The search needs the internet once; afterwards the list stays on this device.') : waitUntil ? t('The map services asked to wait until {when}, because they were asked too often. Try again after that.', { when: whenTime(waitUntil) }) : t('The map service did not answer right now. It is often busy; try again in a minute.')}
       </p>
     {/if}
   {:else}

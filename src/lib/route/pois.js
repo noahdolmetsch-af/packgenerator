@@ -13,6 +13,7 @@
 import { distKm } from '../route.js';
 
 import { queued } from './oneatatime.js';
+import { pauseOf, pauseServer, pausedUntil } from './serverpause.js';
 
 // Live Navigation PR 2 (Noah 26.10.2026 «OSM ausgelastet, Backup-Server»): three free servers in turn, and the
 // Swiss one first when the search lies in Switzerland (it only knows Swiss data, so only there)
@@ -193,7 +194,18 @@ export function fetchOverpass(query, opts = {}) {
 }
 async function askOverpass(query, { fetcher = (...a) => fetch(...a), urls = OVERPASS_URLS, timeout = TIMEOUT_MS } = {}) {
   const errors = [];
-  for (const url of urls) {
+  // Noah 28.12.2026: a server that asked to be left alone («blocked for 17 hours», «wait 10 seconds») is not asked before
+  // its time; asking anyway makes the block longer
+  const open = urls.filter((url) => !pausedUntil(url));
+  if (!open.length) {
+    const err = new Error('overpass 429: every server asked to wait');
+    err.why = 'busy';
+    err.tried = 0;
+    err.paused = true;
+    err.until = Math.min(...urls.map((url) => pausedUntil(url)));
+    throw err;
+  }
+  for (const url of open) {
     const ctl = typeof AbortController === 'undefined' ? null : new AbortController();
     const timer = ctl ? setTimeout(() => ctl.abort(), timeout) : null;
     try {
@@ -203,11 +215,18 @@ async function askOverpass(query, { fetcher = (...a) => fetch(...a), urls = OVER
         body: `data=${encodeURIComponent(query)}`,
         ...(ctl ? { signal: ctl.signal } : {}),
       });
-      if (!res?.ok) throw new Error(`overpass ${res?.status}`);
+      if (!res?.ok) {
+        const text = typeof res?.text === 'function' ? await res.text().catch(() => '') : '';
+        pauseServer(url, pauseOf(text, res?.headers?.get?.('retry-after')));
+        throw new Error(`overpass ${res?.status}`);
+      }
       const json = await res.json();
       if (!Array.isArray(json?.elements)) throw new Error('overpass: no elements');
       // a server that ran out of time answers 200 with no places and a «runtime error» remark: that is no answer (else «no place known» is kept for 30 days)
-      if (gaveUp(json)) throw new Error('overpass timeout: gave up');
+      if (gaveUp(json)) {
+        pauseServer(url, pauseOf(json.remark));
+        throw new Error('overpass timeout: gave up');
+      }
       return json;
     } catch (err) {
       errors.push(err);
@@ -252,7 +271,14 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
     const elements = [];
     let failed = 0;
     let last = null;
+    let busyRow = 0;
     for (const piece of pieces) {
+      // Noah 28.12.2026: two pieces in a row where every server was busy: the rest is not asked now (asking again right after
+      // «busy» gets the address blocked for hours); those km count as without an answer and are asked when the tour is opened again
+      if (busyRow >= 2) {
+        failed++;
+        continue;
+      }
       try {
         // Noah 13.12.2026 (picture): the Swiss server first where the piece lies in Switzerland, then the three world servers
         const where = thinLine(piece).map(([lat, lon]) => ({ lat, lon }));
@@ -261,9 +287,11 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
           const id = `${el?.type}/${el?.id}`;
           if (!seen.has(id)) (seen.add(id), elements.push(el));
         }
+        busyRow = 0;
       } catch (err) {
         failed++;
         last = err;
+        busyRow = err?.why === 'busy' ? busyRow + 1 : 0;
       }
     }
     if (failed === pieces.length) throw last;
@@ -271,8 +299,10 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
     const rec = { hash, fetchedAt: now.toISOString(), items: all.slice(0, MAX_POIS), cut: all.length > MAX_POIS, ...(failed ? { partial: failed, pieces: pieces.length } : {}) };
     await db.meta.put({ key: cacheKey(trip.id), value: rec });
     return rec;
-  } catch {
-    return fits ? { ...cache, error: true } : { error: true, items: null };
+  } catch (err) {
+    // every server asked to wait: the card says until when, instead of «try again in a minute»
+    const wait = err?.paused && err.until ? { waitUntil: new Date(err.until).toISOString() } : {};
+    return fits ? { ...cache, error: true, ...wait } : { error: true, items: null, ...wait };
   }
 }
 
