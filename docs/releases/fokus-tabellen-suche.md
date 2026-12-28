@@ -1,6 +1,6 @@
 # Fokusrahmen am Suchfeld der Tabellen-Seiten
 
-PR #<Nummer> · 28.12.2026 · Auftrag: Koordinator «Reparatur, geht ohne Frage» zu Fund B-06 des better-interface-Laufs vom 28.12.2026 (Thread «Täglichen impeccable-Test um 4:40 einrichten»). Belege: `/mnt/project-files/better-interface-woechentlich/2026-12-28/`. Entscheid: `docs/decisions/fokus-tabellen-suche.md`.
+PR #2716 · 28.12.2026 · Auftrag: Koordinator «Reparatur, geht ohne Frage» zu Fund B-06 des better-interface-Laufs vom 28.12.2026 (Thread «Täglichen impeccable-Test um 4:40 einrichten»). Belege: `/mnt/project-files/better-interface-woechentlich/2026-12-28/`. Entscheid: `docs/decisions/fokus-tabellen-suche.md`.
 
 ## Was ist neu
 - **Sichtbarer Rahmen im Suchfeld von «Alle Aktivitäten» und vom Meditationsprotokoll:** Wer mit der Tastatur (Tab) ins Feld kommt oder hineintippt, sieht jetzt denselben Rahmen wie bei den anderen Suchfeldern. Vorher gab es keinen sichtbaren Unterschied (`outline: 0` am Feld, nichts an der Hülle in `TabellenLeiste.svelte`).
