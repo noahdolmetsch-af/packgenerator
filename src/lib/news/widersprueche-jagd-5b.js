@@ -19,7 +19,7 @@ export default {
   test: [
     'Open Aktiv › Rings: the rings say «this week», and a goal of «Week» in the editor says that it counts from Monday to Sunday.',
     'Open Aktiv › Weekly goals and a sport with the same goal: both show the same number; change one and open the other.',
-    'Open Training › Week: the hours the plan still holds and «Planned» add up to the same week, with meditation and stretching.',
+    'Open Training › Week and look at «Planned» and at the hours the plan still holds: both are the same week, with meditation and stretching.',
   ],
   since: [],
   de: {
@@ -30,6 +30,6 @@ export default {
     '«The plan holds …» on Training and Goals counts meditation and stretching, like «Planned» and your hours goal': '«Im Plan stehen noch …» auf Training und Ziele zählt Meditation und Dehnen mit, wie «Geplant» und dein Stundenziel',
     'Open Aktiv › Rings: the rings say «this week», and a goal of «Week» in the editor says that it counts from Monday to Sunday.': 'Öffne Aktiv › Ringe: Die Ringe sagen «diese Woche», und ein Ziel mit «Woche» im Editor sagt, dass es von Montag bis Sonntag zählt.',
     'Open Aktiv › Weekly goals and a sport with the same goal: both show the same number; change one and open the other.': 'Öffne Aktiv › Wochenziele und eine Sportart mit demselben Ziel: Beide zeigen dieselbe Zahl; ändere eine und öffne die andere.',
-    'Open Training › Week: the hours the plan still holds and «Planned» add up to the same week, with meditation and stretching.': 'Öffne Training › Woche: Die Stunden, die der Plan noch hält, und «Geplant» gehören zur selben Woche, mit Meditation und Dehnen.',
+    'Open Training › Week and look at «Planned» and at the hours the plan still holds: both are the same week, with meditation and stretching.': 'Öffne Training › Woche und schau auf «Geplant» und auf die Stunden, die der Plan noch hält: Beides ist dieselbe Woche, mit Meditation und Dehnen.',
   },
 };
