@@ -7,6 +7,7 @@
   import { db } from '../db.js';
   import { t, num } from '../i18n.svelte.js';
   import { loadTechnik, carryStretches } from './technik.js';
+  import { trafficRuns, TRAFFIC_KEY } from './verkehr.js';
 
   /** tour: the open tour (id, km, line) */
   /** onrec: called with the answer when it is there (the page of an own route reads the ground from it) */
@@ -47,6 +48,9 @@
     return out;
   });
   const stretches = $derived(carryStretches(rec?.str));
+  // «Verkehr und Radweg» (Noah 27.12.2026 «A und c»): a second strip by the kind of way; an older kept answer has none
+  const trafficOn = $derived(state === 'ok' && !!rec?.traffic && rec.trafficEntered > 0);
+  const tRuns = $derived(trafficRuns(rec?.traffic));
   // «Belag» (Noah 22.12.2026 «a»): the surface the ways name, biggest share first; only where entered, an older kept answer has none
   const SURF = { a: 'Asphalt or concrete|belag', g: 'Gravel|belag', e: 'Earth, grass or sand|belag', r: 'Rock|belag', c: 'Cobbles|belag' };
   const surfList = $derived(rec?.surfShares && rec.surfEntered > 0 ? Object.entries(rec.surfShares).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${t(SURF[k])} ${v} %`) : []);
@@ -88,6 +92,21 @@
     <p class="note" data-vs-technik-error>{t('OpenStreetMap did not answer.')}</p>
     <button type="button" class="btn" onclick={() => tick++} data-vs-technik-retry>{t('Ask again')}</button>
   {/if}
+  {#if trafficOn}
+    <div class="vk" data-vs-verkehr>
+      <h3>{t('Traffic and bike paths')}</h3>
+      <svg class="bar" viewBox="0 0 {Math.max(1, rec.traffic.length)} 1" preserveAspectRatio="none" role="img" aria-label={t('Kind of way along the tour, from OpenStreetMap')}>
+        {#each tRuns as r (r.from)}<rect x={r.from} y="0" width={r.to - r.from} height="1" class={`v-${r.c === '-' ? 'n' : r.c}`} />{/each}
+      </svg>
+      <ul class="key">
+        {#each TRAFFIC_KEY as [k, label] (k)}
+          {#if rec.trafficShares[k] > 0}<li><i class={`v-${k}`}></i>{t(label)}<span class="num">{rec.trafficShares[k]} %</span></li>{/if}
+        {/each}
+      </ul>
+      <p class="note">{t('By the kind of way in OpenStreetMap, known for {pct} % of the route. How many cars drive there is not entered.', { pct: rec.trafficEntered })}</p>
+      {#if rec.busyMax}<p class="note" data-vs-verkehr-busy>{t('Longest stretch on a road for cars: {km} km, at km {a}–{b}.', { km: num(Math.round((rec.busyMax.toKm - rec.busyMax.fromKm) * 10) / 10), a: num(rec.busyMax.fromKm), b: num(rec.busyMax.toKm) })}</p>{/if}
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -100,6 +119,13 @@
   .k-3 { fill: var(--bad); background: var(--bad); }
   .k-c { fill: var(--ink); background: var(--ink); stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; } /* a place to carry stays visible even when it is 100 m of 50 km */
   .k-n { fill: var(--line); background: var(--line); }
+  .vk { display: grid; gap: 6px; margin-top: var(--sp-2); }
+  .v-r { fill: var(--ok); background: var(--ok); }
+  .v-w { fill: var(--l1); background: var(--l1); }
+  .v-l { fill: var(--l3); background: var(--l3); }
+  .v-q { fill: var(--line-strong); background: var(--line-strong); }
+  .v-v { fill: var(--bad); background: var(--bad); }
+  .v-n { fill: var(--line); background: var(--line); }
   .key { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; font-size: var(--fs-small); color: var(--ink-2); }
   .key li { display: flex; align-items: center; gap: 6px; }
   .key i { width: 14px; height: 10px; border-radius: var(--r-1); display: inline-block; }
