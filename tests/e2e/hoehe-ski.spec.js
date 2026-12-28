@@ -59,9 +59,15 @@ test('Tour planen shows the eight heights on the tour day, the temperature at th
   await expect(page.locator('[data-f="temp"]')).toHaveValue('12');
   await expect(card.locator('[data-heights-use]')).toBeDisabled();
 
-  // the peak height: 4000 m is very cold on the tour day? −9 °C is not colder than −10: no cold hint; a low peak above zero gets the wet-snow hint
+  // the peak height; every step waits for what it shows, so the typed height is saved and back in the field before the next one is typed
+  // (the field is set again from the saved plan, a late echo of an earlier save would overwrite the next typing): a low peak above zero gets
+  // the wet-snow hint; 4000 m is −9 °C on the tour day, that is not colder than −10, so the hint goes and no cold hint comes; 1500 m again
+  await card.locator('[data-f="peakM"]').fill('1500');
+  await card.locator('[data-f="peakM"]').blur();
+  await expect(card.locator('[data-heights-hint="peakWarm"]')).toContainText('1’500 m');
   await card.locator('[data-f="peakM"]').fill('4000');
   await card.locator('[data-f="peakM"]').blur();
+  await expect(card.locator('[data-heights-hint="peakWarm"]')).toHaveCount(0);
   await expect(card.locator('[data-heights-hint="peakCold"]')).toHaveCount(0);
   await card.locator('[data-f="peakM"]').fill('1500');
   await card.locator('[data-f="peakM"]').blur();
