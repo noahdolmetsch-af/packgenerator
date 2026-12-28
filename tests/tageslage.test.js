@@ -60,7 +60,7 @@ describe('tageslage: the shared calculation of a day', () => {
       expect(c.kind).toBe('next-tour');
       expect(c.vars).toEqual({ name: 'Alpentour', n: 3, m: 4 });
       expect(c.body).toBe('Day {n} of {m} of your tour.');
-      expect(c.mainHref).toBe('#/trips/pfad?t=tr1');
+      expect(c.mainHref).toBe(`#/tour/${encodeURIComponent('t:tr1')}`);
     }
     expect(tageslage({ day, hour: 19, tourNext: { ...tour, n: 1 } }).card.body).toBe('The tour starts tomorrow.');
     // by day the tour does not touch the card, at night nothing shows

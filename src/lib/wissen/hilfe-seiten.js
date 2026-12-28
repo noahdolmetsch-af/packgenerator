@@ -11,7 +11,6 @@ export default {
   'f.wardrobesetup': 'One piece, one tap: give it its temperature, layer and body zone. Ten minutes now, and the suggestions on Today and the list get better.',
   'f.packvorschlag': 'Take the suggestion as a start, not as an order: remove what you do not want, and the page shows what is missing and how it compares with last time.',
   'f.tourvorschlag': 'Filter by what you can ride today, not by what you would like to ride: the nearest tours that fit your fitness come first.',
-  'f.tourpfad': 'Open the phase you are in, not the first one: every row leads to the page where you do it and shows where you stand.',
   'f.weg': 'Give the goal a start day and the steps fall on the timeline by themselves; move a step when life gets in the way, nothing is fixed.',
   'f.technik': 'Tick only what you really worked on and mark one or two techniques to practise next time: a short list gets done more often than a long one.',
   'f.wertliste': 'Add the missing prices straight in the list; the PDF is ready for the insurance when you need it, and you do not have to search for receipts then.',

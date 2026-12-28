@@ -1,0 +1,9 @@
+# Eine Tour, eine Ansicht: der Tour-Pfad fällt weg
+
+27.12.2026 · Auftrag: Noah «1a 2b 3b» auf die Fragen der Widersprüche-Jagd, dazu die Karte «Welche Tour-Ansicht soll wegfallen» mit «Der Tour-Pfad fällt weg» (Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»)
+
+- **Frage (Noah «2b»):** Eine Tour hatte drei Ansichten mit teils verschiedenen Aussagen (Tour-Seite, Tour-Pfad, die Schritte Planen / Packen / Live / Rückblick). **Entscheid:** Es bleibt eine Ansicht der Tour, die Tour-Seite; der Tour-Pfad als eigene Seite fällt weg.
+- **Umsetzung:** Die vier Phasen (Planen, Vorbereiten, Unterwegs, Danach, Rechnung `src/lib/tourpfad/stand.js` unverändert) stehen auf der Tour-Seite einer geplanten Tour unter der Karte «Diese Tour ist noch geplant» als eine zugeklappte Zeile «Schritt n von 4 · Phase» (`src/lib/tourpfad/TourPfad.svelte`; Inhalt zuerst, die Seite wird nicht zwei Bildschirme länger); aufgeklappt stehen die vier Phasen. Der zweite Hauptknopf der alten Seite («Weiter mit Wetter») fällt weg, damit unter «Weiter zu Planen» nicht ein zweiter, anderer Knopf steht. Dazu die Körper-Zeile. «Das fällt auf» steht dort weiter, sobald der Rückblick gespeichert ist (auch bei fertigen Touren).
+- **Alte Adressen:** `#/trips/pfad?t=<id>` öffnet die Tour-Seite dieser Tour; `#/trips/pfad` ohne Tour öffnet die Touren (`redirectOf`, `src/lib/nav.js`). Der Link oben auf den Tour-Schritten heisst jetzt «Tour-Seite», die Schrittanzeige («Schritt n von 4») und «Alle Schritte» auf Heute führen dorthin, ebenso «Morgen: …» im Abend-Hinweis.
+- **Fällt weg:** die Seite `src/pages/Tourpfad.svelte`, die Funktion `f.tourpfad` («Tour-Pfad» im Handbuch und in «Was ist neu»), ihr Eintrag in der Wegweiser-Liste und in den Hilfe-Seiten.
+- **Bleibt:** die Rechnung und die Wörter der Phasen (`stand.js`, `saetze.js`), die Karte «Meine Tour» auf Heute, die Schrittleiste der Tour (`stepbar.js`).

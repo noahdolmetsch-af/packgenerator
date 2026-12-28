@@ -24,7 +24,7 @@ describe('the card for a planned tour', () => {
     expect([c.n, c.total]).toEqual([2, 4]);
     expect(c.phases.map((p) => [p.key, p.state])).toEqual([['planen', 'done'], ['vorbereiten', 'now'], ['unterwegs', 'next'], ['danach', 'next']]);
     expect(c.pfad).toBe(pfadHref(trip()));
-    expect(c.pfad).toBe('#/trips/pfad?t=test_data_mt1');
+    expect(c.pfad).toBe(`#/tour/${encodeURIComponent('t:test_data_mt1')}`);
   });
   it('the one main button leads to the first open row, the same as the Tour-Pfad says', () => {
     const t = trip();

@@ -39,7 +39,7 @@
   // «Sitemap» Touren (Noah 24.11.2026 «K6»): the pages that serve one tour, in one closed group (names as everywhere: docs/namen.md)
   const tools = $derived([
     ['#/trips/fuel', 'Food and water'],
-    ['#/trips/pfad?t=' + encodeURIComponent(trip.id), 'Tour path'],
+    ['#/tour/' + encodeURIComponent('t:' + trip.id), 'Tour page'],
     ['#/trips/weg', 'Way to the goal'],
     ['#/trips/compare', 'Trips side by side'],
     ['#/stopps', 'Stops nearby'],

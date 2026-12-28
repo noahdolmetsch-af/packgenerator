@@ -1,4 +1,5 @@
 <script>
+  import TourPfad from '../lib/tourpfad/TourPfad.svelte'; // «Der Tour-Pfad fällt weg» (Noah 27.12.2026 «2b»): the four phases stand on the tour page
   import SkippedTour from '../lib/trip/SkippedTour.svelte'; // «Abgesagte Tour ruhig» (Noah 27.12.2026 «1a»)
   import { dauer } from '../lib/dauer.js';
   /**
@@ -434,6 +435,9 @@
           <a class="btn hi" href={planned.href} onclick={() => openTrip(d.trip.id)} data-tour-planned-go>{t(STEP_GO[planned.key] ?? 'Continue to Pack')}<ChevronRight size={16} aria-hidden="true" /></a>
         {/if}
       </div>
+    {/if}
+    {#if d.kind === 't' && d.trip}
+      <TourPfad trip={d.trip} {today} path={!!planned} debriefDone={d.debrief?.status === 'done'} />
     {/if}
     {#if d.kind === 't' && !steps}
       <!-- Gesamttest 20.10.2026 (journey): a trip's two pages lead to each other; the Rückblick has «Tour-Seite ansehen ›» -->

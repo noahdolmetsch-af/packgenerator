@@ -56,6 +56,6 @@ describe('Tour-Pfad: words', () => {
     }
   });
   it('the German list has every text of the page', () => {
-    for (const k of ['Tour path', 'Go on with {title}', 'Planning|phase', 'Preparing', 'Afterwards']) expect(DE[k], k).toBeTruthy();
+    for (const k of ['Tour page', 'Go on with {title}', 'Planning|phase', 'Preparing', 'Afterwards']) expect(DE[k], k).toBeTruthy();
   });
 });
