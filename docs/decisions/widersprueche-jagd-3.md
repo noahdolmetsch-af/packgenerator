@@ -10,4 +10,7 @@
 ## Noahs Antworten (27.12.2026 «1b 2b 3a»)
 - **1b:** Woche und Woche planen behalten die Rechnung der letzten vier Wochen und **sagen es**: «Mehr als deine letzten vier Wochen (6 h 37)», «Deine letzten vier Wochen: … (die Mitte davon)». «Deine übliche Woche» (Heute, Auswerten) bleibt die Mitte von bis zu 50 Wochen.
 - **2b:** Das Wochen-Abschluss nennt die nicht eingeplanten Velo-Arbeiten («1 Velo-Arbeit noch nicht eingeplant», `weekClose` mit `ideas`); der Kopf von Woche zählt sie weiter als «Velo-Arbeit offen».
-- **3a:** Beschriftung der Kilometer. Beim Nachrechnen zeigte sich, dass die Zahlen selbst verschieden sind (Woche 159 km mit einer von Hand eingetragenen Fahrt von 46 km, Heute und Auswerten 113.1 km Velo ohne sie, `weekcalc.js` zählt Dateifahrten und Strava, nicht die Hand-Fahrten des Kilometerbuchs); darum noch nicht gebaut, Rückfrage an Noah.
+- **3a (ersetzt durch die Antwort unten):** Beschriftung der Kilometer. Beim Nachrechnen zeigte sich, dass die Zahlen selbst verschieden sind (Woche 159 km mit einer von Hand eingetragenen Fahrt von 46 km, Heute und Auswerten 113.1 km Velo ohne sie, `weekcalc.js` zählt Dateifahrten und Strava, nicht die Hand-Fahrten des Kilometerbuchs); darum noch nicht gebaut, Rückfrage an Noah.
+
+## Noahs Antwort zur Rückfrage (28.12.2026, Karte «Sollen von Hand eingetragene Velo-Fahrten in den Wochen-Kilometern mitzählen?»)
+- **«Ja, überall mitzählen»:** `weekCalc` zählt die von Hand eingetragenen Fahrten des Kilometerbuchs (`source: 'hand'`, gezählt) in die Velo-Kilometer und Höhenmeter der Woche, eine Rechnung für Heute, Auswerten und Woche. Eine Hand-Fahrt, die dieselbe ist wie eine Fahrt der Liste (gleicher Tag, ähnliche km), zählt einmal.

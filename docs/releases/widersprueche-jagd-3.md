@@ -9,6 +9,8 @@ PR folgt · 27.12.2026 · Auftrag: Noah «4 weiter» (Widersprüche-Jagd: Zahlen
 - Woche und Woche planen sagen, womit sie vergleichen: «Mehr als deine letzten vier Wochen (6 h 37)» statt «übliche Woche», damit es nicht neben «Deine übliche Woche: 7 h 55» (Heute, Auswerten) steht.
 - Das Wochen-Abschluss sagt «1 Velo-Arbeit noch nicht eingeplant», wenn der Kopf der Woche «1 Velo-Arbeit offen» zählt (ein Vorschlag), statt «keine offene Velo-Arbeit».
 
+- **Von Hand eingetragene Fahrten zählen überall mit** (Noah «Ja, überall mitzählen» 28.12.2026): die Wochen-Kilometer (`weekCalc`, `src/lib/weekcalc.js`) nehmen jetzt auch die Fahrten des Kilometerbuchs, die du von Hand eingetragen hast (`handRides` in `src/lib/kmbook.js`), nie doppelt mit einer gleichen Fahrt der Liste. Heute und Auswerten zeigen dann dieselbe Zahl wie Woche («Letzte Woche»). Test `tests/weekcalc-hand.test.js`.
+
 ## Was fällt weg oder rutscht tiefer
 - nichts.
 
