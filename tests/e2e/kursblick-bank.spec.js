@@ -233,3 +233,26 @@ test('Kursblick Bank: Verlauf des Depots gegen den Index mit den Kauftagen als M
   await shot(page, info, 'kursblick-verlauf');
   expect(errors).toEqual([]);
 });
+
+test('Kursblick Bank: erhaltene Dividenden zaehlen zum echten Gewinn', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  await page.goto('./#/kurse');
+  const eintraege = [
+    { id: 'k1', art: 'kauf', titel: 'MFCH.SW', tag: '2026-11-04', menge: 50, preis: 100, gebuehr: 20 },
+    { id: 'd1', art: 'dividende', titel: 'MFCH.SW', tag: '2026-11-12', betrag: 30 },
+    { id: 'd2', art: 'dividende', titel: 'MFCH.SW', tag: '2026-11-18', betrag: 12.5 },
+  ];
+  await put(page, [['kurse.journal', { depots: [{ id: 'd1', name: 'Mein Depot', art: 'echt', eintraege }] }]]);
+  await page.goto('./#/kurse/anlagen/depot');
+  const echt = page.locator('[data-echt]');
+  await expect(echt.locator('[data-echt-dividenden]')).toContainText('42.50');
+  const mit = await echt.locator('[data-echt-summe]').innerText();
+  await frame(page, '[data-echt]');
+  await shot(page, info, 'kursblick-dividenden');
+  // without the dividends the sum is lower
+  await put(page, [['kurse.journal', { depots: [{ id: 'd1', name: 'Mein Depot', art: 'echt', eintraege: eintraege.slice(0, 1) }] }]]);
+  await page.reload();
+  await expect(echt.locator('[data-echt-dividenden]')).toHaveCount(0);
+  await expect(echt.locator('[data-echt-summe]')).not.toHaveText(mit);
+  expect(errors).toEqual([]);
+});

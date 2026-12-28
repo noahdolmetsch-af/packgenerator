@@ -717,4 +717,5 @@ export default {
   'Purchase and sale': 'Kauf und Verkauf',
   'Your portfolio gained {pct} % at the last close, CHF {chf}.': 'Dein Depot hat beim letzten Schluss {pct} % zugelegt, das sind CHF {chf}.',
   'Your portfolio lost {pct} % at the last close, CHF {chf}.': 'Dein Depot hat beim letzten Schluss {pct} % nachgegeben, das sind CHF {chf}.',
+  'Dividends received': 'Erhaltene Dividenden',
 };
