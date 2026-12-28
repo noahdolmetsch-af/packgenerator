@@ -127,7 +127,7 @@
           </div>
         {/if}
 
-        <Sec id="rest-tick" title={t('Tick off recovery')} sub={rings.rest.of ? tn(rings.rest.of, 'goal {n} per week', 'goal {n} per week') : ''}>
+        <Sec id="rest-tick" title={t('Tick off recovery')} sub={rings.rest.of ? tn(rings.rest.of, '{n} goal per week', '{n} goals per week') : ''}>
           <ul class="card rows">
             {#each list as x (x.act.id)}
               <li data-rest={x.act.id}>

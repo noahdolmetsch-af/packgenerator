@@ -79,7 +79,8 @@ test('Erholung: the ring, the pause hint, tick and untick, add an idea', async (
   const sauna = main.locator('[data-rest="sauna"] [role="checkbox"]');
   await sauna.click();
   await expect(sauna).toHaveAttribute('aria-checked', 'true');
-  await expect(main.locator('[data-rest-ring]')).toContainText('1/');
+  // the ring counts goals reached (Noah «a» 28.12.2026): the sauna goal is 2× a week, so one tick leaves it at 0 reached; the strip shows the rest day
+  await expect(main.locator('[data-rest-ring]')).toContainText('0/');
   await expect(main.locator('[data-rest-strip] .today i.rest')).toHaveCount(1);
   await sauna.click();
   await expect(sauna).toHaveAttribute('aria-checked', 'false');
