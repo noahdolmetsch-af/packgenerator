@@ -200,3 +200,30 @@ test('route card: search again asks the pieces without an answer again', async (
   await expect(line).toHaveCount(0);
   await expect(box.locator('.rp-list li')).toHaveCount(3);
 });
+
+// Noah 28.12.2026 (picture: the button stood at «Suche entlang der Strecke …» for minutes on La Gloria): on a tour asked in
+// pieces the button says which piece is asked.
+test('route card: the button says which piece is asked', async ({ page, context }) => {
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  const seen = [];
+  let release;
+  const gate = new Promise((ok) => (release = ok));
+  await page.route(/overpass/, async (route) => {
+    const q = route.request().postData() ?? '';
+    if (!seen.includes(q)) seen.push(q);
+    // the second piece answers only when the test has seen the button
+    if (seen.indexOf(q) === 1) await gate;
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ANSWER) });
+  });
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./');
+  await importAndSettle(page, FIX);
+  await page.evaluate(() => localStorage.setItem('pack.currentTrip', 'test_data_gtp_trip26'));
+  await page.goto('./#/pack');
+  await page.reload();
+  const box = page.locator('section.rc [data-route-pois]');
+  await box.getByRole('button', { name: T('Search fountains and workshops') }).click();
+  await expect(box.locator('.rp-go')).toHaveText(T('Searching along the route … part {i} of {n}', { i: 2, n: 2 }));
+  release();
+  await expect(box.locator('.rp-list li')).toHaveCount(3);
+});

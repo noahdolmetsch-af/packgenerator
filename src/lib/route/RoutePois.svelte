@@ -27,6 +27,7 @@
   let busy = $state(false);
   let failed = $state(false);
   let waitUntil = $state(null);
+  let step = $state(null); // [piece, pieces] while a long tour is asked
   let all = $state(false);
   let kinds = $state(['water', 'shop', 'repair']);
   let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine !== false);
@@ -76,12 +77,14 @@
     busy = true;
     failed = false;
     try {
-      const r = await loadPois(db, $state.snapshot(trip), { ...(fetcher ? { fetcher } : {}), force });
+      step = null;
+      const r = await loadPois(db, $state.snapshot(trip), { ...(fetcher ? { fetcher } : {}), force, onprogress: (i, n) => (step = [i, n]) });
       failed = !!r?.error;
       waitUntil = r?.waitUntil ?? null;
       if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, items: r.items, cut: r.cut, partial: r.partial, pieces: r.pieces };
     } finally {
       busy = false;
+      step = null;
     }
   }
 </script>
@@ -100,7 +103,7 @@
     <p class="rp-quiet">{t('Searches OpenStreetMap for drinking fountains, bike shops and pumps up to {m} m beside your route. Afterwards the list is there offline too.', { m: AROUND_M })}</p>
     {#if cache && !fits}<p class="rp-quiet">{t('The route has changed since the last search.')}</p>{/if}
     <button class="rp-go" type="button" onclick={() => search(!!cache)} disabled={busy}>
-      {busy ? t('Searching along the route …') : t('Search fountains and workshops')}
+      {busy ? (step ? t('Searching along the route … part {i} of {n}', { i: num(step[0]), n: num(step[1]) }) : t('Searching along the route …')) : t('Search fountains and workshops')}
     </button>
     {#if failed}
       <p class="rp-warn" role="alert">
