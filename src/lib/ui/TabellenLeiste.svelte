@@ -43,6 +43,11 @@
     background: var(--paper);
     color: var(--ink-2);
   }
+  /* B-06 (better-interface 28.12.2026): the field has no ring of its own, so the frame shows on the whole pill, like the search in Aktivitäten. */
+  .find:focus-within {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
   .find input {
     flex: 1;
     min-width: 0;

@@ -113,7 +113,9 @@
   let open = $state(null);
   let view = $state('chart');
   let svgEl = $state();
-  const fallback = $derived(Math.max(0, order.findIndex((p) => p.me)));
+  // Widersprüche-Jagd 27.12.2026: a tour without a dot of its own (planned, no ride yet) highlights no dot: before, the first dot
+  // of another ride stood there as «Sa., 3. Okt. Ruhepuls 42 NP 146 W» under the line «no power, no pulse for this tour».
+  const fallback = $derived(order.findIndex((p) => p.me));
   const cur = $derived(order[pick ?? fallback] ?? null);
   const readout = $derived(
     cur
@@ -159,7 +161,7 @@
       e.preventDefault();
       return;
     }
-    const i = stepKey(e.key, pick ?? fallback, order.length);
+    const i = stepKey(e.key, pick ?? (fallback < 0 ? null : fallback), order.length);
     if (i == null) return;
     pick = i;
     e.preventDefault();

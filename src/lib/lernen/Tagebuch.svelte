@@ -13,6 +13,7 @@
   import { db } from '../db.js';
   import { t, tn } from '../i18n.svelte.js';
   import { diaryFacts, diaryDraft, tripDays, DIARY_KEY } from './tagebuch.js';
+  import { tripStateInfo } from '../tripstate.js';
   import { tripPhotos, addTripPhotos, removeTripPhoto, filesOfDays, fileDay, FOTO_MAX, FOTOS_PER_TRIP } from './fotos.js';
   import { shrinkImage } from '../photo.js';
   import Btn from '../ui/Btn.svelte';
@@ -47,7 +48,10 @@
     ready = true;
     if (!d.diary?.text) {
       d.diary = { text: diaryDraft({ trip, facts, neu: neu ?? [], photos: photos.length }), at: new Date().toISOString(), edited: false };
-      persist();
+      // Widersprüche-Jagd 27.12.2026: a debrief that has been started counts as «Yes, I rode» (tripstate.js). Only looking at the
+      // Rückblick of a trip whose date passed and that still asks «Did you ride?» must not answer that question: the draft stays on
+      // the screen, and the first thing the person does (writing, tapping an answer) stores it.
+      if (tripStateInfo(trip, { rides }).state !== 'plan') persist();
     }
   });
 
