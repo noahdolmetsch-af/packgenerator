@@ -59,8 +59,9 @@ async function start(page, context, info, withHistory = false) {
 
 test('a) a tour marked «Nicht fahren» asks why; a reason stays, the same one again takes it away', async ({ page, context }, info) => {
   const errors = await start(page, context, info);
-  await page.goto(`./${key(`t:${PLAN}`)}`);
-  await page.locator('[data-tour-page] [data-tour-steps] .stepbar a').first().click();
+  // a cancelled tour is one calm page (Noah «1a» 27.12.2026): the question stands on it, in Planen
+  await page.goto(`./#/pack?trip=${encodeURIComponent(PLAN)}`);
+  await expect(page.locator('[data-skipped-tour]')).toBeVisible();
   await expect(page).toHaveURL(/#\/pack$/);
   const card = page.locator('[data-change-why="skipped"]');
   await expect(card.getByRole('heading', { level: 2 })).toHaveText(T('Why are you not riding?'));
@@ -82,8 +83,7 @@ test('a) a tour marked «Nicht fahren» asks why; a reason stays, the same one a
 
 test('a2) «Jetzt nicht» puts the question away', async ({ page, context }, info) => {
   const errors = await start(page, context, info);
-  await page.goto(`./${key(`t:${PLAN}`)}`);
-  await page.locator('[data-tour-page] [data-tour-steps] .stepbar a').first().click();
+  await page.goto(`./#/pack?trip=${encodeURIComponent(PLAN)}`);
   const card = page.locator('[data-change-why="skipped"]');
   await card.locator('[data-why-later]').click();
   await expect(card).toHaveCount(0);
