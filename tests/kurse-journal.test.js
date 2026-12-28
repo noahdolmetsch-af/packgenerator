@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   JOURNAL_KEY, lies, titelKey, neuesDepot, aendereDepot, loescheDepot, schiebeDepot, pruefeEintrag, neuerEintrag, aendereEintrag, loescheEintrag,
-  rechne, bestandAm, geordnet, nurTitel, echteEintraege, symbole, bewerteRechnung, kasse, verlauf, leseListe, uebernimmListe, kopiereDepot, exportListe, setzeDepotZurueck, BEISPIEL, hatBeispiel, beispielDepot, eroeffnungAus, uebernehmen, standardJournal,
+  rechne, bankKopf, bestandAm, geordnet, nurTitel, echteEintraege, symbole, bewerteRechnung, kasse, verlauf, leseListe, uebernimmListe, kopiereDepot, exportListe, setzeDepotZurueck, BEISPIEL, hatBeispiel, beispielDepot, eroeffnungAus, uebernehmen, standardJournal,
 } from '../src/lib/kurse/journal.js';
 import { lies as liesBestand, neuerPosten, neuesEreignis, mengeJetzt } from '../src/lib/kurse/bestand.js';
 
@@ -105,6 +105,33 @@ describe('depots', () => {
     expect(kasse(s.depots[0], rechne(s.depots[0].eintraege))).toBeCloseTo(10000 - 910 + 395 + 20, 6);
     expect(kasse({ name: 'ohne', eintraege: [] }, rechne([]))).toBeNull();
     expect(kasse(s.depots[0], rechne([{ id: 'x', art: 'kauf', titel: 'gold', tag: '2025-01-02', menge: 1, preis: 20000, gebuehr: 0 }]))).toBe(-10000); // below zero is not blocked
+  });
+  it('a real portfolio keeps the paid-in amount, and the head works out like the bank app (invented numbers)', () => {
+    let s = neuesDepot(leer(), { name: 'Echt', art: 'echt', einbezahlt: "10'000" }, 'r').state;
+    expect(s.depots[0].einbezahlt).toBe(10000);
+    expect(neuesDepot(leer(), { name: 'U', art: 'uebung', einbezahlt: 500 }, 'u').state.depots[0].einbezahlt).toBeUndefined();
+    expect(neuesDepot(leer(), { name: 'X', art: 'echt', einbezahlt: 'viel' }).error).toBe('start');
+    s = neuerEintrag(s, 'r', { art: 'kauf', titel: 'NESN.SW', tag: '2025-01-02', menge: 10, preis: 90, gebuehr: 10 }, 'e1').state; // 910 paid
+    const r = rechne(s.depots[0].eintraege);
+    const kopf = bankKopf(s.depots[0], r, bewerteRechnung(r, { 'NESN.SW': 100 }));
+    expect(kopf.verfuegbar).toBeCloseTo(10000 - 910, 6);
+    expect(kopf.positionen).toBe(1000);
+    expect(kopf.total).toBeCloseTo(10090, 6);
+    expect(kopf.performance).toBeCloseTo(90, 6); // value of everything minus what was paid in
+    expect(kopf.performancePct).toBeCloseTo(0.9, 6);
+    expect(bankKopf(s.depots[0], r, bewerteRechnung(r, {})).total).toBeNull(); // a price is missing: nothing is guessed
+    expect(bankKopf({ eintraege: [] }, r, bewerteRechnung(r, { 'NESN.SW': 100 }))).toBeNull();
+    // change and keep through a save; made practice it goes, made real the example flag goes
+    s = aendereDepot(s, 'r', { einbezahlt: '12000' }).state;
+    expect(s.depots[0].einbezahlt).toBe(12000);
+    expect(lies(JSON.parse(JSON.stringify(s))).depots[0].einbezahlt).toBe(12000);
+    expect(aendereDepot(s, 'r', { einbezahlt: '' }).state.depots[0].einbezahlt).toBeUndefined();
+    expect(aendereDepot(s, 'r', { art: 'uebung' }).state.depots[0].einbezahlt).toBeUndefined();
+    const bsp = { depots: [{ id: 'b', name: 'Beispiel', art: 'uebung', start: 1000, beispiel: true, eintraege: [] }] };
+    const echt = aendereDepot(bsp, 'b', { art: 'echt', einbezahlt: 300 }).state.depots[0];
+    expect(echt).toMatchObject({ art: 'echt', einbezahlt: 300 });
+    expect(echt.beispiel).toBeUndefined();
+    expect(echt.start).toBeUndefined();
   });
   it('moves the entries to another portfolio when one is chosen, else they go with it', () => {
     let s = neuesDepot(leer(), { name: 'Eins' }, 'a').state;

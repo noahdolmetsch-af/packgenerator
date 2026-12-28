@@ -17,7 +17,7 @@
   import { zahl } from './format.js';
   import '../bikes/velo-dlg.css';
 
-  let { onsave, onclose, namen = {} } = $props();
+  let { onsave, onclose, namen = {}, uebung = false } = $props();
 
   let text = $state('');
   let tag = $state(localDay());
@@ -95,6 +95,7 @@
     {:else if bank.zeilen.length}
       <p class="hint" data-bank-gebuehr-hinweis>{t('Give the net amount shown above your transactions and Kursblick works out the fees of each buy. Without it the buys are read in without fees.')}</p>
     {/if}
+    {#if uebung && bank.zeilen.length}<p class="hint" data-bank-uebung>{t('This is a practice portfolio: what you read in here never counts for your whole picture or your goals. For the real transactions of your bank, change its kind to «Real» first or add a real portfolio.')}</p>{/if}
     {#if nettoFehlerhaft}<p class="err" role="alert">{t('Write the net amount as a number, for example -1234.50.')}</p>{/if}
     <p class="hint" data-liste-stand aria-live="polite">
       {#if !text.trim()}{t('One line a title: title;pieces;price;fee;day. The price, the fee and the day are optional: without a price the close of the day is used. Or paste the transactions of your bank as they are.')}
