@@ -80,6 +80,16 @@ export function geplantWeek(data, monday, today) {
 }
 
 /**
+ * Geplant of a week from the saved values alone (weekplan, weeklog, plan, sp), for a page that holds those and not the whole `loadWeekData` (Geschafft).
+ * The same units, sessions and team dates as `geplantWeek`, so the number is the one of Training › Woche. null without a weekly plan for that week.
+ */
+export function geplantFromSaved(src, monday, today) {
+  const wp = weekPlanOf(src, monday, today);
+  if (!wp) return null;
+  return planWeekNumbers({ units: wp.wk.units, released: wp.log.released ?? [], sessions: planOf(src.plan), team: wp.wk.team ?? [], monday });
+}
+
+/**
  * «x von y geplanten Einheiten» (Noah «a» 14.12.2026, Zahlen-Abgleich vom 13.12.): how much of the plan is done, said the same way on every page.
  * `done` is Erledigt (`doneWeek().n`, everything of the week: ticks, watch, Strava), `planned` the units of Geplant (`planWeekNumbers().units`).
  * → { done, of, extra }: `of` the planned units, `done` how many of them are done (never more than `of`), `extra` the units done beyond the plan
