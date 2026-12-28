@@ -8,6 +8,7 @@ import { writeFileSync, mkdirSync, appendFileSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url';
 import DE from '../../../src/lib/i18n/de/index.js';
 import { SUGGESTED as WEB_SUGGESTED } from '../../../src/lib/tools/weblinks.js';
+import { SENDUNGEN, FROMS } from '../../../src/lib/hoeren/radio-sendungen.js';
 import { build, step1, step2, track, gpxText, P } from '../../fixtures/gesamttest/make.mjs';
 import { openData as openDataFold, settle } from '../settle.js';
 import { shiftContext } from '../clock.js';
@@ -302,6 +303,8 @@ const KEYS = new Map();
 const DE_TEXTS = new Set(Object.values(DE));
 // the names of the web services in «Links» (src/lib/tools/weblinks.js) stay as they are in every language
 const SERVICE_NAMES = new Set(WEB_SUGGESTED.map((s) => s.name));
+// the names of the radio shows and broadcasters in «Hören › Radio» are their own names, never translated («Focus» of SRF is also the English key «Focus» = «Fokus»)
+const SHOW_NAMES = new Set([...SENDUNGEN, ...FROMS].map((s) => s.name));
 // a language written in its own language («English» on the language switch in Ich and in the phrase list of
 // the tools) is meant to stay so; only the German word «Englisch» of the podcast filter made it a «key» (PR 2133)
 const OWN_LANGUAGE_NAMES = new Set(['English', 'Français', 'Italiano']);
@@ -310,6 +313,7 @@ for (const [en, de] of Object.entries(DE)) {
   if (plain === de || /\{\w+\}/.test(plain) || plain.length < 4 || !/[a-z]/.test(plain)) continue;
   if (DE_TEXTS.has(plain)) continue; // also a German word ("Tarp", "Buff", "Multitool")
   if (SERVICE_NAMES.has(plain)) continue; // a service's own name ("Windy"), never translated
+  if (SHOW_NAMES.has(plain)) continue; // a radio show's own name ("Focus"), never translated
   if (OWN_LANGUAGE_NAMES.has(plain)) continue; // a language in its own language, never translated
   KEYS.set(plain, de);
 }
