@@ -35,7 +35,7 @@
   import { WEEKPLAN_KEY, GOAL_TYPES, FIXABLE, MAX_COUNT, MIN_HOURS, MAX_HOURS, TYPES, planOf, isSummer, defaultsFor, setHours, stepCount, slotsOf, modeCfg, focusOf, followsHours, planWeek, plannedMins } from '../../lib/training/wochenplan.js';
   import { WEEKLOG_KEY, logOf, weekLog, setPins, clearPin, weekPins, backToStandard, setMode } from '../../lib/training/wochenlog.js';
   import { dauer } from '../../lib/dauer.js';
-  import { UNIT_NAME, UNIT_HINT, NOTE_TEXT, WARN_TEXT, lengthOf, hmOf, reachedPct, EXAMPLE_MONDAY } from '../../lib/training/wochenplan-text.js';
+  import { UNIT_NAME, UNIT_HINT, NOTE_TEXT, WARN_TEXT, lengthOf, hmOf, reachedPct, overMins, EXAMPLE_MONDAY } from '../../lib/training/wochenplan-text.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
   import { localDay } from '../../lib/localday.js';
 
@@ -219,7 +219,7 @@
   const tpNameOf = (id) => (week.tp ?? []).find((x) => x.id === id)?.name || (week.team ?? []).find((x) => x.id === id)?.name || (String(id).startsWith('team:') ? nameOf('hockey') : t('TrainingPeaks'));
   const noteText = (n) => {
     const key = n.own ? `${n.key}-own` : n.key;
-    return NOTE_TEXT[key] ? t(NOTE_TEXT[key], { day: n.d == null ? '' : dayName(n.d), h: num(n.hours ?? 0), m: num(Math.round((n.mins ?? 0) / 6) / 10), n: n.n ?? 0, type: n.type ? nameOf(n.type) : '' }) : '';
+    return NOTE_TEXT[key] ? t(NOTE_TEXT[key], { day: n.d == null ? '' : dayName(n.d), h: num(n.hours ?? 0), m: num(Math.round(overMins(n, allMins, goalNow * 60) / 6) / 10), n: n.n ?? 0, type: n.type ? nameOf(n.type) : '' }) : '';
   };
   const warnText = (w) =>
     t(WARN_TEXT[w.key] ?? WARN_TEXT['no-room'], {

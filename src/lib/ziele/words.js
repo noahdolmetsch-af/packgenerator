@@ -145,6 +145,14 @@ export function headlineText(h) {
   return h.behind === 0 ? (h.m === 1 ? t('Your goal is on course.|ziele') : t('All {m} goals are on course.|ziele', { m: h.m })) : t('{n} of {m} goals are on course.|ziele', { n: h.n, m: h.m });
 }
 
+/**
+ * The sentence of the form of the day as the head of «Ziele im Blick» shows it. On a rest day the line «Resting counts today. No offers.»
+ * says the same, so the rest sentence is left out then (Widersprüche-Jagd Runde 5: «Heute zählt Erholen. Heute zählt Erholen. Keine Vorschläge.»).
+ */
+export function formSentence(level, gas) {
+  return gas?.rest ? '' : levelText(level);
+}
+
 /** The sentence from the form of the day: «Today suits: easy». */
 export function levelText(level) {
   if (level === 'rest') return t('Today, resting counts.|ziele');

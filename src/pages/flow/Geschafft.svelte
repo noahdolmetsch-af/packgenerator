@@ -33,7 +33,8 @@
   import { notDone } from '../../lib/flow/nichtgemacht.js';
   import { isUnitEntry, weekOfEntry, setUnitTick } from '../../lib/flow/unitdone.js';
   import { sportHref } from '../../lib/flow/mysports.js';
-  import { GOAL_KEY, PLAN_KEY, plannerSessions as planSessionsOf } from '../../lib/training.js';
+  import { GOAL_KEY, PLAN_KEY, plannerSessions as planSessionsOf, mondayOf } from '../../lib/training.js';
+  import { geplantFromSaved } from '../../lib/training/wochenzahlen.js'; // «Eine Wochenrechnung»: Geplant is one number on every page
   import { SP_KEY, prefsOf as spPrefsOf, teamSessions } from '../../lib/spielerplus.js';
   import { zones } from '../../lib/strava/zones.svelte.js';
   import { WEEKPLAN_KEY } from '../../lib/training/wochenplan.js';
@@ -74,7 +75,7 @@
       const actN = await readLite(db, (T) => T.count()).catch(() => 0);
       const stars = await db.flowStars.toArray().catch(() => []);
       const allLog = await db.flowLog.toArray().catch(() => []);
-      if (!stale) more = { allLog, goal: goal?.value ?? null, weekplan: weekplan?.value ?? null, weeklog: weeklog?.value ?? null, plan: plan?.value ?? null, actN, team: teamSessions(spPrefsOf(sp?.value)), activities, stars };
+      if (!stale) more = { allLog, goal: goal?.value ?? null, weekplan: weekplan?.value ?? null, weeklog: weeklog?.value ?? null, plan: plan?.value ?? null, actN, team: teamSessions(spPrefsOf(sp?.value)), sp: sp?.value ?? null, activities, stars };
     })();
     return () => (stale = true);
   });
@@ -87,7 +88,15 @@
   const compare = $derived(more && entry?.stravaId ? compareLast(more.activities, entry.stravaId) : null);
   const planned = $derived(more && entry ? plannedFor(more.plan, entry, more.activities) : null);
   const zoneCmp = $derived(planned && more && entry?.stravaId ? zoneVsPlan(planned, more.activities.find((a) => String(a.id) === String(entry.stravaId)), zones.bounds) : null);
-  const weekPlan = $derived(more && entry && week ? plannedWeek(more.plan, entry.day, week.mins) : null);
+  // «Geplant» of the week is the one number of Training › Woche (`planWeekNumbers`: the units of the weekly plan, the sessions of the plan, the team dates), not
+  // only the saved sessions: «Planned 7 h» here next to «Planned 13 h 55» on Training was the same week (Widersprüche-Jagd Runde 5). Weeks without a weekly plan keep the sessions.
+  const weekPlan = $derived.by(() => {
+    if (!(more && entry && week)) return null;
+    const monday = mondayOf(entry.day);
+    const n = geplantFromSaved({ weekplan: more.weekplan, weeklog: more.weeklog, plan: more.plan, sp: more.sp }, monday, today);
+    if (n) return n.mins > 0 ? { planned: n.mins, done: Math.round(week.mins), n: n.units } : null;
+    return plannedWeek(more.plan, entry.day, week.mins);
+  });
   const nowTime = new Date().toLocaleTimeString('sv-SE', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit' });
   const next = $derived(more ? nextUnit(more.weekplan, more.weeklog, { day: today, time: nowTime }, planSessionsOf(more.plan, more.team)) : null);
   // «Meilensteine» (stars are kept per milestone id «<activity>.…»): a star reached on the day of this tick
