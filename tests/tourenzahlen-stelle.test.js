@@ -20,6 +20,7 @@ const STAT_FILES = [
   'src/lib/review/Logbook.svelte',
   'src/lib/debrief/Pace.svelte',
   'src/lib/touren/tourdata.js',
+  'src/lib/analyse/data.svelte.js',
 ];
 
 describe('Tourenzahlen kommen von einer Stelle', () => {

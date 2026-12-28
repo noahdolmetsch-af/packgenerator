@@ -6,5 +6,5 @@ export default {
   'no value|analyse': 'kein Wert',
   'Rides|analyse': 'Fahrten',
   'Rides of {trip}|analyse': 'Fahrten von {trip}',
-  'Show all {n} trips|analyse': 'Alle {n} Touren zeigen',
+  'Show all {n} trips in this range|analyse': 'Alle {n} Touren in diesem Zeitraum zeigen',
 };

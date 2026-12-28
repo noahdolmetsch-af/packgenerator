@@ -745,7 +745,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       {/if}
       {#if phone.matches && !packOpen}
         <!-- 0.163.0: on a phone the list is one line with its count and what waits for a rating -->
-        <button type="button" class="phone-more extras" aria-expanded="false" onclick={() => (packOpen = true)} data-packmode-open><Backpack size={16} aria-hidden="true" /><span><b>{t('My trips|section')}</b><small class="num">{[$dataQ ? tn(inPeriod.length, '{n} trip', '{n} trips') : '', stCounts.done ? tn(stCounts.done, '{n} waits for your review', '{n} wait for your review') : ''].filter(Boolean).join(' · ')}</small></span><ChevronRight size={16} aria-hidden="true" /></button>
+        <button type="button" class="phone-more extras" aria-expanded="false" onclick={() => (packOpen = true)} data-packmode-open><Backpack size={16} aria-hidden="true" /><span><b>{t('My trips|section')}</b><small class="num">{[$dataQ ? [tn(stCounts.trips, '{n} trip', '{n} trips'), inPeriod.length > stCounts.trips ? tn(inPeriod.length - stCounts.trips, '{n} uploaded ride', '{n} uploaded rides') : ''].filter(Boolean).join(' · ') : '', stCounts.done ? tn(stCounts.done, '{n} waits for your review', '{n} wait for your review') : ''].filter(Boolean).join(' · ')}</small></span><ChevronRight size={16} aria-hidden="true" /></button>
       {:else}
       <section class="done" aria-labelledby="trips-done" data-finished data-packmode>
         <div class="sh">
