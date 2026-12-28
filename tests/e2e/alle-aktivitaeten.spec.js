@@ -77,6 +77,23 @@ test('Alle Aktivitaeten: Tabelle, Filter, Summe, Spalten und Datei', async ({ pa
   expect(errors).toEqual([]);
 });
 
+// B-06 (better-interface 28.12.2026): the search field of the table bar shows a focus frame (the bar is shared with the meditation log).
+test('Alle Aktivitaeten: das Suchfeld zeigt einen Fokusrahmen', async ({ page, context }) => {
+  const errors = await open(page, context);
+  const field = page.locator('[data-find]');
+  await expect(field).toBeVisible();
+  const frame = () => page.locator('label.find').evaluate((el) => {
+    const c = getComputedStyle(el);
+    return { style: c.outlineStyle, width: parseFloat(c.outlineWidth) };
+  });
+  expect((await frame()).style).toBe('none');
+  await field.focus();
+  const on = await frame();
+  expect(on.style).not.toBe('none');
+  expect(on.width).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
 test('Alle Aktivitaeten: die alte Adresse der Liste fuehrt hierher', async ({ page, context }) => {
   const errors = await open(page, context);
   await page.goto('./#/flow/training?view=list');
