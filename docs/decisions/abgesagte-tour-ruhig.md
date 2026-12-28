@@ -19,3 +19,7 @@ Eine abgesagte Skitour («Fällt aus») zeigte noch Packliste mit «0 von 26», 
 - «Archivieren» heisst im Menü «Ausblenden», wie überall in der App (Regel «Jedes Ding hat ein ⋯»); der Text im Menü sagt, was es tut.
 - Eine Tour, die nachträglich auf «Nicht gemacht» gestellt wurde und einen gespeicherten Rückblick hat, zeigt ebenfalls die ruhige Seite; der Rückblick bleibt gespeichert und kommt mit «Wieder planen» zurück.
 - Der Tour-Pfad (`#/trips/pfad`) bleibt unverändert; er fällt in einem eigenen Umbau weg (Noah «2b» in der Widersprüche-Jagd, anderer Thread).
+
+## Handy-Dichte-Wächter (Folge von 4a)
+- Zweireihige Chips schieben Inhalt nach unten: auf `#/pack@390` stehen auf dem ersten Bildschirm 84 statt 97 Wörter. Das ist Noahs Wahl «4a» (nichts wird mehr abgeschnitten), darum wurde nur dieser eine Eintrag in `tests/handy-dichte-basis.json` angepasst (`woerter` 97 → 84, `halb` 0.159 → 0.143).
+- Die Chips füllen ihre Reihen (`flex: 1 1 auto`), damit keine halbleere Zeile entsteht.
