@@ -1,6 +1,6 @@
 # Hinweis «mehr als dein Wochenplan» hat wieder Text
 
-PR folgt · 27.12.2026 · Auftrag: Noah «4 weiter» (Widersprüche-Jagd: Zahlen, Heute und Woche; Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»)
+PR 2717 · 27.12.2026 · Auftrag: Noah «4 weiter» (Widersprüche-Jagd: Zahlen, Heute und Woche; Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»)
 
 ## Was ist neu
 - Auf Woche und Woche planen steht der Hinweis, dass die Woche mehr Zeit enthält als der Wochenplan deines Trainings, wieder als Satz («… mehr als die … deines Wochenplans. Eine Einheit zu verschieben oder wegzulassen ist in Ordnung.») mit der längsten offenen Einheit. Vorher war es eine leere Zeile mit einem Symbol.

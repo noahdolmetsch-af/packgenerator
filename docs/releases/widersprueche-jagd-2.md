@@ -1,6 +1,6 @@
 # Der Knopf stellt die Frage, wenn das Datum vorbei ist
 
-PR folgt · 27.12.2026 · Auftrag: Noah «1a 2b 3b» auf die Fragen der Widersprüche-Jagd (Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»)
+PR 2717 · 27.12.2026 · Auftrag: Noah «1a 2b 3b» auf die Fragen der Widersprüche-Jagd (Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»)
 
 ## Was ist neu
 - Eine Tour mit vergangenem Datum, die noch fragt «Hat sie stattgefunden?», hat als Hauptknopf die Frage («Hat sie stattgefunden?»); der Knopf bringt Ja, Nicht gefahren und Anders … ins Bild. Vorher stand «Weiter zum Rückblick» neben «Diese Tour ist noch geplant».
