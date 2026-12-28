@@ -22,7 +22,7 @@ export default {
   'Tips for this page ›': 'Tipps für diese Seite ›',
 
   // Aktiv › Heute
-  'The rings always count the last 7 days. A rest day does not cost everything at once.': 'Die Ringe zählen immer die letzten 7 Tage. Ein Pausentag kostet nicht gleich alles.',
+  'The rings count the week from Monday to Sunday and start again on Monday.': 'Die Ringe zählen die Woche von Montag bis Sonntag und fangen am Montag neu an.',
   'Move, Mindful, Recovery: if you only fill one ring, you see it here first.': 'Bewegen, Achtsam, Erholen: Wer nur einen Ring füllt, sieht es hier zuerst.',
   'A long press enters another amount, for example 25 push-ups instead of 10.': 'Lange drücken trägt eine andere Menge ein, zum Beispiel 25 Liegestütze statt 10.',
   'Rides from Strava and trip days count on «Cycling outdoors» by themselves.': 'Velofahrten aus Strava und Tourtage zählen von selbst auf «Velo draussen».',

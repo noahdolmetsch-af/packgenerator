@@ -86,7 +86,7 @@
     { key: 'rest', name: t('Recovery|ring') },
     { key: 'everyday', name: t('Everyday|ring') },
   ];
-  const WIN_NAME = (d) => (d === 1 ? t('Day|window') : t('{n} days', { n: d }));
+  const WIN_NAME = (d) => (d === 1 ? t('Day|window') : d === 7 ? t('Week|window') : t('{n} days', { n: d }));
   // the goals the form edits: all year, or the chosen half of the season
   const goals = $derived(a ? (a.season && half === 'winter' ? a.season.winter : a.goals) : []);
   const setGoals = (list) => {
@@ -296,7 +296,7 @@
       {#if hintOpen}
         <p class="note goalhint" data-goal-hint><span>{t('In the last 4 weeks you did this {n}× ({m}× a week on average). Your goal is {k}×.', { n: hint.total, m: hint.count, k: hint.now })}</span> <button type="button" class="btn sm" onclick={takeHint} data-goal-hint-take>{t('Take {n}× a week', { n: hint.count })}</button> <button type="button" class="btn btn-link" onclick={hintNever} data-goal-hint-off>{t('Do not show again')}</button></p>
       {/if}
-      <p class="hint">{t('Always counts the last {n} days, whatever the weekday.', { n: goals[0]?.days ?? 7 })}</p>
+      <p class="hint">{goals.some((q) => q.days === 7) ? t('A week counts from Monday to Sunday and starts again on Monday.') : t('Always counts the last {n} days, whatever the weekday.', { n: goals[0]?.days ?? 7 })}</p>
       <p class="lbl" id="ed-min">{t('Minimum duration')}</p>
       <Seg chips full={false} labelledby="ed-min" value={minKey} onchange={(k) => (k === 'own' ? (minOwn = String(a.minMin || 20)) : ((minOwn = ''), (a.minMin = k)))} options={[{ key: 0, name: t('none|duration') }, { key: 15, name: t('{n} min', { n: 15 }) }, { key: 30, name: t('{n} min', { n: 30 }) }, { key: 'own', name: t('own|duration') }]} />
       {#if minKey === 'own'}<label class="inl"><input class="inp n" type="number" min="1" inputmode="numeric" bind:value={minOwn} aria-label={t('Minimum duration')} /> min</label>{/if}

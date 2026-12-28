@@ -296,13 +296,13 @@
             </div>
           </Sec>
           <WeekGoals acts={data.acts} log={data.log} tripDays={data.tripDays} {today} />
-          <Sec id="ring-h" title={t('Rings')} sub={t('last 7 days against your goals')} more={{ href: '#/flow/form', label: t('See your form') }}>
+          <Sec id="ring-h" title={t('Rings')} sub={t('this week against your goals')} more={{ href: '#/flow/form', label: t('See your form') }}>
             <div class="card ringc">
               <Rings {rings} size={phone.matches ? 112 : 140} quiet hrefs={ringLinks} parts={ringSports} nameOf={actName} allHref={TICKS_HREF} />
               <!-- WS6 (Noah 3a): what counts for «Erholung», with «zuletzt am» -->
               {#if rest.length}
                 <details class="restf" data-rest>
-                  <KlappZeile><span>{t('What counts for recovery')}</span><small class="num">{t('last 7 days')}</small></KlappZeile>
+                  <KlappZeile><span>{t('What counts for recovery')}</span><small class="num">{t('this week')}</small></KlappZeile>
                   <ul>
                     {#each rest as r (r.act.id)}
                       <li><span>{actName(r.act)}</span><small class="num">{lastLine(r)}</small></li>
@@ -314,7 +314,7 @@
               <!-- «Was zählt wofür?» (spec «Ringe»): what each ring counts -->
               <details class="restf" data-ring-help>
                 <KlappZeile><span>{t('What counts for what?')}</span></KlappZeile>
-                <p class="rhelp">{t('Each ring shows the last 7 days against your goals: Move (sport and training), Mindful (meditation) and Recovery (sauna, walks, sleep). A full ring means every goal of that ring is on track.')}</p>
+                <p class="rhelp">{t('Each ring shows this week, Monday to Sunday, against your goals: Move (sport and training), Mindful (meditation) and Recovery (sauna, walks, sleep). A full ring means every goal of that ring is on track.')}</p>
                 <a class="link" href="#/flow/sports">{t('Change in My sports')}</a>
               </details>
             </div>

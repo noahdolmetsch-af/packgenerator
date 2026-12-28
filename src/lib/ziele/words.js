@@ -77,7 +77,7 @@ export function lineOf(i) {
     case 'plan':
       return shareLine(v.share);
     case 'weekGoal':
-      return i.state === 'done' ? t('Reached this week|ziele') : v.days <= 1 ? t('{left} to go today|ziele', { left: amount(i.unit, v.left) }) : t('{left} to go in {days} days|ziele', { left: amount(i.unit, v.left), days: v.days });
+      return i.state === 'done' ? t('Reached this week|ziele') : v.days <= 1 ? t('{left} to go today|ziele', { left: amount(i.unit, v.left) }) : t('{left} to go until Sunday|ziele', { left: amount(i.unit, v.left) });
     case 'year': {
       if (i.state === 'done') return t('Year goal reached|ziele');
       const known = v.partial ? ` · ${t('so far known|ziele')}` : '';
@@ -89,7 +89,7 @@ export function lineOf(i) {
     case 'actOk':
       return t('On track|ziele');
     case 'actLeft':
-      return tn(v.days, '{n}× still to go today|ziele', '{n}× still to go in {days} days|ziele', { n: v.n, days: v.days });
+      return v.days === 7 ? t('{n}× still to go this week|ziele', { n: v.n }) : tn(v.days, '{n}× still to go today|ziele', '{n}× still to go in {days} days|ziele', { n: v.n, days: v.days });
     case 'weg': {
       const parts = [];
       if (v.days != null && v.days >= 0) parts.push(tn(v.days, 'in {n} day', 'in {n} days'));
@@ -129,7 +129,7 @@ export function gasText(i) {
     case 'year':
       return t('{n} behind the plan of the year.|ziele', { n: amount(v.unit, v.ahead) });
     case 'actLeft':
-      return tn(v.days, '{n}× still to go today.|ziele', '{n}× still to go in {days} days.|ziele', { n: v.n, days: v.days });
+      return v.days === 7 ? t('{n}× still to go this week.|ziele', { n: v.n }) : tn(v.days, '{n}× still to go today.|ziele', '{n}× still to go in {days} days.|ziele', { n: v.n, days: v.days });
     case 'weg':
       return v.late > 0 ? tn(v.late, '{n} step is due: «{next}».|ziele', '{n} steps are due, the first: «{next}».|ziele', { next: v.next }) : t('The time until the start is getting short.|ziele');
     case 'race':

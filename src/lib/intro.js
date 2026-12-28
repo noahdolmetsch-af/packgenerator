@@ -124,7 +124,7 @@ export const INTROS = {
     title: 'All activities at a glance',
     things: [
       { icon: 'star', title: 'Milestones', text: 'What you have reached and what is soon within reach.', href: '#/flow/milestones' },
-      { icon: 'chart', title: 'Three rings', text: 'Move, mindful and recovery over the last 7 days.' },
+      { icon: 'chart', title: 'Three rings', text: 'Move, mindful and recovery over the week.' },
       { icon: 'heart', title: 'Recovery and fun', text: 'A sauna or a walk counts too.' },
     ],
     expect: 'Each tile shows one line: how often, how long, since when. Over time the page becomes your own sports diary.',

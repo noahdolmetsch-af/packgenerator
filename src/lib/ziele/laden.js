@@ -31,8 +31,8 @@ import { POI_CACHE } from '../race/outside.js';
 import { msContext, allMilestones, soonList } from '../flowms.js';
 
 const KEYS = [OUTDOOR_KEY, TAGESZIELE_KEY, WEEK_GOALS_KEY, YEAR_GOALS_KEY, GOAL_KEY, PLAN_KEY, WEEKPLAN_KEY, WEEKLOG_KEY, SP_KEY, WEG_KEY, RACES_KEY, ATLAS_KEY];
-/** Planned units that are no training in the sense of the hours (as TrainingWeek.svelte leaves them out). */
-const NOT_HOURS = ['med', 'stretch', 'rest'];
+/** Planned units that hold no hours (the free rest day). */
+const NOT_HOURS = ['rest']; // the free rest day holds no hours; meditation and stretching count (Noah «3a» 28.12.2026, like planWeekNumbers)
 
 /** The minutes of the day, now (the clock of the challenge «can today still be reached»). */
 export const minutesOf = (now) => now.getHours() * 60 + now.getMinutes();

@@ -15,7 +15,7 @@
   import { tick, removeEntry, putEntry } from '../flowdb.js';
   import { putItem, patchItem, dropItems, restoreItems } from '../sportsdb.js';
   import { TENNIS_KEY, tennisOf, lastPlayed, playDraft, cleanPlayed, cleanSlot, nextSlot, askSlot, tennisStats, recentTennis, labelOf, PLAY_TYPES, COURTS, RESULTS, safeUrl } from '../tennisday.js';
-  import { addDays } from '../flow.js';
+  import { addDays, weekStart } from '../flow.js';
   import { askDelete, deleteWithUndo, saveFailed } from '../ui/ask.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { dayShort, wd } from '../flow/words.js';
@@ -41,8 +41,10 @@
   const stats = $derived(tennisStats(items, log, today));
   const recent = $derived(recentTennis(items, 5));
   const playedToday = $derived(items.some((x) => x.sport === sport.id && x.kind === 'played' && x.day === today));
-  const week = $derived(new Set(log.filter((e) => e.actId === 'tennis' && e.day > addDays(today, -7) && e.day <= today).map((e) => e.day)).size);
   const goal = $derived(act?.goals?.[0] ?? null);
+  // a goal of «7 days» is the week Monday to Sunday (Noah «1a» 28.12.2026); without a goal the last 7 days stay
+  const weekGoal = $derived(goal?.days === 7);
+  const week = $derived(new Set(log.filter((e) => e.actId === 'tennis' && (weekGoal ? e.day >= weekStart(today) : e.day > addDays(today, -7)) && e.day <= today).map((e) => e.day)).size);
 
   const typeName = (k) => t(labelOf(PLAY_TYPES, k));
   const courtName = (k) => t(labelOf(COURTS, k));
@@ -147,7 +149,7 @@
   {#if cfg.cover}<img class="tn-img" src={cfg.cover} alt="" style:object-position="50% {cfg.y}%" data-tennis-cover />{/if}
   <div class="tn-over">
     <h2 id="tn-hero-h">{t('Tennis')}</h2>
-    <p class="num">{goal ? t('{n} of {goal} in the last 7 days', { n: week, goal: goal.count }) : tn(week, '{n} day in the last 7 days', '{n} days in the last 7 days')}{#if last}{' · '}{courtName(last.court)}{/if}</p>
+    <p class="num">{goal ? (weekGoal ? t('{n} of {goal} this week', { n: week, goal: goal.count }) : t('{n} of {goal} in the last 7 days', { n: week, goal: goal.count })) : tn(week, '{n} day in the last 7 days', '{n} days in the last 7 days')}{#if last}{' · '}{courtName(last.court)}{/if}</p>
   </div>
   <button type="button" class="tn-cam" aria-label={cfg.cover ? t('Change the cover photo') : t('Add a cover photo')} onclick={() => (coverOpen = true)} data-cover-edit>{#if cfg.cover}<Camera size={20} aria-hidden="true" />{:else}<ImagePlus size={20} aria-hidden="true" />{/if}</button>
 </section>

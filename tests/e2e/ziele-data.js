@@ -51,7 +51,8 @@ export function ziele() {
     { key: 'weg', value: { goals: [{ id: 'weg-1', title: 'Testpass im Sommer', kind: 'trip', start: day(90), steps: [{ id: 's1', title: 'Route planen', due: day(-4), done: false }, { id: 's2', title: 'Velo bereit', due: day(40), done: false }, { id: 's3', title: 'Unterkunft', due: day(-10), done: true, doneAt: day(-11) }] }], onToday: true, templates: [] } },
   ];
   const acts = [act('bike', 'Velo draussen', 'move', 0, [{ count: 3, days: 7 }]), act('yoga', 'Yoga', 'rest', 1, [{ count: 2, days: 7 }]), act('med', 'Meditation', 'mind', 2, [{ count: 1, days: 1 }]), act('gym', 'Krafttraining', 'move', 3, [{ count: 2, days: 7 }])];
-  const log = [tick('l1', 'bike', day(-1)), tick('l2', 'bike', day(-3)), tick('l3', 'bike', day(-5)), tick('l4', 'gym', day(-2)), tick('l5', 'gym', day(-4)), tick('l6', 'med', day(-1))];
+  // the goals of «7 days» count the week Monday to Sunday (Noah «1a» 28.12.2026): the ticks of the weekly goals are of today, so the picture is the same on every weekday
+  const log = [tick('l1', 'bike', day(0)), tick('l2', 'bike', day(0)), tick('l3', 'bike', day(0)), tick('l4', 'gym', day(0)), tick('l5', 'gym', day(0)), tick('l6', 'med', day(-1))];
   const rides = [{ id: 'r1', date: day(-30), km: 2100, gainM: 21000 }, { id: 'r2', date: day(-3), km: 1500, gainM: 16000 }];
   const health = Array.from({ length: 60 }, (_, i) => ({ date: day(-i), restingHr: 54, hrvMs: 48, azm: 30 }));
   return { settings, acts, log, rides, health };
