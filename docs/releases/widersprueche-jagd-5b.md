@@ -1,6 +1,6 @@
 # Wochenziele zählen Montag bis Sonntag, ein Ziel pro Sportart
 
-Noah 28.12.2026 «1a 2a 3a» auf die drei Fragen der Widersprüche-Jagd Runde 5 (Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»).
+PR 2726 · Noah 28.12.2026 «1a 2a 3a» auf die drei Fragen der Widersprüche-Jagd Runde 5 (Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»).
 
 ## Was ist neu
 - **1a: ein Ziel von «7 Tagen» ist die Woche Montag bis Sonntag** (`inWindow` in `src/lib/flow.js`). Ziele, Ringe (auch der Achtsam-Ring: Tage dieser Woche von 7), «Deine Ziele», Sport-Seite und Tennis («x von y diese Woche») zählen wie Stunden und Einheiten; am Montag fangen sie bei 0 an. Andere Fenster (1, 10, 30 Tage) rollen wie bisher. Der Editor nennt das Fenster «Woche» und sagt, dass es von Montag bis Sonntag zählt. Die Ring-Texte (Aktiv, Rundgang, Hinweise, Einführung) sagen «Woche von Montag bis Sonntag» statt «letzte 7 Tage». Die Punktereihen «letzte 7 Tage» (Verlauf) bleiben.
