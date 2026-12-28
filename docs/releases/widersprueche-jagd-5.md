@@ -1,6 +1,6 @@
 # Training, Wochenplan und Geschafft sagen dieselben Zahlen
 
-PR (Nummer folgt) · 28.12.2026 · Auftrag: Noah «jetzt weitere runde. zb. training und wochenplan und trainingsplanung und alles was dazu gehört» (Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»).
+PR 2723 · 28.12.2026 · Auftrag: Noah «jetzt weitere runde. zb. training und wochenplan und trainingsplanung und alles was dazu gehört» (Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»).
 
 ## Was ist neu
 - «Geschafft» nennt unter «Diese Woche» dieselben geplanten Stunden wie Training › Woche: «Geplant 13 h 55, gemacht 0 min» statt «Geplant 7 h». Die Zahl kommt jetzt aus der einen Wochenrechnung (`geplantFromSaved` in `src/lib/training/wochenzahlen.js`, nutzt `weekPlanOf` und `planWeekNumbers`); vorher zählte die Seite nur die gemerkten Einheiten (`plannedWeek` in `src/lib/flow/geschafft.js`). Wochen ohne Wochenplan behalten die alte Zahl.
