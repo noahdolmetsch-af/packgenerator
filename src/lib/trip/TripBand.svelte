@@ -144,7 +144,7 @@
   <div class="who">
     <div class="crumbline">
       <nav class="crumb" aria-label={t('Where you are')}><a href="#/trips"><ChevronLeft size={20} aria-hidden="true" />{t('Trips|place')}</a>{#if !phone.matches}<span class="here" aria-hidden="true"><ChevronRight size={14} />{trip.title}</span>{/if}</nav>
-      <!-- «Tour-Pfad» (Noah 08.11.2026 «1 go A»): the way into the path of the tour, on the crumb line (no extra height), on a phone too --><a class="pfad" href={`#/trips/pfad?t=${encodeURIComponent(trip.id)}`} data-pfad-link>{t('Tour path')}<ChevronRight size={14} aria-hidden="true" /></a>
+      <!-- «Tour-Pfad» (Noah 08.11.2026 «1 go A»): the way into the path of the tour, on the crumb line (no extra height), on a phone too -->{#if tab !== 'analysis'}<a class="pfad" href={`#/tour/${encodeURIComponent(`t:${trip.id}`)}`} data-pfad-link>{t('Tour page')}<ChevronRight size={14} aria-hidden="true" /></a>{/if}
     </div>
     <div class="kline">
       {#if stInfo?.state && !(note === 'line' && stInfo.state === 'rated')}<TripState state={stInfo.state} size="md" label={stateWord && stInfo.state === 'plan' ? stateWord : ''} extra={stateWord && stInfo.state === 'plan' ? stateMore : stExtra && stateMore ? `${stExtra}, ${stateMore}` : stExtra} />{/if}
@@ -184,7 +184,7 @@
   <!-- L7: no button (the debrief before the last day): no empty bar at the bottom of a phone.
        v0.67.0 (kit): the one main button sits in the MainBar of the kit (bottom of a phone). -->
   {#if action || aside || hint}
-    <MainBar place="band" {aside} {hint} step={stepText || stepLine} stepHref={`#/trips/pfad?t=${encodeURIComponent(trip.id)}`} {second}>{@render action?.()}</MainBar>
+    <MainBar place="band" {aside} {hint} step={stepText || stepLine} stepHref={`#/tour/${encodeURIComponent(`t:${trip.id}`)}`} {second}>{@render action?.()}</MainBar>
   {/if}
   <!-- v0.67.0 (kit, Ü1 a): the steps are the kit's StepBar, the same as on the interstitials. -->
   <!-- «Eine Tour, eine Seite» (UI-Ziele #5, 0.174): the four steps and «Auswertung» as the tabs of the one tour -->

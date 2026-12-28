@@ -18,8 +18,8 @@ import { PHASE_TITLE, rowWords, headLine } from './saetze.js';
 import { eventPrepLine } from '../readiness.js';
 import { t } from '../i18n.svelte.js';
 
-/** The address of the path of one tour. */
-export const pfadHref = (trip) => `#/trips/pfad?t=${encodeURIComponent(trip.id)}`;
+/** The address of the page of one tour (the four phases stand on it since 28.12.2026, Noah «Der Tour-Pfad fällt weg»). */
+export const pfadHref = (trip) => `#/tour/${encodeURIComponent(`t:${trip.id}`)}`;
 
 export function meineTour(trip, ctx = {}, { prep = null, ohne = [] } = {}) {
   if (!trip) return null;

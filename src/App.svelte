@@ -486,7 +486,6 @@ import { tripParam } from './lib/tripaddress.js';
     Logbuch: () => import('./pages/Logbuch.svelte'), // «Verbesserungs-Logbuch» (Noah 21.11.2026 «freigabe»): Ich › Logbuch
     Sportjahr: () => import('./pages/Sportjahr.svelte'), // «Sportjahr» (Noah 21.11.2026 «1a dann b»): Auswerten › Sportjahr
     Quellen: () => import('./pages/Quellen.svelte'), // «Meine Datenquellen» (Noah 07.11.2026 «1a»): Auswerten › Datenquellen
-    Tourpfad: () => import('./pages/Tourpfad.svelte'), // «Tour-Pfad» (Noah 08.11.2026 «1 go A»): Touren › Tour-Pfad
     Weg: () => import('./pages/Weg.svelte'), // «Weg zum Ziel» (Noah 05.11.2026): Touren › Weg zum Ziel
     Compass: () => import('./pages/Compass.svelte'), // Paket N: Ich › Mein Kompass
     Wuensche: () => import('./pages/Wuensche.svelte'), // «Vereinfachen» 5: Träume, Wunschliste, Ideen
@@ -830,8 +829,6 @@ import { tripParam } from './lib/tripaddress.js';
     <LazyPage load={PAGES.Sportjahr} />
   {:else if page === 'quellen'}
     <LazyPage load={PAGES.Quellen} />
-  {:else if page === 'tourpfad'}
-    <LazyPage load={PAGES.Tourpfad} />
   {:else if page === 'weg'}
     <LazyPage load={PAGES.Weg} />
   {:else if page === 'next'}

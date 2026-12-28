@@ -12,7 +12,7 @@ export default {
     'Read the four phases; the current one is open, tap another to look into it.',
     'Tap the big button: you land on the first open row, for example Packing.',
   ],
-  since: ['f.tourpfad'],
+  since: [], // «Der Tour-Pfad fällt weg» (27.12.2026): die Funktion f.tourpfad gibt es nicht mehr, die vier Phasen stehen auf der Tour-Seite
   de: {
     'Tour path': 'Tour-Pfad',
     'Where your tour stands, in four phases from the idea to the debrief.': 'Wo deine Tour steht, in vier Phasen von der Idee bis zum Rückblick.',

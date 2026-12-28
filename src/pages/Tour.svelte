@@ -1,4 +1,5 @@
 <script>
+  import TourPfad from '../lib/tourpfad/TourPfad.svelte'; // «Der Tour-Pfad fällt weg» (Noah 27.12.2026 «2b»): the four phases stand on the tour page
   import SkippedTour from '../lib/trip/SkippedTour.svelte'; // «Abgesagte Tour ruhig» (Noah 27.12.2026 «1a»)
   import { dauer } from '../lib/dauer.js';
   /**
@@ -435,6 +436,9 @@
         {/if}
       </div>
     {/if}
+    {#if d.kind === 't' && d.trip && planned}
+      <TourPfad trip={d.trip} {today} path debriefDone={d.debrief?.status === 'done'} />
+    {/if}
     {#if d.kind === 't' && !steps}
       <!-- Gesamttest 20.10.2026 (journey): a trip's two pages lead to each other; the Rückblick has «Tour-Seite ansehen ›» -->
       <ul class="rowlist" aria-label={t('Look back|tour')}>
@@ -506,6 +510,8 @@
         {#if d.kind === 't' && changeKind(d.trip, d.row?.km)}<ReasonPick trip={d.trip} kind={changeKind(d.trip, d.row?.km)} km={{ plan: d.trip.route?.km, real: d.row?.km }} />{/if}
         <!-- «Pflege nach der Fahrt» (Noah 06.12.2026 «4a»): after a wet, dirty or long tour, what the bike could use now; quiet, below the numbers and the map -->
         {#if over && row?.km > 0}<AfterRide day={row.day} endDay={row.endDay ?? row.day} km={row.km} movingS={row.dauer ?? null} tripBikeId={d.kind === 't' ? (d.trip?.bikeId ?? null) : null} />{/if}
+        <!-- «This stood out» of a finished tour comes after the numbers, never before them (Tour fertig: the numbers come first) -->
+        {#if d.kind === 't' && d.trip && !planned}<TourPfad trip={d.trip} {today} path={false} debriefDone={d.debrief?.status === 'done'} />{/if}
       </section>
     {/if}
 

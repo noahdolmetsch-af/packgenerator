@@ -43,7 +43,7 @@ const trips = () => [
   { id: `${P}jura`, title: `${P}Jura-Runde`, domain: 'bikepacking', startDate: plusDays(5), days: 2, status: 'planned', entries: [], ready: [], route: { km: 140 } },
 ];
 
-test('Tour path of another tour: «Anreise und Unterkunft» opens THIS tour, not the one opened last', async ({ page, context }, info) => {
+test('Tour page of another tour (old path address): «Anreise und Unterkunft» opens THIS tour, not the one opened last', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
@@ -56,7 +56,10 @@ test('Tour path of another tour: «Anreise und Unterkunft» opens THIS tour, not
   await page.goto(`./#/trips/pfad?t=${P}gloria`);
   await page.reload();
   await ready(page);
-  await expect(page.locator('[data-tourpfad] h1')).toContainText(`${P}La Gloria`);
+  await expect(page).toHaveURL(/#\/tour\//); // the old address of the path leads to the page of THIS tour
+  await expect(page.locator('h1').first()).toContainText(`${P}La Gloria`);
+  await expect(page.locator('[data-tourpfad]')).toBeVisible();
+  await page.locator('[data-tourpfad-details] summary').click(); // the four phases are a closed line first
   const row = page.locator('[data-pfad-row="anreise"]');
   const planen = page.locator('[data-pfad-phase="planen"]');
   await expect(planen).toBeVisible();

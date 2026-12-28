@@ -27,7 +27,6 @@ export const GLEICHE_SEITE = [
   ['#/gear', '#/gear?view=home', '#/gear?tab=tidy'], // «view=home» zeigt nur die Ansicht «Bleibt zu Hause» derselben Material-Seite (Rückblick-Frage «Darf das zu Hause bleiben?», PR 2516); «tab=tidy» ist die Hilfe «Material in Ordnung bringen» auf derselben Seite unter ihrem Titel (PR 2580, wie Wiegen und Inventur)
   ['#/me', '#/me?wohnort'],
   ['#/auswerten/woche', '#/flow/review', '#/auswerten/woche?teil=verlauf'], // «teil=verlauf» springt nur zur Karte «Haken-Verlauf» derselben Seite (Link nach dem Abhaken)
-  ['#/pack', '#/trips/pfad'], // beide tragen den Namen der Tour
   ['#/pack/templates', '#/pack/templates?von=mitnehmen'], // «von=mitnehmen» merkt nur, unter welchem Reiter die Seite steht (Velos und Material › Mitnehmen)
   ['#/flow/act/meditation/log', '#/flow/act/meditation/log?view=protokoll'], // «view=protokoll» ist nur der Reiter «Protokoll» (Tabelle aller Meditationen) derselben Seite «Sitzungen»; «Übersicht» und «Liste» sind die anderen Reiter (PR 2680)
   ['#/hoeren', '#/hoeren?tab=radio', '#/hoeren?tab=buecher', '#/hoeren?tab=videos', '#/hoeren?tab=uebungen', '#/hoeren?tab=favoriten'], // Hören: die Reiter «Favoriten · Podcasts · Radio · Videos · Hörbücher · Übungen» (Favoriten: Noah 20.12.2026) sind dieselbe Seite (Noah «5a» 19.12.2026), der Titel bleibt «Hören»

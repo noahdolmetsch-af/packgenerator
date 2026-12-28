@@ -174,7 +174,6 @@ export function pageOf(hash = '', careTab = false) {
   if (h.startsWith('#/trip/')) return 'between'; // v0.67.0 «Übergänge 1»: the interstitials of a trip
   if (h.startsWith('#/trips/compare')) return 'compare'; // Touren-Idee 44 (Noah 26.10.2026 «1a»): Touren › Nebeneinander
   if (h.startsWith('#/trips/fuel')) return 'fuel'; // Verpflegung (Noah 19.10.2026 «1a»): Touren › Verpflegung
-  if (h.startsWith('#/trips/pfad')) return 'tourpfad'; // «Tour-Pfad» (Noah 08.11.2026 «1 go A»): Touren › Tour-Pfad
   if (h.startsWith('#/trips/weg')) return 'weg'; // «Weg zum Ziel» (Noah 05.11.2026): Touren › Weg zum Ziel
   if (h.startsWith('#/trips/vorschlaege')) return 'vorschlaege'; // «Tourenvorschläge» (Noah 05.11.2026; own entry «Vorschläge» under Touren › Abenteuer since 20.12.2026)
   if (h.startsWith('#/trips/gemeinden')) return 'gemeinden'; // «Neue Gemeinden» (Noah 27.11.2026 «5a»): Touren › Träume › Neue Gemeinden
@@ -328,6 +327,11 @@ export function redirectOf(hash = '') {
   // «Planen und Rückschau vereinen» 3a (Noah 27.11.2026): the Wochenrückblick lives at the end of Auswerten › Woche; ?w=<day> stays
   if (h === '#/flow/review' || h === '#/flow/review/') return { hash: `#/auswerten/woche${query ? `?${query}` : ''}`, spot: '', old: '#/flow/review' };
   if (h === '#/debrief/compare') return { hash: '#/debrief', spot: 'compare', old: '#/debrief/compare' };
+  // «Der Tour-Pfad fällt weg» (Noah 27.12.2026 «2b»): the four phases stand on the tour page; an old link (or Favorit) with ?t=<id> opens that page, without an id the trips
+  if (h === '#/trips/pfad' || h === '#/trips/pfad/') {
+    const id = new URLSearchParams(query).get('t');
+    return { hash: id ? `#/tour/${encodeURIComponent(`t:${id}`)}` : '#/trips', spot: '', old: '#/trips/pfad' };
+  }
   // v0.78.0 «Fünf Orte» 2 (Noah O2.6a): #/care was Bike care; it is Velos › Pflege now.
   if (h === '#/care') {
     const q = new URLSearchParams(query);
@@ -624,7 +628,7 @@ export const PLACE_TABS = {
     { key: 'alltag', label: 'Everyday|tab', subs: ['alltag', 'meditation', 'frei', 'impulse', 'compass', 'links'] },
   ].map((x) => tabWithSubs(x, { ...WEEK_PAGES, ...FLOW_PAGES })),
   trips: [
-    { key: 'overview', label: 'Overview|tab', href: '#/trips', match: (h) => h.startsWith('#/trips') && !h.startsWith('#/trips/dreams') && !h.startsWith('#/trips/abenteuer') && !h.startsWith('#/trips/vorschlaege') && !h.startsWith('#/trips/gemeinden') && !h.startsWith('#/trips/weg') && !h.startsWith('#/trips/pfad') && !h.startsWith('#/trips/fuel') && !h.startsWith('#/trips/compare') && !isRidesHash(h) }, // Impeccable 20.10.2026: Verpflegung is a page of a tour, not the overview
+    { key: 'overview', label: 'Overview|tab', href: '#/trips', match: (h) => h.startsWith('#/trips') && !h.startsWith('#/trips/dreams') && !h.startsWith('#/trips/abenteuer') && !h.startsWith('#/trips/vorschlaege') && !h.startsWith('#/trips/gemeinden') && !h.startsWith('#/trips/weg') && !h.startsWith('#/trips/fuel') && !h.startsWith('#/trips/compare') && !isRidesHash(h) }, // Impeccable 20.10.2026: Verpflegung is a page of a tour, not the overview
     // Paket N (Noah 19.10.2026 «1a»): dream tours with their season, races as event tours.
     // «Träume und Neuland» (Noah 27.10.2026 «1-5 a»): Träume stands second, right after the overview
     // «Abenteuer» (Noah 29.11.2026 «1b 2b 3b 4a, alles als 1 Paket»): the tab «Träume» is «Abenteuer» now; the key stays, Träume is its third chip with every old address
