@@ -1,6 +1,6 @@
 # Der Tour-Pfad fällt weg: die vier Phasen stehen auf der Tour-Seite
 
-PR folgt · 28.12.2026 · Auftrag: Noah «2b» und Karte «Der Tour-Pfad fällt weg» (Widersprüche-Jagd; Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»)
+PR 2719 · 28.12.2026 · Auftrag: Noah «2b» und Karte «Der Tour-Pfad fällt weg» (Widersprüche-Jagd; Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»)
 
 ## Was ist neu
 - Auf der Tour-Seite einer geplanten Tour steht unter «Diese Tour ist noch geplant» eine zugeklappte Zeile «Schritt 1 von 4 · Planen»; aufgeklappt zeigt sie die vier Phasen mit ihrem Stand, jede Zeile führt zur Seite, wo du es tust.
