@@ -44,6 +44,7 @@ export const GERAET_DATEIEN = {
   'lib/assistent/PlanHelp.svelte': 'laufend',
   'lib/assistent/offen.js': 'bewusst',
   'lib/autofresh.js': 'laufend',
+  'lib/route/serverpause.js': 'laufend', // a map server that asked to be left alone for a while (Noah 28.12.2026)
   'lib/bedienung.svelte.js': 'ansicht',
   'lib/behind.js': 'laufend',
   'lib/bikes/IdeasFold.svelte': 'laufend',
