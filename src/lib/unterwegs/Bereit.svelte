@@ -10,6 +10,7 @@
   import { db } from '../db.js';
   import { t } from '../i18n.svelte.js';
   import { localDay } from '../localday.js';
+  import { addDays, NORMAL_DAYS } from '../health.js';
   import { domainOf } from '../domains.js';
   import { kindText } from '../sports.js';
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
@@ -38,7 +39,8 @@
     d.setUTCDate(d.getUTCDate() - 40);
     return d.toISOString().slice(0, 10);
   })();
-  const healthQ = liveQuery(() => db.healthDays.where('date').aboveOrEqual(from).sortBy('date'));
+  // 12 months of Fitbit days: «your usual» of the signs is the middle of 12 months, the same number as on Heute and Auswerten (Runde 6)
+  const healthQ = liveQuery(() => db.healthDays.where('date').aboveOrEqual(addDays(today, -NORMAL_DAYS)).sortBy('date'));
   const actQ = liveQuery(() => readLite(db, (T) => T.where('day').aboveOrEqual(from).toArray()));
   const ridesQ = liveQuery(() => db.rides.toArray());
   const tipsQ = liveQuery(() => db.settings.get(LISTEN_KEY));

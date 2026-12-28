@@ -7,6 +7,7 @@ import { CHALLENGES_KEY, challengesOf } from '../challenge.js';
 import { liveQuery } from 'dexie';
 import { db } from '../db.js';
 import { addDays, normAct, tripDays } from '../flow.js';
+import { NORMAL_DAYS } from '../health.js';
 import { QUESTIONS_KEY, poolOf, OFF_KEY, offOf } from '../flowcheck.js';
 import { BOWL_KEY, bowlOf } from '../flowbowl.js';
 import { homeTrips } from '../home/heute.js';
@@ -275,8 +276,9 @@ export function checkQuery(today) {
       // package G #226: the fixed dates of Aktiv › Woche and today's Google appointments («Heute im Blick»)
       db.settings.get(FIXED_KEY),
       db.gEvents.where('day').equals(today).toArray(),
-      // 0.171: the Fitbit days of 30 days (the night and the day in numbers of the check pages, with the normal)
-      db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -30)).toArray().catch(() => []) : [],
+      // 0.171: the Fitbit days (the night and the day in numbers of the check pages, with the normal). The normal is the middle of the 12 months
+      // (Noah «1a» 29.11.2026), so the page reads 12 months, not 30 days (Widersprüche-Jagd Runde 6: Check showed the 30-day middle as «normal», Auswerten the 12-month one).
+      db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -NORMAL_DAYS)).toArray().catch(() => []) : [],
     ]);
     const day = usable(place?.value, forecast) ? forecast.days?.find((d) => d.date === today) : null;
     const wx = day ? toWx([day]) : null;

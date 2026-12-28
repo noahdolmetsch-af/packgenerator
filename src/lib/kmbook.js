@@ -81,13 +81,14 @@ export function ledgerRows(entries, bikeId) {
   return [...mine].sort(newestFirst).map((e) => ({ ...e, after: after.has(e.id) ? after.get(e.id) : null }));
 }
 
-/** How many entries of each kind a ledger has: rides, hand entries, corrections, open, left out. */
+/** How many entries of each kind a ledger has: rides, hand entries, corrections, counter entries (start and readings), open, left out. */
 export function ledgerCounts(entries, bikeId) {
   const mine = inLedger(entries, bikeId);
   return {
     rides: mine.filter((e) => e.kind === 'ride' && counts(e)).length,
     hand: mine.filter((e) => e.source === 'hand' && e.kind !== 'start' && e.kind !== 'correction' && counts(e)).length,
     corrections: mine.filter((e) => e.kind === 'correction' && counts(e)).length,
+    readings: mine.filter((e) => (e.kind === 'reading' || e.kind === 'start') && counts(e)).length,
     open: mine.filter((e) => e.state === 'open'),
     removed: mine.filter((e) => e.state === 'removed').length,
     all: mine.length,

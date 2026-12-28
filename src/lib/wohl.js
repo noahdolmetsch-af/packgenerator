@@ -16,6 +16,7 @@
  */
 import { lastDays } from './flow.js';
 import { dailyValues } from './abauswertung.js';
+import { healthNormal } from './healthnormal.js';
 
 const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
@@ -615,7 +616,7 @@ export function phaseRows(phases = [], data = []) {
 
 /* ---------- #293 Daten-Widget (Noah 19.10.2026 «2 beides»): km, weather, sleep, HRV at a glance ---------- */
 /**
- * The values of the widget, observation only, each with your normal (the 30 days before) where it has one.
+ * The values of the widget, observation only, each with your normal (the middle of the last 12 months, as everywhere) where it has one.
  * km: kmBook rows; health: healthDays rows; forecast: homeForecast() or null; today: YYYY-MM-DD.
  * rides (UI-Test T5): the rides as «Diese Woche» counts them (kmbook.js withStravaRides); when given, the km
  * of today and of 7 days come from them, so the tiles «Du heute» and «Velo diesen Monat» agree.
@@ -637,14 +638,12 @@ export function widgetValues({ km = [], rides: counted = null, health = [], fore
     for (const d of lastDays(today, 7).reverse()) if (byDay[d] && pick(byDay[d]) != null) return d;
     return null;
   };
-  // your normal: the 30 days before the day the value is from
-  const norm = (pick, day) => {
+  // your normal: the one of the whole app (Noah «4a» 16.12.2026, «üblich» everywhere the same): the middle of the last 12 months
+  // before today (healthnormal.js, the one of health.js normalOf), the same number as «Heute» and «Wi gaht's?» show. The callers hand in the 12 months of rows.
+  const norm = (key, day) => {
     if (!day) return null;
-    const xs = lastDays(day, 31)
-      .slice(0, -1)
-      .map((d) => (byDay[d] ? pick(byDay[d]) : null))
-      .filter((v) => Number.isFinite(v));
-    return xs.length >= 7 ? r1(mean(xs)) : null;
+    const m = healthNormal(health, key, today);
+    return m == null ? null : r1(key === 'sleep' ? m / 60 : m);
   };
   const sleepDay = latest(sleepOf);
   const hrvDay = latest(hrvOf);
@@ -655,13 +654,13 @@ export function widgetValues({ km = [], rides: counted = null, health = [], fore
     kmWeek: sum(rides.filter((e) => week.includes(e.date))),
     weather: w ? { min: Math.round(w.min), max: Math.round(w.max), rain: w.rain ?? null } : null,
     sleepH: sleepDay ? r1(sleepOf(byDay[sleepDay])) : null,
-    sleepNormal: norm(sleepOf, sleepDay),
+    sleepNormal: norm('sleep', sleepDay),
     sleepDay,
     hrv: hrvDay ? Math.round(byDay[hrvDay].hrvMs) : null,
-    hrvNormal: norm(hrvOf, hrvDay),
+    hrvNormal: norm('hrvMs', hrvDay),
     hrvDay,
     restingHr: restingDay ? Math.round(byDay[restingDay].restingHr) : null,
-    restingNormal: norm(restOf, restingDay),
+    restingNormal: norm('restingHr', restingDay),
     restingDay,
     day: last,
   };
