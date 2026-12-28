@@ -49,6 +49,7 @@
   import { editMode, setEditMode } from './richtext.js';
   import NoteReader from './NoteReader.svelte';
   import { MapPin, Image as ImageIcon, Share2, Bold, Heading, Table, BookOpen, Pencil, Copy, FilePlus2, Bell, History } from '@lucide/svelte';
+  import { withTrip } from '../tripaddress.js';
   import '../bikes/velo-dlg.css';
 
   let { note, bikes = [], pinnedCount = 0, notes = [], onclose, onmade, onopen } = $props();
@@ -286,7 +287,7 @@
     info = t('Saved as a template. New notes can start from it.');
   }
   const LINK_ICON = { trip: Route, wish: Heart, problem: Wrench };
-  const linkHref = (l) => (l.kind === 'trip' ? '#/pack' : l.kind === 'wish' ? `#/gear?item=${encodeURIComponent(l.ref)}` : `#/bikes?tab=care&bike=${encodeURIComponent(l.bikeId ?? '')}&open=1`);
+  const linkHref = (l) => (l.kind === 'trip' ? withTrip('#/pack', l.ref) : l.kind === 'wish' ? `#/gear?item=${encodeURIComponent(l.ref)}` : `#/bikes?tab=care&bike=${encodeURIComponent(l.bikeId ?? '')}&open=1`);
   const LINK_NAME = { trip: 'Trip idea', wish: 'Wish', problem: 'Problem' };
 </script>
 

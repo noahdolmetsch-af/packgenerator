@@ -33,6 +33,15 @@ export const openNew = (mode = 'all') => (mode === 'list' ? newTrip('standard') 
 /** A trip becomes the one Pack and Ride day show. */
 export const openTrip = (id) => keep('pack.currentTrip', id);
 
+/** The tour Pack and Ride day show on this device (null: none chosen yet). */
+export function currentTripId() {
+  try {
+    return localStorage.getItem('pack.currentTrip');
+  } catch {
+    return null;
+  }
+}
+
 /**
  * v0.35.0 (AP29): open another trip at one of its pages (the "In progress" list in the trip band).
  * The trip pages read the chosen trip when they open, so the App opens the page afresh

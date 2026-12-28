@@ -73,4 +73,17 @@ describe('titleRowPin', () => {
   it('never leaves the page', () => {
     expect(titleRowPin({ top: 10, right: 900, height: 30 }, 390, 44, []).x).toBe(346);
   });
+  // Touren on a phone, 27.12.2026: the place beside the title only grazed the tap area of the link under it, the place above lay on the tabs
+  it('stays beside the title rather than go onto something to tap above it', () => {
+    const lines = [{ left: 102, right: 351, top: 131, bottom: 176 }];
+    const strict = () => false; // the 30 px dot touches the link by a pixel or two
+    const graze = (b) => b.y > 80; // the smaller dot is free below y = 80: the tabs (something to tap) stand above
+    const at = titleRowPin({ top: 100, right: 374, height: 38 }, 390, 44, lines, strict, graze);
+    expect(at.y).toBe(97);
+  });
+  it('keeps the old fallback when nothing is free of taps', () => {
+    const lines = [{ left: 16, right: 380, top: 40, bottom: 200 }];
+    const at = titleRowPin({ top: 100, right: 380, height: 40 }, 390, 44, lines, () => false);
+    expect(at.y).toBe(64); // as before: above the title
+  });
 });
