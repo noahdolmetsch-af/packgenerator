@@ -120,8 +120,11 @@ describe('rings, summary and the grid', () => {
     expect(r.move.of).toBe(8); // pushups, yoga, stretch, run, tennis, bike, hockey, climb
     expect(r.move.n).toBe(3); // run, tennis, climb
     expect(r.mind).toEqual({ n: 2, of: 7 });
-    expect(r.rest).toEqual({ n: 1, of: 2 });
-    expect(ringFill(r.rest)).toBe(0.5);
+    // Erholung counts goals reached (like Bewegen), not the units of the goals (Noah «a» 28.12.2026): the sauna goal is 2 and it has 1 tick, so 0 of 1
+    expect(r.rest).toEqual({ n: 0, of: 1 });
+    expect(ringFill(r.rest)).toBe(0);
+    const twice = rings(flowStates(acts, [...log, e('sauna', '2026-10-06')], T), [...log, e('sauna', '2026-10-06')], T);
+    expect(twice.rest).toEqual({ n: 1, of: 1 });
   });
   it('the summary names what is on track and what is missing', () => {
     const s = summary(states);

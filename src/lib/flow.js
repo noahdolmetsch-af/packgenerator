@@ -246,7 +246,8 @@ export function rings(states = [], log = [], today) {
   return {
     move: { n: move.filter((s) => s.met).length, of: move.length },
     mind: { n: mindDays, of: mindIds.size ? 7 : 0 },
-    rest: { n: rest.reduce((s, x) => s + x.goals.reduce((a, r) => a + Math.min(r.done, r.goal.count), 0), 0), of: rest.reduce((s, x) => s + x.goals.reduce((a, r) => a + r.goal.count, 0), 0) },
+    // Erholung counts goals reached, like Bewegen and like the Wochenblick (Noah «a» 28.12.2026: «2 von 5» everywhere, not the units of the goals)
+    rest: { n: rest.filter((s) => s.met).length, of: rest.length },
   };
 }
 /** A ring's fill 0…1. */
