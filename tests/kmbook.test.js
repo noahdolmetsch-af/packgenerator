@@ -48,6 +48,13 @@ describe('the ledger: the km are the sum of the entries that count', () => {
     const n = ledgerCounts(entries, NEU);
     expect([n.rides, n.corrections, n.open.length, n.removed]).toEqual([2, 1, 1, 1]);
   });
+  it('counter entries (start and readings) are counted apart, so the sentence over the list adds up', () => {
+    const more = [...entries, e({ id: 'r', date: '2026-10-05', km: 12, kind: 'reading', source: 'sync' })];
+    const n = ledgerCounts(more, NEU);
+    // the start and the reading are no rides, yet their km are in the total
+    expect([n.rides, n.readings]).toEqual([2, 2]);
+    expect(bikeKm(more, NEU).km).toBe(81);
+  });
 });
 
 describe('migration: the old counter becomes the opening entry, idempotent, nothing lost', () => {
