@@ -21,3 +21,9 @@ export function scaleEnds(id, label = '') {
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   return { low: cap(m[1].trim()), high: cap(m[2].trim()) };
 }
+
+/**
+ * Faces in the round of the day card (Noah «b» 28.12.2026, `docs/decisions/tageskarte-frage-sichtbar.md`): only the questions about how you feel
+ * get a face above each of the five steps (the same five faces as the greeting, `HelloSheet.svelte`); every other question keeps its words or numbers.
+ */
+export const FACE_QIDS = new Set(['spass.stimmung', 'erreicht.zufrieden']);

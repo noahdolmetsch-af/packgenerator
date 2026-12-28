@@ -29,6 +29,7 @@
 
 <script>
   import { Moon, Sun, ChevronLeft, ChevronRight } from '@lucide/svelte';
+  import { FACE_QIDS } from '../abfragen/skala.js';
   import RoundTile from './RoundTile.svelte';
   import AnswerInput from '../abfragen/AnswerInput.svelte';
   import ItemMenu from '../ui/ItemMenu.svelte';
@@ -163,7 +164,7 @@
         <b class="q" id="ar-q">{askText(cur.q, today, data.cfg)}</b>
       </ItemMenu>
       {#key cur.q.id}
-        <AnswerInput q={cur.q} bind:value={draft} id="ar-in" label={askText(cur.q, today, data.cfg)} quick last={yesterday(cur.q.id)} onanswer={() => queueMicrotask(commit)} />
+        <AnswerInput q={cur.q} bind:value={draft} id="ar-in" label={askText(cur.q, today, data.cfg)} quick faces={FACE_QIDS.has(cur.q.id)} last={yesterday(cur.q.id)} onanswer={() => queueMicrotask(commit)} />
       {/key}
       <div class="acts">
         {#if needsNext}<button type="button" class="btn hi" disabled={draft == null} onclick={commit} data-evening-next>{t('Next|round')}</button>{/if}
@@ -241,6 +242,26 @@
     color: var(--ink);
     font: 650 var(--fs-sub) / 1.35 var(--font-body);
     text-wrap: pretty;
+  }
+  /* «Frage in der Tageskarte sichtbarer» (Noah «b» 28.12.2026): while a question is open it is the loudest thing of the card: the field is
+     tinted (TagesKarte.svelte), the label is in the accent colour, the bar is easy to see, the question is big */
+  .ar[data-evening-state='open'] .hd {
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .ar[data-evening-state='open'] .hd :global(svg) {
+    color: var(--accent);
+  }
+  .ar[data-evening-state='open'] .top small {
+    color: var(--ink-2);
+  }
+  .ar[data-evening-state='open'] .bar {
+    height: 6px;
+    background: color-mix(in srgb, var(--accent) 20%, var(--paper));
+  }
+  .ar[data-evening-state='open'] .q {
+    font-size: var(--fs-section);
+    line-height: 1.25;
   }
   .acts {
     display: flex;
