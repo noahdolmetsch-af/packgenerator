@@ -165,11 +165,11 @@ test('L7: no debrief before the last day; On the way before the start leads back
   await expect(goButton(page)).toHaveText(T('Continue to Pack')); // v0.67.0 (U002): by the phase, no «Zurück zum Packen» loop
   await fits(page, info);
   await shot(page, info, 'l7-debrief');
-  // "Trip is off" is the Plan's "Not riding" (skipped); it can be taken back.
+  // "Trip is off" is the Plan's "Not riding" (skipped): the page turns into the calm page of a cancelled tour; «Plan again» takes it back.
   await page.getByRole('button', { name: T('Trip is off') }).click();
-  await expect(page.locator('.early .tp-status')).toHaveText(T('Not riding'));
+  await expect(page.locator('[data-skipped-tour]')).toBeVisible();
   expect((await table(page, 'trips'))[0].skipped).toBe(true);
-  await page.getByRole('button', { name: T('Riding it after all') }).click();
+  await page.locator('[data-skipped-replan]').click();
   await expect.poll(async () => (await table(page, 'trips'))[0].skipped).toBe(false);
   expect((await table(page, 'debriefs'))).toEqual([]);
 

@@ -1,4 +1,5 @@
 <script>
+  import SkippedTour from '../lib/trip/SkippedTour.svelte'; // «Abgesagte Tour ruhig» (Noah 27.12.2026 «1a»)
   import { dauer } from '../lib/dauer.js';
   /**
    * «Tour» (Noah 19.10.2026 21:05 «1a 2 beides 3b 4 beides 5a»): the page of one finished tour, #/tour/<key>,
@@ -389,6 +390,8 @@
   <Skeleton rows={5} />
 {:else if d.missing}
   <Empty icon={Route} title={t('Tour not found')} text={t('It may have been deleted or taken apart.')} action={{ label: t('To the trips'), onclick: () => (location.hash = '#/trips') }} />
+{:else if d.kind === 't' && d.trip?.skipped}
+  <SkippedTour trip={d.trip} />
 {:else}
   <div class="tour" data-tour-page={d.kind}>
     {#snippet headExtra()}
