@@ -6,7 +6,8 @@
  *   Sessions and time   the shared units (flow/einheiten.js): ticks of Aktiv and Strava activities once each. Time is
  *                       «gemessen» (Strava, timer, typed) plus «ca.» (the usual duration of the sport, usualmin.js), kept apart.
  *   Velo km and Hm      ONE list of rides (kmbook.js withStravaRides: file rides, counted Strava rides, Strava rides without a
- *                       ledger entry). A Strava ride that stands twice in the ledger counts once. Rides that still wait in
+ *                       ledger entry), plus the rides typed in by hand (kmbook.js handRides, Noah 28.12.2026 «überall mitzählen»; a hand ride that
+ *                       is the same as a listed ride counts once). A Strava ride that stands twice in the ledger counts once. Rides that still wait in
  *                       «Zum Prüfen» count too and are named (`waiting`), so the week never shows less quietly.
  *   Other km            Strava activities that are no ride (running, hiking): their own small number, never called «Velo».
  *   Watch               Fitbit workouts nobody ticked count like everywhere else (uhreinheiten.js watchUnits, Noah 30.11.2026 «2a»: all cards
@@ -32,7 +33,7 @@ import { normAct } from './flow.js';
 import { einheiten } from './flow/einheiten.js';
 import { training } from './flow/sportjahr.js';
 import { watchUnits, watchSkipped, clearlyLonger } from './flow/uhreinheiten.js';
-import { counts, notIgnored, onePerStravaId, waitsInStrava, withStravaRides } from './kmbook.js';
+import { counts, handRides, notIgnored, onePerStravaId, waitsInStrava, withStravaRides } from './kmbook.js';
 
 const round1 = (x) => Math.round(x * 10) / 10;
 
@@ -96,7 +97,8 @@ export function weekCalc(data, monday, upto = shiftDay(monday, 6)) {
   const near = (d) => !!d && d >= shiftDay(monday, -1) && d <= shiftDay(end, 1); // a day of margin: the ledger date can differ from the Strava day by the time zone
   const ledger = onePerStravaId(book.filter((e) => near(e.date)));
   const bike = notIgnored(acts.filter((a) => a?.kind === 'bike' && within(a.day)), ignore);
-  const list = withStravaRides(rides, ledger, bike).filter((r) => within(r.date));
+  const strava = withStravaRides(rides, ledger, bike);
+  const list = [...strava, ...handRides(ledger, strava)].filter((r) => within(r.date)); // rides typed in by hand count too (Noah 28.12.2026)
   const counted = new Set(ledger.filter((e) => e.stravaId && counts(e)).map((e) => String(e.stravaId)));
   const waiting = ledger.filter((e) => waitsInStrava(e) && e.kind === 'ride' && within(e.date) && !counted.has(String(e.stravaId)));
   const kmOf = (xs, f) => xs.reduce((s, x) => s + (Number(f(x)) || 0), 0);

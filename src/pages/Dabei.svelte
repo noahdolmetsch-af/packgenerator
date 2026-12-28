@@ -10,6 +10,8 @@
   import { db } from '../lib/db.js';
   import { t, tn, nameOf, locale } from '../lib/i18n.svelte.js';
   import { snapOf } from '../lib/dabei/dabei.js';
+  import { tripStateInfo } from '../lib/tripstate.js';
+  import { localDay } from '../lib/localday.js';
   import { catIcon, catColor } from '../lib/gear/caticon.js';
   import PathHead from '../lib/ui/PathHead.svelte';
   import Empty from '../lib/ui/Empty.svelte';
@@ -21,10 +23,14 @@
   const debriefsQ = liveQuery(() => db.debriefs.toArray());
   const itemsQ = liveQuery(() => db.items.toArray());
   const bagsQ = liveQuery(() => db.containers.toArray());
+  const ridesQ = liveQuery(() => db.rides.toArray());
 
-  const loaded = $derived($tripsQ !== undefined && $debriefsQ !== undefined && $itemsQ !== undefined && $bagsQ !== undefined);
+  const loaded = $derived($tripsQ !== undefined && $debriefsQ !== undefined && $itemsQ !== undefined && $bagsQ !== undefined && $ridesQ !== undefined);
   const trip = $derived(($tripsQ ?? []).find((x) => x.id === id) ?? null);
   const debrief = $derived(($debriefsQ ?? []).find((d) => d.tripId === id && d.status === 'done') ?? null);
+  // Widersprüche-Jagd 27.12.2026 (Noah «3b»): a tour that is not ridden yet (ahead, under way, or its date passed and still asking) has no «what was along» yet;
+  // the page shows its list as a preview and says so, instead of promising a record
+  const preview = $derived(!!trip && !trip.skipped && tripStateInfo(trip, { debrief: ($debriefsQ ?? []).find((d) => d.tripId === id) ?? null, rides: ($ridesQ ?? []).filter((r) => r.tripId === trip.id), today: localDay() }).state === 'plan');
   const snap = $derived(trip ? snapOf(trip, debrief, $itemsQ ?? [], $bagsQ ?? []) : null);
 
   const fmtDay = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
@@ -43,10 +49,14 @@
   {:else if trip.skipped}
     <SkippedTour {trip} />
   {:else}
-    <PathHead {crumbs} here={t('What was along')} title={t('What was along')} {sub} />
+    <PathHead {crumbs} here={preview ? t('What will be along') : t('What was along')} title={preview ? t('What will be along') : t('What was along')} {sub} />
     {#if !snap.n}
       <Empty size="klein" text={t('Nothing is on the list of this trip yet.')} action={{ label: t('Open the trip'), href: `#/debrief/${encodeURIComponent(trip.id)}` }} />
     {:else}
+      {#if preview}
+        <!-- a preview says so at the top, not after 86 tiles -->
+        <p class="note" data-dabei-note="preview"><Info size={16} aria-hidden="true" /><span>{t('Preview: the list of this trip as it is today. It is fixed once the trip is ridden.')}</span></p>
+      {/if}
       {#each snap.bags as b (b.slot)}
         <section class="bag" aria-labelledby="dabei-{b.slot}">
           <h2 class="bh" id="dabei-{b.slot}">{t(b.name)}<small>{tn(b.items.length, '{n} item', '{n} items')}</small></h2>
@@ -64,7 +74,9 @@
           </ul>
         </section>
       {/each}
-      <p class="note" data-dabei-note={snap.kept ? 'kept' : 'today'}><Info size={16} aria-hidden="true" /><span>{snap.kept ? t('As it was packed. The list stays fixed, also when you change gear or the template later.') : t('Not kept: the list of this trip and your gear as of today.')}</span></p>
+      {#if !preview}
+        <p class="note" data-dabei-note={snap.kept ? 'kept' : 'today'}><Info size={16} aria-hidden="true" /><span>{snap.kept ? t('As it was packed. The list stays fixed, also when you change gear or the template later.') : t('Not kept: the list of this trip and your gear as of today.')}</span></p>
+      {/if}
     {/if}
   {/if}
 </div>

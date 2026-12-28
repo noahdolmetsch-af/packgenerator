@@ -23,15 +23,16 @@ const count = (list) => {
 /**
  * days: the days of buildWeek ({ day, entries: [{ id, kind, title, done, own }] }); monday and today: YYYY-MM-DD.
  * trips: how many trips stand in the week (week.sums.trips; Noah 08.11.2026 «1-5 a»: a week with a trip is not «nothing planned»).
+ * ideas: the bike jobs the week only suggests (not planned, so they are not in `move`); Noah «2b» 27.12.2026: the wrap-up says «1 bike job not planned yet» instead of «no bike job».
  * → { done: { sessions, tasks, n }, open: { sessions, tasks, n }, move: [{ id, title, day, kind }], trips, next: next Monday }
  */
-export function weekClose(days = [], monday, today, trips = 0) {
+export function weekClose(days = [], monday, today, trips = 0, ideas = 0) {
   const all = days.flatMap((d) => (d.entries ?? []).map((e) => ({ ...e, day: d.day })));
   const mine = all.filter((e) => e.kind === 'sport' || TASKS.includes(e.kind));
   const done = mine.filter((e) => e.done);
   const open = mine.filter((e) => !e.done && (e.kind !== 'sport' || e.day <= today));
   const move = all.filter((e) => e.own && TASKS.includes(e.kind) && !e.done).map((e) => ({ id: e.id, title: e.title, day: e.day, kind: e.kind }));
-  return { done: count(done), open: count(open), move, trips, next: shiftDay(monday, 7) };
+  return { done: count(done), open: count(open), move, trips, ideas, next: shiftDay(monday, 7) };
 }
 
 /**

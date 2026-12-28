@@ -38,4 +38,6 @@ export default {
   'Date passed': 'Datum vorbei',
   'Not confirmed': 'Nicht bestätigt',
   'Did you ride?': 'Bist du gefahren?',
+  'Did it take place?': 'Hat sie stattgefunden?',
+  'This tour waits for your answer.': 'Diese Tour wartet auf deine Antwort.',
 };

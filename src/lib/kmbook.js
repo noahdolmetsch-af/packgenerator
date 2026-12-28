@@ -940,6 +940,16 @@ function sameFileRide(e, ride) {
   return !Number.isFinite(start) || !Number.isFinite(t) || Math.abs(t - start) <= 45 * 60 * 1000;
 }
 
+/**
+ * Noah «Ja, überall mitzählen» 28.12.2026 (Widersprüche-Jagd, Fund D): the rides typed in by hand («Fahrt eintragen», source 'hand') are rides too.
+ * They come as week-list rides like the others, unless a ride of the list is the same one (same day, about the same km): nothing twice.
+ */
+export function handRides(entries = [], list = []) {
+  return (entries ?? [])
+    .filter((e) => e && e.source === 'hand' && e.kind === 'ride' && counts(e) && !(list ?? []).some((r) => sameFileRide(e, r)))
+    .map((e) => ({ id: e.id, date: e.date, km: Number(e.km) || 0, gainM: Number.isFinite(e.hm) ? e.hm : null, bikeId: e.bikeId, source: 'hand' }));
+}
+
 /** The Strava ride of an uploaded GPX/FIT ride: same day, about the same km (and start time, when both have one). */
 /** 19.10.2026 (answer 1a): the Strava id of the same ride in the ledger (exactly one), so the uploaded ride links to its Strava page. */
 export function stravaTwin(entries, ride) {

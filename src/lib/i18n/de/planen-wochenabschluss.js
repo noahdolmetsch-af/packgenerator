@@ -9,6 +9,8 @@ export default {
   'Still open': 'Noch offen',
   'nothing, all ticked': 'nichts, alles abgehakt',
   'Slides to next week': 'Rutscht in die nächste Woche',
+  '{n} bike job not planned yet': '{n} Velo-Arbeit noch nicht eingeplant',
+  '{n} bike jobs not planned yet': '{n} Velo-Arbeiten noch nicht eingeplant',
   'nothing: no open to-do or bike job': 'nichts: keine offene Aufgabe oder Velo-Arbeit',
   'Your own open to-dos and bike jobs. Untick what should stay as it is.': 'Deine eigenen offenen To-dos und Velo-Arbeiten. Nimm den Haken weg, was so bleiben soll.',
   '{n} task': '{n} Aufgabe',
