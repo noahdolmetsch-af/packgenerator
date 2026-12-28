@@ -151,9 +151,12 @@ jobs:
       contents: read
     # Noah 06.12.2026 «a»: one group per PR and part, the newer run replaces the older one (a push after «ok», or «voll» after the quick stage).
     # A label that starts no part lands in a group of its own, so it cancels nothing.
+    # Noah 28.12.2026 «Ja»: a label («ok», «voll») replaces nothing either: it waits behind the running part of the same head. Before, «voll» after
+    # «ok» (or both at once) cancelled the parts of the other run on the SAME head; the gate «e2e (phone)» of the cancelled run stayed red and
+    # blocked the merge. Only a push (a new head) cancels now.
     concurrency:
       group: e2e-part-${{ github.event.pull_request.number }}-${{ matrix.shard }}${{ github.event.action == 'labeled' && github.event.label.name != 'ok' && github.event.label.name != 'voll' && format('-x-{0}', github.event.label.name) || '' }}
-      cancel-in-progress: true
+      cancel-in-progress: ${{ github.event.action != 'labeled' }}
     # 45 since 22.10.2026: on slow runners the parts passed every test but hit 30 min (#238).
     # 50 since 07.11.2026: Handy-Test part 1 hit the 35 min limit twice (#1048, #1046 needed 32 min).
     # 35 since 05.11.2026 (Noah «3a», thread «GitHub-Warteschlange»): the slowest green part of that day took

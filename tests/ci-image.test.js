@@ -117,10 +117,12 @@ describe('the night run has as many browser parts as it divides the specs into (
 describe('Stau-Regel: veraltete Läufe abbrechen, leichte PRs leicht prüfen (Noah 06.12.2026 «a und b»)', () => {
   const deploy = files['deploy.yml'];
   const job = (name) => deploy.slice(deploy.indexOf(`\n  ${name}:`), deploy.indexOf('\n\n', deploy.indexOf(`\n  ${name}:`)));
-  it('every phone part has a group per PR and part, the newer run cancels the older one, and a label that starts no part cancels nothing', () => {
+  it('every phone part has a group per PR and part, a newer push cancels the older run, and a label (also «ok» and «voll») cancels nothing', () => {
     const part = job('e2e-part');
     expect(part).toMatch(/concurrency:\n\s+group: e2e-part-\$\{\{ github\.event\.pull_request\.number \}\}-\$\{\{ matrix\.shard \}\}/);
-    expect(part).toContain('cancel-in-progress: true');
+    // a push cancels the old head's parts; a label (ok, voll) on the same head only waits, else the gate of the cancelled run stays red (Noah 28.12.2026)
+    expect(part).toContain("cancel-in-progress: ${{ github.event.action != 'labeled' }}");
+    expect(part).not.toContain('cancel-in-progress: true');
     expect(part).toContain("github.event.label.name != 'ok' && github.event.label.name != 'voll'");
   });
   it('main and the night run are never cancelled', () => {
