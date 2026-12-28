@@ -16,7 +16,7 @@
  */
 import { lastDays } from './flow.js';
 import { dailyValues } from './abauswertung.js';
-import { normalOf as healthNormal } from './health.js';
+import { healthNormal } from './healthnormal.js';
 
 const mean = (xs) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
@@ -639,7 +639,7 @@ export function widgetValues({ km = [], rides: counted = null, health = [], fore
     return null;
   };
   // your normal: the one of the whole app (Noah «4a» 16.12.2026, «üblich» everywhere the same): the middle of the last 12 months
-  // before today (health.js normalOf), the same number as «Heute» and «Wi gaht's?» show. The callers hand in the 12 months of rows.
+  // before today (healthnormal.js, the one of health.js normalOf), the same number as «Heute» and «Wi gaht's?» show. The callers hand in the 12 months of rows.
   const norm = (key, day) => {
     if (!day) return null;
     const m = healthNormal(health, key, today);
