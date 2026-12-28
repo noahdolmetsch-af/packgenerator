@@ -53,6 +53,7 @@
         <div><dt>{t('Profit by the price (like your bank, no fees)')}</dt><dd class="num {tone(r.kursGewinn)}" data-echt-kurs>{vorzeichen(r.kursGewinn, 2)} CHF</dd></div>
         <div><dt>{r.geschaetzt ? t('Fees of the buys (some estimated)') : t('Fees of the buys')}</dt><dd class="num" data-echt-kauf>− {chf(r.kaufKosten)}</dd></div>
         <div><dt>{t('Selling everything today would cost')}</dt><dd class="num" data-echt-verkauf>− {chf(r.verkaufKosten)}</dd></div>
+        {#if r.dividenden > 0}<div><dt>{t('Dividends received')}</dt><dd class="num up" data-echt-dividenden>+ {chf(r.dividenden)}</dd></div>{/if}
         <div class="sum"><dt>{t('Real profit so far')}</dt><dd class="num {tone(r.echt)}" data-echt-summe>{vorzeichen(r.echt, 2)} CHF{r.echtPct == null ? '' : ` · ${vorzeichen(r.echtPct, 2)} %`}</dd></div>
       </dl>
       {#if zyklus != null}<p class="small" data-echt-zyklus>{t('Buying and selling once costs about {p} % of the value today.', { p: zahl(zyklus, 2) })}</p>{/if}

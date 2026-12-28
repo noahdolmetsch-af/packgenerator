@@ -68,4 +68,19 @@ describe('echterGewinn', () => {
     const r = echterGewinn(e, bewertet({ 'A.SW': 100 }, e), tabelle, st);
     expect(r.kaufKosten).toBe(10);
   });
+  it('dividends of the titles still held count to the real profit (and none of a title that is gone)', () => {
+    const e = [
+      kauf('1', 'A.SW', 100, 100, 25),
+      kauf('2', 'B.SW', 10, 100, 25),
+      { id: '3', art: 'verkauf', titel: 'B.SW', tag: '2026-12-10', menge: 10, preis: 100, gebuehr: 0 },
+      { id: '4', art: 'dividende', titel: 'A.SW', tag: '2026-12-12', betrag: 40 },
+      { id: '5', art: 'dividende', titel: 'A.SW', tag: '2026-12-20', betrag: 12.5 },
+      { id: '6', art: 'dividende', titel: 'B.SW', tag: '2026-12-11', betrag: 99 },
+    ];
+    const mit = echterGewinn(e, bewertet({ 'A.SW': 110 }, e), tabelle, st);
+    const ohne = echterGewinn(e.filter((x) => x.art !== 'dividende'), bewertet({ 'A.SW': 110 }, e), tabelle, st);
+    expect(mit.dividenden).toBe(52.5);
+    expect(ohne.dividenden).toBe(0);
+    expect(Math.round((mit.echt - ohne.echt) * 100) / 100).toBe(52.5);
+  });
 });

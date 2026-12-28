@@ -51,6 +51,7 @@ export const auftragKosten = (gebuehren, st, titel, betrag) => rund((gebuehrFuer
  *  - kursGewinn: value minus what was paid without fees (the figure of the bank); kaufKosten: the fees of the buys that belong to what is still held;
  *  - verkaufKosten: what selling every position today costs, one order per title; echt: kursGewinn − kaufKosten − verkaufKosten.
  *  - geschaetzt: some buy had no written fee, so its cost is an estimate; ohneTabelle: there is no fee table, only the stamp duty counts.
+ *  - dividenden (Noah «a» 28.12.2026): the dividends written down for the titles still held (money received, no fee to take off); they count to `echt`.
  */
 export function echterGewinn(eintraege, positionen, gebuehren, st) {
   const pos = (positionen ?? []).filter((p) => p.menge > 0);
@@ -63,7 +64,9 @@ export function echterGewinn(eintraege, positionen, gebuehren, st) {
   let verkaufKosten = 0;
   let bezahlt = 0;
   let wert = 0;
+  let dividenden = 0;
   for (const p of pos) {
+    dividenden += (eintraege ?? []).filter((e) => e.titel === p.titel && e.art === 'dividende' && e.betrag > 0).reduce((a, e) => a + e.betrag, 0);
     const käufe = (eintraege ?? []).filter((e) => e.titel === p.titel && e.art === 'kauf');
     const gekauft = käufe.reduce((s, e) => s + e.menge, 0);
     // pieces that were sold are gone: only the share that is still held keeps its fees (a stock split moves the pieces, not the share)
@@ -86,11 +89,12 @@ export function echterGewinn(eintraege, positionen, gebuehren, st) {
     bezahlt += p.kosten - geschrieben * anteil;
     wert += p.wert;
   }
-  const echt = kursGewinn - kaufKosten - verkaufKosten;
+  const echt = kursGewinn - kaufKosten - verkaufKosten + dividenden;
   return {
     kursGewinn: rund(kursGewinn),
     kaufKosten: rund(kaufKosten),
     verkaufKosten: rund(verkaufKosten),
+    dividenden: rund(dividenden),
     echt: rund(echt),
     echtPct: bezahlt > 0 ? (echt / bezahlt) * 100 : null,
     bezahlt: rund(bezahlt),
