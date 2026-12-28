@@ -718,4 +718,12 @@ export default {
   'Your portfolio gained {pct} % at the last close, CHF {chf}.': 'Dein Depot hat beim letzten Schluss {pct} % zugelegt, das sind CHF {chf}.',
   'Your portfolio lost {pct} % at the last close, CHF {chf}.': 'Dein Depot hat beim letzten Schluss {pct} % nachgegeben, das sind CHF {chf}.',
   'Dividends received': 'Erhaltene Dividenden',
+  'Available amount': 'Verfügbarer Betrag',
+  'Change of the day': 'Tagesveränderung',
+  'Absolute performance': 'Absolute Performance',
+  'Paid in so far in CHF': 'Bisher einbezahlt in CHF',
+  'With the money you paid in Kursblick shows what is available and the absolute performance, like your bank app. The payments in your bank app add up to it.': 'Mit dem einbezahlten Geld zeigt Kursblick, was verfügbar ist, und die absolute Performance, wie deine Bank-App. Die Zahlungen in deiner Bank-App ergeben zusammen diesen Betrag.',
+  'More was bought than paid in: the available amount is below zero. Change «Paid in so far» if payments are missing.': 'Es wurde mehr gekauft als einbezahlt: Der verfügbare Betrag liegt unter null. Ändere «Bisher einbezahlt», falls Zahlungen fehlen.',
+  'Read in: {n} entries. The payments of the bank text, CHF {sum}, are your paid-in amount now.': 'Eingelesen: {n} Einträge. Die Zahlungen aus dem Banktext, CHF {sum}, sind jetzt dein einbezahlter Betrag.',
+  'This is a practice portfolio: what you read in here never counts for your whole picture or your goals. For the real transactions of your bank, change its kind to «Real» first or add a real portfolio.': 'Das ist ein Übungs-Depot: Was du hier einliest, zählt nie für dein Gesamtbild oder deine Ziele. Für die echten Transaktionen deiner Bank ändere zuerst die Art auf «Echt» oder lege ein echtes Depot an.',
 };

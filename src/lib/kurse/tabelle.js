@@ -52,3 +52,24 @@ export function tabellenZeilen(positionen, reihen = {}) {
   const bezahlt = wert - gewinn;
   return { zeilen, summe: alle ? { wert, gewinn, pct: bezahlt > 0 ? (gewinn / bezahlt) * 100 : null } : null };
 }
+
+/**
+ * The change of the day of the whole portfolio, like «Tagesveränderung» of the bank app: the positions today against the same pieces
+ * at the close before. positionen: bewerteRechnung(...).positionen; reihen: the price series by id.
+ * → { chf, pct, tag } or null while a position has no value or no change of the day (nothing is guessed).
+ */
+export function depotTagesaenderung(positionen, reihen = {}) {
+  const pos = (positionen ?? []).filter((p) => p.menge > 0);
+  if (!pos.length) return null;
+  let jetzt = 0;
+  let vorher = 0;
+  let tag = '';
+  for (const p of pos) {
+    const a = tagesAenderung(reihen[reihenId(p.titel)]?.points);
+    if (p.wert == null || !a) return null;
+    jetzt += p.wert;
+    vorher += p.wert / (1 + a.pct / 100);
+    if (a.tag > tag) tag = a.tag;
+  }
+  return { chf: jetzt - vorher, pct: vorher > 0 ? (jetzt / vorher - 1) * 100 : null, tag };
+}

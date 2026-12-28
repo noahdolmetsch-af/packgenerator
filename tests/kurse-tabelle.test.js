@@ -1,6 +1,6 @@
 // Bereich: Kurse und Bezahlen
 import { describe, it, expect } from 'vitest';
-import { tagesAenderung, tabellenZeilen, SPALTEN } from '../src/lib/kurse/tabelle.js';
+import { tagesAenderung, tabellenZeilen, depotTagesaenderung, SPALTEN } from '../src/lib/kurse/tabelle.js';
 
 describe('tagesAenderung', () => {
   it('is the last close against the one before', () => {
@@ -34,5 +34,25 @@ describe('tabellenZeilen', () => {
   });
   it('explains every column', () => {
     expect(SPALTEN.every((s) => s.name && s.erklaert)).toBe(true);
+  });
+});
+
+describe('depotTagesaenderung', () => {
+  const pos = [
+    { titel: 'A.SW', menge: 10, wert: 1010 },
+    { titel: 'B.SW', menge: 20, wert: 2040 },
+  ];
+  const reihen = { 'y:A.SW': { points: [['2026-12-22', 100], ['2026-12-23', 101]] }, 'y:B.SW': { points: [['2026-12-22', 100], ['2026-12-23', 102]] } };
+  it('is the value today against the same pieces at the close before, like the bank', () => {
+    const r = depotTagesaenderung(pos, reihen);
+    // before: 1000 + 2000 = 3000; now 3050
+    expect(r.chf).toBeCloseTo(50, 6);
+    expect(r.pct).toBeCloseTo((50 / 3000) * 100, 6);
+    expect(r.tag).toBe('2026-12-23');
+  });
+  it('says nothing while one position has no change or no value', () => {
+    expect(depotTagesaenderung(pos, { 'y:A.SW': reihen['y:A.SW'] })).toBeNull();
+    expect(depotTagesaenderung([{ titel: 'A.SW', menge: 1, wert: null }], reihen)).toBeNull();
+    expect(depotTagesaenderung([], reihen)).toBeNull();
   });
 });
