@@ -1,6 +1,6 @@
 # Ein abgesagtes Rennen sieht abgesagt aus, und der Rennmodus zählt nur bis zum letzten Tag
 
-PR (Nummer folgt) · 28.12.2026 · Auftrag: Noah «ja» auf die Frage, ob die Widersprüche-Jagd bei den Rennen und den übrigen Bereichen weitergeht (Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»).
+PR 2721 · 28.12.2026 · Auftrag: Noah «ja» auf die Frage, ob die Widersprüche-Jagd bei den Rennen und den übrigen Bereichen weitergeht (Thread «Widersprüche auf der ganzen Live-Seite finden und beheben»).
 
 ## Was ist neu
 - Ein Rennen, das du auf «Fällt aus» gesetzt hast, zeigt auf seiner Rennen-Seite (`#/race/<Tour>/…`) und im Rennen-Check (`#/racecheck/<Tour>`) die ruhige Seite der abgesagten Tour (`SkippedTour.svelte`, wie Planen, Packen, Tour-Seite und Rückblick): «Diese Tour fällt aus», «Wieder planen». Vorher zeigte die Rennen-Seite den ganzen Plan mit «Anmeldetag überfällig», «Velo-Service überfällig» und «Route laden und studieren», obwohl alle anderen Seiten der Tour «Fällt aus» sagten.
