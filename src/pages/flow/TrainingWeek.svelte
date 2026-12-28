@@ -344,10 +344,11 @@
   });
   // «Auf Kurs?» (Noah 29.11.2026 «1a»): the hours goal of this week, in its goal card: what you did + what the plan still holds from today on, against the goal.
   // «geplant a von b» above counts the suggestions of days that passed, too; this line counts only what can still happen.
+  // Noah «3a» 28.12.2026: meditation and stretching count here like in «geplant» and in the goal (only the free rest day holds no hours).
   const kursWeek = $derived.by(() => {
     if (!weekGoal || monday !== mondayOf(today)) return null;
     const end = shiftDay(monday, 7);
-    const units = wpWeek ? wpWeek.wk.units.filter((u) => !['med', 'stretch', 'rest'].includes(u.type) && shiftDay(monday, u.d) >= today && !wpWeek.log.done[u.id] && !wpWeek.log.released.includes(u.id)) : [];
+    const units = wpWeek ? wpWeek.wk.units.filter((u) => u.type !== 'rest' && shiftDay(monday, u.d) >= today && !wpWeek.log.done[u.id] && !wpWeek.log.released.includes(u.id)) : [];
     const own = plan.filter((s) => s.day >= today && s.day < end && !doneOf(s, acts.filter((a) => a.day === s.day)));
     const left = units.reduce((a, u) => a + u.mins, 0) + own.reduce((a, s) => a + (s.mins || 0), 0);
     return weekKurs({ doneMins: nums.secs / 60, planLeftMins: left, goalMins: weekGoal * 60 });

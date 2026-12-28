@@ -2,8 +2,8 @@
 // the history as a diary with Fitbit and Strava, «Deine Messwerte» in the analysis.
 export default {
   'What do the rings mean?': 'Was zeigen die Ringe?',
-  'Each ring shows the last 7 days against your goals: Move (sport and training), Mindful (meditation) and Recovery (sauna, walks, sleep). A full ring means every goal of that ring is on track.':
-    'Jeder Ring zeigt die letzten 7 Tage gegenüber deinen Zielen: Bewegen (Sport und Training), Achtsam (Meditation) und Erholen (Sauna, Spaziergang, Schlaf). Ein voller Ring heisst: Jedes Ziel dieses Rings ist im Soll.',
+  'Each ring shows this week, Monday to Sunday, against your goals: Move (sport and training), Mindful (meditation) and Recovery (sauna, walks, sleep). A full ring means every goal of that ring is on track.':
+    'Jeder Ring zeigt die Woche von Montag bis Sonntag gegenüber deinen Zielen: Bewegen (Sport und Training), Achtsam (Meditation) und Erholen (Sauna, Spaziergang, Schlaf). Ein voller Ring heisst: Jedes Ziel dieses Rings ist auf Kurs.',
   'Active zone minutes come from your Fitbit: minutes your pulse was in the fat burn, cardio or peak zone (one minute in cardio or peak counts twice). The WHO suggests 150 a week. Tap the goal to change it.':
     'Aktivzonen-Minuten kommen von deiner Fitbit: Minuten, in denen dein Puls in der Fettverbrennungs-, Cardio- oder Spitzenzone war (eine Minute in Cardio oder Spitze zählt doppelt). Die WHO empfiehlt 150 pro Woche. Tippe auf das Ziel, um es zu ändern.',
   'Your week in numbers': 'Deine Woche in Zahlen',

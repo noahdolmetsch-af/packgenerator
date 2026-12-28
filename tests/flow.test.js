@@ -63,13 +63,13 @@ describe('rolling goals', () => {
     expect(s.goals[0].dueIn).toBe(4);
     expect(actState(A.run, [e('run', '2026-09-29')], T).met).toBe(false); // 11 days ago: out of the window
   });
-  it('a daily goal counts days reached in the last 7 and is open today', () => {
+  it('a daily goal counts days reached this week (Monday to today, out of 7) and is open today', () => {
     const log = ['2026-10-03', '2026-10-04', '2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08'].map((d) => e('meditation', d));
     const s = actState(A.meditation, log, T);
-    expect(s.stand).toEqual({ n: 6, of: 7 });
+    expect(s.stand).toEqual({ n: 4, of: 7 }); // T is Friday 09.10.: Monday 05.10. to Thursday 08.10. (Noah «1a» 28.12.2026)
     expect(s.open).toBe(true);
     expect(s.met).toBe(false);
-    expect(actState(A.meditation, [...log, e('meditation', T)], T).stand).toEqual({ n: 7, of: 7 });
+    expect(actState(A.meditation, [...log, e('meditation', T)], T).stand).toEqual({ n: 5, of: 7 });
   });
   it('Liegestütze: one tap = 10 (the goal amount), 10 daily reached', () => {
     const one = newEntry(A.pushups, { day: T });

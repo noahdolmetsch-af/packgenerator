@@ -11,6 +11,7 @@ import { QUESTIONS_KEY, poolOf, OFF_KEY, offOf } from '../flowcheck.js';
 import { BOWL_KEY, bowlOf } from '../flowbowl.js';
 import { homeTrips } from '../home/heute.js';
 import { ensureSeed, ensureSeed2, ensureMedSeed, ensureMedSeed2 } from '../flowdb.js';
+import { alignWeekGoals } from './wochenziel-eins.js';
 import { ARTS_KEY, PLACES_KEY, THINGS_KEY, LINKS_KEY, SOUND_KEY, CHALLENGE_KEY, MED_SEED_KEY, MED_SEED2_KEY, MED_SEED3_KEY, HELPED_KEY, NEXT_KEY, tplOf } from '../flowmed.js';
 import { QUOTES_KEY } from '../flowquotes.js';
 import { TUNE_KEY, REWARD_KEY } from '../flowms.js';
@@ -88,7 +89,13 @@ async function alltagUmzug() {
   offerDone(t('«{name}» now belongs to «Everyday»: it counts as no movement.', { name: names }), () => undoAlltagUmzug(db, moved));
 }
 
+let aligned = false;
 export async function seedIfNeeded(data) {
+  // once per start: a sport and its goal of the week are made equal (an old backup, another device); the goal of the week wins (Noah «2a» 28.12.2026)
+  if (data && !aligned) {
+    aligned = true;
+    alignWeekGoals(db).catch(() => 0);
+  }
   if (!data || seeding || (data.seeded && data.seeded2 !== false && data.umzug !== false)) return; // seeded2 and umzug are false only where the query reads them (flowQuery)
   seeding = true;
   try {

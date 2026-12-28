@@ -41,7 +41,7 @@
   import { actSport } from '../../lib/flow/mysports.js';
   import { tickWith } from '../../lib/flow/ui.svelte.js';
   import { DOMAINS } from '../../lib/domains.js';
-  import { activeGoals, addDays } from '../../lib/flow.js';
+  import { activeGoals, addDays, weekStart } from '../../lib/flow.js';
   import { sortBikes } from '../../lib/bikes.js';
   import { sportBikeId } from '../../lib/sports.js';
   import { equipmentRows } from '../../lib/maingear.js';
@@ -85,9 +85,11 @@
   const strava = $derived(sport && data ? stravaOf(data.activities, sport.id) : []);
   const dayMap = $derived(sport && data ? sportDays(sport, { log: data.log, trips: data.trips, values: data.items, strava, today }) : new Map());
   // the line on the cover: days with this sport in the last 7 days, against its goal when it has one
-  const week7 = $derived([...dayMap.keys()].filter((d) => d > addDays(today, -7) && d <= today).length);
   const goal7 = $derived(sport?.act?.goals?.[0] ?? null);
-  const coverLine = $derived(goal7?.count ? t('{n} of {goal} in the last 7 days', { n: week7, goal: goal7.count }) : tn(week7, '{n} day in the last 7 days', '{n} days in the last 7 days'));
+  // a goal of «7 days» is the week Monday to Sunday (Noah «1a» 28.12.2026); without a goal the last 7 days stay
+  const weekGoal7 = $derived(goal7?.days === 7);
+  const week7 = $derived([...dayMap.keys()].filter((d) => (weekGoal7 ? d >= weekStart(today) : d > addDays(today, -7)) && d <= today).length);
+  const coverLine = $derived(goal7?.count ? (weekGoal7 ? t('{n} of {goal} this week', { n: week7, goal: goal7.count }) : t('{n} of {goal} in the last 7 days', { n: week7, goal: goal7.count })) : tn(week7, '{n} day in the last 7 days', '{n} days in the last 7 days'));
   const uses = $derived([...dayMap.values()].reduce((s, n) => s + n, 0));
   const mgKey = $derived(!sport || sport.bike ? null : sport.kind === 'act' ? sport.id : `dom:${sport.key}`);
   const gearRows = $derived(mgKey && data ? equipmentRows(data.gear, { trips: data.trips, log: data.log, today }).filter((r) => r.main.sport === mgKey) : []);

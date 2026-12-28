@@ -44,6 +44,7 @@ export default {
   'Noted: not played.': 'Eingetragen: nicht gespielt.',
   'The tick in Aktiv goes too.': 'Das Häkchen in «Heute abhaken» geht auch weg.',
   '{n} of {goal} in the last 7 days': '{n} von {goal} in den letzten 7 Tagen',
+  '{n} of {goal} this week': '{n} von {goal} diese Woche',
   'Change the cover photo': 'Titelbild ändern',
   'Add a cover photo': 'Neues Titelbild',
   '{day} {time} booked · Played?': '{day} {time} gebucht · Gespielt?',

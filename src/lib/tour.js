@@ -47,7 +47,7 @@ export const TOURS = {
   ],
   aktiv: [
     { href: '#/flow', place: 'week', target: ['section[aria-labelledby="tick-h"]'], title: 'Tick off today', text: 'One tile per sport. A tap ticks it off, a long press enters the duration, place or stopwatch.' },
-    { href: '#/flow', place: 'week', target: ['section[aria-labelledby="rings-h"]', '.lay .side', '.lay'], title: 'Your week', text: 'The rings count the last 7 days: move, mindful and recovery. A rest day does not cost everything at once.' },
+    { href: '#/flow', place: 'week', target: ['section[aria-labelledby="rings-h"]', '.lay .side', '.lay'], title: 'Your week', text: 'The rings count the week from Monday to Sunday: move, mindful and recovery. On Monday they start again.' },
     { href: '#/flow/sports', place: 'week', target: ['.flow .tools', '.flow header.ph'], title: 'Activities|flow', text: 'A goal like «cycling 2× a week». You see what is on track, with its own window and season.' },
     { href: '#/flow', place: 'week', target: ['[data-pagemore]', 'details.pm', '.lay'], title: 'More in Active', text: 'Meditation, timer, stopwatch and milestones are one tap away, under the tabs on top.' },
   ],

@@ -113,7 +113,7 @@ export const HINTS = {
     jumps: [['Data', 'me-data-h'], ['Settings', 'me-set-h'], ['The app', 'me-app-h']],
   },
   aktiv: {
-    lead: ['Here you tick off what you did today.', 'The rings count the last 7 days, so a rest day does not cost everything at once.'],
+    lead: ['Here you tick off what you did today.', 'The rings count the week from Monday to Sunday and start again on Monday.'],
     uses: [
       ['check', 'After training', 'one tap ticks, a long press enters the time'],
       ['target', 'Goals', 'each activity with its own goal and window'],
