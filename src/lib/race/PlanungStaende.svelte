@@ -63,7 +63,7 @@
       for (const m of made) if (m.todoId) await removeTodo(db, m.todoId, { trash: false });
       for (const undo of undoOld.reverse()) await undo();
     });
-    dialog.close();
+    dialog?.close();
   }
 
   async function drop(snap) {
@@ -74,13 +74,13 @@
   }
 </script>
 
-<dialog class="sheet vdlg plsheet" bind:this={dialog} use:backClose={() => dialog.close()} onclose={() => onclose?.()} aria-labelledby="pst-h" data-planung-snaps>
+<dialog class="sheet vdlg plsheet" bind:this={dialog} use:backClose={() => dialog?.close()} onclose={() => onclose?.()} aria-labelledby="pst-h" data-planung-snaps>
   <div class="vd-head">
     <div class="vd-t">
       <p class="kick">{ctx.trip.title}</p>
       <h2 id="pst-h">{t('Keep a state')}</h2>
     </div>
-    <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
+    <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog?.close()}><X size={20} aria-hidden="true" /></button>
   </div>
 
   <div class="pst-body">
@@ -109,7 +109,7 @@
   </div>
 
   <div class="vd-foot pst-foot">
-    <button type="button" class="btn hi" onclick={() => dialog.close()}>{t('Done')}</button>
+    <button type="button" class="btn hi" onclick={() => dialog?.close()}>{t('Done')}</button>
   </div>
 </dialog>
 

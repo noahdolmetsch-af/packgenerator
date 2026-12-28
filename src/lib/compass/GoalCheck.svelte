@@ -31,7 +31,7 @@
         {@const p = goalProgress(g, today)}
         <li data-goal={g.id}>
           <b>{g.title}</b>
-          <small>{t('{done} of {total} steps', p)}{p.next ? ` · ${t('next: {step}', { step: p.next.text })}` : ''}</small>
+          <small>{p.total ? t('{done} of {total} steps', p) : t('No steps yet')}{p.next ? ` · ${t('next: {step}', { step: p.next.text })}` : ''}</small>
           <span class="how" role="group" aria-label={t('How is it going with «{name}»?', { name: g.title })}>
             {#each HOW as h (h.key)}<button type="button" class="btn sm" onclick={() => answer(g, h.key)}>{t(h.name)}</button>{/each}
           </span>

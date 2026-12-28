@@ -34,7 +34,7 @@
     <span class="gi"><Target size={20} aria-hidden="true" /></span>
     <div class="gt">
       <input class="inp gtitle" type="text" value={goal.title} maxlength="80" aria-label={t('Goal')} onchange={(e) => e.currentTarget.value.trim() && put({ ...goal, title: e.currentTarget.value.trim() })} />
-      <small>{goal.due ? t('by {day}', { day: dayText(goal.due) }) : t('no day yet')} · {t('{done} of {total} steps', p)}{p.late ? ` · ${tn(p.late, '{n} step overdue', '{n} steps overdue')}` : ''}</small>
+      <small>{goal.due ? t('by {day}', { day: dayText(goal.due) }) : t('no day yet')} · {p.total ? t('{done} of {total} steps', p) : t('No steps yet')}{p.late ? ` · ${tn(p.late, '{n} step overdue', '{n} steps overdue')}` : ''}</small>
     </div>
   </header>
   <div class="due">
