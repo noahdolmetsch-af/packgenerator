@@ -175,7 +175,10 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     if (next > total(s) && s.terms.length && !cache?.byShelf?.[s.id]?.deep) {
       busy = { ...busy, [s.id]: true };
       try {
-        cache = await loadDeeper(s);
+        // a topic shows while the others are still asked: the deeper answer queues behind them (and the next asking behind it), or one would overwrite the other
+        const deep = chain.catch(() => {}).then(() => loadDeeper(s));
+        chain = deep.catch(() => {});
+        cache = await deep;
         stale = false;
       } catch {
         trouble = { ...trouble, [s.id]: true };
