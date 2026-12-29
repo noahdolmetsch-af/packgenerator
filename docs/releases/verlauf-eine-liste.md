@@ -1,6 +1,6 @@
 # Verlauf als eine Liste
 
-29.12.2026 · Auftrag: Noah «4a» (Thread «Kette geölt schnell erfassen», Schritt 2 von 2)
+PR 2782 · 29.12.2026 · Auftrag: Noah «4a» (Thread «Kette geölt schnell erfassen», Schritt 2 von 2)
 
 ## Was ist neu
 - Der **Verlauf** eines Velos (Karte «Verlauf» auf der Pflege-Seite) zeigt jetzt **alles, was am Velo gemacht wurde**, in einer Liste mit der neuesten Zeile zuerst: Pflege (Kette geölt, Velo gewaschen, Dichtmilch, Reifen, Etwas anderes, Prüfungen eines Teils, mit Öl oder Wachs und km), Reparaturen, Werkstatt, ersetzte Teile und Checks.
