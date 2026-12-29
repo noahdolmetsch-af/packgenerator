@@ -18,7 +18,8 @@ const route = { name: 'test_data_gtp_ Runde', km: 50, gainM: 300, lossM: 300, st
 
 const CASES = [
   ['its own place', { place: { name: 'test_data_gtp_ Testdorf', lat: 46.9, lon: 7.9 } }, 'Testdorf'],
-  ['the start of the route', {}, 'Start der Route'],
+  // 29.12.2026 (PR 2737, Noah «a» Runde 7): a route without a place gets its start as the place, named after the route
+  ['the start of the route', {}, 'Start von test_data_gtp_ Runde'],
 ];
 for (const [name, extra, text] of CASES) {
   test(`Tour weather names its place: ${name}`, async ({ page, context }, info) => {
