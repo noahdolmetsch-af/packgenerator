@@ -713,6 +713,7 @@ import stand from './stand.js';
 import gruppenkarte from './gruppenkarte.js';
 // «Kette vorausschauend» (Noah 25.10.2026): chain steps, forecast, reminders; spread last
 import kettevoraus from './kettevoraus.js';
+import amvelo from './amvelo.js';
 // «Eingaben überall» (Noah 26.10.2026): input bar on ten pages, templates per page, picture card; spread last
 import eingaben from './eingaben.js';
 // Einzelideen Planen (996 Ideen 12, 13, 14): Verbindungen mit Bedeutung, Erinnerung nach Ereignis, Papierkorb; spread last
@@ -1204,6 +1205,7 @@ const ORDERED = [
   freunde,
   gruppenkarte,
   kettevoraus,
+  amvelo,
   eingaben,
   einzelplanen,
   ichideen,

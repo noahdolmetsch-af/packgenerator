@@ -204,7 +204,7 @@ export const fold = (s) => norm(s).replace(/ä/g, 'ae').replace(/ö/g, 'oe').rep
 export const COMMANDS = [
   { kind: 'weigh', say: ['wiegen', 'waegen', 'weigh', 'waage'], bike: 'none' },
   { kind: 'dayride', say: ['schnellstart', 'quick start', 'tagestour', 'day ride', 'dayride', 'ausfahrt'], bike: 'optional' },
-  { kind: 'chain', say: ['kette geoelt', 'kette gewachst', 'kette geschmiert', 'geoelt', 'gewachst', 'chain lubed', 'chain waxed', 'chain oiled', 'lubed', 'oiled', 'waxed'], bike: 'required' },
+  { kind: 'chain', say: ['kette geoelt', 'kette gewachst', 'kette geschmiert', 'kette oelen', 'kette', 'geoelt', 'gewachst', 'chain lubed', 'chain waxed', 'chain oiled', 'lubed', 'oiled', 'waxed'], bike: 'required' },
   { kind: 'sealant', say: ['dichtmilch', 'sealant'], bike: 'required' },
   { kind: 'wash', say: ['velo gewaschen', 'gewaschen', 'bike washed', 'washed'], bike: 'required' },
   { kind: 'km', say: ['km nachtragen', 'log km', 'kilometer'], bike: 'none' },
