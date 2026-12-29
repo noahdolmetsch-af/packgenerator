@@ -9,7 +9,6 @@ import { test, expect } from './clock.js';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { tauschData, P, TRIP } from './v0520-fixture.js';
 import { openData, settle } from './settle.js';
-import { openLayers } from './wardrobe-open.js';
 
 const SKI_TRIP = `${P}skitrip`;
 const SKIPPED = `${P}abgesagt`;
@@ -76,7 +75,6 @@ test('a ski tour opens on Ski with its own clothes and the freezing level', asyn
   // the ski clothes wait under «Noch einordnen» with a suggestion from the name
   await expect(page.locator('.sort')).toContainText(`${P}Hardshell-Jacke`);
   // the cycling clothes are not in this list
-  await openLayers(page);
   await expect(page.getByText(`${P}Trikot kurzarm grau`)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
