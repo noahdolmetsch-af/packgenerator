@@ -353,6 +353,12 @@
   .tchips.dur .tchip {
     padding: 0;
   }
+  /* very narrow phones (320 px): six chips would be under 44 px wide, so two rows of three */
+  @media (max-width: 359px) {
+    .tchips.dur {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
   .durhead {
     display: flex;
     align-items: baseline;
