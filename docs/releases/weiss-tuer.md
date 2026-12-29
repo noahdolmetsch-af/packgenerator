@@ -1,6 +1,6 @@
 # Was die App über dich gelernt hat, gleich vorn (Tür)
 
-PR #<Nummer> · 29.12.2026 · Auftrag: Noah «alle Ideen 1-9, 1a 2c 3c 4b 5c» (Thread «Tür «Was die App über dich weiss» bauen», Paket A, Idee 3)
+PR #2775 · 29.12.2026 · Auftrag: Noah «alle Ideen 1-9, 1a 2c 3c 4b 5c» (Thread «Tür «Was die App über dich weiss» bauen», Paket A, Idee 3)
 
 ## Was ist neu
 - Auswerten › Stand: Unter der Antwort des Tages steht die Karte «Was die App über dich weiss». Sie zeigt bis zu fünf gelernte Zeilen (was zu deinen besseren Tagen passt, was deine Fahrten zeigen, was dir Freude macht, was «Für heute» gelernt hat) und den Weg «Alle n Zeilen ansehen und beantworten» zur ganzen Seite. «Dein üblicher Bereich» fehlt in der Karte, weil «Dein Normal» direkt darunter steht.
