@@ -882,7 +882,7 @@
   // tiles leave it out while that place is on Heute. The minutes of the challenge «Draussen» stand in the line of the card «Für heute» (it shows under the same condition as
   // FuerHeute.svelte); the care points of the bikes stand in «Jetzt dran» (only a row of a bike that is due counts).
   const draussenInZeile = $derived(ready && !emptyDevice);
-  const careInJetzt = $derived(ready && !emptyDevice && onWall.has('important') && careRows.some((r) => String(r.key).startsWith('care:') && !isHidden(r, S[ROWS_KEY], today))); // reads careRows, not upRows: the tour card reads it too (no loop)
+  const careInJetzt = $derived(ready && !emptyDevice && onWall.has('important') && careRows.some((r) => /^(care|chain):/.test(String(r.key)) && !isHidden(r, S[ROWS_KEY], today))); // reads careRows, not upRows: the tour card reads it too (no loop)
   // the ready activities (meditation …) are written on the first start, as the tile «Im Flow» did before
   $effect(() => {
     if ($medQ) seedIfNeeded($medQ);
@@ -1035,7 +1035,7 @@
   });
   // «Tour nur einmal», step 3b (Noah 17.11.2026 «1-5a»): the big trip card is away while «My tour» says the same tour (one trip, no debrief question, no route profile)
   // Noah 30.11.2026 «2a» (Gesamttest: «die Tour zweimal»): one tour card on Heute also with several tours; the others are one quiet line in «Meine Tour»
-  const tripMerged = $derived(tourOnce && !!shown && shown.id === bildTrip?.id && !ask && !prof);
+  const tripMerged = $derived(tourOnce && !!shown && shown.id === bildTrip?.id && !ask); // the route's profile moved into «My tour» (closed line «See the route», Noah «2a» 29.12.2026); before, a tour with a route kept its second card
   const moreTours = $derived(Math.max(0, cardTrips.length - 1));
   // «Nachts ruhig» (Noah «1-5a» 05.12.2026, impeccable Heute, Frage 4a): from 22 to 5 o'clock the day card, «Weight this week?» and «Swim or sauna today?» wait for the morning;
   // at night «Heute abhaken», meditation and sleep stay (customising still shows them)

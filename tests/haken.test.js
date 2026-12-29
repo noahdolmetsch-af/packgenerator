@@ -72,7 +72,7 @@ describe('the block on the wall', () => {
     expect(ids(wallOf({ v: 23, tiles: [{ id: 'body', size: 'l' }, { id: 'week', size: 'l' }] }))).toEqual(['pins', 'body', 'week']); // «Favoriten» come once on top (v 24); «Heute abhaken» taken away by hand: stays away
     expect(ids(wallOf({ v: 24, tiles: [{ id: 'body', size: 'l' }, { id: 'week', size: 'l' }] }))).toEqual(['body', 'week']); // both taken away by hand: stay away
     expect(ids(wallOf({ v: 21, tiles: [{ id: 'body', size: 'l' }, { id: 'week', size: 'l' }] }))).toEqual(['haken', 'pins', 'body', 'week']);
-    expect(wallRecord([]).v).toBe(25);
+    expect(wallRecord([]).v).toBe(26);
   });
 });
 

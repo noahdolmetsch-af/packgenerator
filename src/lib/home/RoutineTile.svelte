@@ -43,11 +43,19 @@
   const sort = laterSort((x) => x.id, doneOf);
   const shown = $derived(sort.order(list));
   // «Already done · n» stands before the first done row once all done rows are together at the end
-  const rows = $derived.by(() => {
+  const all = $derived.by(() => {
     const i = shown.findIndex(doneOf);
     if (i < 0 || !shown.slice(i).every(doneOf)) return shown;
     return [...shown.slice(0, i), { id: '__done', sep: true }, ...shown.slice(i)];
   });
+  // «Ten open rings» (Heute-Test 29.12.2026): a long list shows its first rows and one line «5 more open · Show»; the done rows stay
+  let more = $state(false);
+  const OPEN_MAX = 8; // up to 8 open rows all show (the old look); more fold after SHOW_OPEN
+  const SHOW_OPEN = 5;
+  const openRows = $derived(all.filter((x) => !x.sep && !doneOf(x)));
+  const folded = $derived(!more && openRows.length > OPEN_MAX);
+  const rows = $derived(folded ? all.filter((x) => x.sep || doneOf(x) || openRows.indexOf(x) < SHOW_OPEN) : all);
+  const hiddenOpen = $derived(folded ? openRows.length - SHOW_OPEN : 0);
 
   // 5a: the item ticked last by hand asks once «Did it do you good?» (no answer is fine)
   let asked = $state(null);
@@ -125,6 +133,9 @@
       </li>
     {/each}
   </ul>
+  {#if folded}
+    <button type="button" class="rt-more" onclick={() => (more = true)} data-routine-more>{tn(hiddenOpen, 'One more open · Show', '{n} more open · Show')}<ChevronRight size={16} aria-hidden="true" /></button>
+  {/if}
   {#if askItem}
     <div class="rt-ask" role="group" aria-label={t('Did «{name}» do you good?', { name: itemName(askItem) })} data-routine-felt={askItem.id}>
       <span>{t('Did «{name}» do you good?', { name: itemName(askItem) })}</span>
@@ -180,6 +191,20 @@
   .rt-side {
     color: var(--ink-3);
     font-size: var(--fs-small);
+  }
+  .rt-more {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 4px;
+    min-height: var(--tap);
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: var(--fs-small);
+    cursor: pointer;
   }
   .rt-ring {
     flex: none;
