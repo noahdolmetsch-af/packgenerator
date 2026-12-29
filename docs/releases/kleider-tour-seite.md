@@ -1,6 +1,6 @@
 # Die Kleider-Seite einer Tour beginnt mit der Tour
 
-PR folgt · 29.12.2026 · Auftrag: Noah «1c 2a 3a 4a und alle Funde lösen» (Thread «Kleider packen mit impeccable testen»)
+PR 2767 · 29.12.2026 · Auftrag: Noah «1c 2a 3a 4a und alle Funde lösen» (Thread «Kleider packen mit impeccable testen»)
 
 ## Was ist neu
 - **Zeile «Auf dieser Tour»** (F2, Noah «2a»): unter dem Tourband steht «Auf dieser Tour: 24 Kleider · Zwiebel: passt» oder «· Lücke: Hände»; ein Tipp auf die Lücke zeigt nur diese Stelle (`Wardrobe.svelte`, `onionCheck`).
