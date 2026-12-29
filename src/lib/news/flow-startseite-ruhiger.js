@@ -6,9 +6,8 @@ export default {
     { text: 'The challenge card shows only the title, the minutes, the bar, «Tick off» and «+15 · +30 · +60»; the dots, «8 of 37 days reached» and the reminder sit behind one closed line «History and reminder»', go: { href: '#/flow', where: 'Tick off today › the challenge card.' } },
     { text: 'The number of the week stands once, in the card «This week»; a day with two ticks reads «Friends + 1»', go: { href: '#/flow', where: 'Tick off today › This week.' } },
     { text: '«How was it?» asks about the newest activity; the older ones stand as one line with their names', go: { href: '#/flow', where: 'Tick off today › «How was it?».' } },
-    { text: 'The window of a tile keeps its title and «Cancel» and «Tick off» in view on a phone; «Plan a ski tour» has its own name, the line «A little behind» has a clearer name, «On this page» knows «My week goals», the line «Tap ticks …» goes after the first tick', go: { href: '#/flow', where: 'Tick off today › «•••» on a tile.' } },
   ],
-  small: [],
+  small: [{ box: 'new', text: 'The window of a tile keeps its title and «Cancel» and «Tick off» in view on a phone; «Plan a ski tour» has its own name, the line «A little behind» has a clearer name, «On this page» knows «My week goals», the line «Tap ticks …» goes after the first tick' }],
   test: [
     'Open Tick off today: under the tiles the challenge card shows one closed line «History and reminder».',
     'Open the line: the dots, the days reached and the reminder are there.',
@@ -25,7 +24,6 @@ export default {
     '«How was it?» asks about the newest activity; the older ones stand as one line with their names': '«Wie war’s?» fragt nach der neusten Aktivität; die älteren stehen als eine Zeile mit ihren Namen',
     'Tick off today › «How was it?».': 'Heute abhaken › «Wie war’s?».',
     'The window of a tile keeps its title and «Cancel» and «Tick off» in view on a phone; «Plan a ski tour» has its own name, the line «A little behind» has a clearer name, «On this page» knows «My week goals», the line «Tap ticks …» goes after the first tick': 'Das Fenster einer Kachel zeigt am Handy Titel, «Abbrechen» und «Abhaken» immer; «Skitour planen» hat einen eigenen Namen, die Zeile «Etwas dahinter» heisst jetzt «Etwas im Rückstand», «Auf dieser Seite» kennt «Meine Wochenziele», und die Zeile «Tippen hakt ab …» verschwindet nach dem ersten Haken',
-    'Tick off today › «•••» on a tile.': 'Heute abhaken › «•••» an einer Kachel.',
     'Open Tick off today: under the tiles the challenge card shows one closed line «History and reminder».': 'Öffne Heute abhaken: Unter den Kacheln zeigt die Challenge-Karte eine geschlossene Zeile «Verlauf und Erinnerung».',
     'Open the line: the dots, the days reached and the reminder are there.': 'Öffne die Zeile: Die Punkte, die geschafften Tage und die Erinnerung sind da.',
     'On a phone tap «•••» on a tile: the title and «Tick off» stay in view.': 'Tippe am Handy bei einer Kachel auf «•••»: Der Titel und «Abhaken» bleiben im Bild.',
