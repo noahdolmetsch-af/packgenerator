@@ -19,9 +19,9 @@ async function seed(page, rows) {
   );
 }
 const tp = (id, day, mins, name) => ({ id, day, kind: 'bike', name, mins, zone: 2, src: 'tp', time: '07:30' });
-// «Eine Wochenansicht» (29.11.2026): the card «Diese Woche» says «Geplant 14 h 18  Ziel 15 h» (H:MM since Noah «2a» 04.12.2026)
+// «Eine Wochenansicht» (29.11.2026): the card «Diese Woche» says «Erledigt 0 min von 15 h Ziel», under it «Geplant 14 h 18» (H:MM since Noah «2a» 04.12.2026)
 const clock = (s) => { const h = /(\d+) h/.exec(s)?.[1] ?? 0; const m = /h (\d\d)/.exec(s)?.[1] ?? /(\d+) min/.exec(s)?.[1] ?? 0; return Number(h) + Number(m) / 60; };
-const hm = (txt) => { const m = /Ziel (\d+ h(?: \d\d)?|\d+ min)/.exec(txt); return m ? clock(m[1]) : null; };
+const hm = (txt) => { const m = /von (\d+ h(?: \d\d)?|\d+ min) Ziel/.exec(txt); return m ? clock(m[1]) : null; };
 const planned = (txt) => { const m = /^\s*(\d+ h(?: \d\d)?|\d+ min)/.exec(txt); return m ? clock(m[1]) : null; };
 
 test('Meine Woche: «geplant» counts the suggestions of the weekly plan, the weekly plan says «Diese Woche a von b»', async ({ page, context }) => {
@@ -41,7 +41,7 @@ test('Meine Woche: «geplant» counts the suggestions of the weekly plan, the we
   await page.goto('./#/flow/training');
   await ready(page);
   const line = page.locator('[data-ws-planned]');
-  await expect(line).toContainText('Ziel 15 h');
+  await expect(page.locator('[data-ws-done]')).toContainText('von 15 h Ziel');
   const own = planned(await line.innerText());
   expect(own).toBeGreaterThan(8);
   // a week with TrainingPeaks: it counts as well, the goal stays
@@ -49,10 +49,9 @@ test('Meine Woche: «geplant» counts the suggestions of the weekly plan, the we
   await page.reload();
   await ready(page);
   // after the reload the line first shows what is planned, the goal comes a moment later: wait for it, read the text once after
-  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 15 h');
-  const txt = await page.locator('[data-ws-planned]').innerText();
-  expect(hm(txt)).toBe(15);
-  expect(planned(txt)).toBeGreaterThan(own - 6);
+  await expect(page.locator('[data-ws-done]')).toContainText('von 15 h Ziel');
+  expect(hm(await page.locator('[data-ws-done]').innerText())).toBe(15);
+  expect(planned(await page.locator('[data-ws-planned]').innerText())).toBeGreaterThan(own - 6);
   await page.goto('./#/flow/wochenplan');
   await ready(page);
   await expect(page.locator('[data-goal="bikeOut"]')).toContainText('Diese Woche 0 von 1');
@@ -67,6 +66,6 @@ test('Meine Woche: «geplant» counts the suggestions of the weekly plan, the we
   await expect(page.locator('[data-goal="hockey"]')).toContainText('Diese Woche 2 aus dem Spielplan');
   await page.goto('./#/flow/training');
   await ready(page);
-  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 15 h');
+  await expect(page.locator('[data-ws-done]')).toContainText('von 15 h Ziel');
   expect(errors).toEqual([]);
 });
