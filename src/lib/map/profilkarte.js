@@ -143,3 +143,33 @@ export function rideMinutes(distKm, upM, pace = null) {
   const h = distKm / (pace?.kmh || SPEED_KMH) + Math.max(0, upM || 0) / (pace?.climbMh || CLIMB_MH);
   return Math.max(5, Math.round((h * 60) / 5) * 5);
 }
+
+/*
+ * «Untergrund» under the profile (Noah 29.12.2026 «3a»): the ground letters of a route (route/pois.js groundOf: one per 100 m of the line,
+ * s single trail, u gravel or path, p paved, - no way found) spread evenly over the profile's km, so they follow its zoom.
+ */
+/** The letters of the stretch vf..vt of a profile with total km (the whole string without a view). */
+export function groundIn(ground = '', total = 0, vf = 0, vt = total) {
+  const g = String(ground ?? '');
+  if (!g || !(total > 0)) return '';
+  const a = Math.max(0, Math.floor((vf / total) * g.length));
+  const b = Math.min(g.length, Math.max(a + 1, Math.ceil((vt / total) * g.length)));
+  return g.slice(a, b);
+}
+
+/** The runs of the same letter in km of the profile: [{ c, fromKm, toKm }], only those inside vf..vt. */
+export function groundRuns(ground = '', total = 0, vf = 0, vt = total) {
+  const g = String(ground ?? '');
+  if (!g || !(total > 0)) return [];
+  const per = total / g.length;
+  const out = [];
+  for (let i = 0; i < g.length; i++) {
+    const from = i * per;
+    const to = from + per;
+    if (to <= vf || from >= vt) continue;
+    const last = out.at(-1);
+    if (last && last.c === g[i] && Math.abs(last.toKm - from) < 1e-9) last.toKm = to;
+    else out.push({ c: g[i], fromKm: from, toKm: to });
+  }
+  return out;
+}

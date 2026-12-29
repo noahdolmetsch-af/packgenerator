@@ -28,7 +28,8 @@
    * Touch: one finger scrolls the page up and down (touch-action pan-y) and moves sideways; two fingers zoom.
    */
   import { Plus, Minus, Maximize2, ScanLine, Link2, Droplet, Wrench, Utensils, Coffee, ShoppingBasket } from '@lucide/svelte';
-  import { nearStop, kmPointsOf, spotAt, stretchOf, nextWater, rideMinutes } from './profilkarte.js';
+  import { nearStop, kmPointsOf, spotAt, stretchOf, nextWater, rideMinutes, groundIn, groundRuns } from './profilkarte.js';
+  import { groundParts } from '../vorschlaege/osmtour.js';
   import { dauer } from '../dauer.js';
   import MiniKarte from './MiniKarte.svelte';
   import { fineOf, slice, segments, heightAt, gradeAt, rangeOf, gainOf, nextTurn, niceTicks, minSpan, clampView, zoomView, panView, STEEPNESS } from './fineprofile.js';
@@ -64,6 +65,8 @@
     peek = null,
     pace = null,
     dry = null,
+    // «Untergrund» (Noah 29.12.2026 «3a»): the ground letters of the route (route/pois.js), a strip under the profile and a line with the shares
+    ground = null,
   } = $props();
 
   // «1 h 05» never breaks between its parts
@@ -164,6 +167,8 @@
   // Noah 29.12.2026 «5a»: a zoomed stretch also says its mean gradient and its riding time
   const meanGrade = $derived(v && f ? Math.round(((heightAt(f, vt) - heightAt(f, vf)) / (span * 1000)) * 1000) / 10 : null);
   const spanMin = $derived(v && pace ? rideMinutes(span, ud.up, pace) : null);
+  const gRuns = $derived(ground ? groundRuns(ground, total, vf, vt) : []);
+  const gParts = $derived(ground ? groundParts(groundIn(ground, total, vf, vt)) : null);
   const dryIn = $derived(dry && dry.toKm > vf && dry.fromKm < vt ? dry : null);
   const near = $derived(at && stops?.length ? nearStop(stops, at.km, Math.max(0.15, span * 0.012)) : null);
   $effect(() => {
@@ -385,11 +390,25 @@
         {#if curIn}<span class="ps-dot" style:left={pctX(at.km)} style:top={pctY(at.m)} aria-hidden="true"></span>{/if}
         {#if meIn}<span class="ps-dot ps-me" style:left={pctX(meKm)} style:top={pctY(heightAt(f, meKm))} aria-hidden="true" data-profile-me></span>{/if}
       </div>
+      {#if gRuns.length && gParts?.known}
+        <svg class="ps-ground" viewBox="0 0 {W} 1" preserveAspectRatio="none" aria-hidden="true" data-profile-ground>
+          {#each gRuns as r (r.fromKm)}<rect class="ps-g-{r.c === '-' ? 'x' : r.c}" x={x(r.fromKm)} y="0" width={Math.max(0.5, x(r.toKm) - x(r.fromKm))} height="1" />{/each}
+        </svg>
+      {/if}
       <div class="ps-km" aria-hidden="true">
         {#each kmTicks.ticks.filter((k) => (k - vf) / span < 0.9) as k (k)}<span style:left={pctX(k)}>{fmtTick(k)}</span>{/each}
         <span class="ps-unit">km</span>
       </div>
     </div>
+    {#if gRuns.length && gParts?.known}
+      <p class="ps-groundline" data-profile-groundline>
+        <span>{v ? t('Ground of this stretch:') : t('Ground:')}</span>
+        {#if gParts.paved}<span class="ps-gi"><i class="ps-g-p"></i>{t('{n} % paved|ground', { n: gParts.paved })}</span>{/if}
+        {#if gParts.unpaved}<span class="ps-gi"><i class="ps-g-u"></i>{t('{n} % gravel or path|ground', { n: gParts.unpaved })}</span>{/if}
+        {#if gParts.single}<span class="ps-gi"><i class="ps-g-s"></i>{t('{n} % single trail|ground', { n: gParts.single })}</span>{/if}
+        {#if gParts.known < 90}<span class="ps-gknown">{t('known for {n} % of the way|ground', { n: gParts.known })}</span>{/if}
+      </p>
+    {/if}
     <p class="ps-read" aria-live="polite" data-profile-read>
       {#if at}
         <b>{t('km {km}', { km: fmtKm(at.km) })}</b>
@@ -727,6 +746,53 @@
     margin: -8px 0 0 -8px;
     background: var(--l3);
     border-width: 3px;
+  }
+  .ps-ground {
+    grid-column: 2;
+    width: 100%;
+    height: 8px;
+    margin-top: 3px;
+    border-radius: 3px;
+    background: var(--line);
+  }
+  .ps-g-s {
+    fill: var(--ok);
+    background: var(--ok);
+  }
+  .ps-g-u {
+    fill: var(--warn);
+    background: var(--warn);
+  }
+  .ps-g-p {
+    fill: var(--ink-3);
+    background: var(--ink-3);
+  }
+  .ps-g-x {
+    fill: transparent;
+  }
+  .ps-groundline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 12px;
+    margin: 2px 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .ps-gi {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ps-gi i {
+    display: inline-block;
+    width: 12px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .ps-gknown {
+    color: var(--ink-3);
   }
   .ps-km {
     grid-column: 2;
