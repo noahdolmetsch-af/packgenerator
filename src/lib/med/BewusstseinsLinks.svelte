@@ -16,7 +16,8 @@
 
   // section: a title; the list then stands in its own section with a card (Hören › Exercises), and nothing is drawn when it is hidden
   // card: the card under the playlist on the meditation page (Noah 21.12.2026 «b»)
-  let { ids = [], restore = false, note = true, card = false, section = '', timer = null } = $props();
+  // flat: a part of the card «Klang und Audio» (Meditation page): no card of its own, a h3
+  let { ids = [], restore = false, note = true, card = false, section = '', timer = null, flat = false } = $props();
 
   const q = liveQuery(() => db.settings.bulkGet([BS_KEY]));
   const loaded = $derived(Array.isArray($q));
@@ -46,7 +47,7 @@
     </ul>
     {#if note}
       <p class="quiet">
-        {t('From the {name} of Robin Kaiser. Opens robinkaiser.eu in a new tab; the app loads nothing from it. Every video there has an audio version for a locked screen.', { name: BS_NAME })}
+        {#if card}{t('Opens robinkaiser.eu in a new tab.')}{:else}{t('From the {name} of Robin Kaiser. Opens robinkaiser.eu in a new tab; the app loads nothing from it. Every video there has an audio version for a locked screen.', { name: BS_NAME })}{/if}
         <button type="button" class="lk" onclick={hide} data-bs-hide>{t('Hide')}</button>
       </p>
     {/if}
@@ -55,8 +56,8 @@
 
 {#if loaded && !off}
   {#if card}
-    <section class="surf pad" aria-labelledby="m-bs" data-bs-card>
-      <h2 id="m-bs" class="h2">{BS_NAME}</h2>
+    <section class={flat ? 'flat' : 'surf pad'} aria-labelledby="m-bs" data-bs-card>
+      <svelte:element this={flat ? 'h3' : 'h2'} id="m-bs" class="h2">{BS_NAME}</svelte:element>
       {@render list()}
       {#if timer}
         <button type="button" class="btn go" onclick={startWith} data-bs-start><Play size={20} aria-hidden="true" />{t('Start with timer · {n} min', { n: timer.minutes })}</button>
@@ -145,6 +146,9 @@
   }
   .lk {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
     padding: 0;
     border: 0;
     background: none;
@@ -152,14 +156,5 @@
     font: inherit;
     text-decoration: underline;
     cursor: pointer;
-  }
-  .lk::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 100%;
-    height: var(--tap);
-    transform: translateY(-50%);
   }
 </style>

@@ -128,7 +128,7 @@ export const HINTS = {
       ['bell', 'Wandering thoughts', 'interval gongs bring you back'],
       ['chart', 'Looking back', 'week, month or year'],
     ],
-    jumps: [['Timer', 'm-timer'], ['Look back|page', 'm-review']],
+    jumps: [], // Impeccable Meditation 29.12.2026 «alle befunde bauen» (F2): the row «On this page» is gone; the look back stands right under the timer
   },
   past: {
     lead: ['Here are the trips you rode.', 'For the period you choose: how far, how high, how wet, and which still wait for a debrief.'],
