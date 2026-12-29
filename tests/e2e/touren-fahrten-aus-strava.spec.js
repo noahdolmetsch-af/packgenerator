@@ -75,9 +75,11 @@ const field = (r, f) => r.locator(`[data-field="${f}"] dd`);
 
 test('a) Touren › Fahrten: every Strava activity, a trip with a packing list is one row with its mark; Übersicht keeps those trips', async ({ page, context }, info) => {
   const { errors } = await start(page, context, info);
-  await expect(page.getByRole('heading', { level: 1, name: T('Weekly rides|tab') })).toBeVisible();
-  await expect(page.locator('[data-rides-intro]')).toHaveText(T('Everything you recorded with Strava. Your trips with a packing list are under Overview.'));
-  await expect(acts(page).getByRole('heading', { level: 2, name: T('All activities|rides') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: T('Strava rides|tab') })).toBeVisible();
+  // impeccable F1 (29.12.2026): no text and no second heading above the list; the sentence lives in the «?» window
+  await expect(page.locator('[data-rides-intro], [data-rides-page]')).toHaveCount(0);
+  await expect(acts(page).getByRole('heading', { level: 2 })).toHaveCount(0);
+  await expect(page.locator('[data-rides-upload]')).toHaveAttribute('href', '#/debrief/ride');
   await expect(page.locator('section[data-packmode], [data-packmode-open]')).toHaveCount(0);
   // 12 months: the six recent activities and the Herbsttour (its two rides as one row); the old one is out
   const ids = await acts(page).locator('[data-act-row]').evaluateAll((els) => els.map((e) => e.dataset.actRow));
@@ -90,7 +92,8 @@ test('a) Touren › Fahrten: every Strava activity, a trip with a packing list i
   await expect(herbst.locator('.ak')).toContainText('115');
   // the Strava type and the bike the ride ledger counted it for
   const one = row(page, `a:${A}1`);
-  await expect(one.locator('[data-type="Ride"]')).toHaveText(T('Strava type «{type}»', { type: 'Ride' }));
+  // impeccable F6 (29.12.2026): Strava's type in German words, not the code («Ride»)
+  await expect(one.locator('[data-type="Ride"]')).toHaveText(T('Ride'));
   await expect(one.locator(`[data-bike="${ROAD}"]`)).toHaveText('Rennrad Blau');
   await expect(one.locator('a.an')).toHaveAttribute('href', `#/tour/${encodeURIComponent(`a:${A}1`)}`); // Tour-Seite (Noah 19.10.2026 «1a»)
   await noSideways(page);
@@ -131,9 +134,9 @@ test('b) the values: 1a TSS only with a power meter, 2a zones in min and %, 3b o
   const ftp = ftpEstimate(all, D0);
   if (info.project.name === 'phone') {
     // 0.163.0 «Handy kurz» (answer 2b): on a phone the values are one grey line, the rest after a tap
-    await expect(pmRide.locator('[data-act-line]')).toHaveText(`${T('Duration|act')} 2 h 30 · ${T('Elapsed|col')} 00:02:45:00 · ${T('Ø speed')} 25.0 km/h · ${T('Ø HR')} 138 ${T('bpm')} · ${T('Max. HR')} 172 ${T('bpm')} · ${T('TSS')} ${powerLoad(all[0], ftp).load} · ${T('Ø power')} 182 W`);
+    await expect(pmRide.locator('[data-act-line]')).toHaveText(`${T('Duration|act')} 2 h 30 · ${T('Elapsed|col')} 2 h 45 · ${T('Ø speed')} 25.0 km/h · ${T('Ø HR')} 138 ${T('bpm')} · ${T('Max. HR')} 172 ${T('bpm')} · ${T('TSS')} ${powerLoad(all[0], ftp).load} · ${T('Ø power')} 182 W`);
     await expect(row(page, `a:${A}6`).locator('[data-act-line]')).toContainText(`${T('Ø power')} 150 W`);
-    await expect(row(page, `a:${A}5`).locator('[data-act-line]')).toHaveText(`${T('Duration|act')} 1 h · ${T('Elapsed|col')} 00:01:00:00 · ${T('Ø HR')} 92 ${T('bpm')} · ${T('Max. HR')} 120 ${T('bpm')}`);
+    await expect(row(page, `a:${A}5`).locator('[data-act-line]')).toHaveText(`${T('Duration|act')} 1 h · ${T('Elapsed|col')} 1 h · ${T('Ø HR')} 92 ${T('bpm')} · ${T('Max. HR')} 120 ${T('bpm')}`);
     await expect(page.locator('[data-act-values], [data-act-zones]')).toHaveCount(0);
     await noSideways(page);
     expect(errors).toEqual([]);
@@ -143,10 +146,10 @@ test('b) the values: 1a TSS only with a power meter, 2a zones in min and %, 3b o
   await expect(field(pmRide, 'w20')).toHaveText('236 W');
   await expect(field(pmRide, 'wmax')).toHaveText('640 W');
   await expect(field(pmRide, 'hf')).toHaveText(`138 ${T('bpm')}`);
-  // 1a: without a power meter «–» for TSS and max. power, Strava's estimated average stays
+  // 1a, changed on purpose (impeccable F4, Noah «alle befunde lösen» 29.12.2026): without a power meter TSS and max. power are not drawn («–» is gone), Strava's estimated average stays
   const gravel = row(page, `a:${A}6`);
-  await expect(field(gravel, 'tss')).toHaveText('–');
-  await expect(field(gravel, 'wmax')).toHaveText('–');
+  await expect(gravel.locator('[data-field="tss"]')).toHaveCount(0);
+  await expect(gravel.locator('[data-field="wmax"]')).toHaveCount(0);
   await expect(field(gravel, 'w')).toHaveText('150 W');
   // 2a: the zones as a bar and Z1–Z5 with minutes and percent; without the detail a quiet line
   const z = pmRide.locator('[data-act-zones]');
