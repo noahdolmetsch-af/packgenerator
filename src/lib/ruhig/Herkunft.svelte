@@ -12,7 +12,8 @@
   import { db } from '../db.js';
   import { historyQuery } from '../abdb.js';
   import { configOf } from '../abfragen.js';
-  import { seriesOf, insights, lastDays, ownNumberQuestions, WINDOW_DAYS, OWN_OFF_KEY } from '../erkenntnisse.js';
+  import { insights, lastDays, ownNumberQuestions, WINDOW_DAYS, OWN_OFF_KEY } from '../erkenntnisse.js';
+  import { seriesOf } from '../erkenntnisse/serie.js';
   import { loadDayData } from '../daydata.js';
   import { ownQuery, saveOwn, ownLabel } from '../map/ownpoints.js';
   import { formatWeight } from '../gear.js';
