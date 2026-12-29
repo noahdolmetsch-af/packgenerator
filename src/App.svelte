@@ -855,7 +855,8 @@ import { tripParam } from './lib/tripaddress.js';
     {#key hash}<LazyPage load={PAGES.Stops} />{/key}
   {:else if page === 'wetter'}
     <!-- Paket Y «Wetter-Kern» (Noah 20.10.2026): the weather for riding, best window, radar, webcams -->
-    <LazyPage load={PAGES.Wetter} />
+    <!-- Widersprüche-Jagd Runde 7: the part comes from the address (?tab=), so another address of the same page builds it afresh; the page never writes the address itself -->
+    {#key hash}<LazyPage load={PAGES.Wetter} />{/key}
   {:else if page === 'checks'}
     <!-- v0.111.0 (mockup V4): Ich › Checks pro Reiseart -->
     <LazyPage load={PAGES.Checks} />
@@ -985,7 +986,8 @@ import { tripParam } from './lib/tripaddress.js';
     {#key param}<LazyPage load={PAGES.Debrief} {param} {spot} />{/key}
   {:else if page === 'neuland'}
     <!-- «Neuland» (wish #1007 + #1006): Touren › Rückblick › Neuland; the page and its maps load on their own -->
-    <LazyPage load={PAGES.Neuland} />
+    <!-- Widersprüche-Jagd Runde 7: the collection comes from the address (?c=), so another address of the same page builds it afresh; the page never writes the address itself -->
+    {#key hash}<LazyPage load={PAGES.Neuland} />{/key}
   {:else if page === 'heatmap'}
     <!-- «Heatmap» (Noah 20.10.2026): all rides on one map, stronger where they overlap -->
     <LazyPage load={PAGES.Heatmap} />

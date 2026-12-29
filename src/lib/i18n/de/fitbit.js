@@ -17,7 +17,7 @@ export default {
   'Keeps the values of your watch. The app only reads them.': 'Speichert die Werte deiner Uhr. Die App liest sie nur.',
   'Fetches what is new when it opens. Stored only on your device.': 'Holt beim Öffnen, was neu ist. Gespeichert wird nur auf deinem Gerät.',
   'Duration, deep and REM sleep, falling asleep and waking up': 'Dauer, Tief- und REM-Schlaf, Einschlaf- und Aufwachzeit',
-  'every morning, beside your normal (30 days)': 'jeden Morgen, neben deinem Normal (30 Tage)',
+  'every morning, beside your normal (12 months)': 'jeden Morgen, neben deinem Normal (12 Monate)',
   'only from the watch, not twice with the phone': 'nur von der Uhr, nicht doppelt mit dem Handy',
   'per day and per week': 'pro Tag und pro Woche',
   'Fitbit days': 'Fitbit-Tage',
