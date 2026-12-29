@@ -278,7 +278,7 @@
   {:else}
     <div class="stand" data-fetch-state>
       <span>Strava <b>{ago(stravaAt)}</b> · Google Health <b>{ago(healthAt)}</b></span>
-      <button type="button" class="lk quiet" onclick={holen} disabled={busy} data-fetch-now><RefreshCw size={16} aria-hidden="true" /> {busy ? t('Fetching …') : t('Fetch now')}</button>
+      <button type="button" class="lk quiet" onclick={holen} disabled={busy} aria-label={busy ? t('Fetching …') : t('Fetch now')} data-fetch-now><RefreshCw size={16} aria-hidden="true" /> <span class="fl">{busy ? t('Fetching …') : t('Fetch now')}</span></button>
     </div>
 
     <TabellenLeiste bind:q bind:month {months} {monthName} placeholder={t('Search name, sport or note')} canFile={!!sorted.length} oncolumns={() => (colsOpen = true)} onfile={toFile} onfilter={() => (shown = PAGE)} />
@@ -372,6 +372,24 @@
     color: var(--ink);
     font: 500 var(--fs-small) / 1 var(--font-body);
     cursor: pointer;
+  }
+  /* Impeccable Training 29.12.2026 (F7): on a phone the status and the fetch stand in ONE row (the fetch is the round arrow) */
+  @media (max-width: 719px) {
+    .stand {
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    .lk.quiet {
+      position: relative;
+      flex: none;
+    }
+    .lk.quiet .fl {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
   .lk.quiet {
     min-height: var(--tap-sq);
