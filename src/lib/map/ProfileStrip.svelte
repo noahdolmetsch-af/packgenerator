@@ -66,6 +66,7 @@
     dry = null,
   } = $props();
 
+  const dryId = `ps-dry-${Math.random().toString(36).slice(2, 8)}`;
   const peekPts = $derived(peek?.line?.length > 1 ? kmPointsOf(peek.line, peek.km ?? null) : []);
   let mapSeen = $state(false);
   $effect(() => {
@@ -341,7 +342,11 @@
             <path class="ps-fill ps-{c.key}" d={c.d} vector-effect="non-scaling-stroke" />
           {/each}
           {#if fogY != null}<rect class="ps-fog" x="0" y={fogY} width={W} height={H - fogY} />{/if}
-          {#if dryIn}<rect class="ps-dry" x={x(dryIn.fromKm)} y={H - 7} width={Math.max(2, x(dryIn.toKm) - x(dryIn.fromKm))} height="7" data-profile-dry />{/if}
+          {#if dryIn}
+            <!-- striped, so it is not taken for a colour of the gradient (or of the ground strip below) -->
+            <defs><pattern id={dryId} width="10" height="7" patternUnits="userSpaceOnUse" patternTransform="skewX(-45)"><rect class="ps-dry-st" width="5" height="7" /></pattern></defs>
+            <rect class="ps-dry" x={x(dryIn.fromKm)} y={H - 7} width={Math.max(2, x(dryIn.toKm) - x(dryIn.fromKm))} height="7" fill="url(#{dryId})" data-profile-dry />
+          {/if}
           <path class="ps-ridge" d={ridge} vector-effect="non-scaling-stroke" />
           {#each snow as s, i (i)}
             {#if s.toKm > vf && s.fromKm < vt}<rect class="ps-snow" class:lies={s.state === 'lies'} x={x(s.fromKm)} y="0" width={Math.max(2, x(s.toKm) - x(s.fromKm))} height="7" />{/if}
@@ -623,9 +628,8 @@
     fill: var(--l3);
     opacity: 0.55;
   }
-  .ps-dry {
+  .ps-dry-st {
     fill: var(--warn);
-    opacity: 0.75;
   }
   .ps-snow.lies {
     opacity: 0.9;
@@ -774,6 +778,7 @@
     background: var(--l3);
   }
   .ps-k-dry {
-    background: var(--warn);
+    background: repeating-linear-gradient(135deg, var(--warn) 0 3px, transparent 3px 6px);
+    box-shadow: inset 0 0 0 1px var(--warn);
   }
 </style>
