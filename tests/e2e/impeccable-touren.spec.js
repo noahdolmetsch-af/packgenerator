@@ -1,7 +1,7 @@
 // Impeccable 18.10.2026, Gruppe 1 «Heute und Touren» (Noah «alle a-d umsetzen»), with the fictional Gesamttest data:
 // - Packen 1: with a block on the trip the card «Bausteine» is one line «Bausteine dabei: … · n weitere zur Wahl»
 //   with «Bausteine ändern»; the bags start on the first screen of a phone.
-// - Planen 1: under the step bar one core line («30 Teile in 5 Taschen · 4.5 kg mit Essen und Wasser · 7 Aufgaben
+// - Planen 1: under the step bar one core line («30 Teile · 4.5 kg mit Essen und Wasser · 7 Aufgaben
 //   offen») and the jump marks Packliste, Aufgaben, Strecke, Wetter; a tap goes there.
 // - Planen 2: «Bis zum Start» shows «2 überfällig» under the open box; a tap opens «Vor der Tour».
 // German UI, Europe/Zurich, service workers blocked.
@@ -71,7 +71,9 @@ test('Planen 1 + 2: the core line with jump marks under the step bar; overdue ta
   const main = page.locator('main');
   const core = main.locator('[data-core-line]');
   await expect(core).toBeVisible();
-  await expect(core).toContainText(/\d+ Teile: \d+ Tasche/); // UI-Test T7: places counted like the bike head
+  // Noah 29.12.2026: Packen counts only the contents; bags and bottle cages are counted on the bike's side
+  await expect(core).toContainText(/\d+ Teile/);
+  await expect(core).not.toContainText(/Tasche|Flaschenhalter/);
   await expect(core).toContainText(T('{kg} with food and water', { kg: '' }).trim());
   await expect(core).toContainText(/\d+ Aufgaben offen/);
   // right under the step bar, before the notice box

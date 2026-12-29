@@ -36,6 +36,7 @@
   import { formatWeight, isConsumable } from '../gear.js';
   import { readyDone, RAIN } from '../trips.js';
   import { t, tn, nameOf, locale } from '../i18n.svelte.js';
+  import { keyWords, bagKeys } from '../bikes/bagwords.js';
   import { phone } from '../media.svelte.js';
   import { localDay } from '../localday.js';
   import { swipeRight } from '../ui/swipe.js';
@@ -65,7 +66,7 @@
   const readyN = $derived(ready.filter((r) => readyDone(r, trip)).length);
   const readyAll = $derived(readyN === ready.length);
   const full = (s) => s.done === s.entries.length;
-  const bagsLeft = $derived(steps.filter((s) => !full(s)).length);
+  const bagsLeft = $derived(bagKeys(steps.filter((s) => !full(s)).map((s) => s.key)));
   const firstOpen = () => steps.find((s) => !full(s))?.key ?? READY;
   // The open bag: the first one that still has something to pack (a tap on another opens that one).
   let cur = $state(firstOpen());
@@ -291,7 +292,7 @@
     const r = openEl?.getBoundingClientRect?.();
     if (r && (r.top < 0 || r.top > innerHeight - 120)) openEl.scrollIntoView?.({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
-  const kicker = $derived(packed < total ? `${t('Packing day')} · ${tn(total - packed, '{n} item left', '{n} items left')} ${tn(bagsLeft, 'in {n} bag', 'in {n} bags')}` : `${t('Packing day')} · ${t('everything packed')}`);
+  const kicker = $derived(packed < total ? `${t('Packing day')} · ${tn(total - packed, '{n} item left', '{n} items left')}${bagsLeft.length ? ` ${t('in {words}', { words: keyWords(bagsLeft) })}` : ''}` : `${t('Packing day')} · ${t('everything packed')}`);
 
   // "Next: On the way" with something missing asks first (Noah: also works when something is missing).
   let askEl = $state();

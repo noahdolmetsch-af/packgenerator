@@ -27,7 +27,7 @@ export default {
   'No packing list with this bike yet. Plan a trip with it and the total shows here.': 'Noch keine Packliste mit diesem Velo. Plane eine Tour damit, dann steht hier das Gesamtgewicht.',
   // Taschen-Plan
   'Bag plan': 'Taschen-Plan',
-  'Bike with {n} bags': 'Velo mit {n} Taschen',
+  'Bike with {words}': 'Velo mit {words}',
   'kg front': 'kg vorne',
   'kg middle': 'kg Mitte',
   'kg rear': 'kg hinten',

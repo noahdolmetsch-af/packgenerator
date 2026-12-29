@@ -16,6 +16,7 @@
   import { db } from '../lib/db.js';
   import { doneBuzz } from '../lib/bedienung.svelte.js';
   import { t, tn, num, locale, nameOf } from '../lib/i18n.svelte.js';
+  import { keyWords, bagKeys } from '../lib/bikes/bagwords.js';
   import { tripStats, zoneName, RAIN } from '../lib/trips.js';
   import { hasBike, domainOf } from '../lib/domains.js';
   import { kindText } from '../lib/sports.js';
@@ -96,12 +97,13 @@
   const all = $derived(trip ? packedAll(trip) : false);
   const left = $derived(trip ? (trip.entries ?? []).filter((e) => !e.packed).length : 0);
   const until = $derived(trip?.startDate ? daysFrom(today, trip.startDate) : null);
-  const bags = $derived(stats ? stats.zones.filter((z) => z.entries.length) : []);
+  // Noah 29.12.2026: a bottle cage is no bag; «on you» and «mounted on the bike» are no bags either
+  const bags = $derived(stats ? bagKeys(stats.zones.filter((z) => z.entries.length).map((z) => z.key)) : []);
   const startText = $derived(until == null ? '' : until <= 0 ? t('Start today') : until === 1 ? t('Start tomorrow') : tn(until, 'Start in {n} day', 'Start in {n} days'));
   const wx = $derived(trip?.wx?.min != null && trip?.wx?.max != null ? `${trip.wx.min}–${trip.wx.max} °C, ${t(RAIN[trip.wx.rain ?? 'none'])}` : '');
   const eveDay = $derived(trip?.startDate ? (() => { const d = new Date(`${trip.startDate}T12:00:00`); d.setDate(d.getDate() - 1); return localDay(d); })() : null);
   // v0.105.0 P5 (T11): «11.1 kg in 5 Taschen», what is left to charge
-  const kgLine = $derived(stats && stats.gearG + stats.onMeG ? tn(bags.length, '{kg} kg in {n} bag', '{kg} kg in {n} bags', { kg: kg(stats.gearG + stats.onMeG) }) : '');
+  const kgLine = $derived(stats && stats.gearG + stats.onMeG ? (bags.length ? t('{kg} kg in {words}', { kg: kg(stats.gearG + stats.onMeG), words: keyWords(bags) }) : `${kg(stats.gearG + stats.onMeG)} kg`) : '');
   const charge = $derived(trip ? chargeList(trip, items) : []);
   const charged = $derived(trip ? chargeCount(trip, charge) : { done: 0, total: 0 });
   // Idee A2: when the evening-before check is opened on the evening before, the app notes the time
@@ -226,7 +228,7 @@
           <!-- U21a: the reminder the evening before, as a switch (on by default; Today shows it from 18:00) -->
           <li><label class="row"><span class="ic" aria-hidden="true"><Bell size={20} /></span><span class="bt"><b>{t('Reminder the evening before')}</b><small>{t('{day}, from 18:00 at the top of Today', { day: longDay(eveDay) })}</small></span><input type="checkbox" role="switch" checked={trip.remindEve !== false} onchange={(e) => setRemind(e.currentTarget.checked)} /></label></li>
         {/if}
-        <li><a class="row" href="#/pack?day" onclick={pick}><span class="ic" aria-hidden="true"><Briefcase size={20} /></span><span class="bt"><b>{t('See the packing list')}</b>{#if stats}<small class="num">{tn(bags.length, '{n} bag', '{n} bags')} · {tn(stats.count, '{n} item', '{n} items')}</small>{/if}</span><ChevronRight size={20} aria-hidden="true" /></a></li>
+        <li><a class="row" href="#/pack?day" onclick={pick}><span class="ic" aria-hidden="true"><Briefcase size={20} /></span><span class="bt"><b>{t('See the packing list')}</b>{#if stats}<small class="num">{#if bags.length}{keyWords(bags)}{' · '}{/if}{tn(stats.count, '{n} item', '{n} items')}</small>{/if}</span><ChevronRight size={20} aria-hidden="true" /></a></li>
       </ul>
       <!-- Idee A2: the offer to move the evening reminder to your usual time -->
       {#if until != null && until >= 0}<EveOffer />{/if}

@@ -22,6 +22,7 @@
    * free for the tile row of the SK round.
    */
   import { t, tn, num, nameOf, locale } from '../i18n.svelte.js';
+  import { keyWords, bagKeys } from '../bikes/bagwords.js';
   import ItemThumb from '../ui/ItemThumb.svelte';
   import { stravaName } from '../stravanames.js';
   import { formatWeight } from '../gear.js';
@@ -308,6 +309,8 @@
   /* ---------- SN2x: Gepäck und Velo ---------- */
   const packed = $derived(packedList(trip, items, containers, d.packed ?? null));
   const ptot = $derived(packedTotals(packed));
+  // Noah 29.12.2026: a bottle cage is no bag; the saved list says «1 bag, 2 bottle cages»
+  const pwords = $derived(bagKeys(packed.map((b) => b.slot)).length ? keyWords(bagKeys(packed.map((b) => b.slot))) : '');
   // «Teil per Foto» Paket 2: the tiny photo kept on the saved debrief; an older debrief has none, so the item's photo of today is shown
   const thumbOf = (x) => x.photo ?? byId[x.id]?.photo ?? '';
   const packedPhotos = $derived(packed.some((b) => b.items.some((x) => thumbOf(x))));
@@ -342,7 +345,7 @@
       : firstDot([row?.km != null ? `${n0(row.km)} km` : '', row?.gainM != null ? `${n0(row.gainM)} Hm` : '', row?.movingH ? rideTime(row.movingH) : '', trip.days > 1 ? tn(trip.days, '{n} day', '{n} days') : '', [line.length ? t('map') : '', tl.length ? t('timeline') : '', noteList.length ? tn(noteList.length, '{n} note', '{n} notes') : ''].filter(Boolean).join(', ')]),
     body: firstDot([values?.hrAvg != null ? t('Ø heart rate {n}', { n: num(values.hrAvg) }) : '', power ? (power.measured && power.np ? `NP ${num(power.np)} W` : t('Ø {w} W estimated', { w: num(power.avg) })) : '', effort != null ? `${t('Relative Effort')} ${num(effort)}` : '', load != null ? `${t('Load|power')} ${num(load)}` : '', dayMoods[0]?.c?.mood != null ? t('Mood {n} of 10', { n: dayMoods[0].c.mood }) : '']) || t('Heart rate and power · with Strava'),
     way: firstDot([d.weather ? choiceName('weather', d.weather, t) : '', rainText(row?.rain, trip.days) !== DASH ? rainText(row?.rain, trip.days) : '', d.amount ? `${t('Food and drink')}: ${choiceName('amount', d.amount, t)}` : '', eaten.used ? tn(eaten.n, 'Food: {used} of {n} item eaten', 'Food: {used} of {n} items eaten', { used: eaten.used }) : '']),
-    pack: day != null ? t('for the whole trip · «Whole trip» on top shows it') : firstDot([ptot.g ? (allG && Math.round(allG / 100) !== Math.round(ptot.g / 100) ? t('{w} in all, {b} of it in {n} bags', { w: kg(allG), b: kg(ptot.g), n: ptot.bags }) : tn(ptot.bags, '{w} in {n} bag', '{w} in {n} bags', { w: kg(ptot.g) })) : '', unused.length ? (counts?.unusedG > 0 ? tn(unused.length, '{n} item not used, {w} carried for nothing', '{n} items not used, {w} carried for nothing', { w: formatWeight(counts.unusedG) }) : tn(unused.length, '{n} item not used', '{n} items not used')) : '', d.missing?.length ? tn(d.missing.length, '{n} was missing', '{n} were missing') : '', left != null ? (left > 0 ? t('Chain: {km} km to waxing', { km: num(left) }) : t('Chain: waxing due')) : '']),
+    pack: day != null ? t('for the whole trip · «Whole trip» on top shows it') : firstDot([ptot.g ? (allG && Math.round(allG / 100) !== Math.round(ptot.g / 100) ? pwords ? t('{w} in all, {b} of it in {words}', { w: kg(allG), b: kg(ptot.g), words: pwords }) : t('{w} in all, {b} of it in the packing list', { w: kg(allG), b: kg(ptot.g) }) : pwords ? t('{w} in {words}', { w: kg(ptot.g), words: pwords }) : kg(ptot.g)) : '', unused.length ? (counts?.unusedG > 0 ? tn(unused.length, '{n} item not used, {w} carried for nothing', '{n} items not used, {w} carried for nothing', { w: formatWeight(counts.unusedG) }) : tn(unused.length, '{n} item not used', '{n} items not used')) : '', d.missing?.length ? tn(d.missing.length, '{n} was missing', '{n} were missing') : '', left != null ? (left > 0 ? t('Chain: {km} km to waxing', { km: num(left) }) : t('Chain: waxing due')) : '']),
     next: day != null ? t('for the whole trip') : firstDot([points.length ? tn(points.length, 'For next time {n} point', 'For next time {n} points') : '', row?.learnings.length ? tn(row.learnings.length, '{n} learning', '{n} learnings') : '', group ? (other ? t('Comparison in {group}: {trip}', { group: groupName(group), trip: other.title }) : t('Comparison in {group}', { group: groupName(group) })) : '']),
   });
   function groupName(g) {
@@ -789,7 +792,7 @@
           <!-- SN2x U5: the list as it was packed -->
           {#if packed.length}
             <section class="rv-sec" aria-labelledby="pk-h" data-packed>
-              <div class="rv-h"><div><h2 id="pk-h">{t('Packing list, as packed')}</h2><p class="rv-sub">{[tn(ptot.bags, '{n} bag', '{n} bags'), tn(ptot.n, '{n} item', '{n} items'), ptot.g ? kg(ptot.g) : ''].filter(Boolean).join(' · ')}</p></div><a class="rv-more" href="#/dabei/{encodeURIComponent(trip.id)}" data-dabei-link>{t('What was along')}</a></div>
+              <div class="rv-h"><div><h2 id="pk-h">{t('Packing list, as packed')}</h2><p class="rv-sub">{[pwords, tn(ptot.n, '{n} item', '{n} items'), ptot.g ? kg(ptot.g) : ''].filter(Boolean).join(' · ')}</p></div><a class="rv-more" href="#/dabei/{encodeURIComponent(trip.id)}" data-dabei-link>{t('What was along')}</a></div>
               <ul class="rv-box">
                 {#each packed as b (b.slot)}
                   <li><details class="pkb"><summary class="rv-row"><span class="rv-ic" aria-hidden="true"><Briefcase size={18} /></span><span class="rv-m"><span class="rv-t">{t(b.name)}</span><span class="rv-s">{b.items.map((x) => nameOf(x) + (x.qty > 1 ? ` × ${x.qty}` : '')).join(', ')}</span></span><span class="rv-v">{b.g != null ? kg(b.g) : DASH}</span><ChevronRight class="rv-chev" size={18} aria-hidden="true" /></summary>

@@ -17,6 +17,7 @@
   import { away } from '../ui/away.js';
   import { inView } from '../ui/inview.js';
   import { t, tn, num, dateOf } from '../i18n.svelte.js';
+  import { keyWords } from '../bikes/bagwords.js';
 
   let { trip, bike, trips = [], items = [], readonly = false, onbags = null } = $props();
 
@@ -30,10 +31,10 @@
   const nm = (s) => (s.std ? t('Standard|setup') : s.name);
   const kg = (g) => `${num(Math.round(g / 100) / 10)} kg`;
   function line(s) {
-    const n = Object.values(s.bags ?? {}).filter(Boolean).length;
+    const keys = Object.entries(s.bags ?? {}).filter(([, v]) => v).map(([k]) => k);
     const u = used[s.id];
     const moves = s.id === current?.id ? 0 : movesOf(trip, s);
-    return [tn(n, '{n} bag', '{n} bags'), u ? t('last {date}', { date: dateOf(u.last.startDate) }) : t('never used'), moves ? tn(moves, '{n} thing moves', '{n} things move') : ''].filter(Boolean).join(' · ');
+    return [keyWords(keys), u ? t('last {date}', { date: dateOf(u.last.startDate) }) : t('never used'), moves ? tn(moves, '{n} thing moves', '{n} things move') : ''].filter(Boolean).join(' · ');
   }
   let open = $state(false);
   let naming = $state(false);
