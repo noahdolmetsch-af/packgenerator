@@ -9,7 +9,7 @@ Auftrag: Noah «alle befunde lösen also» (29.12.2026), Funde aus dem Impeccabl
 - Training: Untertitel und Hilfe ohne «Pulszone»; kein Titelwechsel mehr (Brotkrume nur in der Liste).
 - Analysen: «2 von 9 offen», am Handy eine Sprungzeile zu jeder Analyse; die FTP-Karte erklärt den Unterschied zur eingestellten FTP; die Zonen-Legende nennt die Plan-Linie.
 - Zahlen: Stunden als «7 h 05» im Wochenplan und im Plan-Diagramm; ein abgelaufenes Ziel heisst «Beendetes Ziel: …».
-- Alle Aktivitäten am Handy: kurzer Untertitel, Abrufen-Knopf als Symbol.
+- Alle Aktivitäten am Handy: der Abrufen-Knopf ist ein Symbol (eine Zeile mit dem Stand). Der Untertitel bleibt ganz: die Suche nach «Puls» und der Link auf «Abgehakt» verlassen sich auf den Satz «Jede Einheit öffnen: Puls über die Zeit, Zonen, Strecke».
 - Wochenplan: `?view=std` wechselt die Ansicht auch ohne Neuladen; «Plan anpassen» heisst «Wochenplan anpassen».
 
 ## Was fällt weg oder rutscht tiefer

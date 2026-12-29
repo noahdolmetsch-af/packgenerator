@@ -32,6 +32,7 @@
   import { health, fetchNow as fetchHealth } from '../../lib/health/client.svelte.js';
   import { zones } from '../../lib/strava/zones.svelte.js';
   import { ownPulse, watchPulse } from '../../lib/flow/listpuls.js';
+  import { pulseOfTickRow, askableTickRow } from '../../lib/flow/tickpuls.js'; // «Puls zu jedem Haken» (Noah «1a 2a» 29.12.2026): a tick with a duration has the pulse of the watch too
   import { call } from '../../lib/health.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
   import { watchTitle } from '../../lib/flow/uhrkurve.js';
@@ -173,6 +174,27 @@
       })(),
     );
   });
+  // a ticked row (Meditation, Yoga, Sauna, Spaziergang …) with a duration: the pulse kept for it, else the newest few are asked once (flow/tickpuls.js)
+  const TICK_ASK_MAX = 6;
+  let tickTried = new Set();
+  let tickAsked = 0;
+  $effect(() => {
+    const todo = sorted.slice(0, shown).filter((a) => a.fromTick && !tickTried.has(a.id));
+    if (!todo.length) return;
+    for (const a of todo) tickTried.add(a.id);
+    untrack(() =>
+      (async () => {
+        for (const a of todo) {
+          let got = await pulseOfTickRow(db, a, { call, ask: false }).catch(() => null);
+          if (!got && tickAsked < TICK_ASK_MAX && (await askableTickRow(db, a).catch(() => false))) {
+            tickAsked++;
+            got = await pulseOfTickRow(db, a, { call, ask: true }).catch(() => null);
+          }
+          if (got) extra = { ...extra, [a.id]: got };
+        }
+      })(),
+    );
+  });
   const hrOf = (a) => a.hrAvg ?? pulse(a)?.avg ?? null;
 
   // one cell as text (the table, the cards and the open row use the same words)
@@ -298,7 +320,7 @@
 <div class="al" data-alle>
   <header class="ph">
     <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training', label: t('Training|tab') }]} here={t('Activities|page')} />
-    <PageHead title={t('Activities|page')} text={phone.matches ? t('Everything you did, newest first: Strava, your watch and what you ticked.') : `${t('Everything you did, newest first: Strava, your watch and what you ticked.')} ${t('Open any activity: heart rate over time, zones, route.')}`} />
+    <PageHead title={t('Activities|page')} text={`${t('Everything you did, newest first: Strava, your watch and what you ticked.')} ${t('Open any activity: heart rate over time, zones, route.')}`} />
   </header>
   <div class="vw"><TrainingTabs view="list" /></div>
 
@@ -407,7 +429,7 @@
     font: 500 var(--fs-small) / 1 var(--font-body);
     cursor: pointer;
   }
-  /* Impeccable Training 29.12.2026 (F7): on a phone the status and the fetch stand in ONE row (the fetch is the round arrow), the subtitle is one sentence */
+  /* Impeccable Training 29.12.2026 (F7): on a phone the status and the fetch stand in ONE row (the fetch is the round arrow) */
   @media (max-width: 719px) {
     .stand {
       flex-wrap: nowrap;
