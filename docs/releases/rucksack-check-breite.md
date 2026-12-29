@@ -1,6 +1,6 @@
 # Rucksack-Check: alle Karten gleich breit
 
-PR #<Nummer> · 29.12.2026 · Auftrag: Reparatur aus dem Impeccable-Test «Skitouren» (Noah 29.12.2026 «impeccable test für #/ski und alles was dazugehört», Thread «Skitouren-Bereich mit impeccable testen»; Reparaturen laufen ohne Frage, Regel 3)
+PR #2745 · 29.12.2026 · Auftrag: Reparatur aus dem Impeccable-Test «Skitouren» (Noah 29.12.2026 «impeccable test für #/ski und alles was dazugehört», Thread «Skitouren-Bereich mit impeccable testen»; Reparaturen laufen ohne Frage, Regel 3)
 
 ## Was ist neu
 - Am Handy sind die fünf Gruppenkarten des Rucksack-Checks alle so breit wie die Seite. Vorher schrumpften sie auf ihre längste Zeile (mit Noahs Backup 263 bis 358 px statt überall 358 px), wenn die Teilenamen kurz waren.
