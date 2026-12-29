@@ -1151,6 +1151,19 @@
     return () => delete document.documentElement.dataset.today;
   });
 
+  // «Puls zu jedem Haken» (Noah «1a 2a» 29.12.2026): once Heute is quiet, the pulse of the watch is fetched for the ticks of the last days that miss it (the meditation
+  // sessions too), at most every 10 minutes and only when the watch gave data lately. Nothing on this page waits for it and nothing shows here: the pulse stands on the
+  // pages of the ticks and in the list «Alle Aktivitäten».
+  $effect(() => {
+    if (!loaded) return;
+    const id = setTimeout(() => {
+      Promise.all([import('../lib/flow/tickpuls.js'), import('../lib/health.js')])
+        .then(([m, h]) => m.autoRunQuiet(db, { call: h.call, today }))
+        .catch(() => {});
+    }, 4000);
+    return () => clearTimeout(id);
+  });
+
   // Heute in Bausteine (Noah 29.11.2026 «a»): the shared state the blocks in lib/home/heute/bausteine read (getters, read-only)
   const heuteState = {
     get today() { return today; },
