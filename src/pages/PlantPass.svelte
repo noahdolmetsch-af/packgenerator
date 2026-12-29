@@ -11,6 +11,7 @@
   import { t } from '../lib/i18n.svelte.js';
   import Crumbs from '../lib/ui/Crumbs.svelte';
   import PageHead from '../lib/ui/PageHead.svelte';
+  import Empty from '../lib/ui/Empty.svelte';
   import PassSheet from '../lib/merken/PassSheet.svelte';
   import KindSheet from '../lib/merken/KindSheet.svelte';
   import { askDelete, deleteWithUndo } from '../lib/ui/ask.js';
@@ -59,8 +60,7 @@
   <PageHead title={t('Plant passport')} text={t('Your own observations of the real spot of each plant: sun, wind, soil and photos. A move stays in the history.')} />
 
   {#if $q && !plants.length}
-    <p class="rh-empty">{t('No plant yet. Add the first one and note its spot.')}</p>
-    <p><button type="button" class="btn hi" data-plant-add onclick={() => (addSheet = true)}><Sprout size={16} aria-hidden="true" />{t('Add a plant')}</button></p>
+    <Empty size="klein" text={t('No plant yet. Add the first one and note its spot.')} action={{ label: t('New plant'), onclick: () => (addSheet = true) }} />
   {/if}
 
   <ul class="rh-cards">

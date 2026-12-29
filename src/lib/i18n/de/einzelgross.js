@@ -32,7 +32,7 @@ export default {
   'Plant passport': 'Pflanzenpass',
   'Your own observations of the real spot of each plant: sun, wind, soil and photos. A move stays in the history.': 'Deine eigenen Beobachtungen am echten Standort jeder Pflanze: Sonne, Wind, Erde und Fotos. Ein Umzug bleibt im Verlauf.',
   'No plant yet. Add the first one and note its spot.': 'Noch keine Pflanze. Füge die erste hinzu und halte ihren Platz fest.',
-  'Add a plant': 'Pflanze hinzufügen',
+  'New plant': 'Neue Pflanze',
   Observation: 'Beobachtung',
   Moved: 'Umgezogen',
   'Places so far': 'Bisherige Plätze',

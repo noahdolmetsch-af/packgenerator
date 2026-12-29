@@ -3,7 +3,7 @@
 Auftrag: Noah «1-5a» 29.12.2026 18:38 (Thread «Wenig geprüfte Bereiche mit impeccable testen»), nach dem Impeccable-Test der wenig geprüften Bereiche (Bericht `/mnt/project-files/notes/impeccable-wenig-geprueft-2026-12-29/bericht.md`). Alle fünf Funde in **einem** PR, weil dieser Thread nur einen Zweig hat.
 
 ## Was ist neu
-- Der leere Pflanzenpass (`#/calendar/pflanzen`) hat statt des Satzes «unter Kalender › Merken › Pflanze» den Knopf **«Pflanze hinzufügen»**; er öffnet dasselbe Fenster «Pflanze» wie in Merken (`PlantPass.svelte`, `KindSheet`), mit «Gespeichert» und Rückgängig.
+- Der leere Pflanzenpass (`#/calendar/pflanzen`) hat statt des Satzes «unter Kalender › Merken › Pflanze» den Knopf **«Neue Pflanze»**; er öffnet dasselbe Fenster «Pflanze» wie in Merken (`PlantPass.svelte`, `KindSheet`), mit «Gespeichert» und Rückgängig.
 - Der Satz «Dieses Gerät braucht einmal den App-Schlüssel. Er kommt mit der Strava-Anmeldung» steht auf drei Seiten (Mail, Trello in Termine und Aufgaben, Termine). Jede sagt jetzt in ihren Worten, wofür das Freischalten ist, dass es über eine Strava-Anmeldung geht und was man antippt.
 - Die Warnkarte «Backup fehlt / fällig» in Ich › Daten und Backup (`DataPanel.svelte`) hat **einen** Hauptknopf «Backup speichern» und «Einzelheiten». «Backup prüfen», sein Erklärsatz und das Ergebnis stehen jetzt in der Karte «Backup-Datei» neben «Backup importieren».
 - Solange die Warnung steht, ist «Backup speichern» in der Karte «Backup-Datei» ein einfacher Knopf; ohne Warnung bleibt er dort der Hauptknopf.
@@ -40,7 +40,7 @@ Auftrag: Noah «1-5a» 29.12.2026 18:38 (Thread «Wenig geprüfte Bereiche mit i
 - Nichts betroffen.
 
 ## Prüfschritte (nach dem Merge auf der echten Seite)
-1. Pflanzenpass ohne Pflanze öffnen: «Pflanze hinzufügen» antippen, Namen eingeben, speichern; die Pflanze erscheint und «Gespeichert» bietet Rückgängig.
+1. Pflanzenpass ohne Pflanze öffnen: «Neue Pflanze» antippen, Namen eingeben, speichern; die Pflanze erscheint und «Gespeichert» bietet Rückgängig.
 2. Ich › Mail auf einem nicht freigeschalteten Gerät: der Text nennt die Strava-Anmeldung und den Knopf «Gerät freischalten (einmal)».
 3. Ich › Daten und Backup ohne Backup öffnen: die rote Warnkarte hat «Backup speichern» und «Einzelheiten»; darunter in «Backup-Datei» steht «Backup prüfen».
 4. «Backup prüfen» antippen und eine Backup-Datei wählen: das Ergebnis steht in der Karte «Backup-Datei».
