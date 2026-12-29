@@ -90,9 +90,10 @@ test('something else needs words and shows in bike.jobs', async ({ page, context
 
 test('the search: kette shows the bikes, the one ridden last on top, a tap enters it', async ({ page, context }, info) => {
   await openHome(page, context, info);
-  await page.getByRole('button', { name: /Suche/ }).first().click().catch(() => {});
-  await page.evaluate(() => window.dispatchEvent(new Event('pg:search')));
-  const input = page.getByRole('searchbox').or(page.getByRole('combobox')).first();
+  const glass = page.getByRole('button', { name: 'Alles durchsuchen' });
+  if (await glass.first().isVisible()) await glass.first().click();
+  else await page.evaluate(() => window.dispatchEvent(new Event('pg:search')));
+  const input = page.locator('input[type=search]:visible').first();
   await input.fill('kette');
   const rows = page.getByText(/: Kette geölt$/);
   await expect(rows.first()).toContainText('Scale'); // the bike the trips of the fixture ride, ridden last
