@@ -493,7 +493,7 @@ const ANALYSIS_PAGES = {
   form: { label: 'Form|tab', href: '#/flow/form', match: (h) => /^#\/flow\/form(\/|\?|$)/.test(h) },
   body: { label: 'Body values', href: '#/flow/stats/hr', match: (h) => /^#\/flow\/stats(\/|\?|$)/.test(h) },
   // Gesamttest 20.10.2026 B3: the Strava activities, tab «Fahrten»; same address
-  rides: { label: 'Weekly rides|tab', href: RIDES_HREF, match: (h) => isRidesHash(h) },
+  rides: { label: 'Strava rides|tab', href: RIDES_HREF, match: (h) => isRidesHash(h) },
   // S5: «Haken ausgewertet» moved into the Sports year; what stays here are the answers of the check questions with a number
   ticks: { label: 'Answers evaluated|tab', href: '#/flow/auswertung?what=answers', match: (h) => /^#\/flow\/auswertung(\/|\?|$)/.test(h) },
   // UI-Ziele #6: the answers of «Wi gaht's?» with the history, what does you good and the weight
