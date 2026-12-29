@@ -63,6 +63,12 @@
 
   // Noah 26.11.2026: two views of one plan, «Week» (the suggestion of this and next week) and «Standard week» (your normal week with fixed places and wishes)
   let view = $state(typeof location !== 'undefined' && /[?&]view=std(\b|$)/.test(location.hash) ? 'std' : 'week');
+  // Impeccable Training 29.12.2026: a link to this page from this page («?view=std» while «Goal and units» stands) changes the view, not only a fresh load
+  $effect(() => {
+    const follow = () => (/[?&]view=std(\b|$)/.test(location.hash) ? (view = 'std') : /^#\/flow\/wochenplan\/?$/.test(location.hash) ? (view = 'week') : null);
+    window.addEventListener('hashchange', follow);
+    return () => window.removeEventListener('hashchange', follow);
+  });
   const viewOptions = $derived([
     { key: 'week', name: t('Goal and units') },
     { key: 'std', name: t('Standard week') },
@@ -219,7 +225,7 @@
   const tpNameOf = (id) => (week.tp ?? []).find((x) => x.id === id)?.name || (week.team ?? []).find((x) => x.id === id)?.name || (String(id).startsWith('team:') ? nameOf('hockey') : t('TrainingPeaks'));
   const noteText = (n) => {
     const key = n.own ? `${n.key}-own` : n.key;
-    return NOTE_TEXT[key] ? t(NOTE_TEXT[key], { day: n.d == null ? '' : dayName(n.d), h: num(n.hours ?? 0), m: num(Math.round(overMins(n, allMins, goalNow * 60) / 6) / 10), n: n.n ?? 0, type: n.type ? nameOf(n.type) : '' }) : '';
+    return NOTE_TEXT[key] ? t(NOTE_TEXT[key], { day: n.d == null ? '' : dayName(n.d), h: num(n.hours ?? 0), m: dauer(overMins(n, allMins, goalNow * 60)), n: n.n ?? 0, type: n.type ? nameOf(n.type) : '' }) : '';
   };
   const warnText = (w) =>
     t(WARN_TEXT[w.key] ?? WARN_TEXT['no-room'], {
@@ -279,7 +285,7 @@
 
 <div class="wp" data-wochenplan>
   <header class="ph">
-    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training', label: t('Training') }]} here={t('Adjust the plan')} />
+    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training', label: t('Training') }]} here={t('Weekly plan')} />
     <PageHead title={t('Weekly plan')} text={t('Set your hours per week. The app suggests units and places them in the week. Everything can be changed.')} />
   </header>
 

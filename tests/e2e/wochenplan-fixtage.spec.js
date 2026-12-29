@@ -97,7 +97,7 @@ test('Wochenplan: move a unit, the week plans anew, Undo and «Back to the sugge
   await openMenu(page, 'tennis@1');
   await page.locator('[data-wp-unmove="tennis@1"]').click();
   await expect(dayRow(page, 1, '2026-11-09').locator('[data-unit="tennis@1"]')).toBeVisible();
-  await expect(row().locator('.sub')).toContainText(T('fixed'));
+  await expect(row().locator('.sub')).toContainText(T('Fixed slot'));
   expect(errors).toEqual([]);
 });
 
