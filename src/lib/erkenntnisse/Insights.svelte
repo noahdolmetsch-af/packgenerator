@@ -20,7 +20,7 @@
   import Sicherheit from '../flow/form/Sicherheit.svelte';
   import { keepDayWeather, loadDayData } from '../daydata.js';
   import { configOf } from '../abfragen.js';
-  import { sentenceOf, xText, leverLine, tipOf, cap, SHORT, rangeText, valOf } from './words.js';
+  import { sentenceOf, xText, leverLine, tipOf, cap, SHORT, rangeText, valOf, askOfLever } from './words.js';
   import { bestBand, newThisWeek } from './muster.js';
   import Muster from './Muster.svelte';
   import { counterDays } from '../ruhig/herkunft.js';
@@ -28,8 +28,9 @@
   import { countedActs } from './aktiv.js';
   import { actName } from '../flow/ui.svelte.js';
   import MitOhne from './MitOhne.svelte';
-  import { settingQ, readSetting, saveSetting } from '../ruhig/store.js';
-  import { EXP_KEY, expsOf, expState, newExp } from '../ruhig/versuche.js';
+  import { settingQ } from '../ruhig/store.js';
+  import { EXP_KEY, expsOf, expState } from '../ruhig/versuche.js';
+  import { startLeverTry } from '../weiss/hebeltest.js';
   import { lastDoneTry } from '../ruhig/nachpruefung.js';
   import VersuchErgebnis from '../ruhig/VersuchErgebnis.svelte';
   import { HOME_PLACE } from '../know.js';
@@ -109,16 +110,13 @@
 
   /** The tries that run or wait (Eigene Experimente): a lever only starts one when none with the same question is open. */
   const exps = $derived(expsOf($expQ));
-  const askOf = (x) => t('What changes with «{x}»: {y}?', { x: xText(t, v, ownName, x.x, x.cut), y: `${t(SHORT[x.y])}${x.lag ? ` · ${t('the day after')}` : ''}` });
+  const askOf = (x) => askOfLever(t, v, ownName, x);
   const openTry = (x) => exps.find((e) => e.q === askOf(x) && ['soon', 'running', 'review'].includes(expState(e, today)));
   let startedId = $state('');
   /** «Test 14 days»: a try with an end in Eigene Experimente, measured by the value of y (the look back compares the 14 days with the 14 before). */
   async function startTry(x) {
     if (openTry(x)) return;
-    const e = newExp({ q: askOf(x), change: t('Aim for: {x}', { x: xText(t, v, ownName, x.x, x.cut) }), from: today, days: 14, metric: expMetricOf(x.y) });
-    if (!e) return;
-    await saveSetting(EXP_KEY, [...expsOf(await readSetting(EXP_KEY)), e]);
-    startedId = x.id;
+    if (await startLeverTry({ q: askOf(x), change: t('Aim for: {x}', { x: xText(t, v, ownName, x.x, x.cut) }), today, metric: expMetricOf(x.y) })) startedId = x.id;
   }
 </script>
 

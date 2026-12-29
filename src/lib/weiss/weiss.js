@@ -47,6 +47,7 @@ export function usualLines(table, today, t, num = (n) => String(n)) {
 export function leverLines(levers, t, v, ownName = () => '') {
   return (levers ?? []).map((x) => ({
     id: leverId(x),
+    lever: x, // the row (Lern-Journal: the try for it and how long it holds)
     group: 'levers',
     text: leverLine(t, v, ownName, x),
     source: t('From {n} days of your answers, Fitbit, Strava and outdoor minutes. Only what goes together, never a cause.', { n: x.n }),
