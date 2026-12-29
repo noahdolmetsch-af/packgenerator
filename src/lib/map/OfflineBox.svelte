@@ -208,7 +208,7 @@
             <div class="om-main">
               <b>{s.name}</b>
               <small>
-                {#if theTrip && s.tripId !== theTrip}{t('For another tour')} · {/if}
+                {#if theTrip && s.tripId !== theTrip}{t('For another tour')}{' '}·{' '}{/if}
                 {#if present.has(s.id)}
                   {t('{size} · {date} · {km} km each side', { size: fmtBytes(s.bytes), date: dateOf(s.createdAt), km: s.bufferKm })}
                 {:else}
