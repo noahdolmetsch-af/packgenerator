@@ -1,6 +1,6 @@
 # Kleider auf der Packliste: Linie statt Rahmen, weniger Scheindoppelte
 
-PR folgt · 29.12.2026 · Auftrag: Noah «3a 4a und alle Funde lösen» (Thread «Kleider packen mit impeccable testen»)
+PR 2771 · 29.12.2026 · Auftrag: Noah «3a 4a und alle Funde lösen» (Thread «Kleider packen mit impeccable testen»)
 
 ## Was ist neu
 - **Linie statt Rahmen** (F4, Noah «3a»): der Bereich der Tour steht als dünne Linie unter der Temperaturleiste (mindestens 12 px breit); oben in «Am Körper» steht «Linie: diese Tour» (`TempBar.svelte`, `WornCard.svelte`).
