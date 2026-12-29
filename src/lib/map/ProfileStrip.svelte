@@ -752,7 +752,7 @@
     width: 100%;
     height: 8px;
     margin-top: 3px;
-    border-radius: 3px;
+    border-radius: 2px;
     background: var(--line);
   }
   .ps-g-s {
