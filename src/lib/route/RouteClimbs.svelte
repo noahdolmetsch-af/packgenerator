@@ -122,6 +122,70 @@
       document.getElementById(`rcl-card-${trip.id}-${c.n}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
   });
+  /* ---------- «Anstiege zum Wischen» on the phone (Noah 29.12.2026 «4a», like komoot) ----------
+   * A row of small cards under the profile: «Ganze Strecke», then every climb in the order of the route. The card in the middle is the
+   * chosen one: the profile zooms to it and the map above follows (onstretch, oncursor). Hidden on a wide screen, where the list sits beside. */
+  let swiper = $state();
+  let swipeKey = $state('whole');
+  function choose(key) {
+    if (key === swipeKey) return;
+    swipeKey = key;
+    const c = climbs.find((x) => x.key === key);
+    if (!c) {
+      view = null;
+      cursorKm = null;
+      return;
+    }
+    view = viewFor(c, total);
+    cursorKm = c.maxAt;
+  }
+  $effect(() => {
+    const el = swiper;
+    climbs; // new cards (another minimum) are watched too
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    // the card that fills most of the row wins (a card is 80 % of the row, so only one can be ≥ 60 % in view)
+    const io = new IntersectionObserver(
+      (list) => {
+        for (const e of list) if (e.isIntersecting && e.intersectionRatio >= 0.6) untrack(() => choose(e.target.dataset.swipeKey));
+      },
+      { root: el, threshold: [0.6] },
+    );
+    for (const card of el.querySelectorAll('[data-swipe-key]')) io.observe(card);
+    return () => io.disconnect();
+  });
+  // a climb opened in the list or on the map: the row moves to its card (without a jump of the page)
+  $effect(() => {
+    const key = open;
+    const el = untrack(() => swiper);
+    if (!key || !el) return;
+    untrack(() => {
+      swipeKey = key;
+      const card = el.querySelector(`[data-swipe-key="${key}"]`);
+      // at once, not smooth: a smooth run over other cards would zoom the profile to each of them on the way
+      if (card) el.scrollTo({ left: card.offsetLeft - (el.clientWidth - card.clientWidth) / 2 });
+    });
+  });
+  // «Ganze Strecke» of the profile (or the map): the row goes back to its first card
+  $effect(() => {
+    if (view) return;
+    untrack(() => {
+      if (swipeKey === 'whole') return;
+      swipeKey = 'whole';
+      swiper?.scrollTo({ left: 0 });
+    });
+  });
+  async function swipeTap(key) {
+    const el = swiper?.querySelector(`[data-swipe-key="${key}"]`);
+    if (key !== swipeKey && el) return swiper.scrollTo({ left: el.offsetLeft - (swiper.clientWidth - el.clientWidth) / 2, behavior: 'smooth' });
+    const c = climbs.find((x) => x.key === key);
+    if (!c) return;
+    // the chosen card again: its whole card opens in the list below
+    if (!shown.includes(c)) all = true;
+    open = c.key;
+    await tick();
+    document.getElementById(`rcl-card-${trip.id}-${c.n}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
   async function showInProfile(c) {
     view = viewFor(c, total);
     cursorKm = c.maxAt;
@@ -168,6 +232,22 @@
     <div class="rcl-strip" bind:this={strip}>
       <h3 class="rcl-h">{t('Elevation profile')}</h3>
       <ProfileStrip profile={route.profile ?? []} fine={route.profileFine ?? null} bind:view bind:cursorKm withMap={!!oncursor} fog={fogBand} marks={climbs.map((c) => ({ km: c.fromKm }))} {stops} {onstop} {peek} {pace} {dry} {ground} />
+      {#if climbs.length}
+        <div class="rcl-swipe" bind:this={swiper} role="group" aria-label={t('Climbs to swipe through')} data-climb-swipe>
+          <button type="button" class="rcl-sw" class:on={swipeKey === 'whole'} data-swipe-key="whole" onclick={() => swipeTap('whole')}>
+            <b>{t('Whole route')}</b>
+            <small>{t('{km} km · {m} m up', { km: num(Number(route.km) || total, 1), m: num(Number(route.gainM) || 0) })}</small>
+            <small>{tn(climbs.length, '{n} climb: swipe', '{n} climbs: swipe')}</small>
+          </button>
+          {#each climbs as c (c.key)}
+            <button type="button" class="rcl-sw" class:on={swipeKey === c.key} data-swipe-key={c.key} data-climb-swipe-card={c.n} onclick={() => swipeTap(c.key)}>
+              <b><span class="rcl-tick" style:background={colourOf(c.avg)} aria-hidden="true"></span>{t('Climb {n}', { n: c.n })} · {t('km {a}–{b}', { a: num(c.fromKm, 1), b: num(c.toKm, 1) })}</b>
+              <small>{t('{m} m up · {l} km · {avg} % average, {max} % at most', { m: num(c.gain), l: num(c.lengthKm, 1), avg: num(c.avg, 1), max: num(c.max, 1) })}</small>
+              <small>{levelName(c.level)}{#if climbMinutes(c.climbH)}{' · '}{t('about {t}', { t: hoursText(climbMinutes(c.climbH)) })}{/if}</small>
+            </button>
+          {/each}
+        </div>
+      {/if}
     </div>
 
     <section class="rcl-list" aria-labelledby="rcl-h-{trip.id}">
@@ -298,6 +378,54 @@
     display: grid;
     gap: 8px;
     min-width: 0;
+  }
+  /* «Anstiege zum Wischen»: only on the phone; the next card peeks in at the edge */
+  .rcl-swipe {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    .rcl-swipe {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding: 2px 10% 4px;
+      margin: 0 -2px;
+    }
+    .rcl-swipe::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  .rcl-sw {
+    flex: 0 0 80%;
+    scroll-snap-align: center;
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    min-height: var(--row);
+    padding: 8px 12px;
+    text-align: left;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+  .rcl-sw.on {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .rcl-sw b {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-small);
+  }
+  .rcl-sw small {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
   }
   .rcl-h {
     margin: 0;

@@ -22,4 +22,9 @@ export default {
   '{n} % gravel or path|ground': '{n} % Schotter oder Weg',
   '{n} % single trail|ground': '{n} % Singletrail',
   'known for {n} % of the way|ground': 'bekannt für {n} % der Strecke',
+  // Noah 29.12.2026 «4a»: Anstiege zum Wischen am Handy
+  'Climbs to swipe through': 'Anstiege zum Durchwischen',
+  '{km} km · {m} m up': '{km} km · {m} Hm',
+  '{n} climb: swipe': '{n} Anstieg: wischen',
+  '{n} climbs: swipe': '{n} Anstiege: wischen',
 };
