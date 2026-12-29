@@ -17,7 +17,7 @@ export default {
     },
   ],
   test: [
-    'Open the weather page, then open the address «#/wetter?tab=radar» (for example from the search): the part «Radar and cameras» opens.',
+    'Open the weather page, then tap the first point of this news: the part «Radar and cameras» opens, although the weather page was already open.',
     'Open Ich › Fitbit: under «Welche Werte» the line for resting pulse says «neben deinem Normal (12 Monate)».',
   ],
   since: [],
@@ -27,7 +27,7 @@ export default {
     'On the weather page a link to «Radar and cameras» or «Plan» opens that part, also when the weather page is already open': 'Auf der Wetterseite öffnet ein Link zu «Radar und Kameras» oder «Planen» diesen Teil, auch wenn die Wetterseite schon offen ist',
     'On New ground a link to a collection (passes, lakes, towers) opens it, also when New ground is already open': 'Auf Neuland öffnet ein Link zu einer Sammlung (Pässe, Seen, Türme) diese Sammlung, auch wenn Neuland schon offen ist',
     'The Fitbit page says «your normal (12 months)», as everywhere else; it said 30 days': 'Die Fitbit-Seite sagt «dein Normal (12 Monate)», wie überall sonst; vorher stand dort 30 Tage',
-    'Open the weather page, then open the address «#/wetter?tab=radar» (for example from the search): the part «Radar and cameras» opens.': 'Öffne die Wetterseite und dann die Adresse «#/wetter?tab=radar» (zum Beispiel aus der Suche): Der Teil «Radar und Kameras» öffnet sich.',
+    'Open the weather page, then tap the first point of this news: the part «Radar and cameras» opens, although the weather page was already open.': 'Öffne die Wetterseite und tippe dann auf den ersten Punkt dieser Neuigkeit: Der Teil «Radar und Kameras» öffnet sich, obwohl die Wetterseite schon offen war.',
     'Open Ich › Fitbit: under «Welche Werte» the line for resting pulse says «neben deinem Normal (12 Monate)».': 'Öffne Ich › Fitbit: Unter «Welche Werte» steht bei Ruhepuls «neben deinem Normal (12 Monate)».',
   },
 };
