@@ -141,7 +141,7 @@ export const putAnswer = (row) => saveAnswers([row]);
 export const deleteAnswer = (id) => db.abAnswers.delete(id);
 
 /** The whole history (AB4): the answers, the old daily checks and the rides from Strava, newest first. */
-async function historyRows() {
+export async function historyRows() {
   const [answers, checks, pool, cfg, acts] = await Promise.all([
     db.abAnswers.toArray(),
     db.flowChecks.toArray(),
