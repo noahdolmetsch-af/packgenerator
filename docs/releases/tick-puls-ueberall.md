@@ -1,6 +1,6 @@
 # Der Puls deiner Uhr zu jedem Haken
 
-PR #<Nummer> · 29.12.2026 · Auftrag: Noah «1a 2a» (Thread «Detaillierten Pulsverlauf überall zeigen»)
+PR #2743 · 29.12.2026 · Auftrag: Noah «1a 2a» (Thread «Detaillierten Pulsverlauf überall zeigen»)
 
 ## Was ist neu
 - Die Seite «Geschafft» einer abgehakten Aktivität mit Dauer zeigt den Puls der Uhr: Ø, höchster, tiefster Wert, am Ende, und den Verlauf als Linie zum Antippen. Eine Meditation vom Timer zeigt dort ihre volle Pulskarte (Tiefpunkt, Zeit im Tief, Einordnung).
