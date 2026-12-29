@@ -168,6 +168,7 @@ export const GERAET_DATEIEN = {
   'pages/analyse/Muster.svelte': 'ansicht',
   'pages/analyse/Vergleiche.svelte': 'ansicht',
   'pages/analyse/Zusammenhang.svelte': 'ansicht',
+  'pages/flow/AlleAktivitaeten.svelte': 'ansicht', // the filter, the search and the order of the list of activities: only this tab, until you close it (the tab's own small storage), so a row you open and come back keeps them (Noah «3a» 29.12.2026)
   'pages/flow/Gipfelbuch.svelte': 'ansicht', // the view of the summit book you chose last (Album, List, Collections)
   'start.js': 'gemerkt',
 };
