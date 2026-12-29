@@ -337,7 +337,7 @@
     cursor: pointer;
     color: var(--ink-2);
     text-decoration: underline;
-    font-size: 0.8125rem;
+    font-size: var(--fs-small);
   }
   .ps-more[open] summary {
     display: none;
