@@ -332,7 +332,10 @@
     margin: 0;
   }
   .ps-more summary {
-    display: inline;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-sq);
+    min-width: var(--tap-sq);
     padding: 0;
     cursor: pointer;
     color: var(--ink-2);
