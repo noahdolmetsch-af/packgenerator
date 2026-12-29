@@ -1,6 +1,6 @@
 # Der Haken-Verlauf ist leichter zu erreichen
 
-PR (Nummer folgt) · 29.12.2026 · Auftrag: Noah «alle Funde» (Thread «Wochenblick-Verlauf mit impeccable testen»), mit den ★-Antworten 1a 2a 3a 4a
+PR #2773 · 29.12.2026 · Auftrag: Noah «alle Funde» (Thread «Wochenblick-Verlauf mit impeccable testen»), mit den ★-Antworten 1a 2a 3a 4a
 
 ## Was ist neu
 - **F1** Auf Auswerten › Wochenblick steht die Karte «Haken-Verlauf» bei «Mehr» und «Alles» als erste Karte von «Mehr dazu», gleich unter den fünf Zahlen. Vorher stand sie hinter rund zwanzig Karten (auf dem Handy bei 85 % einer 15 000 Pixel langen Seite).
