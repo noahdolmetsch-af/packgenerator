@@ -1,6 +1,6 @@
 # Hält es noch? Das Lern-Journal
 
-PR #<Nummer> · 29.12.2026 · Auftrag: Noah «alle Ideen 1-9, 5c» (Thread «Tür «Was die App über dich weiss» bauen», Paket A, Idee 9)
+PR #2778 · 29.12.2026 · Auftrag: Noah «alle Ideen 1-9, 5c» (Thread «Tür «Was die App über dich weiss» bauen», Paket A, Idee 9)
 
 ## Was ist neu
 - Ich › Was die App weiss: Unter jedem Hebel von «Was zu deinen besseren Tagen passt» steht, wie lange er sich zeigt («Zeigt sich seit mindestens 3 Monaten», 2 Monaten, einem Monat, oder «erst seit den letzten Wochen»). Gerechnet wird dieselbe Auswertung noch einmal für den Stand vor 30, 60 und 90 Tagen, es wird nichts gespeichert (`src/lib/weiss/journal.js`).
