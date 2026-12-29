@@ -66,6 +66,14 @@
     dry = null,
   } = $props();
 
+  // «1 h 05» never breaks between its parts
+  const keep = (text) => String(text).replace(/ /g, '\u00a0');
+  // the next fountain: metres up only when it climbs there (≥ 10 m), the time only with a pace (Noah 29.12.2026 «1a»)
+  const waterText = (w) => {
+    const vars = { d: fmtKm(w.d), up: num(w.up), t: w.min ? keep(dauer(w.min)) : '' };
+    if (w.up >= 10) return w.min ? t('next fountain in {d} km · +{up} m · about {t}', vars) : t('next fountain in {d} km · +{up} m', vars);
+    return w.min ? t('next fountain in {d} km · about {t}', vars) : t('next fountain in {d} km', vars);
+  };
   const dryId = `ps-dry-${Math.random().toString(36).slice(2, 8)}`;
   const peekPts = $derived(peek?.line?.length > 1 ? kmPointsOf(peek.line, peek.km ?? null) : []);
   let mapSeen = $state(false);
@@ -299,7 +307,7 @@
       <span>↑ {num(ud.up)} m · ↓ {num(ud.down)} m</span>
       {#if rg}<span>{t('lowest {lo} m, highest {hi} m', { lo: num(rg.lo), hi: num(rg.hi) })}</span>{/if}
       {#if meanGrade != null}<span data-profile-mean>{t('mean {g} %', { g: (meanGrade > 0 ? '+' : '') + meanGrade.toLocaleString(locale()) })}</span>{/if}
-      {#if spanMin}<span data-profile-spantime>{t('about {t} riding', { t: dauer(spanMin) })}</span>{/if}
+      {#if spanMin}<span data-profile-spantime>{t('about {t} riding', { t: keep(dauer(spanMin)) })}</span>{/if}
     </p>
     {#if selecting}<p class="ps-hint" role="status">{t('Drag over the stretch you want to see larger.')}</p>{/if}
     <div class="ps-plot">
@@ -390,7 +398,7 @@
         {#if turn}<span data-profile-turn>{turn.kind === 'summit' ? t('summit in {d} km ({m} m)', { d: fmtKm(turn.distKm), m: num(turn.m) }) : t('valley in {d} km ({m} m)', { d: fmtKm(turn.distKm), m: num(turn.m) })}</span>{/if}
         {#if eta}<span>{t('there {when}', { when: when(eta) })}</span>{/if}
         {#if near}<span class="ps-stopname" data-profile-stopname>{near.label}</span>{/if}
-        {#if water && water.d >= 0.1 && near?.kind !== 'water'}<span class="ps-water" data-profile-nextwater>{water.min ? t('next fountain in {d} km · +{up} m · about {t}', { d: fmtKm(water.d), up: num(water.up), t: dauer(water.min) }) : t('next fountain in {d} km · +{up} m', { d: fmtKm(water.d), up: num(water.up) })}</span>{/if}
+        {#if water && water.d >= 0.1 && near?.kind !== 'water'}<span class="ps-water" data-profile-nextwater>{waterText(water)}</span>{/if}
       {:else}
         {withMap ? t('Tap or drag on the profile: the map shows the place.') : t('Tap or drag on the profile: you see the height and the gradient there.')}
       {/if}

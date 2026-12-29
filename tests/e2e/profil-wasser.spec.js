@@ -39,14 +39,14 @@ test('the profile names the next fountain, the longest stretch without one and t
   await expect(rc.locator('[data-rp-dry]')).toHaveText(/^Längste Strecke ohne bekannten Brunnen: km 2\d bis 62 \(4\d km\)\.$/);
   await expect(rc.locator('[data-route-climbs] [data-profile-dry]')).toHaveCount(1);
 
-  // 1a: the cursor near the start: the next fountain at about km 10, with metres up and the riding time (the tour's pace)
+  // 1a: the cursor near the start: the next fountain at about km 10, with the riding time (the tour's pace); metres up only when it climbs
   const box = rc.locator('[data-route-climbs] [data-profile-box]');
   await box.scrollIntoViewIfNeeded();
   const b = await box.boundingBox();
   const x = b.x + b.width * (3 / km);
   if (phone(info)) await page.touchscreen.tap(x, b.y + b.height / 2);
   else await page.mouse.move(x, b.y + b.height / 2);
-  await expect(rc.locator('[data-profile-nextwater]')).toHaveText(/^nächster Brunnen in \d+(\.\d)? km · \+\d+ m · ca\. \d+ min$/);
+  await expect(rc.locator('[data-profile-nextwater]')).toHaveText(/^nächster Brunnen in \d+(\.\d)? km( · \+\d+ m)? · ca\. \d+\smin$/);
 
   // 5a: zoomed in, the stretch line says its mean gradient and its riding time
   await rc.locator('[data-route-climbs] [data-profile-zoomin]').click();

@@ -11,6 +11,8 @@ export default {
   'about {t} riding': 'ca. {t} Fahrzeit',
   'next fountain in {d} km · +{up} m · about {t}': 'nächster Brunnen in {d} km · +{up} m · ca. {t}',
   'next fountain in {d} km · +{up} m': 'nächster Brunnen in {d} km · +{up} m',
+  'next fountain in {d} km · about {t}': 'nächster Brunnen in {d} km · ca. {t}',
+  'next fountain in {d} km': 'nächster Brunnen in {d} km',
   'longest stretch without a known fountain': 'längste Strecke ohne bekannten Brunnen',
   'Longest stretch without a known fountain: km {a} to {b} ({d} km).': 'Längste Strecke ohne bekannten Brunnen: km {a} bis {b} ({d} km).',
 };
