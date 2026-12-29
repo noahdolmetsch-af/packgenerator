@@ -10,7 +10,7 @@
   import { pinLabel } from './quicklinks.js';
   import { t, num } from '../i18n.svelte.js';
 
-  let { top = [], byUse = false, live = null, go } = $props();
+  let { top = [], byUse = false, live = null, go, nameOf = (p) => pinLabel(p, t) } = $props();
 </script>
 
 {#if top.length}
@@ -22,7 +22,7 @@
         <li>
           <button type="button" class="ft-tile" onclick={() => go(pin)} data-fav-tile={pin.feature || pin.href}>
             <span class="ft-ic" aria-hidden="true"><PlaceIcon place={a.icon} size={20} /></span>
-            <b>{pinLabel(pin, t)}</b>
+            <b>{nameOf(pin)}</b>
             <small>{pin.note || liveLine(pin, live, t, num) || t(a.label)}</small>
           </button>
         </li>

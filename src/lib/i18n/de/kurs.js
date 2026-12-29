@@ -1,7 +1,7 @@
 // «Auf Kurs?» (Noah 29.11.2026, «1-5a», «2b», «4b»): die ruhige Zeile unter den Zielen
 export default {
   'On course': 'Auf Kurs',
-  'A little behind': 'Etwas dahinter',
+  'A little behind': 'Etwas im Rückstand',
   Done: 'Geschafft',
   'Today is reached.': 'Heute ist geschafft.',
   '{n} min are still missing today. The day counts if you get there.': 'Heute fehlen noch {n} min. Der Tag zählt, wenn du sie schaffst.',

@@ -38,7 +38,9 @@ export default {
   // T8 «Wetter und Tipps aus einer Vorhersage»
   'weather not loaded right now': 'Wetter gerade nicht geladen',
   // T9 «Verbindungen zeigen überall denselben Zustand»
-  'This device needs the app key once. It comes with the Strava login; after that Google and Trello work here too.': 'Dieses Gerät braucht einmal den App-Schlüssel. Er kommt mit der Strava-Anmeldung; danach gehen hier auch Google und Trello.',
+  'To read your Gmail, unlock this device once. That works through a Strava login: tap the button, sign in there and come back. After that Google and Trello work here too.': 'Um deine Mails zu lesen, schalte dieses Gerät einmal frei. Das geht über eine Strava-Anmeldung: Tippe auf den Knopf, melde dich dort an und komm zurück. Danach gehen hier auch Google und Trello.',
+  'To see your calendar and tasks here, unlock this device once. That works through a Strava login: tap the button, sign in there and come back. After that Mail and Trello work here too.': 'Um deine Termine und Aufgaben hier zu sehen, schalte dieses Gerät einmal frei. Das geht über eine Strava-Anmeldung: Tippe auf den Knopf, melde dich dort an und komm zurück. Danach gehen hier auch Mail und Trello.',
+  'To use Trello here, unlock this device once. That works through a Strava login: tap the button, sign in there and come back. After that Google and Mail work here too.': 'Um Trello hier zu nutzen, schalte dieses Gerät einmal frei. Das geht über eine Strava-Anmeldung: Tippe auf den Knopf, melde dich dort an und komm zurück. Danach gehen hier auch Google und Mail.',
   'Unlock this device (once)': 'Gerät freischalten (einmal)',
   'To fetch, this device needs the app key once (the same server key as Strava).': 'Zum Holen braucht dieses Gerät einmal den App-Schlüssel (derselbe Server-Schlüssel wie bei Strava).',
   'Unlock this device ›': 'Gerät freischalten ›',

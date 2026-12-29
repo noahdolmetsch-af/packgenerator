@@ -61,3 +61,62 @@ export function topPins(s, u, day, n = TOP_N) {
   if (ranked.length >= Math.min(TOP_MIN_USED, s.pins.length) && ranked.length > 0) return { byUse: true, top: ranked.slice(0, n).map((x) => ({ pin: x.pin, days: x.days })) };
   return { byUse: false, top: scored.slice(0, n).map((x) => ({ pin: x.pin, days: x.days })) };
 }
+
+/**
+ * «Favoriten aufräumen» (Noah «alle Befunde lösen» 29.12.2026, Fund F1): the tiles «Often used» only stand above the list when they say something the list does not.
+ * «Lately pinned» is the list order itself (the same six names, once as tiles and once as the first rows), and so are tiles that hold every favourite or
+ * the first six in the same order. They show when the use re-ordered a list that is longer than the tiles.
+ */
+export function showTop(s, { byUse, top }) {
+  if (!byUse || !top.length || s.pins.length <= top.length) return false;
+  return top.some((x, i) => x.pin.id !== s.pins[i]?.id);
+}
+
+/** «Favoriten aufräumen» (F2): on a phone a long list shows this many favourites first, the rest behind «Show all {n}». */
+export const PHONE_ROWS = 10;
+/** A list of at most this many rows is shown whole (hiding two rows behind a button would be silly). */
+export const PHONE_FREE = 12;
+/** How many rows of a list of `n` a phone shows at first (`all`: the person asked for all of them). */
+export const phoneRows = (n, all = false) => (all || n <= PHONE_FREE ? n : PHONE_ROWS);
+
+const VIEW_WORD = { list: 'List|view', table: 'Table|view', week: 'Week|view', month: 'Month|view', year: 'Year|view', map: 'Map|view', cal: 'Calendar|view', calendar: 'Calendar|view' };
+/** The word of the view in the address of a favourite («#/flow/training?view=list» → the word for «list»), '' when the address has no view. */
+function viewWord(p, tr) {
+  const href = p.feature ? featureHref(FEATURE[p.feature]) : p.href;
+  const q = typeof href === 'string' ? href.split('?')[1] : '';
+  if (!q) return '';
+  const v = new URLSearchParams(q).get('view');
+  if (!v) return tr('View with its filter');
+  return VIEW_WORD[v] ? tr(VIEW_WORD[v]) : tr('View with its filter');
+}
+
+/**
+ * «Favoriten aufräumen» (F3): favourites that wear the SAME name (two views of «Training», two kinds of «Tour suggestions») get a short word behind the name,
+ * so a tile, a row or a line in the sidebar tells them apart: «Training · List». The word is the view of the address, else the last part of the place
+ * («Ski tours»), else «Page». A name you typed yourself is left alone (you chose it). Returns Map(pin id → the name to show).
+ * `label` is the translated name of a pin (quicklinks.js pinLabel), `place` its place line (place.js pinPlace).
+ * `viaPlace`: for the rows of the list, which show the place under the name; favourites with different places keep their plain name there.
+ */
+export function shownNames(pins, label, place, tr = (x) => x, { viaPlace = false } = {}) {
+  const by = new Map();
+  for (const p of pins) {
+    const k = label(p).trim().toLocaleLowerCase();
+    by.set(k, [...(by.get(k) ?? []), p]);
+  }
+  const out = new Map();
+  for (const p of pins) out.set(p.id, label(p));
+  for (const group of by.values()) {
+    if (group.length < 2) continue;
+    // a row shows its place under the name: when the places already tell the favourites apart, the name stays as it is
+    if (viaPlace && new Set(group.map((p) => String(place(p) ?? ''))).size === group.length) continue;
+    const last = (p) => String(place(p) ?? '').split('›').pop().trim();
+    const tries = [(p) => viewWord(p, tr) || tr('Page|quick'), last, (p) => `${place(p)}`];
+    const pick = tries.find((f) => new Set(group.map(f)).size === group.length);
+    for (const p of group) {
+      if (p.name || !pick) continue;
+      const w = pick(p);
+      if (w && w.toLocaleLowerCase() !== label(p).trim().toLocaleLowerCase()) out.set(p.id, `${label(p)} · ${w}`);
+    }
+  }
+  return out;
+}

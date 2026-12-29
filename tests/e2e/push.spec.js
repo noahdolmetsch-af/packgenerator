@@ -112,6 +112,7 @@ test('the copy button puts the tick address on the clipboard, with this device�
   await page.goto('./#/me/push');
   await settle(page);
   const box = page.locator('[data-push-cron]');
+  await box.locator('[data-push-cron-setup] > summary').click(); // the setup sits in a fold «Set up once» (Impeccable 29.12.2026)
   await expect(box.getByRole('heading', { name: T('Wake-up call for the server') })).toBeVisible();
   await box.getByRole('button', { name: T('Copy the address for cron-job.org') }).click();
   await expect(box.getByRole('status')).toHaveText(T('Address copied. In cron-job.org, paste it as the URL.'));
@@ -124,6 +125,7 @@ test('without a device key the copy button says what to do first', async ({ page
   await page.goto('./#/me/push');
   await settle(page);
   const box = page.locator('[data-push-cron]');
+  await box.locator('[data-push-cron-setup] > summary').click(); // the setup sits in a fold «Set up once» (Impeccable 29.12.2026)
   await box.getByRole('button', { name: T('Copy the address for cron-job.org') }).click();
   await expect(box.getByRole('alert')).toHaveText(T('First connect Strava on this device.'));
 });
@@ -187,6 +189,7 @@ test('the wake-up call box has its steps in a closed fold «Step by step»', asy
   await page.goto('./#/me/push');
   await settle(page);
   const box = page.locator('[data-push-cron]');
+  await box.locator('[data-push-cron-setup] > summary').click(); // the setup sits in a fold «Set up once» (Impeccable 29.12.2026)
   await expect(box).toContainText(T('The reminders only come on time if someone wakes the server every 2 minutes. The free service cron-job.org does that. You set it up once, then you have nothing more to do.'));
   const fold = box.locator('[data-push-cron-steps]');
   await expect(fold.locator('summary')).toHaveText(T('Step by step'));
