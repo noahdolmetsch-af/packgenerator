@@ -256,6 +256,47 @@ test('the page of a Garmin ride shows the watch next to it; a ride of another de
   expect(errors).toEqual([]);
 });
 
+// Noah 29.12.2026 «1a 2a»: a ride with a 20-minute stop of the timer keeps its chest strap on the page of the ride; the card compares with the watch's own workout,
+// not with the Strava ride that Google Health holds as a workout too, and counts the watch's pulse only for the minutes the Garmin ran
+test('a ride with a stop keeps the Garmin pulse; the card compares with the own recording of the watch for the ride minutes only', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page, context);
+  // 79 minutes, the recorder stood still from minute 45 to 65 (20 minutes); a pulse of about 100 while it ran (fictional)
+  const curve = Array.from({ length: 160 }, (_, i) => [i * 0.5, 96 + Math.round(10 * Math.sin(i / 4))]).filter((p) => p[0] <= 44.5 || p[0] >= 65);
+  const hist = {};
+  for (const [, b] of curve) hist[b] = (hist[b] ?? 0) + 30;
+  const ride = {
+    id: '8030', name: 'Beispiel-Mittagsfahrt', type: 'EMountainBikeRide', kind: 'bike', day: day(-1), time: '09:20', km: 13, hm: 257, movingS: 3475, elapsedS: 4774,
+    hrAvg: 101, hrMax: 131, hist, curve, device: 'Garmin Edge 540', detail: `${day(-1)}T12:00:00.000Z`, dv: 99, pauses: { n: 1, secs: 1200, list: [] },
+  };
+  await put(page, ride);
+  // Google Health: the watch's own workout and the Strava ride seen again (same start minute, as long as the moving time)
+  await putTable(page, 'healthDays', {
+    date: day(-1),
+    exercises: [
+      { type: 'OUTDOOR_BIKE', name: 'Radfahren im Freien', start: '09:15', end: '10:07', min: 52, hr: 111 },
+      { type: 'BIKING', name: 'Radfahren', start: '09:20', end: '10:18', min: 57, hr: 94 },
+    ],
+  });
+  // the kept pulse curve of the own workout: 110 for 51 minutes (the ride’s timer ran until minute 44.5, the watch started 5 minutes earlier), then the resting pulse of the stop
+  const wcurve = Array.from({ length: 150 }, (_, i) => [Math.round(i * 4) / 10, i * 0.4 < 51 ? 110 : 70]);
+  await putTable(page, 'meta', { key: `watch.curve.${day(-1)}|09:15|OUTDOOR_BIKE`, curve: wcurve, stepS: 24, avg: 104, max: 118, n: 150, tailS: 180, endMin: 52, at: new Date().toISOString() });
+  await page.goto('./#/flow/training/a/8030');
+  await page.reload();
+  await ready(page);
+  const vals = page.locator('[data-section="values"]');
+  await expect(vals.locator('[data-val="hr"]')).toContainText('101 / 131'); // the strap, not the watch
+  await expect(page.getByText(T('Pulse: Fitbit'), { exact: false })).toHaveCount(0);
+  await expect(page.getByText(T('Pulse: chest strap'))).toBeVisible();
+  const card = page.locator('[data-section="watch-compare"]');
+  await expect(card.locator('[data-wc-hr]')).toContainText('Garmin Ø 101');
+  await expect(card.locator('[data-wc-hr]')).toContainText('Fitbit Ø 110'); // the watch while the Garmin ran, not 111 of the whole workout or 94 of the mirrored ride
+  await expect(card.locator('[data-wc-same]')).toContainText('Fahrminuten');
+  await shot(page, info, 'fahrt-pause');
+  expect(errors).toEqual([]);
+});
+
 test('the plan comparison counts a workout of the watch as done, says from the watch, and counts a Strava ride once', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
