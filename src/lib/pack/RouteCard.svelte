@@ -98,7 +98,8 @@
   const werteQ = liveQuery(() => loadWerte(db));
   // Klicktest A2: a ski tour is no bike ride: its time is the climb time of the guide (SAC), and the bike-only helpers stay out
   const isSki = $derived(trip.domain === 'ski');
-  const rideMin = $derived(route ? (isSki ? Number(trip.ski?.plan?.timeMin) || null : tourPace({ trip, paceValue: $paceQ?.value, werte: $werteQ }).minutes) : null);
+  const tp = $derived(route && !isSki ? tourPace({ trip, paceValue: $paceQ?.value, werte: $werteQ }) : null);
+  const rideMin = $derived(route ? (isSki ? Number(trip.ski?.plan?.timeMin) || null : tp.minutes) : null);
   const hasProfile = $derived(!!route && (route.profile?.length > 1 || !!route.profileFine));
   const climbN = $derived(route && hasProfile ? planClimbs({ route, minGain: minOf(trip) }).length : null);
   const nums = $derived(
@@ -159,7 +160,7 @@
 
 {#snippet climbs()}
   {#if route.profile?.length > 1 || route.profileFine}
-    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} pick={climbTap} onclimbs={(l) => (climbList = l)} oncursor={route?.line?.length > 1 ? (k) => (profKm = k) : null} onstretch={(v) => (profView = v)} {stops} onstop={(st) => (hotStop = st)} {jump} peek={route?.line?.length > 1 ? { line: route.line, km: route.km, el: mapEl } : null} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
+    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} pick={climbTap} onclimbs={(l) => (climbList = l)} oncursor={route?.line?.length > 1 ? (k) => (profKm = k) : null} onstretch={(v) => (profView = v)} {stops} onstop={(st) => (hotStop = st)} {jump} pace={tp?.pace ?? null} peek={route?.line?.length > 1 ? { line: route.line, km: route.km, el: mapEl } : null} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
   {/if}
 {/snippet}
 

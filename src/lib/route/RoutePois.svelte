@@ -12,6 +12,7 @@
   import { db } from '../db.js';
   import GpxStops from './GpxStops.svelte';
   import { loadPois, readPois, fitsRoute, countKinds, osmUrl, AROUND_M, MAX_POIS } from './pois.js';
+  import { dryStretch } from '../map/profilkarte.js';
   import ChipChoice from '../ui/ChipChoice.svelte';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { Droplet, Wrench, MapPin, RefreshCw, ExternalLink } from '@lucide/svelte';
@@ -56,6 +57,8 @@
     untrack(() => onitems?.(list));
   });
   const count = $derived(countKinds(items));
+  // Noah 29.12.2026 «2a»: the longest stretch without a known fountain (the same place as the band in the profile)
+  const dry = $derived(items?.length ? dryStretch(items, Number(trip?.route?.km) || 0) : null);
   // Noah 21.12.2026 (live test, La Gloria): 18 of 19 pieces without an answer read «Nichts gefunden» and «ein Teil»; say how many km
   const missingKm = $derived(cache?.partial && cache?.pieces ? Math.max(1, Math.round(((trip?.route?.km ?? 0) * cache.partial) / cache.pieces)) : 0);
   const shown = $derived((items ?? []).filter((p) => kinds.includes(p.kind)));
@@ -119,6 +122,7 @@
       {items.length ? tn(items.length, '{n} place within {m} m of the route', '{n} places within {m} m of the route', { m: AROUND_M }) : cache.partial ? t('Nothing found so far within {m} m of the route.', { m: AROUND_M }) : t('Nothing found within {m} m of the route.', { m: AROUND_M })}
       {#if cache.cut}<span> · {t('the first {n} shown', { n: MAX_POIS })}</span>{/if}
     </p>
+    {#if dry}<p class="rp-quiet" data-rp-dry>{t('Longest stretch without a known fountain: km {a} to {b} ({d} km).', { a: kmOf(dry.fromKm), b: kmOf(dry.toKm), d: kmOf(dry.km) })}</p>{/if}
     {#if items.length}
       <ChipChoice multiple options={options} bind:value={kinds} aria-label={t('Kinds of places|poi')} />
       {#if !shown.length}

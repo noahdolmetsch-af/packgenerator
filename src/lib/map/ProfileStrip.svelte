@@ -21,10 +21,15 @@
    * stops [{ id, km, kind, label, planned }] (map/profilkarte.js stopsOf): planned stops stand as a small sign on the
    * line, the fountains and bike shops as dots at the bottom; near the cursor the line below names the stop and
    * onstop(stop | null) tells the map, which lights it up (Noah 20.12.2026 «Höhenprofil und Karte gemeinsam bewegen»).
+   * pace { kmh, climbMh } (pack/tourpace.js) and dry { fromKm, toKm, km } (map/profilkarte.js dryStretch), Noah 29.12.2026
+   * «1a 2a 5a» (best practice like Strava and komoot): the line below names the next fountain from the cursor with km, metres
+   * up and the riding time; the longest stretch without a known fountain is a band at the bottom; a zoomed stretch also says
+   * its mean gradient and its riding time.
    * Touch: one finger scrolls the page up and down (touch-action pan-y) and moves sideways; two fingers zoom.
    */
   import { Plus, Minus, Maximize2, ScanLine, Link2, Droplet, Wrench, Utensils, Coffee, ShoppingBasket } from '@lucide/svelte';
-  import { nearStop, kmPointsOf, spotAt, stretchOf } from './profilkarte.js';
+  import { nearStop, kmPointsOf, spotAt, stretchOf, nextWater, rideMinutes } from './profilkarte.js';
+  import { dauer } from '../dauer.js';
   import MiniKarte from './MiniKarte.svelte';
   import { fineOf, slice, segments, heightAt, gradeAt, rangeOf, gainOf, nextTurn, niceTicks, minSpan, clampView, zoomView, panView, STEEPNESS } from './fineprofile.js';
   import { zoomFactor } from './zoomfactor.js';
@@ -57,6 +62,8 @@
     // the small map in the corner (Noah 21.12.2026): { line, km, el } (el: the big map next to the profile); shown while
     // the profile has a dot and the big map is not in view
     peek = null,
+    pace = null,
+    dry = null,
   } = $props();
 
   const peekPts = $derived(peek?.line?.length > 1 ? kmPointsOf(peek.line, peek.km ?? null) : []);
@@ -138,6 +145,17 @@
   /* ---------- the stops (Schritt 2 «Höhenprofil und Karte gemeinsam bewegen») ---------- */
   const STOP_ICON = { water: Droplet, shop: Wrench, repair: Wrench, food: Utensils, cafe: Coffee, store: ShoppingBasket };
   const stopsIn = $derived((stops ?? []).filter((s) => s.km >= vf && s.km <= vt));
+  // Noah 29.12.2026 «1a»: the next fountain from the cursor, with the metres up and the riding time to it
+  const water = $derived.by(() => {
+    const nw = at ? nextWater(stops, at.km) : null;
+    if (!nw) return null;
+    const up = gainOf(f, at.km, nw.stop.km).up;
+    return { d: nw.distKm, up, min: pace ? rideMinutes(nw.distKm, up, pace) : null };
+  });
+  // Noah 29.12.2026 «5a»: a zoomed stretch also says its mean gradient and its riding time
+  const meanGrade = $derived(v && f ? Math.round(((heightAt(f, vt) - heightAt(f, vf)) / (span * 1000)) * 1000) / 10 : null);
+  const spanMin = $derived(v && pace ? rideMinutes(span, ud.up, pace) : null);
+  const dryIn = $derived(dry && dry.toKm > vf && dry.fromKm < vt ? dry : null);
   const near = $derived(at && stops?.length ? nearStop(stops, at.km, Math.max(0.15, span * 0.012)) : null);
   $effect(() => {
     const s = near;
@@ -279,6 +297,8 @@
       <span>{fmtKm(span)} km</span>
       <span>↑ {num(ud.up)} m · ↓ {num(ud.down)} m</span>
       {#if rg}<span>{t('lowest {lo} m, highest {hi} m', { lo: num(rg.lo), hi: num(rg.hi) })}</span>{/if}
+      {#if meanGrade != null}<span data-profile-mean>{t('mean {g} %', { g: (meanGrade > 0 ? '+' : '') + meanGrade.toLocaleString(locale()) })}</span>{/if}
+      {#if spanMin}<span data-profile-spantime>{t('about {t} riding', { t: dauer(spanMin) })}</span>{/if}
     </p>
     {#if selecting}<p class="ps-hint" role="status">{t('Drag over the stretch you want to see larger.')}</p>{/if}
     <div class="ps-plot">
@@ -321,6 +341,7 @@
             <path class="ps-fill ps-{c.key}" d={c.d} vector-effect="non-scaling-stroke" />
           {/each}
           {#if fogY != null}<rect class="ps-fog" x="0" y={fogY} width={W} height={H - fogY} />{/if}
+          {#if dryIn}<rect class="ps-dry" x={x(dryIn.fromKm)} y={H - 7} width={Math.max(2, x(dryIn.toKm) - x(dryIn.fromKm))} height="7" data-profile-dry />{/if}
           <path class="ps-ridge" d={ridge} vector-effect="non-scaling-stroke" />
           {#each snow as s, i (i)}
             {#if s.toKm > vf && s.fromKm < vt}<rect class="ps-snow" class:lies={s.state === 'lies'} x={x(s.fromKm)} y="0" width={Math.max(2, x(s.toKm) - x(s.fromKm))} height="7" />{/if}
@@ -364,6 +385,7 @@
         {#if turn}<span data-profile-turn>{turn.kind === 'summit' ? t('summit in {d} km ({m} m)', { d: fmtKm(turn.distKm), m: num(turn.m) }) : t('valley in {d} km ({m} m)', { d: fmtKm(turn.distKm), m: num(turn.m) })}</span>{/if}
         {#if eta}<span>{t('there {when}', { when: when(eta) })}</span>{/if}
         {#if near}<span class="ps-stopname" data-profile-stopname>{near.label}</span>{/if}
+        {#if water && water.d >= 0.1 && near?.kind !== 'water'}<span class="ps-water" data-profile-nextwater>{water.min ? t('next fountain in {d} km · +{up} m · about {t}', { d: fmtKm(water.d), up: num(water.up), t: dauer(water.min) }) : t('next fountain in {d} km · +{up} m', { d: fmtKm(water.d), up: num(water.up) })}</span>{/if}
       {:else}
         {withMap ? t('Tap or drag on the profile: the map shows the place.') : t('Tap or drag on the profile: you see the height and the gradient there.')}
       {/if}
@@ -374,6 +396,7 @@
         {#each STEEPNESS as c (c.key)}<span class="ps-ki"><span class="ps-k ps-{c.key}"></span>{t(c.name)}</span>{/each}
         {#if nights.length}<span class="ps-ki"><span class="ps-k ps-k-night"></span>{t('in the dark (your plan)')}</span>{/if}
         {#if snow.length}<span class="ps-ki"><span class="ps-k ps-k-snow"></span>{t('snow or above the snow line')}</span>{/if}
+        {#if dry}<span class="ps-ki"><span class="ps-k ps-k-dry"></span>{t('longest stretch without a known fountain')}</span>{/if}
       </p>
       <p class="ps-note">{withMap ? t('Zoom with «+» and «−», two fingers or the mouse wheel. Drag sideways to move along. «Select stretch» (or Shift and drag): drag over a stretch to see it large; the map shows the same stretch.') : t('Zoom with «+» and «−», two fingers or the mouse wheel. Drag sideways to move along. «Select stretch» (or Shift and drag): drag over a stretch to see it large.')}</p>
       {#if f.coarse}<p class="ps-note" data-profile-coarse>{t('This route has only a coarse profile. Load its GPX file again: then the profile has a point every 50 to 100 m.')}</p>{/if}
@@ -600,6 +623,10 @@
     fill: var(--l3);
     opacity: 0.55;
   }
+  .ps-dry {
+    fill: var(--warn);
+    opacity: 0.75;
+  }
   .ps-snow.lies {
     opacity: 0.9;
   }
@@ -745,5 +772,8 @@
   }
   .ps-k-snow {
     background: var(--l3);
+  }
+  .ps-k-dry {
+    background: var(--warn);
   }
 </style>
