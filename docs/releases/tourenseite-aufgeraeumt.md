@@ -11,6 +11,8 @@ PR folgt · 29.12.2026 · Auftrag: Noah «alle befunde lösen» (Thread «Touren
 - «Wasser und Rast»: eine Suche (Brunnen, Werkstätten, Pumpen), Trinkwasser zuerst; langsame Kartendienste melden sich nach 15 Sekunden.
 - Einkehr: «Passt für einen Kaffee» nur einmal; Edge-Erklärung hinter einer Zeile. Anstieg-Karte: runder Punkt statt Balken am Rand.
 
+- Nachtrag (Noah «1a 2a 3a»): ein Satz unter dem Titel, die Seite beurteilt die Tour für den Wunschtag oder den Tag des besten Starts (Zeile «Beurteilt für …»), am Computer stehen Karte und Zahlen nebeneinander.
+
 ## Was fällt weg oder rutscht tiefer
 - Kartengrund-Chips unter der Karte, der rote Kasten (nur noch bei abgeschalteter Zeile), die Karte «Passt die Tour zu mir?» als eigener Block, die zweite Brunnen-Suche, das «Aufklappen» des Profils am Handy (Profil steht klein bei den Zahlen), die Wörter «Karte öffnen» an den Faltzeilen (nur noch der Pfeil, für Screenreader bleibt das Wort).
 

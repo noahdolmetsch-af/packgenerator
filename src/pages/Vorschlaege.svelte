@@ -28,6 +28,7 @@
   import Empty from '../lib/ui/Empty.svelte';
   import LinkRow from '../lib/ui/LinkRow.svelte';
   import ActionRow from '../lib/ui/ActionRow.svelte';
+  import { sentenceParts } from '../lib/vorschlaege/ein-satz.js';
   import Help from '../lib/ui/Help.svelte';
   import { sortTours, SORTS, SORT_NAME } from '../lib/vorschlaege/sortieren.js';
   import { tasteOf, tasteMatch } from '../lib/vorschlaege/geschmack.js';
@@ -72,7 +73,7 @@
   import { answerLine } from '../lib/flow/form/words.js';
   import { lightDay } from '../lib/wetter/licht.js';
   import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, darkAfter, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
-  import { CHOICES, cellOf, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm, wishLine } from '../lib/vorschlaege/wetter.js';
+  import { CHOICES, cellOf, loadWetter, verdictFor, bestDay, dateOfChoice, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm, wishLine } from '../lib/vorschlaege/wetter.js';
   import { toggleCompare, MAX_COMPARE } from '../lib/vorschlaege/vergleich.js'; // Klicktest Tour-Reise 2.4: two or three tours side by side
   import { SAVE_KEY, savedOf, savedTours, byWindow, windowOf, withToggled, withGroup, withRenamed, withoutCollection, withNote, groupsOf, notesOf, collectionsOf, idsIn } from '../lib/vorschlaege/merkliste.js';
   import Sammlungen from '../lib/vorschlaege/Sammlungen.svelte';
@@ -476,12 +477,14 @@
     if (r.k === 'free') {
       const until = r.why === 'sunset' ? t('until sunset') : r.why === 'date' ? t('until your next appointment') : t('until the evening');
       const p = { free: hoursText(r.free), until, h: hoursText(r.day) };
+      if (r.day) return r.tone === 'ok' ? t('Free on {day} for {free} {until}. The ride and the journey take about {h}.', { ...p, day: dayName(r.day) }) : t('Free on {day} only for {free} {until}. The ride and the journey take about {h}.', { ...p, day: dayName(r.day) });
       return r.tone === 'ok' ? t('Free today for {free} {until}. The ride and the journey take about {h}.', p) : t('Free today only for {free} {until}. The ride and the journey take about {h}.', p);
     }
     if (r.k === 'form') return t(FORM_TEXT[r.key]);
     if (r.k === 'bike') return r.key === 'mtb' ? t('You have a mountain bike.') : t('You have no mountain bike yet: the tours are made for one.');
     if (r.k === 'weather') {
       const better = r.level !== 'good' && r.best ? ` ${t('Better: {day}.', { day: dateText(r.best.date) })}` : '';
+      if (r.day) return r.level === 'good' ? t('The forecast for {day} fits this tour.', { day: dayName(r.day) }) : `${t('{day}: {what}.', { day: dayName(r.day), what: r.reasons.map((x) => t(WX_REASON[x])).join(', ') })}${better}`;
       return r.level === 'good' ? t('The forecast for today fits this tour.') : `${t('Today: {what}.', { what: r.reasons.map((x) => t(WX_REASON[x])).join(', ') })}${better}`;
     }
     if (r.k === 'snow') {
@@ -603,9 +606,31 @@
     const v = passtMir(tour, { rides: $fitRidesQ ?? [], pace, today }).verdict;
     return v === 'less' || v === 'fits';
   };
-  // F5: «Free today …» only says something while today still has time and the best start of this page is today; after sunset it was «0 h free» on every tour
-  const winForWhy = $derived(win && win.hours >= 0.25 && (!starts?.best || starts.best.date === today) ? win : null);
-  const why = $derived(open ? whyOf(open, { month, maxHours: flt.maxHours, pace, grid, home, mode: flt.mode, win: winForWhy, form: level, bikes, weather: weatherOf(open) }).filter((r) => !whyOff.includes(r.k) && !(r.k === 'level' && usualHard(open))) : []);
+  // 2a (Noah 29.12.2026): the page judges the tour for ONE day: the day you wished in the list (flt.wday), else the day of the best start, else today.
+  // Free time, weather and the «today» lines follow that day; the form is only known for today, so that line stays away for another day.
+  const tourDay = $derived.by(() => {
+    if (!open) return today;
+    if (flt.wday) {
+      const v = wx ? verdictFor(open, wx, flt.wday, today) : null;
+      return v?.date ?? dateOfChoice(flt.wday, today) ?? today;
+    }
+    return starts?.best?.date ?? today;
+  });
+  const dayOnly = $derived(tourDay !== today);
+  const winDay = $derived(dayOnly && winCore ? freeOn(winCore, calOn ? ($evQ ?? []) : [], ownItems, tourDay) : null);
+  // F5: «Free … for 0 h» only says something while that day still has time
+  const winForWhy = $derived.by(() => {
+    const w = dayOnly ? winDay : win;
+    return w && w.hours >= 0.25 ? w : null;
+  });
+  function weatherOfDay(tour) {
+    if (!wx || !tour) return null;
+    const v = verdictFor(tour, wx, tourDay, today);
+    if (!v) return null;
+    const b = bestDay(tour, wx, today);
+    return { today: v, best: b && b.date !== tourDay ? b : null };
+  }
+  const why = $derived(open ? whyOf(open, { month, maxHours: flt.maxHours, pace, grid, home, mode: flt.mode, win: winForWhy, form: dayOnly ? null : level, bikes, weather: weatherOfDay(open) }).filter((r) => !whyOff.includes(r.k) && !(r.k === 'level' && usualHard(open))).map((r) => (dayOnly && (r.k === 'free' || r.k === 'weather') ? { ...r, day: tourDay } : r)) : []);
   // Klicktest 2.6: «Where to sleep» is for tours of several stages or a day longer than 8 hours (a 3-hour day tour has no night)
   const sleepRelevant = $derived(!!open && ((open.days ?? 1) > 1 || hoursOf(open, pace) > 8));
   const warns = $derived(open ? warnsOf(open, month).filter((w) => !(w.k === 'level' && usualHard(open))) : []);
@@ -613,6 +638,24 @@
   const warnsShown = $derived(isOwn ? warns : warns.filter((w) => whyOff.includes(w.k === 'level' ? 'level' : 'snow')));
   // F1: what speaks against the tour first, then what speaks for it
   const whySorted = $derived([...why.filter((r) => r.tone === 'warn'), ...why.filter((r) => r.tone !== 'warn')]);
+  // 1a (Noah 29.12.2026): the answer in one sentence under the title: kind of tour, time at your pace, the one thing that speaks against it
+  const sentence = $derived.by(() => {
+    if (!open) return '';
+    const p = sentenceParts({ cond: open.cond, rows: why, verdict: passtMir(open, { rides: $fitRidesQ ?? [], pace, today }).verdict });
+    const kind = p.kind === 'hard' ? t('Hard tour') : p.kind === 'medium' ? t('Medium tour') : p.kind === 'easy' ? t('Easy tour') : t('This tour');
+    const time = pace.mine ? t('{time} at your pace', { time: hoursText(hoursOf(open, pace)) }) : t('{time} at the standard pace', { time: hoursText(hoursOf(open, pace)) });
+    const c = p.concern;
+    const why1 = c
+      ? c.k === 'snow' ? (c.state === 'likely' ? t('snow is likely up high') : t('snow is possible up high'))
+        : c.k === 'weather' ? t('the weather is against it')
+        : c.k === 'form' ? t('your form says: take it easy')
+        : c.k === 'free' ? t('the free time is short')
+        : c.k === 'time' ? t('longer than your limit')
+        : t('the journey is long')
+      : p.fits ? t('it fits your rides') : '';
+    const text = `${kind}, ${time}${why1 ? `, ${why1}` : ''}.`;
+    return dayOnly ? t('For {day}: {sentence}', { day: dayName(tourDay), sentence: text.charAt(0).toLowerCase() + text.slice(1) }) : text;
+  });
   let homeOpen = $state(false);
   // F3: what a phone keeps behind «…» of the tour page
   const moreActs = $derived(open ? [
@@ -838,18 +881,24 @@
   </span>
 {/snippet}
 
-<div class="ich-page vs" class:wide={(skiMode ? true : !open) && !phone.matches} data-page="vorschlaege">
+<div class="ich-page vs" class:wide={(skiMode ? true : !open) && !phone.matches} class:twide={!skiMode && !!open && !phone.matches} data-page="vorschlaege">
   {#if skiMode}
     {#await import('../lib/skivorschlaege/SkiVorschlaege.svelte') then m}<m.default sport="ski" onpick={pickSport} openId={openId === 'ski' ? null : openId} />{:catch}{/await}
   {:else if open}
     <VeloHead crumbs={isOwn ? [{ label: t('Trips|place'), href: '#/trips' }] : [{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={open.title} here={open.title} sub={[kindLine(open), standText(open)].filter(Boolean).join(' · ')} />
     {#if note && phone.matches}<p class="ok" role="status" data-vs-note><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
+    {#if sentence}<p class="vs-sentence" data-vs-sentence>{sentence}</p>{/if}
+    <!-- 3a (Noah 29.12.2026): on a computer two columns: the map on the left, the numbers and «Does the tour fit me?» on the right (the order in the code stays the same, so a phone reads it top down) -->
+    <div class="top" data-vs-top>
+    <div class="tl">
     <div class="map" data-vs-map bind:this={vsMapEl}>
       {#await import('../lib/spur/TourMap.svelte') then m}<m.default lines={[{ id: open.id, pts: open.line, n: 1, src: 'gpx' }]} marker={mark} height={phone.matches ? 300 : 420} strong onmap={onMapTap} light={lit} {focus} old={oldRuns} spots={mapSpots} label={t('Map of «{name}»: drag to move, pinch or wheel to zoom', { name: open.title })} />{:catch}{/await}
     </div>
     {#if oldRuns?.length || mapSpots.length}<p class="src legend" data-vs-legend>{[oldRuns?.length ? t('Grey: you have ridden it before. In colour: new for you.') : null, along.length ? t('Diamond: pass. Triangle: peak. In colour: new for you.') : null, foodStops.some((s) => s.kind !== 'fountain') ? t('Square: a stop for a bite.') : null].filter(Boolean).join(' ')}</p>{/if}
     <p class="src" data-vs-source-line>{open.src === 'own' ? t('Map: © swisstopo. Ground and technique: © OpenStreetMap contributors. Check closures and snow on the spot.') : open.src === 'osm' ? t('Map: © swisstopo. Route: © OpenStreetMap contributors. Check closures and snow on the spot.') : t('Map and tour: © swisstopo, SchweizMobil. Check closures and snow on the spot.')}{#if original}{' '}<a href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original-line>{originalText}</a>{/if}</p>
 
+    </div>
+    <div class="tr">
     <ul class="facts card" data-vs-facts>
       <li><b class="num">{num(open.km)} km</b><small>{t('Length|tour')}</small></li>
       <li><b class="num">+{num(open.up)} m</b><small>{t('Climb|tour')}</small></li>
@@ -886,6 +935,7 @@
       {#if !isOwn}
       <details class="card pad whybox" open>
         <KlappZeile><h2 id="vs-fit" class="fith">{t('Does the tour fit me?')}</h2></KlappZeile>
+        {#if dayOnly}<p class="ich-hs" data-vs-fit-day>{flt.wday ? t('Judged for {day}, the day you chose.', { day: dayName(tourDay) }) : t('Judged for {day}, the day with the best start.', { day: dayName(tourDay) })}</p>{/if}
         <PasstMir tour={open} rides={$fitRidesQ ?? []} {pace} {today} />
         <ul>
           {#each whySorted as r (r.k)}
@@ -909,6 +959,8 @@
       <div class="card pad"><PasstMir tour={open} rides={$fitRidesQ ?? []} {pace} {today} /></div>
       {/if}
     </section>
+    </div>
+    </div>
     {#if homeOpen}<HomePlaceSheet current={null} onclose={() => (homeOpen = false)} />{/if}
 
     <!-- «Einkehr unterwegs» direkt unter «Passt die Tour zu mir?» (Noah 07.12.2026: «Ich sehe die Einkehr-Funktion nicht» — sie stand vier Bildschirme tief) -->
@@ -1409,6 +1461,13 @@
 <style>
   .vs { max-width: 900px; }
   .vs.wide { max-width: 1440px; }
+  .vs.twide { max-width: 1440px; }
+  /* 3a: map left, numbers and «Does the tour fit me?» right, from 1000 px; below that one column like on a phone */
+  .top { display: block; }
+  @media (min-width: 1000px) {
+    .top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+    .tl { position: sticky; top: var(--sp-4); }
+  }
   .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--sp-3); }
   .sortl { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; max-width: 100%; color: var(--ink-2); font-weight: 600; }
   .sortl > span { flex: none; }
@@ -1507,6 +1566,7 @@
   .fprofb { display: block; width: 100%; min-height: 0; padding: 4px 0 0; border: 0; background: none; cursor: pointer; border-radius: var(--r-ctl); }
   .fprofb :global(.mp) { height: 44px; }
   .fprofb:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  .vs-sentence { margin: 0 0 var(--sp-3); font-size: var(--fs-body); font-weight: 600; color: var(--ink); max-width: var(--w-text); }
   .fith { margin: 0; font: inherit; font-weight: 600; }
   .hint .inl { min-height: 0; padding: 0; font-weight: 600; }
   .vs :global(.jump) { margin: 0 0 var(--sp-2); }

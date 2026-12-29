@@ -347,7 +347,9 @@ test('Tour suggestions: weather light on every tour, best day, filter by day, th
   await expect(week.locator('[data-vs-wx-start="best"]')).toHaveCount(1);
   await expect(week.locator('[data-vs-wx-wear]')).toBeVisible();
   await expect(week.locator('[data-vs-wx-wear] a')).toHaveAttribute('href', '#/wardrobe');
-  await expect(page.locator('[data-vs-why] li').filter({ hasText: T('Today: {what}.').replace(' {what}.', '') })).toHaveCount(1);
+  // rain today, dry tomorrow: the page judges the tour for the day of the best start (Noah «2a» 29.12.2026) and says so; the weather line names that day
+  await expect(page.locator('[data-vs-fit-day]')).toContainText(T('Judged for {day}, the day with the best start.').split(' {day}')[0]);
+  await expect(page.locator('[data-vs-why] li').filter({ hasText: T('The forecast for {day} fits this tour.').split(' {day}')[0] })).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
