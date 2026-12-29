@@ -11,8 +11,8 @@
   import { osmUrl } from '../route/pois.js';
   import { loadRast, countRast, waterGap, RAST_KINDS } from './rast.js';
 
-  /** tour: the open tour (id, km, line) */
-  let { tour } = $props();
+  /** tour: the open tour (id, km, line); children: what stands at the end of the card (the bike workshops and pumps, Noah 29.12.2026: the water is asked once, here) */
+  let { tour, children } = $props();
   let items = $state.raw(null);
   let state = $state('loading');
   let partial = $state(0);
@@ -45,14 +45,25 @@
   const NAME = { water: 'Drinking water|rast', shelter: 'Shelter|rast', toilet: 'Toilet|rast', picnic: 'Picnic spot|rast' };
   const counts = $derived(countRast(items ?? []));
   const gap = $derived(counts.water > 0 ? waterGap(items ?? [], tour?.km ?? 0) : null);
-  const shown = $derived(all ? (items ?? []) : (items ?? []).slice(0, SHOW));
+  // Noah 29.12.2026 (Impeccable, Kleinigkeit): folded, the list starts with the drinking water (what a rider looks for first), then the rest, each by km;
+  // all of them stand by km
+  const shown = $derived(all ? (items ?? []) : [...(items ?? []).filter((p) => p.kind === 'water'), ...(items ?? []).filter((p) => p.kind !== 'water')].slice(0, SHOW));
+  // a slow answer says so after 15 seconds instead of staying on «Asking …»
+  let slow = $state(false);
+  $effect(() => {
+    slow = false;
+    if (state !== 'loading') return;
+    const id = setTimeout(() => (slow = true), 15000);
+    return () => clearTimeout(id);
+  });
 </script>
 
 <section class="ich-sec" aria-labelledby="vs-rast-h">
-<div class="ich-h"><div><h2 id="vs-rast-h">{t('Water and rest stops')}</h2><p class="ich-hs">{t('Fountains, shelters, toilets and picnic spots, with the km')}</p></div></div>
+<div class="ich-h"><div><h2 id="vs-rast-h">{t('Water and rest stops')}</h2><p class="ich-hs">{t('Fountains, shelters, toilets, picnic spots and bike workshops, with the km')}</p></div></div>
 <div class="card pad rs" data-vs-rast data-state={state}>
   {#if state === 'loading'}
     <p class="note" role="status">{t('Asking OpenStreetMap …')}</p>
+    {#if slow}<p class="note" data-vs-rast-slow>{t('The map service answers slowly. The app keeps asking; you can read on meanwhile.')}</p>{/if}
   {:else if state === 'ok' && !items.length}
     <p class="note" data-vs-rast-empty>{t('Nothing is entered in OpenStreetMap along this tour: no fountain, shelter, toilet or picnic spot. That does not mean there is none. Take enough water with you.')}</p>
   {:else if state === 'ok'}
@@ -86,6 +97,7 @@
     <p class="note" data-vs-rast-error>{t('OpenStreetMap did not answer.')}</p>
     <button type="button" class="btn" onclick={() => tick++} data-vs-rast-retry>{t('Ask again')}</button>
   {/if}
+  {@render children?.()}
 </div>
 </section>
 
