@@ -26,7 +26,7 @@
   }
   .h2 {
     margin: 0 0 4px;
-    font: 700 var(--fs-sub)/1.2 var(--font-brand);
+    font: 600 var(--fs-card)/1.2 var(--font-brand);
   }
   /* the parts: one hairline between them */
   .klang :global(.flat) {
@@ -36,6 +36,6 @@
     border-top: 1px solid var(--line);
   }
   .klang :global(.flat .h2) {
-    font-size: var(--fs-body);
+    font-size: var(--fs-label); /* a small caption (under 16 px), the card title is the only big one */
   }
 </style>
