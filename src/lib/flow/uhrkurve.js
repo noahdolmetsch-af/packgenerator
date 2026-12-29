@@ -111,12 +111,25 @@ export const stravaOfDay = async (db, date) => (await db.activities.where('day')
 /** The Strava activity that is the same session (it has its own page), or null. */
 export const sameOnStrava = (date, e, acts = []) => coveredBy(date, e, acts);
 
+const inflight = new Map();
+
 /**
  * The curve of a workout: from this device when it is kept, else from the server (and kept). Never throws for a missing curve:
  * { state: 'ok', ...curve } | { state: 'none' } (the watch has no pulse samples for that time, yet) | { state: 'error', code }.
  * db: the app's database; call: health.js `call` (step, { params }); now: a Date for the «kept» stamp.
+ * One call per workout at a time: the page of a ride and its comparison card ask for the same curve together (29.12.2026).
  */
-export async function loadCurve(db, date, e, { call, now = new Date(), force = false } = {}) {
+export function loadCurve(db, date, e, opts = {}) {
+  const id = CURVE_PREFIX + watchId(date, e);
+  if (opts.force || !inflight.has(id)) {
+    const p = loadCurveOnce(db, date, e, opts).finally(() => inflight.delete(id));
+    if (opts.force) return p;
+    inflight.set(id, p);
+  }
+  return inflight.get(id);
+}
+
+async function loadCurveOnce(db, date, e, { call, now = new Date(), force = false } = {}) {
   const key = CURVE_PREFIX + watchId(date, e);
   const kept = force ? null : cleanCurve(await db.meta.get(key).catch(() => null));
   // a curve kept before 08.12.2026 has no minutes after the end (tailS null): it is asked once more, and stays as it is when that fails

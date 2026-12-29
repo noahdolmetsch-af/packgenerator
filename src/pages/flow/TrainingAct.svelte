@@ -41,7 +41,7 @@
   import { hmsOrDays } from '../../lib/touren/strava/fmt.js';
   import { call } from '../../lib/health.js';
   import { loadCurve, curveZones } from '../../lib/flow/uhrkurve.js';
-  import { checkCurve, checkHist, ceilingOf, chooseSource, pairedWatch } from '../../lib/flow/pulsquelle.js';
+  import { checkCurve, checkHist, ceilingOf, chooseSource, pairedWatch, pauseMinOf, endsWithRide } from '../../lib/flow/pulsquelle.js';
   import { pulsZahlen } from '../../lib/flow/pulszahlen.js';
   import { sourceText, fellText } from '../../lib/flow/pulsquelletext.js';
 
@@ -60,7 +60,7 @@
   const waiting = $derived(!!act && act.hrAvg != null && !hasDetail(act)); // the pulse of an older activity is still on its way
   const own = $derived.by(() => {
     if (!act) return null;
-    if (act.curve?.length > 1) return checkCurve(act.curve, { ceiling });
+    if (act.curve?.length > 1) return checkCurve(act.curve, { ceiling, pauseMin: pauseMinOf(act) }); // a stop of the timer is no hole of the sensor
     if (act.hist && Object.keys(act.hist).length) return checkHist(act.hist, { ceiling });
     return null;
   });
@@ -73,13 +73,13 @@
       const w = pairedWatch(act, await db.healthDays.get(act.day));
       if (!w) return;
       const cur = await loadCurve(db, act.day, w, { call });
-      if (cur.state === 'ok') alt = { cur, chk: checkCurve(cur.curve, { ceiling, endMin: cur.endMin }) };
+      if (cur.state === 'ok') alt = { cur, w, chk: checkCurve(cur.curve, { ceiling, endMin: cur.endMin }) };
     })().catch(() => {});
   });
   // «Fakten der Einheit» (Noah 08.12.2026 «Daten 1a 2a 3a 4a»): the rise of the pulse (own pulse of the ride makes sense), the recovery after the end (only the watch of
   // the same session kept measuring after the ride), the night before and the cardio fitness
   const anstieg = $derived(act && !waiting ? pulsAnstieg(act, own?.ok ?? false) : null);
-  const erholung = $derived(alt ? recoveryOf(alt.cur.curve, alt.cur.endMin) : null);
+  const erholung = $derived(alt && endsWithRide(act, alt.w) ? recoveryOf(alt.cur.curve, alt.cur.endMin) : null);
   const dayQ = $derived(act ? liveQuery(async () => (await db.healthDays.get(act.day)) ?? null) : null);
   const fitQ = $derived(act ? liveQuery(async () => (await db.healthDays.where('date').between(shiftDay(act.day, -36), act.day, true, true).toArray()) ?? []) : null);
   const choice = $derived(chooseSource(waiting ? { ok: true } : own, alt?.chk ?? null));

@@ -1,7 +1,8 @@
 // Bereich: Training, Woche und Challenge
 // «Eine Pulsquelle pro Training» (Noah 08.12.2026): the check of a pulse curve, the choice between Strava and the watch, and the pairing. Fictional values.
 import { describe, it, expect } from 'vitest';
-import { checkCurve, checkHist, ceilingOf, chooseSource, pairedWatch, stravaKind } from '../src/lib/flow/pulsquelle.js';
+import { checkCurve, checkHist, ceilingOf, chooseSource, pairedWatch, stravaKind, pauseMinOf, endsWithRide } from '../src/lib/flow/pulsquelle.js';
+import { mirrorsStrava, ownPieces } from '../src/lib/flow/dieselbe.js';
 
 const good = Array.from({ length: 60 }, (_, i) => [i * 0.5, 110 + Math.round(30 * Math.sin(i / 6))]);
 
@@ -68,4 +69,55 @@ describe('the pairing and the name of the source', () => {
     expect(stravaKind({ device: 'Zwift' })).toBe('strava');
     expect(stravaKind({})).toBe('strava');
   });
+});
+
+// 29.12.2026 (Noah «1a 2a»): a stop of the timer is no hole of the sensor; the watch's own workout, not the Strava ride seen again
+describe('a stop of the timer is no hole of the strap', () => {
+  // a 79-minute ride whose recorder stood still from minute 45 to 65 (21 minutes), fictional
+  const withStop = Array.from({ length: 160 }, (_, i) => [i * 0.5, 100 + Math.round(20 * Math.sin(i / 5))]).filter((p) => p[0] <= 44.5 || p[0] >= 65);
+  it('without the stop known: holes, the strap is dropped', () => expect(checkCurve(withStop, { ceiling: 186 }).why).toBe('gaps'));
+  it('with the stop known (Strava pauses.secs): the strap stays', () => {
+    expect(checkCurve(withStop, { ceiling: 186, pauseMin: 21 })).toEqual({ ok: true, why: null });
+    expect(pauseMinOf({ pauses: { secs: 1260 } })).toBe(21);
+    expect(pauseMinOf({})).toBe(0);
+    expect(pauseMinOf(null)).toBe(0);
+  });
+  it('a real dropout on top of the stop still counts', () => {
+    const more = withStop.filter((p) => p[0] < 10 || p[0] > 30); // another 20 minutes without any value
+    expect(checkCurve(more, { ceiling: 186, pauseMin: 21 }).why).toBe('gaps');
+  });
+  it('a stop that is longer than the holes (the timer ran, nobody moved) takes nothing more away', () => {
+    expect(checkCurve(good, { ceiling: 186, pauseMin: 40 }).ok).toBe(true);
+  });
+});
+
+describe('the watch of the same session is its own recording, not the ride seen again', () => {
+  const act = { day: '2026-12-01', time: '09:20', elapsedS: 4780, movingS: 3480, type: 'EMountainBikeRide', device: 'Garmin Edge 540' };
+  const own = { type: 'OUTDOOR_BIKE', name: 'Radfahren im Freien', start: '09:15', end: '10:07', min: 52, hr: 111 };
+  const mirror = { type: 'BIKING', name: 'Radfahren', start: '09:20', end: '10:18', min: 57, hr: 94 };
+  it('same start minute and the moving time: that is the ride itself', () => {
+    expect(mirrorsStrava(mirror, act)).toBe(true);
+    expect(mirrorsStrava(own, act)).toBe(false);
+    expect(mirrorsStrava({ ...mirror, min: 40 }, act)).toBe(false);
+    expect(mirrorsStrava({ ...mirror, start: '09:21' }, act)).toBe(false);
+    expect(mirrorsStrava(mirror, { ...act, movingS: 0 })).toBe(false);
+  });
+  it('the own recording is taken although the mirrored row is longer', () => {
+    expect(pairedWatch(act, { date: '2026-12-01', exercises: [mirror, own] })).toMatchObject({ type: 'OUTDOOR_BIKE', min: 52 });
+    expect(ownPieces([mirror, own], act)).toEqual([own]);
+  });
+  it('without another row the mirrored one stays (nothing else exists); two that both look mirrored stay too', () => {
+    expect(pairedWatch(act, { date: '2026-12-01', exercises: [mirror] })).toMatchObject({ type: 'BIKING' });
+    expect(ownPieces([mirror, { ...mirror, type: 'OUTDOOR_BIKE' }], act)).toHaveLength(2);
+  });
+});
+
+describe('the pulse drop after a workout is the recovery of THIS ride only when it ended with the ride', () => {
+  const act = { time: '09:20', elapsedS: 4780, movingS: 3480 }; // ends 10:40
+  it('ended in the middle of a stop of the ride: no', () => expect(endsWithRide(act, { start: '09:20', end: '10:18', min: 57 })).toBe(false));
+  it('ended about with the ride: yes', () => {
+    expect(endsWithRide(act, { start: '09:15', end: '10:38', min: 81 })).toBe(true);
+    expect(endsWithRide(act, { start: '09:15', min: 84 })).toBe(true); // no end given: start + minutes
+  });
+  it('times missing: nothing to judge, yes', () => expect(endsWithRide({ time: '09:20' }, { start: '09:25', min: 30 })).toBe(true));
 });
