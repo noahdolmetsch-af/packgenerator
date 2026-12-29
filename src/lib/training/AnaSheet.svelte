@@ -21,7 +21,7 @@
 <dialog class="sheet anas" bind:this={dialog} use:backClose onclose={close} aria-labelledby="anas-h" data-ana-sheet>
   <div class="hd">
     <h2 id="anas-h" class="title">{t('Adjust analyses')}</h2>
-    <p class="muted">{t('applies to all activities')}</p>
+    <p class="muted">{groups.length && groups.every((g) => g === 'answers') ? t('applies to all questions') : t('applies to all activities')}</p>
   </div>
   {#each groups as g (g)}
     {#if groups.length > 1}<h3 class="gh">{t(GROUP_NAMES[g])}</h3>{/if}
