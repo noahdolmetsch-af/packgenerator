@@ -1,6 +1,6 @@
 # Suche: Seiten und Funktionen stehen zuoberst
 
-PR folgt · 29.12.2026 · Auftrag: Noah (Thread «Suche bringt Funktionen und Seiten zuoberst»)
+PR 2761 · 29.12.2026 · Auftrag: Noah (Thread «Suche bringt Funktionen und Seiten zuoberst»)
 
 ## Was ist neu
 - In der Suche stehen Seiten, Funktionen und die Funktionen unter Ich immer vor deinen eigenen Touren, Fahrten, Notizen, Erkenntnissen und Vorlagen.
