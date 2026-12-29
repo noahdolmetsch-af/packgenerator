@@ -10,6 +10,7 @@
   import { db } from '../db.js';
   import { TEMPLATES_KEY } from '../templates.js';
   import { commandActions, COMMAND_HREF, exactPage, exactPageNow, exactFeature, fold, nameStep, pageRank, shorter } from '../search.js';
+  import { bikeChoices } from '../amvelo/jobs.js'; // «kette» shows the bikes, the one ridden last on top (Noah 29.12.2026 «1d»)
   import { ops } from '../bedienung.svelte.js';
   import { openTrip, addItem, openNew, openNote, quickRide, openData, openWear, newTrip } from '../nav.js';
   import { sagOf, sayPlan } from '../suche/sagseinfach.js';
@@ -108,7 +109,7 @@
   const groups = $derived(smart.groups);
   const words = $derived(markWords(q));
   // v0.46.0 (Noah 14a): "What do you want to do?": actions by keyword above the results.
-  const cmds = $derived($all ? commandActions(q, { bikes: sortBikes($all.bikes), more: ops.search }) : []);
+  const cmds = $derived($all ? commandActions(q, { bikes: bikeChoices($all.bikes, $all.trips ?? [], localDay()).map((c) => c.bike), more: ops.search }) : []);
   // v0.96.0 «F1 Alles finden» (mockup B): the functions of the app are found too («garantie»).
   // «Suche versteht Sätze» (Noah «1b 2b» 19.12.2026): the terms of the search (small words out, stems, everyday words); a sentence that finds no function word for word is searched by them
   const und = $derived(q.trim().length >= 2 ? termsOf(q) : null);

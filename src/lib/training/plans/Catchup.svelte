@@ -1,6 +1,6 @@
 <script>
   /**
-   * «Aufholplan» (Noah 29.11.2026 «unbedingt», «4b»): opens under the line «Etwas dahinter» of the hours goal. It says what would bring the
+   * «Aufholplan» (Noah 29.11.2026 «unbedingt», «4b»): opens under the line «Etwas im Rückstand» of the hours goal. It says what would bring the
    * week back: missed sessions that move to a day that still fits, and a few new light sessions for the rest. Only an offer: nothing is
    * written before «Put it in the week plan», one Undo takes it all back. The plan comes from `aufholPlan` (lib/training/aufhol.js).
    * «Vorschläge in den Wochenplan übernehmen» (Noah 06.12.2026 «3b»): every line has «Change»: it opens the window (ui/PlanSheet.svelte) to change day, time and minutes

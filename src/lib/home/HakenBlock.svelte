@@ -7,7 +7,11 @@
    * computer; the order is the one of Aktiv and never changes after a tick. It reads the same ticks as «Aktiv heute», the week and
    * the page Mein Tag; nothing is copied or stored here.
    */
-  import { Check, ChevronRight } from '@lucide/svelte';
+  import { liveQuery } from 'dexie';
+  import { Check, ChevronRight, Wrench } from '@lucide/svelte';
+  import { db } from '../db.js';
+  import { activeBikes } from '../bikeretire.js';
+  import { openNew } from '../nav.js';
   import TickGrid from '../flow/TickGrid.svelte';
   import { flowQuery, seedIfNeeded } from '../flow/data.svelte.js';
   import { flowStates } from '../flow.js';
@@ -23,6 +27,10 @@
   });
   const states = $derived(data ? flowStates(data.acts, data.log, today, data.tripDays) : []);
   const pick = $derived(hakenPick(states));
+  // «Kette geölt» (Noah 29.12.2026 «1b»): one more tile, only with a bike; a tap asks for the bike («Done on the bike», chain chosen)
+  const bikesQ = liveQuery(() => db.bikes.toArray());
+  const hasBike = $derived(activeBikes($bikesQ ?? []).length > 0);
+  const careTile = $derived(hasBike ? { id: 'chain', label: t('Chain lubed|job'), icon: Wrench, onpick: () => openNew('amvelo:chain') } : null);
   let medFor = $state(null);
   const medSt = $derived(medFor ? (states.find((s) => s.act.id === medFor) ?? null) : null);
 </script>
@@ -30,7 +38,7 @@
 {#if data && pick.shown.length}
   <section class="hk surf" aria-labelledby="hk-h" data-section="haken">
     <TileHead icon={Check} id="hk-h" title={t('Tick off today')} side={t('{done} of {total}|haken', { done: pick.done, total: pick.total })} />
-    <TickGrid states={pick.shown} {today} cols={3} compact dense onmed={(s) => (medFor = s.act.id)} />
+    <TickGrid states={pick.shown} {today} cols={3} compact dense onmed={(s) => (medFor = s.act.id)} extra={careTile} />
     <a class="lk" href="#/flow" data-haken-all>{t('All|haken')}<ChevronRight size={16} aria-hidden="true" /></a>
   </section>
 {/if}

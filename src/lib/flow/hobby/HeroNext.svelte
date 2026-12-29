@@ -33,6 +33,7 @@
     <h3>{title(r)} · {starLine(r.next)}</h3>
     {#if label}<p class="who">{label}</p>{/if}
     <p class="big"><b class="num" data-hero-left>{t('{n} to go', { n: val(hero.left, r.m.unit) })}</b><span>{t('{n} of {m}', { n: val(r.value, r.m.unit), m: val(r.target, r.m.unit) })}</span></p>
+    {#if !r.m.unit && r.m.what}<p class="what" data-hero-what>{t(r.m.what)}</p>{/if}
   </div>
   {#if hero.plan}
     <div class="hint" data-hero-plan>
@@ -112,6 +113,11 @@
     overflow-wrap: break-word;
   }
   .who {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
+  }
+  .what {
     margin: 0;
     color: var(--ink-3);
     font-size: var(--fs-small);
