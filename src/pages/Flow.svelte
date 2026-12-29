@@ -126,9 +126,12 @@
   // the goals themselves stay on the week page («Goals this week») and the rings keep their own 7-day window.
   const share = $derived(data && $weekShare ? $weekShare : null); // «x von y geplanten Einheiten» (Noah «a» 14.12.2026): the one place wochenzahlen.js; empty until it is read
   const moveLine = $derived(share && (share.of || share.extra) ? t('this week {share} (Mon to Sun)', { share: shareLine(share) }) : '');
+  // Impeccable Aktiv (Noah «1-5a» 29.12.2026, F2): the number of the week stands once, in the head of the week card; the line under the title says only the day and the season
   const todayLine = $derived(
-    [fmt(today, { weekday: 'long', day: 'numeric', month: 'short' }), moveLine, season ? (season.half === 'summer' ? t('Summer') : t('Winter')) : ''].filter(Boolean).join(' · '),
+    [fmt(today, { weekday: 'long', day: 'numeric', month: 'short' }), season ? (season.half === 'summer' ? t('Summer') : t('Winter')) : ''].filter(Boolean).join(' · '),
   );
+  // Impeccable Aktiv (Noah «1-5a» 29.12.2026, F-Kleinigkeiten): the line «Tap ticks · long press …» under the tiles stands until the first tick, then it is known
+  const hasTicked = $derived(!!data && data.log.length > 0);
   const tickSub = $derived(moveLine ? `${moveLine.charAt(0).toUpperCase()}${moveLine.slice(1)}` : '');
 
   // hobby pages 1: the sub address may carry a query (#/flow/milestones?act=meditation)
@@ -243,7 +246,7 @@
       <h1 class="title">{t('Active|place')}</h1>
       <p class="sub" data-today-line>{todayLine}</p>
       <!-- «Skitouren»: in season (November–May) one small row to Touren › Skitouren -->
-      {#if inSeason(today)}<a class="skl" href="#/ski" data-to="ski"><Snowflake size={16} aria-hidden="true" />{t('Ski tour')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
+      {#if inSeason(today)}<a class="skl" href="#/ski" data-to="ski"><Snowflake size={16} aria-hidden="true" />{t('Plan a ski tour')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
       <!-- Paket U3 «Live-Karte» (Noah 19.10.2026 «5a» «Aktiv „Ausfahrt starten"»): one small line to the live map -->
       <LiveStart />
       {#await import('../lib/wetter/DraussenTipp.svelte') then m}<m.default />{:catch}{/await}
@@ -264,11 +267,11 @@
           <!-- the stopwatch sits in the head of this part (was Aktiv › Mehr › Stoppuhr) -->
           <Sec id="tick-h" quiet title={t('Tick off today')} sub={tickSub} edit={{ href: '#/flow/sports', label: t('Edit|acts') }} more={{ label: t('Stopwatch'), onclick: () => openTimer() }}>
             <!-- the help line (spec «Heute abhaken»), the same as on Heute -->
-            <TickGrid states={live} {today} cols={phone.matches ? 2 : 4} compact help medHelp={hasMed} jump onmed={(s) => (medFor = s.act.id)} />
+            <TickGrid states={live} {today} cols={phone.matches ? 2 : 4} compact help={!hasTicked} medHelp={hasMed} jump onmed={(s) => (medFor = s.act.id)} />
             <SyncLine />
             <!-- «Challenges» (Noah 22.11.2026): running challenges (Outdoors, own daily goals) with «Tick off», only when one runs -->
             <div class="chal" data-aktiv-challenges>
-              <OutdoorCard {today} offerLine={false} />
+              <OutdoorCard {today} offerLine={false} fold />
               <ZielCards {today} />
             </div>
             <!-- package G #156: Strava activities waiting for «Count» (only when ticking is set to «suggest first») -->
@@ -358,7 +361,7 @@
     display: grid;
     gap: var(--sp-2);
   }
-  .chal:has(> section) {
+  .chal:has(> :global(section)) {
     margin-top: var(--sp-3);
   }
   .lay {

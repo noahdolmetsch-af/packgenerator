@@ -194,8 +194,12 @@ test('a workout that Strava has as well is asked once (by Strava); «Später» o
   const ask = page.locator('[data-section="feel-ask"]');
   const rows = ask.locator('[data-feel-row]');
   // the open ones stand as a small list, newest first: the evening gym workout (only on the watch), then Strava's own run; the watch copy of the run is not asked
-  await expect(rows).toHaveCount(2);
+  // Noah «1-5a» 29.12.2026 (Impeccable Aktiv, F3): the newest stands open, the older one as a line with its name that opens on a tap
+  await expect(rows).toHaveCount(1);
   await expect(rows.nth(0)).toContainText('Beispiel-Gym');
+  await expect(ask.locator('[data-feel-more]')).toContainText('Beispiel-Strava-Lauf');
+  await ask.locator('[data-feel-more]').click();
+  await expect(rows).toHaveCount(2);
   await expect(rows.nth(1)).toContainText(DE['New from Strava|feel']);
   await expect(rows.nth(1)).toContainText('Beispiel-Strava-Lauf');
   await rows.nth(0).locator('[data-feel-skip]').click();
@@ -215,8 +219,8 @@ test('four open workouts: three are shown, the rest behind a button; an answer s
   await openAktiv(page);
   const ask = page.locator('[data-section="feel-ask"]');
   const rows = ask.locator('[data-feel-row]');
-  await expect(rows).toHaveCount(3);
-  await expect(ask.locator('[data-feel-more]')).toHaveText(DE['Show {n} more'].replace('{n}', '1'));
+  await expect(rows).toHaveCount(1); // Noah «1-5a» 29.12.2026: the newest only, the three older ones as one line with their names
+  await expect(ask.locator('[data-feel-more]')).toContainText(DE['{n} older activities: {names} ›'].replace('{n}', '3').replace('{names}', '').split(':')[0]);
   await ask.locator('[data-feel-more]').click();
   await expect(rows).toHaveCount(4);
   await expect(ask.locator('[data-feel-more]')).toHaveCount(0);

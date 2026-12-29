@@ -75,8 +75,9 @@ test('A1 and A5: tick tiles, rings, the tab «Meine Sportarten» opens the sport
   // «Aktiv neu» (Noah 22.10.2026): the start has three parts; «Mehr» is gone (the stopwatch sits in the head of «Heute abhaken»)
   await expect(main.locator('section[aria-labelledby="more-h"]')).toHaveCount(0);
   await expect(main.locator('#open-h')).toHaveCount(0);
-  // the head line says how the units of the week stand (V3: ONE number, ticked and planned, Monday to Sunday), not «Heute, …»
-  await expect(main.locator('[data-today-line]')).toContainText(new RegExp(T('this week {share} (Mon to Sun)', { share: '.+' }).replace(/[()]/g, '\\$&')));
+  // the number of the week (V3: ONE number, ticked and planned, Monday to Sunday) stands once, in the head of the week card (Noah «1-5a» 29.12.2026, F2); the line under the title does not repeat it
+  await expect(main.locator('[data-week-glance] .wgl')).toContainText(new RegExp(T('This week: {share} (Mon to Sun)', { share: '.+' }).replace(/[()]/g, '\\$&')));
+  await expect(main.locator('[data-today-line]')).not.toContainText('diese Woche');
   await expect(main.locator('[data-today-line]')).not.toContainText(T('Today, {date}', { date: '' }).trim());
   // «Heute abhaken» names the same count as the head
   await expect(main.locator('section[aria-labelledby="tick-h"] .sh p')).toHaveText(new RegExp(T('this week {share} (Mon to Sun)', { share: '.+' }).replace(/[()]/g, '\\$&'), 'i'));

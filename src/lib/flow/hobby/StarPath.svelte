@@ -18,7 +18,6 @@
     <li data-row={x.key} data-path={x.key}>
       <a href={x.href}>
         <span class="tx"><b>{x.title}</b>{#if x.nick}<em class="nk">{x.nick}</em>{/if}<small>{x.sub}</small></span>
-        <span class="pc num">{r.next ? `${Math.round(r.progress * 100)} %` : ''}</span>
         <ChevronRight class="cv" size={20} aria-hidden="true" />
         <span class="stars" role="img" aria-label={r.done ? t('All stars reached') : t('{n} of {m} stars reached, {p} percent to the next', { n: r.reached.length, m: r.steps.length, p: Math.round(r.progress * 100) })}>
           {#each r.steps as _, i (i)}
@@ -50,7 +49,7 @@
   }
   a {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--sp-1) var(--sp-3);
     align-items: center;
     min-height: var(--row);
@@ -77,10 +76,6 @@
     color: var(--warn);
     font-size: var(--fs-small);
     font-weight: 500;
-  }
-  .pc {
-    color: var(--ink-2);
-    font-size: var(--fs-small);
   }
   a :global(.cv) {
     color: var(--ink-3);

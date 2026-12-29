@@ -96,7 +96,7 @@ test('TrainingPeaks: three copies of a workout become one on the next fetch, the
   await shot('tp-doppelt-nachher');
 
   // fetching again (new UIDs at TrainingPeaks) adds nothing
-  await page.goto('./#/me/connections');
+  await page.goto('./#/me/connections?mehr');
   await ready(page);
   const card = page.locator('[data-section="trainingpeaks"]');
   await card.getByRole('button', { name: 'Neu abrufen' }).click();

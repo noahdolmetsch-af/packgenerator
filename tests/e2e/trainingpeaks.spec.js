@@ -37,7 +37,7 @@ test('TrainingPeaks: link in, workouts in My week with TP, link hidden, remove w
   await page.goto('./#/flow');
   await ready(page);
 
-  await page.goto('./#/me/connections');
+  await page.goto('./#/me/connections?mehr');
   const card = page.locator('[data-section="trainingpeaks"]');
   await expect(card.getByRole('heading', { name: 'TrainingPeaks-Plan' })).toBeVisible();
   await expect(card.locator('[data-tp-empty]')).toContainText('Wo finde ich den Link in TrainingPeaks?');
@@ -57,7 +57,7 @@ test('TrainingPeaks: link in, workouts in My week with TP, link hidden, remove w
   await page.goto('./#/flow/training');
   await ready(page);
   await expect(page.locator('[data-planned]')).toHaveCount(0);
-  await page.goto('./#/me/connections');
+  await page.goto('./#/me/connections?mehr');
   // the old way: «every week choose» off → everything goes into the plan at once
   await card.locator('[data-tp-pick] input').uncheck();
   await expect(card.locator('[data-tp-pick-help]')).toContainText('Jede Einheit von TrainingPeaks kommt in deinen Plan');
@@ -75,7 +75,7 @@ test('TrainingPeaks: link in, workouts in My week with TP, link hidden, remove w
   await shot('tp-woche');
 
   // remove with Undo
-  await page.goto('./#/me/connections');
+  await page.goto('./#/me/connections?mehr');
   await card.getByRole('button', { name: 'Entfernen' }).click();
   await page.getByRole('button', { name: 'Entfernen' }).last().click();
   await expect(card.locator('[data-tp-empty]')).toBeVisible();
@@ -100,7 +100,7 @@ test('TrainingPeaks: the server is refused (403) and says so; the calendar file 
   });
   await page.goto('./#/flow');
   await ready(page);
-  await page.goto('./#/me/connections');
+  await page.goto('./#/me/connections?mehr');
   const card = page.locator('[data-section="trainingpeaks"]');
   await card.locator('[data-tp-link]').fill(LINK);
   await card.getByRole('button', { name: 'Testen und hinzufügen' }).click();
