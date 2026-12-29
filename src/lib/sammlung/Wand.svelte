@@ -12,7 +12,8 @@
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { localDay } from '../localday.js';
   import { PASS_KEY, stateOf as stampsOf, newestFirst as newestStamps } from '../tourenpass/pass.js';
-  import { PAESSE_KEY, stateOf as passesOf, newestFirst as newestPasses } from '../paesse/sammlung.js';
+  import { ridenList } from '../paesse/gefahren.js'; // the passes are those of New ground (one list, one number)
+  import { uebernehmePaesse } from '../paesse/uebernahme.js';
   import { GB_KEY, bookOf } from '../gipfelbuch.js';
   import { readRaw, computeFrom } from '../neuland/store.js';
   import { tracksOf, neulandSummary } from '../neuland/neuland.js';
@@ -25,28 +26,33 @@
   import { Stamp, Mountain, MountainSnow, Compass, Star, ChevronRight } from '@lucide/svelte';
 
   const dataQ = liveQuery(async () => {
-    const [pass, paesse, gb, stars, fog] = await Promise.all([
+    const [pass, gb, stars, fog] = await Promise.all([
       db.settings.get(PASS_KEY),
-      db.settings.get(PAESSE_KEY),
       db.settings.get(GB_KEY),
       db.flowStars ? db.flowStars.count().catch(() => 0) : 0,
       db.settings.get(FOG_KEY),
     ]);
-    return { stamps: stampsOf(pass?.value).stamps, passes: passesOf(paesse?.value).list, book: bookOf(gb?.value), stars, fogDays: fogDaysOf(fog?.value).length };
+    return { stamps: stampsOf(pass?.value).stamps, book: bookOf(gb?.value), stars, fogDays: fogDaysOf(fog?.value).length };
   });
   const data = $derived($dataQ ?? null);
 
   // Neuland: counted once the data is there; null = still counting, 'none' = nothing ridden yet
   const rawQ = liveQuery(() => readRaw(db));
   let ground = $state.raw(null);
+  let rodePasses = $state.raw([]); // the passes of New ground, newest first
+  uebernehmePaesse(db).catch((err) => console.error(err)); // the old list of collected passes moves into New ground once
   $effect(() => {
     const raw = $rawQ;
     if (!raw) return;
     const today = localDay();
-    if (!tracksOf({ trips: raw.trips, rides: raw.rides, activities: raw.activities, recordings: raw.recordings, today }).length) return void (ground = { n: 0, parts: [] });
     let live = true;
+    if (!tracksOf({ trips: raw.trips, rides: raw.rides, activities: raw.activities, recordings: raw.recordings, today }).length) {
+      ground = { n: 0, parts: [] };
+      computeFrom(raw, { today, only: ['passes'] }).then((r) => live && (rodePasses = ridenList(r))).catch((err) => console.error(err)); // passes ticked by hand need no ride
+      return () => (live = false);
+    }
     computeFrom(raw, { today })
-      .then((r) => live && (ground = neulandSummary(r, null)))
+      .then((r) => live && ((ground = neulandSummary(r, null)), (rodePasses = ridenList(r))))
       .catch((err) => {
         console.error(err);
         if (live) ground = { n: 0, parts: [], failed: true };
@@ -55,7 +61,7 @@
   });
 
   const stamps = $derived(data ? newestStamps(data.stamps) : []);
-  const passes = $derived(data ? newestPasses(data.passes) : []);
+  const passes = $derived(rodePasses);
   const book = $derived(data?.book ?? bookOf(null));
   const tops = $derived(data ? highestPlaces(book) : []);
   const tot = $derived(totals({ stamps, passes, book, neuland: ground ? ground.n : null, stars: data?.stars ?? 0 }));

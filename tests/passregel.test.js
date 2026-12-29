@@ -1,8 +1,8 @@
 // «Eine Regel für Pässe» (Entdecken und Sammeln, Noah 04.11.2026 «1a»): 600 m sure, to 1.2 km please confirm.
+// The page «Pässe» shows the passes of Neuland since 29.12.2026 (Runde 7), so the old suggestions of that page are gone with their tests.
 import { describe, it, expect } from 'vitest';
 import { SURE_KM, MAYBE_KM, hitLevel } from '../src/lib/passregel.js';
 import { PASSES, RADIUS_KM, passHitsOnLine, passesOnLine } from '../src/lib/paesse/katalog.js';
-import { suggestions, stateOf, collectAll } from '../src/lib/paesse/sammlung.js';
 import { maybeOf } from '../src/lib/neuland/vielleicht.js';
 import { tracksOf } from '../src/lib/neuland/neuland.js';
 
@@ -22,37 +22,6 @@ describe('one rule for passes', () => {
     expect(hitLevel(1.21)).toBeNull();
     expect(hitLevel(NaN)).toBeNull();
     expect(hitLevel(-1)).toBeNull();
-  });
-
-  it('«Pässe sammeln» gives the distance and the level with every suggestion', () => {
-    const src = [{ id: 'r1', date: '2026-07-01', title: 'Sure', line: lineAt(0.2) }];
-    const [s] = suggestions(src, stateOf(null));
-    expect(s.key).toBe('furka');
-    expect(s.level).toBe('sure');
-    expect(s.km).toBeCloseTo(0.2, 1);
-    const [m] = suggestions([{ id: 'r2', date: '2026-07-02', title: 'Maybe', line: lineAt(0.9) }], stateOf(null));
-    expect(m.level).toBe('maybe');
-    expect(m.km).toBeCloseTo(0.9, 1);
-    expect(suggestions([{ id: 'r3', date: '2026-07-03', line: lineAt(1.5) }], stateOf(null))).toEqual([]);
-  });
-
-  it('a later sure ride makes a pass sure, the first ride stays the one named', () => {
-    const src = [
-      { id: 'a', date: '2026-07-01', title: 'First', line: lineAt(0.9) },
-      { id: 'b', date: '2026-08-01', title: 'Second', line: lineAt(0.1) },
-    ];
-    const [s] = suggestions(src, stateOf(null));
-    expect(s.date).toBe('2026-07-01');
-    expect(s.level).toBe('sure');
-  });
-
-  it('«Collect all» takes only what the caller hands over (the sure ones)', () => {
-    const sugg = suggestions([
-      { id: 'a', date: '2026-07-01', line: lineAt(0.2) },
-      { id: 'b', date: '2026-07-02', line: [[46.62, 8.3], [46.6, 8.4]] },
-    ], stateOf(null));
-    const sure = sugg.filter((x) => x.level === 'sure');
-    expect(collectAll(stateOf(null), sure).list.map((p) => p.key)).toEqual(['furka']);
   });
 
   it('keeps passHitsOnLine and passesOnLine in step', () => {

@@ -43,4 +43,13 @@ export default {
   'Example: a ride over the Furka → «Furka, 2429 m, 4 July» as a yellow sign.': 'Beispiel: eine Fahrt über die Furka → «Furka, 2429 m, 4. Juli» als gelbes Schild.',
   'Passes and rides': 'Pässe und Fahrten',
   'A pass found by your ride is only a suggestion: it is judged by the line of the ride. Check it and collect what you really rode.': 'Ein Pass, den deine Fahrt findet, ist nur ein Vorschlag: er wird an der Linie der Fahrt gemessen. Prüfe ihn und sammle, was du wirklich gefahren bist.',
+  'The passes you rode over, as yellow signs with height and day: the same ones New ground finds on your rides. A pass the line only passed near waits for your word.': 'Die Pässe, über die du gefahren bist, als gelbe Schilder mit Höhe und Tag: dieselben, die Neuland auf deinen Fahrten findet. Ein Pass, an dem die Linie nur nahe vorbeiging, wartet auf dein Wort.',
+  'The sign leaves your passes. New ground keeps it as «Not there» until you tick it again.': 'Das Schild verlässt deine Pässe. Neuland merkt es sich als «Nicht dort», bis du es wieder ankreuzt.',
+  'Could not be calculated. Open the page again.': 'Konnte nicht gerechnet werden. Öffne die Seite noch einmal.',
+  'Rides that came near a pass are listed above. Confirm the ones you rode.': 'Fahrten, die nahe an einem Pass vorbeikamen, stehen oben. Bestätige die, über die du gefahren bist.',
+  'No ride of yours crossed a well-known pass yet. Add your own pass or ride over one.': 'Noch keine deiner Fahrten ging über einen bekannten Pass. Füge einen eigenen Pass hinzu oder fahre über einen.',
+  'The passes you rode over as yellow signs with height and day, the same ones as on New ground; you confirm a near one, add your own, change and remove them.': 'Die Pässe, über die du gefahren bist, als gelbe Schilder mit Höhe und Tag, dieselben wie in Neuland; einen nahen Pass bestätigst du, eigene fügst du hinzu, ändern und entfernen geht auch.',
+  'Tap «Yes, I was there» at a near pass, or «Add a pass» for your own.': 'Tippe bei einem nahen Pass auf «Ja, ich war dort», oder auf «Neuer Pass».',
+  'The yellow sign is in your passes, and New ground counts it too.': 'Das gelbe Schild ist in deinen Pässen, und Neuland zählt es mit.',
+  'A pass up to 600 m from your line counts by itself, one up to 1.2 km waits for your «Yes, I was there». It is the same list as on New ground.': 'Ein Pass bis 600 m von deiner Linie zählt von selbst, einer bis 1,2 km wartet auf dein «Ja, ich war dort». Es ist dieselbe Liste wie in Neuland.',
 };

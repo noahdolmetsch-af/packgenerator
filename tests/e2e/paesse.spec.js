@@ -1,5 +1,5 @@
-// «Pässe sammeln» (Paket E, Idee 24): a ride over the Furka suggests the pass; collect it, change it, remove it with
-// Undo, add an own pass. German UI, fictional data (the same as tourseite.spec.js).
+// «Pässe» (Paket E, Idee 24; since Noah «a» 29.12.2026 the passes of Neuland): a ride over the Furka is a sign by itself; change it,
+// remove it with Undo, add an own pass; the old list of collected passes moves over once. German UI, fictional data (the same as tourseite.spec.js).
 import { test, expect } from './clock.js';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { sn4plusData, D0, day } from './sn4plus-fixture.js';
@@ -31,7 +31,7 @@ async function open(page, context, info) {
   await importAndSettle(page, file);
 }
 
-test('Idee 24: the Furka is suggested, collected as a yellow sign, changed, removed with Undo; an own pass is added', async ({ page, context }, info) => {
+test('Idee 24: the Furka is a sign by itself, changed, removed with Undo; an own pass is added', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page, context, info);
@@ -43,49 +43,78 @@ test('Idee 24: the Furka is suggested, collected as a yellow sign, changed, remo
   await expect(page).toHaveURL(/#\/debrief\/paesse$/);
   const root = page.locator('[data-paesse]');
   await expect(root).toBeVisible();
-  // the suggestion: only the Furka, not the flat ride
-  await expect(root.locator('[data-suggest]')).toHaveCount(1);
-  await expect(root.locator('[data-suggest="furka"]')).toContainText('2’429');
-  await root.locator('[data-suggest="furka"] [data-pass-take]').click();
-  await expect(root.locator('[data-suggest]')).toHaveCount(0);
-  const sign = root.locator('[data-pass="p-furka"] [data-pass-sign]');
-  await expect(sign).toContainText('Furka');
+  // only the Furka, not the flat ride; no tap needed, and the number is the one of New ground
+  await expect(root.locator('[data-pass-sign]')).toHaveCount(1);
+  const sign = root.locator('[data-pass="p-furkapass"] [data-pass-sign]');
+  await expect(sign).toContainText('Furkapass');
   await expect(sign).toContainText('2’429 m');
-  // change the name and height
-  await root.locator('[data-pass="p-furka"] [data-pass-edit]').click();
-  await root.locator('#pa-name').fill('Furkapass');
-  await root.locator('#pa-m').fill('2430');
+  await expect(root.locator('#pa-col .cnt')).toHaveText('1');
+  // change the name and the day
+  await root.locator('[data-pass="p-furkapass"] [data-pass-edit]').click();
+  await expect(root.locator('#pa-m')).toHaveCount(0); // the height of a pass New ground knows is not typed
+  await root.locator('#pa-name').fill('Furka hoch');
   await root.getByRole('button', { name: 'Speichern' }).click();
-  await expect(root.locator('[data-pass="p-furka"] [data-pass-sign]')).toContainText('Furkapass');
-  await expect(root.locator('[data-pass="p-furka"] [data-pass-sign]')).toContainText('2’430 m');
-  // an own pass
+  await expect(root.locator('[data-pass="p-furkapass"] [data-pass-sign]')).toContainText('Furka hoch');
+  // an own pass with its height
   await root.locator('[data-pass-new]').click();
   await root.locator('#pa-name').fill('Col du Test');
   await root.locator('#pa-m').fill('1800');
   await root.getByRole('button', { name: 'Speichern' }).click();
   await expect(root.locator('[data-pass-sign]')).toHaveCount(2);
+  await expect(root.locator('[data-pass-sign]', { hasText: 'Col du Test' })).toContainText('1’800 m');
+  await expect(root.locator('#pa-col .cnt')).toHaveText('2');
   // remove one: asked first, then Undo brings it back
-  await root.locator('[data-pass="p-furka"] [data-pass-drop]').click();
+  await root.locator('[data-pass="p-furkapass"] [data-pass-drop]').click();
   await page.getByRole('dialog').getByRole('button', { name: /Löschen|Entfernen/ }).last().click();
   await expect(root.locator('[data-pass-sign]')).toHaveCount(1);
   await page.getByRole('button', { name: /Rückgängig/ }).click();
   await expect(root.locator('[data-pass-sign]')).toHaveCount(2);
-  // the collection stays after a reload; the suggestion does not come back for a collected pass
+  // the list stays after a reload; New ground says the same number
   await page.reload();
   await expect(page.locator('[data-paesse] [data-pass-sign]')).toHaveCount(2);
-  await expect(page.locator('[data-paesse] [data-suggest]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test('Idee 24: «Not ridden» sends a suggestion away, and it can be let back in', async ({ page, context }, info) => {
+test('Idee 24: a removed pass found by the app stays away (Not there) until it is ticked on New ground', async ({ page, context }, info) => {
   await open(page, context, info);
   await page.goto('./#/debrief/paesse');
   const root = page.locator('[data-paesse]');
-  await root.locator('[data-suggest="furka"] [data-pass-skip]').click();
-  await expect(root.locator('[data-suggest]')).toHaveCount(0);
-  await expect(root.locator('[data-pass-reset]')).toBeVisible();
-  await root.locator('[data-pass-reset]').click();
-  await expect(root.locator('[data-suggest="furka"]')).toHaveCount(1);
+  await expect(root.locator('[data-pass="p-furkapass"]')).toBeVisible();
+  await root.locator('[data-pass="p-furkapass"] [data-pass-drop]').click();
+  await page.getByRole('dialog').getByRole('button', { name: /Löschen|Entfernen/ }).last().click();
+  await expect(root.locator('[data-pass-sign]')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('[data-paesse] [data-empty]')).toBeVisible();
+  await expect(page.locator('[data-paesse] [data-pass-sign]')).toHaveCount(0);
+});
+
+test('Idee 24: the old list of collected passes moves into New ground once, with its day and its own passes', async ({ page, context }, info) => {
+  const d = sn4plusData();
+  d.tables.settings.push({
+    key: 'paesse',
+    value: { list: [{ id: 'p-grimsel', key: 'grimsel', name: 'Grimsel', m: 2100, date: '2026-08-01', ref: '' }, { id: 'own-1', key: '', name: 'Col du Test', m: 1800, date: '2026-06-02', ref: '' }], skipped: [] },
+  });
+  mkdirSync(info.project.outputDir, { recursive: true });
+  const file = `${info.project.outputDir}/paesse-alt-${info.testId}.json`;
+  writeFileSync(file, JSON.stringify(d));
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  await context.addInitScript(() => {
+    localStorage.setItem('lang', 'de');
+    localStorage.setItem('whatsnew.seen', '9.9.9');
+  });
+  await page.goto('./');
+  await importAndSettle(page, file);
+  await page.goto('./#/debrief/paesse');
+  const root = page.locator('[data-paesse]');
+  await expect(root.locator('[data-pass-sign]')).toHaveCount(2);
+  await expect(root.locator('[data-pass="p-grimselpass"] [data-pass-sign]')).toContainText('Grimselpass');
+  await expect(root.locator('[data-pass="p-grimselpass"] [data-pass-sign]')).toContainText('2’164 m'); // the height of New ground, not the old 2100
+  await expect(root.locator('[data-pass-sign]', { hasText: 'Col du Test' })).toContainText('1’800 m');
+  // the same two on New ground; nothing twice after a second look
+  await page.goto('./#/neuland?c=passes');
+  await expect(page.locator('main')).toContainText('Grimselpass');
+  await page.goto('./#/debrief/paesse');
+  await expect(page.locator('[data-paesse] [data-pass-sign]')).toHaveCount(2);
 });
 
 test('Idee 24: without a pass the page says why and offers to add one', async ({ page, context }, info) => {

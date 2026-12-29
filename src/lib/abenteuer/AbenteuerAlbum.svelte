@@ -10,7 +10,8 @@
   import { t, num, locale } from '../i18n.svelte.js';
   import { localDay } from '../localday.js';
   import { PASS_KEY, stateOf as stampsOf, newestFirst as newestStamps } from '../tourenpass/pass.js';
-  import { PAESSE_KEY, stateOf as passesOf, newestFirst as newestPasses } from '../paesse/sammlung.js';
+  import { readRiden } from '../paesse/gefahren.js'; // the passes are those of New ground (one list, one number)
+  import { readRaw } from '../neuland/store.js';
   import { GB_KEY, bookOf } from '../gipfelbuch.js';
   import { recent } from '../sammlung/wand.js';
   import Empty from '../ui/Empty.svelte';
@@ -19,10 +20,18 @@
   let { value = null, onopen = null } = $props();
   const year = localDay().slice(0, 4);
   const dataQ = liveQuery(async () => {
-    const [pass, paesse, gb] = await Promise.all([db.settings.get(PASS_KEY), db.settings.get(PAESSE_KEY), db.settings.get(GB_KEY)]);
-    return { stamps: stampsOf(pass?.value).stamps, passes: passesOf(paesse?.value).list, book: bookOf(gb?.value) };
+    const [pass, gb] = await Promise.all([db.settings.get(PASS_KEY), db.settings.get(GB_KEY)]);
+    return { stamps: stampsOf(pass?.value).stamps, book: bookOf(gb?.value) };
   });
-  const lately = $derived($dataQ ? recent({ stamps: newestStamps($dataQ.stamps), passes: newestPasses($dataQ.passes), book: $dataQ.book }, 3) : []);
+  const rawQ = liveQuery(() => readRaw(db)); // the passes: what New ground reached
+  let passes = $state.raw([]);
+  $effect(() => {
+    if (!$rawQ) return;
+    let live = true;
+    readRiden(db, localDay()).then((l) => live && (passes = l)).catch((err) => console.error(err));
+    return () => (live = false);
+  });
+  const lately = $derived($dataQ ? recent({ stamps: newestStamps($dataQ.stamps), passes, book: $dataQ.book }, 3) : []);
   const all = $derived(listOf(value));
   let older = $state(false);
   const items = $derived(older ? all : all.filter((x) => String(x.day).startsWith(year)));
