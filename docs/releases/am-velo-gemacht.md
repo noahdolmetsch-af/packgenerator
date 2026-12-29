@@ -1,6 +1,6 @@
 # Am Velo gemacht
 
-PR (Schritt 1 von 2) · 29.12.2026 · Auftrag: Noah «1a, b und d, 2a, 3a, 4a, 5a b c» (Thread «Kette geölt schnell erfassen»)
+PR 2750 (Schritt 1 von 2) · 29.12.2026 · Auftrag: Noah «1a, b und d, 2a, 3a, 4a, 5a b c» (Thread «Kette geölt schnell erfassen»)
 
 ## Was ist neu
 - Das Fenster **«Am Velo gemacht»**: Kette geölt, Velo gewaschen, Dichtmilch nachgefüllt, Reifen gepumpt oder Etwas anderes (eigene Worte). Dann das Velo (das zuletzt gefahrene oben, vorgewählt), dann «Eintragen». Es schreibt wie die Knöpfe von Heute (Eintrag am Teil mit Datum und km, Wäsche in der Wäscheliste) und bietet «Rückgängig» an.
