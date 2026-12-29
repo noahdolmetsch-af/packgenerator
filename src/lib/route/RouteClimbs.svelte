@@ -123,7 +123,7 @@
     });
   });
   /* ---------- «Anstiege zum Wischen» on the phone (Noah 29.12.2026 «4a», like komoot) ----------
-   * A row of small cards under the profile: «Ganze Strecke», then every climb in the order of the route. The card in the middle is the
+   * A row of small cards above the profile: «Ganze Strecke», then every climb in the order of the route. The card in the middle is the
    * chosen one: the profile zooms to it and the map above follows (onstretch, oncursor). Hidden on a wide screen, where the list sits beside. */
   let swiper = $state();
   let swipeKey = $state('whole');
@@ -231,7 +231,7 @@
   <div class="rcl" data-route-climbs>
     <div class="rcl-strip" bind:this={strip}>
       <h3 class="rcl-h">{t('Elevation profile')}</h3>
-      <ProfileStrip profile={route.profile ?? []} fine={route.profileFine ?? null} bind:view bind:cursorKm withMap={!!oncursor} fog={fogBand} marks={climbs.map((c) => ({ km: c.fromKm }))} {stops} {onstop} {peek} {pace} {dry} {ground} />
+      <!-- above the profile, so the row and the zoomed profile are on the screen together -->
       {#if climbs.length}
         <div class="rcl-swipe" bind:this={swiper} role="group" aria-label={t('Climbs to swipe through')} data-climb-swipe>
           <button type="button" class="rcl-sw" class:on={swipeKey === 'whole'} data-swipe-key="whole" onclick={() => swipeTap('whole')}>
@@ -248,6 +248,7 @@
           {/each}
         </div>
       {/if}
+      <ProfileStrip profile={route.profile ?? []} fine={route.profileFine ?? null} bind:view bind:cursorKm withMap={!!oncursor} fog={fogBand} marks={climbs.map((c) => ({ km: c.fromKm }))} {stops} {onstop} {peek} {pace} {dry} {ground} />
     </div>
 
     <section class="rcl-list" aria-labelledby="rcl-h-{trip.id}">

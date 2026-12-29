@@ -1,5 +1,5 @@
 // Bereich: Packen
-// Anstiege zum Wischen am Handy (Noah 29.12.2026 «4a», best practice wie komoot): under the profile of a tour a row of small cards,
+// Anstiege zum Wischen am Handy (Noah 29.12.2026 «4a», best practice wie komoot): above the profile of a tour a row of small cards,
 // «Ganze Strecke» and then every climb; the card in the middle zooms the profile to its climb and the map above shows the same stretch.
 // A tap on the chosen card opens its whole card in the list. On a wide screen the row is hidden (the list sits beside).
 // Fictional data only (home0460-fixture); no network.
