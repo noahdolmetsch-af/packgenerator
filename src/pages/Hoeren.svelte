@@ -78,18 +78,49 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   let busy = $state({});
   let trouble = $state({});
 
-  async function load(force = false) {
+  // «Topics one by one» (impeccable 29.12.2026 F1, Noah «1a»): the page and the search field stand at once; a topic shows when its searches are done.
+  // On the phone only the two topics that are open are asked first (4 searches instead of 29); a folded one is asked when it is opened.
+  // The Favourites tab asks only the shows (`[]`: no topic).
+  let asking = $state({}); // topic id → its searches are on their way
+  let opened = $state({}); // topic id → its folded row is open (phone)
+  let chain = Promise.resolve(); // one asking at a time: two at once would ask the directory twice for the same
+  const haveShelf = (s) => cache?.byShelf?.[s.id]?.sig === sigOf(s);
+  function load(force = false, ids = undefined) {
+    chain = chain.then(() => ask(force, ids));
+    return chain;
+  }
+  async function ask(force, ids) {
     failed = false;
+    const want = ids ?? (tab === 'favoriten' ? [] : phone.matches ? order.slice(0, 2).map((s) => s.id) : null);
+    asking = Object.fromEntries((want ?? st.shelves.map((s) => s.id)).map((id) => [id, true]));
     try {
-      const r = await episodesFor(st, { force });
+      const r = await episodesFor(st, {
+        force,
+        shelfIds: want,
+        onPart: (c) => {
+          cache = c;
+          asking = Object.fromEntries(Object.keys(asking).filter((id) => !st.shelves.some((s) => s.id === id && haveShelf(s) && !force)).map((id) => [id, true]));
+        },
+      });
       cache = r.cache;
       stale = r.stale;
     } catch {
       failed = true;
+    } finally {
+      asking = {};
     }
   }
   $effect(() => {
     if (loaded && (tab === 'podcasts' || (tab === 'favoriten' && st.favs.length))) untrack(() => load(false));
+  });
+  // a folded topic that was not asked yet is asked when it is opened
+  $effect(() => {
+    if (!loaded || tab !== 'podcasts' || !cache || !phone.matches) return;
+    // (also the two first ones: the order can change after the first asking, e.g. when the topic of a tour moves to the top)
+    if (stale || failed) return;
+    order.forEach((s, i) => {
+      if ((i < 2 || opened[s.id]) && s.terms.length && !haveShelf(s) && !asking[s.id]) untrack(() => load(false, [s.id]));
+    });
   });
   // a show or search word changed in the window is asked for when the window closes: ask again only then
   let lastAsk = '';
@@ -174,7 +205,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
   }
   const favs = $derived(favEpisodes(st, cache, 6, { today }));
   const whyText = (f) => (f.why === 'Your trip «{name}» is coming up' ? t(f.why, { name: f.name }) : t(f.why));
-  const count = (s) => (s.terms.length ? s.terms.join(', ') : tn(s.shows.length, '{n} show', '{n} shows'));
+  const count = (s) => (s.terms.length ? (s.terms.length === 1 && s.terms[0].trim().toLowerCase() === s.name.trim().toLowerCase() ? '' : s.terms.join(', ') ) : tn(s.shows.length, '{n} show', '{n} shows'));
 </script>
 
 {#snippet rows(list)}
@@ -201,7 +232,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     <UebungenTab {hash} {st} onput={(v) => save(v)} />
   {:else if tab === 'buecher'}
     {#if loaded}<BuecherTab {st} onput={(v) => save(v)} epRows={rows} />{:else}<Skeleton kind="list" rows={5} />{/if}
-  {:else if !loaded || (!cache && !failed)}
+  {:else if !loaded}
     <Skeleton kind="list" rows={5} />
   {:else if failed && !cache}
     <Empty icon={WifiOff} text={t('The episodes could not be loaded. Probably there is no connection right now.')} action={{ label: t('Try again'), onclick: () => load(true) }} />
@@ -229,7 +260,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
         {@const list = shelfEpisodes(s, cache, st.marks, nOf(s), opts)}
         {@const why = want?.id === s.id ? t('For your tour') : fit && fit.shelf.id === s.id ? whyText(fit) : ''}
         <div class="shelf" data-shelf={s.id} data-fit={why ? '' : undefined}>
-          <Section title={s.name} sub={why || count(s)} fold={phone.matches && i >= 2} count={list.length}>
+          <Section title={s.name} sub={why || count(s)} fold={phone.matches && i >= 2} bind:open={() => !!opened[s.id], (v) => (opened[s.id] = v)} count={list.length}>
             {#if list.length}
               {@render rows(list)}
               {#if !allIn(s)}
@@ -240,6 +271,8 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
               {:else if list.length > 3}
                 <p class="quiet" data-hoeren-all>{t('These are all new episodes of this topic.')}</p>
               {/if}
+            {:else if asking[s.id] || (!cache && !failed) || (!haveShelf(s) && s.terms.length && !stale && !failed)}
+              <Skeleton kind="list" rows={2} />
             {:else}
               <Empty size="klein" text={s.terms.length || s.shows.length ? t('Nothing new here right now.') : t('No search word and no show in this topic yet.')} action={{ label: t('Topics and shows'), onclick: () => (sheet = true) }} />
             {/if}
@@ -288,6 +321,7 @@ import { shownLevel } from '../lib/tag/lage-lokal.js';
     justify-items: start;
     gap: var(--sp-2);
     margin-top: var(--sp-2);
+    margin-bottom: var(--sp-3);
   }
   .foot {
     display: grid;
