@@ -269,7 +269,7 @@
 <div class="al" data-alle>
   <header class="ph">
     <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training', label: t('Training|tab') }]} here={t('All activities')} />
-    <PageHead title={t('All activities')} text={phone.matches ? t('Everything you did, newest first: Strava, your watch and what you ticked.') : `${t('Everything you did, newest first: Strava, your watch and what you ticked.')} ${t('Open any activity: heart rate over time, zones, route.')}`} />
+    <PageHead title={t('All activities')} text={`${t('Everything you did, newest first: Strava, your watch and what you ticked.')} ${t('Open any activity: heart rate over time, zones, route.')}`} />
   </header>
   <div class="vw"><TrainingTabs view="list" /></div>
 
@@ -373,7 +373,7 @@
     font: 500 var(--fs-small) / 1 var(--font-body);
     cursor: pointer;
   }
-  /* Impeccable Training 29.12.2026 (F7): on a phone the status and the fetch stand in ONE row (the fetch is the round arrow), the subtitle is one sentence */
+  /* Impeccable Training 29.12.2026 (F7): on a phone the status and the fetch stand in ONE row (the fetch is the round arrow) */
   @media (max-width: 719px) {
     .stand {
       flex-wrap: nowrap;
