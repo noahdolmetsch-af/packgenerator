@@ -18,6 +18,9 @@ test('ein aufgeklappter Teil ist nach Zurueck wieder aufgeklappt, ein neuer Besu
   expect(await fold.evaluate((d) => d.open)).toBe(false);
   await fold.locator(':scope > summary').click();
   await expect.poll(() => fold.evaluate((d) => d.open)).toBe(true);
+  // the browser tells a fold's «toggle» a moment after the tap and the app keeps the fold under the address it is on at that moment (uimem.js):
+  // leave only when it is kept, else a slow machine files it under the page it left for and «Zurück» has nothing to put back
+  await expect.poll(() => page.evaluate(() => Object.keys(JSON.parse(sessionStorage.getItem('pg.uimem') ?? '{}')['#/me']?.d ?? {}).length > 0)).toBe(true);
   await page.evaluate(() => {
     location.hash = '#/me/news';
   });
