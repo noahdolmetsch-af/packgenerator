@@ -1,6 +1,6 @@
 # Tagesakte: alles von einem Tag auf einem Blatt
 
-PR (Nummer folgt) · 29.12.2026 · Auftrag: Noah «alle Ideen 1-9, 2c» (Thread «Tür «Was die App über dich weiss» bauen», Paket A, Idee 2)
+PR (Nummer folgt, steht nach dem Öffnen im Titel) · 29.12.2026 · Auftrag: Noah «alle Ideen 1-9, 2c» (Thread «Tür «Was die App über dich weiss» bauen», Paket A, Idee 2)
 
 ## Was ist neu
 - Im Fenster eines angetippten Tages (Form und Erholung › Verlauf, Antworten und Mittel, Tage der Haken, Messwerte, Gewicht, Stimmung im Tagebuch, Wirkungsgrad, Ausdauer-Check, Hausrunde) und im Tagesblatt der Woche steht «Alles von diesem Tag ansehen».
