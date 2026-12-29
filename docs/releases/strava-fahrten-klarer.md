@@ -1,6 +1,6 @@
 # Die Strava-Fahrten, klarer
 
-PR folgt · 29.12.2026 · Auftrag: Noah «alle befunde lösen» (Thread «Fahrten-Seite mit impeccable testen»)
+PR 2754 · 29.12.2026 · Auftrag: Noah «alle befunde lösen» (Thread «Fahrten-Seite mit impeccable testen»)
 
 ## Was ist neu
 - Die Seite «Wochenfahrten» (Auswerten › Wochenblick, Adresse `#/trips/rides`) heisst **«Strava-Fahrten»**: sie zeigt nur Strava und mehr als eine Woche. Das Wort steht auch im Link der Touren-Übersicht und im Menü; «Wochenfahrten» und «Fahrten aus Strava» findet die Suche weiter (F5).
