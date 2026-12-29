@@ -38,7 +38,7 @@ test('the Apple Health export becomes days, with Undo', async ({ page, context }
   });
   const p = info.outputPath('export.xml');
   writeFileSync(p, appleXml());
-  await page.goto('./#/me/connections');
+  await page.goto('./#/me/connections?mehr');
   await ready(page);
   const box = page.locator('[data-apple-import]');
   await box.scrollIntoViewIfNeeded();

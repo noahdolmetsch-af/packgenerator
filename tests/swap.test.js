@@ -1,6 +1,7 @@
 // v0.59.0 «Tauschen» (OP2a): alternatives of the same zone and layer, ordered by the trip's weather,
 // then by the last picks; the memory, the swap of an entry, the card «On me». Fictional data only.
 import { describe, it, expect } from 'vitest';
+import { isHelmet } from '../src/lib/wardrobe.js';
 import { swapChoices, fitOf, rememberSwap, swapEntries, wornClothes, tripRange, unfitDuplicates } from '../src/lib/swap.js';
 
 const P = 'test_data_gtp_';
@@ -18,6 +19,24 @@ const KAPPE = c('A10', 'Velokappe', { layer: 'accessory', zone: 'head', tempMin:
 const WISH = c('A11', 'Wunschtrikot', { layer: 'base', zone: 'torso', tempMin: 5, tempMax: 18, ownership: 'wishlist' });
 const ITEMS = [KURZ, LANG, UNTER, MERINO, SOMMER, KLASSE, WESTE, REGEN, HOSE, KAPPE, WISH];
 const trip = (f = {}) => ({ id: `${P}t`, wx: { min: 10, max: 16, rain: 'none' }, entries: [{ itemId: 'A1', slot: 'body', qty: 1, packed: true }, { itemId: 'A9', slot: 'body', qty: 1 }, { itemId: 'A10', slot: 'body', qty: 1 }, { itemId: 'A7', slot: 'body', qty: 1 }], ...f });
+
+describe('swapChoices: helmet', () => {
+  const HELM = c('H1', 'Velohelm', { layer: 'outer', zone: 'head', tempMin: -5, tempMax: 35 });
+  const HELM2 = c('H2', 'Helm leicht', { layer: 'outer', zone: 'head', tempMin: -5, tempMax: 35 });
+  const SKIHELM = c('H3', 'Skihelm', { layer: 'outer', zone: 'head', tempMin: -15, tempMax: 10 });
+  const MUETZE = c('H4', 'Muetze dick', { layer: 'outer', zone: 'head', tempMin: -10, tempMax: 5 });
+  const UNTERHELM = c('H5', 'Unterhelmkappe', { layer: 'outer', zone: 'head', tempMin: -5, tempMax: 10 });
+  const all = [HELM, HELM2, SKIHELM, MUETZE, UNTERHELM];
+  const ids = (r) => [...r.fits, ...r.less].map((x) => x.item.id).sort();
+  it('offers only helmets for a helmet (Impeccable Kleider F3)', () => {
+    expect(isHelmet(HELM) && isHelmet(HELM2) && isHelmet(SKIHELM)).toBe(true);
+    expect(isHelmet(MUETZE) || isHelmet(UNTERHELM)).toBe(false);
+    expect(ids(swapChoices(HELM, all, trip({ entries: [] })))).toEqual(['H2', 'H3']);
+  });
+  it('never offers a helmet for a cap', () => {
+    expect(ids(swapChoices(MUETZE, all, trip({ entries: [] })))).toEqual(['H5']);
+  });
+});
 
 describe('swapChoices', () => {
   it('offers only owned pieces of the same zone and layer, fitting ones first', () => {

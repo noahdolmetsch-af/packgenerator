@@ -84,6 +84,12 @@ export function inUse(item, use) {
 const words = (name) => ` ${fold(String(name ?? '').replace(/^\s*test_data_gtp_\s*/i, '')).replace(/[^a-z0-9]+/g, ' ')} `;
 const has = (w, list) => list.some((x) => w.includes(x));
 
+/**
+ * A helmet (Helm, Velohelm, Skihelm, helmet): safety gear, not a layer. «Swap» (swap.js) offers a helmet only for a helmet and
+ * never a helmet for a cap or a buff (Impeccable Kleider 29.12.2026 F3). An «Unterhelmkappe» is a cap under the helmet, not a helmet.
+ */
+export const isHelmet = (item) => words(item?.name).trim().split(' ').some((w) => w === 'helmet' || w === 'helm' || (w.length > 4 && w.endsWith('helm')));
+
 /** The zone a name suggests (a wardrobe zone key) or null. */
 export function guessZone(name) {
   const w = words(name);

@@ -7,10 +7,22 @@ export const unitRows = (page) => page.locator('[data-section="week-plan"] [data
 export const mainRows = (page) => page.locator('[data-section="week-plan"] [data-sug-row]:not(.quiet)');
 export const rowOf = (page, id) => page.locator(`[data-section="week-plan"] [data-sug-row][data-unit="${id}"]`);
 
-/** Training › Woche. */
+/**
+ * Impeccable Training 29.12.2026 (F2): on a phone the days before today are ONE folded row; a test that counts or ticks the units of those days opens it first.
+ * Does nothing on a computer or when no day is over.
+ */
+export async function openPast(page) {
+  if ((page.viewportSize()?.width ?? 1440) >= 720) return;
+  await page.locator('[data-section="week-plan"]').waitFor({ timeout: 4000 }).catch(() => {});
+  const toggle = page.locator('[data-past-toggle]');
+  if ((await toggle.count()) && (await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+}
+
+/** Training › Woche (on a phone with the days before today open). */
 export async function toTraining(page, hash = './#/flow/training') {
   await page.goto(hash);
   await ready(page);
+  await openPast(page);
 }
 
 /** The «⋯» window of a unit. */

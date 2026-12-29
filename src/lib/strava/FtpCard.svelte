@@ -60,6 +60,8 @@
       <!-- Klick-Rundgang A07: «noch keine FTP» comes with the way to type one -->
       {#if !used}<button type="button" class="btn sm ftp-add" onclick={start} data-ftp-add>{t('Enter FTP')}</button>{/if}
       <p class="fv"><b class="num" data-ftp-used>{used ? `${used} W` : '–'}</b>{#if src !== 'estimate' && est}<small>{t('estimate from your rides: {n} W', { n: est })}</small>{/if}{#if src === 'own' && ftpFixed.strava}<small>{t('Strava: {n} W', { n: ftpFixed.strava })}</small>{/if}</p>
+      <!-- Impeccable Training 29.12.2026 (F5): two numbers under the big one say which one counts -->
+      {#if src !== 'estimate' && est}<p class="hint why" data-ftp-why>{src === 'own' ? t('The number above counts for zones and load. The estimate from your rides is only a guide.') : t('The number from your Strava profile counts for zones and load. The estimate from your rides is only a guide.')}</p>{/if}
     {/if}
   </div>
 </Sec>
@@ -85,6 +87,9 @@
   }
   .hint {
     margin: 0 0 10px;
+  }
+  .why {
+    margin: 6px 0 0;
   }
   .fl {
     display: flex;

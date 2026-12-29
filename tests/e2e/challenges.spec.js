@@ -76,7 +76,7 @@ test('Aktiv: without a challenge no card is added (no offer line there)', async 
 test('the page Challenges: a new goal from the window, an idea to take over, change and end', async ({ page, context }, info) => {
   const T = await openHome(page, context, info, { hour: 17, data: fixture() });
   await page.evaluate(() => (location.hash = '#/flow/milestones'));
-  await page.locator('[data-challenges-link]').click();
+  await page.locator('a[href="#/flow/challenges"]:visible').first().click(); // the tab / the side bar (the button on the page is gone, Impeccable-Test 29.12.2026)
   await expect(page.locator('[data-challenges-page]')).toBeVisible();
   await expect(page.locator('[data-challenges-empty]')).toBeVisible();
   await shot(page, info, 'challenges-seite-leer', page.locator('[data-challenges-page]'));

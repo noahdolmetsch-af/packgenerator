@@ -2,7 +2,7 @@
 export default {
   'Take the tick back': 'Haken zurücknehmen',
   'Kind: {name}': 'Art: {name}',
-  'Adjust the plan': 'Plan anpassen',
+  'Adjust the plan': 'Wochenplan anpassen',
   'Goal {n}': 'Ziel {n}',
   'Your hours goal for this week: {n}': 'Dein Stundenziel für diese Woche: {n}',
   'Rain is expected on that day. {when} stays dry.': 'An diesem Tag ist Regen angesagt. {when} bleibt es trocken.',
