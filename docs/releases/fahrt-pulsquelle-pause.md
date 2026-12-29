@@ -1,6 +1,6 @@
 # Eine Pause ist keine Pulslücke, die Uhr wird fair verglichen
 
-PR #<Nummer> · 29.12.2026 · Auftrag: Noah «1a 2a» (Thread «Heutige Doppel-Aufzeichnung genau analysieren»)
+PR #2740 · 29.12.2026 · Auftrag: Noah «1a 2a» (Thread «Heutige Doppel-Aufzeichnung genau analysieren»)
 
 ## Was ist neu
 - Auf der Seite einer Fahrt bleibt der Puls des Brustgurts, auch wenn der Garmin-Timer lange stillstand (Kaffeehalt). Vorher zählte eine Pause von 20 Minuten als Lücke, die Seite wechselte zur Uhr und zeigte andere Zahlen als Heute und «Alle Aktivitäten».
