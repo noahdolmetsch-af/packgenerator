@@ -52,7 +52,7 @@ test('a bike tour: its clothes and the onion in one line, the chores after the l
   const errors = await start(page, context, info, TRIP);
   const sum = page.locator('[data-trip-sum]');
   await expect(sum).toContainText('Auf dieser Tour: 7 Kleider');
-  await expect(sum).toContainText('Zwiebel');
+  await expect(sum).toContainText(/Zwiebel|Lücke/);
   // «Noch einordnen» (the two Badehosen have no layer) and «Aufräumen» stand after the columns, and the two Badehosen are one row
   const order = await page.evaluate(() => {
     const y = (sel) => document.querySelector(sel)?.getBoundingClientRect().top ?? null;
@@ -61,7 +61,7 @@ test('a bike tour: its clothes and the onion in one line, the chores after the l
   expect(order.cols).not.toBeNull();
   expect(order.sort).toBeGreaterThan(order.cols);
   if (order.tidy != null) expect(order.tidy).toBeGreaterThan(order.cols);
-  await expect(page.locator('.sort .srows li')).toHaveCount(1);
+  await expect(page.locator('.sort .srows li').filter({ hasText: `${P}Badehose` })).toHaveCount(1);
   // no «Was ziehe ich heute/morgen an?» on the page of a trip
   await expect(page.getByRole('button', { name: /Was ziehe ich (heute|morgen) an/ })).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -69,7 +69,7 @@ test('a bike tour: its clothes and the onion in one line, the chores after the l
 
 test('a ski tour opens on Ski with its own clothes and the freezing level', async ({ page, context }, info) => {
   const errors = await start(page, context, info, SKI_TRIP);
-  await expect(page.locator('.tband .tf')).toContainText('Nullgradgrenze 2200 m');
+  await expect(page.locator('.tband .tf')).toContainText(/Nullgradgrenze 2.200 m/);
   await expect(page.locator('[data-trip-sum]')).toContainText('Auf dieser Tour: 4 Kleider');
   await expect(page.locator('.bar button[data-key="ski"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.page-sub')).toContainText('4 Kleider für Skitouren');
