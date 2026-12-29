@@ -224,7 +224,7 @@ export default {
   '{n} swapped': '{n} getauscht',
   'Swap {name}': '{name} tauschen',
   'Open in the wardrobe': 'Im Kleiderschrank öffnen',
-  'Frame: this trip': 'Rahmen: diese Tour',
+  'Line: this trip': 'Linie: diese Tour',
   'On the list now': 'Jetzt dabei',
   'only from {n}°': 'erst ab {n}°',
   'only up to {n}°': 'nur bis {n}°',

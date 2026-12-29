@@ -31,7 +31,7 @@ export default {
   'On top: what helps most, in grams or in trouble solved.': 'Oben: was am meisten hilft, in Gramm oder gelöstem Ärger.',
 
   // 21 Zu viel an derselben Stelle
-  '{n} twice': '{n}× doppelt',
+  '{n} maybe twice': '{n}× vielleicht doppelt',
   'Same task twice': 'Zweimal dieselbe Aufgabe',
   'What for? A spare on purpose, or one stays at home.': 'Wofür? Absichtlich als Ersatz, oder eines bleibt zu Hause.',
   'Both on purpose': 'Beide mit Absicht',
