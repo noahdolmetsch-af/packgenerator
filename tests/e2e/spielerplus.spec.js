@@ -32,7 +32,7 @@ test('Spielerplus: link in, dates in the week and on Today, link hidden', async 
   await page.goto('./#/flow');
   await ready(page);
 
-  await page.goto('./#/me/connections');
+  await page.goto('./#/me/connections?mehr');
   const card = page.locator('[data-section="spielerplus"]');
   await expect(card.getByRole('heading', { name: 'Spielerplus-Kalender' })).toBeVisible();
   await card.locator('[data-sp-link]').fill('https://example.com/nope');
@@ -66,7 +66,7 @@ test('Spielerplus: link in, dates in the week and on Today, link hidden', async 
   await expect(page.locator('[data-due="sp"]')).toContainText('19:00 Training Muster');
 
   // off: the dates are gone from the week
-  await page.goto('./#/me/connections');
+  await page.goto('./#/me/connections?mehr');
   await page.locator('[data-sp-cal] input[role="switch"]').uncheck();
   await page.goto('./#/week');
   await ready(page);
