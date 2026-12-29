@@ -48,7 +48,7 @@ export const DAILY = [
     rec: 'momentRemind',
     std: '20:30',
     label: 'Evening|daily',
-    hint: 'Every evening at the time you set (the app suggests it after 3 evenings): one tap, how was your day? Not on a day you already answered.',
+    hint: 'Every evening at the time you set (the app suggests it after 3 evenings): one tap, how was your day? Not on a day you already answered. The message has two buttons: «Good day» and «Hard day».',
     title: 'How are you?|reminder',
     body: 'One tap: how was your day?',
     url: '#/',
