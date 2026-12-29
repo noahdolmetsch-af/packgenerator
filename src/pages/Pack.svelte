@@ -35,7 +35,7 @@
   import ClothesAt from '../lib/pack/ClothesAt.svelte';
   import { clothesAt, tempOf } from '../lib/touren/tourextra.js';
   import { leftOutPatch } from '../lib/pack/leftout.js';
-  import { onionCheck, dayMoments, chooseKit, tempKits, kitPlan, pctOf, CLOTHING_OFFSET, waitChill, WEAR_RULE, wearRule } from '../lib/wardrobe.js';
+  import { withRainPct, onionCheck, dayMoments, chooseKit, tempKits, kitPlan, pctOf, CLOTHING_OFFSET, waitChill, WEAR_RULE, wearRule } from '../lib/wardrobe.js';
   import { acceptReview } from '../lib/preparation.js';
   import { SWAP_MEMORY, swapEntries, rememberSwap, tripRange } from '../lib/swap.js';
   import { rowReasons, listDiff } from '../lib/reasons.js';
@@ -84,7 +84,8 @@
   import Empty from '../lib/ui/Empty.svelte';
   import SoSiehts from '../lib/firststart/SoSiehts.svelte';
   import { stageCount } from '../lib/ride.js';
-  import { forecastForTrip, toWx } from '../lib/weather.js';
+  import { forecastForTrip, toWx, fetchForecast, forecastFrom, tripDays } from '../lib/weather.js';
+  import { routePlace, needsRoutePlace } from '../lib/pack/routeplace.js'; // Runde 7: a route without a place gets its start as the weather place
   import { wxDiff } from '../lib/wxdiff.js'; // idea C2: what the turned weather changes on the list
   import { take } from '../lib/nav.js';
   import { mainStep, afterPacking, endNeedsAsk, packedAll, goDayOf } from '../lib/phase.js';
@@ -386,6 +387,19 @@
     if (!trip || fixed || over || !bikeTrip || !fcWx || trip.wxTouched || !(noWx(trip.wx) || trip.wxFrom === 'month') || wxAutoId === trip.id) return;
     wxAutoId = trip.id;
     changeContext((t) => ({ wx: { ...(t.wx ?? {}), ...fcWx, ...pctOf(t) }, wxFrom: 'forecast' }));
+  });
+  // Runde 7 (Noah «a» 29.12.2026): a tour with a route but no place had no forecast, so Pack said «by the month» next to a forecast along
+  // the route. Its start is the place now (like a route from a file), the forecast of that place is saved when the tour is in its reach.
+  let wxRouteId = '';
+  $effect(() => {
+    if (!trip || fixed || over || wxRouteId === trip.id || !needsRoutePlace(trip) || trip.forecast?.days?.length) return;
+    if (forecastFrom(trip) > today || tripDays(trip).at(-1) < today || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+    wxRouteId = trip.id;
+    const place = routePlace(trip.route);
+    changeContext(() => ({ place, forecast: null }), { quiet: true });
+    fetchForecast(place)
+      .then((forecast) => changeContext((tr) => ({ forecast: withRainPct(forecast, tr) }), { quiet: true }))
+      .catch(() => {});
   });
   // Klicktest Tour-Reise 3.5 (Noah «a» 21.12.2026): no forecast (too far ahead, no place, offline): the weather is the usual one of the month,
   // marked `wxFrom: 'month'`; the forecast replaces it above, a choice by hand (wxTouched) is never touched.
