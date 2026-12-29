@@ -97,14 +97,29 @@ describe('a short wait is waited out', () => {
     let n = 0;
     const fetcher = async (url) => (asked.push(url), ++n <= 2 ? fail(504, WAIT10) : ok({ elements: [] }));
     const urls = ['https://a.test', 'https://b.test'];
-    await expect(fetchOverpass('q1', { fetcher, urls, wait: async (ms) => waits.push(ms) })).rejects.toMatchObject({ why: 'busy' });
-    expect(waits).toEqual([]);
-    const json = await fetchOverpass('q2', { fetcher, urls, wait: async (ms) => waits.push(ms) });
+    const json = await fetchOverpass('q1', { fetcher, urls, wait: async (ms) => waits.push(ms) });
     expect(json.elements).toEqual([]);
     expect(waits).toHaveLength(1);
     expect(waits[0]).toBeGreaterThan(9000);
     expect(waits[0]).toBeLessThanOrEqual(SHORT_MS);
     expect(asked).toEqual(['https://a.test', 'https://b.test', 'https://a.test']);
+  });
+  it('the next piece: every server still waits a little, the app waits instead of asking at once', async () => {
+    const urls = ['https://a.test', 'https://b.test'];
+    pauseServer('https://a.test', 8000);
+    pauseServer('https://b.test', 9000);
+    const asked = [];
+    const waits = [];
+    await fetchOverpass('q', { fetcher: async (url) => (asked.push(url), ok({ elements: [] })), urls, wait: async (ms) => waits.push(ms) });
+    expect(waits).toHaveLength(1);
+    expect(asked).toEqual(['https://a.test']);
+  });
+  it('a server that keeps saying «wait» is asked at most three rounds, each after its wait', async () => {
+    const waits = [];
+    let n = 0;
+    await expect(fetchOverpass('q', { fetcher: async () => (n++, fail(504, WAIT10)), urls: ['https://a.test'], wait: async (ms) => waits.push(ms) })).rejects.toMatchObject({ why: 'busy' });
+    expect(n).toBe(3);
+    expect(waits).toHaveLength(2);
   });
   it('a long wait is not waited out: the piece counts as without an answer', async () => {
     pauseServer('https://a.test', SHORT_MS + 60_000);
@@ -112,7 +127,7 @@ describe('a short wait is waited out', () => {
     await expect(fetchOverpass('q', { fetcher: async () => ok({ elements: [] }), urls: ['https://a.test'], wait: async (ms) => waits.push(ms) })).rejects.toMatchObject({ paused: true, tried: 0 });
     expect(waits).toEqual([]);
   });
-  it('a long tour where the server keeps saying «wait 10 seconds» asks every piece once, never right after the busy answer', async () => {
+  it('a long tour where the server keeps saying «wait 10 seconds»: every piece gets its answer, never right after the busy answer', async () => {
     const LONG = Array.from({ length: 101 }, (_, i) => [47, 7 + (i * 1.2) / 100]);
     const tour = { id: 'test_data_gtp_lang_kurz', route: { line: LONG, km: 90 } };
     const PIECES = piecesOf(LONG).length;
@@ -123,9 +138,10 @@ describe('a short wait is waited out', () => {
     const fetcher = async () => (++n % 2 === 0 ? fail(504, WAIT10) : ok({ elements: [] }));
     // the fake wait lets the time pass (the pause is over afterwards)
     const r = await loadPois(db, tour, { fetcher, urls: ['https://a.test'], wait: async () => (waited++, clearPauses()) });
-    expect(n).toBe(PIECES);
-    expect(waited).toBe(Math.floor((PIECES - 1) / 2));
-    expect(r.partial).toBe(Math.floor(PIECES / 2));
+    // every piece gets its answer: a busy answer is followed by the named wait and one more question
+    expect(waited).toBe(PIECES - 1);
+    expect(n).toBe(2 * PIECES - 1);
+    expect(r.partial).toBeUndefined();
     db.close();
   });
 });
