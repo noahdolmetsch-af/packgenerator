@@ -15,14 +15,11 @@ export default {
       text: 'The evening day card no longer repeats the bike care that «Up now» already says, and the empty card «No debrief open» is gone',
       go: { href: '#/' },
     },
-    {
-      text: '«What does me good» with many open rows shows the first five and one line «5 more open · Show»',
-      go: { href: '#/' },
-    },
   ],
   small: [
-    { box: 'fix', text: 'The help of Today says «Arrange Today» and lists «Ride today» once' },
-    { box: 'fix', text: 'On a computer the three weight fields of the tour card are one wide row and the picture of «My tour» reaches the card edge' },
+    { box: 'nicer', text: '«What does me good» with many open rows shows the first five and one line «5 more open · Show»', go: { href: '#/' } },
+    { box: 'fixed', text: 'The help of Today says «Arrange Today» and lists «Ride today» once' },
+    { box: 'fixed', text: 'On a computer the three weight fields of the tour card are one wide row and the picture of «My tour» reaches the card edge' },
   ],
   test: [
     'Open Today, then «More»: no tile is called «Tick off today» except the block on top; nothing shows Resting pulse, HRV or sleep a second time under another name.',
