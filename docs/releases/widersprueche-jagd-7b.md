@@ -21,5 +21,5 @@ Noah 29.12.2026 («danach weitere runden, zuerst wetter, danach karten-seiten, i
 - keine Änderung.
 
 ## Prüfschritte (nach dem Merge)
-1. Wetter öffnen, dann die Adresse `#/wetter?tab=radar` eingeben: «Radar und Kameras» öffnet sich.
+1. Wetter öffnen, dann in der Suche «Radar» wählen: «Radar und Kameras» öffnet sich.
 2. Ich › Fitbit: bei «Ruhepuls und HFV» steht «neben deinem Normal (12 Monate)».
