@@ -27,7 +27,6 @@
   import { wornClothes, tripRange, tripRain } from '../swap.js';
   import TripBike from './TripBike.svelte';
   import RouteCard from './RouteCard.svelte';
-  import { placeWords } from '../bikes/bagwords.js';
   import WeightCard from './WeightCard.svelte';
   import { fillOf } from './auslastung.js'; // «Wie voll?»: the fill of a bag from known litres
   import StagesCard from './StagesCard.svelte';
@@ -340,8 +339,8 @@
   const coreN = $derived(bagSteps.reduce((n, s) => n + s.entries.length, 0));
   const tasksOpen = $derived(prep?.prep?.open ?? 0);
   const coreLine = $derived([
-    // UI-Test T7 (G2-08): the places counted like the bike's head («2 bags on the bike, plus Back, on you»)
-    coreN ? `${tn(coreN, '{n} item', '{n} items')}: ${placeWords(stats?.zones ?? [], { bike: bikeTrip })}` : t('The list is still empty.'),
+    // Noah 29.12.2026: Packen counts only the contents; bags and bottle cages are counted on the bike's side («Velo und Taschen»)
+    coreN ? tn(coreN, '{n} item', '{n} items') : t('The list is still empty.'),
     stats?.packG ? t('{kg} with food and water', { kg: `${stats.packMissing ? '~' : ''}${kg(stats.packG)}` }) : '',
     tasksOpen ? tn(tasksOpen, '{n} task open', '{n} tasks open') : '',
   ].filter(Boolean).join(' · '));
