@@ -5,22 +5,19 @@ export default {
   points: [
     { text: 'The look back (streak, minutes, last sessions) stands under the timer, no longer after three cards', go: { href: '#/flow/act/meditation', steps: [{ sel: '#m-review' }] } },
     { text: 'One card «Sound and audio» with playlist, BewusstseinsSchule and own audios', go: { href: '#/flow/act/meditation', steps: [{ sel: '[data-klang-card]' }] } },
-    { text: 'The six durations are one row, «own» sits next to «Duration»', go: { href: '#/flow/act/meditation', steps: [{ sel: '[data-dur="20"]' }] } },
     { text: '«Start the challenge» stands under the look back, not between the durations and the clock', go: { href: '#/flow/act/meditation', steps: [{ sel: '[data-med-challenge]' }] } },
   ],
   small: [
-    { box: 'new', text: 'The row «On this page» is gone from Meditation', go: { href: '#/flow/act/meditation' } },
     { box: 'new', text: 'The clock preview is smaller on a phone, and «No end» shows 0:00 and «Runs until you end it»', go: { href: '#/flow/act/meditation' } },
     { box: 'new', text: '«Sounds · Change» opens the form at «Sounds in between»', go: { href: '#/flow/act/meditation', steps: [{ sel: '[data-opt="sounds"]' }] } },
     { box: 'new', text: 'Playlist and own audio: rename and delete are in the menu «…»; only the timer button is filled', go: { href: '#/flow/act/meditation' } },
-    { box: 'new', text: 'Under the last sessions: «+ 1 more session in the last 7 days»', go: { href: '#/flow/act/meditation' } },
-    { box: 'fixed', text: '«+ Audio» stays on one line, «Next star» is as wide as the other cards, Yoga is one calm row', go: { href: '#/flow/act/meditation' } },
   ],
   test: [
     'Open Alltag › Meditation on a phone: under the timer comes the look back, then the challenge, the next star, «Sound and audio», Yoga and More.',
     'On the computer the timer, Yoga and More stand left, the look back and «Sound and audio» right.',
     'Tap «Change» at «Sounds»: the form opens at «Sounds in between».',
   ],
+  ohneBild: 'The change is the order of the whole page; the pictures before and after are in the pull request.',
   since: [],
   de: {
     'Meditation: calmer and shorter': 'Meditation: ruhiger und kürzer',
