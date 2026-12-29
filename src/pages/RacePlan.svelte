@@ -61,7 +61,10 @@
         {#if countdown(trip.startDate, today)?.days > 0}{' '}· {tn(countdown(trip.startDate, today).days, 'in {n} day', 'in {n} days')}{/if}
       </p>
       <p><a class="btn sm" href={raceHref(trip.id)} data-racecheck-race><Flag size={16} aria-hidden="true" />{t('Route, strategy and race mode')}</a></p>
-      {#if ctx}<RaceLearnings {ctx} /><RaceLinks {ctx} /><Nonstop {ctx} /><BikeCountdown {ctx} /><RaceTools {ctx} /><StopRoutine {ctx} /><RaceRewards {ctx} /><Check {ctx} />{/if}
+      {#if ctx}
+        <!-- Impeccable-Test Rennen F2 (Noah «alle befunde» 29.12.2026): the check itself («Packen von A bis Z») stands right under the title; the learnings are one closed line, the other boxes follow -->
+        <RaceLearnings {ctx} /><Check {ctx} /><RaceLinks {ctx} /><Nonstop {ctx} /><BikeCountdown {ctx} /><RaceTools {ctx} /><StopRoutine {ctx} /><RaceRewards {ctx} />
+      {/if}
     {/if}
   </div>
 {:else}
@@ -91,7 +94,7 @@
                     <span class="ic" aria-hidden="true"><Flag size={20} /></span>
                     <span class="m">
                       <span class="t">{tr.title}</span>
-                      <span class="s">{dateOf(tr.startDate)}{#if cd && cd.days > 0}{' '}· {tn(cd.days, 'in {n} day', 'in {n} days')}{/if} · {f.done ? t('check: {n} fields filled', { n: f.done }) : t('check not started')}</span>
+                      <span class="s">{dateOf(tr.startDate)}{#if cd && cd.days > 0}{' '}· {tn(cd.days, 'in {n} day', 'in {n} days')}{/if}{#if f.done || g.key !== 'past'}{' · '}{/if}{f.done ? t('check: {n} fields filled', { n: f.done }) : g.key === 'past' ? '' : t('check not started')}</span>
                     </span>
                     <ChevronRight class="chev" size={20} aria-hidden="true" />
                   </a>
