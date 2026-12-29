@@ -3,7 +3,7 @@
    * «Eine Tabelle für alles Gemachte» (Noah 23.12.2026 «1c» zum Meditations-Protokoll, `docs/decisions/meditations-protokoll.md`): the table of «Alle Aktivitäten»
    * and of the meditation log («Protokoll») is ONE part, so both look and sort the same. Only showing: the rows, the columns and the words come from the page.
    * - On a computer: a table with column heads (a click on a head sorts), a row opens its page, a ⋯ at its end.
-   * - On a phone: one row per entry (title, line under it, when, the chosen numbers, a note), the ⋯ beside it.
+   * - On a phone: one row per entry: the title with its line («Yoga · Abgehakt») in one row, when and the chosen numbers in one row, a note; the ⋯ beside it.
    *
    * Props: cols [{ key, label, num?, wide?, name?, sortable? }], rows (already in order), sortKey, dir, onsort(col), phone (true = rows),
    * hrefOf(row), idOf(row), cell(col, row) snippet (the content of a cell; the name cell is the page's own), lead(row) snippet (the icon),
@@ -58,8 +58,7 @@
           <a class="prow" href={hrefOf(a)} {...linkAttrs(a)}>
             <span class="ki">{@render lead(a)}</span>
             <span class="nm"><b>{p.title}</b>{#if p.sub}<small>{p.sub}</small>{/if}</span>
-            <span class="dt num">{p.when}</span>
-            {#if p.vals}<span class="pv num">{p.vals}</span>{/if}
+            <span class="dt num">{p.when}{#if p.vals}{' · '}{p.vals}{/if}</span>
             {#if p.note}<span class="pn">{p.note}</span>{/if}
             <ChevronRight size={20} aria-hidden="true" class="go" />
           </a>
@@ -111,6 +110,10 @@
   .tab .k {
     width: 1%;
     padding-inline: 4px;
+  }
+  /* the ⋯ sheet stands inside this cell: it must not inherit «nowrap» of the cells (its explanation was cut off at the right edge, Impeccable 29.12.2026) */
+  .tab td.k {
+    white-space: normal;
   }
   .tab td.nmc {
     white-space: normal;
@@ -169,7 +172,7 @@
   .prow {
     display: grid;
     grid-template-columns: 30px minmax(0, 1fr) auto;
-    grid-template-areas: 'ki nm go' 'ki dt go' 'ki pv go' 'ki pn go';
+    grid-template-areas: 'ki nm go' 'ki dt go' 'ki pn go';
     gap: 2px 12px;
     padding: 10px 0;
     border-bottom: 1px solid var(--line);
@@ -180,16 +183,16 @@
     grid-area: ki;
     align-self: start;
   }
+  /* Impeccable «Alle Aktivitäten» 29.12.2026 (Noah «2a»): the title and the line under it («Yoga · Abgehakt») stand in ONE row, the time and the numbers in ONE row under it */
   .prow .nm {
     grid-area: nm;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
   }
   .prow .dt {
     grid-area: dt;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
-  .prow .pv {
-    grid-area: pv;
     color: var(--ink-2);
     font-size: var(--fs-small);
   }

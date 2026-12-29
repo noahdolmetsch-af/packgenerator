@@ -146,7 +146,7 @@ test('Training: the card Last activity on Heute, every activity with its zones, 
 
   // TR2: Aktiv › Training, every activity (the run and the hike too); a chip filters
   await page.goto('./#/flow/alle');
-  await expect(page.getByRole('heading', { level: 1, name: 'Alle Aktivitäten' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Aktivitäten', exact: true })).toBeVisible();
   const rows = page.locator('[data-section="activities"] a[data-activity]');
   // five rows: the four of Strava (ride, run, hike, older ride) and the ticked walk, which the page lists under «Ruhe»
   await expect(rows).toHaveCount(5);
