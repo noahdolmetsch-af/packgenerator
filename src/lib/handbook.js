@@ -756,6 +756,11 @@ const LISTED = {
     steps: ['Touren › a finished tour: below the numbers «For the bike afterwards» shows what the bike could use.', '«Done: bike cared for» writes the entry for the chain (dirty: a wash too), with «Undo».', '«It was dirty» marks the ride. When a tour is long: Bikes › Care › «Wear» › «Reminders».'],
     example: 'Example: 120 km in the rain, marked dirty → «Wet», «Dirty» and «Long» with one «Done».',
   },
+  'f.amvelo': {
+    on: null,
+    steps: ['«New» › «Done on the bike», or the tile «Chain lubed» in «Tick off today», or «chain» in the search.', 'Tap what you did, check the bike (the one ridden last stands on top) and tap «Enter it».', 'Yesterday, another day and the oil or wax of the chain are under the jobs; «Undo» in the message takes it back.'],
+    example: 'Example: «Chain lubed», the Gravel, «Enter it» → «Last time 6 days ago. Next time in about 150 km.»',
+  },
   'f.wetchain': {
     on: null,
     steps: ['Ride in the rain: «Wear» shows «Dry and oil the chain», the phone reminds you at 19:00.', '«Done: chain oiled» writes a care entry for the chain, and the hint goes.', 'Switch it off: Bikes › Care › a bike › «Wear» › «Reminders».'],

@@ -3,7 +3,7 @@
 export default {
   // B3: the tab «Fahrten» with every Strava activity
   'Rides|tab': 'Fahrten',
-  'Rides from Strava': 'Fahrten aus Strava',
+  'Rides from Strava': 'Strava-Fahrten',
   'Everything you recorded with Strava. Your trips with a packing list are under Overview.': 'Alles, was du mit Strava aufgezeichnet hast. Deine Touren mit Packliste stehen unter Übersicht.',
   'No activity yet': 'Noch keine Aktivität',
   'All activities|rides': 'Alle Aktivitäten',

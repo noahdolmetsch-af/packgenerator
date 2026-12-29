@@ -38,7 +38,7 @@ test('Wochenplan: the focus intervals marks two bike units, the focus strength g
   await expect(page.locator('[data-wm-hint="hit"]')).toContainText(T('Two bike units are intervals, the others easy. Small units make room, your hours stay.'));
   await closeKind(page);
   await expect(tagged()).toHaveCount(2);
-  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 15'); // the goals stay
+  await expect(page.locator('[data-ws-done]')).toContainText('von 15 h Ziel'); // the goals stay
 
   // strength takes intervals away: never both
   await toggleKind(page, 'kraft');

@@ -110,7 +110,7 @@ test('Wochenplan: a lighter week, a ski tour week and a rainy week, each with Un
   await expect(page.locator('[data-kind-sheet] [data-wm-hint="light"]')).toContainText('60');
   await closeKind(page);
   await expect.poll(() => mainRows(page).count()).toBeLessThan(total);
-  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 9'); // this week only: 60 percent of 15 hours
+  await expect(page.locator('[data-ws-done]')).toContainText('von 9 h Ziel'); // this week only: 60 percent of 15 hours
   await shot(page, info, 'leichter');
   await undo();
   await expect(page.locator('[data-wm-open]')).toContainText(T('Normal'));

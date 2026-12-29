@@ -148,18 +148,22 @@ test('b) rename and correct values: «geändert» with the Strava value; rating 
 
 test('c) tiles, map, calendar; «Mehrere wählen» joins two rides into one tour and takes it apart', async ({ page, context }, info) => {
   const errors = await start(page, context, info);
-  // on a phone the views wait behind «Ansichten» under the five rows («Handy kurz»)
+  // «Strava-Fahrten» (impeccable F3): the views are always in sight; on a phone they are one field «Zeilen ▾»
   await acts(page).locator('[data-act-row]').first().waitFor();
-  if (await acts(page).locator('[data-act-views-open]').count()) await acts(page).locator('[data-act-views-open]').click();
-  const views = acts(page).locator('[data-act-views]');
-  await views.getByRole('button', { name: T('Tiles|view') }).click();
+  const pickView = async (name) => {
+    const v = acts(page).locator('[data-act-views]');
+    const sel = v.locator('[data-act-view-select]');
+    if (await sel.count()) await sel.selectOption({ label: name });
+    else await v.getByRole('button', { name }).click();
+  };
+  await pickView(T('Tiles|view'));
   await expect(acts(page).locator('[data-act-tile]').first()).toBeVisible();
   await expect(acts(page).locator(`[data-act-tile="a:${A}1"] svg.mini path`)).toHaveCount(1);
   await shot(page, info, 'T4-liste-kacheln');
-  await views.getByRole('button', { name: T('Map|view') }).click();
+  await pickView(T('Map|view'));
   await expect(acts(page).locator('[data-act-map] .tmap')).toBeVisible();
   await shot(page, info, 'T5-liste-karte', false);
-  await views.getByRole('button', { name: T('Calendar|view') }).click();
+  await pickView(T('Calendar|view'));
   await expect(acts(page).locator(`[data-cal-tour="a:${A}1"]`)).toBeVisible();
   await shot(page, info, 'T6-liste-kalender');
   // the choice stays after a reload
@@ -167,7 +171,7 @@ test('c) tiles, map, calendar; «Mehrere wählen» joins two rides into one tour
   await openShort(page);
   await expect(acts(page).locator('[data-act-cal]')).toBeVisible();
   // 5a: back to rows, choose two, join
-  await acts(page).locator('[data-act-views]').getByRole('button', { name: T('Rows|view') }).click();
+  await pickView(T('Rows|view'));
   // the view is stored first; wait for the rows before asking for «Show n more» (the phone shows five rows)
   await expect(acts(page).locator('[data-act-list] [data-act-row]').first()).toBeVisible();
   if (await acts(page).locator('[data-act-phone-more]').count()) await acts(page).locator('[data-act-phone-more]').click();

@@ -6,7 +6,7 @@
   import { ZONE_NAMES } from '../training.js';
   import { t } from '../i18n.svelte.js';
 
-  let { secs = null, legend = false, bar = true, h = 8 } = $props();
+  let { secs = null, legend = false, bar = true, h = 8, plan = false } = $props(); // plan: the chart above also draws a line for the plan (Impeccable Training 29.12.2026)
   const all = $derived(secs ? secs.reduce((s, x) => s + x, 0) : 0);
   const label = $derived(secs ? `${t('Time in heart rate zones')}: ${secs.map((s, i) => `Z${i + 1} ${t('{n} min', { n: Math.round(s / 60) })}`).join(', ')}` : t('No heart rate'));
 </script>
@@ -21,6 +21,7 @@
 {#if legend}
   <span class="lg">
     {#each ZONE_NAMES as n, i (n)}<span><i class="z{i + 1}"></i>Z{i + 1} {t(n)}</span>{/each}
+    {#if plan}<span data-legend-plan><i class="pln"></i>{t('Line: your plan')}</span>{/if}
   </span>
 {/if}
 
@@ -73,5 +74,11 @@
     width: 9px;
     height: 9px;
     border-radius: 2px;
+  }
+  .lg i.pln {
+    width: 16px;
+    height: 0;
+    border-top: 2px solid var(--ink);
+    border-radius: 0;
   }
 </style>

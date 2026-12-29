@@ -29,6 +29,7 @@
   import { planValue, plannerSessions, PLAN_KEY, GOAL_KEY, DAYS_KEY, cleanDayLimits, SPORTGOALS_KEY, cleanSportGoals, HABITS_KEY, LIBRARY_KEY, cleanLibrary, WEEKS_KEY, cleanWeeks, weekTemplate, insertWeek, libraryOf, TODAYKEEP_KEY, LOADKEEP_KEY, NEXTKEEP_KEY, cleanHabits, planOf, goalOf, cleanSession, prunePlan, copyWeek, doneBy, weekNumbers, weeksTo, isoWeek, mondayOf, weekOf, shiftDay, zoneSecs, mainZone, KIND_NAMES, ZONE_NAMES, typeKey, restOf } from '../../lib/training.js';
   import { dauerSek } from '../../lib/dauer.js';
   import { t, tn, num, locale, lang } from '../../lib/i18n.svelte.js';
+  import { phone } from '../../lib/media.svelte.js';
   import { offerDone } from '../../lib/ui/rename.svelte.js';
   import { stravaName } from '../../lib/stravanames.js';
   import { localDay } from '../../lib/localday.js';
@@ -598,6 +599,30 @@
     return f ? t('free {from}–{to}', { from: fmtMin(f.from), to: fmtMin(f.to) }) : t('Plan a session');
   };
   const days = $derived(weekOf(monday));
+  // «Heute zuerst» (Impeccable Training 29.12.2026, F2, Noah «alle befunde lösen»): on a phone the days that are over stand in ONE row
+  // «Mon: 0 of 3 done ›» in this week, today comes first; a tap opens them. Other weeks and the computer show every day as before.
+  let pastOpen = $state(false);
+  const pastDays = $derived(live && phone.matches ? days.filter((d) => d < today) : []);
+  const pastSummary = $derived.by(() => {
+    if (!pastDays.length) return null;
+    let a = 0;
+    let b = 0;
+    let acts = 0;
+    for (const d of pastDays) {
+      const done = weekActs.filter((x) => x.day === d);
+      acts += done.length;
+      for (const r of listRows(d)) {
+        if (r.row === 'plan') (b++, doneOf(r, done) && a++);
+        else if (r.row === 'quiet') (b++, wpWeek?.log.done[r.unit.id] && a++);
+        else if (r.row !== 'date') (b++, r.done && a++);
+      }
+    }
+    const first = fmt(pastDays[0], { weekday: 'short' });
+    const last = fmt(pastDays[pastDays.length - 1], { weekday: 'short' });
+    const name = pastDays.length > 1 ? `${first}–${last}` : first;
+    return { name, text: b ? t('{days}: {a} of {b} done', { days: name, a, b }) : acts ? tn(acts, '{days}: {n} activity', '{days}: {n} activities', { days: name }) : t('{days}: nothing planned', { days: name }) };
+  });
+  const shownDays = $derived(pastSummary && !pastOpen ? days.filter((d) => d >= today) : days);
   const sessions = $derived(plan.filter((s) => s.day >= monday && s.day < shiftDay(monday, 7)));
   const weekActs = $derived(acts.filter((a) => a.day >= monday && a.day < shiftDay(monday, 7)));
   const nums = $derived(weekNumbers(acts, plan, monday, zones.bounds, doneSecsOf(monday)));
@@ -703,6 +728,7 @@
     goal={weekAll.goalMins ? t('{n} h|plan', { n: hmOf(weekAll.goalMins) }) : ''}
     goalNote={weekAll.goalMins && weekGoal && Math.round(weekGoal * 60) !== Math.round(weekAll.goalMins) ? t('Your hours goal for this week: {n}', { n: hmOf(weekGoal * 60) }) : ''}
     pct={weekAll.goalMins ? Math.min(100, Math.round((weekAll.mins / weekAll.goalMins) * 100)) : 0}
+    donePct={weekAll.goalMins ? Math.min(100, Math.round((nums.secs / 60 / weekAll.goalMins) * 100)) : 0}
     done={live || monday < realMonday ? t('{n} h|plan', { n: dauerSek(nums.secs) }) : ''}
     doneNote={sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} movement unit with a tick, watch or Strava, without everyday and meditation', '{n} movement units with a tick, watch or Strava, without everyday and meditation') : ''}
     handNote={sharedDone(monday)?.tickedSecs > 0 ? t('of which {n} h only ticked off', { n: hmOf(sharedDone(monday).tickedSecs / 60) }) : ''}
@@ -752,7 +778,7 @@
         </form>
       {:else if goal}
         <div class="gt">
-          <h3 id="goal-h" class="gh">{goal.name ? t('Goal: {name}', { name: goal.name }) : t('Your training goal')}</h3>
+          <h3 id="goal-h" class="gh">{goal.name ? (goal.until && goal.until < today ? t('Goal that ended: {name}', { name: goal.name }) : t('Goal: {name}', { name: goal.name })) : t('Your training goal')}</h3>
           {#if goalLine}<p class="num">{goalLine}</p>{/if}
         </div>
         {#if goal.until && goal.until < today}
@@ -799,7 +825,10 @@
     <Sec id="plan-h" title={t('My week|plan')} sub={t('Tap the free slot of a day to plan a session. Solid = yours, dashed = suggestion, green = done.')} edit={{ href: '#/flow/trainingsplan', label: t('My training plan') }} more={{ href: '#/flow/plans', label: t('Training plans') }}>
       <div class="card plan" data-section="week-plan">
         <ul class="days">
-          {#each days as d (d)}
+          {#if pastSummary}
+            <li class="pastrow" data-past-days><button type="button" class="btn btn-link pastbtn" aria-expanded={pastOpen} onclick={() => (pastOpen = !pastOpen)} data-past-toggle>{pastSummary.text} <span aria-hidden="true">{pastOpen ? '▴' : '›'}</span></button></li>
+          {/if}
+          {#each shownDays as d (d)}
             {@const done = weekActs.filter((a) => a.day === d)}
             {@const planned = sessions.filter((s) => s.day === d)}
             <li data-day={d} class:today={d === today}>
@@ -825,10 +854,10 @@
                     <span class="ch date" data-date-row>{#if r.time}<span class="tm num">{r.time}</span>{/if}<span class="cn">{r.title}</span></span>
                   {:else}
                     {@const u = r.unit}
-                    <div class="ch sug" class:ok={r.done} class:let-go={r.released} class:td-lift={pulled?.id === u.id} style:transform={pulled?.id === u.id ? `translateY(${pulled.dy}px)` : undefined} data-sug-row data-unit={u.id} title={t('Suggestion of your weekly plan')} use:timedrag={{ day: d, enabled: canMove, whole: true, onpreview: pullPreview(u), oncommit: pullDone(u) }}>
+                    <div class="ch sug" class:fixed={u.fixed} class:ok={r.done} class:let-go={r.released} class:td-lift={pulled?.id === u.id} style:transform={pulled?.id === u.id ? `translateY(${pulled.dy}px)` : undefined} data-sug-row data-unit={u.id} title={t('Suggestion of your weekly plan')} use:timedrag={{ day: d, enabled: canMove, whole: true, onpreview: pullPreview(u), oncommit: pullDone(u) }}>
                       {#if live}<label class="tk"><input type="checkbox" class="tick" checked={!!r.done} disabled={r.released} onchange={(e) => tick(u, e.currentTarget.checked, e.currentTarget)} aria-label={t('Done: {what} on {day}', { what: r.title, day: fmt(d, { weekday: 'long' }) })} data-wp-tick={u.id} /></label>{/if}
                       <span class="tm num">{r.time}</span>
-                      <span class="cn">{r.title}<small class="sub">{t('Suggestion')} · {hours(r.mins)}{#if r.released}{' · '}{t('let go')}{/if}{#if u.carried}{' · '}{t('like last week')}{:else if u.pinned}{' · '}{t('moved')}{:else if u.fixed}{' · '}{t('fixed')}{/if}{#if u.variant === 'intervals'}{' · '}{t('intervals')}{/if}</small></span>
+                      <span class="cn">{r.title}<small class="sub">{u.fixed ? t('Fixed slot') : t('Suggestion')} · {hours(r.mins)}{#if r.released}{' · '}{t('let go')}{/if}{#if u.carried}{' · '}{t('like last week')}{:else if u.pinned}{' · '}{t('moved')}{/if}{#if u.variant === 'intervals'}{' · '}{t('intervals')}{/if}</small></span>
                       <button type="button" class="ib mb" aria-label={t('More about {what}', { what: r.title })} onclick={() => (menu = u.id)} data-wp-menu={u.id}><Ellipsis size={20} aria-hidden="true" /></button>
                       {#if tipOf(u.id)}
                         {@const tip = tipOf(u.id)}
@@ -909,6 +938,8 @@
       </div>
     </Sec>
 
+    <!-- Impeccable Training 29.12.2026 (Polish): on a computer «Your status» and the look back stand together in the right column, not under the long week -->
+    <div class="side">
     <YourStand {...stand} />
 
     <Sec id="back-h" title={t('Look back')} sub={t('Hours per week by zone · line = plan')} more={{ href: '#/auswerten/woche', label: t('Week in review') }}>
@@ -918,13 +949,14 @@
           <a class="btn sm" href={STRAVA_HASH} data-back-strava>{strava.key ? t('To Strava') : t('Connect Strava')}</a>
         {:else}
         <BarChart id="lookback" cols={wCols} line={wLine} lineColor="var(--ink)" goal={goalHours ? { v: goalHours, text: t('Goal a week: {n} h', { n: hmOf(goalHours * 60) }) } : null} readout={wRead} table={wTable} unit="h" label={t('Hours per week, last six weeks')} onopen={(i) => (wSel = i)} hint={t('Point at a week for its hours, tap it for the zones.')} />
-        <ZoneBar bar={false} legend />
+        <ZoneBar bar={false} legend plan={!!wLine} />
         <p class="tw num" data-this-week>{goalHours ? t('This week {a} of {b} h', { a: dauerSek(nums.secs), b: hours(goalHours * 60) }) : t('This week {a} h', { a: dauerSek(nums.secs) })}{#if baseShare != null}{' · '}{goal?.base != null ? t('Z1–Z2 {n} % (goal {g} %)', { n: baseShare, g: goal.base }) : t('Z1–Z2 {n} %', { n: baseShare })}{/if}</p>
         {#if showNext && !hasWeekPlan}<NextWeek last={lastWeekHours} reason={nextReason} goals={nextGoals} hours={(h) => `${num(h)} h`} onpick={pickNext} onlater={laterNext} />{/if}
         {/if}
         <p class="fb"><span><Timer size={16} aria-hidden="true" />{t('Active zone minutes')} <i class="pill">{t('with Fitbit')}</i></span><span><Heart size={16} aria-hidden="true" />{t('Resting heart rate')} <i class="pill">{t('with Fitbit')}</i></span></p>
       </div>
     </Sec>
+    </div>
   </div>
 
 </div>
@@ -1013,6 +1045,12 @@
       grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     }
   }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+    min-width: 0;
+  }
   .plan,
   .back {
     padding: 12px 20px 16px;
@@ -1046,6 +1084,16 @@
     gap: 4px 12px;
     padding: 10px 0;
     border-top: 1px solid var(--line);
+  }
+  .days li.pastrow {
+    display: block;
+    padding: 4px 0;
+  }
+  .pastbtn {
+    min-height: var(--tap);
+    padding-inline: 0;
+    text-decoration: none;
+    font-weight: 600;
   }
   .days li.today .dl b {
     color: var(--accent);
@@ -1289,6 +1337,10 @@
     min-height: 36px;
     border-style: dotted;
     color: var(--ink-2);
+  }
+  /* «Fester Platz» (Impeccable Training 29.12.2026, F3): what you fixed yourself is solid like your own sessions, dashed stays for suggestions */
+  .ch.sug.fixed {
+    border-style: solid;
   }
   .ch.sug.td-lift {
     z-index: 2;
