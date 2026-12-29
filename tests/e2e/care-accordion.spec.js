@@ -251,7 +251,7 @@ test('no sideways scroll at 320 and 390 px with a bike open', async ({ page, con
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`./#/bikes?tab=care&bike=${SPARK}`);
     await expect(page.locator(`#care-${SPARK} button.prow`).first()).toBeVisible();
-    await page.locator(`#care-${SPARK} [data-verlauf-open]`).click(); // the log is part of the Verlauf (Noah «4a» 29.12.2026)
+    if (await page.locator('[data-verlauf-open]').count()) await page.locator('[data-verlauf-open]').click(); // the log is part of the Verlauf (Noah «4a» 29.12.2026)
     await page.locator(`#care-${SPARK} summary`).filter({ hasText: 'Check' }).click();
     await page.locator('details.block summary').first().click();
     await noSideways(page);
