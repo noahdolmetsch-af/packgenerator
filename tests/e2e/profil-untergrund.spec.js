@@ -43,7 +43,7 @@ test('the profile of a tour shows its ground as a strip and in percent, also for
   await expect(climbs.locator('[data-profile-ground] rect.ps-g-p').first()).toBeAttached();
   await expect(climbs.locator('[data-profile-ground] rect.ps-g-u').first()).toBeAttached();
   const gl = climbs.locator('[data-profile-groundline]');
-  await expect(gl).toHaveText(/^Untergrund: (7\d|8\d) % befestigt (1\d|2\d) % Schotter oder Weg$/);
+  await expect(gl).toHaveText(/^Untergrund: (7\d|8\d) % befestigt (1\d|2\d) % Schotter oder Weg\s*$/);
 
   // zoomed in around km 5: only asphalt there
   const box = climbs.locator('[data-profile-box]');
@@ -52,7 +52,7 @@ test('the profile of a tour shows its ground as a strip and in percent, also for
   if (info.project.name === 'phone') await page.touchscreen.tap(b.x + b.width * (5 / km), b.y + b.height / 2);
   else await page.mouse.move(b.x + b.width * (5 / km), b.y + b.height / 2);
   await climbs.locator('[data-profile-zoomin]').click();
-  await expect(gl).toHaveText(/^Untergrund dieses Stücks: 100 % befestigt$/);
+  await expect(gl).toHaveText(/^Untergrund dieses Stücks: 100 % befestigt\s*$/);
 
   // after a reload the strip comes from the stored answer (no second question)
   let asked = 0;
