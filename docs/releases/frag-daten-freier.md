@@ -1,6 +1,6 @@
 # Freier nach deinen Daten fragen
 
-PR (Nummer folgt) · 29.12.2026 · Auftrag: Noah «alle Ideen 1-9», «1a 2c 3c 4b 5c» (Thread «Freier nach meinen Daten fragen können», Idee 8)
+PR 2772 · 29.12.2026 · Auftrag: Noah «alle Ideen 1-9», «1a 2c 3c 4b 5c» (Thread «Freier nach meinen Daten fragen können», Idee 8)
 
 ## Was ist neu
 - **Wochentag-Muster:** «An welchem Wochentag trainiere ich am meisten?», «An welchem Wochentag bin ich gelaufen?», «Wie schlafe ich je Wochentag?». Die Karte nennt den Wochentag und listet alle sieben mit Einheiten, Zeit und «an 9 von 13 Tagen»; Körperwerte als Durchschnitt der Tage mit Wert. Ohne Zeitraum zählen die letzten 90 Tage.
