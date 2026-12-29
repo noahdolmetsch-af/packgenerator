@@ -20,7 +20,9 @@
   const stateOf = (x) => careState(x, data?.care ?? [], today, hm);
   const phases = $derived(CARE_PHASES.map((p) => {
     const list = tasks.filter((x) => x.phase === p.key).map((x) => ({ x, s: stateOf(x) }));
-    return { ...p, list, done: list.filter((r) => r.s.state === 'ok').length };
+    const due = list.filter((r) => r.s.state === 'due').length;
+    // Impeccable-Test Skitouren F8: three or more «due» in one phase say it once in the header, not once per row
+    return { ...p, list, done: list.filter((r) => r.s.state === 'ok').length, due, rowPills: due <= 2 };
   }));
   const taskName = (x) => (x.own ? x.task : t(x.task));
 
@@ -77,7 +79,7 @@
       {#each phases as p (p.key)}
         <div>
           <section class="surf sk-pad ph" aria-labelledby="ph-{p.key}" data-phase={p.key}>
-            <div class="sk-gh"><h2 id="ph-{p.key}">{t(p.name)}</h2><span class="num">{t(p.sub)}{#if p.key !== 'during'}{" · "}{t('{n} of {m}', { n: p.done, m: p.list.length })}{/if}</span></div>
+            <div class="sk-gh"><h2 id="ph-{p.key}">{t(p.name)}</h2><span class="num">{t(p.sub)}{#if p.key !== 'during'}{" · "}{t('{n} of {m}', { n: p.done, m: p.list.length })}{/if}</span>{#if !p.rowPills}<span class="pill warn" data-phase-due={p.key}>{t('{n} due', { n: p.due })}</span>{/if}</div>
             <ul class="sk-list">
               {#each p.list as r (r.x.id)}
                 <li class="tr" data-task={r.x.id}>
@@ -88,7 +90,7 @@
                       {#if hint(r)}<small>{hint(r)}</small>{/if}
                       {#if r.s.done}<small class="num">{t('done {date} · {hm} m climbed', { date: dateOf(r.s.done.day), hm: num(r.s.done.hm) })}</small>{/if}
                     </span>
-                    {#if r.s.state === 'due'}<span class="pill warn">{t('due|care')}</span>{:else if r.s.state === 'soon'}<span class="pill ok">{t('soon|care')}</span>{/if}
+                    {#if r.s.state === 'due' && !p.rowPills && r.x.id !== 'wax'}{:else if r.s.state === 'due'}<span class="pill warn">{t('due|care')}</span>{:else if r.s.state === 'soon'}<span class="pill ok">{t('soon|care')}</span>{/if}
                   </button>
                   {#if r.x.own}<button type="button" class="ix" aria-label={t('Remove «{task}»', { task: r.x.task })} onclick={() => dropTask(r.x)}><X size={16} aria-hidden="true" /></button>{/if}
                 </li>

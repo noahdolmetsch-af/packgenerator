@@ -45,6 +45,10 @@ export default {
   '{n} uses': '{n} Einsätze',
   '{n} km': '{n} km',
   uses: 'Einsätze',
+  // Impeccable-Test Skitouren F5: the wax of a ski counts metres climbed, like Saison-Pflege
+  'metres climbed': 'Höhenmeter',
+  '{n} m climbed|equipment': '{n} Hm',
+  '{n} m climbed|in': '{n} Höhenmetern',
   hours: 'Stunden',
   Hours: 'Stunden',
   Kilometres: 'Kilometer',
