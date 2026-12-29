@@ -156,10 +156,10 @@ export function withTief(r) {
 export const dropOf = (r) => (r?.pre != null && tiefOf(r) != null ? r.pre - tiefOf(r) : null);
 
 /** The row to keep for one session: its numbers and (while it is among the newest) its curve. */
-export function pulsRow(s, c, now = new Date(), lead = LEAD_MIN) {
+export function pulsRow(s, c, now = new Date(), lead = LEAD_MIN, prefix = PULS_PREFIX) {
   const sum = summarize(c, lead);
   if (!sum || !s?.id) return null;
-  return { key: PULS_PREFIX + s.id, id: s.id, day: s.day ?? String(s.at ?? '').slice(0, 10), at: s.at, endAt: s.endAt ?? null, min: Number(s.min) || null, ...sum, fetchedAt: now.toISOString(), curve: c.curve, stepS: c.stepS, endMin: c.endMin, avgAll: c.avg, maxAll: c.max };
+  return { key: prefix + s.id, id: s.id, day: s.day ?? String(s.at ?? '').slice(0, 10), at: s.at, endAt: s.endAt ?? null, min: Number(s.min) || null, ...sum, fetchedAt: now.toISOString(), curve: c.curve, stepS: c.stepS, endMin: c.endMin, avgAll: c.avg, maxAll: c.max };
 }
 
 /** A kept row whose time after the end is still missing, fetched soon after the session: the watch may have handed over more by now. */
@@ -178,9 +178,9 @@ export function curveOfRow(row) {
 }
 
 /** Keeps a row; the rows beyond KEEP_CURVES lose their curve, the rows beyond KEEP_ROWS go (oldest day first). */
-export async function keepRow(db, row) {
+export async function keepRow(db, row, prefix = PULS_PREFIX) {
   await db.meta.put(row);
-  const all = (await db.meta.where('key').startsWith(PULS_PREFIX).toArray()).sort((a, b) => String(b.at ?? b.day).localeCompare(String(a.at ?? a.day)));
+  const all = (await db.meta.where('key').startsWith(prefix).toArray()).sort((a, b) => String(b.at ?? b.day).localeCompare(String(a.at ?? a.day)));
   for (const old of all.slice(KEEP_CURVES, KEEP_ROWS)) if (old.curve) await db.meta.put({ ...old, curve: undefined, stepS: undefined });
   for (const old of all.slice(KEEP_ROWS)) await db.meta.delete(old.key);
 }
@@ -266,17 +266,17 @@ export async function backfillFromMeta(db) {
  */
 export function loadMedPuls(db, s, opts = {}) {
   // two cards (or one card built twice while the page loads) never ask the watch for the same session at the same time: the second one gets the answer of the first
-  const key = `${s?.id}:${opts.force ? 'f' : ''}`;
+  const key = `${opts.prefix ?? ''}${s?.id}:${opts.force ? 'f' : ''}`;
   if (s?.id && inflight.has(key)) return inflight.get(key);
   const p = loadMedPulsOnce(db, s, opts).finally(() => inflight.delete(key));
   if (s?.id) inflight.set(key, p);
   return p;
 }
 const inflight = new Map();
-async function loadMedPulsOnce(db, s, { call, now = new Date(), force = false } = {}) {
+async function loadMedPulsOnce(db, s, { call, now = new Date(), force = false, prefix = PULS_PREFIX } = {}) {
   const w = windowOfSession(s);
   if (!w) return { state: 'short' };
-  const keptMeta = withTief(await db.meta.get(PULS_PREFIX + s.id).catch(() => null));
+  const keptMeta = withTief(await db.meta.get(prefix + s.id).catch(() => null));
   const inSess = rowOfSession(s);
   // the device cache and the session record carry the same pulse; the later one is the better
   const kept = force ? null : keptMeta?.low != null && !(inSess && String(inSess.fetchedAt ?? '') > String(keptMeta.fetchedAt ?? '')) ? keptMeta : inSess ?? keptMeta;
@@ -291,9 +291,9 @@ async function loadMedPulsOnce(db, s, { call, now = new Date(), force = false } 
     return kept?.low != null ? { state: 'ok', row: kept, curve: curveOfRow(kept), kept: true } : { state: 'error', code: String(err?.code ?? err?.message ?? 'error') };
   }
   const c = cleanCurve(res);
-  const row = c ? pulsRow(s, { ...c, endMin: c.endMin ?? w.endMin }, now, w.lead) : null;
+  const row = c ? pulsRow(s, { ...c, endMin: c.endMin ?? w.endMin }, now, w.lead, prefix) : null;
   if (!row) return kept?.low != null ? { state: 'ok', row: kept, curve: curveOfRow(kept), kept: true } : { state: 'none' };
-  await keepRow(db, row).catch(() => {});
+  await keepRow(db, row, prefix).catch(() => {});
   await putOnSession(db, row).catch(() => {});
   return { state: 'ok', row, curve: curveOfRow(row), kept: false };
 }
@@ -331,7 +331,7 @@ export async function loadMissing(db, list, { call, max = MAX_PER_RUN, onStep = 
 export async function readTried(db) {
   return (await db.meta.get(TRIED_KEY).catch(() => null))?.map ?? {};
 }
-const markTried = async (db, ids, now) => {
+export const markTried = async (db, ids, now) => {
   if (!ids.length) return;
   const map = { ...(await readTried(db)) };
   for (const id of ids) map[id] = now.toISOString();
