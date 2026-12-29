@@ -17,6 +17,7 @@
   import RouteKnown from '../route/RouteKnown.svelte'; // S3 «Route kennt deine Erfahrung»
   import RwgpsLink from '../sources/RwgpsLink.svelte';
   import { withRainPct, pctOf } from '../wardrobe.js';
+  import { routePlace } from './routeplace.js';
   import { searchPlace, fetchForecast, forecastForTrip, toWx, forecastFrom, ageText, tripDays } from '../weather.js';
   import { RAIN } from '../trips.js';
   import Profile from '../ui/Profile.svelte';
@@ -80,7 +81,7 @@
     }
   }
   // The route start becomes the weather place when there is none yet.
-  const useRoute = (route) => onchange((tr) => ({ route, ...(tr.place ? {} : { place: { name: route.name ? t('Start of {name}', { name: route.name }) : t('Route start'), ...route.start } }) }));
+  const useRoute = (route) => onchange((tr) => ({ route, ...(tr.place || !routePlace(route) ? {} : { place: routePlace(route) }) }));
   // «Neue Quellen» 20.10.2026: the GPX of a Ride with GPS link, read like a file (RwgpsLink shows a thrown message)
   const fromLink = (text, file, ref) => ((routeMsg = ''), offer(routeFromGpx(text, file, rwgpsSource(ref))));
   // Touren-Ideen 41 «Route prüfen»: jumps, loops or missing heights → the hints first, the person decides

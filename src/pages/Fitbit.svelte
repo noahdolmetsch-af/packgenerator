@@ -22,7 +22,7 @@
   ];
   const VALUES = [
     [Moon, 'Sleep|fitbit', 'Duration, deep and REM sleep, falling asleep and waking up'],
-    [HeartPulse, 'Resting heart rate and HRV', 'every morning, beside your normal (30 days)'],
+    [HeartPulse, 'Resting heart rate and HRV', 'every morning, beside your normal (12 months)'],
     [Footprints, 'Steps', 'only from the watch, not twice with the phone'],
     [Activity, 'Active zone minutes', 'per day and per week'],
   ];

@@ -13,7 +13,7 @@
 import { distKm } from '../route.js';
 
 import { queued } from './oneatatime.js';
-import { pauseOf, pauseServer, pausedUntil } from './serverpause.js';
+import { pauseOf, pauseServer, pausedUntil, SHORT_MS } from './serverpause.js';
 
 // Live Navigation PR 2 (Noah 26.10.2026 «OSM ausgelastet, Backup-Server»): three free servers in turn, and the
 // Swiss one first when the search lies in Switzerland (it only knows Swiss data, so only there)
@@ -192,47 +192,63 @@ export const gaveUp = (json) => /runtime error|timed out|out of memory/i.test(St
 export function fetchOverpass(query, opts = {}) {
   return queued(() => askOverpass(query, opts));
 }
-async function askOverpass(query, { fetcher = (...a) => fetch(...a), urls = OVERPASS_URLS, timeout = TIMEOUT_MS } = {}) {
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function askOverpass(query, { fetcher = (...a) => fetch(...a), urls = OVERPASS_URLS, timeout = TIMEOUT_MS, wait = sleep, rounds = 3 } = {}) {
   const errors = [];
-  // Noah 28.12.2026: a server that asked to be left alone («blocked for 17 hours», «wait 10 seconds») is not asked before
-  // its time; asking anyway makes the block longer
-  const open = urls.filter((url) => !pausedUntil(url));
-  if (!open.length) {
-    const err = new Error('overpass 429: every server asked to wait');
-    err.why = 'busy';
-    err.tried = 0;
-    err.paused = true;
-    err.until = Math.min(...urls.map((url) => pausedUntil(url)));
-    throw err;
-  }
-  for (const url of open) {
-    const ctl = typeof AbortController === 'undefined' ? null : new AbortController();
-    const timer = ctl ? setTimeout(() => ctl.abort(), timeout) : null;
-    try {
-      const res = await fetcher(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', Accept: 'application/json' },
-        body: `data=${encodeURIComponent(query)}`,
-        ...(ctl ? { signal: ctl.signal } : {}),
-      });
-      if (!res?.ok) {
-        const text = typeof res?.text === 'function' ? await res.text().catch(() => '') : '';
-        pauseServer(url, pauseOf(text, res?.headers?.get?.('retry-after')));
-        throw new Error(`overpass ${res?.status}`);
-      }
-      const json = await res.json();
-      if (!Array.isArray(json?.elements)) throw new Error('overpass: no elements');
-      // a server that ran out of time answers 200 with no places and a «runtime error» remark: that is no answer (else «no place known» is kept for 30 days)
-      if (gaveUp(json)) {
-        pauseServer(url, pauseOf(json.remark));
-        throw new Error('overpass timeout: gave up');
-      }
-      return json;
-    } catch (err) {
-      errors.push(err);
-    } finally {
-      if (timer) clearTimeout(timer);
+  const firstPause = () => Math.min(...urls.map((url) => pausedUntil(url)).filter(Boolean));
+  for (let round = 1; ; round++) {
+    // Noah 28.12.2026: a server that asked to be left alone («blocked for 17 hours», «wait 10 seconds») is not asked before
+    // its time; asking anyway makes the block longer
+    let open = urls.filter((url) => !pausedUntil(url));
+    // Noah 29.12.2026: when every server only asked for a short wait («wait 10 seconds»), the app waits that long and then asks
+    // the server that is free first, instead of giving the piece up
+    const first = open.length ? 0 : firstPause();
+    if (first && first - Date.now() <= SHORT_MS) {
+      await wait(Math.max(0, first - Date.now()));
+      open = urls.filter((url) => pausedUntil(url) <= first);
     }
+    if (!open.length) {
+      if (errors.length) break;
+      const err = new Error('overpass 429: every server asked to wait');
+      err.why = 'busy';
+      err.tried = 0;
+      err.paused = true;
+      err.until = firstPause();
+      throw err;
+    }
+    for (const url of open) {
+      const ctl = typeof AbortController === 'undefined' ? null : new AbortController();
+      const timer = ctl ? setTimeout(() => ctl.abort(), timeout) : null;
+      try {
+        const res = await fetcher(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', Accept: 'application/json' },
+          body: `data=${encodeURIComponent(query)}`,
+          ...(ctl ? { signal: ctl.signal } : {}),
+        });
+        if (!res?.ok) {
+          const text = typeof res?.text === 'function' ? await res.text().catch(() => '') : '';
+          pauseServer(url, pauseOf(text, res?.headers?.get?.('retry-after')));
+          throw new Error(`overpass ${res?.status}`);
+        }
+        const json = await res.json();
+        if (!Array.isArray(json?.elements)) throw new Error('overpass: no elements');
+        // a server that ran out of time answers 200 with no places and a «runtime error» remark: that is no answer (else «no place known» is kept for 30 days)
+        if (gaveUp(json)) {
+          pauseServer(url, pauseOf(json.remark));
+          throw new Error('overpass timeout: gave up');
+        }
+        return json;
+      } catch (err) {
+        errors.push(err);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    // Noah 29.12.2026 (live test, La Gloria): the servers that were still open said «wait 10 seconds» too, and the piece was given
+    // up although a server would be free again in a few seconds. Another round only when a server named a short wait.
+    const next = firstPause();
+    if (round >= rounds || !Number.isFinite(next) || next - Date.now() > SHORT_MS) break;
   }
   // every server failed: the error says why (whyFailed) and how many were asked
   const err = new Error(`overpass: ${errors.map((e) => e?.message ?? e).join(' | ') || 'no server'}`);
@@ -254,7 +270,7 @@ export const fitsRoute = (cache, trip) => !!cache && cache.hash === lineHash(tri
  * The card's one call. The stored answer when it fits the route (unless force), else a new one (stored).
  * On an error: the stored one that fits, with error set, or { error: true, items: null }.
  */
-export async function loadPois(db, trip, { fetcher, force = false, now = new Date(), urls, onprogress = null } = {}) {
+export async function loadPois(db, trip, { fetcher, force = false, now = new Date(), urls, onprogress = null, wait } = {}) {
   const line = trip?.route?.line;
   const km = trip?.route?.km;
   const hash = lineHash(line, km);
@@ -284,7 +300,7 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
       try {
         // Noah 13.12.2026 (picture): the Swiss server first where the piece lies in Switzerland, then the three world servers
         const where = thinLine(piece).map(([lat, lon]) => ({ lat, lon }));
-        const json = await fetchOverpass(buildQuery(piece), { ...(fetcher ? { fetcher } : {}), urls: urls ?? overpassUrls(where) });
+        const json = await fetchOverpass(buildQuery(piece), { ...(fetcher ? { fetcher } : {}), ...(wait ? { wait } : {}), urls: urls ?? overpassUrls(where) });
         for (const el of json.elements ?? []) {
           const id = `${el?.type}/${el?.id}`;
           if (!seen.has(id)) (seen.add(id), elements.push(el));

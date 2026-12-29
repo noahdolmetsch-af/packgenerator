@@ -7,6 +7,7 @@
    * fill bar and its things with grams; «+ Material dazu» and «verschieben» change only this setup.
    * New trips with this setup take it over; planned trips keep their own list (Noah 2a).
    */
+  import { keyWords } from './bagwords.js';
   import { bikesHash, SLOT, placesOf } from '../bikes.js';
   import { setupsOf, setupOf, setupCalc, usageOf, lastUsedId, copySetup, copyToBike, freeName, moveItem, addItems, removeItem, setBag } from '../setups.js';
   import { writeSetup, deleteSetup, newSetupId } from './setupdb.js';
@@ -85,7 +86,7 @@
   <div class="lcol">
     <section class="card blk" aria-labelledby="sd-sit">
       <header class="bh"><h2 id="sd-sit">{t('How your luggage sits')}</h2><p>{tn(calc.list.length, '{n} bag', '{n} bags')}</p></header>
-      <RigBike bags={calc.list} label={t('Bike with {n} bags', { n: calc.list.length })} />
+      <RigBike bags={calc.list} label={t('Bike with {words}', { words: keyWords(calc.list.map((b) => b.key)) })} />
       <div class="sides">
         <div><b class="num">{kg(calc.sides.front)}</b><small>{t('front · {p} %', { p: calc.shares.front })}</small></div>
         <div><b class="num">{kg(calc.sides.middle)}</b><small>{t('middle · {p} %', { p: calc.shares.middle })}</small></div>

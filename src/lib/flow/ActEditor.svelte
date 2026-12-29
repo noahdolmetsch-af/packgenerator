@@ -26,7 +26,7 @@
   import { artOptions, artOf } from './arten.js';
   import { goalHint } from './goalhint.js';
   import { actGoalText, goalsText, oneGoal } from './words.js';
-  import { DEFAULT_MIN, CHOICES, ONLY, usualFor, standardFor, standardOnly, readUsual, saveUsual } from './usualmin.js';
+  import { DEFAULT_MIN, CHOICES, ONLY, usualFor, standardFor, standardOnly, readUsual, saveUsual, restoreUsual } from './usualmin.js';
   import { t, tn, locale, lang } from '../i18n.svelte.js';
 
   // back: where «Save» and the back link lead («Aktiv neu»: the sport's page when opened there, else «Meine Sportarten»)
@@ -164,9 +164,19 @@
       delete out.nameDe;
     }
     if (minKey === 'own') out.minMin = Math.max(0, Math.round(Number(minOwn) || 0));
+    const before = orig ? $state.snapshot(orig) : null;
     await saveAct(db, out);
-    await saveUsual(db, out.id, usualMin);
+    const usualBefore = await saveUsual(db, out.id, usualMin);
     location.hash = back || '#/flow/sports';
+    // Noah «a» 29.12.2026: «Save» always says so, with Undo (before: only the page changed, on some phones not even that)
+    offerDone(
+      isNew ? t('«{name}» added.', { name: nm }) : t('«{name}» saved.', { name: nm }),
+      async () => {
+        if (before) await saveAct(db, before);
+        else await removeAct(db, out.id, { keep: (await db.flowLog.where('actId').equals(out.id).count()) > 0 });
+        await restoreUsual(db, usualBefore);
+      },
+    );
   }
   /*
    * v0.72.0 «Feinschliff» (Umbenennen 1a, 4a): an activity is renamed with the pencil at its title in

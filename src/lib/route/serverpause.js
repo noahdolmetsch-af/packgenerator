@@ -8,8 +8,12 @@
 // The file name must not contain «overpass»: the browser tests answer every address with that word as Overpass.
 
 const KEY = 'route.serverpause';
-/** A wait the server names that is shorter than this is not kept (the next piece comes later anyway). */
-export const KEEP_MS = 30_000;
+/**
+ * A wait up to this long is waited out before the next question, instead of giving the piece up (Noah 29.12.2026, «Jetzt
+ * prüfen»: the servers answer «too busy, wait 10 seconds»; the next piece came right away, and that is what gets an address
+ * blocked for hours). Longer waits make the piece count as without an answer.
+ */
+export const SHORT_MS = 30_000;
 /** At most this long (a server's number could be wrong). */
 export const MAX_MS = 24 * 3600_000;
 
@@ -53,9 +57,9 @@ export function pauseOf(text = '', retryAfter = null) {
   return Math.min(ms, MAX_MS);
 }
 
-/** Leave the server at url alone for ms (only waits of KEEP_MS or more are kept). */
+/** Leave the server at url alone for ms (every wait the server names, also «wait 10 seconds»). */
 export function pauseServer(url, ms, now = Date.now()) {
-  if (!url || !(ms >= KEEP_MS)) return;
+  if (!url || !(ms > 0)) return;
   const until = now + Math.min(ms, MAX_MS);
   const map = all();
   if ((map[url] ?? 0) >= until) return;

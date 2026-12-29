@@ -29,6 +29,15 @@ describe('autofresh', () => {
     expect(await autoFresh(w, o)).toBe(true);
   });
 
+  it('loads on a visible page only when asked for (visible: true, the version row in Ich), and still once per version', async () => {
+    const w = win('0.236.0', { visible: true });
+    const o = opts();
+    expect(await autoFresh(w, { ...o, visible: true })).toBe(true);
+    expect(o.reload).toHaveBeenCalledTimes(1);
+    expect(await autoFresh(w, { ...o, visible: true })).toBe(false);
+    expect(await autoFresh(win('0.236.0', { visible: true }), { ...o, visible: true, held: () => true })).toBe(false);
+  });
+
   it('does nothing when up to date or offline', async () => {
     const o = opts();
     expect(await autoFresh(win('0.235.0', { visible: false }), o)).toBe(false);

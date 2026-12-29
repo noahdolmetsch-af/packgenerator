@@ -97,6 +97,25 @@ export function tickSameSession(e, a) {
 }
 
 /**
+ * «Die Uhr, die Strava nur spiegelt» (29.12.2026, Thread «Heutige Doppel-Aufzeichnung genau analysieren», Noah «1a 2a»): Google Health also holds the Strava ride itself
+ * as a workout («Radfahren»): it starts in the very minute of the Strava ride and is as long as its moving time (in Noah's backup 52 of 64 days with a ride and
+ * workouts of the watch). That row is the ride seen again, not a recording of the watch. True when `ex` looks like that: same start minute, minutes equal to the
+ * moving time of `a` (± 2). a: { time, movingS }.
+ */
+export function mirrorsStrava(ex, a) {
+  const fs = toMin(ex?.start);
+  const as = toMin(a?.time);
+  const mv = Math.round((Number(a?.movingS) || 0) / 60);
+  return fs != null && fs === as && mv > 0 && Math.abs(Math.round(Number(ex?.min) || 0) - mv) <= 2;
+}
+
+/** Of the workouts of the watch for one Strava activity the ones the watch recorded itself; without such a one (nothing else exists) the list as it is. */
+export function ownPieces(pieces = [], a) {
+  const own = pieces.filter((e) => !mirrorsStrava(e, a));
+  return own.length ? own : pieces;
+}
+
+/**
  * The Strava activity that is the same session as a workout of the watch, or null. When several fit, a Garmin recording wins
  * (the chest strap measures better, Noah 27.11.2026), then the one that starts closest.
  */

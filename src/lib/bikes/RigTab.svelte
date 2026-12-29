@@ -18,6 +18,7 @@
   import HintCard from '../pageinfo/HintCard.svelte';
   import { wantBike } from '../nav.js';
   import { sortBikes, bikesHash } from '../bikes.js';
+  import { keyWords } from './bagwords.js';
   import { bikePhotos, shrinkImage } from '../photo.js';
   import { localDay } from '../localday.js';
   import { newNote } from '../notes.js';
@@ -211,9 +212,9 @@
     </section>
 
     <section class="card blk" aria-labelledby="rg-bags">
-      <header class="bh"><h2 id="rg-bags">{t('Bag plan')}</h2>{#if calc}<p>{t('{kg} kg in {n} bags', { kg: kg(calc.loadG), n: calc.list.length })}{#if outsideG > 0}{' · '}{t('{kg} kg outside the bags', { kg: kg(outsideG) })}{/if}</p>{/if}</header>
+      <header class="bh"><h2 id="rg-bags">{t('Bag plan')}</h2>{#if calc}<p>{t('{kg} kg in {words}', { kg: kg(calc.loadG), words: keyWords(calc.list.map((b) => b.key)) })}{#if outsideG > 0}{' · '}{t('{kg} kg outside the bags', { kg: kg(outsideG) })}{/if}</p>{/if}</header>
       {#if calc && calc.list.length}
-        <RigBike bags={calc.list} label={t('Bike with {n} bags', { n: calc.list.length })} />
+        <RigBike bags={calc.list} label={t('Bike with {words}', { words: keyWords(calc.list.map((b) => b.key)) })} />
         <div class="sides">
           <div><b class="num">{kg(calc.sides.front)}</b><small>{t('kg front')}</small></div>
           <div><b class="num">{kg(calc.sides.middle)}</b><small>{t('kg middle')}</small></div>

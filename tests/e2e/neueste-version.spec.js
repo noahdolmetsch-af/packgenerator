@@ -8,7 +8,9 @@ import DE from '../../src/lib/i18n/de/index.js';
 const T = (en) => DE[en] ?? en.replace(/\|[a-z]+$/, '');
 const phone = (info) => info.project.name === 'phone';
 
-async function openMe(page, context, live, waiting = 0) {
+async function openMe(page, context, live, waiting = 0, { auto = false } = {}) {
+  // the row now loads a newer version by itself (29.12.2026); the other tests keep the page still
+  if (!auto) await context.addInitScript(() => { window.__PG_NO_AUTOLOAD__ = true; });
   await context.route(/^https?:\/\/(?!localhost[:/]|127\.0\.0\.1[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
   await page.route(/version\.json/, (route) => (live ? route.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: live }) }) : route.abort()));
@@ -36,6 +38,19 @@ test('Neueste Version: a newer version online says it is loading', async ({ page
   await expect(row).toContainText(T('Online: {v} · the new version is loading …').replace('{v}', '9.0.0'));
   await expect(row.getByRole('button', { name: T('Load newest|update') })).toBeVisible();
   await shot(page, info, 'NV1-neuer-online');
+});
+
+// 29.12.2026 (Noah: «neuste Versionen sollen immer automatisch geladen werden»): the row says «the new version is loading …», and it does
+test('Neueste Version: a newer version online is loaded by itself, once, and a second time says what to do', async ({ page, context }) => {
+  let starts = 0;
+  page.on('load', () => starts++);
+  await openMe(page, context, '9.0.0', 0, { auto: true });
+  await expect.poll(() => starts, { timeout: 20_000 }).toBeGreaterThan(1); // the first start, then the fresh one
+  // after the fresh start the same version is not tried again (no loop); the row says what to do
+  await expect(page.locator('[data-version-row] [data-fresh-stuck]')).toBeVisible({ timeout: 20_000 });
+  const after = starts;
+  await expect(page.locator('[data-version-row]')).toContainText(T('Loading did not work. Close the app completely (swipe it away in the app overview) and open it again. Your data stays on this device.'));
+  expect(starts, 'no second loading for the same version').toBe(after);
 });
 
 test('Neueste Version: the same version online says up to date', async ({ page, context }, info) => {

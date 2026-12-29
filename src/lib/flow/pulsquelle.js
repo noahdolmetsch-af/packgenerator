@@ -8,7 +8,7 @@
  * Under the curve one small line says where the pulse comes from (sourceLabel). Observation only: nothing is rated or changed, nothing is saved.
  * Pure; tests/pulsquelle.test.js. curve: [[minute, bpm], …]; hist (Strava): { bpm: seconds }.
  */
-import { sameSession, joinPieces, isWalk } from './dieselbe.js';
+import { sameSession, joinPieces, isWalk, ownPieces } from './dieselbe.js';
 
 /** How far above the start of zone 5 a value may lie and still be a pulse (a strap that jumps to 220 is a reading error). */
 export const CEILING_PLUS = 15;
@@ -31,8 +31,10 @@ export const ceilingOf = (bounds) => (Array.isArray(bounds) && Number.isFinite(b
 /**
  * Does this curve make sense? → { ok, why } with why: 'none' | 'few' | 'gaps' | 'flat' | 'high' | 'low' | null.
  * endMin: the minute the workout ended (the points after it are the recovery and are not checked).
+ * pauseMin: the minutes the recorder stood still on purpose (Strava `pauses.secs`, the Garmin timer stopped at a coffee stop): a hole of that length is no sensor dropout
+ * and is taken out of the holes and of the length (29.12.2026, Noah «1a»: a ride with a 20-minute stop counted as «holes» and lost its chest strap).
  */
-export function checkCurve(curve, { ceiling = 190, endMin = null } = {}) {
+export function checkCurve(curve, { ceiling = 190, endMin = null, pauseMin = 0 } = {}) {
   const pts = (Array.isArray(curve) ? curve : []).filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && (!(endMin > 0) || p[0] <= endMin));
   if (!pts.length) return { ok: false, why: 'none' };
   if (pts.length < MIN_POINTS) return { ok: false, why: 'few' };
@@ -40,13 +42,17 @@ export function checkCurve(curve, { ceiling = 190, endMin = null } = {}) {
   const diffs = pts.slice(1).map((p, i) => p[0] - pts[i][0]).sort((a, b) => a - b);
   const step = diffs[Math.floor(diffs.length / 2)] || 0;
   const holes = diffs.filter((d) => d > Math.max(GAP_MIN, step * 3)).reduce((s, d) => s + d, 0);
-  if (dur > 0 && holes / dur > GAP_SHARE) return { ok: false, why: 'gaps' };
+  const credit = Math.min(holes, Math.max(0, Number(pauseMin) || 0));
+  if (dur - credit > 0 && (holes - credit) / (dur - credit) > GAP_SHARE) return { ok: false, why: 'gaps' };
   const bpm = pts.map((p) => p[1]);
   if (bpm.filter((b) => b > ceiling).length / bpm.length >= BAD_SHARE) return { ok: false, why: 'high' };
   if (bpm.filter((b) => b < LOW_BPM).length / bpm.length >= BAD_SHARE) return { ok: false, why: 'low' };
   if (dur >= FLAT_MIN && Math.max(...bpm) - Math.min(...bpm) <= FLAT_BEATS) return { ok: false, why: 'flat' };
   return { ok: true, why: null };
 }
+
+/** The minutes a Strava activity stood still on purpose (its breaks of a minute and more, api/strava.js pausesOf), or 0. */
+export const pauseMinOf = (act) => (Number(act?.pauses?.secs) > 0 ? Number(act.pauses.secs) / 60 : 0);
 
 /** The same check for what only the seconds per pulse value are known (a Strava activity without its curve): too many seconds far above or below. → { ok, why } */
 export function checkHist(hist, { ceiling = 190 } = {}) {
@@ -73,11 +79,31 @@ export function stravaKind(act) {
 export function pairedWatch(act, row) {
   if (!act || !row || !Array.isArray(row.exercises)) return null;
   let best = null;
-  for (const e of joinPieces(row.exercises)) {
-    if (isWalk(e) || !(e.min > 0) || !sameSession(row.date, e, act)) continue;
+  // the watch's own recording, not the Strava ride that Google Health holds as a workout too (dieselbe.js mirrorsStrava)
+  const same = joinPieces(row.exercises).filter((e) => !isWalk(e) && e.min > 0 && sameSession(row.date, e, act));
+  for (const e of ownPieces(same, act)) {
     if (!best || Number(e.min) > Number(best.min)) best = e;
   }
   return best;
+}
+
+const clockMin = (hhmm) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? ''));
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+};
+/** How far (minutes) the end of the watch's workout may lie from the end of the ride and still count as «the end of the ride» (for the pulse drop after it). */
+export const END_NEAR_MIN = 10;
+/**
+ * Did the watch's workout end about when the ride ended? Only then the drop of the pulse after the workout is the recovery after THIS ride; a workout that ended in the
+ * middle of a stop of the ride (a watch workout that ended during a coffee stop while the ride went on for another quarter of an hour) says nothing about it. Unknown times: yes (nothing to judge).
+ */
+export function endsWithRide(act, w) {
+  const a0 = clockMin(act?.time);
+  const dur = Math.round((Number(act?.elapsedS) || Number(act?.movingS) || 0) / 60);
+  const w0 = clockMin(w?.start);
+  if (a0 == null || !(dur > 0) || w0 == null) return true;
+  const wEnd = clockMin(w?.end) ?? w0 + Math.round(Number(w?.min) || 0);
+  return Math.abs(wEnd - (a0 + dur)) <= END_NEAR_MIN;
 }
 
 /**

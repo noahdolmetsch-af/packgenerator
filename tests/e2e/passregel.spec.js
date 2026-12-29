@@ -1,5 +1,5 @@
 // «Eine Regel für Pässe» (Entdecken und Sammeln, Noah 04.11.2026 «1a»): a line within 600 m of the top is a sure hit;
-// between 600 m and 1.2 km the app asks («please confirm»), in «Pässe sammeln» and in Neuland. Fictional data only.
+// between 600 m and 1.2 km the app asks («please confirm»), on «Pässe» (the passes of Neuland) and in Neuland. Fictional data only.
 import { test, expect } from './clock.js';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -25,7 +25,7 @@ const A = 'test_pass_';
 const OVER_FURKA = encodePolyline([[46.55, 8.36], [46.5726, 8.415], [46.59, 8.47]]);
 const NEAR_SUSTEN = encodePolyline([[46.7378, 8.39], [46.7378, 8.4478], [46.7378, 8.5]]);
 
-test('Pässe sammeln: a sure pass is collected, a close one asks first', async ({ page, context }, info) => {
+test('Pässe: a sure pass is a sign by itself, a close one asks first', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const d = sn4plusData();
@@ -46,18 +46,18 @@ test('Pässe sammeln: a sure pass is collected, a close one asks first', async (
   await importAndSettle(page, file);
   await page.goto('./#/debrief/paesse');
   const root = page.locator('[data-paesse]');
-  await expect(root.locator('[data-suggest]')).toHaveCount(2);
-  // the Furka is sure: no question; the Susten is close: the distance and «Yes, rode it»
-  await expect(root.locator('[data-suggest="furka"] [data-pass-maybe]')).toHaveCount(0);
-  await expect(root.locator('[data-suggest="susten"] [data-pass-maybe]')).toContainText(/[89]\d\d m/);
-  await expect(root.locator('[data-suggest="susten"] [data-pass-take]')).toHaveText(T('Yes, rode it'));
-  await expect(root.locator('[data-pass-all]')).toHaveCount(0); // only one sure pass: no «Collect all»
+  // the Furka is sure: a sign by itself, no question; the Susten is close: the distance and «Yes, I was there» (the list of New ground)
+  await expect(root.locator('[data-pass="p-furkapass"] [data-pass-sign]')).toContainText('Furkapass');
+  await expect(root.locator('[data-maybe]')).toHaveCount(1);
+  await expect(root.locator('[data-maybe="p-sustenpass"]')).toContainText(/[89]\d\d m/);
+  await expect(root.locator('[data-maybe="p-sustenpass"] [data-maybe-yes]')).toHaveText(T('Yes, I was there'));
+  await expect(root.locator('[data-pass-all]')).toHaveCount(0); // no «Collect all»: what is sure counts by itself
+  await expect(root.locator('[data-pass="p-sustenpass"]')).toHaveCount(0);
   await noSideways(page);
   await shot(page, info, 'PR1-paesse-sammeln');
-  await root.locator('[data-suggest="furka"] [data-pass-take]').click();
-  await root.locator('[data-suggest="susten"] [data-pass-take]').click();
-  await expect(root.locator('[data-suggest]')).toHaveCount(0);
-  await expect(root.locator('[data-pass="p-susten"] [data-pass-sign]')).toContainText('Susten');
+  await root.locator('[data-maybe="p-sustenpass"] [data-maybe-yes]').click();
+  await expect(root.locator('[data-maybe]')).toHaveCount(0);
+  await expect(root.locator('[data-pass="p-sustenpass"] [data-pass-sign]')).toContainText('Sustenpass');
   expect(errors).toEqual([]);
 });
 

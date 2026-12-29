@@ -29,8 +29,7 @@ export default {
   // T11 Alles gepackt
   '{n} of {total}': '{n} von {total}',
   '{trip} · all packed': '{trip} · fertig gepackt',
-  '{kg} kg in {n} bag': '{kg} kg in {n} Tasche',
-  '{kg} kg in {n} bags': '{kg} kg in {n} Taschen',
+  '{kg} kg in {words}': '{kg} kg in {words}',
   // T12 Unterwegs
   'All blocks of the day': 'Alle Blöcke des Tages',
   'Start and finish of the day': 'Start und Ziel des Tages',

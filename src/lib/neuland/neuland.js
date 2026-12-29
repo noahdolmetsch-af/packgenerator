@@ -77,7 +77,7 @@ export function slug(s) {
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const arr = (v) => (Array.isArray(v) ? v : []);
 const num = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : null);
-const cleanItem = (i) => ({ id: String(i.id), name: String(i.name ?? ''), ...(num(i.lat) != null && num(i.lon) != null ? { lat: num(i.lat), lon: num(i.lon) } : {}) });
+const cleanItem = (i) => ({ id: String(i.id), name: String(i.name ?? ''), ...(num(i.lat) != null && num(i.lon) != null ? { lat: num(i.lat), lon: num(i.lon) } : {}), ...(num(i.alt) != null && num(i.alt) > 0 ? { alt: Math.round(num(i.alt)) } : {}) }); // alt: the height of an own pass or peak (Pässe, Runde 7)
 
 /** The stored state with every part filled in (old or broken values never break the page). */
 export function stateOf(v) {
@@ -213,19 +213,23 @@ export function itemsOf(state, cid, base = []) {
 const editList = (list, id, fn) => list.map((i) => (i.id === id ? fn(i) : i));
 
 /** Add an item (own collection, or an own item in a built-in one). → { state, id } */
-export function addItem(state, cid, { name, lat = null, lon = null }, id = newId('x-')) {
+export function addItem(state, cid, { name, lat = null, lon = null, alt = null }, id = newId('x-')) {
   const s = stateOf(state);
-  const item = cleanItem({ id, name: String(name).trim(), lat, lon });
+  const item = cleanItem({ id, name: String(name).trim(), lat, lon, alt });
   if (isBuiltIn(cid)) return { state: { ...s, extra: { ...s.extra, [cid]: [...(s.extra[cid] ?? []), item] } }, id };
   return { state: { ...s, custom: s.custom.map((c) => (c.id === cid ? { ...c, items: [...c.items, item] } : c)) }, id };
 }
 
 /** Change an item's name or place. Own items change themselves; a built-in item gets a fix. */
-export function editItem(state, cid, id, { name, lat, lon } = {}) {
+export function editItem(state, cid, id, { name, lat, lon, alt } = {}) {
   const s = stateOf(state);
   const patch = (i) => {
     const n = { ...i };
     if (name !== undefined && String(name).trim()) n.name = String(name).trim();
+    if (alt !== undefined) {
+      if (num(alt) != null && num(alt) > 0) n.alt = Math.round(num(alt));
+      else delete n.alt;
+    }
     if (lat !== undefined || lon !== undefined) {
       if (num(lat) != null && num(lon) != null) Object.assign(n, { lat: num(lat), lon: num(lon) });
       else (delete n.lat, delete n.lon);

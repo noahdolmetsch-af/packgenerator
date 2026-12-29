@@ -16,9 +16,9 @@ function worker(windows, { fails = false } = {}) {
     clients: { matchAll: vi.fn(async () => (fails ? Promise.reject(new Error('no clients')) : windows)) },
   };
   vm.runInNewContext(SRC, { self });
-  const send = async (data) => {
+  const send = async (data, source) => {
     const done = [];
-    const event = { data, waitUntil: (p) => done.push(p), stopImmediatePropagation: vi.fn() };
+    const event = { data, source, waitUntil: (p) => done.push(p), stopImmediatePropagation: vi.fn() };
     handlers.forEach((f) => f(event));
     await Promise.all(done);
     return event;
@@ -49,6 +49,25 @@ describe('update-sw.js', () => {
     const w = worker([{ visibilityState: 'visible' }]);
     await w.send({ type: 'SKIP_WAITING', unseen: true });
     expect(w.self.skipWaiting).toHaveBeenCalledTimes(1);
+  });
+
+  // 29.12.2026: the page that asks with now: true (the person asked, or nothing was tapped yet) may be the one in sight
+  it('now: true switches on when the only window in sight is the page that asked', async () => {
+    const w = worker([{ id: 'a', visibilityState: 'visible' }, { id: 'b', visibilityState: 'hidden' }]);
+    await w.send({ type: 'SKIP_WAITING', now: true }, { id: 'a' });
+    expect(w.self.skipWaiting).toHaveBeenCalledTimes(1);
+  });
+
+  it('now: true still waits when another window of the app is in sight', async () => {
+    const w = worker([{ id: 'a', visibilityState: 'visible' }, { id: 'b', visibilityState: 'visible' }]);
+    await w.send({ type: 'SKIP_WAITING', now: true }, { id: 'a' });
+    expect(w.self.skipWaiting).not.toHaveBeenCalled();
+  });
+
+  it('a page in sight without now: true is still not switched on under', async () => {
+    const w = worker([{ id: 'a', visibilityState: 'visible' }]);
+    await w.send({ type: 'SKIP_WAITING' }, { id: 'a' });
+    expect(w.self.skipWaiting).not.toHaveBeenCalled();
   });
 
   it('keeps Workbox own handler from switching on at once, and ignores other messages', async () => {

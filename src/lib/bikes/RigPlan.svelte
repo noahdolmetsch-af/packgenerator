@@ -10,6 +10,7 @@
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import { bikesHash, SLOT } from '../bikes.js';
+  import { keyWords } from './bagwords.js';
   import { touched } from '../trips.js';
   import { openTrip } from '../nav.js';
   import { localDay } from '../localday.js';
@@ -76,7 +77,7 @@
     <section class="card left" aria-labelledby="rp-h">
       <header class="bh"><h2 id="rp-h">{t('How your luggage sits')}</h2><p>{trip.title}</p></header>
       {#if plan.bags.length}
-        <RigBike bags={plan.bags} label={t('Bike with {n} bags', { n: plan.bags.length })} />
+        <RigBike bags={plan.bags} label={t('Bike with {words}', { words: keyWords(plan.bags.map((b) => b.key)) })} />
       {/if}
       <div class="sides">
         <div><b class="num">{kg(plan.sides.front)}</b><small>{t('front · {p} %', { p: shares.front })}</small></div>

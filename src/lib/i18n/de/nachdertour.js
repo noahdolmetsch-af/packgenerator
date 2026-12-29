@@ -14,5 +14,6 @@ export default {
   'Step 2 done: your gear is in.': 'Schritt 2 erledigt: dein Material ist da.',
   'Next: your first trip.': 'Als Nächstes: deine erste Tour.',
   'Continue to step 3': 'Weiter zu Schritt 3',
-  '{w} in all, {b} of it in {n} bags': '{w} gesamt, davon {b} in {n} Taschen',
+  '{w} in all, {b} of it in {words}': '{w} gesamt, davon {b} in {words}',
+  '{w} in all, {b} of it in the packing list': '{w} gesamt, davon {b} auf der Packliste',
 };

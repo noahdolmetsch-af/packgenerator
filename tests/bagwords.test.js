@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bagWords, placeWords } from '../src/lib/bikes/bagwords.js';
+import { bagWords, keyWords, bagKeys } from '../src/lib/bikes/bagwords.js';
 import { bikeSetup } from '../src/lib/bikes.js';
 import { weightByPlace } from '../src/lib/touren.js';
 import { tripStats } from '../src/lib/trips.js';
@@ -19,13 +19,13 @@ describe('bag words', () => {
     expect([s.bagCount, s.cageCount, s.bagsG]).toEqual([3, 2, 20]);
   });
 
-  it('a trip says where its things are: bags on the bike, then the worn places, the bike and you', () => {
-    const zones = [
-      { key: 'frame', entries: [{}] }, { key: 'top', entries: [{}] }, { key: 'cage2', entries: [] },
-      { key: 'carry', worn: true, zone: { name: 'Back' }, entries: [{}] }, { key: 'mounted', entries: [{}] }, { key: 'body', entries: [{}] },
-    ];
-    expect(placeWords(zones)).toBe('2 bags, plus Back, on the bike and on you');
-    expect(placeWords([{ key: 'p1', entries: [{}] }, { key: 'body', entries: [{}] }], { bike: false })).toBe('1 bag');
+  // Noah 29.12.2026: a bottle cage is no bag, Packen counts only the contents
+  it('a list of places counts the bags and the cages apart, «on you» and «mounted» are no bags', () => {
+    const keys = bagKeys(['frame', 'top', 'cage1', 'cage2', 'body', 'mounted']);
+    expect(keys).toEqual(['frame', 'top', 'cage1', 'cage2']);
+    expect(keyWords(keys)).toBe('2 bags, 2 bottle cages');
+    expect(keyWords(['cage2'])).toBe('1 bottle cage');
+    expect(keyWords(['frame'])).toBe('1 bag');
   });
 });
 

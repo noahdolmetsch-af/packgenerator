@@ -15,10 +15,11 @@ export const AFTER = 30_000;
  * Loads fresh once when a newer version is online. Returns true when it started loading.
  * `reload` and `held` are for the tests.
  */
-export async function autoFresh(w = globalThis, { running = __APP_VERSION__, base = import.meta.env.BASE_URL, reload = freshReload, held = heldNow } = {}) {
+export async function autoFresh(w = globalThis, { running = __APP_VERSION__, base = import.meta.env.BASE_URL, reload = freshReload, held = heldNow, visible = false } = {}) {
   const live = await onlineVersion(w, { base });
   if (!live || !newer(live, running)) return false;
-  if (held() || w.document?.visibilityState !== 'hidden') return false;
+  // `visible: true` only from «Ich › Hilfe › Version», where the person asked for the new version and looks at it (29.12.2026)
+  if (held() || (!visible && w.document?.visibilityState !== 'hidden')) return false;
   let ls = null;
   try { ls = w.localStorage ?? null; } catch { /* none */ }
   if (!ls) return false; // without a place to remember it, it could load again and again

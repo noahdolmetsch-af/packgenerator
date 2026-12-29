@@ -3,7 +3,7 @@
    * «Neueste Version» in Ich (Noah 27.10.2026 «1-5 a», questions 1 and 2): one row with the version on this
    * device and the one online (version.json, src/lib/behind.js), and a button that always loads the newest
    * version fresh from the internet (src/lib/freshreload.js; the data stays on the device).
-   * When a newer one is online, the row asks the browser for it at once (swupdate.js reloads once it is there).
+   * When a newer one is online, the row fetches it and loads the page anew at once (swupdate.js loadNewVersionNow); the visible page is only loaded anew here, because the person asked.
    * Question 5: a second line says how many merged changes are not online yet (public GitHub, versionline.js).
    */
   import { onMount } from 'svelte';
@@ -12,7 +12,8 @@
   import { t } from '../i18n.svelte.js';
   import { onlineVersion } from '../behind.js';
   import { versionState, notOnlineYet } from '../versionline.js';
-  import { freshReload, askForUpdate } from '../freshreload.js';
+  import { freshReload } from '../freshreload.js';
+  import { loadNewVersionNow } from '../swupdate.js';
 
   const running = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '';
   let live = $state(null);
@@ -34,7 +35,9 @@
   onMount(async () => {
     live = await onlineVersion();
     asked = true;
-    if (versionState(running, live) === 'newer') askForUpdate();
+    // 29.12.2026 (Noah: «neuste Versionen sollen immer automatisch geladen werden»): the row says «the new version is loading», so it does:
+    // fetched, switched on and the page loads anew (swupdate.js); when that does not work after a while, the stuck text says what to do
+    if (versionState(running, live) === 'newer') loadNewVersionNow().then((ok) => ok === false && (stuck = true)).catch(() => (stuck = true));
     waiting = (await notOnlineYet()) || 0;
   });
 </script>

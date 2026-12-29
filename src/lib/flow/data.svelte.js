@@ -96,6 +96,8 @@ export async function seedIfNeeded(data) {
   if (data && !aligned) {
     aligned = true;
     alignWeekGoals(db).catch(() => 0);
+    // «Pässe» = the passes of New ground (Noah «a» 29.12.2026): the old list of collected passes moves into New ground once, so every place says the same number
+    import('../paesse/uebernahme.js').then((m) => m.uebernehmePaesse(db)).catch(() => 0);
   }
   if (!data || seeding || (data.seeded && data.seeded2 !== false && data.umzug !== false)) return; // seeded2 and umzug are false only where the query reads them (flowQuery)
   seeding = true;
