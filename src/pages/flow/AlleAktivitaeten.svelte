@@ -29,6 +29,7 @@
   import { health, fetchNow as fetchHealth } from '../../lib/health/client.svelte.js';
   import { zones } from '../../lib/strava/zones.svelte.js';
   import { ownPulse, watchPulse } from '../../lib/flow/listpuls.js';
+  import { pulseOfTickRow, askableTickRow } from '../../lib/flow/tickpuls.js'; // «Puls zu jedem Haken» (Noah «1a 2a» 29.12.2026): a tick with a duration has the pulse of the watch too
   import { call } from '../../lib/health.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
   import { watchTitle } from '../../lib/flow/uhrkurve.js';
@@ -130,6 +131,27 @@
           const ask = asked < ASK_MAX && (a.fromWatch || a.hrAvg == null);
           if (ask) asked++;
           const got = await watchPulse(db, a, zones.bounds, { call, ask }).catch(() => null);
+          if (got) extra = { ...extra, [a.id]: got };
+        }
+      })(),
+    );
+  });
+  // a ticked row (Meditation, Yoga, Sauna, Spaziergang …) with a duration: the pulse kept for it, else the newest few are asked once (flow/tickpuls.js)
+  const TICK_ASK_MAX = 6;
+  let tickTried = new Set();
+  let tickAsked = 0;
+  $effect(() => {
+    const todo = sorted.slice(0, shown).filter((a) => a.fromTick && !tickTried.has(a.id));
+    if (!todo.length) return;
+    for (const a of todo) tickTried.add(a.id);
+    untrack(() =>
+      (async () => {
+        for (const a of todo) {
+          let got = await pulseOfTickRow(db, a, { call, ask: false }).catch(() => null);
+          if (!got && tickAsked < TICK_ASK_MAX && (await askableTickRow(db, a).catch(() => false))) {
+            tickAsked++;
+            got = await pulseOfTickRow(db, a, { call, ask: true }).catch(() => null);
+          }
           if (got) extra = { ...extra, [a.id]: got };
         }
       })(),
