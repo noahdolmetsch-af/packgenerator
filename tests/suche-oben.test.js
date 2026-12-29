@@ -2,6 +2,7 @@
 // «Seiten und Funktionen zuoberst» (Noah 29.12.2026): the name decides the order of pages and functions, not a word that only stands in their text.
 import { describe, it, expect } from 'vitest';
 import { nameStep, pageRank, searchAll } from '../src/lib/search.js';
+import { findFeatures } from '../src/lib/features.js';
 
 describe('nameStep: how well a name says the search', () => {
   it('0 exact, 1 starts with it, 2 a word of the name starts with it, 3 the name contains it, 4 not in the name', () => {
@@ -30,4 +31,10 @@ describe('pages: a name with the word stands before a page that only mentions it
       expect(steps).toEqual([...steps].sort((a, b) => a - b));
     });
   }
+});
+
+describe('words of a function that the name does not say', () => {
+  it('«einkehr», «kaffee» and «mittag» find the tour suggestions, where the places to eat are', () => {
+    for (const w of ['einkehr', 'kaffee', 'mittag']) expect(findFeatures(w).map((f) => f.featureId)).toContain('f.tourvorschlag');
+  });
 });

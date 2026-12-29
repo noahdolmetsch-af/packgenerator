@@ -8,4 +8,4 @@
 - Fünf statt drei Funktionen, «Alle n zeigen» für den Rest (vorher blieb der Rest unsichtbar).
 - Enter öffnet die erste Zeile auf dem Bildschirm (jetzt die erste Seite oder Funktion, nicht mehr dein erstes eigenes Ding).
 - Selbst entschieden: wer oben schon die Seite oder Funktion mit genau dem Namen hat, sieht den Rest unter «Weitere Seiten» und «Weitere Funktionen» statt zweimal «Seiten».
-- **Offen, als Frage an Noah:** Wörter, die in keiner Seite und keiner Funktion vorkommen («einkehr», «hörbuch»), finden nur Nebentreffer; die Namen und Stichwörter der Funktionen müssten an diesen Stellen ergänzt werden.
+- **Noah «a» (29.12.2026, nach den Bildern):** Wörter, die in keiner Seite und keiner Funktion vorkommen, sollen eine Stelle finden. Erster Schritt: «einkehr» (mit einkehren, essen, kaffee, mittag, café, restaurant, beiz, hütte) führt zu den Tourenvorschlägen, wo die Einkehr steht; «hörbuch» war schon richtig («Hören»). Weitere Lücken folgen als Frage mit Liste.
