@@ -9,14 +9,17 @@
   import { dayShort } from '../words.js';
   import { t, tn } from '../../i18n.svelte.js';
 
-  let { list = [], label = () => '', title = (r) => msName(r.m), embedded = false } = $props();
+  let { list = [], label = () => '', title = (r) => msName(r.m), embedded = false, limit = 0 } = $props();
+  // «Handy kürzer» (Noah «1a» 29.12.2026): with `limit` (the phone) only the first tiles stand, the rest after «Show all»
+  let all = $state(false);
+  const shown = $derived(limit && !all && list.length > limit ? list.slice(0, limit) : list);
 </script>
 
 <section class="shelf" class:card={!embedded} class:emb={embedded} data-done-shelf aria-labelledby="done-h">
   {#if embedded}<h3 id="done-h">{t('Fully done')}</h3>{:else}<h2 id="done-h">{t('Fully done')}</h2>{/if}
   <p class="sub">{tn(list.length, '{n} milestone with all stars. Every star is yours for ever.', '{n} milestones with all stars. Every star is yours for ever.')}</p>
   <ul>
-    {#each list as r (r.id)}
+    {#each shown as r (r.id)}
       <li data-done-ms={r.id}>
         <span class="h"><Star size={16} aria-hidden="true" /><b>{title(r)}</b></span>
         <span class="nn num">{val(r.best, r.m.unit)}</span>
@@ -25,6 +28,7 @@
       </li>
     {/each}
   </ul>
+  {#if shown.length < list.length}<button type="button" class="btn btn-link" onclick={() => (all = true)} data-done-all>{t('Show all {n}', { n: list.length })} ›</button>{/if}
 </section>
 
 <style>

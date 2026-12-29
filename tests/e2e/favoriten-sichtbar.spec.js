@@ -99,6 +99,11 @@ test('Favoriten sichtbar: Oft gebraucht by use, chips by area, sidebar or star i
     await expect.poll(() => getSetting(page, usedKey).then((v) => v?.used?.['p-week'] ?? null)).toBe(plusDays(0));
   } else {
     await expect(page.locator('.side')).toHaveCount(0);
+    // «Favoriten aufräumen» (Noah 29.12.2026, F7): on the page «Favoriten» itself the star says «you are here» and opens nothing
+    await expect(page.locator('[data-fav-open][data-fav-here]')).toHaveAttribute('aria-current', 'page');
+    await page.goto('./#/trips');
+    await ready(page);
+    await expect(page.locator('[data-fav-open]:not([data-fav-here])')).toBeVisible();
     await page.locator('[data-fav-open]').click();
     const sheet = page.locator('[data-fav-sheet]');
     await expect(sheet).toBeVisible();

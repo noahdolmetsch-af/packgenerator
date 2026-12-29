@@ -22,6 +22,7 @@
   import { putEntry, changeEntry } from '../../lib/flowdb.js';
   import { MIN_CHIPS, FEELS, canSetMinutes, withMinutes, setMinutes, withFeel } from '../../lib/flow/feel.js';
   import MinInput from '../../lib/flow/MinInput.svelte';
+  import TickPuls from '../../lib/flow/TickPuls.svelte'; // «Puls zu jedem Haken» (Noah «1a 2a» 29.12.2026)
   import VeloKm from '../../lib/flow/VeloKm.svelte'; // «Welches Velo, wie viele Kilometer?» (Noah 10.12.2026 «1-7 alle umsetzen»)
   import { canAskKm } from '../../lib/flow/velokm.js';
   import { removeTickKm, restoreTickKm } from '../../lib/flow/velokmdb.js';
@@ -308,6 +309,7 @@
             <p class="quiet" data-geschafft-quiet>{t('With a watch or Strava this card shows time, distance and heart rate next to the last time.')}</p>
           {/if}
         </section>
+        {#if !entry.stravaId}<TickPuls {entry} />{/if}
       </div>
 
       <div class="col">
