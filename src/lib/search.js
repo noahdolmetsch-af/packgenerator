@@ -59,6 +59,33 @@ export function pageStep(r, q) {
 }
 
 /**
+ * «Seiten und Funktionen zuoberst» (Noah 29.12.2026): how well a NAME fits the search, for pages, functions and the functions under «Ich»:
+ * 0 named exactly like it, 1 starts with it, 2 every word starts a word of the name («Ketten-Rotation» for «kette»), 3 the name contains every word,
+ * 4 the name does not say it (the word is only in the text). The lower the step, the higher the row stands.
+ */
+export function nameStep(title, q) {
+  const words = fold(q).trim().split(/\s+/).filter(Boolean);
+  const name = fold(title);
+  if (!words.length) return 4;
+  const whole = words.join(' ');
+  if (name === whole) return 0;
+  if (name.startsWith(whole)) return 1;
+  const parts = name.split(/[^a-z0-9]+/).filter(Boolean);
+  if (words.every((w) => parts.some((x) => x.startsWith(w)))) return 2;
+  if (words.every((w) => name.includes(w))) return 3;
+  return 4;
+}
+
+/** The step of a page row on the scale of `nameStep`: its exact or old name first, then how well its name says the word (a word of the name counts before a name that merely contains it). */
+export const pageRank = (r, q) => {
+  const s = pageStep(r, q);
+  return s <= 1 ? s : nameStep(r.title, q);
+};
+
+/** Among rows of the same step 1 to 3 the shorter name is the closer one («Touren» before «Touren nebeneinander»); sort callback for { r: { title }, s }. */
+export const shorter = (a, b) => (a.s > 0 && a.s < 4 ? String(a.r?.title ?? a.f?.title ?? '').length - String(b.r?.title ?? b.f?.title ?? '').length : 0);
+
+/**
  * «Name vor Aktion» (Noah «1a» 09.12.2026): the page that is named exactly like the search, or was before, stands in front of the actions
  * («Plan anpassen» opens the weekly plan, not «Help me plan»). groups: the result of searchAll; null when no page fits that well.
  */
@@ -170,9 +197,11 @@ export function searchAll(q, { items = [], trips = [], templates = [], bikes = [
   }
   // «Das genaue Wort zuerst» (Noah «1a» 09.12.2026, Navigations-Test): among the pages the one that is NAMED like the search stands first, then the one
   // that had this name before, then names that start with it, then names that contain it; pages that only mention the word come last. Stable: the old order stays within a step.
-  // only exact, old-name and starts-with hits move up; the rest keeps its order (the pulse curve leads for «Puls», not a page that merely contains it)
-  const stepOf = (r) => Math.min(pageStep(r, q), 3);
-  groups.page = groups.page.map((r, i) => ({ r, i, s: stepOf(r) })).sort((a, b) => a.s - b.s || a.i - b.i).map((x) => x.r);
+  // «Seiten und Funktionen zuoberst» (Noah 29.12.2026): all five steps count, so «Meine Velos» («velo» in the name) stands before «Eigene Werte» (the word only in its text)
+  const stepOf = (r) => (r.id === `feat-${PULSE_CURVE}` ? -1 : pageRank(r, q)); // the pulse curve keeps leading for «Puls»
+  groups.page = groups.page.map((r, i) => ({ r, i, s: stepOf(r) })).sort((a, b) => a.s - b.s || shorter(a, b) || a.i - b.i).map((x) => x.r);
+  // the same for the functions under «Ich» (kind setting): the name that says the word first, the rest in its old order
+  if (groups.setting) groups.setting = groups.setting.map((r, i) => ({ r, i, s: nameStep(r.title, q) })).sort((a, b) => a.s - b.s || shorter(a, b) || a.i - b.i).map((x) => x.r);
   // «Packvorlagen auffindbar» Schritt 5 (Noah «Ja, so umsetzen» 19.12.2026): «Vorlage», «Set», «Baustein» lead with Vorlagen, Neue Vorlage, Bausteine, Automatik
   groups.page = familyPages(groups.page, q, t);
   if (groups.setting) groups.setting = familyFeatures(groups.setting, q, (r) => r.id);
