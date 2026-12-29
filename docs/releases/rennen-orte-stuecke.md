@@ -1,6 +1,6 @@
 # Orte entlang einer langen Rennstrecke
 
-PR #<Nummer> · 29.12.2026 · Auftrag: Noah «1d 2d 3a» (Thread «Verpflegung entlang der Rennstrecke zeigen»)
+PR #2769 · 29.12.2026 · Auftrag: Noah «1d 2d 3a» (Thread «Verpflegung entlang der Rennstrecke zeigen»)
 
 ## Was ist neu
 - Rennen › Entlang der Strecke fragt die Orte (Läden, Tankstellen, Restaurants, Wasser, Betten, Bahnhöfe) Stück für Stück, 15 km nach 15 km, statt die ganze Strecke in einer Anfrage. Jedes Stück bleibt gespeichert, sobald es da ist; der Knopf «Orte von OpenStreetMap laden» zählt die Stücke mit («Suche entlang der Strecke … Stück 3 von 19»).
