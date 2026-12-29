@@ -1,6 +1,6 @@
 # Skitouren: neun Funde aus dem Impeccable-Test
 
-PR (Nummer folgt) · 29.12.2026 · Auftrag: Noah «1a 2b 3a 4a 5a, alle Befunde lösen» (Thread «Skitouren-Bereich mit impeccable testen»). F1 (Rucksack-Check) ist PR 2745 und nicht Teil dieses PR.
+PR #2780 · 29.12.2026 · Auftrag: Noah «1a 2b 3a 4a 5a, alle Befunde lösen» (Thread «Skitouren-Bereich mit impeccable testen»). F1 (Rucksack-Check) ist PR 2745 und nicht Teil dieses PR.
 
 ## Was ist neu
 - **Routenseite (F2, F9):** Die drei Knöpfe stehen direkt unter dem Titel (am Handy im ersten Bildschirm), «Als Nächstes» am Ende ist ein Knopf und hat Abstand zu den White-Risk-Chips.
