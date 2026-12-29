@@ -312,6 +312,13 @@
   .c.midr {
     margin-bottom: 12px;
   }
+  /* «Frage in der Tageskarte sichtbarer» (Noah «b» 28.12.2026, `docs/decisions/tageskarte-frage-sichtbar.md`): the cell of an open question is a tinted field, not one more bordered cell */
+  .c.round:has(:global([data-evening-state='open'])) {
+    gap: 12px;
+    padding: 18px 22px 16px;
+    border-color: transparent;
+    background: var(--accent-soft);
+  }
   .c.midr:empty {
     display: none;
   }

@@ -9,11 +9,14 @@
   import { optText, unitText } from './words.js';
   import { withLink } from './verbindungen.js';
   import { scaleEnds } from './skala.js';
+  import { FaceSlightlyFrowning, FaceExpressionless, FaceNeutral, FaceSlightlySmiling, FaceGrinning } from '@lucide/svelte';
 
   // UI-Ziele #12 (Noah 20.10.2026 «freigabe»): `quick` draws a scale as 5 steps with words (stored as 2, 4 … 10 of the
   // 1–10 scale), `last` (yesterday's value) is marked quietly, `onanswer` runs after a pick (the check moves on)
   // «Verbindungen»: `links` = [{ kind, label, items }] what the app knows (to-dos, goals …) as one-tap answers of a sentence; `hint` = a quiet line above (this morning's goal)
-  let { q, value = $bindable(), note = $bindable(), id, label = '', quick = false, last = null, onanswer = null, links = [], hint = '' } = $props();
+  // `faces` (Noah «b» 28.12.2026, round of the day card): a face above each of the five steps, as big answers; only where the question has no «A oder B» ends
+  let { q, value = $bindable(), note = $bindable(), id, label = '', quick = false, last = null, onanswer = null, links = [], hint = '', faces = false } = $props();
+  const FACES = [FaceSlightlyFrowning, FaceExpressionless, FaceNeutral, FaceSlightlySmiling, FaceGrinning];
   const STEPS = [
     { v: 2, w: 'bad|step' },
     { v: 4, w: 'rather bad|step' },
@@ -30,6 +33,7 @@
   const form = $derived(q.form);
   // Noah 13.12.2026 «1a»: «A oder B» questions show 1–5 with their two ends instead of «Schlecht … Sehr gut»
   const ends = $derived(quick && q.form.kind === 'scale' ? scaleEnds(q.id, label) : null);
+  const faceOn = $derived(faces && !!quick && q.form.kind === 'scale' && !ends);
   const EMOJI = { laugh: 'laughing', cool: 'cool', crazy: 'crazy', sleepy: 'sleepy', upsideDown: 'upside down', starstruck: 'star-struck' };
 
   const pick = (v) => (value = value === v ? null : v);
@@ -43,10 +47,11 @@
 
 {#if hint}<p class="ab-hint" data-ab-hint>{hint}</p>{/if}
 {#if form.kind === 'scale' && quick}
-  <div class="ab-five" role="group" aria-label={label} data-quick-scale>
+  <div class="ab-five" class:fc={faceOn} role="group" aria-label={label} data-quick-scale>
     {#each STEPS as st, i (st.v)}
+      {@const Face = FACES[i]}
       <button type="button" aria-pressed={value === st.v} class:yd={lastStep === st.v} class:nr={!!ends} aria-label={ends && (i === 0 || i === 4) ? `${i + 1}: ${i === 0 ? ends.low : ends.high}` : undefined} onclick={() => pickStep(st.v)} data-step={st.v}>
-        <span class:num={!!ends}>{ends ? i + 1 : t(st.w)}</span>{#if lastStep === st.v}<small>{t('yesterday|step')}</small>{/if}
+        {#if faceOn}<Face size={28} aria-hidden="true" />{/if}<span class:num={!!ends}>{ends ? i + 1 : t(st.w)}</span>{#if lastStep === st.v}<small>{t('yesterday|step')}</small>{/if}
       </button>
     {/each}
     {#if ends}<div class="ab-ends" data-scale-ends aria-hidden="true"><span>{ends.low}</span><span>{ends.high}</span></div>{/if}
@@ -187,6 +192,40 @@
   }
   .ab-five button[aria-pressed='true'] small {
     color: inherit;
+  }
+  /* big answers with a face (the round of the day card): the whole width, white on the tinted field, no outline */
+  .ab-five.fc {
+    max-width: none;
+    gap: 10px;
+  }
+  .ab-five.fc button {
+    gap: 6px;
+    min-height: calc(var(--row-m) + 28px);
+    padding: 10px 2px;
+    border-color: transparent;
+    background: var(--paper);
+    box-shadow: var(--shadow-1);
+  }
+  .ab-five.fc button :global(svg) {
+    flex: none;
+    color: var(--ink-2);
+  }
+  .ab-five.fc button.yd {
+    border: 1px dashed var(--ink-3);
+  }
+  .ab-five.fc button[aria-pressed='true'] :global(svg) {
+    color: inherit;
+  }
+  /* phone: five words in one row fit only in the small size (before, «Schlecht» touched the edge of its button) */
+  @media (max-width: 520px) {
+    .ab-five.fc {
+      gap: 6px;
+    }
+    .ab-five:not(:has(.num)) button {
+      font-size: var(--fs-tiny);
+      hyphens: none;
+      overflow-wrap: normal;
+    }
   }
   .ab-ends {
     display: flex;
