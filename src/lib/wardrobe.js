@@ -70,10 +70,13 @@ export const USES = [
   { key: 'everyday', name: 'Everyday|use' },
   { key: 'all', name: 'All|use' },
 ];
+/** «Ski» (Impeccable Kleider 29.12.2026 F1): the switch of the wardrobe of a ski tour; offered there only. */
+export const SKI_USE = { key: 'ski', name: 'Ski|use' };
 export const EVERYDAY = 'everyday';
 /** Is Everyday the only area of this item? */
 export const everydayOnly = (item) => itemDomains(item).every((d) => d === EVERYDAY);
 export function inUse(item, use) {
+  if (use === 'ski') return itemDomains(item).includes('ski');
   if (use === 'velo') return inDomain(item, BIKEPACKING);
   if (use === EVERYDAY) return itemDomains(item).includes(EVERYDAY);
   return !everydayOnly(item);
