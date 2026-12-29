@@ -67,7 +67,7 @@
     margin: 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .ah :global(.ma) {
     grid-area: m;

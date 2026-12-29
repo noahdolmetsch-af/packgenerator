@@ -179,7 +179,7 @@
   .qh {
     margin: 0;
     font: 600 var(--fs-sub) / 1.3 var(--font-body);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .qs {
     margin: 0 0 6px;
@@ -201,7 +201,7 @@
       padding: 8px 9px;
     }
     .vals small {
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
   }
   .vals span {
