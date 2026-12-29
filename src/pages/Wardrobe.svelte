@@ -1,4 +1,5 @@
 <script>
+  import { shortPlace } from '../lib/wetter/ort.js';
   import Crumbs from '../lib/ui/Crumbs.svelte'; // P3b I2a: the full path back
   import { UNDO_MS } from '../lib/ui/undo.js';
   /**
@@ -476,7 +477,7 @@
         <!-- v0.47.0: today's suggestion as the one dark card (phone: opens with the main button) -->
         <section class="today" class:open={todayOpen} id="w-today" tabindex="-1" aria-labelledby="w-today-h">
           {#if suggestion.state === 'ok'}
-            <p class="th" id="w-today-h"><Sparkles size={16} aria-hidden="true" />{suggestion.win?.tomorrow ? t('Tomorrow in {place}', { place: suggestion.place.name.split(',')[0] }) : t('Today in {place}', { place: suggestion.place.name.split(',')[0] })}</p>
+            <p class="th" id="w-today-h"><Sparkles size={16} aria-hidden="true" />{suggestion.win?.tomorrow ? t('Tomorrow in {place}', { place: shortPlace(suggestion.place.name) }) : t('Today in {place}', { place: shortPlace(suggestion.place.name) })}</p>
             <p class="tc2"><span class="big num">{suggestion.outfit.c}°</span>{#if suggestion.outfit.c !== suggestion.outfit.real}<span class="feel num">{t('real {c} °C', { c: suggestion.outfit.real })}</span>{/if}</p>
             <ul class="tchips">
               {#each suggestion.outfit.rows as r (r.key)}
@@ -486,7 +487,7 @@
             {#if suggestIds.length}<button type="button" class="btn sm ghost" onclick={saveSuggestion} data-explain={t('Save as kit …')}>{t('As kit …')}</button>{/if}
           {:else}
             <p class="th" id="w-today-h"><Sparkles size={16} aria-hidden="true" />{t('What do I wear today?')}</p>
-            <p class="tmsg">{suggestion.state === 'noplace' ? t('Set your home place: then Today says what to wear for a ride.') : t('No forecast for {place} right now. It loads when you are online.', { place: suggestion.place.name.split(',')[0] })}</p>
+            <p class="tmsg">{suggestion.state === 'noplace' ? t('Set your home place: then Today says what to wear for a ride.') : t('No forecast for {place} right now. It loads when you are online.', { place: shortPlace(suggestion.place.name) })}</p>
             <a class="btn sm ghost" href="#/">{t('To Today')}</a>
           {/if}
         </section>
