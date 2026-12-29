@@ -1,5 +1,8 @@
 // Erinnerungen aufs Handy (Web-Push; Noah 15.10.2026 «1a 2b 3a 4b 5a», 18.10.2026 «2b», «3a 4b»)
 export default {
+  'More|hint': 'Mehr',
+  'Set up once': 'Einmal einrichten',
+  'Without it the reminders do not come on time.': 'Ohne ihn kommen die Erinnerungen nicht pünktlich.',
   'Reminders on the phone': 'Erinnerungen aufs Handy',
   'Birthdays, plants, the evening before, the weather': 'Geburtstage, Pflanzen, Vorabend, Wetter',
   'The app sends you reminders on the phone, also when it is closed. Nothing comes until you switch on «On the phone»; then you choose what should come.': 'Die App schickt dir Erinnerungen aufs Handy, auch wenn sie geschlossen ist. Es kommt nichts, bis du «Aufs Handy» einschaltest; danach wählst du, was kommen soll.',

@@ -115,11 +115,11 @@ export const HINTS = {
   aktiv: {
     lead: ['Here you tick off what you did today.', 'The rings count the week from Monday to Sunday and start again on Monday.'],
     uses: [
-      ['check', 'After training', 'one tap ticks, a long press enters the time'],
-      ['target', 'Goals', 'each activity with its own goal and window'],
+      ['clock', 'Forgot yesterday?', 'tick an earlier day with «•••» › When'], // Impeccable Aktiv (Noah «1-5a» 29.12.2026): the three lines no longer say the same as «How to use» (Tick off, Set goals, Rest)
+      ['target', 'Your week', 'a tap on «This week» plans it with fixed dates'],
       ['bike', 'Riding', 'rides from Strava count by themselves'],
     ],
-    jumps: [['This week', 'week-h'], ['Rings', 'ring-h']], // «Aktiv neu» (22.10.2026): the parts of the start; «Tick off today» is the first thing on the page since 24.11.2026, no jump to it
+    jumps: [['This week', 'week-h'], ['My week goals', 'wg-h'], ['Rings', 'ring-h']], // «Aktiv neu» (22.10.2026): the parts of the start; «Tick off today» is the first thing on the page since 24.11.2026, no jump to it
   },
   meditation: {
     lead: ['Here you start a session and see how it goes.', 'Like last time with one tap; the log and the look back show when it goes deepest.'],

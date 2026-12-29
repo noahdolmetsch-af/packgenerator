@@ -7,6 +7,7 @@
    */
   import { Star, Phone, MapPin, Utensils, Droplets, BedDouble, ShoppingBasket } from '@lucide/svelte';
   import ItemMenu from '../ui/ItemMenu.svelte';
+  import FavSection from './FavSection.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
   import { starredAll, toggleStar, TIERS } from '../orte/sterne.js';
   import { updateStars } from '../orte/starstore.js';
@@ -40,8 +41,7 @@
 </script>
 
 {#if list.length}
-  <section class="fo" aria-labelledby="fo-h" data-fav-orte>
-    <div class="fo-h"><h2 id="fo-h">{t('Places|fav')} <span>{list.length}</span></h2><p>{t('Places you starred in the route book and at the stops. Their kind and the bike computer stay there.')}</p></div>
+  <FavSection id="fo-h" title={t('Places|fav')} count={list.length} hint={t('Places you starred in the route book and at the stops. Their kind and the bike computer stay there.')} data-fav-orte>
     <ul class="card ich-list fo-list">
       {#each list as s (s.id)}
         {@const Icon = ICON[s.kind] ?? MapPin}
@@ -57,29 +57,10 @@
         </li>
       {/each}
     </ul>
-  </section>
+  </FavSection>
 {/if}
 
 <style>
-  .fo {
-    margin-top: var(--sp-2);
-    display: grid;
-    gap: var(--sp-2);
-    min-width: 0;
-  }
-  .fo-h h2 {
-    margin: 0;
-    font-size: var(--fs-sub);
-  }
-  .fo-h h2 span {
-    color: var(--ink-3);
-    font-weight: 500;
-  }
-  .fo-h p {
-    margin: 2px 0 0;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
   .fo-list {
     margin: 0;
     padding: 0;
@@ -87,6 +68,12 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
     column-gap: var(--sp-4);
+    padding-block: 0;
+  }
+  .fo-list > :global(li) {
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: -1px;
   }
   .fo-row {
     display: flex;
@@ -130,6 +117,7 @@
     display: grid;
     flex: 1 1 auto;
     min-width: 0;
+    padding-inline-end: var(--sp-1);
   }
   .fo-m b,
   .fo-m small {
