@@ -56,7 +56,7 @@ export const ON_PAGES = [
   '#/me/tools',
   // «Hilfe und Inhalt zuerst» (Noah 01.12.2026 «1-5a», Paket 2): the pages that have functions of their own but no line yet; the line stays closed
   '#/race', '#/assistent/gemini', '#/trips/compare', '#/me/ruhig/teilen', '#/trips/gemeinden', '#/wardrobe/tryon', '#/wardrobe/setup',
-  '#/pack/vorschlag', '#/trips/vorschlaege', '#/trips/pfad', '#/trips/weg', '#/debrief/technik', '#/debrief/freude', '#/debrief/paesse',
+  '#/pack/vorschlag', '#/trips/vorschlaege', '#/trips/weg', '#/debrief/technik', '#/debrief/freude', '#/debrief/paesse',
   '#/debrief/sammlung', '#/debrief/tourenpass', '#/gear/wertliste', '#/flow/challenges', '#/flow/gipfelbuch', '#/me', '#/flow/impulse',
   '#/me/ruhig/versuche', '#/flow/geschafft', '#/flow/trainingsplan', '#/flow/ziele', '#/day', '#/day/todos', '#/me/tennis/flyer', '#/me/tennis/gifts',
   '#/hoeren', '#/me/karte', '#/me/handbook', '#/me/news', '#/quick', '#/auswerten/fragen', '#/auswerten/quellen', '#/auswerten/sportjahr', '#/me/trash',

@@ -14,7 +14,6 @@ const T = {
   compare: ['#/trips/compare', 'Trips side by side'],
   fuel: ['#/trips/fuel', 'Food and water'],
   weg: ['#/trips/weg', 'Way to the goal'],
-  pfad: ['#/trips/pfad', 'Tour path'],
   stopps: ['#/stopps', 'Stops nearby'],
   quiz: ['#/quiz', 'Quiz the evening before'],
   checks: ['#/me/checks', 'Checks per trip type'],
@@ -187,8 +186,7 @@ const NEXT = {
   '#/travel': ['inspiration', 'dreams', 'trips'],
   '#/trips/compare': ['rides', 'weg', 'trips'],
   '#/trips/fuel': ['weg', 'stopps', 'trips'],
-  '#/trips/pfad': ['weg', 'stopps', 'trips'],
-  '#/trips/weg': ['pfad', 'fuel', 'stopps'],
+  '#/trips/weg': ['fuel', 'stopps', 'trips'],
   // «Hilfe und Inhalt zuerst» (Noah 01.12.2026 «1-5a», Paket 2, F6): every page has a way on (tests/e2e/hilfe-waechter.spec.js)
   '#/debrief/paesse': ['sammlung', 'tourenpass', 'trips'],
   '#/debrief/sammlung': ['paesse', 'tourenpass', 'trips'],

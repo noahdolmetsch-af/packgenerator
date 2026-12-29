@@ -452,7 +452,7 @@
               </li>
             {/each}
           </ul>
-          {#if tours.length > 5}<button type="button" class="lk more" data-all-tours onclick={() => (allTours = !allTours)}>{allTours ? t('Show fewer|analyse') : t('Show all {n} trips|analyse', { n: tours.length })}</button>{/if}
+          {#if tours.length > 5}<button type="button" class="lk more" data-all-tours onclick={() => (allTours = !allTours)}>{allTours ? t('Show fewer|analyse') : t('Show all {n} trips in this range|analyse', { n: tours.length })}</button>{/if}
         </section>
       {/if}
 

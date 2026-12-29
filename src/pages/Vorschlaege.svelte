@@ -50,6 +50,7 @@
   import { anstiegeOfTour } from '../lib/vorschlaege/anstiege.js';
   import Technik from '../lib/vorschlaege/Technik.svelte';
   import Stimmen from '../lib/vorschlaege/Stimmen.svelte';
+  import Rast from '../lib/vorschlaege/Rast.svelte';
   import Fahrplan from '../lib/vorschlaege/Fahrplan.svelte';
   import Einkehr from '../lib/vorschlaege/Einkehr.svelte';
   import { tourOfTrip, isOwnId, tripIdOf } from '../lib/route/eigene.js'; // «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026)
@@ -902,6 +903,10 @@
       <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
     </CardFold>
     {/if}
+
+    <CardFold id="vs:rast" label={t('Water and rest stops')} hint={t('Fountains, shelters, toilets and picnic spots, with the km')} keep>
+      <Rast tour={open} />
+    </CardFold>
 
     <CardFold id="vs:hoehe" label={t('Height and ground')} hint={t('{km} km · +{up} m · highest point {max} m|vs', { km: num(open.km), up: num(open.up), max: num(Math.round(open.max)) })} keep keepMounted>
       <section class="ich-sec" aria-labelledby="vs-prof">

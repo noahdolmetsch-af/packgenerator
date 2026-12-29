@@ -161,6 +161,8 @@ export default {
 
   // the editor
   'Day|window': 'Tag',
+  'Week|window': 'Woche',
+  'A week counts from Monday to Sunday and starts again on Monday.': 'Eine Woche zählt von Montag bis Sonntag und fängt am Montag neu an.',
   'none|months': 'keine',
   'all year': 'ganzes Jahr',
   'Give the activity a name.': 'Gib der Aktivität einen Namen.',

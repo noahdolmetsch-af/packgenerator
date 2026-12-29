@@ -1,4 +1,5 @@
 <script>
+  import TourPfad from '../lib/tourpfad/TourPfad.svelte'; // «Der Tour-Pfad fällt weg» (Noah 27.12.2026 «2b»): the four phases stand on the tour page
   import SkippedTour from '../lib/trip/SkippedTour.svelte'; // «Abgesagte Tour ruhig» (Noah 27.12.2026 «1a»)
   import { dauer } from '../lib/dauer.js';
   /**
@@ -60,7 +61,8 @@
   import ReasonPick from '../lib/pack/ReasonPick.svelte';
   import { kindOf as changeKind } from '../lib/gruende.js';
   import { countdownOf, sayOf, kpisShown, hasSteps } from '../lib/touren/tourstep.js';
-  import { tripEnd } from '../lib/tripstate.js';
+  import { tripEnd, tripStateInfo } from '../lib/tripstate.js';
+  import { waitsForAnswer, showQuestion } from '../lib/trip/fixed.js';
   import AfterRide from '../lib/care/AfterRide.svelte'; // «Pflege nach der Fahrt» (Noah 06.12.2026): one quiet line in the overview
   import { loadTour } from '../lib/touren/tourdata.js';
   import { renameTour, saveOwn, setHidden, saveNotes, deleteTour, undoDelete, leaveTour, restoreGroups } from '../lib/touren/touredit.js';
@@ -114,6 +116,8 @@
   // so and its button leads to the step the trip is in now («Weiter zu Packen»)
   const STEP_GO = { plan: 'Continue to Plan', pack: 'Continue to Pack', ride: 'Continue to On the way', debrief: 'Continue to Debrief' };
   const planned = $derived(d?.kind === 't' && d.state === 'plan' && d.trip ? stepOf(d.trip, today, { debriefDone: d.debrief?.status === 'done' }) : null);
+  // Widersprüche-Jagd 27.12.2026 (Noah «1a»): the date passed and nobody said «Yes»: the card says so and its button is the question («Did it take place?»), not «Continue to Debrief»
+  const asks = $derived(!!planned && waitsForAnswer(tripStateInfo(d.trip, { debrief: d.debrief ?? null, rides: d.rides ?? [], today })));
   const tripSay = $derived.by(() => {
     if (d?.kind !== 't') return null;
     const es = d.trip?.entries ?? [];
@@ -423,9 +427,17 @@
     {#if say}<p class="say" data-tour-say>{say}</p>{/if}
     {#if planned}
       <div class="card pad planned" data-tour-planned>
-        <p>{t('This tour is still planned. The next step:')}</p>
-        <a class="btn hi" href={planned.href} onclick={() => openTrip(d.trip.id)} data-tour-planned-go>{t(STEP_GO[planned.key] ?? 'Continue to Pack')}<ChevronRight size={16} aria-hidden="true" /></a>
+        {#if asks}
+          <p>{t('This tour waits for your answer.')}</p>
+          <button type="button" class="btn hi" onclick={showQuestion} data-tour-planned-go data-tour-planned-ask>{t('Did it take place?')}<ChevronRight size={16} aria-hidden="true" /></button>
+        {:else}
+          <p>{t('This tour is still planned. The next step:')}</p>
+          <a class="btn hi" href={planned.href} onclick={() => openTrip(d.trip.id)} data-tour-planned-go>{t(STEP_GO[planned.key] ?? 'Continue to Pack')}<ChevronRight size={16} aria-hidden="true" /></a>
+        {/if}
       </div>
+    {/if}
+    {#if d.kind === 't' && d.trip && planned}
+      <TourPfad trip={d.trip} {today} path debriefDone={d.debrief?.status === 'done'} />
     {/if}
     {#if d.kind === 't' && !steps}
       <!-- Gesamttest 20.10.2026 (journey): a trip's two pages lead to each other; the Rückblick has «Tour-Seite ansehen ›» -->
@@ -498,6 +510,8 @@
         {#if d.kind === 't' && changeKind(d.trip, d.row?.km)}<ReasonPick trip={d.trip} kind={changeKind(d.trip, d.row?.km)} km={{ plan: d.trip.route?.km, real: d.row?.km }} />{/if}
         <!-- «Pflege nach der Fahrt» (Noah 06.12.2026 «4a»): after a wet, dirty or long tour, what the bike could use now; quiet, below the numbers and the map -->
         {#if over && row?.km > 0}<AfterRide day={row.day} endDay={row.endDay ?? row.day} km={row.km} movingS={row.dauer ?? null} tripBikeId={d.kind === 't' ? (d.trip?.bikeId ?? null) : null} />{/if}
+        <!-- «This stood out» of a finished tour comes after the numbers, never before them (Tour fertig: the numbers come first) -->
+        {#if d.kind === 't' && d.trip && !planned}<TourPfad trip={d.trip} {today} path={false} debriefDone={d.debrief?.status === 'done'} />{/if}
       </section>
     {/if}
 

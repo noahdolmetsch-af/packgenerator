@@ -83,13 +83,13 @@ test('Meine Tour: the card stands on top of Heute with the four phases and one n
   expect(errors).toEqual([]);
 });
 
-test('Meine Tour: the big button leads to the next open step, All steps to the Tour path', async ({ page, context }, info) => {
+test('Meine Tour: the big button leads to the next open step, All steps to the tour page', async ({ page, context }, info) => {
   await setup(page, context);
   await openToday(page, info, withTour());
   const card = page.locator('[data-meinetour]');
   await expect(card).toBeVisible();
   await card.locator('[data-meinetour-all]').click();
-  await expect(page).toHaveURL(/#\/trips\/pfad\?t=test_data_mt_jura/);
+  await expect(page).toHaveURL(/#\/tour\/t%3Atest_data_mt_jura/);
   await expect(page.locator('[data-tourpfad]')).toBeVisible();
   await page.goBack();
   await expect(card).toBeVisible();

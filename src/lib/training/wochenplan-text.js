@@ -125,6 +125,16 @@ export function lengthOf(mins) {
   return { text: '{h} h|plan', vars: { h: hmOf(mins) } };
 }
 
+/**
+ * The minutes «about {m} h above your goal» names. The page shows «Plan: 13 h 55 of 6 h» from the real units of the week; the sentence
+ * must come from the same two numbers, not from the planner's own estimate (which said 8.1 h next to 7 h 55 above, Widersprüche-Jagd Runde 5).
+ * note: the note of the planner; allMins: the plan of the week as the page counts it; goalMins: the hours goal in minutes.
+ */
+export function overMins(note, allMins, goalMins) {
+  if (note?.key === 'soll-over' && Number.isFinite(allMins) && Number.isFinite(goalMins) && allMins > goalMins) return Math.round(allMins - goalMins);
+  return note?.mins ?? 0;
+}
+
 /** Hours with one decimal: 12.5 (for sums and bars, not for text). */
 export const hoursOf = (mins) => Math.round(mins / 6) / 10;
 

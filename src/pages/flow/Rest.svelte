@@ -24,7 +24,7 @@
   import { phone } from '../../lib/media.svelte.js';
   import { widgetValues } from '../../lib/wohl.js';
   import { health, FITBIT_HASH } from '../../lib/health/client.svelte.js';
-  import { addDays } from '../../lib/health.js';
+  import { addDays, NORMAL_DAYS } from '../../lib/health.js';
   import { routineQuery } from '../../lib/routine-data.js';
   import { countFor } from '../../lib/routine.js';
   import { t, tn, locale, lang } from '../../lib/i18n.svelte.js';
@@ -40,7 +40,7 @@
   });
   const noQ = liveQuery(() => db.settings.get(HINT_NO_KEY));
   // Fitbit «überall» (Noah 20.10.2026): sleep, resting pulse and HRV of the latest night, next to your normal
-  const fitQ = liveQuery(() => (db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -40)).toArray() : []));
+  const fitQ = liveQuery(() => (db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -NORMAL_DAYS)).toArray() : []));
   const fit = $derived($fitQ ? widgetValues({ health: $fitQ, today }) : null);
   const hasFit = $derived(fit && (fit.sleepH != null || fit.restingHr != null || fit.hrv != null));
   const n1 = (x) => (x == null ? '–' : Number(x).toLocaleString(locale(), { maximumFractionDigits: 1 }));
@@ -127,7 +127,7 @@
           </div>
         {/if}
 
-        <Sec id="rest-tick" title={t('Tick off recovery')} sub={rings.rest.of ? tn(rings.rest.of, 'goal {n} per week', 'goal {n} per week') : ''}>
+        <Sec id="rest-tick" title={t('Tick off recovery')} sub={rings.rest.of ? tn(rings.rest.of, '{n} goal per week', '{n} goals per week') : ''}>
           <ul class="card rows">
             {#each list as x (x.act.id)}
               <li data-rest={x.act.id}>

@@ -196,7 +196,7 @@
     <div><span class="bignum num">{total.km != null ? num(total.km) : '–'} km</span><small>{bike.name}{total.kmDate ? `, ${t('as of {date}', { date: dateOf(total.kmDate) })}` : ''}</small></div>
     {#if n.open.length}<div class="wait"><span class="bignum num">+{num(waiting)} km</span><small>{tn(n.open.length, '{n} ride waits for you', '{n} rides wait for you')}</small></div>{/if}
   </div>
-  <p class="expl">{t('The km are the sum of the rides.')} {tn(n.rides, '{n} ride', '{n} rides')}{n.hand ? `, ${tn(n.hand, '{n} entry by hand', '{n} entries by hand')}` : ''}{n.corrections ? `, ${tn(n.corrections, '{n} correction', '{n} corrections')}` : ''}. {t('Nothing is overwritten: every change is its own entry with a date and a source.')}</p>
+  <p class="expl">{t('The km are the sum of the rides and the counter entries.')} {tn(n.rides, '{n} ride', '{n} rides')}{n.hand ? `, ${tn(n.hand, '{n} entry by hand', '{n} entries by hand')}` : ''}{n.corrections ? `, ${tn(n.corrections, '{n} correction', '{n} corrections')}` : ''}{n.readings ? `, ${tn(n.readings, '{n} counter entry', '{n} counter entries')}` : ''}. {t('Nothing is overwritten: every change is its own entry with a date and a source.')}</p>
 
   {#if doubles.length}
     <div class="dbl surf" data-km-doubles>

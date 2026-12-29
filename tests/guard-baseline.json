@@ -1901,9 +1901,6 @@
     "src/pages/Tour.svelte": {
       "radius": 1
     },
-    "src/pages/Tourpfad.svelte": {
-      "breite": 1
-    },
     "src/pages/Trash.svelte": {
       "radius": 2
     },

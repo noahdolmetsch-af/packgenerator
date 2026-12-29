@@ -422,7 +422,7 @@
     packedTimer = setTimeout(() => (packedNote = null), 12000); // Wegweiser 9: 12 s, the line «As next» needs a moment
   }
   const debriefDone = $derived(!!trip && ($debriefsQ ?? []).some((d) => d.tripId === trip.id && d.status === 'done'));
-  const phaseOpts = $derived({ debriefDone });
+  const phaseOpts = $derived({ debriefDone, asks: waitsForAnswer(stInfo) });
   // TZ-2: a fixed list does not change (the page shows no way to, this is the safety net)
   const toggleIn = (itemId) => !fixed && change((t) => ({ entries: togglePacked(t.entries, itemId) }));
   // v0.24.0: a whole bag (or, with null, the whole trip) in one tap.

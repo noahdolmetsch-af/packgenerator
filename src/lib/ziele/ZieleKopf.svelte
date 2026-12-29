@@ -6,7 +6,7 @@
    */
   import { ChevronRight } from '@lucide/svelte';
   import { headline, segments, gasOffers } from './modell.js';
-  import { headlineText, levelText, gasText, titleOf } from './words.js';
+  import { headlineText, formSentence, gasText, titleOf } from './words.js';
   import { t } from '../i18n.svelte.js';
 
   // gasOhne: ids of goals that never become an offer here (Heute leaves out «Draussen» while the line of «Für heute» says it, Noah 07.12.2026)
@@ -14,7 +14,7 @@
   const h = $derived(headline(items));
   const segs = $derived(segments(items));
   const gas = $derived(gasOffers(gasOhne.length ? items.filter((i) => !gasOhne.includes(i.id)) : items, { level }));
-  const sentence = $derived(compact ? '' : levelText(level));
+  const sentence = $derived(compact ? '' : formSentence(level, gas));
 </script>
 
 {#if h}

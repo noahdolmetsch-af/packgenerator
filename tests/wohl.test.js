@@ -242,7 +242,17 @@ describe('the data widget', () => {
     health.push({ date: T, hrvMs: 61, restingHr: 50, sleep: { asleepMin: 390 } });
     const w = widgetValues({ km, health, forecast: { days: [{ date: T, min: 6.4, max: 14.6, rain: 'showers' }] }, today: T });
     expect(w).toMatchObject({ kmToday: 12.5, kmWeek: 42.5, weather: { min: 6, max: 15, rain: 'showers' }, sleepH: 6.5, sleepNormal: 7, hrv: 61, restingHr: 50, restingNormal: 52, day: T });
-    expect(w.hrvNormal).toBeCloseTo(45, 0);
+    // «dein Normal» is the middle of the last 12 months, the same number as on Heute and in Wi gaht's? (auswerten/normal.js), no 30-day mean any more
+    expect(w.hrvNormal).toBe(50);
+  });
+  it('the normal of the small tiles is the same number as on Check and Auswerten (one «normal»)', async () => {
+    const { normalOf } = await import('../src/lib/health.js');
+    const health = lastDays(addDays(T, -1), 200).map((d, i) => ({ date: d, hrvMs: 40 + (i % 7) * 4, restingHr: 46 + (i % 5), sleep: { asleepMin: 360 + (i % 9) * 10 } }));
+    health.push({ date: T, hrvMs: 55, restingHr: 48, sleep: { asleepMin: 400 } });
+    const w = widgetValues({ health, today: T });
+    expect(w.hrvNormal).toBe(normalOf(health, 'hrvMs', T));
+    expect(w.restingNormal).toBe(normalOf(health, 'restingHr', T));
+    expect(w.sleepNormal).toBe(Math.round((normalOf(health, 'sleep', T) / 60) * 10) / 10);
   });
   it('UI-Test T5: with the counted rides the km come from them (files with a full time too), like «Diese Woche»', () => {
     const rides = [{ date: `${T}T07:00:00.000Z`, km: 20 }, { date: addDays(T, -2), km: 15.5 }, { date: addDays(T, -8), km: 99 }];

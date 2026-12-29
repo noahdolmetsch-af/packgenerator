@@ -61,17 +61,17 @@
       for (const m of made) if (m.todoId) await removeTodo(db, m.todoId, { trash: false });
     });
     busy = false;
-    dialog.close();
+    dialog?.close();
   }
 </script>
 
-<dialog class="sheet vdlg plsheet" bind:this={dialog} use:backClose={() => dialog.close()} onclose={() => onclose?.()} aria-labelledby="plu-h" data-planung-take>
+<dialog class="sheet vdlg plsheet" bind:this={dialog} use:backClose={() => dialog?.close()} onclose={() => onclose?.()} aria-labelledby="plu-h" data-planung-take>
   <div class="vd-head">
     <div class="vd-t">
       <p class="kick">{ctx.trip.title}</p>
       <h2 id="plu-h">{t('Take over from another race')}</h2>
     </div>
-    <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
+    <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog?.close()}><X size={20} aria-hidden="true" /></button>
   </div>
 
   <div class="plu-body">
@@ -101,7 +101,7 @@
   </div>
 
   <div class="vd-foot plu-foot">
-    <button type="button" class="btn" onclick={() => dialog.close()}>{t('Cancel')}</button>
+    <button type="button" class="btn" onclick={() => dialog?.close()}>{t('Cancel')}</button>
     {#if pick}<button type="button" class="btn hi" disabled={!total || busy} onclick={take} data-planung-take-go>{t('Take over {n}', { n: num(total) })}</button>{/if}
   </div>
 </dialog>

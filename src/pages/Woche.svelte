@@ -235,7 +235,7 @@
       bike: statParts(tn(u.bike, '{n} bike job open', '{n} bike jobs open')),
     };
   });
-  const wrap = $derived(week ? closeWithShare(weekClose(week.days, monday, today, week.sums.trips), wkShare) : null);
+  const wrap = $derived(week ? closeWithShare(weekClose(week.days, monday, today, week.sums.trips, (week.suggestions ?? []).filter((x) => x.kind === 'bike').length), wkShare) : null);
   async function wrapMove(ids) {
     const before = items();
     const day = wrap.next;

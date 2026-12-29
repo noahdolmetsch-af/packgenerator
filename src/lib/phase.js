@@ -121,6 +121,7 @@ export const notBegun = (trip, today) => packingDay(trip, today) && !packedAll(t
  *   'start'  On the way, the first day not started yet: «Losfahren» (sets the start time; H06)
  *   'last'   On the way, last day: «Letzten Tag abschliessen» (a day ride: «Tour abschliessen»)
  *   'end'    a trip without a bike under way, on Pack: end it (asks before its last day)
+ *   'ask'    the date passed and nobody answered «Did you ride?» (opts.asks): «Did it take place?», it shows the question on the page
  *   null     no main button (On the way before the last day: «Tour beenden …» is a quiet link)
  * tab: 'plan' | 'pack' | 'ride' | 'debrief'.
  */
@@ -131,6 +132,9 @@ export function mainStep(trip, today, tab, opts = {}) {
   const debrief = { kind: 'go', label: 'Continue to Debrief', href: tabHref('debrief', trip) };
   if (phase === 'skipped') return home;
   if (phase === 'done') return { kind: 'go', label: 'Back to Trips', href: '#/trips' };
+  // Widersprüche-Jagd 27.12.2026 (Noah «1a»): a trip whose date passed and that still asks «Did you ride?» is not «after the ride» yet:
+  // the main button is the question, not «Continue to Debrief» (a debrief of a ride nobody confirmed)
+  if (phase === 'after' && opts.asks && tab !== 'debrief') return { kind: 'ask', label: 'Did it take place?' };
   if (phase === 'after') return tab === 'debrief' ? { kind: 'save', label: 'Done|debrief' } : debrief;
   const es = trip.entries ?? [];
   if (phase === 'during' && (tab === 'ride' || !packingDay(trip, today))) {

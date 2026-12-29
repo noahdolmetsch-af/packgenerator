@@ -27,6 +27,7 @@
   import DepotVergleich from './DepotVergleich.svelte';
   import Kosten from './Kosten.svelte';
   import BankTabelle from './BankTabelle.svelte';
+  import { depotTagesaenderung } from './tabelle.js';
   import EchterGewinn from './EchterGewinn.svelte';
   import DepotAnalyse from './DepotAnalyse.svelte';
   import { GEBUEHREN_KEY, liesGebuehren } from './kosten.js';
@@ -40,7 +41,7 @@
   import { STEMPEL_KEY, liesStempel, auftragKosten } from './echtgewinn.js';
   import { BESTAND_KEY, lies as liesBestand } from './bestand.js';
   import {
-    JOURNAL_KEY, GOLD, lies, neuesDepot, aendereDepot, loescheDepot, schiebeDepot, neuerEintrag, aendereEintrag, loescheEintrag, geordnet, rechne, kasse as kasseVon, kopiereDepot, exportListe, setzeDepotZurueck, leseListe, uebernimmListe, BEISPIEL, hatBeispiel, beispielDepot, bewerteRechnung, symbole, uebernehmen,
+    JOURNAL_KEY, GOLD, lies, neuesDepot, aendereDepot, loescheDepot, schiebeDepot, neuerEintrag, aendereEintrag, loescheEintrag, geordnet, rechne, kasse as kasseVon, bankKopf, kopiereDepot, exportListe, setzeDepotZurueck, leseListe, uebernimmListe, BEISPIEL, hatBeispiel, beispielDepot, bewerteRechnung, symbole, uebernehmen,
   } from './journal.js';
   import { ladeJournalPreise, ladeTitelReihe, preiseChf, schlussAm, titelText } from './preise.js';
   import { zahl, anzahl, vorzeichen, tagKurz } from './format.js';
@@ -73,6 +74,9 @@
   const kasse = $derived(depot && rechnung ? kasseVon(depot, rechnung) : null);
   // value of everything: the cash and the positions; null while a held title has no price
   const gesamtWert = $derived(kasse == null || !wert || wert.fehlt.length ? null : kasse + wert.wert);
+  // the head of a real portfolio like the bank app (Noah 28.12.2026): available, change of the day, absolute performance, total value
+  const kopf = $derived(depot?.art === 'echt' && rechnung && wert ? bankKopf(depot, rechnung, wert) : null);
+  const tagAend = $derived(kopf && wert ? depotTagesaenderung(wert.positionen, basis) : null);
   const eintraege = $derived(depot ? geordnet(depot.eintraege).reverse() : []);
   // «My numbers» positions that are not in the journal yet (a position by hand has no pieces: nothing to take over)
   const alleEintraege = $derived(jr.depots.flatMap((d) => d.eintraege));
@@ -250,9 +254,12 @@
     const r = uebernimmListe(jr, depot.id, mitPreis, tag);
     if (r.error) return meldung(r.error);
     if (!r.neu) return t('Nothing new was read in: {n} titles were already there or have no price.', { n: r.schon.length + r.ohnePreis.length });
-    await persist(r.state);
+    // the payments of the bank text are what was paid in (Noah 28.12.2026): written once into a real portfolio that has no paid-in amount yet
+    const einz = depot.art === 'echt' && !(depot.einbezahlt > 0) && bank.zahlungen > 0 ? Math.round(bank.zahlungen * 100) / 100 : 0;
+    await persist(einz ? { ...r.state, depots: r.state.depots.map((d) => (d.id === depot.id ? { ...d, einbezahlt: einz } : d)) } : r.state);
     const rest = r.schon.length + r.ohnePreis.length;
-    offerDone(rest ? t('Read in: {n} entries; {m} left out (already there or no price).', { n: r.neu, m: rest }) : t('Read in: {n} entries.', { n: r.neu }), () => persist(prev));
+    if (einz) offerDone(t('Read in: {n} entries. The payments of the bank text, CHF {sum}, are your paid-in amount now.', { n: r.neu, sum: zahl(einz, 2) }), () => persist(prev));
+    else offerDone(rest ? t('Read in: {n} entries; {m} left out (already there or no price).', { n: r.neu, m: rest }) : t('Read in: {n} entries.', { n: r.neu }), () => persist(prev));
     return '';
   }
 
@@ -341,10 +348,21 @@
       </dl>
       {#if kasse < 0}<p class="muted small warn" data-kasse-minus>{t('You bought for more than the start capital: the cash is below zero. Nothing is blocked; change the start capital or the entries if that is not what you meant.')}</p>{/if}
     {/if}
+    {#if kopf}
+      <p class="big num" data-gesamtwert>{kopf.total == null ? '–' : chf(kopf.total, 2)}</p>
+      <dl class="rech" data-kopf>
+        <div><dt>{t('Available amount')}</dt><dd class="num {kopf.verfuegbar < 0 ? 'down' : ''}" data-kopf-verfuegbar>{chf(kopf.verfuegbar, 2)}</dd></div>
+        <div><dt>{t('Positions now')}</dt><dd class="num" data-kopf-positionen>{kopf.positionen == null ? '–' : chf(kopf.positionen, 2)}</dd></div>
+        <div><dt>{t('Paid in')}</dt><dd class="num" data-kopf-einbezahlt>{chf(kopf.einbezahlt, 2)}</dd></div>
+        <div><dt>{t('Change of the day')}</dt><dd class="num {tone(tagAend?.chf)}" data-kopf-tag>{tagAend ? `${vorzeichen(tagAend.chf, 2)} CHF · ${pctText(tagAend.pct)}` : '–'}</dd></div>
+        <div class="sum"><dt>{t('Absolute performance')}</dt><dd class="num {tone(kopf.performance)}" data-kopf-performance>{kopf.performance == null ? '–' : `${vorzeichen(kopf.performance, 2)} CHF · ${pctText(kopf.performancePct)}`}</dd></div>
+      </dl>
+      {#if kopf.verfuegbar < 0}<p class="muted small warn" data-kopf-minus>{t('More was bought than paid in: the available amount is below zero. Change «Paid in so far» if payments are missing.')}</p>{/if}
+    {/if}
     {#if !depot.eintraege.length}
       <p class="muted" data-depot-leer>{t('Nothing written down here yet. Write down a buy and the value and the profit show.')}</p>
     {:else}
-      {#if kasse == null}<p class="big num" data-wert>{wert.fehlt.length ? '–' : chf(wert.wert)}</p>{/if}
+      {#if kasse == null && !kopf}<p class="big num" data-wert>{wert.fehlt.length ? '–' : chf(wert.wert)}</p>{/if}
       <dl class="rech">
         <div><dt>{t('Paid in total')}</dt><dd class="num">{chf(wert.eingesetzt)}</dd></div>
         {#if wert.erloes}<div><dt>{t('Received from sales')}</dt><dd class="num">{chf(wert.erloes)}</dd></div>{/if}
@@ -424,7 +442,7 @@
   <KopieSheet depot={kopieOffen} onsave={kopiere} onclose={() => (kopieOffen = null)} />
 {/if}
 {#if listeOffen && depot}
-  <ListeSheet namen={bankNamen} onsave={leseEin} onclose={() => (listeOffen = false)} />
+  <ListeSheet uebung={depot?.art === 'uebung'} namen={bankNamen} onsave={leseEin} onclose={() => (listeOffen = false)} />
 {/if}
 {#if depotLoeschen}
   <GroupDeleteSheet

@@ -80,7 +80,7 @@ export default {
   'Stuck': 'Nicht weiter',
   'the handbook explains every function in steps': 'das Handbuch erklärt jede Funktion in Schritten',
   'Here you tick off what you did today.': 'Hier hakst du ab, was du heute gemacht hast.',
-  'The rings count the last 7 days, so a rest day does not cost everything at once.': 'Die Ringe zählen die letzten 7 Tage, so kostet ein Ruhetag nicht gleich alles.',
+  'The rings count the week from Monday to Sunday and start again on Monday.': 'Die Ringe zählen die Woche von Montag bis Sonntag und fangen am Montag neu an.',
   'After training': 'Nach dem Training',
   'one tap ticks, a long press enters the time': 'ein Tipp hakt ab, lange drücken trägt die Zeit ein',
   'Goals': 'Ziele',

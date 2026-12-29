@@ -9,6 +9,7 @@
   import { liveQuery } from 'dexie';
   import Crumb from '../lib/flow/kit/Crumb.svelte';
   import Check from '../lib/race/Check.svelte';
+  import SkippedTour from '../lib/trip/SkippedTour.svelte'; // «Abgesagte Tour ruhig» (Noah 27.12.2026 «1a»)
   import RaceLinks from '../lib/race/RaceLinks.svelte';
   import Nonstop from '../lib/race/Nonstop.svelte';
   import RaceLearnings from '../lib/race/RaceLearnings.svelte';
@@ -51,6 +52,8 @@
       <h1 class="rc-h1" tabindex="-1" data-page-title>{t('This race is not here')}</h1>
       <p class="rc-text">{t('Its trip was deleted or is on another device.')}</p>
       <a class="btn" href="#/racecheck">{t('To the races')}</a>
+    {:else if trip.skipped}
+      <SkippedTour {trip} />
     {:else}
       <h1 class="rc-h1" tabindex="-1" data-page-title>{trip.title}</h1>
       <p class="rc-intro">

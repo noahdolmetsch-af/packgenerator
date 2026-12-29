@@ -7,10 +7,12 @@ import { CHALLENGES_KEY, challengesOf } from '../challenge.js';
 import { liveQuery } from 'dexie';
 import { db } from '../db.js';
 import { addDays, normAct, tripDays } from '../flow.js';
+import { NORMAL_DAYS } from '../health.js';
 import { QUESTIONS_KEY, poolOf, OFF_KEY, offOf } from '../flowcheck.js';
 import { BOWL_KEY, bowlOf } from '../flowbowl.js';
 import { homeTrips } from '../home/heute.js';
 import { ensureSeed, ensureSeed2, ensureMedSeed, ensureMedSeed2 } from '../flowdb.js';
+import { alignWeekGoals } from './wochenziel-eins.js';
 import { ARTS_KEY, PLACES_KEY, THINGS_KEY, LINKS_KEY, SOUND_KEY, CHALLENGE_KEY, MED_SEED_KEY, MED_SEED2_KEY, MED_SEED3_KEY, HELPED_KEY, NEXT_KEY, tplOf } from '../flowmed.js';
 import { QUOTES_KEY } from '../flowquotes.js';
 import { TUNE_KEY, REWARD_KEY } from '../flowms.js';
@@ -88,7 +90,13 @@ async function alltagUmzug() {
   offerDone(t('«{name}» now belongs to «Everyday»: it counts as no movement.', { name: names }), () => undoAlltagUmzug(db, moved));
 }
 
+let aligned = false;
 export async function seedIfNeeded(data) {
+  // once per start: a sport and its goal of the week are made equal (an old backup, another device); the goal of the week wins (Noah «2a» 28.12.2026)
+  if (data && !aligned) {
+    aligned = true;
+    alignWeekGoals(db).catch(() => 0);
+  }
   if (!data || seeding || (data.seeded && data.seeded2 !== false && data.umzug !== false)) return; // seeded2 and umzug are false only where the query reads them (flowQuery)
   seeding = true;
   try {
@@ -268,8 +276,9 @@ export function checkQuery(today) {
       // package G #226: the fixed dates of Aktiv › Woche and today's Google appointments («Heute im Blick»)
       db.settings.get(FIXED_KEY),
       db.gEvents.where('day').equals(today).toArray(),
-      // 0.171: the Fitbit days of 30 days (the night and the day in numbers of the check pages, with the normal)
-      db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -30)).toArray().catch(() => []) : [],
+      // 0.171: the Fitbit days (the night and the day in numbers of the check pages, with the normal). The normal is the middle of the 12 months
+      // (Noah «1a» 29.11.2026), so the page reads 12 months, not 30 days (Widersprüche-Jagd Runde 6: Check showed the 30-day middle as «normal», Auswerten the 12-month one).
+      db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -NORMAL_DAYS)).toArray().catch(() => []) : [],
     ]);
     const day = usable(place?.value, forecast) ? forecast.days?.find((d) => d.date === today) : null;
     const wx = day ? toWx([day]) : null;

@@ -163,7 +163,15 @@ export function entriesFor(act, log = [], tripDayList = []) {
   if (act.counts.includes('trip')) for (const d of new Set(tripDayList)) own.push({ id: `trip:${d}`, actId: act.id, day: d, n: 1, via: 'trip' });
   return own;
 }
-const inWindow = (e, today, days) => e.day <= today && e.day > addDays(today, -days);
+/** Monday of the week of a day (the week of the weekly goals runs Monday to Sunday). */
+export const weekStart = (day) => addDays(day, -((new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7));
+/** The days of this week up to today, Monday first (the stand of daily goals and the mind ring count them out of 7). */
+const weekDaysTo = (today) => {
+  const from = weekStart(today);
+  return lastDays(today, daysBetween(from, today) + 1);
+};
+/** The window of a goal: «7 days» is the calendar week Monday to today (Noah «1a» 28.12.2026, one calculation with hours and units); other windows roll back from today. */
+const inWindow = (e, today, days) => e.day <= today && e.day > (days === 7 ? addDays(weekStart(today), -1) : addDays(today, -days));
 const sumN = (list) => list.reduce((s, e) => s + (Number(e.n) || 1), 0);
 
 /** Which goal an entry belongs to: its sub when that goal exists, else the first goal. */
@@ -204,10 +212,10 @@ export function actState(act, log = [], today, tripDayList = []) {
   });
   const daily = goals.every((q) => q.days === 1);
   const open = rows.some((r) => r.goal.days === 1 && !r.met);
-  // the stand: daily goals count the days reached in the last 7 days, others the amount
+  // the stand: daily goals count the days reached this week (Monday to today, out of 7), others the amount
   let stand;
   if (daily) {
-    const week = lastDays(today, 7);
+    const week = weekDaysTo(today);
     stand = { n: week.filter((d) => goals.every((q) => goalDone(q, goals, entries, d) >= q.count)).length, of: 7 };
   } else stand = { n: rows.reduce((s, r) => s + (goals.length > 1 ? Math.min(r.done, r.goal.count) : r.done), 0), of: goals.reduce((s, q) => s + q.count, 0) };
   return { ...base, goals: rows, met: rows.every((r) => r.met), daily, open, openSub: rows.find((r) => !r.met)?.goal.id ?? goals[0].id, stand };
@@ -222,23 +230,24 @@ export function flowStates(acts = [], log = [], today, tripDayList = []) {
     .map((a) => actState(a, log, today, tripDayList));
 }
 
-/* ---------- the three rings (the last 7 days, rolling) ---------- */
+/* ---------- the three rings (the week Monday to Sunday, Noah «1a» 28.12.2026: one calculation with hours and units) ---------- */
 /**
  * move: goals in soll (activities of the ring, not resting) / their number;
- * mind: days of the last 7 with an entry of the ring / 7;
+ * mind: days of this week with an entry of the ring / 7;
  * rest: units done (each goal capped at its count) / units wanted.
  */
 export function rings(states = [], log = [], today) {
   const of = (ring) => states.filter((s) => s.act.ring === ring && !s.resting);
   const move = of('move');
   const mindIds = new Set(states.filter((s) => s.act.ring === 'mind').map((s) => s.act.id));
-  const week = lastDays(today, 7);
+  const week = weekDaysTo(today);
   const mindDays = week.filter((d) => log.some((e) => e.day === d && mindIds.has(e.actId))).length;
   const rest = of('rest');
   return {
     move: { n: move.filter((s) => s.met).length, of: move.length },
     mind: { n: mindDays, of: mindIds.size ? 7 : 0 },
-    rest: { n: rest.reduce((s, x) => s + x.goals.reduce((a, r) => a + Math.min(r.done, r.goal.count), 0), 0), of: rest.reduce((s, x) => s + x.goals.reduce((a, r) => a + r.goal.count, 0), 0) },
+    // Erholung counts goals reached, like Bewegen and like the Wochenblick (Noah «a» 28.12.2026: «2 von 5» everywhere, not the units of the goals)
+    rest: { n: rest.filter((s) => s.met).length, of: rest.length },
   };
 }
 /** A ring's fill 0…1. */

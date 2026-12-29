@@ -8,6 +8,8 @@ import { SEED2_KEY, seed2Plan } from './flowtiles.js';
 import { MED_SEED_KEY, MED_SEED2_KEY, MED_SEED3_KEY, seedTemplates, seedTemplates2, seedTemplates3 } from './flowmed.js';
 import { OUTDOOR_KEY, outdoorOf, addMin, runningToday } from './outdoor.js';
 import { deviceKind } from './quick/quicklinks.js';
+import { alignActsToWeekGoals, alignWeekGoalsToAct, weeklyGoalOf } from './flow/wochenziel-eins.js'; // a sport and its goal of the week keep one number (Noah «2a» 28.12.2026)
+import { WEEK_GOALS_KEY } from './flow/weekgoals.js';
 import { tickMedUnit } from './training/medtick.js'; // a meditation ticks the unit «Meditation» of its day in the weekly plan
 
 /**
@@ -66,7 +68,13 @@ export const dayEntries = async (db, actId, day, keep = () => true) => (await db
 export const removeEntries = (db, list) => db.flowLog.bulkDelete(list.map((e) => e.id));
 export const putEntries = (db, list) => db.flowLog.bulkPut(list);
 
-export const saveAct = (db, act) => db.flowActs.put(JSON.parse(JSON.stringify(normAct(act))));
+export async function saveAct(db, act) {
+  const saved = JSON.parse(JSON.stringify(normAct(act)));
+  const before = await db.flowActs.get(saved.id).catch(() => null);
+  await db.flowActs.put(saved);
+  // only a changed number of its goal of 7 days moves the goal of the week (pausing or a picture must not)
+  if (weeklyGoalOf(before)?.count !== weeklyGoalOf(saved)?.count) await alignWeekGoalsToAct(db, saved).catch(() => false);
+}
 /** Delete an activity with its history and its session details (pausing keeps them). Stars reached stay. */
 export async function deleteAct(db, id) {
   await db.transaction('rw', db.flowActs, db.flowLog, db.flowSessions, async () => {
@@ -170,7 +178,11 @@ export async function ensureSeed2(db) {
 /** Keep the stars reached (flowms.js newStars): they never get lost. */
 export const saveStars = (db, rows) => (rows.length ? db.flowStars.bulkPut(rows) : Promise.resolve());
 /** A setting of the hobby pages (flow.msTune, flow.reward, flow.hiddenSugg); null removes it. */
-export const putSetting = (db, key, value) => (value == null ? db.settings.delete(key) : db.settings.put({ key, value: JSON.parse(JSON.stringify(value)) }));
+export async function putSetting(db, key, value) {
+  if (value == null) return db.settings.delete(key);
+  await db.settings.put({ key, value: JSON.parse(JSON.stringify(value)) });
+  if (key === WEEK_GOALS_KEY) await alignActsToWeekGoals(db, value).catch(() => 0);
+}
 /** Several activities at once (favourites, their order, a new one from a suggestion). */
 export const putActs = (db, list) => db.flowActs.bulkPut(list.map((a) => JSON.parse(JSON.stringify(normAct(a)))));
 

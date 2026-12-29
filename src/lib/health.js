@@ -11,6 +11,7 @@
  */
 import { localDay } from './localday.js';
 import { normalOf as usualMedian, NORMAL_DAYS as USUAL_DAYS, MIN as USUAL_MIN } from './auswerten/normal.js';
+import { healthNormal } from './healthnormal.js';
 import { readKey } from './strava/client.svelte.js';
 import { FETCH_LIMIT_MS } from './ui/connstatus.js';
 
@@ -262,12 +263,9 @@ export function latest(rows, k, today) {
  * before «today», the same period as Auswerten › «Dein Normal» (at least 7 values), or null. For sleep the minutes asleep.
  */
 export const NORMAL_DAYS = USUAL_DAYS;
-/** Days with a value that the older callers (banner, tips) need at least; the Auswerten cards want 30 (MIN in auswerten/normal.js). */
-const MIN_USUAL_HERE = 7;
 export function normalOf(rows, k, today, days = NORMAL_DAYS) {
-  // The calculation is the one of auswerten/normal.js (Noah 07.12.2026, Fund B3: one place for «üblich»); here only the rows are put into its table.
-  const table = new Map((rows ?? []).filter((r) => r?.date).map((r) => [r.date, { v: k === 'sleep' ? r.sleep?.asleepMin : r[k] }]));
-  return usualMedian(table, 'v', today, days, MIN_USUAL_HERE)?.median ?? null;
+  // The calculation is the one of auswerten/normal.js (Noah 07.12.2026, Fund B3: one place for «üblich»), reached through healthnormal.js (no runes, so wohl.js can use it too).
+  return healthNormal(rows, k, today, days);
 }
 
 /**

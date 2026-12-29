@@ -256,3 +256,44 @@ test('Kursblick Bank: erhaltene Dividenden zaehlen zum echten Gewinn', async ({ 
   await expect(echt.locator('[data-echt-summe]')).not.toHaveText(mit);
   expect(errors).toEqual([]);
 });
+
+test('Kursblick Bank: Kopf eines echten Depots wie bei der Bank, Bankzeilen ins echte Depot', async ({ page, context }, info) => {
+  const errors = await start(page, context);
+  await page.goto('./#/kurse');
+  const eintraege = [{ id: 'k1', art: 'kauf', titel: 'MFCH.SW', tag: '2026-11-04', menge: 50, preis: 100, gebuehr: 20 }];
+  // a practice portfolio first: the bank lines get a hint there
+  await put(page, [['kurse.journal', { depots: [{ id: 'd1', name: 'Mein Depot', art: 'uebung', start: 100000, eintraege }] }]]);
+  await page.goto('./#/kurse/anlagen/depot');
+  await page.locator('[data-liste-neu]').click();
+  const sheet = page.locator('[data-liste-sheet]');
+  await sheet.locator('[data-liste-text]').fill(BANK_NETTO);
+  await expect(sheet.locator('[data-bank-uebung]')).toBeVisible();
+  await sheet.getByRole('button', { name: T('Cancel') }).click();
+
+  // made real with the paid-in amount: the head shows what is available, the change of the day, the absolute performance and the total value
+  await put(page, [['kurse.journal', { depots: [{ id: 'd1', name: 'Mein Depot', art: 'echt', einbezahlt: 10000, eintraege }] }]]);
+  await page.reload();
+  const kopf = page.locator('[data-kopf]');
+  await expect(kopf).toBeVisible();
+  await expect(kopf.locator('[data-kopf-verfuegbar]')).toContainText(/4.?980/); // 10000 - 5000 - 20
+  await expect(kopf.locator('[data-kopf-einbezahlt]')).toContainText(/10.?000/);
+  await expect(kopf.locator('[data-kopf-performance]')).toContainText('CHF');
+  await expect(kopf.locator('[data-kopf-tag]')).toContainText('CHF');
+  await expect(page.locator('[data-gesamtwert]')).toContainText('CHF');
+  await frame(page, '[data-depot]');
+  await shot(page, info, 'kursblick-kopf');
+
+  // the payments of a bank text become the paid-in amount of a real portfolio that has none yet
+  await put(page, [['kurse.journal', { depots: [{ id: 'd1', name: 'Mein Depot', art: 'echt', eintraege: [] }] }]]);
+  await page.reload();
+  await page.locator('[data-liste-neu]').click();
+  const s2 = page.locator('[data-liste-sheet]');
+  await s2.locator('[data-liste-text]').fill(BANK_NETTO);
+  await expect(s2.locator('[data-bank-uebung]')).toHaveCount(0);
+  const felder = s2.locator('[data-bank-symbol]');
+  await felder.nth(0).fill('MFCH.SW');
+  await felder.nth(1).fill('MFCH.SW');
+  await s2.locator('[data-liste-save]').click();
+  await expect(page.locator('[data-kopf-einbezahlt]')).toContainText(/20.?000/);
+  expect(errors).toEqual([]);
+});

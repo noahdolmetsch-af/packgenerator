@@ -1,5 +1,7 @@
-// «Tour-Pfad» (Noah 08.11.2026 «1 go A», Tour von A bis Z, Schritt 1): «Schritt n von 4» on a tour page opens the path; the
-// path shows four phases, the current one open, each row a link, and one main button. Fictional data, German UI.
+// Bereich: Touren
+// «Tour-Pfad» (Noah 08.11.2026 «1 go A») stands on the tour page since «Der Tour-Pfad fällt weg» (Noah 27.12.2026 «2b»): the link
+// «Tour-Seite» opens the page of the tour; it shows one closed line «Step n of 4»; open, four phases, the current one open, each row a link;
+// the old address #/trips/pfad leads to the page. Fictional data, German UI.
 import { test, expect } from './clock.js';
 import { mkdirSync } from 'node:fs';
 import DE from '../../src/lib/i18n/de/index.js';
@@ -39,7 +41,7 @@ async function put(page, store, rows) {
   );
 }
 
-test('Tour path: the step link opens the path, four phases, the current one open, a main button to the next open row', async ({ page, context }, info) => {
+test('Tour page: the link opens the page, four phases, the current one open, one row leads on', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
@@ -57,10 +59,14 @@ test('Tour path: the step link opens the path, four phases, the current one open
   const link = page.locator('[data-pfad-link]').first();
   await expect(link).toBeVisible();
   await link.click();
-  await expect(page).toHaveURL(/#\/trips\/pfad\?t=/);
+  await expect(page).toHaveURL(/#\/tour\/t%3A/);
 
   // the page: title, four phases, the current one open
-  await expect(page.locator('[data-tourpfad] h1')).toContainText(`${P}Jura-Überquerung`);
+  await expect(page.locator('h1').first()).toContainText(`${P}Jura-Überquerung`);
+  await expect(page.locator('[data-tourpfad]')).toBeVisible();
+  // closed at first (Content first): one line says the step; a tap opens the four phases
+  await expect(page.locator('[data-pfad-phase="vorbereiten"]')).toBeHidden();
+  await page.locator('[data-tourpfad-details] summary').click();
   await expect(page.locator('[data-pfad-phase]')).toHaveCount(4);
   const vorbereiten = page.locator('[data-pfad-phase="vorbereiten"]');
   await expect(vorbereiten).toHaveAttribute('data-state', 'now');
@@ -73,24 +79,30 @@ test('Tour path: the step link opens the path, four phases, the current one open
   await planen.locator('.ph-head').click();
   await expect(planen.locator('[data-pfad-row="route"]')).toBeVisible();
 
-  // the main button leads to the first open row of the current phase
-  const next = page.locator('[data-pfad-next]');
-  await expect(next).toBeVisible();
-  await next.click();
-  await expect(page).not.toHaveURL(/#\/trips\/pfad/);
+  // the card above has the one main button; a row leads to the page where you do it
+  await expect(page.locator('[data-pfad-next]')).toHaveCount(0);
+  await vorbereiten.locator('[data-pfad-row="packen"]').click();
+  await expect(page).not.toHaveURL(/#\/tour\//);
   expect(errors).toEqual([]);
 });
 
-test('Tour path: without a tour the page says so and offers to plan one', async ({ page, context }) => {
+test('Tour page: the old address of the path leads to the tour page, without a tour to the trips', async ({ page, context }) => {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./');
+  await ready(page);
+  await put(page, 'trips', [{ id: `${P}alt`, title: `${P}Alte-Adresse`, domain: 'bikepacking', startDate: plusDays(8), days: 2, status: 'planned', entries: [], ready: [], route: { km: 120 } }]);
+  await page.goto(`./#/trips/pfad?t=${P}alt`);
+  await page.reload();
+  await ready(page);
+  await expect(page).toHaveURL(/#\/tour\/t%3A/);
+  await expect(page.locator('[data-tourpfad]')).toBeVisible();
   await page.goto('./#/trips/pfad');
   await ready(page);
-  await expect(page.locator('[data-empty]')).toContainText(T('No tour yet'));
-  await expect(page.locator('[data-empty] a', { hasText: T('Plan a tour') })).toBeVisible();
+  await expect(page).toHaveURL(/#\/trips$/);
 });
 
-test('Tour path: after the debrief is saved one sentence says what stood out, with «Why?»; before it nothing', async ({ page, context }, info) => {
+test('Tour page: after the debrief is saved one sentence says what stood out, with «Why?»; before it nothing', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (r) => r.abort());
@@ -100,10 +112,10 @@ test('Tour path: after the debrief is saved one sentence says what stood out, wi
   await put(page, 'trips', [{ id: `${P}fertig`, title: `${P}Seerunde`, domain: 'bikepacking', startDate: plusDays(-10), days: 3, status: 'planned', entries: [], ready: [], route: { km: 300 } }]);
 
   // debrief not saved yet: no sentence
-  await page.goto(`./#/trips/pfad?t=${P}fertig`);
+  await page.goto(`./#/tour/${encodeURIComponent(`t:${P}fertig`)}`);
   await page.reload();
   await ready(page);
-  await expect(page.locator('[data-tourpfad] h1')).toContainText(`${P}Seerunde`);
+  await expect(page.locator('[data-tour-page]')).toBeVisible();
   await expect(page.locator('[data-tour-auffaellt]')).toHaveCount(0);
 
   // debrief saved with 200 of 300 km: the sentence appears, «Why?» opens the rule

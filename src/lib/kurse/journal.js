@@ -9,6 +9,8 @@
  *
  * { depots: [{ id, name, art, start?, eintraege: [{ id, art, titel, tag, menge, preis, gebuehr, betrag, faktor, eroeffnung, ohneTag, quelle }] }] }
  *   depot.art:   'echt' (a real portfolio: it counts) or 'uebung' (made up: it never counts for the whole picture, the goals or the rules)
+ *   depot.einbezahlt: the money paid in so far into a REAL portfolio in francs (Noah 28.12.2026, like «Verfügbarer Betrag» of the bank), or not there;
+ *                     the cash is einbezahlt − what was paid in for buys + proceeds + dividends. Practice portfolios use `start` instead.
  *   depot.beispiel: true for the example portfolio the app offers (invented pieces; the person can rename, change and delete it)
  *   depot.start: the start capital in francs of a practice portfolio (Noah 24.11.2026 «startkapital beliebig»), or not there: then only
  *                the pieces are followed. The cash is start − what was paid in + proceeds + dividends.
@@ -71,6 +73,7 @@ export function lies(saved) {
     dseen.add(id);
     const depot = { id, name: text(d.name, 60), art: depotArtOk(d.art) ? d.art : 'echt', eintraege: [] };
     if (depot.art === 'uebung' && num(d.start) > 0) depot.start = d.start;
+    if (depot.art === 'echt' && num(d.einbezahlt) > 0) depot.einbezahlt = d.einbezahlt;
     if (d.beispiel === true) depot.beispiel = true;
     for (const e of Array.isArray(d.eintraege) ? d.eintraege : []) {
       const eid = text(e?.id, 40);
@@ -123,8 +126,11 @@ export function neuesDepot(state, d, id = newId('d')) {
   if (!name) return { error: 'name' };
   const st = pruefeStart(d?.start);
   if (st.error) return st;
+  const ein = pruefeStart(d?.einbezahlt);
+  if (ein.error) return { error: 'start' };
   const depot = { id, name, art: depotArtOk(d?.art) ? d.art : 'echt', eintraege: [] };
   if (depot.art === 'uebung' && st.start) depot.start = st.start;
+  if (depot.art === 'echt' && ein.start) depot.einbezahlt = ein.start;
   return { state: { ...state, depots: [...state.depots, depot] }, depot };
 }
 
@@ -137,9 +143,15 @@ export function aendereDepot(state, id, d) {
   const art = d && 'art' in d && depotArtOk(d.art) ? d.art : old.art;
   const st = d && 'start' in d ? pruefeStart(d.start) : { start: old.start ?? null };
   if (st.error) return st;
+  const ein = d && 'einbezahlt' in d ? pruefeStart(d.einbezahlt) : { start: old.einbezahlt ?? null };
+  if (ein.error) return { error: 'start' };
   const next = { ...old, name, art };
   delete next.start;
+  delete next.einbezahlt;
   if (art === 'uebung' && st.start) next.start = st.start;
+  if (art === 'echt' && ein.start) next.einbezahlt = ein.start;
+  // made real: it is no longer the example portfolio of the wish list
+  if (art === 'echt') delete next.beispiel;
   return { state: { ...state, depots: state.depots.map((x) => (x.id === id ? next : x)) } };
 }
 
@@ -590,4 +602,25 @@ export function beispielDepot(state, name, zeilen, tag, idFn = newId) {
   if (!l.neu) return { error: 'leer' };
   const depots = l.state.depots.map((d) => (d.id === r.depot.id ? { ...d, beispiel: true } : d));
   return { state: { ...l.state, depots }, depot: depots.find((d) => d.id === r.depot.id), neu: l.neu, ohnePreis: l.ohnePreis };
+}
+
+/**
+ * The head of a REAL portfolio the way the bank app shows it (Noah 28.12.2026 «so sollte das aussehen»): what is available, the value of
+ * everything and the absolute performance against what was paid in. einbezahlt is written by the person (or taken from the «Payment» lines of the bank).
+ * depot: { einbezahlt }; r: the result of `rechne`; wert: the result of `bewerteRechnung`.
+ * → { einbezahlt, verfuegbar, positionen, total, performance, performancePct } or null without a paid-in amount; total and performance are null while a price is missing.
+ */
+export function bankKopf(depot, r, wert) {
+  if (!(depot?.einbezahlt > 0)) return null;
+  const verfuegbar = depot.einbezahlt - r.eingesetzt + r.erloes + r.dividenden;
+  const ok = !!wert && !wert.fehlt.length;
+  const total = ok ? verfuegbar + wert.wert : null;
+  return {
+    einbezahlt: depot.einbezahlt,
+    verfuegbar,
+    positionen: ok ? wert.wert : null,
+    total,
+    performance: total == null ? null : total - depot.einbezahlt,
+    performancePct: total == null ? null : ((total - depot.einbezahlt) / depot.einbezahlt) * 100,
+  };
 }

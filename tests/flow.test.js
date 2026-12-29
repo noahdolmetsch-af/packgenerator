@@ -63,13 +63,13 @@ describe('rolling goals', () => {
     expect(s.goals[0].dueIn).toBe(4);
     expect(actState(A.run, [e('run', '2026-09-29')], T).met).toBe(false); // 11 days ago: out of the window
   });
-  it('a daily goal counts days reached in the last 7 and is open today', () => {
+  it('a daily goal counts days reached this week (Monday to today, out of 7) and is open today', () => {
     const log = ['2026-10-03', '2026-10-04', '2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08'].map((d) => e('meditation', d));
     const s = actState(A.meditation, log, T);
-    expect(s.stand).toEqual({ n: 6, of: 7 });
+    expect(s.stand).toEqual({ n: 4, of: 7 }); // T is Friday 09.10.: Monday 05.10. to Thursday 08.10. (Noah «1a» 28.12.2026)
     expect(s.open).toBe(true);
     expect(s.met).toBe(false);
-    expect(actState(A.meditation, [...log, e('meditation', T)], T).stand).toEqual({ n: 7, of: 7 });
+    expect(actState(A.meditation, [...log, e('meditation', T)], T).stand).toEqual({ n: 5, of: 7 });
   });
   it('Liegestütze: one tap = 10 (the goal amount), 10 daily reached', () => {
     const one = newEntry(A.pushups, { day: T });
@@ -120,8 +120,11 @@ describe('rings, summary and the grid', () => {
     expect(r.move.of).toBe(8); // pushups, yoga, stretch, run, tennis, bike, hockey, climb
     expect(r.move.n).toBe(3); // run, tennis, climb
     expect(r.mind).toEqual({ n: 2, of: 7 });
-    expect(r.rest).toEqual({ n: 1, of: 2 });
-    expect(ringFill(r.rest)).toBe(0.5);
+    // Erholung counts goals reached (like Bewegen), not the units of the goals (Noah «a» 28.12.2026): the sauna goal is 2 and it has 1 tick, so 0 of 1
+    expect(r.rest).toEqual({ n: 0, of: 1 });
+    expect(ringFill(r.rest)).toBe(0);
+    const twice = rings(flowStates(acts, [...log, e('sauna', '2026-10-06')], T), [...log, e('sauna', '2026-10-06')], T);
+    expect(twice.rest).toEqual({ n: 1, of: 1 });
   });
   it('the summary names what is on track and what is missing', () => {
     const s = summary(states);

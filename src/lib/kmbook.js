@@ -81,13 +81,14 @@ export function ledgerRows(entries, bikeId) {
   return [...mine].sort(newestFirst).map((e) => ({ ...e, after: after.has(e.id) ? after.get(e.id) : null }));
 }
 
-/** How many entries of each kind a ledger has: rides, hand entries, corrections, open, left out. */
+/** How many entries of each kind a ledger has: rides, hand entries, corrections, counter entries (start and readings), open, left out. */
 export function ledgerCounts(entries, bikeId) {
   const mine = inLedger(entries, bikeId);
   return {
     rides: mine.filter((e) => e.kind === 'ride' && counts(e)).length,
     hand: mine.filter((e) => e.source === 'hand' && e.kind !== 'start' && e.kind !== 'correction' && counts(e)).length,
     corrections: mine.filter((e) => e.kind === 'correction' && counts(e)).length,
+    readings: mine.filter((e) => (e.kind === 'reading' || e.kind === 'start') && counts(e)).length,
     open: mine.filter((e) => e.state === 'open'),
     removed: mine.filter((e) => e.state === 'removed').length,
     all: mine.length,
@@ -938,6 +939,16 @@ function sameFileRide(e, ride) {
   const start = ride.startAt ? Date.parse(ride.startAt) : NaN;
   const t = e.time ? Date.parse(e.time) : NaN;
   return !Number.isFinite(start) || !Number.isFinite(t) || Math.abs(t - start) <= 45 * 60 * 1000;
+}
+
+/**
+ * Noah «Ja, überall mitzählen» 28.12.2026 (Widersprüche-Jagd, Fund D): the rides typed in by hand («Fahrt eintragen», source 'hand') are rides too.
+ * They come as week-list rides like the others, unless a ride of the list is the same one (same day, about the same km): nothing twice.
+ */
+export function handRides(entries = [], list = []) {
+  return (entries ?? [])
+    .filter((e) => e && e.source === 'hand' && e.kind === 'ride' && counts(e) && !(list ?? []).some((r) => sameFileRide(e, r)))
+    .map((e) => ({ id: e.id, date: e.date, km: Number(e.km) || 0, gainM: Number.isFinite(e.hm) ? e.hm : null, bikeId: e.bikeId, source: 'hand' }));
 }
 
 /** The Strava ride of an uploaded GPX/FIT ride: same day, about the same km (and start time, when both have one). */

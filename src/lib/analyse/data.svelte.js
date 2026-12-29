@@ -6,6 +6,7 @@
 import { liveQuery } from 'dexie';
 import { fromStore } from 'svelte/store';
 import { db } from '../db.js';
+import { listTrips } from '../touren/aufraeumen.js';
 import { readLite } from '../actlite.js';
 import { tableQuery } from '../messwerte-data.js';
 import { ownBodyKeys, ownBodyDays } from '../uebersicht.js';
@@ -85,7 +86,7 @@ export function analyseData({ from = () => localDay() } = {}) {
       return flow.current?.log ?? [];
     },
     get trips() {
-      return trips.current ?? [];
+      return listTrips(trips.current ?? []); // «Zwei Tourenzahlen» (Noah «ja» 28.12.2026): ohne archivierte, Test- und Beispiel-Touren, wie Touren und Rückblick
     },
     get loading() {
       return q.current === undefined || flow.current === undefined;

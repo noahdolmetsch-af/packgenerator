@@ -47,7 +47,7 @@ export const TODAY_TIPS = [
 export const PAGES = {
   aktiv: {
     tips: [
-      { id: 'aktiv-rolling', text: 'The rings always count the last 7 days. A rest day does not cost everything at once.' },
+      { id: 'aktiv-rolling', text: 'The rings count the week from Monday to Sunday and start again on Monday.' },
       { id: 'aktiv-one-ring', text: 'Move, Mindful, Recovery: if you only fill one ring, you see it here first.' },
       { id: 'aktiv-amount', text: 'A long press enters another amount, for example 25 push-ups instead of 10.' },
       { id: 'aktiv-strava', text: 'Rides from Strava and trip days count on «Cycling outdoors» by themselves.' },
