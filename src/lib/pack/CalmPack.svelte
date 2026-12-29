@@ -555,7 +555,7 @@
     <div class="tp-grid2">
       <div class="left">
         <!-- Tourenplanung (Noah 30.11.2026 «3a»): 2 Time and weather: the best day of the week with one tap to take it -->
-        {#if bikeTrip && !fixed && !over}<BesterTag {trip} {place} onpick={edit?.day ?? null} />{/if}
+        {#if bikeTrip && !fixed && !over && !ev}<BesterTag {trip} {place} onpick={edit?.day ?? null} />{/if}
         <!-- Noah: the conditions as four fields; a tap changes them. A template is one way to start, not a must. -->
         <section class="tp-card cond" aria-label={t('Trip conditions')}>
           <div class="cgrid" class:odd={oneDay && !routeText} class:three={oneDay && !!routeText}>

@@ -31,11 +31,12 @@
   {#if cd}
     <div class="rc-stat">
       <div><b>{num(Math.max(0, cd.days))}</b><small>{t('days to the start')}</small></div>
-      <div><b>{num(Math.max(0, cd.weeks))}</b><small>{t('weeks')}</small></div>
-      <div><b>{day(cd.probeBy)}</b><small>{t('rehearsal by')}</small></div>
+      <div><b>{num(Math.max(0, cd.weeks))}</b><small>{cd.weeks === 1 ? t('week') : t('weeks')}</small></div>
+      <div><b>{day(cd.probeBy)}</b><small>{cd.probeBy < ctx.today && !probe.done ? t('rehearsal was due') : t('rehearsal by')}</small></div>
     </div>
     <p class="rc-text">
-      {t('Suggestion: by {date} ride two days in a row with the full packing, like in the race.', { date: day(cd.probeBy) })}
+      {#if cd.probeBy < ctx.today && !probe.done}{t('The rehearsal date {date} has passed. Ride it as soon as you can, or leave it out and tick «Done» when you have ridden something like it.', { date: day(cd.probeBy) })}
+      {:else}{t('Suggestion: by {date} ride two days in a row with the full packing, like in the race.', { date: day(cd.probeBy) })}{/if}
       {#if dayKm}{t('That is about {km} km and {up} m up per day.', { km: num(Math.round(dayKm)), up: num(Math.round(dayUp)) })}{/if}
     </p>
     <div class="rc-form">

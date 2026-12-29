@@ -24,6 +24,7 @@
   import { FUEL_KEY, fuelForTrip } from '../fuel.js';
   import { RIDER_KEY } from '../weight.js';
   import { energyFor, riderKg } from '../energie.js';
+  import { isEvent } from '../care.js';
   import Nussgipfel from '../nussgipfel/Nussgipfel.svelte'; // «Nussgipfel-Rechner» (Idee 26)
   import { t, num, locale } from '../i18n.svelte.js';
   import { degRange } from './grad.js';
@@ -74,7 +75,11 @@
   // Wetter-Ausbau A: the way, not only the start (a route with a line, a start within the forecast)
   const way = $derived(inForecast && trip?.route?.line?.length > 1 ? tripPace(trip) : null);
   const camList = $derived(camsOf($camsQ?.value).filter((c) => c.place));
-  const week = $derived(core && !inForecast ? bestWindows(core, { durH, days: 7 }).best : null);
+  // a race has its date: «best day of the week» never offers another one (La-Gloria-Klicktest 29.12.2026, B1)
+  const week = $derived(core && !inForecast && !isEvent(trip) ? bestWindows(core, { durH, days: 7 }).best : null);
+  // a riding day of more than 16 h is no plan: the energy line then says so instead of a number nobody can eat or drink (28 L, A8)
+  const MAX_DAY_H = 16;
+  const tooLong = $derived(!!energy && energyH > MAX_DAY_H);
 
   const hm = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
   const wd = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'numeric' });
@@ -101,7 +106,8 @@
       {#if way}{#key trip.id}<WxTimeline route={trip.route} pace={way.kmh} startAt={day?.start ?? atLocal(trip.startDate, 8, off)} tripId={trip.id} auto advice dayKm={way.dayKm} startHints={wear.map((w) => w.key)} {camList} />{/key}{/if}
       {#if way}{#key trip.id}<EtappenWetter {trip} kmh={way.kmh} {off} />{/key}{/if}
       {#if wear.length}<p class="tw-note" data-tour-wetter-pack><Shirt size={16} aria-hidden="true" />{t('Pack: {list}', { list: wear.map((w) => t(PACK_TEXT[w.key])).join(', ') })}</p>{/if}
-      {#if energy}<p class="tw-note" data-tour-energy><Flame size={16} aria-hidden="true" />{t('Per riding day about {kcal} kcal used: eat about {g} g carbohydrates, drink about {l} L.', { kcal: num(energy.burn), g: num(energy.carbsG), l: num(energy.waterL) })} <Nussgipfel kcal={energy.burn} /> <a href="#/trips/fuel">{t('Food and water|fuel')}</a></p>{/if}
+      {#if energy && tooLong}<p class="tw-warn" data-tour-energy-long><TriangleAlert size={16} aria-hidden="true" />{t('One riding day of about {h} h is too long to plan food and drink. Give the tour more days{goal}.', { h: num(Math.round(energyH)), goal: isEvent(trip) ? t(' (Strategy › Goal: days)') : '' })} {#if isEvent(trip)}<a href={`#/race/${encodeURIComponent(trip.id)}/strategy`}>{t('Open the goal')}</a>{/if}</p>
+      {:else if energy}<p class="tw-note" data-tour-energy><Flame size={16} aria-hidden="true" />{t('Per riding day about {kcal} kcal used: eat about {g} g carbohydrates, drink about {l} L.', { kcal: num(energy.burn), g: num(energy.carbsG), l: num(energy.waterL) })} <Nussgipfel kcal={energy.burn} /> <a href="#/trips/fuel">{t('Food and water|fuel')}</a></p>{/if}
       {#each learned.off as x (x.id)}<p class="tw-note" data-tour-wetter-feel>{x.parts.length ? t('Last time at {c} °C: {feel} ({parts}).', { c: num(x.tmin), feel: t(FEEL_TEXT[x.feel]), parts: x.parts.map((p) => t(PART_TEXT[p])).join(', ') }) : t('Last time at {c} °C: {feel}.', { c: num(x.tmin), feel: t(FEEL_TEXT[x.feel]) })}{x.wore ? ` · ${x.wore}` : ''}</p>{/each}
       {#if learned.ok}<p class="tw-note" data-tour-wetter-feel>{t('Just right at {c} °C with: {wore}.', { c: num(learned.ok.tmin), wore: learned.ok.wore })}</p>{/if}
       {#each warns as w (w.kind)}<p class="tw-warn"><TriangleAlert size={16} aria-hidden="true" />{t(WARN_TEXT[w.kind], { at: hm(w.at), v: num(w.value) })}</p>{/each}

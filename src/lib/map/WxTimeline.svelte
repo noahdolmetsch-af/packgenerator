@@ -46,6 +46,8 @@
   const eta = $derived(etaFn({ plan, pace, startAt, fromKm: Number(fromKm) || 0, profile: route?.profile ?? [], totalKm: Number(route?.km) || 0, now }));
   const rows = $derived(cache ? dayRows(timelineRows(cache, { eta, fromKm: Number(fromKm) || 0, now }), dayKm) : []);
   const sum = $derived(lineSummary(rows));
+  // a forecast more than 5 days out is a hint, not a promise (La-Gloria-Klicktest 29.12.2026)
+  const farOut = $derived(rows.some((r) => r.w && Number(r.eta) - now > 5 * 864e5));
   const inForecast = $derived(rows.some((r) => r.w));
   // A: what the whole way says, besides the start
   const head = $derived(advice && inForecast ? headShare(rows) : null);
@@ -151,6 +153,7 @@
           {/each}
         </ol>
         <p class="wt-help">{t('The arrow shows where the wind blows as you ride: up pushes you, down is against you. Swipe the strip for more points.')}</p>
+        {#if farOut}<p class="wt-help" data-wx-far>{t('The first points are more than 5 days away: a forecast that far out is still uncertain.')}</p>{/if}
         {#if head != null}<p class="wt-sum" data-wx-route-head>{t('Headwind on {p} % of the way.', { p: num(head) })}{#if cold}{' ' + (cold.eta ? t('On the way, coldest point: {c} °C at km {km}, about {at}.', { c: num(cold.temp), km: num(Math.round(cold.km)), at: when(cold.eta) }) : t('On the way, coldest point: {c} °C at km {km}.', { c: num(cold.temp), km: num(Math.round(cold.km)) }))}{/if}</p>{/if}
         {#if more.length}<p class="wt-sum" data-wx-route-pack>{t('Along the way also: {list}', { list: more.map((h) => t(PACK_TEXT[h.key])).join(', ') })}</p>{/if}
         {#if cams.length}
