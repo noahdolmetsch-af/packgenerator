@@ -777,6 +777,7 @@ import rennenKommende from './rennen-kommende.js';
 import rennenAnreise from './rennen-anreise.js';
 import rennenGefehlt from './rennen-gefehlt.js';
 import rennenImpeccable from './rennen-impeccable.js';
+import rennenRoadbook from './rennen-roadbook.js';
 import rennenRoutenbuch from './rennen-routenbuch.js';
 import rennenBuch from './rennen-buch.js';
 import orteSterne from './orte-sterne.js';
@@ -1246,6 +1247,7 @@ const ORDERED = [
   rennenAnreise,
   rennenGefehlt,
   rennenImpeccable,
+  rennenRoadbook,
   rennenRoutenbuch,
   rennenBuch,
   orteSterne,
