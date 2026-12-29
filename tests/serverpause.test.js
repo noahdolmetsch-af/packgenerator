@@ -4,7 +4,7 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createDb } from '../src/lib/db.js';
-import { pauseOf, pauseServer, pausedUntil, clearPauses, KEEP_MS } from '../src/lib/route/serverpause.js';
+import { pauseOf, pauseServer, pausedUntil, clearPauses, SHORT_MS } from '../src/lib/route/serverpause.js';
 import { fetchOverpass, loadPois, piecesOf } from '../src/lib/route/pois.js';
 
 const ok = (body) => ({ ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) });
@@ -21,13 +21,13 @@ describe('how long a server asks to wait', () => {
     expect(pauseOf('busy')).toBe(0);
     expect(pauseOf('blocked for 400 days')).toBe(24 * 3600_000);
   });
-  it('keeps only waits of KEEP_MS and more, until they are over', () => {
+  it('keeps every wait the server names, also «wait 10 seconds», until it is over', () => {
     const now = Date.parse('2026-12-28T12:00:00Z');
-    pauseServer('https://a.test', 10_000, now);
+    pauseServer('https://a.test', 0, now);
     expect(pausedUntil('https://a.test', now)).toBe(0);
-    pauseServer('https://a.test', KEEP_MS, now);
-    expect(pausedUntil('https://a.test', now + 1000)).toBe(now + KEEP_MS);
-    expect(pausedUntil('https://a.test', now + KEEP_MS + 1)).toBe(0);
+    pauseServer('https://a.test', 10_000, now);
+    expect(pausedUntil('https://a.test', now + 1000)).toBe(now + 10_000);
+    expect(pausedUntil('https://a.test', now + 10_001)).toBe(0);
   });
 });
 
@@ -83,6 +83,49 @@ describe('a long tour on a busy day', () => {
     const seen = [];
     await loadPois(db, tour, { fetcher: async () => ok({ elements: [] }), urls: ['https://a.test'], onprogress: (i, n) => seen.push(`${i}/${n}`) });
     expect(seen).toEqual(Array.from({ length: PIECES }, (_, i) => `${i + 1}/${PIECES}`));
+    db.close();
+  });
+});
+
+// Noah 29.12.2026 («Jetzt prüfen»): the servers answered «too busy, wait 10 seconds» and the next piece asked right away;
+// that pattern is what blocks an address for hours.
+describe('a short wait is waited out', () => {
+  const WAIT10 = 'runtime error: The server is probably too busy to handle your request. Please wait 10 seconds before you send another request.';
+  it('every server said «wait 10 seconds»: the app waits, then asks the one that is free first', async () => {
+    const asked = [];
+    const waits = [];
+    let n = 0;
+    const fetcher = async (url) => (asked.push(url), ++n <= 2 ? fail(504, WAIT10) : ok({ elements: [] }));
+    const urls = ['https://a.test', 'https://b.test'];
+    await expect(fetchOverpass('q1', { fetcher, urls, wait: async (ms) => waits.push(ms) })).rejects.toMatchObject({ why: 'busy' });
+    expect(waits).toEqual([]);
+    const json = await fetchOverpass('q2', { fetcher, urls, wait: async (ms) => waits.push(ms) });
+    expect(json.elements).toEqual([]);
+    expect(waits).toHaveLength(1);
+    expect(waits[0]).toBeGreaterThan(9000);
+    expect(waits[0]).toBeLessThanOrEqual(SHORT_MS);
+    expect(asked).toEqual(['https://a.test', 'https://b.test', 'https://a.test']);
+  });
+  it('a long wait is not waited out: the piece counts as without an answer', async () => {
+    pauseServer('https://a.test', SHORT_MS + 60_000);
+    const waits = [];
+    await expect(fetchOverpass('q', { fetcher: async () => ok({ elements: [] }), urls: ['https://a.test'], wait: async (ms) => waits.push(ms) })).rejects.toMatchObject({ paused: true, tried: 0 });
+    expect(waits).toEqual([]);
+  });
+  it('a long tour where the server keeps saying «wait 10 seconds» asks every piece once, never right after the busy answer', async () => {
+    const LONG = Array.from({ length: 101 }, (_, i) => [47, 7 + (i * 1.2) / 100]);
+    const tour = { id: 'test_data_gtp_lang_kurz', route: { line: LONG, km: 90 } };
+    const PIECES = piecesOf(LONG).length;
+    const db = createDb(`serverpause-${Math.random()}`);
+    let n = 0;
+    let waited = 0;
+    // every second question is «busy, wait 10 seconds»
+    const fetcher = async () => (++n % 2 === 0 ? fail(504, WAIT10) : ok({ elements: [] }));
+    // the fake wait lets the time pass (the pause is over afterwards)
+    const r = await loadPois(db, tour, { fetcher, urls: ['https://a.test'], wait: async () => (waited++, clearPauses()) });
+    expect(n).toBe(PIECES);
+    expect(waited).toBe(Math.floor((PIECES - 1) / 2));
+    expect(r.partial).toBe(Math.floor(PIECES / 2));
     db.close();
   });
 });

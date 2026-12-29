@@ -227,3 +227,39 @@ test('route card: the button says which piece is asked', async ({ page, context 
   release();
   await expect(box.locator('.rp-list li')).toHaveCount(3);
 });
+
+// Noah 29.12.2026 («Jetzt prüfen»): a tour that has a list already asks again with the list standing there; the counter
+// shows above the list too, not only in the button of an empty card.
+test('route card: asking again with a list, the counter shows above the list', async ({ page, context }) => {
+  await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
+  const seen = [];
+  let round = 1;
+  let release;
+  const gate = new Promise((ok) => (release = ok));
+  await page.route(/overpass/, async (route) => {
+    const q = route.request().postData() ?? '';
+    if (!seen.includes(q)) seen.push(q);
+    // first round: the second piece gets no answer; second round: it answers only when the test has seen the counter
+    if (seen.indexOf(q) === 1) {
+      if (round === 1) return route.fulfill({ status: 504, body: 'busy' });
+      await gate;
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ANSWER) });
+  });
+  await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await page.goto('./');
+  await importAndSettle(page, FIX);
+  await page.evaluate(() => localStorage.setItem('pack.currentTrip', 'test_data_gtp_trip26'));
+  await page.goto('./#/pack');
+  await page.reload();
+  const box = page.locator('section.rc [data-route-pois]');
+  await box.getByRole('button', { name: T('Search fountains and workshops') }).click();
+  await expect(box.locator('[data-rp-partial]')).toBeVisible();
+  round = 2;
+  await box.locator('[data-rp-partial]').getByRole('button', { name: T('Search again') }).click();
+  await expect(box.locator('[data-rp-step]')).toHaveText(T('Searching along the route … part {i} of {n}', { i: 2, n: 2 }));
+  await expect(box.locator('.rp-list li')).toHaveCount(3);
+  release();
+  await expect(box.locator('[data-rp-step]')).toHaveCount(0);
+  await expect(box.locator('[data-rp-partial]')).toHaveCount(0);
+});

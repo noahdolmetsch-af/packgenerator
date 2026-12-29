@@ -99,6 +99,10 @@
     {/if}
   </div>
 
+  {#if items && busy && step}
+    <!-- Noah 29.12.2026 («Jetzt prüfen»): a tour with a list already asks again when opened; the counter shows here too -->
+    <p class="rp-quiet" role="status" data-rp-step>{t('Searching along the route … part {i} of {n}', { i: num(step[0]), n: num(step[1]) })}</p>
+  {/if}
   {#if !items}
     <p class="rp-quiet">{t('Searches OpenStreetMap for drinking fountains, bike shops and pumps up to {m} m beside your route. Afterwards the list is there offline too.', { m: AROUND_M })}</p>
     {#if cache && !fits}<p class="rp-quiet">{t('The route has changed since the last search.')}</p>{/if}
