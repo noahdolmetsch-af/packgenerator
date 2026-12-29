@@ -15,6 +15,7 @@
   import { dayAnswer } from '../lib/flow/form/tagesantwort.js';
   import { levelWord, answerLine, answerWhy, tourText, PART_NAMES } from '../lib/flow/form/words.js';
   import { valueCards, WORD } from '../lib/auswerten/heute.js'; // WORD: «Üblich in zwei Wörtern» (Noah «a» 14.12.2026)
+  import WeissTuer from '../lib/weiss/WeissTuer.svelte'; // «Tür: Was die App über dich weiss» (Noah «1a» 29.12.2026, Idee 3)
   import FragenDaten from '../lib/fragen/FragenDaten.svelte';
   import FrageKarte from '../lib/fragen/FrageKarte.svelte';
   import NormalBand from '../lib/auswerten/NormalBand.svelte';
@@ -94,6 +95,9 @@
         <ActionRow class="acts"><a class="btn hi" href="#/auswerten/quellen">{t('Connect your data')}</a></ActionRow>
       {/if}
     </section>
+
+    <!-- «Tür: Was die App über dich weiss» (Noah «1a» 29.12.2026): right under the answer of the day, up to five lines, the way to all of them -->
+    <WeissTuer />
 
     <!-- «Deine Fragen» (Noah «1a» 13.12.2026): the six answers right under the answer of the day; the questions that still need data as slim rows -->
     <FragenDaten>

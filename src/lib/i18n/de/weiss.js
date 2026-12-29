@@ -7,6 +7,11 @@ export default {
   'Your usual': 'Dein üblicher Bereich',
   'What goes with your better days': 'Was zu deinen besseren Tagen passt',
   'What «For today» has learned': 'Was «Für heute» gelernt hat',
+  // «Tür» auf Auswerten › Stand (Noah «1a» 29.12.2026, Idee 3)
+  'New this week|weiss': 'Neu diese Woche',
+  'See the line and answer': 'Die Zeile ansehen und beantworten',
+  'See all {n} lines and answer': 'Alle {n} Zeilen ansehen und beantworten',
+  'So far only your usual ranges, they stand below under «Your normal». What goes with your better days appears when answers and watch days have come together for a few weeks.': 'Bisher kennt die App nur deinen üblichen Bereich, er steht unten unter «Dein Normal». Was zu deinen besseren Tagen passt, erscheint, wenn Antworten und Uhrtage einige Wochen zusammengekommen sind.',
   'Fits|weiss': 'Stimmt',
   'Does not fit': 'Stimmt nicht',
   'Does this fit?': 'Stimmt das?',
