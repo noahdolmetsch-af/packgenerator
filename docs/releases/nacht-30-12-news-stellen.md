@@ -26,3 +26,7 @@ Der Nachtlauf war rot. Drei Ursachen, alle Folgen von Umbauten am 29./30.12., di
 
 ## Prüfschritte (nach dem Merge)
 Nichts von Hand. Nachtlauf lesen: `ausprobieren` und `gesamttest` (Zahlen-Wächter) müssen grün sein.
+
+## Nachtrag: Höhenprofil-Test auf Heute (PR 2777)
+
+Die volle Prüfung dieses PR zeigte `hoehenprofil-heute.spec.js:11` (Handy) rot. Ursache war nicht dieser PR, sondern «Heute ohne Doppeltes» (PR 2765): Das Profil der Tour steht auf dem Handy jetzt in der Karte der Tour hinter der geschlossenen Zeile «Die Strecke ansehen» (`[data-meinetour-route]`) und nicht mehr in der grossen Tourkarte. Der Test öffnet jetzt diese Zeile und prüft dann dasselbe wie vorher (Steigungsfarben, km, Höhe und Steigung beim Antippen). Nichts gelockert, nichts länger gewartet.
