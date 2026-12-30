@@ -8,9 +8,10 @@
    * Rules: src/lib/medplaylist.js. Nothing is preset: the links are the user's own and stay on this device.
    */
   import { onMount } from 'svelte';
-  import { Play, ExternalLink, X } from '@lucide/svelte';
+  import { Play, ExternalLink, X, ChevronDown } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import RenameSheet from '../ui/RenameSheet.svelte';
+  import ItemMenu from '../ui/ItemMenu.svelte';
   import { offerRename, offerDone } from '../ui/rename.svelte.js';
   import { db } from '../db.js';
   import { putSetting } from '../flowdb.js';
@@ -19,7 +20,8 @@
   import { PLAYLISTS_KEY, SUGGEST_KEY, GUIDED_ART, playlistsOf, curOf, newPlaylist, addPlaylist, pickPlaylist, renamePlaylist, removePlaylist, restorePlaylist, embedUrl, openUrl, YT_ORIGIN, SKIP_MAX, ytError, isBlocked, YT_LISTEN, YT_NEXT, suggestOf, medSuggest, SUGGEST_TEXT, playlistParams, cleanHash, withImported } from '../medplaylist.js';
   import { t, tn } from '../i18n.svelte.js';
 
-  let { data, actId = 'meditation', minutes = 20, today, done = false } = $props();
+  // flat: a part of the card «Klang und Audio» (Meditation page): no card of its own, a h3, a hairline above (Noah 29.12.2026 «alle befunde bauen»)
+  let { data, actId = 'meditation', minutes = 20, today, done = false, flat = false } = $props();
 
   const setQ = liveQuery(() => db.settings.bulkGet([PLAYLISTS_KEY, SUGGEST_KEY]));
   const ansQ = $derived(liveQuery(() => (db.abAnswers ? db.abAnswers.where('day').equals(today).toArray().catch(() => []) : [])));
@@ -124,18 +126,18 @@
   const turnOff = () => putSetting(db, SUGGEST_KEY, { ...suggestOf($setQ?.[1]?.value), off: true });
 </script>
 
-<section class="surf pad pl" class:slim={!store.items.length && !adding} aria-labelledby="m-pl" data-playlist-card>
+<section class="{flat ? 'flat' : 'surf pad'} pl" class:slim={!store.items.length && !adding} aria-labelledby="m-pl" data-playlist-card>
   {#if !store.items.length && !adding}
     <!-- empty: one short row that says why and what to do (Fertig-Regel 4); it keeps the page calm until a list is added -->
     <div class="srow">
       <div class="st">
-        <h2 id="m-pl" class="h2">{t('Playlist')}</h2>
+        <svelte:element this={flat ? 'h3' : 'h2'} id="m-pl" class="h2">{t('Playlist')}</svelte:element>
         <p class="hint" data-empty>{t('No playlist yet.')}</p>
       </div>
       <button type="button" class="btn" onclick={() => (adding = true)} data-playlist-first>{t('+ Playlist')}</button>
     </div>
   {:else}
-    <div class="hl"><h2 id="m-pl" class="h2">{t('Playlist')}</h2></div>
+    <div class="hl"><svelte:element this={flat ? 'h3' : 'h2'} id="m-pl" class="h2">{t('Playlist')}</svelte:element>{#if cur}<ItemMenu name={cur.title} verbs={{ rename: () => (renaming = true), remove }} />{/if}</div>
     {#if store.items.length}
       <div class="chips" role="group" aria-label={t('Your playlists')}>
         {#each store.items as x (x.id)}
@@ -164,7 +166,7 @@
           <button type="button" class="lk quiet" onclick={turnOff} data-suggest-off>{t('Turn off')}</button></p>
         </div>
       {/if}
-      <button type="button" class="btn hi go" onclick={() => startWith(minutes)} data-playlist-start>
+      <button type="button" class="btn go" onclick={() => startWith(minutes)} data-playlist-start>
         <Play size={24} aria-hidden="true" />{t('Start with playlist · {n} min', { n: minutes })}
       </button>
       <div class="two">
@@ -184,11 +186,10 @@
         <button type="button" class="lk" onclick={() => (playing = false)}><X size={16} aria-hidden="true" />{t('Close the player')}</button>
       {/if}
 
-      <p class="hint" data-playlist-note>{t('The player loads only after you tap. With the screen locked the video stops; to listen in the background, use «Open in YouTube».')}</p>
-      <p class="manage">
-        <button type="button" class="lk" onclick={() => (renaming = true)} data-playlist-rename>{t('Rename')}</button>
-        <button type="button" class="lk" onclick={remove} data-playlist-remove>{t('Remove')}</button>
-      </p>
+      <details class="fine" data-playlist-note>
+        <summary>{t('Good to know about the player')}<ChevronDown size={16} aria-hidden="true" /></summary>
+        <p class="hint">{t('The player loads only after you tap. With the screen locked the video stops; to listen in the background, use «Open in YouTube».')}</p>
+      </details>
     {/if}
   {/if}
 </section>
@@ -207,9 +208,25 @@
     gap: 8px;
     margin-bottom: 10px;
   }
-  .slim {
+  .slim:not(.flat) {
     padding-top: 10px;
     padding-bottom: 10px;
+  }
+  .fine {
+    margin-top: 8px;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .fine summary {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+    min-height: var(--tap);
+    cursor: pointer;
+  }
+  .fine .hint {
+    margin: 0 0 8px;
   }
   .srow {
     display: flex;
@@ -338,7 +355,9 @@
     margin-top: 10px;
   }
   .two .btn {
-    flex: 1 1 150px;
+    flex: 1 1 0;
+    padding-inline: 10px;
+    white-space: nowrap;
   }
   .vid {
     position: relative;
@@ -354,10 +373,5 @@
     width: 100%;
     height: 100%;
     border: 0;
-  }
-  .manage {
-    display: flex;
-    gap: 14px;
-    margin: 6px 0 0;
   }
 </style>

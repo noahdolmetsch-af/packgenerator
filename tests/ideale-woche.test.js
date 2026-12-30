@@ -139,7 +139,7 @@ describe('eating in Zusammenhänge', () => {
     expect(s.eat).toEqual({ '2026-11-02': 4 });
   });
   it('compares a late meal with the night of the same morning', () => {
-    expect(PAIRS.filter((p) => p.x === 'late' || p.x === 'eat').map((p) => [p.id, p.lag])).toEqual([['late-sleep', 0], ['late-hrv', 0], ['eat-sleep', 1]]);
+    expect(PAIRS.filter((p) => p.x === 'late' || p.x === 'eat').map((p) => [p.id, p.lag])).toEqual([['late-sleep', 0], ['late-hrv', 0], ['eat-sleep', 1], ['eat-recov', 1], ['late-recov', 0]]);
     const rows = [];
     const health = [];
     for (let i = 0; i < 40; i++) {

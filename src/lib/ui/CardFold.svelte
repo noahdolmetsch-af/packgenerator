@@ -53,7 +53,8 @@
   // always: the card starts as one line on every screen («Alles hier» at the end of a page, Hilfen neu 1b), not only on a phone
   // hint: a quiet second line under the name; keep: the line also shows on a phone held sideways (a page whose cards are all folded needs it)
   // keepMounted: the card stays in the page while it is folded (hidden, not removed), for a card whose parts the page needs even when it is closed (a timetable or a place to sleep that «Plan the tour» reads)
-  let { id, label = '', hint = '', count = 0, always = false, keep = false, keepMounted = false, children } = $props();
+  // arrow: the folded line shows an arrow instead of the word «Open the card» (the word stays for a screen reader); for a page whose folds carry a long hint line
+  let { id, label = '', hint = '', count = 0, always = false, keep = false, keepMounted = false, arrow = false, children } = $props();
   const mapQ = liveQuery(async () => openMapOf((await db.settings.get(CARDS_KEY))?.value));
   const first = $derived(START_FOLDED.includes(id));
   // the browser tests set __pgCardsOpen (tests/e2e/clock.js) so that a spec that does not look at the cards finds them open as before
@@ -66,8 +67,8 @@
 
 {#if $mapQ}
   {#if folded}
-    <button type="button" class="cf-line" class:keep onclick={() => setOpen(true)} data-card-line={id}>
-      <span class="cf-name"><span class="cf-lab">{label}{#if count}{" "}<span class="num">{count}</span>{/if}</span>{#if hint}<small class="cf-hint">{hint}</small>{/if}</span><span class="cf-open">{t('Open the card')}</span><ChevronDown size={16} aria-hidden="true" />
+    <button type="button" class="cf-line" class:keep class:arrow onclick={() => setOpen(true)} data-card-line={id}>
+      <span class="cf-name"><span class="cf-lab">{label}{#if count}{" "}<span class="num">{count}</span>{/if}</span>{#if hint}<small class="cf-hint">{hint}</small>{/if}</span><span class="cf-open" class:cf-sr={arrow}>{t('Open the card')}</span><ChevronDown size={16} aria-hidden="true" />
     </button>
   {/if}
   {#if keepMounted}
@@ -116,6 +117,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .cf-line.arrow .cf-name {
+    padding-inline-end: 8px;
+  }
   .cf-lab {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -131,6 +135,18 @@
   .cf-open {
     color: var(--hi);
     white-space: nowrap;
+  }
+  /* the word for a screen reader only (the arrow beside it says «open» to the eye) */
+  .cf-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
   }
   .cf-fold {
     margin: -6px 0 6px;

@@ -27,7 +27,7 @@
       {/each}
     </ul>
   {:else}
-    <p class="rc-empty">{t('No bag photo yet. Open a bag under «Pack» and take one on the packing day.')}</p>
+    <p class="rc-empty">{t('No bag photo yet. Open a bag on the packing list of this race and take one on the packing day.')} <a href="#/pack">{t('Open the packing list')}</a></p>
   {/if}
 </Box>
 {#if at != null && rows.length}<Lightbox list={rows.map((r) => ({ id: r.photo.id, src: r.photo.data, name: r.name || t('Bag'), sub: day(r.photo) }))} start={at} onclose={() => (at = null)} />{/if}

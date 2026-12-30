@@ -150,6 +150,8 @@
   const withEle = (line, ele) => line.map((p, i) => [p[0], p[1], ele?.length ? ele[Math.min(ele.length - 1, Math.round((i / Math.max(1, line.length - 1)) * (ele.length - 1)))] : undefined]);
   const saveFull = () => saveGpx(gpxString({ name: tour.title, line: withEle(tour.line, tour.ele), stops: stopsOf(tour.km) }), tour.title);
   const saveShort = () => saveGpx(gpxString({ name: `${tour.title} · ${short.stop.name}`, line: withEle(short.line, short.ele), stops: stopsOf(short.stop.km) }), `${tour.title} ${short.stop.name}`);
+  // Noah 29.12.2026 (Impeccable): «Good for a coffee» once, on the first place in the coffee window, not on every row
+  const coffeeFirst = $derived(list.find((x) => x.fit === 'coffee')?.id);
   const timeText = (h) => (h < 1 ? t('{min} min', { min: Math.max(5, Math.round((h * 60) / 5) * 5) }) : hoursText(h)); // under an hour: «35 min», not «0 h 35»
   const clock = (ms) => new Date(ms).toLocaleTimeString(locale(), { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit' });
   const mapsUrl = (s) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name} ${s.lat},${s.lon}`)}`;
@@ -171,7 +173,7 @@
           <span class="sl">
             <Icon size={16} aria-hidden="true" />
             <span class="body">
-              <span class="nm"><b>{s.name || t(KIND[s.kind])}</b>{#if s.sac}<span class="tag">{t('SAC hut')}</span>{:else}<span class="tag soft">{t(KIND[s.kind])}</span>{/if}{#if s.fit}<span class="tag fit" data-vs-ek-fit={s.fit}>{s.fit === 'lunch' ? t('Good for lunch|ek') : t('Good for a coffee|ek')}</span>{/if}{#if mine?.thumb === 'up'}<ThumbsUp class="th" size={14} aria-label={t('You liked it here.|mine')} />{:else if mine?.thumb === 'down'}<ThumbsDown class="th" size={14} aria-label={t('You would not stop here again.|mine')} />{/if}</span>
+              <span class="nm"><b>{s.name || t(KIND[s.kind])}</b>{#if s.sac}<span class="tag">{t('SAC hut')}</span>{:else}<span class="tag soft">{t(KIND[s.kind])}</span>{/if}{#if s.fit === 'lunch' || (s.fit && s.id === coffeeFirst)}<span class="tag fit" data-vs-ek-fit={s.fit}>{s.fit === 'lunch' ? t('Good for lunch|ek') : t('Good for a coffee|ek')}</span>{/if}{#if mine?.thumb === 'up'}<ThumbsUp class="th" size={14} aria-label={t('You liked it here.|mine')} />{:else if mine?.thumb === 'down'}<ThumbsDown class="th" size={14} aria-label={t('You would not stop here again.|mine')} />{/if}</span>
               <span class="mt num">{#each parts as pc, i (i)}<span class="pc">{pc}{i < parts.length - 1 ? ' ·' : ''}</span>{' '}{/each}</span>
               {#if s.kind === 'fountain'}<span class="st" data-vs-ek-state="fountain"><Droplet size={14} aria-hidden="true" />{t('Drinking water: look for the sign at the fountain.')}</span>{:else if s.state === 'open'}<span class="st ok" data-vs-ek-state="open"><Check size={14} aria-hidden="true" />{t('Open when you get there (about {time})', { time: clock(s.arrive) })}</span>{:else if s.state === 'closed'}<span class="st bad" data-vs-ek-state="closed"><TriangleAlert size={14} aria-hidden="true" />{s.today ? t('Closed when you get there (about {time}). That day: {h}', { time: clock(s.arrive), h: s.today }) : t('Closed on this day (you get there about {time}).', { time: clock(s.arrive) })}</span>{:else}<span class="st" data-vs-ek-state="unknown"><Clock size={14} aria-hidden="true" />{t('Hours unknown|ek')}</span>{/if}
             </span>
@@ -212,7 +214,7 @@
             <span class="sl">
               <MapPin size={16} aria-hidden="true" />
               <span class="body">
-                <span class="nm"><b>{u.town || t('Places near km {a}|ek', { a: num(u.from) })}</b><span class="tag soft">{tn(u.places.length, '{n} place', '{n} places', {})}</span>{#if fitU}<span class="tag fit">{fitU.fit === 'lunch' ? t('Good for lunch|ek') : t('Good for a coffee|ek')}</span>{/if}</span>
+                <span class="nm"><b>{u.town || t('Places near km {a}|ek', { a: num(u.from) })}</b><span class="tag soft">{tn(u.places.length, '{n} place', '{n} places', {})}</span>{#if fitU && (fitU.fit === 'lunch' || u.places.some((x) => x.id === coffeeFirst))}<span class="tag fit">{fitU.fit === 'lunch' ? t('Good for lunch|ek') : t('Good for a coffee|ek')}</span>{/if}</span>
                 <span class="mt num"><span class="pc">{u.to - u.from >= 0.1 ? t('km {a}–{b}', { a: num(u.from), b: num(u.to) }) : t('km {a}', { a: num(u.from) })} ·</span> <span class="pc">{t('there after about {time}', { time: timeAt(u.places[0]) })}</span></span>
                 {#if nOpenU}<span class="st ok" data-vs-ek-state="open"><Check size={14} aria-hidden="true" />{t('{n} open|ek', { n: nOpenU })}</span>{/if}
               </span>
@@ -345,7 +347,7 @@
       <button type="button" class="btn sm" onclick={saveFull} data-vs-ek-gpx="long"><Download size={16} aria-hidden="true" />{t('Save GPX with the stops')}</button>
     {/if}
     <!-- «An den Edge schicken» für jede Tour (Noah «1 2 4 5» 16.12.2026): the whole tour as a FIT course, places and turns as course points -->
-    <EdgeKurs line={tour.line} ele={tour.ele} km={tour.km} name={tour.title} stops={stopsOf(tour.km)} />
+    <EdgeKurs fold line={tour.line} ele={tour.ele} km={tour.km} name={tour.title} stops={stopsOf(tour.km)} />
   </div>
 </section>
 

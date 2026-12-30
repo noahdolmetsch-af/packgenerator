@@ -67,6 +67,20 @@ describe('21 the same task twice', () => {
     expect(g[0].zone).toBe('upper');
     expect(g[0].layer).toBe('base');
   });
+  it('eyewear and warmers are never twice, and a piece for off the bike is not twice with one for the bike (Impeccable Kleider F5)', () => {
+    const more = [
+      { id: 'h1', name: `${P}Sonnenbrille`, zone: 'head', layer: 'accessory', ownership: 'owned' },
+      { id: 'h2', name: `${P}Buff`, zone: 'head', layer: 'accessory', ownership: 'owned' },
+      { id: 'l1', name: `${P}Bib kurz`, zone: 'legs', layer: 'base', tempMin: 15, ownership: 'owned' },
+      { id: 'l2', name: `${P}Beinlinge`, zone: 'legs', layer: 'base', tempMin: 15, ownership: 'owned' },
+      { id: 's1', name: `${P}Radsocken`, zone: 'feet', layer: 'base', tempMin: 10, category: 'onbike', ownership: 'owned' },
+      { id: 's2', name: `${P}Warme Socken`, zone: 'feet', layer: 'base', tempMin: 10, category: 'offbike', ownership: 'owned' },
+      { id: 's3', name: `${P}Daunenjacke`, zone: 'torso', layer: 'mid', tempMin: -5, category: 'offbike', ownership: 'owned' },
+      { id: 's4', name: `${P}Warmer Pullover`, zone: 'torso', layer: 'mid', tempMin: -5, category: 'offbike', ownership: 'owned' },
+    ];
+    const t = { entries: more.map((i) => ({ itemId: i.id, qty: 1 })) };
+    expect(twiceOf(t, more).map((x) => x.items.map((i) => i.id))).toEqual([['s3', 's4']]);
+  });
   it('a group kept on purpose is not asked again', () => {
     const key = twiceOf(trip, items)[0].key;
     expect(twiceOf({ ...trip, ...keepTwice(trip, key) }, items)).toEqual([]);
@@ -158,5 +172,17 @@ describe('40 the search asks when a word means two things', () => {
     expect(meaningsOf('material kette', [g('gear', 3), g('bike', 1)])).toEqual([]);
     expect(meaningsOf('unter 200 g', [g('gear', 3), g('bike', 1)])).toEqual([]);
     expect(meaningsOf('a b c d e', [g('gear', 3), g('bike', 1)])).toEqual([]);
+  });
+});
+
+describe('the trip line on the temperature bar (Impeccable Kleider F4)', () => {
+  it('is at least as wide as asked and stays inside the bar', async () => {
+    const { markStyle } = await import('../src/lib/wardrobe.js');
+    const w = (css) => Number(/width:([\d.]+)%/.exec(css)[1]);
+    const left = (css) => Number(/left:([\d.]+)%/.exec(css)[1]);
+    const css = markStyle({ min: 34, max: 35 }, (12 / 64) * 100);
+    expect(w(css)).toBeGreaterThanOrEqual(18.7);
+    expect(left(css) + w(css)).toBeLessThanOrEqual(100.0001);
+    expect(markStyle(null, 20)).toBe('');
   });
 });

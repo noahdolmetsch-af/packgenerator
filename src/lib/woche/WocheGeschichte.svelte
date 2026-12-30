@@ -44,12 +44,12 @@
     const sub = hintQuery().subscribe({
       next: async (h) => {
         try {
-          const [E, W, A, F] = await Promise.all([import('../erkenntnisse.js'), import('../erkenntnisse/words.js'), import('../erkenntnisse/aktiv.js'), import('../flow/ui.svelte.js')]);
+          const [E, W, A, F, S] = await Promise.all([import('../erkenntnisse.js'), import('../erkenntnisse/words.js'), import('../erkenntnisse/aktiv.js'), import('../flow/ui.svelte.js'), import('../erkenntnisse/serie.js')]);
           const acts = await A.countedActs(db);
           if (gone) return;
           const ownAll = E.ownNumberQuestions(configOf(h.cfg).own);
           const own = E.ownNumberQuestions(ownAll, h.ownOff);
-          const series = E.seriesOf({ rows: h.rows, health: h.health, log: h.log, days: E.lastDays(today, E.WINDOW_DAYS + 1), weather: h.weather, events: h.events, outdoor: h.outdoor, own, acts });
+          const series = S.seriesOf({ rows: h.rows, health: h.health, log: h.log, days: E.lastDays(today, E.WINDOW_DAYS + 1), weather: h.weather, events: h.events, outdoor: h.outdoor, own, acts });
           const row = E.leversOf(E.insights(series, today, { own }), 1, rejectedIds(await readRueck(db), 'lever.'))[0];
           const name = (key) => (key.startsWith('act:') ? F.actName(acts.acts.find((a) => a.id === key.slice(4))) : (ownAll.find((q) => `own:${q.id}` === key)?.text ?? ''));
           lever = row ? { line: W.leverLine(t, num, name, row), tip: W.tipOf(t, name, row), level: E.certaintyOf(row) } : null;
