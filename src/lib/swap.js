@@ -17,6 +17,7 @@
 import { isInventory } from './gear.js';
 import { LAYER_KEYS, isClothing, isHelmet, zoneGroup, layerKey, guessZone, guessLayer, tempKey, warmToCold, rainProof, coldest, isWet, SLACK } from './wardrobe.js';
 import { rainOf } from './layers.js';
+import { domainOf, itemDomains } from './domains.js';
 
 /** The settings record of the picks. */
 export const SWAP_MEMORY = 'swap.memory';
@@ -74,7 +75,7 @@ function distance(item, range) {
 /**
  * The alternatives for a worn piece: { fits: [row], less: [row] }, row = { item, fit, mem }.
  * Owned pieces (owned or unclear) of the same zone and layer, not the piece itself and nothing that is
- * on the trip already; a helmet only for a helmet (and a helmet for nothing else). Order: fits first; then picked more often, then picked more recently; then your favourite (★); then the
+ * on the trip already; a helmet only for a helmet (and a helmet for nothing else); on a ski tour only pieces of the area Ski. Order: fits first; then picked more often, then picked more recently; then your favourite (★); then the
  * range closest to the trip's; then warm to cold.
  */
 export function swapChoices(current, items = [], trip = null, memory = {}, { rain = tripRain(trip), range = tripRange(trip) } = {}) {
@@ -82,9 +83,11 @@ export function swapChoices(current, items = [], trip = null, memory = {}, { rai
   const zone = zoneOf(current);
   const layer = layerOf(current);
   const on = new Set((trip?.entries ?? []).map((e) => e.itemId));
+  // a ski tour swaps among its own clothes, not for the cycling wardrobe (Impeccable Kleider 29.12.2026 F1)
+  const ski = domainOf(trip) === 'ski';
   const mem = memory ?? {};
   const rows = items
-    .filter((i) => i.id !== current.id && !on.has(i.id) && isInventory(i) && isClothing(i) && zoneOf(i) === zone && layerOf(i) === layer && isHelmet(i) === isHelmet(current))
+    .filter((i) => i.id !== current.id && !on.has(i.id) && isInventory(i) && isClothing(i) && zoneOf(i) === zone && layerOf(i) === layer && isHelmet(i) === isHelmet(current) && (!ski || itemDomains(i).includes('ski')))
     .map((item) => ({ item, fit: fitOf(item, range, rain), mem: mem[item.id] ?? null }));
   rows.sort(
     (a, b) =>

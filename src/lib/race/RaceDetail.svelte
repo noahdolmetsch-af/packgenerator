@@ -20,6 +20,7 @@
   import SampleBar from './SampleBar.svelte';
   import SkippedTour from '../trip/SkippedTour.svelte'; // «Abgesagte Tour ruhig» (Noah 27.12.2026 «1a»): a race that does not take place looks cancelled here too
   import RaceJumps from './RaceJumps.svelte';
+  import PlanungSum from './PlanungSum.svelte';
   import { withSampleFine } from './sample.js';
   import { atlasLine } from './atlas.js';
   import { setBox } from './view.js';
@@ -29,10 +30,11 @@
   import './race.css';
   import { FileText } from '@lucide/svelte';
 
-  let { id, part = 'planung', box = '' } = $props();
+  // `headless` (Noah «alle befunde» 29.12.2026, F1): draws nothing and only keeps the planning count with the race (PlanungSum.svelte), for the race list and Touren
+  let { id, part = 'planung', box = '', headless = false } = $props();
   // «Try it» from Plan › All 40 functions: show the box (on again if it was off) and scroll to it
   $effect(() => {
-    if (!box) return;
+    if (!box || headless) return;
     setBox(box, 'shown');
     let n = 0;
     const timer = setInterval(() => {
@@ -103,7 +105,7 @@
   const cd = $derived(trip?.startDate ? countdown(trip.startDate, today) : null);
   // the goal in days lives on the trip (one source): an old stored goal, or one put back by a scenario, is moved there once
   $effect(() => {
-    const p = trip && $racesQ !== undefined ? promoteDays(stored) : null;
+    const p = !headless && trip && $racesQ !== undefined ? promoteDays(stored) : null;
     if (!p) return;
     (async () => {
       if (p.days != null && p.days !== trip.days) await db.trips.update(id, { days: p.days, updatedAt: new Date().toISOString() });
@@ -116,7 +118,9 @@
   });
 </script>
 
-{#if $tripQ === undefined}
+{#if headless}
+  {#if ctx}<PlanungSum {ctx} />{/if}
+{:else if $tripQ === undefined}
   <p class="rc-note">{t('Loading…')}</p>
 {:else if !trip}
   <div class="rc" data-page="race-missing">
@@ -150,7 +154,8 @@
       {/each}
     </nav>
     <!-- «Rennen detailliert planen» (Noah 27.10.2026 «1b 2b»): the check of this race on its own page -->
-    <p class="rc-brieftop"><a class="btn sm" href="#/racecheck/{encodeURIComponent(trip.id)}" data-race-to-check>{t('Race check')} ›</a></p>
+    <!-- Impeccable-Test Rennen F11 (Noah «alle befunde» 29.12.2026): the link stands on top only on «Ready?» (where you prepare); on the other nine tabs it stands quietly at the end, not alone in a row before the content -->
+    {#if part === 'planung'}<p class="rc-brieftop"><a class="btn sm" href="#/racecheck/{encodeURIComponent(trip.id)}" data-race-to-check>{t('Race check')} ›</a></p>{/if}
     <RaceJumps {part} />
     {#if part === 'prepare'}
       <!-- Paket «Alles finden» (Noah 22.10.2026 «1a»): the briefing sheet on top, not 9 screens down -->
@@ -159,6 +164,7 @@
     {#if ctx}
       {#key part}<LazyPage load={LOAD[part]} {ctx} />{/key}
     {/if}
+    {#if part !== 'planung'}<p class="rc-brieftop" data-race-to-check-end><a class="btn sm" href="#/racecheck/{encodeURIComponent(trip.id)}" data-race-to-check>{t('Race check')} ›</a></p>{/if}
     {#if stored.sample}<SampleBar {stored} at="end" />{/if}
   </div>
 {/if}

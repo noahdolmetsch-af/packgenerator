@@ -11,6 +11,7 @@
   import { t, tn, nameOf, locale } from '../i18n.svelte.js';
   import { tempRange, ZONES, LAYERS, WAIT_CHOICES } from '../wardrobe.js';
   import Seg from '../ui/Seg.svelte';
+  import KlappZeile from '../ui/KlappZeile.svelte';
 
   // Einzelidee 21 «Zu viel an derselben Stelle»: twice = pieces with the same task (einzeln/material.js twiceOf);
   // the check asks what for: both on purpose (ontwiceok) or one stays at home (onremove, with Undo).
@@ -22,7 +23,7 @@
   const fresh = $derived(new Set(added));
   const tr = (s, v) => t(s, v);
   const range = (k) => tempRange(k.minC, k.maxC, tr);
-  const summary = $derived([check.gaps ? tn(check.gaps, 'Onion: {n} gap', 'Onion: {n} gaps') : t('Onion: fits'), twice.length ? tn(twice.length, '{n} twice', '{n} twice') : ''].filter(Boolean).join(' · '));
+  const summary = $derived([check.gaps ? tn(check.gaps, 'Onion: {n} gap', 'Onion: {n} gaps') : t('Onion: fits'), twice.length ? tn(twice.length, '{n} maybe twice', '{n} maybe twice') : ''].filter(Boolean).join(' · '));
   const placeName = (g) => [t(ZONES.find((z) => z.key === g.zone)?.name ?? g.zone), t(LAYERS.find((l) => l.key === g.layer)?.name ?? g.layer)].join(' · ');
   // Kleiderschrank (Noah 21.11.2026 «1-5a 4b»): the coldest riding hour, or the morning or the midday of the first day
   const momentName = (m) => (m.key === 'morning' ? t('Morning {c}°', { c: m.c }) : t('Midday {c}°', { c: m.c }));
@@ -79,6 +80,9 @@
         {/each}
       </ul>
       {#if twice.length}
+        <!-- Impeccable Kleider 29.12.2026 F5 (Noah «4a»): the questions wait in one closed line, the list is not longer for them -->
+        <details class="twfold" data-onion-twice-fold>
+        <KlappZeile>{tn(twice.length, '{n} maybe twice', '{n} maybe twice')}</KlappZeile>
         <ul class="twice" data-onion-twice>
           {#each twice as g (g.key)}
             <li>
@@ -91,6 +95,7 @@
             </li>
           {/each}
         </ul>
+        </details>
       {/if}
       {#if onmoment && moments.length}
         <div class="wait" data-onion-moment>
@@ -238,7 +243,9 @@
     gap: 8px;
   }
   .pn {
+    flex: 1 1 auto;
     min-width: 0;
+    text-align: start;
   }
   .swp {
     flex: none;

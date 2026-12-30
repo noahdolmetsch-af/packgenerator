@@ -41,19 +41,19 @@ test('Haken-Verlauf: 30 days at first (Noah 27.11.2026 4a)', async ({ page, cont
   expect(errors).toEqual([]);
 });
 
-test('Haken-Verlauf: stands on top, 10 days with a tap, every activity with a tick is a row', async ({ page, context }) => {
+test('Haken-Verlauf: stands at the top of More, 10 days with a tap, every activity with a tick is a row', async ({ page, context }) => {
   const errors = await open(page, context);
   const card = page.locator('[data-haken-verlauf]');
   await expect(card).toBeVisible();
   await page.locator('[data-haken-zeitraum]').getByRole('radio', { name: T('10 days|hv') }).click();
   await expect(card.getByRole('heading', { name: T('Tick history') })).toBeVisible();
-  // the shared switch stands on top, then this card, then the other cards and the report (Paket A, Noah «2a»)
+  // the shared switch stands in this card (Fund F3, 29.12.2026), then come the other cards and the report (Paket A, Noah «2a»)
   const first = await page.evaluate(() => {
     const sw = document.querySelector('[data-haken-zeitraum]');
     const hv = document.querySelector('[data-haken-verlauf]');
     const next = document.querySelector('[data-tagestotal]');
     const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    return after(sw, hv) && after(hv, next);
+    return hv.contains(sw) && after(hv, next);
   });
   expect(first).toBe(true);
   await expect(card.locator('[data-hv-grid]')).toHaveAttribute('data-hv-span-days', '10');

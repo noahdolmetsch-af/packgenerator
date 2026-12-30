@@ -36,7 +36,7 @@ export default {
   'up in climbs ({p} % of all)': 'hoch in Anstiegen ({p} % von allen)',
   'steepest 100 m: climb {n}, km {km}': 'steilste 100 m: Anstieg {n}, km {km}',
   'longest: climb {n}': 'längster: Anstieg {n}',
-  'hardest: climb {n} ({level})': 'schwerster: Anstieg {n} ({level})',
+  'hardest: climb {n} ({level})': 'schwerster: Anstieg {n} ({level}); die Zahl ist die Schwierigkeit',
   'All {n} climbs along the {km} km: the higher the bar, the more metres up': 'Alle {n} Anstiege entlang der {km} km: je höher der Balken, desto mehr Höhenmeter',
   'Bar height: metres up. Colour: average gradient (see the legend below).': 'Balkenhöhe: Höhenmeter. Farbe: mittlere Steigung (siehe Legende unten).',
   // list
@@ -52,7 +52,7 @@ export default {
   'Climb {n}': 'Anstieg {n}',
   'km {a}–{b}': 'km {a}–{b}',
   '{m} m up · {l} km · {avg} % average, {max} % at most': '{m} Hm · {l} km · {avg} % im Schnitt, höchstens {max} %',
-  'foot {at}': 'Fuss {at}',
+  'foot {at}': 'unten um {at}',
   'with note': 'mit Notiz',
   // the card
   'Gradient per 100 m': 'Steigung pro 100 m',
@@ -70,7 +70,7 @@ export default {
   'for the metres up at {r} m/h': 'für die Höhenmeter mit {r} m/h',
   'In {sector}.': 'Im {sector}.',
   'When you are there': 'Wann du dort bist',
-  'Foot {a}, top {b}': 'Fuss {a}, oben {b}',
+  'Foot {a}, top {b}': 'unten um {a}, oben um {b}',
   '{h} on the climb in your plan': '{h} am Anstieg in deinem Plan',
   'In the dark': 'Im Dunkeln',
   'Dark at the foot': 'Dunkel am Fuss',

@@ -26,11 +26,13 @@
   import { bikesHash } from '../bikes.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { removeVisit } from '../visitdb.js';
-  import {  Route, Bike, Activity, Backpack, Package, Plus, TriangleAlert, Receipt, StickyNote, X, ListTodo, ListChecks, ScanLine, Siren, Sunrise, Moon , CircleCheck, NotebookPen, Lightbulb, Dices, Scale } from '@lucide/svelte';
+  import {  Route, Bike, Activity, Backpack, Package, Plus, TriangleAlert, Receipt, StickyNote, X, ListTodo, ListChecks, ScanLine, Siren, Sunrise, Moon , CircleCheck, NotebookPen, Lightbulb, Dices, Scale, Wrench } from '@lucide/svelte';
   import { suggestKind, listFrom } from '../merken/quick.js';
 
   let { mode = $bindable(null), onnote } = $props();
   let visitOpen = $state(false);
+  let amveloOpen = $state(false); // «Am Velo gemacht» (Noah 29.12.2026): what you did on a bike; its window loads on first use
+  let amveloJob = $state(null); // a job chosen before (openNew('amvelo:chain'), the tile on Heute)
   let surpriseOpen = $state(false); // Einzelidee Heute 2: the surprise round (its window loads on first use)
   let todoOpen = $state(false);
   let listOpen = $state(false);
@@ -71,6 +73,10 @@
   let dialog = $state();
   $effect(() => {
     if (mode === 'visit') return void ((mode = null), (visitOpen = true)); // openNew('visit')
+    if (typeof mode === 'string' && mode.startsWith('amvelo')) {
+      amveloJob = mode.split(':')[1] ?? null; // openNew('amvelo') or openNew('amvelo:chain')
+      return void ((mode = null), (amveloOpen = true));
+    }
     if (mode && dialog && !dialog.open) dialog.showModal();
     if (!mode && dialog?.open) dialog.close();
   });
@@ -159,6 +165,7 @@
     <h3 class="ngrp">{t('Bikes|place')}</h3>
     <ul class="opts">
       <!-- v0.125.0 A-J1: the visit first (the real window, no note), then the problem, then the km -->
+      {#if bikes.length}<li><button type="button" class="opt" onclick={() => run(() => ((amveloJob = null), (amveloOpen = true)))} data-new-amvelo><span class="ic" aria-hidden="true"><Wrench size={20} /></span><span class="tx"><b>{t('Done on the bike')}</b><span>{t('Chain lubed, washed, sealant, tyres')}</span></span></button></li>{/if}
       {#if bikes.length}<li><button type="button" class="opt" onclick={() => run(() => (visitOpen = true))}><span class="ic" aria-hidden="true"><Receipt size={20} /></span><span class="tx"><b>{t('Workshop visit')}</b><span>{t('Opens the visit, km already filled in')}</span></span></button></li>{/if}
       <!-- v0.45.2 (Noah on the bike): several problems with one bike at once, into Bike care -->
       {#if bikes.length}<li><button type="button" class="opt" onclick={() => (mode = 'problem')}><span class="ic" aria-hidden="true"><TriangleAlert size={20} /></span><span class="tx"><b>{t('Problem with a bike')}</b><span>{t('Air, saddle, battery: one per line')}</span></span></button></li>{/if}
@@ -196,6 +203,7 @@
     <a class="sos" href="#/mountain/sos" onclick={close} data-new-sos><Siren size={20} aria-hidden="true" /><span><b>{t('Emergency: show my location')}</b><small>{t('Rega 1414 and 112, also offline')}</small></span></a>
   {/if}
 </dialog>
+{#if amveloOpen}{#await import('../amvelo/AmVeloSheet.svelte') then { default: AmVeloSheet }}<AmVeloSheet job={amveloJob} onclose={() => (amveloOpen = false)} />{/await}{/if}
 {#if surpriseOpen}{#await import('../ueberraschung/SurpriseSheet.svelte') then m}<m.default onclose={() => (surpriseOpen = false)} />{:catch}{/await}{/if}
 {#if todoOpen}{#await import('../merken/TodoSheet.svelte') then { default: TodoSheet }}<TodoSheet text={todoText} onclose={() => (todoOpen = false)} ondone={todoSaved} />{/await}{/if}
 {#if listOpen}{#await import('../merken/ListSheet.svelte') then { default: ListSheet }}<ListSheet start={listStart.name} points={listStart.points} onclose={() => (listOpen = false)} ondone={listMade} />{/await}{/if}

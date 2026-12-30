@@ -12,7 +12,7 @@
 //   do not understand: everything runs, as before.
 // - Noah 24.11.2026 «a» (thread «Tests schneller machen»): a «Schwer» PR no longer runs everything on every push. Until it
 //   gets the label «voll» (Claude sets it right before the merge) it runs the quick stage: the Kern, the specs of its own
-//   pages, and the data specs (DATA_SPEC_NAME: backup, sync, trash, import …). With «voll» it runs all five parts, as before.
+//   pages, and the data specs (DATA_SPEC_NAME: backup, sync, trash, import …). With «voll» it runs all three parts (five before 29.12.2026).
 //   «e2e (phone)» stays red for a Schwer PR until «voll» is on it and its run is green (the gate in deploy.yml), so nothing
 //   Schwer is merged without the full check. The reason: one PR ran the full check five times, once per push, 170 runner
 //   minutes each, and the 20 GitHub computers were busy for everyone.
@@ -153,23 +153,23 @@ export function mappedPerFile(code, map) {
   for (const f of code) for (const spec of map([f]) ?? []) out.add(spec);
   return [...out].sort();
 }
-/** One phone part per this many specs (at most 5 parts): a PR with a few specs does not take 5 computers. */
+/** One phone part per this many specs (at most 3 parts since 29.12.2026, Noah «Auf drei Teile»): a PR with a few specs does not take 3 computers. */
 export const SPECS_PER_PART = 20;
 
 /** `map(changedAppFiles)` → the specs they touch, or null (= unknown). Without it app code is not decided yet ('all'). */
 export function scope(files, map = null, everySpec = allSpecFiles, max = SMALL_MAX, read = undefined) {
   const list = files.map((f) => f.trim()).filter(Boolean);
-  if (!list.length) return { mode: 'all', specs: [], parts: 5 };
+  if (!list.length) return { mode: 'all', specs: [], parts: 3 };
   // data, backup, sync, storage, api, build: the full check on every PR (Noah 22.11.2026 «a»); docs, news, German texts
   // and specs are judged by their own rules, whatever their names say
   const specs = list.filter((f) => SPEC.test(f));
   const rest = list.filter((f) => !SPEC.test(f) && !SAFE.some((re) => re.test(f)));
-  if (rest.some((f) => HEAVY.some((re) => re.test(f)))) return { mode: 'all', specs: [], parts: 5 };
+  if (rest.some((f) => HEAVY.some((re) => re.test(f)))) return { mode: 'all', specs: [], parts: 3 };
   if (!rest.length) return { mode: specs.length ? 'specs' : 'none', specs, parts: partsFor(specs) };
   const code = rest.filter((f) => APP_CODE.some((re) => re.test(f)));
   // something that is neither app code, a style, docs nor a spec: not understood, run everything
-  if (rest.some((f) => !APP_CODE.some((re) => re.test(f)) && !VIEW.some((re) => re.test(f)))) return { mode: 'all', specs: [], parts: 5 };
-  if (!map) return { mode: 'all', specs: [], parts: 5 }; // the caller builds the map and asks again
+  if (rest.some((f) => !APP_CODE.some((re) => re.test(f)) && !VIEW.some((re) => re.test(f)))) return { mode: 'all', specs: [], parts: 3 };
+  if (!map) return { mode: 'all', specs: [], parts: 3 }; // the caller builds the map and asks again
   // a start file or a file that ends nowhere adds nothing of its own (the Kern covers it); the other files of the PR still count
   const mapped = code.length ? mappedPerFile(code, map).filter((f) => !NOT_IN_PR.test(f)) : []; // what a PR never runs is not a neighbour
   const all = [...new Set([...CORE_SPECS, ...specs, ...mapped])].sort();
@@ -373,7 +373,7 @@ export async function phoneGreen(sha, { repo = process.env.GITHUB_REPOSITORY, to
   return runs[0]?.status === 'completed' && runs[0]?.conclusion === 'success';
 }
 
-export const partsFor = (specs) => Math.min(5, Math.max(1, Math.ceil(specs.length / SPECS_PER_PART)));
+export const partsFor = (specs) => Math.min(3, Math.max(1, Math.ceil(specs.length / SPECS_PER_PART)));
 
 // «Ausprobieren» (tests/e2e/ausprobieren.spec.js) taps every line of «Was ist neu»; that grows with every PR
 // (555 lines took 10 minutes). Noah 03.11.2026 «1a»: a PR taps only the lines of its own news files, the night

@@ -130,13 +130,15 @@ test.describe('Meditation: Eigene Audios', () => {
     const errors = await open(page, context);
     const card = page.locator('[data-audio-card]');
     await addAudio(page);
-    await card.locator('[data-audio-remove]').click();
+    await card.getByRole('button', { name: T('More for {name}', { name: 'Morgen Test' }) }).click();
+    await page.getByRole('menuitem', { name: new RegExp(T('Delete|item')) }).click();
     await expect(card.locator('[data-audio]')).toHaveCount(0);
     expect(await files(page)).toBe(1); // still there for the Undo
     await page.getByRole('button', { name: T('Undo') }).click();
     await expect(card.locator('[data-audio]')).toHaveText(['Morgen Test']);
     await expect(card.locator('[data-audio-start]')).toBeEnabled();
-    await card.locator('[data-audio-remove]').click();
+    await card.getByRole('button', { name: T('More for {name}', { name: 'Morgen Test' }) }).click();
+    await page.getByRole('menuitem', { name: new RegExp(T('Delete|item')) }).click();
     await page.clock.runFor(12_000);
     await expect.poll(() => files(page)).toBe(0);
     await expect(card.locator('[data-empty]')).toBeVisible();

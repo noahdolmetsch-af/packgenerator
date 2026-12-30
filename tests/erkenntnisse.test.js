@@ -179,7 +179,7 @@ describe('Zusammenhänge nützlicher', () => {
     expect(s.hrv[span[1]]).toBe(41);
     expect(s['act:sauna']).toBeTruthy();
     const ids = actPairs(s).map((p) => `${p.y}${p.lag}`);
-    expect(ids).toEqual(expect.arrayContaining(['sleepH1', 'rhr1', 'hrv1', 'battery0', 'battery1', 'mood0', 'mood1', 'sleepFelt1']));
+    expect(ids).toEqual(expect.arrayContaining(['sleepH1', 'rhr1', 'hrv1', 'battery0', 'battery1', 'mood0', 'mood1', 'sleepFelt1', 'recov1']));
     expect(actPairs({ 'act:meditation': {} }).some((p) => p.y === 'mood' && !p.lag)).toBe(false);
   });
 
@@ -193,7 +193,9 @@ describe('Zusammenhänge nützlicher', () => {
     expect(row).toMatchObject({ shown: true, lag: 1 });
     expect(row.hi.mean).toBeGreaterThan(row.lo.mean);
     const levers = leversOf(all);
-    expect(levers[0]).toMatchObject({ x: 'act:sauna', y: 'sleepH' });
+    // the night is also in the recovery note (Noah «2c» 29.12.2026): the same lever may stand with either, both are the night
+    expect(levers[0]).toMatchObject({ x: 'act:sauna' });
+    expect(['sleepH', 'recov']).toContain(levers[0].y);
     expect(levers[0].gain).toBeGreaterThan(0.5);
   });
 

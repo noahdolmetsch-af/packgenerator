@@ -70,10 +70,13 @@ export const USES = [
   { key: 'everyday', name: 'Everyday|use' },
   { key: 'all', name: 'All|use' },
 ];
+/** «Ski» (Impeccable Kleider 29.12.2026 F1): the switch of the wardrobe of a ski tour; offered there only. */
+export const SKI_USE = { key: 'ski', name: 'Ski|use' };
 export const EVERYDAY = 'everyday';
 /** Is Everyday the only area of this item? */
 export const everydayOnly = (item) => itemDomains(item).every((d) => d === EVERYDAY);
 export function inUse(item, use) {
+  if (use === 'ski') return itemDomains(item).includes('ski');
   if (use === 'velo') return inDomain(item, BIKEPACKING);
   if (use === EVERYDAY) return itemDomains(item).includes(EVERYDAY);
   return !everydayOnly(item);
@@ -89,6 +92,16 @@ const has = (w, list) => list.some((x) => w.includes(x));
  * never a helmet for a cap or a buff (Impeccable Kleider 29.12.2026 F3). An «Unterhelmkappe» is a cap under the helmet, not a helmet.
  */
 export const isHelmet = (item) => words(item?.name).trim().split(' ').some((w) => w === 'helmet' || w === 'helm' || (w.length > 4 && w.endsWith('helm')));
+
+/**
+ * Pieces that are worn on top of or beside another piece of the same zone and layer on purpose, so «Same task twice» (einzeln/material.js)
+ * never counts them: eyewear (glasses go on beside a buff or a cap) and warmers (Beinlinge, Armlinge, Knielinge go over bib shorts or
+ * a jersey). Impeccable Kleider 29.12.2026 F5.
+ */
+export const neverTwice = (item) => {
+  const w = words(item?.name);
+  return has(w, [' brille', 'brille ', ' glasses', ' goggle', ' sunglasses', 'beinling', 'armling', 'knielin', ' warmers', ' sleeves']);
+};
 
 /** The zone a name suggests (a wardrobe zone key) or null. */
 export function guessZone(name) {
@@ -156,13 +169,13 @@ export function barStyle(k) {
   const left = Math.min(x, 100 - y);
   return `left:${left}%;width:${y}%;background-size:${(10000 / y).toFixed(1)}% 100%;background-position:${y >= 100 ? 0 : ((left / (100 - y)) * 100).toFixed(1)}% 0`;
 }
-/** The frame of the trip's range { min, max } on the same scale (left and width in %). */
-export function markStyle(range) {
+/** The line of the trip's range { min, max } on the same scale (left and width in %); at least minPct wide so a short range stays visible. */
+export function markStyle(range, minPct = 3) {
   if (!range) return '';
   const lo = onScale(range.min, BAR_LO);
   const hi = onScale(range.max, BAR_HI);
   const x = ((lo - BAR_LO) / (BAR_HI - BAR_LO)) * 100;
-  const y = Math.max(3, ((hi - lo) / (BAR_HI - BAR_LO)) * 100);
+  const y = Math.min(100, Math.max(minPct, ((hi - lo) / (BAR_HI - BAR_LO)) * 100));
   return `left:${Math.min(x, 100 - y)}%;width:${y}%`;
 }
 const cmpDesc = (a, b) => (a === b ? 0 : a > b ? -1 : 1);

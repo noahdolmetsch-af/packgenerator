@@ -17,7 +17,7 @@
    */
   import HintCard from '../pageinfo/HintCard.svelte';
   import TipLine from '../pageinfo/TipLine.svelte';
-  import { Bike, Backpack, Clock3, CloudSun, UserRound, Briefcase, ChevronRight, ChevronDown, Plus, Minus, MoreHorizontal, Mountain, Layers, Weight, ArrowRight, Undo2, GripVertical, Wrench, Package, Tag } from '@lucide/svelte';
+  import { Bike, Backpack, Clock3, CloudSun, UserRound, Briefcase, ChevronRight, ChevronDown, Plus, Minus, MoreHorizontal, Camera, Mountain, Layers, Weight, ArrowRight, Undo2, GripVertical, Wrench, Package, Tag } from '@lucide/svelte';
   import Empty from '../ui/Empty.svelte';
   import PasstHier from '../ui/PasstHier.svelte';
   import { toolsOfTrip } from '../passthier.js';
@@ -69,7 +69,7 @@
   import { rainOf } from '../layers.js';
   import { inView } from '../ui/inview.js';
   import { away } from '../ui/away.js';
-  import { rainChance } from '../wardrobe.js';
+  import { rainChance, isClothing } from '../wardrobe.js';
   import { pastTrips } from '../hubs.js';
   import { localDay } from '../localday.js';
   import { mainStep, packedAll } from '../phase.js';
@@ -90,6 +90,8 @@
   import { askStarters } from './starteroffen.svelte.js';
   import { SETS_KEY } from '../sets.js';
   import { db } from '../db.js';
+  import { liveQuery } from 'dexie';
+  import { RACES_KEY, racesOf, isRaceTrip } from '../race/race.js';
   import BagShot from './BagShot.svelte'; // K1 «Taschen-Fotos»: one photo per bag
   import { weighedOf } from './bagweigh.js';
   import BagWeigh from './BagWeigh.svelte'; // K3 «Wiegen am Starttag»: the packed bag on the scale
@@ -322,6 +324,9 @@
   // the route with map and height profile, the bike with its bags, the weather at the campsites (left);
   // the weight, the stages, the learnings (right). An event starts with «Bis zum Start» and its weather.
   const ev = $derived(bikeTrip && isEvent(trip));
+  // a race is also a trip with an entry in «races» (La Gloria has no `event`): it has its date, «Best day» and «Take as the start day» never apply (La-Gloria-Klicktest 29.12.2026, B1)
+  const racesQ = liveQuery(() => db.settings.get(RACES_KEY));
+  const isRace = $derived(bikeTrip && isRaceTrip(trip, racesOf($racesQ?.value)));
   const showRoute = $derived(bikeTrip || !!trip.route);
   const camps = $derived(!over && hasStages(trip) && trip.route?.line?.length > 1);
   const planTop = $derived(showRoute || (bikeTrip && bike) || hasStages(trip) || ev);
@@ -553,7 +558,7 @@
     <div class="tp-grid2">
       <div class="left">
         <!-- Tourenplanung (Noah 30.11.2026 «3a»): 2 Time and weather: the best day of the week with one tap to take it -->
-        {#if bikeTrip && !fixed && !over}<BesterTag {trip} {place} onpick={edit?.day ?? null} />{/if}
+        {#if bikeTrip && !fixed && !over && !ev && !isRace}<BesterTag {trip} {place} onpick={edit?.day ?? null} />{/if}
         <!-- Noah: the conditions as four fields; a tap changes them. A template is one way to start, not a must. -->
         <section class="tp-card cond" aria-label={t('Trip conditions')}>
           <div class="cgrid" class:odd={oneDay && !routeText} class:three={oneDay && !!routeText}>
@@ -619,6 +624,8 @@
           <h2>{t('Packing list')}</h2>
           <div class="list-toolbar">
             <label class="group-control"><select aria-label={t('Group packing list')} bind:value={grouping} onchange={(e) => keepChoice({ view: e.currentTarget.value })} data-pack-view><option value="steps">{t('Steps')}</option><option value="bags">{t('By bags')}</option><option value="category">{t('By category')}</option></select><ChevronDown size={16} aria-hidden="true" /></label>
+            <!-- «Packliste per Foto verbessern» F3 (Noah 29.12.2026): the photo tool is visible where the list is, as long as something is still open -->
+            {#if !fixed && trip.entries.some((e) => !e.packed)}<a class="tp-link photo-chip" href={`#/me/tools/packphoto?trip=${encodeURIComponent(trip.id)}`} data-pack-photo-chip><Camera size={20} aria-hidden="true" />{t('Tick off by photo')}</a>{/if}
             {#if !fixed}<button class="tp-link add-mat" onclick={() => show('add')} data-add-mat><Plus size={20} aria-hidden="true" />{t('Add material')}</button>{/if}
             <!-- v0.27.0 (Noah 1a): Undo is announced when it appears (a live region). -->
             <span class="undo-live" role="status" aria-live="polite">{#if canUndo}<button class="tp-link undo" onclick={actions.undo}><Undo2 size={20} aria-hidden="true" />{t('Undo')}</button>{/if}</span>
@@ -730,6 +737,8 @@
                           <div class="amount" role="group" aria-label={t('Amount for {name}', { name })}><button aria-label={t('One less {name}', { name })} disabled={qty <= 1} onclick={() => actions.qty(entry.itemId, qty - 1)}><Minus size={16} /></button><span>{qty}</span><button aria-label={t('One more {name}', { name })} disabled={qty >= 20} onclick={() => actions.qty(entry.itemId, qty + 1)}><Plus size={16} /></button></div>
                           <label>{t('Move to')}<select class="sel" aria-label={t('Move {name} to', { name })} value={entry.slot} onchange={(e) => actions.move(entry.itemId, e.currentTarget.value)}>{#each targets as tg}<option value={tg.key}>{trip.purpose?.[tg.key] || t(tg.zone.name)}</option>{/each}{#if !targets.some(t => t.key === entry.slot)}<option value={entry.slot}>{entry.slot}</option>{/if}</select></label>
                           <button class="text-button" onclick={() => { actions.remove(entry.itemId); itemMenu = null; }}>{t('Take out')}</button>
+                          <!-- Impeccable Kleider 29.12.2026 F6: a piece of clothing in a bag swaps here as it does under «On me» -->
+                          {#if isClothing(item)}<button class="text-button" data-row-swap={entry.itemId} onclick={() => { swapping = { entry, item }; itemMenu = null; }}>{t('Swap {name}', { name })}</button>{/if}
                           <!-- v0.27.0 (Noah 1a, PF02): the alternative stays reachable after the automatic apply. -->
                           {#each why?.alts ?? [] as alt (alt)}<button class="text-button" onclick={() => { actions.swap(why.slot, entry.itemId, alt); itemMenu = null; note = t('{old} swapped for {new}. Undo is at the top of the list.', { old: name, new: nameOf(itemsById[alt]) }); }}>{t('Swap for {name}', { name: nameOf(itemsById[alt]) })}</button>{/each}
                           {#if item?.note && !why?.note}<p>{item.note}</p>{/if}

@@ -1,4 +1,5 @@
 <script>
+  import { shortPlace } from '../lib/wetter/ort.js';
   /**
    * «Neue Gemeinden» (Noah 27.11.2026 «1a 2b 3a 4a 5a», Paket 2), Touren › Träume › Neue Gemeinden (#/trips/gemeinden).
    * Goal: every municipality of Switzerland. This page ranks the tours of the suggestions (the 470 stages of «Mountainbikeland Schweiz» and the day
@@ -143,7 +144,7 @@
   {:else if goal && !goal.left}
     <Empty icon={Target} text={t('You have been in every municipality. Nothing is left to tick off.')} action={{ label: t('New ground'), href: '#/neuland' }} />
   {:else}
-    <GemeindeRunde items={col.items} visited={col.visited} home={roundFrom} fromName={home ? String(home.name || '').split(',')[0].trim() || t('home|round') : null} sportKey={sport} windowKey={roundWin} />
+    <GemeindeRunde items={col.items} visited={col.visited} home={roundFrom} fromName={home ? shortPlace(home.name) || t('home|round') : null} sportKey={sport} windowKey={roundWin} />
     {#if sport === 'mtb'}
       {#if !ranked.length}
         <Empty icon={MapPin} text={win ? t('No tour in this time window brings a new municipality.') : t('No tour brings a new municipality.')} action={win ? { label: t('Any|tour'), onclick: () => setWin(null) } : { label: t('White spots nearby'), href: '#/trips/dreams?spots=1' }} />
@@ -163,7 +164,7 @@
                   <span class="why" data-ng-trip><TrainFront size={14} aria-hidden="true" />{t('Journey about {out} there', { out: minText(r.trip.out) })} {r.trip.back === r.trip.out ? t('and the same back') : t('and {back} back', { back: minText(r.trip.back) })}{#if !(r.tour.days > 1)}{' · '}{t('whole day about {h}', { h: hoursText(dayHours(r.hours, r.trip)) })}{/if} ({t('a rough guess')})</span>
                 {/if}
               </a>
-              <TourFahrplan tour={r.tour} home={roundFrom} fromName={home ? String(home.name || '').split(',')[0].trim() || null : null} />
+              <TourFahrplan tour={r.tour} home={roundFrom} fromName={home ? shortPlace(home.name) || null : null} />
             </li>
           {/each}
         </ul>

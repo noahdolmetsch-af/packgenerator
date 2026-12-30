@@ -28,6 +28,8 @@ export const ITEM_PLACES = [
   { name: 'Collections of the kept tours', file: 'src/lib/vorschlaege/Sammlungen.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   // Saved searches of the tour suggestions (Noah «fortfahren» 18.12.2026): every search chip has the menu (rename, replace by the filters now, delete with Undo)
   { name: 'Saved searches of the tour suggestions', file: 'src/lib/vorschlaege/Suchen.svelte', marker: 'ItemMenu', verbs: ['rename', 'replace', 'remove'] },
+  // «Träume und Wünsche» (Noah «alle Funde» 29.12.2026): every row of the three words has the menu (change, delete with Undo; a wish is changed in Material); the page also makes new ones
+  { name: 'Dreams, wishes and ideas (the page Dreams and wishes)', file: 'src/pages/Wuensche.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   // Favoriten (Noah «1-5a» 06.12.2026): one list; every row has the one menu, the page holds the list
   { name: 'Favourites list (rows with the menu)', file: 'src/lib/quick/FavList.svelte', marker: 'ItemMenu', verbs: ['rename', 'move', 'remove'] },
   { name: 'Favourites: starred places (read only)', file: 'src/lib/quick/FavOrte.svelte', marker: 'ItemMenu', verbs: ['remove'] },
@@ -63,6 +65,8 @@ export const ITEM_PLACES = [
   { name: 'Cards of the summit book album', file: 'src/pages/flow/Gipfelbuch.svelte', marker: 'AlbumKarte', verbs: ['rename', 'remove'] },
   { name: 'One card of the summit book album', file: 'src/lib/flow/AlbumKarte.svelte', marker: 'ItemMenu', verbs: [] },
   { name: 'Pages of the collections (summit book album)', file: 'src/lib/flow/AlbumSeite.svelte', marker: 'AlbumKarte', verbs: [] },
+  // «Fragen ohne Antwort» auf der Seite Fragen (Noah «alle Ideen 1-9» 29.12.2026, Idee 8): every question the app could not answer has the menu (Delete is gone at once with Undo)
+  { name: 'Questions without an answer (page Questions)', file: 'src/lib/assistent/OffeneFragen.svelte', marker: 'ItemMenu', verbs: ['remove'] },
   // «Nicht gemacht» (Noah 23.12.2026 «1d 2a 3a 4a»): the ⋯ of everything that counts as done has the verb `notdone` (flow/nichtgemacht.js, trip/nichtgefahren.js)
   { name: 'Ticks in the tick history (list and «Where does the number come from?»)', file: 'src/lib/flow/HakenZeile.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
   { name: 'Page «Done» of one tick', file: 'src/pages/flow/Geschafft.svelte', marker: 'ItemMenu', verbs: ['notdone'] },
