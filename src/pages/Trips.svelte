@@ -42,6 +42,7 @@
   import HintCard from '../lib/pageinfo/HintCard.svelte';
   import AllHere from '../lib/ui/AllHere.svelte';
   import LinkRow from '../lib/ui/LinkRow.svelte';
+  import { sayHere } from '../lib/pageinfo/here.svelte.js';
   import { racesQuery } from '../lib/race/store.js';
   import { raceTrips } from '../lib/race/race.js';
   import PlanNext from '../lib/touren/PlanNext.svelte'; // «Eine Liste» (Noah «4a» 07.12.2026): the main button of a planned trip says its next step
@@ -138,6 +139,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   // Gesamttest 20.10.2026 B3: sub 'rides' is the tab «Fahrten» (#/trips/rides), the Strava activities on their own
   let { sub = '' } = $props();
   const onRides = $derived(sub === 'rides');
+  // the two lines that stood above the list now sit in the «?» window (Gut zu wissen), where this page says what it holds
+  $effect(() => (onRides ? sayHere({ more: t('This is everything Strava recorded, each ride with all its values: tap one for its laps, splits per km and segment times. Your trips with a packing list are under Trips.') }) : undefined));
   const tripsQ = liveQuery(() => db.trips.toArray());
   // Paket H «3a und b»: the trips as an editable table, remembered on this device
   let tableOn = $state(savedView('trips') === 'table');
@@ -567,9 +570,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
     <div>
       {#if onRides}
         <!-- Gesamttest 20.10.2026 B3: the tab «Fahrten» says what it holds and where the trips with a packing list are -->
-        <h1 class="title"><AreaTile place="trips" />{t('Weekly rides|tab')}</h1>
-        <p class="cnt" data-rides-intro>{t('Everything you recorded with Strava. Your trips with a packing list are under Overview.')}</p>
-        <p class="cnt" data-rides-page>{t('Every ride with all its values: tap one for its laps, splits per km and segment times.')}</p>
+        <!-- «Strava-Fahrten» (Noah 29.12.2026 «alle befunde lösen», impeccable F1/F5/F8): no text above the list; what the page holds stands in the «?» window -->
+        <h1 class="title"><AreaTile place="trips" />{t('Strava rides|tab')}</h1>
       {:else}
       <h1 class="title"><AreaTile place="trips" />{t('Trips|place')}</h1>
       <!-- 0.161.0 B1 (Noah 2a): completed and rated count the chosen period, as the chips, and say which -->
@@ -591,7 +593,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       {#if !onRides}<button type="button" class="btn btn-link racelink" data-to-routen onclick={() => (routeFinden = true)}><Route size={16} aria-hidden="true" />{t('Find a route')} ›</button>{/if}
       {#if !onRides}<button type="button" class="btn btn-link racelink" data-to-komoot onclick={() => window.open(komootFindUrl(), '_blank', 'noopener')}><ExternalLink size={16} aria-hidden="true" />{t('Tour from komoot')}</button>{/if}
       <!-- «Touren: laufende Tour zuerst» (Noah «1-5a» 24.11.2026, impeccable F2): «Upload ride» is a quiet link under «Planned» once there are trips -->
-      {#if onRides || view?.empty}<Btn icon={Upload} label={t('Upload ride')} href="#/debrief/ride" />{/if}
+      {#if onRides}<Btn kind="quiet" icon={Upload} label={t('Upload ride')} href="#/debrief/ride" data-rides-upload />{:else if view?.empty}<Btn icon={Upload} label={t('Upload ride')} href="#/debrief/ride" />{/if}
     </LinkRow>
   </header>
   <!-- the band of the running trip («On the way · day n of m», or «Packing mode») comes first, right under the title -->
