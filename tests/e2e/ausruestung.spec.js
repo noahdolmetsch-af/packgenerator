@@ -68,7 +68,10 @@ test('Ausrüstung: from Material to the page, care due with Erledigt, the row on
   const care = sheet.locator('[data-mg-care]');
   await expect(care).toHaveCount(2);
   await expect(care.first().locator('input').first()).toHaveValue('Wax the base');
+  // the ski wax comes as metres climbed (one counting place, Noah «4a» 29.12.2026); this test counts uses, so set that unit
+  await expect(care.first().locator('select.unit')).toHaveValue('hm');
   await care.first().locator('input.every').fill('3');
+  await care.first().locator('select.unit').selectOption('uses');
   await sheet.locator('[data-mg-save]').click();
   await expect(sheet).toBeHidden();
 
