@@ -138,6 +138,29 @@ export function recoveryParts(table, today, felt = null, { span = false } = {}) 
 }
 
 /**
+ * «Erholungsnote aus der Uhr» (Noah «2c» 29.12.2026, Idee 4 der Analysen-Liste, `docs/decisions/erholungsnote.md`): ONE value per day, 0–100,
+ * from the three values of the watch only (resting pulse, HRV, the night's sleep) against your own 12 months. It is the recovery part of the
+ * readiness above (the same `recoveryParts`, no second rule): 60 = resting pulse and HRV as usual for you and 7 h 30 of sleep, higher = better recovered. No form, no answers of «Wi gaht's?»,
+ * so it exists on every day the watch delivered two of the three (about 90 of the last 90 days where answers exist on 43). The day is the day
+ * you woke (the night before it), like the Fitbit night. null with fewer than two values. Observation only.
+ */
+export const NOTE_KEYS = ['rhr', 'hrv', 'sleep'];
+export function recoveryNote(table, day) {
+  const parts = recoveryParts(table, day).filter((p) => NOTE_KEYS.includes(p.key));
+  if (parts.length < 2) return null;
+  return { note: Math.round(clamp(60 + parts.reduce((s, p) => s + p.points, 0), 0, 100)), parts };
+}
+/** The note of each of the days (list of 'YYYY-MM-DD'): { day: note }, only the days that have one. */
+export function noteSeries(table, days = []) {
+  const out = {};
+  for (const d of days) {
+    const n = recoveryNote(table, d);
+    if (n) out[d] = n.note;
+  }
+  return out;
+}
+
+/**
  * The readiness of today: { score 0–100, level 'rest'|'easy'|'normal'|'hard', form, fit, fat, parts,
  * reason (the part that moved the score most), ramp (fitness up per week) } or null without any data.
  */
