@@ -109,3 +109,24 @@ test('Tuer: ein Hebel, der schon vor einer Woche da war, traegt kein Neu', async
   await expect(page.locator('[data-weiss-door-neu]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+// «Lern-Journal» (Noah «5c» 29.12.2026, Idee 9): 70 Tage Antworten: der Hebel zeigte sich schon vor 30 Tagen, vor 60 noch nicht
+// (zu wenig Tage), also «seit mindestens einem Monat»; «Teste es 14 Tage» startet den Test, der danach laeuft
+test('Journal: ein Hebel sagt, wie lange er haelt, und der Test startet', async ({ page, context }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page, context);
+  await seed(page, 'healthDays', health());
+  await seed(page, 'abAnswers', stimmung(70));
+  await seed(page, 'settings', [{ key: 'outdoor', value: challenge(70) }]);
+  await page.goto('./#/me/weiss');
+  const line = page.locator('[data-weiss-line="lever.outdoor"]');
+  await expect(line).toBeVisible();
+  await expect(line.locator('[data-weiss-hold]')).toHaveAttribute('data-weiss-hold', '30');
+  await expect(line.locator('[data-weiss-hold]')).toContainText('mindestens einem Monat');
+  await line.locator('[data-try-start]').click();
+  await expect(line.locator('[data-try-running]')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('[data-weiss-line="lever.outdoor"] [data-try-running]')).toBeVisible();
+  expect(errors).toEqual([]);
+});

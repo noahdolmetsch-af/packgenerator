@@ -11,9 +11,12 @@
   import { createWeiss } from './lernen.svelte.js';
   import WohinAntworten from '../antworten/WohinAntworten.svelte';
   import Empty from '../ui/Empty.svelte';
+  import HebelTest from './HebelTest.svelte';
+  import { leverLine } from '../erkenntnisse/words.js';
+  import { num } from '../i18n.svelte.js';
 
   // the lines come from the one place `lernen.svelte.js`; the door on Auswerten › Stand reads the same (Noah «1a» 29.12.2026, Idee 3)
-  const w = createWeiss();
+  const w = createWeiss({ journal: true });
   const lines = $derived(w.lines);
   const answers = $derived(w.answers);
   const wrong = $derived(w.wrong);
@@ -33,15 +36,34 @@
             <li data-weiss-line={l.id}>
               <p class="tx">{l.text}{#if w.neu.has(l.id)}{' '}<span class="neu" data-weiss-neu>{t('New this week|weiss')}</span>{/if}</p>
               <p class="src">{l.source}</p>
+              {#if l.group === 'levers'}
+                {@const held = w.holdOf(l.id)}
+                {#if held != null && held >= 0}<p class="src" data-weiss-hold={held}>{held >= 90 ? t('Has shown for at least 3 months.') : held >= 60 ? t('Has shown for at least 2 months.') : held >= 30 ? t('Has shown for at least a month.') : t('Shows only since the last weeks.')}</p>{/if}
+              {/if}
               <div class="ans" role="group" aria-label={t('Does this fit?')}>
                 <button type="button" class="btn sm" class:on={answers[l.id]?.a === 'yes'} aria-pressed={answers[l.id]?.a === 'yes'} onclick={() => answer(l.id, answers[l.id]?.a === 'yes' ? null : 'yes')} data-weiss-yes><Check size={14} aria-hidden="true" /> {t('Fits|weiss')}</button>
                 <button type="button" class="btn sm" onclick={() => answer(l.id, 'no')} data-weiss-no><X size={14} aria-hidden="true" /> {t('Does not fit')}</button>
               </div>
+              {#if l.group === 'levers' && l.lever}<HebelTest x={l.lever} />{/if}
             </li>
           {/each}
         </ul>
       </section>
     {/each}
+    {#if w.gone.length}
+      <section class="card pad grp" aria-labelledby="wg-gone" data-weiss-gone>
+        <h2 id="wg-gone" class="wh">{t('Seen before, not visible today')}</h2>
+        <p class="src">{t('These went with your better days earlier. The days since then no longer show them.')}</p>
+        <ul>
+          {#each w.gone as g (g.id)}
+            <li data-weiss-gone-line={g.id}>
+              <p class="tx">{leverLine(t, (x) => num(x), () => '', g.row)}</p>
+              <p class="src">{t('Still visible {n} days ago, not today.', { n: g.ago })}</p>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
     {#if wrong.length}
       <section class="card pad grp wrong" aria-labelledby="wg-no" data-weiss-wrong>
         <h2 id="wg-no" class="wh">{t('You said this does not fit')}</h2>

@@ -7,6 +7,7 @@ import { createDb } from '../src/lib/db.js';
 import { addDays } from '../src/lib/health.js';
 import { GROUPS, usualLines, leverLines, fuerHeuteLines, allLines, newLeverIds, doorLines } from '../src/lib/weiss/weiss.js';
 import { leversOf, leverId } from '../src/lib/erkenntnisse.js';
+import { journalOf, holdDays, goneLevers, CHECKS } from '../src/lib/weiss/journal.js';
 import { readRueck, setRueck, countRueck, rejectedIds } from '../src/lib/weiss/rueckmeldung.js';
 
 const TODAY = '2026-12-05';
@@ -150,5 +151,29 @@ describe('doorLines', () => {
   it('without lines the door has none', () => {
     expect(doorLines([], new Set())).toEqual([]);
     expect(doorLines([mk('usual.hrv', 'usual')])).toEqual([]);
+  });
+});
+
+// «Lern-Journal» (Noah «5c» 29.12.2026, Idee 9): wie lange ein Hebel haelt und welche verschwunden sind
+describe('journal', () => {
+  const mk = (ids) => new Map(ids.map((id) => [id, { id, x: id.replace('lever.', '') }]));
+  const journal = (...sets) => CHECKS.map((ago, i) => ({ ago, day: String(ago), levers: mk(sets[i] ?? []) }));
+  it('holdDays: how far back it showed at every check, -1 when not now', () => {
+    const j = journal(['lever.a', 'lever.b', 'lever.c'], ['lever.a', 'lever.b'], ['lever.a'], ['lever.a', 'lever.b']);
+    expect(holdDays(j, 'lever.a')).toBe(90);
+    expect(holdDays(j, 'lever.b')).toBe(30); // missing at 60: the chain breaks
+    expect(holdDays(j, 'lever.c')).toBe(0);
+    expect(holdDays(j, 'lever.z')).toBe(-1);
+  });
+  it('goneLevers: seen before, not now; the newest check counts; «Stimmt nicht» ones are left out', () => {
+    const j = journal(['lever.a'], ['lever.b'], ['lever.b', 'lever.c'], ['lever.d']);
+    expect(goneLevers(j).map((g) => [g.id, g.ago])).toEqual([['lever.b', 30], ['lever.c', 60], ['lever.d', 90]]);
+    expect(goneLevers(j, new Set(['lever.c'])).map((g) => g.id)).toEqual(['lever.b', 'lever.d']);
+  });
+  it('journalOf: four checks, newest first, 0/30/60/90 days back', () => {
+    const j = journalOf({}, TODAY);
+    expect(j.map((c) => c.ago)).toEqual([0, 30, 60, 90]);
+    expect(j[1].day).toBe(addDays(TODAY, -30));
+    expect(j.every((c) => c.levers.size === 0)).toBe(true);
   });
 });
