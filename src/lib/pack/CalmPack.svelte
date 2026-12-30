@@ -90,6 +90,8 @@
   import { askStarters } from './starteroffen.svelte.js';
   import { SETS_KEY } from '../sets.js';
   import { db } from '../db.js';
+  import { liveQuery } from 'dexie';
+  import { RACES_KEY, racesOf, isRaceTrip } from '../race/race.js';
   import BagShot from './BagShot.svelte'; // K1 «Taschen-Fotos»: one photo per bag
   import { weighedOf } from './bagweigh.js';
   import BagWeigh from './BagWeigh.svelte'; // K3 «Wiegen am Starttag»: the packed bag on the scale
@@ -323,6 +325,9 @@
   // the route with map and height profile, the bike with its bags, the weather at the campsites (left);
   // the weight, the stages, the learnings (right). An event starts with «Bis zum Start» and its weather.
   const ev = $derived(bikeTrip && isEvent(trip));
+  // a race is also a trip with an entry in «races» (La Gloria has no `event`): it has its date, «Best day» and «Take as the start day» never apply (La-Gloria-Klicktest 29.12.2026, B1)
+  const racesQ = liveQuery(() => db.settings.get(RACES_KEY));
+  const isRace = $derived(bikeTrip && isRaceTrip(trip, racesOf($racesQ?.value)));
   const showRoute = $derived(bikeTrip || !!trip.route);
   const camps = $derived(!over && hasStages(trip) && trip.route?.line?.length > 1);
   const planTop = $derived(showRoute || (bikeTrip && bike) || hasStages(trip) || ev);
@@ -555,7 +560,7 @@
     <div class="tp-grid2">
       <div class="left">
         <!-- Tourenplanung (Noah 30.11.2026 «3a»): 2 Time and weather: the best day of the week with one tap to take it -->
-        {#if bikeTrip && !fixed && !over && !ev}<BesterTag {trip} {place} onpick={edit?.day ?? null} />{/if}
+        {#if bikeTrip && !fixed && !over && !ev && !isRace}<BesterTag {trip} {place} onpick={edit?.day ?? null} />{/if}
         <!-- Noah: the conditions as four fields; a tap changes them. A template is one way to start, not a must. -->
         <section class="tp-card cond" aria-label={t('Trip conditions')}>
           <div class="cgrid" class:odd={oneDay && !routeText} class:three={oneDay && !!routeText}>

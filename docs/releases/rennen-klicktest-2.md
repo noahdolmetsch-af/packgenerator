@@ -6,6 +6,8 @@
 - Auf der Tour-Seite eines Rennens fährt das Wetter ab der Startzeit des Plans («Start am Morgen» der Strategie, 06:00), nicht mehr ab 08:00 («Wetter pro Fahrtag») oder 09:00 («Wetter entlang der Route»). Die Zeile «Bester Start für … h» entfällt bei Rennen: ein Rennen hat seinen Start.
 - Das Licht eines Tages über 16 Stunden wird nicht mehr gezählt («Dunkel auf dieser Tour 13 h 30, Licht reicht nicht»). Die Grenze ist dieselbe wie bei Essen und Trinken (`MAX_DAY_H` in `src/lib/energie.js`).
 
+- Nachgebessert aus Paket 1: La Gloria zählt für die App als Rennen über die Rennen-Liste (kein `event` an der Tour). Darum fehlten bei ihr «Als Starttag übernehmen» und der Link «Ziel öffnen» noch nicht. Jetzt gilt überall `isRaceTrip` (Tour, `event`, Set «Rennen» oder Eintrag in der Rennen-Liste).
+
 ## Was fällt weg oder rutscht tiefer
 - Bei Rennen die Zeile «Bester Start für … h Fahrt» (fällt weg).
 
