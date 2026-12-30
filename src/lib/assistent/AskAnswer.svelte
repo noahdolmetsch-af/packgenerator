@@ -20,6 +20,7 @@
   import { answerFor } from './answers.js';
   import { asksZahlen, loadZahlen } from './zahlenfragen.js';
   import { asksSport, loadSport } from './sportfragen.js';
+  import { asksMuster } from './musterfragen.js';
   import { wearRows } from '../wear.js';
   import { zones } from '../strava/zones.svelte.js';
   import { readAloud, stopReading, speechLang, voiceApi } from '../speak.js';
@@ -42,7 +43,7 @@
   // «Frag die App: Sportart und Zeitraum» (Noah «jetzt» 14.12.2026): the units and body values, read once, only for a question about numbers
   let sport = $state(null);
   $effect(() => {
-    if (!sport && asksSport(q)) loadSport(db, today).then((z) => (sport = z)).catch(() => {});
+    if (!sport && (asksSport(q) || asksMuster(q))) loadSport(db, today).then((z) => (sport = z)).catch(() => {});
   });
   const answer = $derived($src && q.trim().length >= 3 ? answerFor(q, { ...$src, bounds: zones.bounds, zahlen, sport }) : null);
   const spoken = $derived(answer ? [answer.title, ...answer.lines].filter(Boolean).join('. ') : '');
@@ -88,7 +89,7 @@
     <p class="aa-from"><MessageCircle size={14} aria-hidden="true" />{t('The app answers, from your data')}</p>
     <p class="aa-t">{answer.title}</p>
     {#each answer.lines as l, i (i)}<p class="aa-l">{l}</p>{/each}
-    {#if answer.rows?.length}<ol class="aa-rows">{#each answer.rows as r (r.href)}<li><a href={r.href} onclick={() => onlink()} data-aa-row>{r.text}</a></li>{/each}</ol>{/if}
+    {#if answer.rows?.length}<ol class="aa-rows">{#each answer.rows as r (r.text)}<li><a href={r.href} onclick={() => onlink()} data-aa-row>{r.text}</a></li>{/each}</ol>{/if}
     {#if answer.link}
       <a class="aa-go" href={answer.link.href ?? '#/pack'} onclick={open}>{answer.link.label}<ChevronRight size={16} aria-hidden="true" /></a>
     {/if}

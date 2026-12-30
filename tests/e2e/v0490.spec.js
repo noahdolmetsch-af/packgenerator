@@ -20,7 +20,8 @@ const shot = async (page, info, name) => {
   mkdirSync(SHOTS, { recursive: true });
   await page.screenshot({ path: `${SHOTS}/${name}-${info.project.name}.png`, fullPage: true });
 };
-const noSideways = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+// expect.poll: after setViewportSize the page needs a moment to lay out again (once CI read 384 at 320 px, 30.12.2026); the limit stays the same
+const noSideways = async (page) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 
 async function start(page, context, info) {
   mkdirSync(info.project.outputDir, { recursive: true });

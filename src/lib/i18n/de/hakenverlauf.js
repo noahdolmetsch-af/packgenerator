@@ -12,4 +12,12 @@ export default {
   '{name}: {n} days with a tick': '{name}: {n} Tage mit Haken',
   'No tick in this period: {names}': 'Ohne Haken in diesem Zeitraum: {names}',
   'No tick in this period yet. Tick something on Heute, and this grid fills itself.': 'In diesem Zeitraum gibt es noch keinen Haken. Hake auf Heute etwas ab, dann füllt sich diese Tabelle von selbst.',
+  // «Alle Funde» 29.12.2026 (Impeccable-Test Wochenblick › Haken-Verlauf)
+  '{name}: show the ticks of a day. Arrow keys move between the days.': '{name}: Haken eines Tages zeigen. Mit den Pfeiltasten wechselst du zwischen den Tagen.',
+  'Darker means more days with a tick in that week. The number on the right counts days.': 'Dunkler heisst: mehr Tage mit Haken in dieser Woche. Die Zahl rechts zählt Tage.',
+  'A tour on this day counts for it.': 'Eine Tour an diesem Tag zählt dafür.',
+  '{n} tour days count for it.': '{n} Tourtage zählen dafür.',
+  'No tick on this day.': 'An diesem Tag gibt es keinen Haken.',
+  'Self-test of {day}: all agree.': 'Selbsttest vom {day}: alles stimmt.',
+  'Check again|st': 'Nochmal prüfen',
 };

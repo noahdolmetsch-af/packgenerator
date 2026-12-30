@@ -47,6 +47,7 @@ export function usualLines(table, today, t, num = (n) => String(n)) {
 export function leverLines(levers, t, v, ownName = () => '') {
   return (levers ?? []).map((x) => ({
     id: leverId(x),
+    lever: x, // the row (Lern-Journal: the try for it and how long it holds)
     group: 'levers',
     text: leverLine(t, v, ownName, x),
     source: t('From {n} days of your answers, Fitbit, Strava and outdoor minutes. Only what goes together, never a cause.', { n: x.n }),
@@ -83,6 +84,24 @@ export function fuerHeuteLines(mut, passt, today, t) {
     });
   }
   return out;
+}
+
+/**
+ * «Neu diese Woche»: the lever lines (ids `lever.<x>`) whose pair is new today, i.e. shown now but not a week ago. `freshIds` are the pair ids
+ * from `newThisWeek` (erkenntnisse/muster.js, the same rule as the card on «Zusammenhänge»), null while the data is not there.
+ */
+export function newLeverIds(levers, freshIds) {
+  if (!freshIds) return new Set();
+  return new Set((levers ?? []).filter((x) => freshIds.has(x.id)).map((x) => leverId(x)));
+}
+
+/**
+ * The door on Auswerten › Stand (Idee 3): the lines worth a glance, at most `max`. «Your usual» is left out because the card «Your normal»
+ * stands right under the door; what is new comes first, then the order of the page (levers, rides, enjoyment, «For today»).
+ */
+export function doorLines(lines, neu = new Set(), max = 5) {
+  const rest = (lines ?? []).filter((l) => l.group !== 'usual');
+  return [...rest.filter((l) => neu.has(l.id)), ...rest.filter((l) => !neu.has(l.id))].slice(0, max);
 }
 
 /** All lines in the order of GROUPS; a group without lines is not in the result. */

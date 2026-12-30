@@ -1,7 +1,7 @@
 // «Geschafft» (Noah 19.11.2026 «1-5a», Thread «Training erfassen vereinfachen», T1): die Seite nach dem Abhaken
 export default {
-  'Done|page': 'Geschafft',
-  'Done page: {name}': 'Geschafft: {name}',
+  'Done|page': 'Abgehakt',
+  'Done page: {name}': 'Abgehakt: {name}',
   'ticked by you': 'von dir abgehakt',
   'from Strava|done': 'von Strava',
   'with the stopwatch': 'mit der Stoppuhr',
@@ -46,7 +46,7 @@ export default {
   'Both are optional. Tap a chosen one again to take it back. Your own length goes in the field.': 'Beides ist freiwillig. Tippe auf eine gewählte Antwort noch einmal, dann ist sie wieder weg. Eine eigene Dauer schreibst du ins Feld.',
 
   // der Funktionskatalog (features.js), «So geht's» und das Handbuch
-  'Done page': 'Geschafft',
+  'Done page': 'Abgehakt',
   'After you tick something, this page shows what you did, how often this week, the week in hours and days, the weekly goals still open and, with Strava numbers, the last time next to it. On Active a tap on a tile ticks and opens it; duration and feeling are optional chips. It only counts and looks; one tap takes the tick back.': 'Nach dem Abhaken zeigt diese Seite, was du gemacht hast, das wievielte Mal diese Woche, die Woche in Stunden und Tagen, die offenen Wochenziele und mit Strava-Zahlen das letzte Mal daneben. Auf «Heute abhaken» hakt ein Tipp auf eine Kachel ab und öffnet sie; Dauer und Gefühl sind freiwillige Chips. Sie zählt und schaut nur; ein Tipp nimmt das Abhaken zurück.',
   'Tap a tile on Active: it ticks and this page opens.': 'Tippe auf «Heute abhaken» auf eine Kachel: sie hakt ab und diese Seite öffnet sich.',
   'Choose the duration and how it was, if you like; both are optional.': 'Wähle die Dauer und wie es war, wenn du magst; beides ist freiwillig.',

@@ -13,7 +13,7 @@
  * Texts are English keys for t(); German in i18n/de/einzeln.js.
  */
 import { kindsOf, addKind } from '../ruhig/kinds.js';
-import { zoneGroup, layerKey, rainProof } from '../wardrobe.js';
+import { zoneGroup, layerKey, rainProof, neverTwice } from '../wardrobe.js';
 
 /* ---------- 19 Warum Favorit? ---------- */
 
@@ -76,8 +76,9 @@ export function twiceOf(trip, items = []) {
     seen.add(i.id);
     const zone = zoneGroup(i.zone);
     const layer = layerKey(i.layer);
-    if (!zone || !layer) continue;
-    const key = `${zone}|${layer}|${rainProof(i) ? 'rain' : 'dry'}|${band(i)}`;
+    if (!zone || !layer || neverTwice(i)) continue;
+    // a piece for the bike and a piece for off the bike (the socks for the hut) do the same task never at the same moment
+    const key = `${zone}|${layer}|${rainProof(i) ? 'rain' : 'dry'}|${band(i)}|${i.category === 'offbike' ? 'off' : 'on'}`;
     if (!groups.has(key)) groups.set(key, { key, zone, layer, items: [] });
     groups.get(key).items.push(i);
   }
