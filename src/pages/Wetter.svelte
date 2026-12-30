@@ -12,7 +12,7 @@
    * - Meine Webcams (extra 7): add, rename, order with arrows and drag, delete with Undo; on this device only.
    */
   import { liveQuery } from 'dexie';
-  import { CloudRain, Wind, TriangleAlert, Train, Sun, ExternalLink, Search, X, Plus, Camera, Mountain, Snowflake, CalendarDays, Target, Moon, Waves, Copy, ChevronRight } from '@lucide/svelte';
+  import { CloudRain, CloudSun, Wind, TriangleAlert, Train, Sun, ExternalLink, Search, X, Plus, Camera, Mountain, Snowflake, CalendarDays, Target, Moon, Waves, Copy, ChevronRight } from '@lucide/svelte';
   import WindVane from '../lib/wetter/WindVane.svelte'; // «Windfahne beim Wetter» (Paket D, Idee 15)
   import PageHead from '../lib/ui/PageHead.svelte';
   import { db } from '../lib/db.js';
@@ -39,7 +39,7 @@
   import { windowFacts, windowText } from '../lib/wetter/teilen.js'; // Wetter-Ausbau H: the best window as a text for the group
   import { shortPlace } from '../lib/wetter/ort.js';
   import { loadRain15 } from '../lib/wetter/regen15.js';
-  import { rainStory, rainWords } from '../lib/wetter/regenzeit.js'; // Wetterseite aufräumen: ONE rain start time for the whole page
+  import { rainStory } from '../lib/wetter/regenzeit.js'; // Wetterseite aufräumen: ONE rain start time for the whole page
   import KurzAntwort from '../lib/wetter/KurzAntwort.svelte'; // Wetterseite aufräumen: the short answer at the top
   import Regen3h from '../lib/wetter/Regen3h.svelte'; // Wetter-Ausbau B (Noah 22.11.2026): rain in 15-minute steps
   import NextHours from '../lib/wetter/NextHours.svelte'; // Ziel 6 «Die nächsten Stunden» (Noah 27.10.2026 «4a»)
@@ -289,9 +289,7 @@
       <h2 id="wx-today" class="wx-h">{t('Today')}</h2>
       {#if line}
         <p class="wx-line">
-          <span><Sun size={16} aria-hidden="true" />{degRange(line.tmin, line.tmax, num)}</span>
           {#if line.windMax != null}<span><WindVane dir={line.dir} kmh={line.windMax} size={26} />{line.dir != null ? t('{kmh} km/h from the {dir}', { kmh: num(line.windMax), dir: t(compass(line.dir)) }) : t('{kmh} km/h', { kmh: num(line.windMax) })}</span>{/if}
-          <span><CloudRain size={16} aria-hidden="true" />{rainWords(story, t, hm) || t('dry')}</span>
         </p>
       {/if}
       {#each storms as x (x.from)}<p class="wx-warn" data-wx-warn="thunder" data-wx-thunder={x.day}><TriangleAlert size={16} aria-hidden="true" />{stormText(x)}{#if x.rainP != null}{' '}{t('Rain chance up to {p} %.', { p: num(Math.round(x.rainP)) })}{/if}</p>{/each}
@@ -309,9 +307,12 @@
 
     <DarausFolgt {core} {now} trip={forTrip} />
 
-    <Regen3h {place} {now} onradar={() => pick('radar')} />
-
-    <NextHours {place} />
+    <!-- Wetterseite kürzer (Noah «1a» 29.12.2026): the rain of the next 3 hours and the models of the next hours are ONE card -->
+    <section class="card wx-sec wx-soon" aria-labelledby="wx-soon" data-wx-soon>
+      <h2 id="wx-soon" class="wx-h"><CloudSun size={20} aria-hidden="true" />{t('The next hours')}</h2>
+      <Regen3h bare {place} {now} onradar={() => pick('radar')} />
+      <NextHours bare {place} />
+    </section>
 
     <!-- Wetter-Seite klarer (Noah 04.12.2026): the snow limit, the fog limit and the temperatures by height moved out of «Today» to here, under the hours -->
     <section class="card wx-sec" aria-labelledby="wx-up" data-wx-up>
@@ -503,6 +504,10 @@
   }
   .wx-fold {
     padding: 0 12px;
+  }
+  .wx-soon > :global(.nh) {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
   }
   .wx-h {
     margin: 0;
