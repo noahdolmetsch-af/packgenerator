@@ -8,10 +8,10 @@ export default {
   'Searching along the route … part {i} of {n}': 'Suche entlang der Strecke … Stück {i} von {n}',
   // Noah 29.12.2026 «1a 2a 5a»: Wasser und Zahlen im Profil
   'mean {g} %': 'Ø {g} %',
-  'about {t} riding': 'ca. {t} Fahrzeit',
-  'next fountain in {d} km · +{up} m · about {t}': 'nächster Brunnen in {d} km · +{up} m · ca. {t}',
+  'about {t} riding': 'ca.\u00a0{t} Fahrzeit',
+  'next fountain in {d} km · +{up} m · about {t}': 'nächster Brunnen in {d} km · +{up} m · ca.\u00a0{t}',
   'next fountain in {d} km · +{up} m': 'nächster Brunnen in {d} km · +{up} m',
-  'next fountain in {d} km · about {t}': 'nächster Brunnen in {d} km · ca. {t}',
+  'next fountain in {d} km · about {t}': 'nächster Brunnen in {d} km · ca.\u00a0{t}',
   'next fountain in {d} km': 'nächster Brunnen in {d} km',
   'longest stretch without a known fountain': 'längste Strecke ohne bekannten Brunnen',
   'Longest stretch without a known fountain: km {a} to {b} ({d} km).': 'Längste Strecke ohne bekannten Brunnen: km {a} bis {b} ({d} km).',
@@ -22,4 +22,9 @@ export default {
   '{n} % gravel or path|ground': '{n} % Schotter oder Weg',
   '{n} % single trail|ground': '{n} % Singletrail',
   'known for {n} % of the way|ground': 'bekannt für {n} % der Strecke',
+  // Noah 29.12.2026 «4a»: Anstiege zum Wischen am Handy
+  'Climbs to swipe through': 'Anstiege zum Durchwischen',
+  '{km} km · {m} m up': '{km} km · {m} Hm',
+  '{n} climb: swipe': '{n} Anstieg: wischen',
+  '{n} climbs: swipe': '{n} Anstiege: wischen',
 };
