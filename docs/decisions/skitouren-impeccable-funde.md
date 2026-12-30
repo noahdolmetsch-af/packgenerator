@@ -10,3 +10,5 @@
 - **5a, Karte mit steilen Hängen:** Ohne `?trip=` öffnet sie bei der nächsten Skitour mit Ort, sonst beim Heimatort, sonst auf der ganzen Schweiz (F6).
 - **F7, kleiner Fund:** Die graue Zeile «Nullgradgrenze und Neuschnee: erscheint hier …» steht nur in den 16 Tagen vor der Tour (Fenster `snowReach`). Ersetzt für Touren, die weiter weg sind, die Sichtbarkeit vom 26.10.2026 («332 Use Cases»); innerhalb der 16 Tage bleibt sie.
 - **F8, kleiner Fund:** Saison-Pflege sagt «n fällig» einmal im Kopf der Phase, wenn drei oder mehr Aufgaben der Phase fällig sind; bei einer oder zwei bleibt die Marke in der Zeile, bei dem Wachs immer.
+
+- **Dichte-Basis Tour-Seite (Noah, Karte 30.12.2026, «Ja, Basis auf 74 setzen»):** Ohne die doppelte Karte «Skitour in vier Schritten» zählt der Handy-Dichte-Wächter für `#/pack` bei 330 px 74 statt 84 Wörter im ersten Bildschirm. Die Basis in `tests/handy-dichte-basis.json` sinkt für diese eine Adresse auf 74; weniger Wörter heisst hier nur, dass eine doppelte Liste wegfällt.
