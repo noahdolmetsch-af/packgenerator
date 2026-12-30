@@ -10,7 +10,8 @@
   import { readQuick } from './store.js';
   import { USAGE_KEYS, cleanUsage } from './usage.js';
   import { deviceKind, pinLabel } from './quicklinks.js';
-  import { topPins } from './sicht.js';
+  import { topPins, shownNames } from './sicht.js';
+  import { pinPlace } from './place.js';
   import { openPin } from './open.js';
   import { localDay } from '../localday.js';
   import { t } from '../i18n.svelte.js';
@@ -31,6 +32,8 @@
     return () => sub.unsubscribe();
   });
   const top = $derived(topPins(s, u, localDay()).top.slice(0, rows));
+  // «Favoriten aufräumen» (Noah 29.12.2026, F3): two favourites with the same name stand apart by a short word («Training · List»)
+  const names = $derived(shownNames(s.pins, (p) => pinLabel(p, t), (p) => pinPlace(p, t), t));
 </script>
 
 {#if s.pins.length}
@@ -38,7 +41,7 @@
     <a id="side-favs-h" class="fs-h" href="#/quick" aria-current={current ? 'page' : undefined}><Star size={14} fill="currentColor" aria-hidden="true" />{t('Favourites|quick')} <span class="num">{s.pins.length}</span></a>
     <ul>
       {#each top as { pin } (pin.id)}
-        <li><button type="button" class="fs-a" onclick={() => openPin(pin)} data-side-fav={pin.feature || pin.href}>{pinLabel(pin, t)}</button></li>
+        <li><button type="button" class="fs-a" onclick={() => openPin(pin)} data-side-fav={pin.feature || pin.href}>{names.get(pin.id) ?? pinLabel(pin, t)}</button></li>
       {/each}
     </ul>
   </section>

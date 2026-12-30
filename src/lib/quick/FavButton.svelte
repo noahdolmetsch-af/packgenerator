@@ -11,19 +11,22 @@
   import { readQuick } from './store.js';
   import { USAGE_KEYS, cleanUsage } from './usage.js';
   import { deviceKind, pinLabel } from './quicklinks.js';
-  import { topPins, areaOf } from './sicht.js';
+  import { topPins, areaOf, shownNames } from './sicht.js';
   import { pinPlace } from './place.js';
   import { openPin } from './open.js';
   import { localDay } from '../localday.js';
   import { t } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
 
+  /** here: the page «Favoriten» itself is open (Noah «alle Befunde lösen» 29.12.2026, F7): the star shows «you are here» and a tap brings you to the top, it does not open the same six again */
+  let { here = false } = $props();
   const USED = USAGE_KEYS[deviceKind()];
   let open = $state(false);
   let dialog = $state();
   let s = $state({ groups: [], pins: [] });
   let u = $state(cleanUsage(null));
   const top = $derived(topPins(s, u, localDay()));
+  const names = $derived(shownNames(s.pins, (p) => pinLabel(p, t), (p) => pinPlace(p, t), t));
 
   $effect(() => {
     if (!open) return;
@@ -45,7 +48,11 @@
   }
 </script>
 
-<button type="button" class="fvb" aria-label={t('Favourites|quick')} aria-haspopup="dialog" onclick={() => (open = true)} data-fav-open><Star size={24} aria-hidden="true" /></button>
+{#if here}
+  <button type="button" class="fvb here" aria-label={t('Favourites|quick')} aria-current="page" onclick={() => window.scrollTo({ top: 0 })} data-fav-open data-fav-here><Star size={24} fill="currentColor" aria-hidden="true" /></button>
+{:else}
+  <button type="button" class="fvb" aria-label={t('Favourites|quick')} aria-haspopup="dialog" onclick={() => (open = true)} data-fav-open><Star size={24} aria-hidden="true" /></button>
+{/if}
 
 {#if open}
   <dialog class="sheet vdlg from-below fav-sheet" bind:this={dialog} use:backClose onclose={() => (open = false)} aria-labelledby="fav-sheet-h" data-fav-sheet>
@@ -62,7 +69,7 @@
           <li>
             <button type="button" class="fv-row" onclick={() => pick(pin)} data-fav-sheet-row={pin.feature || pin.href}>
               <span class="fv-ic" aria-hidden="true"><PlaceIcon place={areaOf(pin).icon} size={20} /></span>
-              <span class="fv-m"><b>{pinLabel(pin, t)}</b><small>{pin.note || pinPlace(pin, t)}</small></span>
+              <span class="fv-m"><b>{names.get(pin.id) ?? pinLabel(pin, t)}</b><small>{pin.note || pinPlace(pin, t)}</small></span>
             </button>
           </li>
         {/each}
@@ -89,6 +96,9 @@
     background: none;
     color: var(--ink);
     cursor: pointer;
+  }
+  .fvb.here {
+    color: var(--hi);
   }
   /* a very narrow phone (330 px) has no room for a sixth round button in the top bar: Favoriten stays in the menu there */
   @media (max-width: 349px) {

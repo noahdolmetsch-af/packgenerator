@@ -166,6 +166,7 @@ export const weekdayOf = (date) => new Date(`${date}T12:00:00Z`).getUTCDay();
 
 /** The day a chip stands for, as a date: 'today', 'tomorrow', 'dayafter', 'weekend' (the next Saturday or Sunday, today if it is one). */
 export function dateOfChoice(choice, today) {
+  if (typeof choice === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(choice)) return choice; // one named day (the day a tour page is judged for)
   if (choice === 'today') return today;
   if (choice === 'tomorrow') return addDays(today, 1);
   if (choice === 'dayafter') return addDays(today, 2);

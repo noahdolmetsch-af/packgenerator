@@ -144,6 +144,8 @@
   }
 
   let found = $state(null);
+  // the fold «More sources and files» opens by itself with ?mehr (Impeccable 29.12.2026)
+  const startOpen = typeof location !== 'undefined' && /[?&]mehr(&|$)/.test(location.hash);
   async function icsIn(e) {
     const file = e.currentTarget.files?.[0];
     e.currentTarget.value = '';
@@ -258,12 +260,19 @@
           {#if d.own.notes}<div class="card ich-body"><button type="button" class="btn" disabled={busy === 'notes'} onclick={() => notesOn(true)}><RefreshCw size={16} aria-hidden="true" />{t('Compare now')}</button></div>{/if}
         </section>
 
+      {/if}
+
+      <!-- «Weitere Quellen» (Impeccable 29.12.2026, Noah «1-5a» Fund 1): the set-ups of the sources most people do not use stay in one
+           closed fold; it opens by itself with #/me/connections?mehr (the link «Plan in TrainingPeaks?» and the tests use it) -->
+      <details class="more-src" data-more-sources open={startOpen}>
+        <KlappZeile data-more-sources-sum>{t('More sources and files')}<small>{t('Spielerplus, TrainingPeaks, calendar file, Fitbit file, Apple Health')}</small></KlappZeile>
         <!-- Spielerplus-Kalender (Noah 06.11.2026): the calendar links of the teams, read only -->
         <SpielerplusCard />
 
         <!-- TrainingPeaks-Plan (Noah 19.11.2026 «2b»): the calendar link of TrainingPeaks, read only -->
         <TrainingpeaksCard />
 
+        {#if d}
         <section class="ich-sec" aria-labelledby="cn-ics-h" data-section="ics">
           <div class="ich-h"><div><h2 id="cn-ics-h">{t('Calendar file (.ics)')}</h2><p class="ich-hs">{t('for any calendar, also without Google')}</p></div></div>
           <div class="card ich-body">
@@ -281,7 +290,15 @@
             {/if}
           </div>
         </section>
-      {/if}
+        {/if}
+        <section class="ich-sec" data-section="fitbit-file">
+        <FitbitImport />
+        </section>
+        <!-- Apple-Health-Export (Noah 27.10.2026 «4a»): an iPhone's values as days, like Fitbit -->
+        <section class="ich-sec" data-section="apple-file">
+        <AppleImport />
+        </section>
+      </details>
 
       <!-- Einzelidee 35 «Abhängigkeiten einer Verbindung»: what uses each connection, and where data is missing (below the switches, so they stay on top) -->
       <section class="ich-sec" aria-labelledby="cn-dep-h" data-section="depends">
@@ -303,18 +320,30 @@
       <section class="ich-sec" id="lake" aria-label={t('Lake temperature')}>
         <LakeCard headingLevel={2} saunaSee={false} />
       </section>
-      <section class="ich-sec" data-section="fitbit-file">
-        <FitbitImport />
-      </section>
-      <!-- Apple-Health-Export (Noah 27.10.2026 «4a»): an iPhone's values as days, like Fitbit -->
-      <section class="ich-sec" data-section="apple-file">
-        <AppleImport />
-      </section>
     </div>
   </div>
 </div>
 
 <style>
+  .more-src {
+    margin: var(--sp-4, 16px) 0;
+  }
+  :global(details.more-src > summary.klapp) {
+    background: var(--paper);
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--card-shadow);
+    padding: 8px var(--sp-4, 16px);
+  }
+  :global(details.more-src[open] > summary.klapp) {
+    margin-bottom: var(--sp-4, 16px);
+  }
+  :global(.more-src > summary small) {
+    display: block;
+    margin: 0;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
   .dep {
     display: grid;
     gap: 4px;

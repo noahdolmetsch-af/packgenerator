@@ -97,13 +97,13 @@ export const INTROS = {
   training: {
     page: true,
     name: 'Training|tab',
-    title: 'Your training by heart rate zones',
+    title: 'Training: week, activities, analyses',
     things: [
-      { icon: 'calendar', title: 'Week|training', text: 'The time in each zone this week, at a glance.' },
-      { icon: 'list', title: 'Activities|intro', text: 'Every activity from Strava with its zones and heart rate.' },
-      { icon: 'heart', title: 'Zones|intro', text: 'They come from your maximum heart rate. You can change the limits.' },
+      { icon: 'calendar', title: 'Week|training', text: 'Your plan for the week and what you did, at a glance.' },
+      { icon: 'list', title: 'Activities|intro', text: 'Everything you did, from Strava, your watch and your ticks, with zones and heart rate.' },
+      { icon: 'heart', title: 'Analyses|intro', text: 'Fitness, load, zones and FTP over the weeks. The zones come from your maximum heart rate, you can change the limits.' },
     ],
-    expect: 'With Strava connected each ride comes in by itself. After two or three weeks you see whether you train mostly easy or mostly hard.',
+    expect: 'Every ride from Strava and every training of your watch comes in by itself. After two or three weeks you see whether you train mostly easy or mostly hard.',
   },
   goals: {
     page: true,

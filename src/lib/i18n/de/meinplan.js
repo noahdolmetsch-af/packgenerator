@@ -22,7 +22,7 @@ export default {
   '{a} of {b}|mp': '{a} von {b}',
   'Plan units ticked off': 'Einheiten im Plan abgehakt',
   'Done: every movement unit with a tick, watch or Strava, once each, without everyday and meditation. Planned: plan, TrainingPeaks and dates.': 'Erledigt: jede Bewegungs-Einheit mit Haken, Uhr oder Strava, einmal gezählt, ohne Alltag und Meditation. Geplant: Plan, TrainingPeaks und Termine.',
-  'of the plan hours so far': 'der Plan-Stunden bisher',
+  'of the plan hours so far': 'der Plan-Stunden bis heute',
   'Hours per week': 'Stunden pro Woche',
   'Bars: done · line: plan · under the bars the calendar week': 'Balken: gemacht · Linie: Plan · unter den Balken die Kalenderwoche',
   'Hours per week: {list}': 'Stunden pro Woche: {list}',

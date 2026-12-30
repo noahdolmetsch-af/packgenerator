@@ -15,7 +15,7 @@
  * Pure functions only, tested in tests/swap.test.js.
  */
 import { isInventory } from './gear.js';
-import { LAYER_KEYS, isClothing, zoneGroup, layerKey, guessZone, guessLayer, tempKey, warmToCold, rainProof, coldest, isWet, SLACK } from './wardrobe.js';
+import { LAYER_KEYS, isClothing, isHelmet, zoneGroup, layerKey, guessZone, guessLayer, tempKey, warmToCold, rainProof, coldest, isWet, SLACK } from './wardrobe.js';
 import { rainOf } from './layers.js';
 
 /** The settings record of the picks. */
@@ -74,7 +74,7 @@ function distance(item, range) {
 /**
  * The alternatives for a worn piece: { fits: [row], less: [row] }, row = { item, fit, mem }.
  * Owned pieces (owned or unclear) of the same zone and layer, not the piece itself and nothing that is
- * on the trip already. Order: fits first; then picked more often, then picked more recently; then your favourite (★); then the
+ * on the trip already; a helmet only for a helmet (and a helmet for nothing else). Order: fits first; then picked more often, then picked more recently; then your favourite (★); then the
  * range closest to the trip's; then warm to cold.
  */
 export function swapChoices(current, items = [], trip = null, memory = {}, { rain = tripRain(trip), range = tripRange(trip) } = {}) {
@@ -84,7 +84,7 @@ export function swapChoices(current, items = [], trip = null, memory = {}, { rai
   const on = new Set((trip?.entries ?? []).map((e) => e.itemId));
   const mem = memory ?? {};
   const rows = items
-    .filter((i) => i.id !== current.id && !on.has(i.id) && isInventory(i) && isClothing(i) && zoneOf(i) === zone && layerOf(i) === layer)
+    .filter((i) => i.id !== current.id && !on.has(i.id) && isInventory(i) && isClothing(i) && zoneOf(i) === zone && layerOf(i) === layer && isHelmet(i) === isHelmet(current))
     .map((item) => ({ item, fit: fitOf(item, range, rain), mem: mem[item.id] ?? null }));
   rows.sort(
     (a, b) =>

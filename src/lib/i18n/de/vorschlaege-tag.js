@@ -1,0 +1,22 @@
+/** German texts: Tourenseite beurteilt für einen Tag und sagt es in einem Satz (Noah «1a 2a 3a» 29.12.2026). Keys are the English texts. */
+export default {
+  'Hard tour': 'Schwere Tour',
+  'Medium tour': 'Mittlere Tour',
+  'Easy tour': 'Leichte Tour',
+  'This tour': 'Diese Tour',
+  'snow is likely up high': 'oben liegt wohl Schnee',
+  'snow is possible up high': 'oben kann Schnee liegen',
+  'the weather is against it': 'das Wetter spricht dagegen',
+  'your form says: take it easy': 'deine Form sagt: lieber ruhig',
+  'the free time is short': 'die freie Zeit ist knapp',
+  'longer than your limit': 'länger als dein Limit',
+  'the journey is long': 'die Anreise ist lang',
+  'it fits your rides': 'passt zu deinen Fahrten',
+  'For {day}: {sentence}': 'Für {day}: {sentence}',
+  'Free on {day} for {free} {until}. The ride and the journey take about {h}.': 'Am {day} frei für {free} {until}. Die Fahrt und die Anreise dauern etwa {h}.',
+  'Free on {day} only for {free} {until}. The ride and the journey take about {h}.': 'Am {day} nur frei für {free} {until}. Die Fahrt und die Anreise dauern etwa {h}.',
+  'The forecast for {day} fits this tour.': 'Die Vorhersage für {day} passt zu dieser Tour.',
+  '{day}: {what}.': '{day}: {what}.',
+  'Judged for {day}, the day you chose.': 'Beurteilt für {day}, den Tag, den du gewählt hast.',
+  'Judged for {day}, the day with the best start.': 'Beurteilt für {day}, den Tag mit dem besten Start.',
+};

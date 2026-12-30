@@ -809,3 +809,11 @@ Noah «1a 2a und b 3a 4a» 21.12.2026 18:13 auf vier Fragen des Koordinators, na
 ## Ergänzt am 22.12.2026 11:34: Reparatur bei rotem `main` (Regel 5)
 
 Noah «a» 22.12.2026 11:34 (`docs/decisions/main-rot-vorrang.md`). Satz in Regel 5 bis dahin, wörtlich: «Reparaturen und reine Tests gehen gleich nach vorn; ohne Sichtbares genügt der Satz «Nichts Sichtbares geändert, nur …».»
+
+## Ersetzt am 29.12.2026 19:07: Bilder nur bei sichtbaren Änderungen (Regel 5)
+
+Noah 29.12.2026 19:07: «ab sofort möchte ich für jeden PR bilder sehen bevor es live geht» (`docs/decisions/bilder-fuer-jeden-pr.md`). Satz in Regel 5 bis dahin, wörtlich: «Bei sichtbaren Änderungen zeigt der Thread dir zuerst die Bilder (echte App, Handy 390, Laptop 1440×800, Computer 1440×900, neuer Teil umrahmt), und danach reiht der Bündler den PR sofort ein, einen nach dem anderen und nur bei grüner Prüfung. Reparaturen und reine Tests gehen gleich nach vorn, und bricht `main` einen Test, hat die Reparatur sofort Vorrang vor allem anderen; ohne Sichtbares genügt «Nichts Sichtbares geändert, nur …».»
+
+## Ergänzt am 29.12.2026 21:24: «Nur 3 gleichzeitig voll prüfen» (Regel 5)
+
+Noah «Nur 3 gleichzeitig prüfen» 29.12.2026 21:24 auf der Karte «Wie sollen wir den Stau bei den Prüfungen auf GitHub verhindern?» (`docs/decisions/pruefung-drei-gleichzeitig.md`). Satzteil in Regel 5 bis dahin, wörtlich: «einen nach dem anderen und nur bei grüner Prüfung.» Früher gab es schon Grenzen für gleichzeitige Prüfungen («keine Slots mehr», Noah 06.12.2026 13:43); sie standen in den alten Blöcken 4 und 5 weiter oben in diesem Archiv.

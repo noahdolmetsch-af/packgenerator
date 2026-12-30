@@ -133,6 +133,9 @@ test('Rucksack-Check: the five groups in order, a tap packs, n of m counts', asy
   if (info.project.name === 'phone') {
     const tops = await page.locator('[data-group]').evaluateAll((els) => els.map((e) => [e.dataset.group, e.getBoundingClientRect().top]).sort((a, b) => a[1] - b[1]).map((x) => x[0]));
     expect(tops).toEqual(SKI_GROUPS.map((g) => g.key));
+    // every group card is as wide as the page's column, however short its rows are (Impeccable-Test Skitouren 29.12.2026, F1)
+    const widths = await page.locator('[data-group]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+    expect(new Set(widths).size).toBe(1);
   } else {
     // three columns on a computer
     const xs = await page.locator('[data-group]').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().left))).size);

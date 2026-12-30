@@ -84,6 +84,7 @@
     .sk-cols.three {
       display: flex;
       flex-direction: column;
+      align-items: stretch; /* .sk-cols says «start»: the cards would shrink to their longest row */
     }
     .sk-cols.three > div {
       display: contents;

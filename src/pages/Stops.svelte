@@ -142,6 +142,22 @@
         ? stopsAhead({ pois, here: from, kinds, n: 40, now, pace: { kmh: 18 }, rangeKm: AROUND_KM })
         : [],
   );
+  // the list shows the nearest few of each kind (at most 2, 10 in all); «All {n} stops» shows the rest
+  // (Impeccable 29.12.2026, Noah «1-5a» Fund 3: 44 rows, 25 of them wells, were too many to read)
+  const PER_KIND = 2;
+  const SHOWN = 10;
+  let showAll = $state(false);
+  const shown = $derived.by(() => {
+    if (showAll || rows.length <= SHOWN) return rows;
+    const n = {};
+    const out = [];
+    for (const r of rows) {
+      n[r.kind] = (n[r.kind] ?? 0) + 1;
+      if (n[r.kind] <= PER_KIND) out.push(r);
+      if (out.length >= SHOWN) break;
+    }
+    return out;
+  });
   const kindName = (k) => t(POI_KIND[k]?.name ?? 'Other stop');
   const fmtKm = (k) => (k == null ? '–' : k >= 100 ? num(Math.round(k)) : num(Math.round(k * 10) / 10));
   const openLine = (s) => {
@@ -197,7 +213,7 @@
     <h2 id="st-h" class="rc-h2"><MapPin size={20} aria-hidden="true" />{mode === 'route' ? t('Next stops on the route') : t('Stops around you')}</h2>
     {#if rows.length}
       <ul class="rc-list">
-        {#each rows as s (s.id)}
+        {#each shown as s (s.id)}
           {@const l = navLinks({ lat: Number(s.lat), lon: Number(s.lon) })}
           <li class="rc-row st-row" data-stops-row={s.kind}>
             <KindIcon kind={s.kind} size={18} />
@@ -207,11 +223,12 @@
             </span>
             <span class="st-go">
               <a class="btn sm" href={l.google} target="_blank" rel="noopener noreferrer" aria-label={t('Navigate to {name} with Google Maps', { name: s.name || kindName(s.kind) })}><Navigation size={16} aria-hidden="true" />{t('Google Maps')}</a>
-              <a class="btn sm" href={l.osmand} target="_blank" rel="noopener noreferrer">{t('OsmAnd')}</a>
+              <a class="st-alt" href={l.osmand} target="_blank" rel="noopener noreferrer">{t('OsmAnd')}</a>
             </span>
           </li>
         {/each}
       </ul>
+      {#if shown.length < rows.length}<p><button type="button" class="btn sm" onclick={() => (showAll = true)} data-stops-all-rows>{t('All {n} stops', { n: rows.length })}</button></p>{/if}
       <p class="rc-note">{mode === 'route' ? t('Distance along the route; opening hours from OpenStreetMap when known.') : t('Straight-line distance; the time at about 18 km/h; opening hours from OpenStreetMap when known.')}</p>
     {:else}
       <p class="rc-note" data-stops-empty>{busy ? t('Loading…') : t('No stops of these kinds yet. Load them with the button above, or switch on more kinds.')}</p>
@@ -236,10 +253,17 @@
   .st-go {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    align-items: center;
+    gap: 10px;
+  }
+  .st-alt {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    text-decoration: underline;
   }
   .st-closed {
-    color: var(--bad);
+    color: var(--ink-2);
+    font-weight: 600;
   }
   .st-heute {
     color: var(--ink-2);
