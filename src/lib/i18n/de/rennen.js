@@ -102,7 +102,7 @@ export default {
   'Start day': 'Starttag',
   'Goal: days': 'Ziel: Tage',
   'For {goal} days the plan rides up to {h} h a day (your assumption: {base} h).': 'Für {goal} Tage fährt der Plan bis zu {h} Std. am Tag (deine Annahme: {base} Std.).',
-  'The plan needs {days} days, your goal is {goal}.': 'Der Plan braucht {days} Tage, dein Ziel sind {goal}.',
+  'The plan needs {days} days, your goal is {goal}. Set the goal to {days} days, or change the speed or the riding hours under «The assumptions».': 'Der Plan braucht {days} Tage, dein Ziel sind {goal}. Setze das Ziel auf {days} Tage oder ändere das Tempo oder die Fahrstunden unter «Die Annahmen».',
   'For {n} days you ride about {h} a day (without stops).': 'Für {n} Tage fährst du etwa {h} pro Tag (ohne Pausen).',
   'Set the start day above.': 'Setz oben den Starttag.',
   'Set the start day under «Strategy».': 'Setz den Starttag unter «Strategie».',
