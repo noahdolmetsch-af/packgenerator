@@ -145,7 +145,8 @@ test('Gong am Start: a fixed session with it off has only the gong at the end', 
 test('Vorlage: «ohne Ende», the clock and the lead-in are kept; the two new suggestions are there; the lead-in counts down first', async ({ page, context }) => {
   const errors = await open(page, context, '#/flow/act/meditation');
   // a fresh database has the three first suggestions; an existing one (no marker «flow.medSeed2» yet) gets the two new ones once
-  expect((await rows(page, 'flowTemplates')).map((x) => x.id).sort()).toEqual(['tpl-morning20', 'tpl-oah30', 'tpl-sit45']);
+  // the page seeds the suggestions once its data is loaded: wait for the state instead of reading at once
+  await expect.poll(async () => (await rows(page, 'flowTemplates')).map((x) => x.id).sort()).toEqual(['tpl-morning20', 'tpl-oah30', 'tpl-sit45']);
   await page.evaluate(async () => {
     const db = await new Promise((res) => {
       const r = indexedDB.open('pack-generator');

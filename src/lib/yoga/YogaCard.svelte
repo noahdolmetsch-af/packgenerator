@@ -8,7 +8,7 @@
    * Rules: lib/yogastudio.js. Not built: the reminder one hour before (said in the delivery note).
    */
   import { liveQuery } from 'dexie';
-  import { Flower2, ExternalLink, Plus, Pencil, Trash2, Check, X, Building2 } from '@lucide/svelte';
+  import { Flower2, ExternalLink, Plus, Pencil, Trash2, Check, X, Building2, ChevronRight } from '@lucide/svelte';
   import { db } from '../db.js';
   import { tick, removeEntry } from '../flowdb.js';
   import { normAct, addDays } from '../flow.js';
@@ -102,10 +102,12 @@
       saveFailed(x);
     }
   }
+  // nothing to ask and no class yet: the card is one calm row like «More» (Impeccable Meditation 29.12.2026): title left, a quiet link right
+  const calm = $derived(!open.length && !next && !more && !count.went && !count.skipped);
 </script>
 
 <!-- nothing to ask and no class yet: the title and the button share one row (the Meditation page stays two screens on a phone) -->
-<section class="surf pad yg" class:one={!open.length && !next && !more && !count.went && !count.skipped} aria-labelledby="yg-h" data-yoga-card>
+<section class="surf pad yg" class:one={calm} aria-labelledby="yg-h" data-yoga-card>
   <div class="yg-hl"><h2 id="yg-h" class="h2" title={t('Counts in the look back as yoga, apart from meditation.')}><Flower2 size={20} aria-hidden="true" />{t('Yoga')}</h2>{#if count.went || count.skipped}<small class="num">{t('last 30 days: {went}× there, {skipped}× skipped', count)}</small>{/if}</div>
 
   {#each open as o (o.day + o.cls.id)}
@@ -122,7 +124,7 @@
     <p class="yg-next" data-yoga-next><span class="yg-k">{t('Next regular class')}</span><b>{wdName(next.cls.wd)} {next.cls.time} · {clsName(next.cls)}</b><small>{inWords(next.inDays)}</small></p>
   {/if}
   <div class="yg-acts">
-    <button type="button" class="btn" aria-expanded={more} onclick={() => (more = !more)} data-yoga-more>{more ? t('Close') : t('Classes and studio')}{#if v.classes.length && !more}{' '}<span class="num">({v.classes.length})</span>{/if}</button>
+    <button type="button" class="btn" aria-expanded={more} onclick={() => (more = !more)} data-yoga-more>{more ? t('Close') : t('Classes and studio')}{#if v.classes.length && !more}{' '}<span class="num">({v.classes.length})</span>{/if}{#if calm}<ChevronRight size={16} aria-hidden="true" />{/if}</button>
     {#if v.studio.url}
       <a class="btn" href={v.studio.url} target="_blank" rel="noopener noreferrer" data-yoga-studio><ExternalLink size={16} aria-hidden="true" />{t('Timetable and booking')}</a>
     {/if}
@@ -186,7 +188,20 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 12px;
+    gap: 4px 12px;
+    min-height: var(--row);
+    padding: 6px 18px;
+  }
+  /* the button of the calm row is a quiet link, no second bordered pill */
+  .yg.one :global(.yg-acts .btn) {
+    min-height: var(--tap);
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    font-weight: 500;
   }
   .yg-hl {
     display: flex;

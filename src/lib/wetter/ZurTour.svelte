@@ -8,7 +8,7 @@
    * onplan: shows the part «Planen».
    */
   import { liveQuery } from 'dexie';
-  import { CloudRain, Sun, Backpack, Shirt, Target, ChevronRight } from '@lucide/svelte';
+  import { CloudRain, Sun, Backpack, Shirt, Target } from '@lucide/svelte';
   import { db } from '../db.js';
   import { loadCore, hoursBetween, atLocal, packHints } from './kern.js';
   import WxTimeline from '../map/WxTimeline.svelte'; // Wetter-Ausbau A and G (Noah 22.11.2026): the weather along the route
@@ -23,6 +23,7 @@ import { degRange } from './grad.js';
   import { PACK_HREF } from '../touren.js';
   import { switchTrip, openWear } from '../nav.js';
   import { tourHref } from '../touren/tour.js';
+  import LinkRow from '../ui/LinkRow.svelte'; // Handy-Dichte: die drei Wege in einer Reihe
   import KoerperZeile from '../koerper/KoerperZeile.svelte'; // «Körper-Zeile» (Noah 30.11.2026 «1a», Roter Faden)
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
@@ -99,11 +100,11 @@ import { degRange } from './grad.js';
     {/if}
     <KoerperZeile where="weather" {today} />
     {#if way}{#key trip.id}<WxTimeline route={trip.route} pace={way.kmh} startAt={atLocal(day, 8, off)} tripId={trip.id} auto advice dayKm={way.dayKm} {startHints} {camList} />{/key}{/if}
-    <div class="zt-acts">
-      <a class="btn k" href={PACK_HREF} onclick={openPack} data-zt-pack><Backpack size={16} aria-hidden="true" />{t('Open packing list')}<ChevronRight size={14} aria-hidden="true" /></a>
-      <button type="button" class="btn sm" onclick={() => openWear()} data-zt-wear><Shirt size={16} aria-hidden="true" />{t('What do I wear?')}</button>
-      <button type="button" class="btn sm" onclick={onplan} data-zt-plan><Target size={16} aria-hidden="true" />{t('Best time for a ride')}</button>
-    </div>
+    <LinkRow pills fill class="zt-acts">
+      <a class="btn btn-link" href={PACK_HREF} onclick={openPack} data-zt-pack><Backpack size={16} aria-hidden="true" />{t('Open packing list')}</a>
+      <button type="button" class="btn btn-link" onclick={() => openWear()} data-zt-wear><Shirt size={16} aria-hidden="true" />{t('What do I wear?')}</button>
+      <button type="button" class="btn btn-link" onclick={onplan} data-zt-plan><Target size={16} aria-hidden="true" />{t('Best time for a ride')}</button>
+    </LinkRow>
   </section>
 {/if}
 
@@ -160,13 +161,5 @@ import { degRange } from './grad.js';
     margin: 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
-  }
-  .zt-acts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 8px;
-  }
-  .zt-acts .btn {
-    min-height: var(--tap);
   }
 </style>

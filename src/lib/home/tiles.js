@@ -65,7 +65,7 @@ export const TILES = [
   { id: 'haken', area: 'today', label: 'Tick off today', icon: 'flame', sizes: ['long'], size: 'long', pitch: 'All your things of today as fields: one tap ticks, with Undo; «All» opens the whole page.' },
   { id: 'acts', area: 'flow', label: 'Active today', icon: 'flame', sizes: ['l', 'long'], size: 'l', since: '0.169.0', pitch: 'Your activities to tick off in one tap; meditation opens its start.' },
   { id: 'du', area: 'flow', label: 'You today', icon: 'flow', sizes: ['l', 'long'], size: 'l', since: '0.165.0', pitch: 'Your balance of 7 days, sleep, resting pulse and km, only to look at.' },
-  { id: 'flow', area: 'flow', label: 'In the flow', icon: 'flow', sizes: ['l', 'long'], size: 'l', pitch: 'Tick off today, your rings and the daily check.' },
+  { id: 'flow', area: 'flow', label: 'Still open today', icon: 'flow', sizes: ['l', 'long'], size: 'l', pitch: 'Tick off today, your rings and the daily check.' },
   { id: 'series', area: 'flow', label: 'Series and milestones', icon: 'flame', sizes: ['w', 'l'], size: 'w', since: '0.94.0', pitch: 'Weeks in a row with anything: a ride, a trip, meditation, yoga …' },
   // v0.110.0 Design-Refresh P10 (I11e): also a whole row, as it sits on top for 14 days after an update
   { id: 'news', area: 'app', label: 'New in the app', icon: 'sparkles', sizes: ['s', 'w', 'long'], size: 'w', since: '0.94.0', pitch: 'What the last update brought, with «Try it».' },
@@ -106,7 +106,7 @@ export const TILES = [
   { id: 'routine', area: 'today', label: 'What does me good', icon: 'heart', sizes: ['l', 'long'], size: 'long', since: '0.150.0', pitch: 'A short list of what does you good, ticked off day by day, with days in a row.' },
   // Paket P #293 «Daten-Widget» (Noah 19.10.2026 «2 beides»): km, weather, sleep, HRV, resting pulse next to your normal
   { id: 'values', area: 'flow', label: 'Your values today', icon: 'chart', sizes: ['l', 'long'], size: 'long', since: '0.153.0', pitch: 'Km, weather at home, sleep, HRV and resting pulse, each next to your normal. Only to look at.' },
-  { id: 'aktiv', area: 'flow', label: 'Active|place', icon: 'flow', sizes: ['l', 'long'], size: 'long', since: '0.150.0', pitch: 'Sleep, your last activity, the next fixed date and the ways into Aktiv.' },
+  { id: 'aktiv', area: 'flow', label: 'Watching today', icon: 'flow', sizes: ['l', 'long'], size: 'long', since: '0.150.0', pitch: 'Sleep, your last activity, the next fixed date and the ways into Aktiv.' },
   // Paket L «Werkzeugkasten» (Noah 19.10.2026 «zb auf home»): only from the tile catalog, not on the ready wall; the bundler sets «since» to the release
   // Paket U3 «Live-Karte» (Noah 19.10.2026 «5a … 1a»): only from the tile catalog, not on the ready wall (HN4 stays); today's trip or a free ride
   { id: 'liveride', area: 'trips', label: 'Start a ride', icon: 'ride', sizes: ['s', 'w'], size: 's', since: '0.159.0', pitch: 'The live map: where you are, the next shop and climb, arrival and light.' },
@@ -268,7 +268,9 @@ export function wallOf(value, legacy = null) {
     // «Favoriten» (Noah 27.11.2026 «1-5a», step 2, 1a): a wall of before (v < 24) gets the tile once; moved or taken away after that, it stays so
     // (Noah 29.11.2026 «b», impeccable F-13: it stands right under «Heute abhaken»; a wall of v 24 with the tile first and the block second swaps them once)
     const v = value.v ?? 1;
-    return v < 24 ? withPinsTop(hk) : v === 24 ? pinsUnderHaken(hk) : hk;
+    const pn = v < 24 ? withPinsTop(hk) : v === 24 ? pinsUnderHaken(hk) : hk;
+    // «Doppeltes weg» (Noah «1a» 29.12.2026, Heute-Test mit echtem Backup): a wall of before (v < 26) loses the tiles that only say again what the block «Heute abhaken» and the band «Dein Körper heute» say, once; they stay in the catalog
+    return v < 26 ? withoutRepeats(pn) : pn;
   }
   const off = new Set((Array.isArray(legacy?.off) ? legacy.off : []).flatMap((k) => FROM_SECTION[k] ?? []));
   return READY.filter((x) => !off.has(x.id)).map((x) => ({ ...x }));
@@ -551,8 +553,23 @@ export function withBanner(tiles = []) {
   out.unshift(b);
   return out;
 }
-/** The record to store (v 25: the tile «Favoriten» moved under «Heute abhaken» once; v 24: the tile «Favoriten» came once; v 23: «Heute abhaken» came once; v 22: the body band moved to the first place once; v 21: the card «My tour» came once; v 20: the tile «Traum der Woche» came once; v 19: the tile «Spruch» came once; v 18: the 8 small tiles became the tile with your pins once; v 17: the Heute-Check tile came once; v 16: the card «Discover» came once; v 15: the moment card came once; v 14: the VO2max tile came once; v 13: «Heute ruhiger», the double tiles went once; v 12: P6 «Heute ergänzen» came once; v 11: «Körperwerte» came once; v 10: «Heute neu» N2; v 9: «Heute neu» A; v 5: the order of 0.155.0 HN4; v 6: «Deine 15 Fragen» is back; v 7: the routine came once; v 8: «Your values today» (P) and the tip of the week (Q) came once). */
-export const wallRecord = (tiles) => ({ v: 25, tiles: tiles.map((x) => ({ id: x.id, size: sizeFor(x.id, x.size) })) });
+/**
+ * «Doppeltes weg» (Noah «1a» 29.12.2026): tiles under «More» that repeated the numbers and ticks standing higher on Heute (Heute-Test: resting pulse, HRV
+ * and sleep stood in six places). A wall of before (v < 26) loses them once, but only while the block or band that covers them is on the wall; taken from the catalog again later, they stay. → tiles
+ */
+export const REPEATS = {
+  flow: ['haken'], // «Noch offen heute» (7 days, Pendeln): the block «Heute abhaken» ticks the same things
+  aktiv: ['haken'], // «Beobachtung heute»: sleep and last activity stand in «Dein Körper heute» and «Letzte Aktivität»
+  vitals: ['body'], // «Körperwerte»
+  values: ['body'], // «Deine Werte heute»
+  du: ['body', 'balance'], // «Du heute»
+};
+export function withoutRepeats(tiles = []) {
+  const has = new Set(tiles.map((x) => x.id));
+  return tiles.filter((x) => !(REPEATS[x.id] ?? []).some((id) => has.has(id)));
+}
+/** The record to store (v 26: tiles that only repeat others left once; v 25: the tile «Favoriten» moved under «Heute abhaken» once; v 24: the tile «Favoriten» came once; v 23: «Heute abhaken» came once; v 22: the body band moved to the first place once; v 21: the card «My tour» came once; v 20: the tile «Traum der Woche» came once; v 19: the tile «Spruch» came once; v 18: the 8 small tiles became the tile with your pins once; v 17: the Heute-Check tile came once; v 16: the card «Discover» came once; v 15: the moment card came once; v 14: the VO2max tile came once; v 13: «Heute ruhiger», the double tiles went once; v 12: P6 «Heute ergänzen» came once; v 11: «Körperwerte» came once; v 10: «Heute neu» N2; v 9: «Heute neu» A; v 5: the order of 0.155.0 HN4; v 6: «Deine 15 Fragen» is back; v 7: the routine came once; v 8: «Your values today» (P) and the tip of the week (Q) came once). */
+export const wallRecord = (tiles) => ({ v: 26, tiles: tiles.map((x) => ({ id: x.id, size: sizeFor(x.id, x.size) })) });
 
 /** Move tile `id` to place `to` (0 … n − 1). */
 export function moveTile(tiles, id, to) {
