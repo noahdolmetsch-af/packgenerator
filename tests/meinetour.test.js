@@ -115,7 +115,7 @@ describe('the tile on the wall', () => {
     expect(ids(withMeineTour([{ id: 'meinetour', size: 'long' }, { id: 'meditation', size: 'long' }]))).toEqual(['meinetour', 'meditation']);
     expect(ids(wallOf({ v: 20, tiles: [{ id: 'trip', size: 'l' }] }))).toEqual(['haken', 'pins', 'meinetour', 'trip']); // (a wall without the body tile: nothing moves)
     expect(ids(wallOf({ v: 21, tiles: [{ id: 'trip', size: 'l' }] }))).toEqual(['haken', 'pins', 'trip']);
-    expect(wallRecord([]).v).toBe(25);
+    expect(wallRecord([]).v).toBe(26);
   });
 });
 

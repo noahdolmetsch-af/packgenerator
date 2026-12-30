@@ -116,12 +116,15 @@ if(m.event==='command'&&m.func==='nextVideo')document.body.textContent='video-2'
     await expect(card.locator('[data-playlist]')).toHaveText(['Morgen', 'Playlist 2']);
     await card.locator('[data-playlist]').first().click();
     await expect(card.locator('[data-playlist]').first()).toHaveAttribute('aria-pressed', 'true');
-    await card.locator('[data-playlist-rename]').click();
+    // Impeccable Meditation 29.12.2026: rename and remove are in the menu «…» of the card (no loose links)
+    await card.getByRole('button', { name: T('More for {name}', { name: 'Morgen' }) }).click();
+    await page.getByRole('menuitem', { name: new RegExp(T('Change|item')) }).click();
     const dlg = page.locator('dialog[open]');
     await dlg.locator('input').fill('Einschlafen');
     await dlg.locator('input').press('Enter');
     await expect(card.locator('[data-playlist]').first()).toHaveText('Einschlafen');
-    await card.locator('[data-playlist-remove]').click();
+    await card.getByRole('button', { name: T('More for {name}', { name: 'Einschlafen' }) }).click();
+    await page.getByRole('menuitem', { name: new RegExp(T('Delete|item')) }).click();
     await expect(card.locator('[data-playlist]')).toHaveText(['Playlist 2']);
     await page.getByRole('button', { name: /Rückgängig/ }).first().click();
     await expect(card.locator('[data-playlist]')).toHaveText(['Einschlafen', 'Playlist 2']);

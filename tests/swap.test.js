@@ -115,3 +115,17 @@ describe('unfitDuplicates', () => {
     expect(unfitDuplicates([KURZ, LANG, SOMMER, HOSE], { min: 2, max: 6 }, 'dry').size).toBe(0);
   });
 });
+
+describe('swapChoices: ski tour', () => {
+  const skiC = (id, name, f = {}) => ({ id, name: `${P}${name}`, category: 'rain', ownership: 'owned', weightG: 300, domains: ['ski'], layer: 'outer', zone: 'legs', ...f });
+  const HARD = skiC('K1', 'Hardshell-Hose');
+  const HARD2 = skiC('K2', 'Skihose warm');
+  const RAD = c('K3', 'Regenhose Velo', { layer: 'outer', zone: 'legs', rain: 'yes' });
+  const ids = (r) => [...r.fits, ...r.less].map((x) => x.item.id).sort();
+  it('offers only clothes of the area Ski on a ski tour (Impeccable Kleider F1)', () => {
+    expect(ids(swapChoices(HARD, [HARD, HARD2, RAD], { domain: 'ski', entries: [] }))).toEqual(['K2']);
+  });
+  it('a bike tour still offers every piece of its zone and layer', () => {
+    expect(ids(swapChoices(HARD, [HARD, HARD2, RAD], { entries: [] }))).toEqual(['K2', 'K3']);
+  });
+});

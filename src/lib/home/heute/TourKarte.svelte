@@ -260,15 +260,16 @@
     color: var(--ink-3);
     font-size: var(--fs-tiny);
   }
+  /* the weight box has the long line «with food, water and worn items …»: it takes its own row on every width (Heute-Test 29.12.2026: at 1440 the four boxes were 165 px tall and «4.9 kg (gewogen)» touched the edge) */
+  .boxes:has(> [data-weight]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .boxes div[data-weight] {
+    grid-column: 1 / -1;
+  }
   @media (max-width: 719px) {
     .boxes div {
       padding: 6px;
-    }
-    .boxes:has(> [data-weight]) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .boxes div[data-weight] {
-      grid-column: 1 / -1;
     }
     .boxes dd {
       font-size: 20px;

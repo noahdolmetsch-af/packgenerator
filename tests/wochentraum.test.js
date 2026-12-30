@@ -94,7 +94,7 @@ describe('the tile on the wall', () => {
     // stored as v 19 (after «Spruch»): gets it once; stored as v 20: taken away stays away (both get «Meine Tour», v < 21)
     expect(wallOf({ v: 19, tiles: [{ id: 'moment', size: 'long' }, { id: 'week', size: 'l' }] }).map((x) => x.id)).toEqual(['haken', 'pins', 'meinetour', 'moment', 'wochentraum', 'week']);
     expect(wallOf({ v: 20, tiles: [{ id: 'moment', size: 'long' }, { id: 'week', size: 'l' }] }).map((x) => x.id)).toEqual(['haken', 'pins', 'meinetour', 'moment', 'week']);
-    expect(wallRecord([]).v).toBe(25);
+    expect(wallRecord([]).v).toBe(26);
     expect(TILE.wochentraum.sizes).toEqual(['long']);
     expect(READY.some((x) => x.id === 'wochentraum')).toBe(true);
   });

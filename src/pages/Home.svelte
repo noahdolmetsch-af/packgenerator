@@ -1,4 +1,5 @@
 <script>
+  import { shortPlace } from '../lib/wetter/ort.js';
   import { backupRows } from '../lib/home/backuprows.js';
   import Bausteine from '../lib/home/heute/Bausteine.svelte';
   import Gruss from '../lib/home/heute/Gruss.svelte';
@@ -307,7 +308,7 @@
   const skiOwnsTour = $derived(loaded && !!bildTrip && skiTourToday(trips, today)?.id === bildTrip.id);
   const bild = $derived(bildTrip && !skiOwnsTour ? bildOf(bildTrip, today) : null);
   const shortDate = $derived(now.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }));
-  const dateLine = $derived([now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }), place?.name?.split(',')[0]].filter(Boolean).join(' · '));
+  const dateLine = $derived([now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }), shortPlace(place?.name)].filter(Boolean).join(' · '));
 
   // The suggestion of the day: a ride when today stays dry, on the bike of the last ride or the best
   // ready one; "Other bike" goes round the bikes.
@@ -349,7 +350,7 @@
       const trip = await quickStart(db, { trips: allTrips.map((x) => ({ ...x })), bikes: raw, items: items.map((x) => ({ ...x })), forecast, bikeId: suggestion?.bike?.id ?? suggestBikeId });
       if (!trip) return openNew('list'); // no bike yet: the New trip window says why
       const w = trip.wx?.min != null && trip.wx?.max != null ? `${trip.wx.min}–${trip.wx.max} °C ${t(RAIN[trip.wx.rain ?? 'none'])}` : t('no weather|quick');
-      const weather = w && trip.wxFrom === 'forecast' && place?.name ? t('{weather} (forecast {place})', { weather: w, place: place.name.split(',')[0] }) : w;
+      const weather = w && trip.wxFrom === 'forecast' && place?.name ? t('{weather} (forecast {place})', { weather: w, place: shortPlace(place.name) }) : w;
       made = { id: trip.id, title: trip.title, line: t('Today · {h} h · {weather} · listed under Trips › Planned', { h: hrs(trip.hours), weather }) };
     } finally {
       quickBusy = false;
@@ -882,7 +883,7 @@
   // tiles leave it out while that place is on Heute. The minutes of the challenge «Draussen» stand in the line of the card «Für heute» (it shows under the same condition as
   // FuerHeute.svelte); the care points of the bikes stand in «Jetzt dran» (only a row of a bike that is due counts).
   const draussenInZeile = $derived(ready && !emptyDevice);
-  const careInJetzt = $derived(ready && !emptyDevice && onWall.has('important') && careRows.some((r) => String(r.key).startsWith('care:') && !isHidden(r, S[ROWS_KEY], today))); // reads careRows, not upRows: the tour card reads it too (no loop)
+  const careInJetzt = $derived(ready && !emptyDevice && onWall.has('important') && careRows.some((r) => /^(care|chain):/.test(String(r.key)) && !isHidden(r, S[ROWS_KEY], today))); // reads careRows, not upRows: the tour card reads it too (no loop)
   // the ready activities (meditation …) are written on the first start, as the tile «Im Flow» did before
   $effect(() => {
     if ($medQ) seedIfNeeded($medQ);
@@ -1035,7 +1036,7 @@
   });
   // «Tour nur einmal», step 3b (Noah 17.11.2026 «1-5a»): the big trip card is away while «My tour» says the same tour (one trip, no debrief question, no route profile)
   // Noah 30.11.2026 «2a» (Gesamttest: «die Tour zweimal»): one tour card on Heute also with several tours; the others are one quiet line in «Meine Tour»
-  const tripMerged = $derived(tourOnce && !!shown && shown.id === bildTrip?.id && !ask && !prof);
+  const tripMerged = $derived(tourOnce && !!shown && shown.id === bildTrip?.id && !ask); // the route's profile moved into «My tour» (closed line «See the route», Noah «2a» 29.12.2026); before, a tour with a route kept its second card
   const moreTours = $derived(Math.max(0, cardTrips.length - 1));
   // «Nachts ruhig» (Noah «1-5a» 05.12.2026, impeccable Heute, Frage 4a): from 22 to 5 o'clock the day card, «Weight this week?» and «Swim or sauna today?» wait for the morning;
   // at night «Heute abhaken», meditation and sleep stay (customising still shows them)
