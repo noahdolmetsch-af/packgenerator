@@ -1,6 +1,6 @@
 # Pulszonen zählen nur die Fahrzeit
 
-PR folgt · 30.12.2026 · Auftrag: Noah «alle befunde lösen» 29.12.2026 (Fund 7; Thread «Fahrten-Seite mit impeccable testen»)
+PR 2784 · 30.12.2026 · Auftrag: Noah «alle befunde lösen» 29.12.2026 (Fund 7; Thread «Fahrten-Seite mit impeccable testen»)
 
 ## Was ist neu
 - Bei einer Fahrt, die dein Gerät durch eine Pause weiter aufgezeichnet hat (zum Beispiel Skitour), sind die Zeiten in den Pulszonen zusammen nicht mehr länger als die Fahrzeit («Dauer»). Vorher: Dauer 3 h 03, Zonen zusammen 4 h 48; jetzt gleich lang.
