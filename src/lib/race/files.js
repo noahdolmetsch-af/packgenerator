@@ -15,7 +15,7 @@
 import { distKm, climb, thin, profileOf, parseGpx } from '../route.js';
 import { lineKm, snap } from './race.js';
 import { fineLine } from '../route/fineline.js';
-import { fineFromSeries } from '../map/fineprofile.js';
+import { fineFromSeries, gainOfTrack } from '../map/fineprofile.js';
 
 /** «Sektor 2», «Sektor-10» sort as numbers: file names in their natural order. */
 export const naturalSort = (names) => [...names].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
@@ -46,13 +46,13 @@ export function joinSectors(files = []) {
       // the heights at the km of the route (a jump between files is not counted, as in km)
       if (pts[i].ele != null && Number.isFinite(Number(pts[i].ele))) ks.push(km + sk), es.push(Number(pts[i].ele));
     }
-    const { gain } = climb(pts);
+    const { gain } = gainOfTrack(pts) ?? climb(pts);
     sectors.push({ name: f.name || `${sectors.length + 1}`, fromKm: Math.round(km * 10) / 10, toKm: Math.round((km + sk) * 10) / 10, gainM: gain });
     km += sk;
     all.push(...pts);
   }
   if (all.length < 2) return { route: null, gaps };
-  const { gain, loss } = climb(all);
+  const { gain, loss } = gainOfTrack(all) ?? climb(all);
   const ele = all.map((p) => p.ele).filter((e) => e != null);
   const r5 = (v) => Math.round(v * 1e5) / 1e5;
   return {

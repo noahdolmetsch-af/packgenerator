@@ -104,7 +104,7 @@
 
 {#if open != null && loop?.rows[open]}
   {@const r = loop.rows[open]}
-  <ChartSheet kicker={t('Your home loop')} title={dayShort(r.day)} onclose={() => (open = null)} onprev={open > 0 ? () => open-- : null} onnext={open < loop.rows.length - 1 ? () => open++ : null} prevLabel={t('Ride before')} nextLabel={t('Next ride')}>
+  <ChartSheet day={r.day} kicker={t('Your home loop')} title={dayShort(r.day)} onclose={() => (open = null)} onprev={open > 0 ? () => open-- : null} onnext={open < loop.rows.length - 1 ? () => open++ : null} prevLabel={t('Ride before')} nextLabel={t('Next ride')}>
     <ul class="shl" data-homeloop-sheet>
       {#each lines(r) as it (it.label)}<li><span>{it.label}</span><b class="num">{it.value}</b></li>{/each}
     </ul>

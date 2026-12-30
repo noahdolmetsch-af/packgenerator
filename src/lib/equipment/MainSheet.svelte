@@ -54,7 +54,7 @@
     f.care = careSuggest(f.sport, name).map((c) => ({ ...c }));
     f.unit = unitSuggest(f.sport, name);
   });
-  const unitName = (u) => (u === 'hours' ? t('hours') : u === 'km' ? t('km') : u === 'days' ? t('days') : t('uses'));
+  const unitName = (u) => (u === 'hm' ? t('metres climbed') : u === 'hours' ? t('hours') : u === 'km' ? t('km') : u === 'days' ? t('days') : t('uses'));
 
   function addCare() {
     touched = true;

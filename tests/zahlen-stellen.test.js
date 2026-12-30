@@ -62,6 +62,9 @@ export const FAMILIEN = [
       'src/lib/auswerten/woche.js',
       // Noah «1b 2a 3a 4b 5a» 21.12.2026 (Meditations-Puls): the usual pulse drop reads «üblich» through the shared place (normalOf, placeIn, WORD)
       'src/lib/flow/hobby/MedPulsAuswertung.svelte',
+      // Noah «1a 2c 3c 4b 5c» 29.12.2026 (Tagesakte, Idee 2): the sheet of one day names the usual range of the day's value through the shared place (normalOf, placeIn, WORD); nothing is counted again
+      'src/lib/tagesakte/akte.js',
+      'src/lib/tagesakte/Tagesakte.svelte',
       'src/lib/flow/medpulsmuster.js',
       'src/lib/flow/WeekMore.svelte',
       'src/lib/home/hfv.js',

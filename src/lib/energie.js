@@ -17,6 +17,8 @@ import { STANDARD, valuesOf, waterLh } from './fuel.js';
 
 export { waterLh };
 /** Without a body weight in the app (Ich › Gewicht). */
+/** More riding hours than this in one day is no plan: food, drink and light are not counted for it (La-Gloria-Klicktest 29.12.2026, A7/A8). */
+export const MAX_DAY_H = 16;
 export const KG_STD = 75;
 /** Bike and luggage lifted with you on a climb. */
 export const LOAD_KG_STD = 15;

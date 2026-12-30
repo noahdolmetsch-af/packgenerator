@@ -1,7 +1,7 @@
 <script>
   import KlappZeile from '../lib/ui/KlappZeile.svelte';
   import CardFold from '../lib/ui/CardFold.svelte'; // «Lange Seiten einklappen»: on a phone the day's tips and the white spots start as one line
-  import AnEinemOrt from '../lib/ideen/AnEinemOrt.svelte';
+  import WuenscheReiter from '../lib/ideen/WuenscheReiter.svelte';
   /**
    * Paket N «Pläne und Träume» (Noah 19.10.2026 «1a 2b 3a und b»): Touren › Träume (#/trips/dreams).
    * - #32 your dream tours as a list (order with arrows and drag); one tap «Plan the tour» makes a trip draft.
@@ -228,7 +228,8 @@
 </script>
 
 <div class="ich-page dreams" data-page="dreams">
-  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Dreams|page')} sub={t('Dream tours with their season, races as event tours')} />
+  <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Dreams and wishes|tab')} sub={t('Dream tours with their season, races as event tours')} />
+  <WuenscheReiter active="dreams" />
 
   <form class="card cap" onsubmit={add}>
     <label class="capt"><span class="sr">{t('New dream tour')}</span><input class="inp" type="text" bind:value={title} maxlength="80" placeholder={t('e.g. Over the Furka and Grimsel')} /></label>
@@ -404,8 +405,6 @@
     <label class="ck wk"><input type="checkbox" checked={!weekHidden} disabled={!$weekHideQ} onchange={(e) => db.settings.put({ key: WEEK_HIDE_KEY, value: !e.currentTarget.checked })} data-week-show /><span>{t('Show fitting dreams and deadlines in «Plan the week»')}</span></label>
   </section>
 
-  <!-- Vorschlag 3 (Noah «2b» 13.12.2026): the dreams of the compass and the travel wishes count too, in the one list -->
-  <AnEinemOrt word="dreams" />
   <!-- the sentence about the page and «So geht's» stand at the page end (Content first) -->
   <p class="dr-intro">{t('Tours you dream of. The app tells you when they fit.')}</p>
   <AreaIntro place="dreams" />

@@ -223,12 +223,14 @@ test('Saison-Pflege: three phases, «Erledigt» keeps day and metres, Undo takes
   await expect(page.locator('[data-phase]')).toHaveCount(3);
   await expect(page.locator('[data-task]')).toHaveCount(CARE_TASKS.length);
   await expect(page.locator('[data-task="lvs"] [role="checkbox"]')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('[data-task="skins"] .pill')).toHaveText(T('due|care'));
+  // F8 (Impeccable-Test Skitouren): six tasks of the start phase are due: said once in the header, not six times in the rows
+  await expect(page.locator('[data-phase-due="start"]')).toHaveText(T('{n} due', { n: 6 }));
+  await expect(page.locator('[data-task="skins"] .pill')).toHaveCount(0);
   expect(await noSideScroll(page)).toBe(true);
   await shot(page, info, 'D-Saison-Pflege');
   await page.locator('[data-task="skins"] [role="checkbox"]').click();
   await expect(page.locator('[data-task="skins"] [role="checkbox"]')).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('[data-task="skins"] .pill')).toHaveCount(0);
+  await expect(page.locator('[data-phase-due="start"]')).toHaveText(T('{n} due', { n: 5 }));
   await expect.poll(async () => (await setting(page, 'ski.care')).filter((e) => e.task === 'skins').map((e) => [e.day, e.hm, e.season])).toEqual([[D0, 0, '2026/27']]);
   await page.locator('.sk-notice button').click();
   await expect.poll(async () => (await setting(page, 'ski.care')).filter((e) => e.task === 'skins').length).toBe(0);
@@ -308,20 +310,18 @@ test('Skitouren page: the other planned tours stand under the next one (Auch gep
   await expect(page.locator('main .btn.hi:visible')).toHaveCount(1);
 });
 
-// Skitour-Weg Frage 3a (Noah «1-5a» 19.12.2026): the tour page of a ski tour shows the way in four ski steps, each leading to its ski page
-test('Tour page of a ski tour: four ski steps, each leads to its ski page', async ({ page, context }, info) => {
+// Skitour-Weg Frage 3a (Noah «1-5a» 19.12.2026) and Impeccable-Test Skitouren F4 (Noah «3a» 29.12.2026): the tour page of a ski tour has ONE list of steps
+// (the bar under the head); the card «Ski tour in four steps» is gone, the ski pages stay reachable from the row «Passt hier» and the main button
+test('Tour page of a ski tour: one list of steps, the ski pages stay reachable', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await context.addInitScript((id) => localStorage.setItem('pack.currentTrip', id), NEXT);
   await open(page, context, info);
   await page.goto('./#/pack');
-  const steps = page.locator('[data-ski-steps]');
-  await expect(steps.locator('[data-ski-step]')).toHaveCount(4);
-  await expect(steps.locator('[data-ski-step="ski-check"]')).toHaveAttribute('href', `#/ski/check/${NEXT}`);
-  await expect(steps.locator('[data-ski-step="ski-start"]')).toHaveAttribute('href', `#/ski/start/${NEXT}`);
-  await expect(steps).toContainText(T('Pack the backpack'));
-  await steps.locator('[data-ski-step="ski-plan"]').click();
-  await expect(page).toHaveURL(new RegExp(`#/ski/plan/${NEXT}$`));
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('[data-ski-steps]')).toHaveCount(0);
+  // the row «Passt hier» takes you to the three ski pages (check, plan, start check)
+  for (const name of ['Backpack check', 'Plan the tour', 'Start check']) await expect(page.getByRole('button', { name: T(name), exact: true }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

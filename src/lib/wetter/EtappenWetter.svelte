@@ -13,17 +13,18 @@
   import { hasStages } from '../stages.js';
   import { t, num, locale } from '../i18n.svelte.js';
 
-  let { trip, kmh = null, off = 0 } = $props();
+  let { trip, kmh = null, off = 0, startHour = 8 } = $props();
 
   const q = $derived(cacheQuery(wxLineKey(trip?.id ?? '')));
   const entry = $derived($q ?? null);
   const pts = $derived(lineKm(trip?.route));
   const cache = $derived(cacheFits(entry?.data, pts) ? entry.data : null);
-  const days = $derived(cache ? stageWeather(cache, trip, { kmh, off }) : []);
+  const days = $derived(cache ? stageWeather(cache, trip, { kmh, off, startHour }) : []);
   const show = $derived(hasStages(trip) && !!trip?.route?.line?.length && kmh > 0);
 
   const wd = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'numeric' });
   const hm = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+  const hmOf = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
   const where = (d) => (d.to ? t('to {place}', { place: d.to }) : t('{km} km', { km: num(Math.round(d.km)) }));
 </script>
 
@@ -46,7 +47,7 @@
           </li>
         {/each}
       </ol>
-      <p class="ew-src">{t('Each day starts at 08:00 and rides at the pace of the tour. A guide, not a promise.')}</p>
+      <p class="ew-src">{t('Each day starts at {time} and rides at the pace of the tour. A guide, not a promise.', { time: hmOf(startHour) })}</p>
     {:else}
       <p class="ew-none" data-wx-stages-empty>{t('Load the weather along the route above, then the days show here.')}</p>
     {/if}

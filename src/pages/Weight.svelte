@@ -205,7 +205,7 @@
 {#if dayOpen && wt}
   {@const i = wt.days.indexOf(dayOpen)}
   {@const e = all.find((x) => x.day === dayOpen)}
-  <ChartSheet kicker={t('Weight|place')} title={long(dayOpen)} onclose={() => (dayOpen = null)} onprev={i > 0 ? () => (dayOpen = wt.days[i - 1]) : null} onnext={i < wt.days.length - 1 ? () => (dayOpen = wt.days[i + 1]) : null} prevLabel={t('Day before')} nextLabel={t('Next day')}>
+  <ChartSheet kicker={t('Weight|place')} day={dayOpen} title={long(dayOpen)} onclose={() => (dayOpen = null)} onprev={i > 0 ? () => (dayOpen = wt.days[i - 1]) : null} onnext={i < wt.days.length - 1 ? () => (dayOpen = wt.days[i + 1]) : null} prevLabel={t('Day before')} nextLabel={t('Next day')}>
     <ul class="shl" data-weight-chart-sheet>
       <li><span>{e?.src === 'watch' ? t('Weight of the watch') : t('Weight|place')}</span><b class="num">{e ? `${num(e.kg)} kg` : '–'}</b></li>
       {#if e}<li><span>{t('Mean 7 days')}</span><b class="num">{num(mean7(all).find((x) => x.day === dayOpen)?.mean)} kg</b></li>{/if}

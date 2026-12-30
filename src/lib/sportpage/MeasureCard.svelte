@@ -149,7 +149,7 @@
 
 {#if sel != null && shownVals[sel]}
   {@const x = shownVals[sel]}
-  <ChartSheet kicker={name} title={dayText(x.day)} onclose={() => (sel = null)} onprev={sel > 0 ? () => sel-- : null} onnext={sel < shownVals.length - 1 ? () => sel++ : null} prevLabel={t('Value before')} nextLabel={t('Next value')}>
+  <ChartSheet day={x.day} kicker={name} title={dayText(x.day)} onclose={() => (sel = null)} onprev={sel > 0 ? () => sel-- : null} onnext={sel < shownVals.length - 1 ? () => sel++ : null} prevLabel={t('Value before')} nextLabel={t('Next value')}>
     <ul class="shl" data-measure-sheet>
       <li><span>{name}</span><b class="num">{show(x.v)}</b></li>
       {#if setsText(x)}<li><span>{t('Sets')}</span><b class="num">{setsText(x)}</b></li>{/if}

@@ -567,11 +567,10 @@ export const SKI_SUGGESTIONS = /^#\/trips\/vorschlaege\/(?:ski(?:[/?]|$)|sk-)/;
 const ADVENTURE_PAGES = {
   erlebt: { label: 'Lived|tab', href: '#/trips/abenteuer', match: (h) => h.startsWith('#/trips/abenteuer') && !h.startsWith('#/trips/abenteuer/naechstes') },
   naechstes: { label: 'Up next|tab', href: '#/trips/abenteuer/naechstes', match: (h) => h.startsWith('#/trips/abenteuer/naechstes') },
-  dreams: { label: 'Dreams|tab', href: '#/trips/dreams', match: (h) => h.startsWith('#/trips/dreams') || h.startsWith('#/trips/gemeinden') },
+  // «Träume und Wünsche» (Noah «1a» 30.12.2026): one chip for the dream tours and the overview; the row «Alle · Träume · Wunschliste · Ideen» is on both pages
+  dreams: { label: 'Dreams and wishes|tab', href: '#/trips/dreams', match: (h) => h.startsWith('#/trips/dreams') || h.startsWith('#/trips/gemeinden') || h.startsWith('#/me/ideen') },
   // «Vorschläge» (Noah 20.12.2026 «Eigener Eintrag»): the bike side of the tour suggestions has its own entry instead of lighting «Träume»; the ski side stays under «Skitouren»
   vorschlaege: { label: 'Suggestions|tab', href: '#/trips/vorschlaege', match: (h) => h.startsWith('#/trips/vorschlaege') && !SKI_SUGGESTIONS.test(h) },
-  // «Träume und Wünsche» (Noah «1a» 13.12.2026): the one list of dreams, wishes and ideas lives under Touren › Abenteuer; its address #/me/ideen stays
-  wuensche: { label: 'Dreams and wishes|tab', href: '#/me/ideen', match: (h) => h.startsWith('#/me/ideen') },
 };
 
 // «Touren neu ordnen» (Noah «3» 12.12.2026, «2a 3a 4a»; `docs/decisions/touren-fahrten.md`): the tab «Rückblick» is «Fahrten» with the views Fahrten (the
@@ -632,7 +631,7 @@ export const PLACE_TABS = {
     // Paket N (Noah 19.10.2026 «1a»): dream tours with their season, races as event tours.
     // «Träume und Neuland» (Noah 27.10.2026 «1-5 a»): Träume stands second, right after the overview
     // «Abenteuer» (Noah 29.11.2026 «1b 2b 3b 4a, alles als 1 Paket»): the tab «Träume» is «Abenteuer» now; the key stays, Träume is its third chip with every old address
-    tabWithSubs({ key: 'dreams', label: 'Adventures|tab', subs: ['erlebt', 'naechstes', 'vorschlaege', 'dreams', 'wuensche'] }, ADVENTURE_PAGES),
+    tabWithSubs({ key: 'dreams', label: 'Adventures|tab', subs: ['erlebt', 'naechstes', 'vorschlaege', 'dreams'] }, ADVENTURE_PAGES),
     // «Sitemap» Touren (Noah 24.11.2026 «K1-K9»): Rennen is the third tab (a place of its own since Paket U, it had only a link on the overview); Vorlagen goes to «Mehr»
     { key: 'races', label: 'Races', href: '#/race', match: (h) => h === '#/race' || h.startsWith('#/race/') || h.startsWith('#/race?') || h === '#/racecheck' || h.startsWith('#/racecheck/') || h.startsWith('#/racecheck?') },
     // «Touren neu ordnen» (Noah «4a» 12.12.2026): five tabs side by side on a phone as on a computer, Skitouren before Fahrten

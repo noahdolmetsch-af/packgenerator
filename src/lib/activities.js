@@ -7,7 +7,7 @@
  *   Garmin Connect Activities → Export CSV).
  * The debrief uses the km of the rides on the trip's days.
  */
-import { parseGpx, routeStats } from './route.js';
+import { parseGpx, routeStats, climb } from './route.js';
 import { t } from './i18n.svelte.js';
 
 /** One ride file (GPX or TCX). Returns { date, km, gainM, name }. */
@@ -21,7 +21,8 @@ export function parseRideFile(text, file = '') {
   const gpx = parseGpx(text);
   const r = routeStats(gpx, file);
   const date = text.match(/<time>\s*(\d{4}-\d{2}-\d{2})/i)?.[1] ?? null;
-  return { date, km: r.km, gainM: r.gainM, name: r.name };
+  // a ride recorded by a device keeps its own metres (raw count); only planned routes are smoothed (Noah «a» 29.12.2026)
+  return { date, km: r.km, gainM: climb(gpx.points).gain, name: r.name };
 }
 
 /** Split one CSV line (quotes allowed). */

@@ -1,6 +1,7 @@
 // Ziel 6 «Die nächsten Stunden» (Noah 27.10.2026 «4a»): mehrere Wettermodelle nebeneinander (wetter/NextHours.svelte)
 export default {
   'The next hours': 'Die nächsten Stunden',
+  'Weather models side by side': 'Wettermodelle nebeneinander',
   'Several weather models side by side. Where they agree, the forecast is surer.': 'Mehrere Wettermodelle nebeneinander. Wo sie sich einig sind, ist die Vorhersage sicherer.',
   'Offline: no hours kept for this place yet.': 'Offline: für diesen Ort sind noch keine Stunden gespeichert.',
   'The weather models did not answer. Try again in a moment.': 'Die Wettermodelle haben nicht geantwortet. Versuch es gleich nochmals.',

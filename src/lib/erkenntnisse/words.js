@@ -73,6 +73,8 @@ export function leverLine(t, v, ownName, x) {
   const d = `${signed(v, x.hi.mean - x.lo.mean, x.y)}${UNIT[x.y] ?? ''}`;
   return t(x.lag ? '{x}: {y} the next day {d}|lever' : '{x}: {y} on average {d}|lever', { x: xt, y: t(SHORT[x.y]), d });
 }
+/** The question of the try «Test it for 14 days» for a lever (the text a try carries as `q`; the same everywhere, so a finished try is found again). */
+export const askOfLever = (t, v, ownName, x) => t('What changes with «{x}»: {y}?', { x: xText(t, v, ownName, x.x, x.cut), y: `${t(SHORT[x.y])}${x.lag ? ` · ${t('the day after')}` : ''}` });
 export function tipOf(t, ownName, x) {
   const k = x.x;
   if (k === 'sleepH') return t('Try it today: go to bed earlier.');

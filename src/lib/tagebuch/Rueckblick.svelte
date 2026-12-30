@@ -113,7 +113,7 @@
 </div>
 
 {#if selDay}
-  <ChartSheet kicker={t('Mood')} title={dayName(selDay)} onclose={() => (sel = null)} onprev={sel > 0 ? () => sel-- : null} onnext={sel < DAYS - 1 ? () => sel++ : null} prevLabel={t('Day before')} nextLabel={t('Next day')}>
+  <ChartSheet day={selDay} kicker={t('Mood')} title={dayName(selDay)} onclose={() => (sel = null)} onprev={sel > 0 ? () => sel-- : null} onnext={sel < DAYS - 1 ? () => sel++ : null} prevLabel={t('Day before')} nextLabel={t('Next day')}>
     <ul class="shl" data-mood-sheet>
       <li><span>{t('Mood')}</span><b class="num">{byDay[selDay] != null ? `${face(byDay[selDay])} ${num(byDay[selDay])} · ${moodName(byDay[selDay])}` : '–'}</b></li>
       <li><span>{t('Entries')}</span><b class="num">{selEntries.length}</b></li>

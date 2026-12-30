@@ -106,7 +106,8 @@ test('Zahlen-Waechter: Woche, Training, Wochenplan und Ziele zaehlen eine Woche 
   const wocheMins = minsOf(m(read.woche, /(?:erledigt|weitere) · (\d+ h(?: \d+)?)/));
   const wochePlanMins = minsOf(m(read.woche, /\(Plan: ([^)]+)\)/));
   const trGeplant = minsOf(m(read.trainingAlles, /Geplant (\d+ h(?: \d\d)?|\d+ min)/));
-  const trZiel = minsOf(m(read.trainingAlles, /Ziel (\d+ h(?: \d\d)?|\d+ min)/));
+  // seit PR 2751: «Erledigt 58 min von 6 h Ziel»; vor der Woche (noch nichts erledigt) bleibt die alte Zeile «Geplant … Ziel 6 h»
+  const trZiel = minsOf(m(read.trainingAlles, /von (\d+ h(?: \d\d)?|\d+ min) Ziel/) ?? m(read.trainingAlles, /Ziel (\d+ h(?: \d\d)?|\d+ min)/));
   const trErledigt = minsOf(m(read.trainingAlles, /Erledigt (\d+ h(?: \d\d)?|\d+ min)/));
   const trAbgehakt = [Number(m(read.trainingAlles, /(\d+) von \d+ geplanten Einheiten/) ?? NaN), Number(m(read.trainingAlles, /\d+ von (\d+) geplanten Einheiten/) ?? NaN)];
   const trFehlt = minsOf(m(read.trainingAlles, /Dir fehlen noch (\d+ h(?: \d\d)?|\d+ min)/));

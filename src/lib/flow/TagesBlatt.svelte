@@ -13,6 +13,9 @@
   /** facts: dayFacts(); first/last: the days of the week; onday: go to another day; onclose */
   let { facts, first, last, onday, onclose } = $props();
   let dialog;
+  // «Tagesakte» (Noah «1a 2c 3c 4b 5c» 29.12.2026): the whole day with the answers, the weather and the usual ranges; the sheet loads only when asked for
+  let akteOpen = $state(false);
+  const loadAkte = () => import('../tagesakte/Tagesakte.svelte');
   $effect(() => {
     if (dialog && !dialog.open) dialog.showModal();
   });
@@ -64,11 +67,16 @@
     {/if}
   {/if}
 
+  <button type="button" class="akte" onclick={() => (akteOpen = true)} data-tb-akte>{t('See everything of this day|akte')}</button>
   <nav class="nav" aria-label={t('Other days|tage')}>
     <button type="button" disabled={prev < first} onclick={() => onday?.(prev)} data-tb-prev><ChevronLeft size={16} aria-hidden="true" />{prev < first ? '' : short(prev)}</button>
     <button type="button" disabled={next > last} onclick={() => onday?.(next)} data-tb-next>{next > last ? '' : short(next)}<ChevronRight size={16} aria-hidden="true" /></button>
   </nav>
 </dialog>
+
+{#if akteOpen}
+  {#await loadAkte() then m}<m.default day={facts.day} onclose={() => (akteOpen = false)} />{/await}
+{/if}
 
 <style>
   .tb {
@@ -97,6 +105,18 @@
   h3 {
     margin: var(--sp-3) 0 var(--sp-1);
     font-size: var(--fs-card);
+  }
+  .akte {
+    display: block;
+    width: 100%;
+    min-height: var(--tap);
+    margin-top: var(--sp-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
   }
   .x {
     display: inline-flex;
