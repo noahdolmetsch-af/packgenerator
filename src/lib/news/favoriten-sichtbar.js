@@ -3,7 +3,7 @@ export default {
   title: 'Favourites you see at once',
   lead: 'Your six most used favourites stand on top of the page, in the sidebar and behind a star in the top bar of the phone.',
   points: [
-    { text: 'The page Favourites starts with «Often used»: the six you open most, then the whole list', go: { href: '#/quick', steps: [{ sel: '[data-fav-top]' }] } },
+    { text: 'The page Favourites starts with «Often used»: the six you open most, then the whole list', go: { href: '#/quick', steps: [{ sel: '[data-fav-top]' }], where: 'Favourites, at the top: «Often used» stands there once you opened some favourites; before that «Lately pinned» or nothing.' } },
     { text: 'The chips are the areas of the app with their icon (Tours, Week …); your own groups stand behind «Groups»', go: { href: '#/quick', steps: [{ sel: '[data-fav-areas]' }] } },
     { text: 'On a computer the favourites stand in the sidebar; on a phone a star next to the search opens them', go: { href: '#/quick', where: 'Sidebar under the places on a computer; the star at the top, next to the search, on a phone.' } },
   ],
@@ -18,6 +18,7 @@ export default {
     'Favourites you see at once': 'Favoriten, die du sofort siehst',
     'Your six most used favourites stand on top of the page, in the sidebar and behind a star in the top bar of the phone.': 'Deine sechs meistgebrauchten Favoriten stehen oben auf der Seite, in der Seitenleiste und am Handy hinter einem Stern in der Kopfzeile.',
     'The page Favourites starts with «Often used»: the six you open most, then the whole list': 'Die Seite Favoriten beginnt mit «Oft gebraucht»: die sechs, die du am meisten öffnest, darunter die ganze Liste',
+    'Favourites, at the top: «Often used» stands there once you opened some favourites; before that «Lately pinned» or nothing.': 'Favoriten, ganz oben: «Oft gebraucht» steht dort, sobald du einige Favoriten geöffnet hast; vorher «Zuletzt gemerkt» oder nichts.',
     'The chips are the areas of the app with their icon (Tours, Week …); your own groups stand behind «Groups»': 'Die Chips sind die Bereiche der App mit ihrem Symbol (Touren, Woche …); deine eigenen Gruppen stehen hinter «Gruppen»',
     'On a computer the favourites stand in the sidebar; on a phone a star next to the search opens them': 'Am Computer stehen die Favoriten in der Seitenleiste; am Handy öffnet ein Stern neben der Suche sie',
     'Sidebar under the places on a computer; the star at the top, next to the search, on a phone.': 'Seitenleiste unter den Orten am Computer; der Stern oben, neben der Suche, am Handy.',
