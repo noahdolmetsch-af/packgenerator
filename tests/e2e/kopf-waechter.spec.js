@@ -37,6 +37,7 @@ export const GLEICHE_SEITE = [
   ['#/kurse/gold', '#/kurse/entscheidung'], // die Entscheidung steht am Ende der Seite Gold; die alte Adresse springt dorthin
   ['#/me/ruhig', '#/me/ruhig/weniger', '#/me/ruhig/versuche', '#/me/ruhig/herkunft', '#/me/ruhig/spaeter', '#/me/ruhig/bedeutung', '#/me/ruhig/koennen', '#/me/ruhig/teilen', '#/me/ruhig/zahlen', '#/me/ruhig/belege', '#/me/ruhig/aus'], // «Ruhig und persönlich» (Navigationstest 13.12.2026, Vorschlag 5): eine Seite mit zehn Zeilen; die alten Adressen öffnen sie mit der Zeile offen
   ['#/features', '#/me/handbook', '#/me/karte'], // «Funktionsverzeichnis eine Seite» (Noah «1a» 19.12.2026): Handbuch und Karte der App sind Ansichten von «Hilfe und Funktionen»
+  ['#/me/ideen', '#/trips/dreams'], // «Träume und Wünsche» ist eine Seite mit Reitern (Noah «1a» 30.12.2026, PR 2790): «Alle · Wunschliste · Ideen» (#/me/ideen) und «Träume» (#/trips/dreams) tragen dieselbe Reiterzeile und denselben Titel
   ['#/me/reminders', '#/me/push', '#/me/hinweise'], // «Erinnerungen eine Seite» (Noah «2a» 19.12.2026): In der App, Aufs Handy und Hinweise sind Zeilen derselben Seite
   ['#/trips/vorschlaege', '#/trips/vorschlaege/ski', '#/trips/vorschlaege/sk-', '#/trips/vorschlaege/own-'], // eine Seite, zwei Sportarten: der Umschalter «Mountainbike | Skitouren» wechselt die Ansicht, der Titel bleibt (PR 2001); «sk-» ist die Ski-Route, die es nicht mehr gibt; «own-» ist die Seite der eigenen Route einer Tour (PR 2419), dieselbe Seite wie ein Vorschlag
 ];
