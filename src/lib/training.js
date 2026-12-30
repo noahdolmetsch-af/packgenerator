@@ -96,9 +96,20 @@ export const KEEP = ['kcal', 'hist', 'curve', 'w20', 'pHist', 'pCurve', 'pauses'
  * Older ones are fetched once more, a few per fetch. The server says which kind it sent (dv), so an older
  * server's answer is fetched again later.
  */
-export const DETAIL_V = 6;
+export const DETAIL_V = 7;
+/**
+ * 7 = the zones count only the moving seconds (Noah «alle befunde lösen» 29.12.2026, Fund 7 der Strava-Fahrten): before, a ride the device
+ * kept recording through a stop (a ski tour's break) had zone minutes longer than its moving time. Only those rides are fetched again
+ * (zones longer than the moving time by a tenth and two minutes); every other kind 6 stays as it is, so nothing is fetched in bulk.
+ */
+export const zonesTooLong = (a) => {
+  const h = a?.hist;
+  if (!h || !(a.movingS > 0)) return false;
+  const sum = Object.values(h).reduce((s, x) => s + (Number(x) || 0), 0);
+  return sum > a.movingS * 1.1 + 120;
+};
 /** Has this activity the details of the current kind? */
-export const hasDetail = (a) => !!a?.detail && (a.dv ?? 1) >= DETAIL_V;
+export const hasDetail = (a) => !!a?.detail && ((a.dv ?? 1) >= DETAIL_V || ((a.dv ?? 1) >= 6 && !zonesTooLong(a)));
 
 /** Newest first. */
 export const byNewest = (a, b) => `${b.day} ${b.time}`.localeCompare(`${a.day} ${a.time}`);
