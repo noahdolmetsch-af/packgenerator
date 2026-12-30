@@ -166,6 +166,10 @@
     gap: var(--sp-4);
     max-width: 720px;
   }
+  /* «Packliste per Foto verbessern» (Noah 29.12.2026): the photo tool uses the width of the page itself (photo left, result right) */
+  .tools-view[data-tool='packphoto'] {
+    max-width: none;
+  }
   .tools-list {
     max-width: 720px;
     margin: 0;
