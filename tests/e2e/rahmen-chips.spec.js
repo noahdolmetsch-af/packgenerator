@@ -31,10 +31,14 @@ test('Training: the chosen chip is always in view, also the last one', async ({ 
   await last.click();
   const on = page.locator('[data-subtabs] a[aria-current="page"]');
   await expect(on).toBeVisible();
-  const box = await on.boundingBox();
-  const vw = await page.evaluate(() => window.innerWidth);
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(vw + 1);
+  // the row swipes the chosen chip into view after the tap: wait until it stands still inside the screen, do not read it once (slow computers read it mid-swipe)
+  await expect
+    .poll(async () => {
+      const box = await on.boundingBox();
+      const vw = await page.evaluate(() => window.innerWidth);
+      return !!box && box.x >= 0 && box.x + box.width <= vw + 1;
+    })
+    .toBe(true);
 });
 
 test('Training: the tab «Training» still opens the training page', async ({ page }, info) => {
