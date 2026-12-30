@@ -82,7 +82,7 @@
 {/if}
 
 {#if open != null && days[open]}
-  <ChartSheet kicker={t('Endurance check')} title={dmy(days[open])} onclose={() => (open = null)} onprev={open > 0 ? () => open-- : null} onnext={open < days.length - 1 ? () => open++ : null} prevLabel={t('Day before')} nextLabel={t('Next day')}>
+  <ChartSheet day={days[open]} kicker={t('Endurance check')} title={dmy(days[open])} onclose={() => (open = null)} onprev={open > 0 ? () => open-- : null} onnext={open < days.length - 1 ? () => open++ : null} prevLabel={t('Day before')} nextLabel={t('Next day')}>
     <ul class="shl" data-decouple-sheet>
       {#each items(open) as it (it.label)}<li><span>{it.label}</span><b class="num">{it.value}</b></li>{/each}
     </ul>
