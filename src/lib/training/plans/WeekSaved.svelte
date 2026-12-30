@@ -173,6 +173,10 @@
 {/if}
 
 <style>
+  /* Impeccable Training 29.12.2026 (Polish): the tap area of the button is the usual one (it was 32 px high on a phone) */
+  [data-week-keep] {
+    min-height: var(--tap);
+  }
   .ws { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; width: 100%; margin-top: 8px; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .bar .btn { display: inline-flex; align-items: center; gap: 4px; }

@@ -28,7 +28,7 @@
   import { FEEL_WORDS, FEEL_KEY, feelPatch } from '../../flow/feelword.js';
   import { dayWhen } from '../../strava/when.js';
   import { localDay } from '../../localday.js';
-  import { t, num } from '../../i18n.svelte.js';
+  import { t, tn, num } from '../../i18n.svelte.js';
   import { stravaName } from '../../stravanames.js';
   import { HEALTH_FEEL_KEY, healthAllToAsk, withAnswer, withJoy } from '../../flow/healthfeel.js';
   import { JOY_FACES, joyPatch } from '../../flow/freude-sport.js';
@@ -40,8 +40,8 @@
   import { afterTap, afterTapLines, PEER_DAYS } from '../../antworten/wiewars.js';
   import { watchHref, watchTitle } from '../../flow/uhrkurve.js'; // the name of a watch workout opens its page with the pulse over time (Noah 01.12.2026)
 
-  /** Noah 27.11.2026 «3b»: the open ones stand as a small list; the first SHOWN are visible, the rest behind one button. */
-  const SHOWN = 3;
+  /** Noah 27.11.2026 «3b», changed by Noah «1-5a» 29.12.2026 (Impeccable Aktiv, F3): the newest open one is visible, the older ones stand as one line with their names and open on a tap. */
+  const SHOWN = 1;
   const today = localDay();
   const q = liveQuery(() => readLite(db, (T) => T.where('day').aboveOrEqual(shiftDay(today, -3)).toArray()));
   const hq = liveQuery(() => db.healthDays.where('date').aboveOrEqual(shiftDay(today, -3)).toArray());
@@ -61,6 +61,11 @@
   );
   const rows = $derived(all ? items : items.slice(0, SHOWN));
   const hidden = $derived(items.length - rows.length);
+  /** «2 older activities: Walk, Ski tour ›»: the names of the hidden ones, the first two. */
+  const olderNames = $derived.by(() => {
+    const names = items.slice(rows.length).map((it) => title(it));
+    return names.length > 2 ? `${names.slice(0, 2).join(', ')} …` : names.join(', ');
+  });
   const facts = (it) => (it.watch ? healthFacts(it.a, t, num) : stravaFacts(it.a, t, num));
   // a workout of the watch is called like the person's activity («Indoor-Velo», Noah 01.12.2026); the watch's own word («Spinning») stands small beside it
   const named = (it) => watchTitle(it.a, $myActsQ ?? [], actName, t('Workout|feel'));
@@ -160,10 +165,10 @@
         {/each}
       </ul>
       {#if hidden > 0}
-        <button type="button" class="btn btn-link sm fmore" onclick={() => (all = true)} data-feel-more>{t('Show {n} more', { n: hidden })}</button>
+        <button type="button" class="btn btn-link sm fmore" onclick={() => (all = true)} data-feel-more>{tn(hidden, '{n} older activity: {names} ›', '{n} older activities: {names} ›', { names: olderNames })}</button>
       {/if}
       <!-- the answer for a Strava activity counts for the plans; a watch workout counts in the felt effort of Auswerten (Noah 27.11.2026 «1a») -->
-      <p class="fs fnote">{t('Your answer counts in Auswerten, in the hint of the week on Heute and, for Strava activities without heart rate, in the plans. It travels with the sync and the backup.')} <a href="#/me/weiss" data-wiewars-wohin>{t('Where your answers go')}</a></p>
+      <p class="fs fnote"><a href="#/me/weiss" data-wiewars-wohin>{t('Where your answers go')}</a></p>
     </div>
   </section>
 {/if}

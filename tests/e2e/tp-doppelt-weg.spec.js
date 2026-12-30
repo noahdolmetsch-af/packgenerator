@@ -60,6 +60,11 @@ test('TrainingPeaks: three copies of a workout become one on the next fetch, the
   };
   await page.goto('./#/flow/training');
   await ready(page);
+  // Impeccable Training 29.12.2026 (F2): on a phone the days before today are one folded row; the copies lie on days before the fixed «today»
+  const openPast = async () => {
+    const toggle = page.locator('[data-past-toggle]');
+    if (await toggle.count()) await toggle.click();
+  };
 
   const copies = [
     old('tp-aa1', '2026-11-23', 'Bike: Beispiel Grundlage', 64),
@@ -77,25 +82,28 @@ test('TrainingPeaks: three copies of a workout become one on the next fetch, the
   ]);
   await page.reload();
   await ready(page);
+  await openPast();
   await expect(page.locator('[data-planned]')).toHaveCount(8);
   await shot('tp-doppelt-vorher');
 
   await seed(page, [['settings', { key: 'trainingpeaks', value: { url: LINK, on: true, pick: false, fetchedAt: '2026-11-20T08:00:00.000Z', found: 3 } }]]);
   await page.reload();
   await ready(page);
+  await openPast();
   await expect(page.locator('[data-planned]')).toHaveCount(3);
   for (const name of ['Beispiel Grundlage', 'Beispiel Intervalle', 'Beispiel Locker']) await expect(page.locator('[data-planned]', { hasText: name })).toHaveCount(1);
   await expect(page.locator('[data-planned]', { hasText: 'Beispiel Grundlage' })).toHaveClass(/ok/); // the tick stays
   await shot('tp-doppelt-nachher');
 
   // fetching again (new UIDs at TrainingPeaks) adds nothing
-  await page.goto('./#/me/connections');
+  await page.goto('./#/me/connections?mehr');
   await ready(page);
   const card = page.locator('[data-section="trainingpeaks"]');
   await card.getByRole('button', { name: 'Neu abrufen' }).click();
   await expect(card.getByRole('status')).toContainText('Auf dem neuesten Stand');
   await page.goto('./#/flow/training');
   await ready(page);
+  await openPast();
   await expect(page.locator('[data-planned]')).toHaveCount(3);
   expect(errors).toEqual([]);
 });

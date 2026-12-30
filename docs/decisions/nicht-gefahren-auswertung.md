@@ -1,0 +1,10 @@
+# «Nicht gefahren» in der Auswertung
+
+29.12.2026 · Auftrag: Noah «1a 2a 3a 4a» (Thread «Nicht gefahren in der Auswertung zeigen»; Idee aus dem Thread «Planungsseite zeigt falsche Tour reparieren», Noah «3a» 29.12.2026)
+
+- **Wo (1a):** eine ruhige, zugeklappte Zeile am Ende von Auswerten › Verlauf: «4 Touren nicht gefahren · Zeitraum: 3 Monate», darunter «Am häufigsten: Wetter (2 von 3 Antworten)». Ein Tipp öffnet die Liste mit Tag, Tour (öffnet ihre ruhige Seite) und Grund. Der Zeitraum folgt dem festen Schalter «Verlauf». Verworfen: eigene Karte mit Balken (b), nur Wochenansicht (c), nur Jahresrückblick (d).
+- **Was zählt (2a):** nur Touren, die geplant und dann auf «Fällt aus» gestellt wurden (`skipped`), mit Starttag im Zeitraum, nicht in der Zukunft. Nicht gezählt: Touren ohne Starttag und die alten Test-Touren, die «Aufräumen» weggelegt hat (`tidiedAt`, `src/lib/testdata.js`). Verworfen: alle als «Nicht gefahren» markierten Touren (b) und «Nicht gemacht»-Einheiten und Aktivitäten mitzählen (c).
+- **Grund nachtragen (3a):** eine Tour ohne Grund hat in der Liste die kleine Taste «Warum nicht?» mit den Gründen der Liste «Listen und Typen» (`changeReasons`). Nie Pflicht, ein zweiter Tipp auf den gewählten Grund nimmt ihn weg, beides mit «Rückgängig». Gespeichert wird im selben Feld wie auf der ruhigen Seite (`trip.changeWhy`), nichts Neues.
+- **Lernen (4a):** nur beschreiben, nie erklären. «Am häufigsten» steht erst ab drei Antworten, nur wenn ein Grund (oder zwei gleich häufige) mindestens zweimal vorkam; kein Zusammenhang mit Schlaf oder Wetter (b verworfen, c «später» nicht beschlossen).
+- **Eine Stelle für die Zahl:** `src/lib/auswerten/nichtgefahren.js` rechnet, `NichtGefahren.svelte` zeigt. Keine andere Seite rechnet diese Zahl.
+- **Befund aus Noahs Backup 28.12.2026 (nur Zahlen):** 36 von 67 Touren standen auf «Fällt aus», 20 davon sind aufgeräumte Test-Touren aus dem Oktober, nur eine hatte einen Grund. Darum die Regel «Was zählt» und die Taste «Warum nicht?».

@@ -11,7 +11,9 @@
   import { t } from '../lib/i18n.svelte.js';
   import Crumbs from '../lib/ui/Crumbs.svelte';
   import PageHead from '../lib/ui/PageHead.svelte';
+  import Empty from '../lib/ui/Empty.svelte';
   import PassSheet from '../lib/merken/PassSheet.svelte';
+  import KindSheet from '../lib/merken/KindSheet.svelte';
   import { askDelete, deleteWithUndo } from '../lib/ui/ask.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { MERKEN_KEY, updateTodo, restoreTodos } from '../lib/merkendb.js';
@@ -25,6 +27,7 @@
   const label = (list, k) => t(list.find((x) => x.key === k)?.label ?? '');
   const dmy = (d) => `${+d.slice(8, 10)}.${+d.slice(5, 7)}.${d.slice(0, 4)}`;
   let sheet = $state(null); // { td, entry?, kind }
+  let addSheet = $state(false); // the window «Plant» of Merken, opened from the empty page (Impeccable 29.12.2026, Noah «1-5a» Fund 4)
 
   async function save(td, e) {
     const now = $state.snapshot(($q ?? []).find((x) => x.id === td.id) ?? td);
@@ -57,7 +60,9 @@
   <PageHead title={t('Plant passport')} text={t('Your own observations of the real spot of each plant: sun, wind, soil and photos. A move stays in the history.')} />
 
   {#if $q && !plants.length}
-    <p class="rh-empty">{t('No plant yet. Add one in Calendar › Remember › Plant.')} <a href="#/calendar">{t('Remember|tab')}</a></p>
+    <Empty size="klein" text={t('No plant yet. Add the first one and note its spot.')} action={{ label: t('New plant'), onclick: () => (addSheet = true) }}>
+      <a href="#/calendar">{t('Remember|tab')}</a>
+    </Empty>
   {/if}
 
   <ul class="rh-cards">
@@ -114,6 +119,9 @@
 
 {#if sheet}
   <PassSheet name={sheet.td.text} entry={sheet.entry ?? null} kind={sheet.kind ?? 'obs'} place={sheet.td.plant.place ?? ''} onsave={(e) => save(sheet.td, e)} onclose={() => (sheet = null)} />
+{/if}
+{#if addSheet}
+  <KindSheet kind="plant" onclose={() => (addSheet = false)} ondone={(r) => r?.undo && offerDone(t('Saved.'), r.undo)} />
 {/if}
 
 <style>

@@ -40,18 +40,19 @@ test('Tour page: link to the original, does it fit me, a stop on the way with a 
   await ready(page);
   await expect(page.locator('[data-page="vorschlaege"] h1')).toContainText(TOUR.title.split(' ')[0]);
 
-  // the link to the original: in the buttons and under the map, a new tab, the route page of the source
-  const original = page.locator('[data-vs-original]');
+  // the link to the original: under the map (always) and as a button on a computer; a new tab, the route page of the source
+  const original = page.locator('[data-vs-original-line]');
   await expect(original).toHaveAttribute('href', new RegExp(`/route-${TOUR.route}$`));
   await expect(original).toHaveAttribute('target', '_blank');
   await expect(original).toHaveAttribute('rel', /noopener/);
-  await expect(page.locator('[data-vs-original-line]')).toHaveAttribute('href', await original.getAttribute('href'));
+  if (await page.locator('[data-vs-original]').count()) await expect(page.locator('[data-vs-original]')).toHaveAttribute('href', await original.getAttribute('href'));
 
-  // «Does the tour fit me?»: no rides here, so it says what is missing, and the time is there
+  // «Does the tour fit me?»: one card with the verdict, no rides here so it says what is missing (with the way to connect them), and the reasons
   const fit = page.locator('[data-vs-fit]');
   await expect(fit.locator('h2')).toHaveText(T('Does the tour fit me?'));
   await expect(fit.locator('[data-vs-fit-none]')).toBeVisible();
-  await expect(fit.locator('[data-vs-fit-time]')).toBeVisible();
+  await expect(fit.locator('[data-vs-fit-connect]')).toHaveAttribute('href', '#/me/connections');
+  expect(await fit.locator('ul > li').count()).toBeGreaterThan(0);
 
   // «A stop on the way»: the two places of the fake server, by km, with hours and phone; the map shows them
   const ek = page.locator('[data-vs-einkehr]');

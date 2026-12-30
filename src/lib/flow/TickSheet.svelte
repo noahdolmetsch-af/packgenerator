@@ -116,7 +116,7 @@
 
 <dialog use:backClose class="sheet from-below aksheet" bind:this={dlg} onclose={close} onclick={(e) => e.target === dlg && close()} aria-labelledby="tick-h" data-backdrop="own">
   {#if a}
-    <div class="hd">
+    <div class="hd vd-head">
       <div class="ht"><h2 id="tick-h">{t('Tick {name}', { name: actName(a) })}</h2><p class="muted">{t('long press · only when needed')}</p></div>
       <button type="button" class="xb" aria-label={t('Close')} onclick={close}><X size={20} aria-hidden="true" /></button>
     </div>
@@ -167,7 +167,7 @@
       <span class="rt"><b>{t('Hide tile')}</b><small>{t('the history stays; back under Aktiv › Activities')}</small></span>
       <button type="button" class="btn" onclick={hide} data-tick-hide>{t('Hide')}</button>
     </div>
-    <div class="acts">
+    <div class="acts vd-foot">
       {#if a.counts.includes('commute')}<button type="button" class="btn cm" onclick={commute}><Bike size={20} aria-hidden="true" />{t('Commute')}</button>{/if}
       <button type="button" class="btn" onclick={close}>{t('Cancel')}</button>
       <button type="button" class="btn hi" onclick={go} disabled={!days.length || manyBad}><Check size={16} aria-hidden="true" />{t('Tick off')}</button>
@@ -179,6 +179,11 @@
   /* v0.105.0 Design-Refresh P8 «Aktiv» (A2): the light window: the title with the close button, the
      choices as chips, the stopwatch as a row, «Abbrechen» and «Abhaken» at the bottom right */
   dialog.aksheet {
+    /* «Nie abgeschnitten»: .vd-head (title, ✕) and .vd-foot («Abbrechen», «Abhaken») stay put, only the middle scrolls; the three
+       variables tell them the window's own padding (app.css «Fester Kopf») */
+    --dlg-px: var(--sp-5);
+    --dlg-pt: var(--sp-5);
+    --dlg-pb: var(--sp-5);
     width: min(640px, calc(100vw - 24px));
     padding: var(--sp-5);
     border-color: var(--card-line);

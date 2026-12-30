@@ -1819,9 +1819,6 @@
       "radius": 1,
       "shadow": 1
     },
-    "src/pages/Quick.svelte": {
-      "breite": 2
-    },
     "src/pages/Quiz.svelte": {
       "dichte": 2,
       "radius": 1

@@ -89,8 +89,9 @@
 
 <div class="tr">
   <header class="ph">
-    <Crumb path={[{ href: '#/flow', label: t('Active|place') }]} here={t('Training|tab')} />
-    <PageHead title={t('Training|tab')} text={t('Plan your week and see how long you spent in which heart rate zone.')} />
+    <!-- Impeccable Training 29.12.2026 (F4): the three views are tabs of one page, so none of them shows a path; the title and the subtitle say what the page is now -->
+    {#if view === 'list'}<Crumb path={[{ href: '#/flow', label: t('Active|place') }]} here={t('Training|tab')} />{/if}
+    <PageHead title={t('Training|tab')} text={t('Plan your week, see everything you did and how it develops.')} />
   </header>
   <AreaIntro place="training" quiet />
 

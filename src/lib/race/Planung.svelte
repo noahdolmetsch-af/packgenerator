@@ -15,21 +15,18 @@
   import PlanungUebernehmen from './PlanungUebernehmen.svelte';
   import PlanungStaende from './PlanungStaende.svelte';
   import { liveQuery } from 'dexie';
-  import { sunTimes } from '../blockplan.js';
-  import { wearRows, wearForTrip } from '../wear.js'; // «Verschleiss»: parts that run out before or on the race
-  import { withVisits } from '../workshop.js';
+  import { pctxOf } from './planung-ctx.js';
   import { db } from '../db.js';
   import { updateTodo } from '../merkendb.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
 
   let { ctx } = $props();
   // the sun at the start of the route, so the lights can be counted against the night
-  const startPt = $derived(ctx.pts?.[0] ?? null);
   const kmQ = liveQuery(() => db.kmBook.toArray());
   const homeQ = liveQuery(() => db.settings.get('homePlace'));
   const visitsQ = liveQuery(() => db.visits.toArray());
-  const wear = $derived(ctx.bike && ctx.trip?.startDate ? wearForTrip(wearRows(withVisits(ctx.bike, $visitsQ ?? []), { entries: $kmQ ?? [], today: ctx.today }), { ...ctx.trip, route: ctx.stored?.route ?? ctx.trip.route }, ctx.today) : []);
-  const pctx = $derived({ ...ctx, wear, sun: (day) => (startPt ? sunTimes(day, Number(startPt.lat), Number(startPt.lon)) : null), sunAt: (lat, lon, day) => sunTimes(day, lat, lon), home: $homeQ?.value ?? null });
+  // the same context the headless counter (PlanungSum.svelte) counts with: planung-ctx.js
+  const pctx = $derived(pctxOf(ctx, { visits: $visitsQ ?? [], km: $kmQ ?? [], home: $homeQ?.value ?? null }));
   const points = $derived(planungOf(pctx, t));
   // «What was missing?» (Noah 12.12.2026 «7»): what you wrote down after your earlier races, by point
   const lackedBy = $derived(lackedByPoint(lackedPast(pctx)));
