@@ -37,7 +37,8 @@ describe('Träume, Wunschliste, Ideen: Übersicht', () => {
   });
   it('Vorschlag 3: ein Wort in der Adresse filtert die eine Liste, ein unbekanntes zeigt alles', () => {
     expect(WORD_KEYS).toEqual(['dreams', 'wishes', 'ideas']);
-    expect(ideenHref('dreams')).toBe('#/me/ideen?zeige=dreams');
+    expect(ideenHref('dreams')).toBe('#/trips/dreams'); // «Träume» is the page of the dream tours under the same row
+    expect(ideenHref('wishes')).toBe('#/me/ideen?zeige=wishes');
     expect(ideenHref('x')).toBe('#/me/ideen');
     expect(wordOf('#/me/ideen?zeige=wishes')).toBe('wishes');
     expect(wordOf('#/me/ideen?zeige=x')).toBe('');

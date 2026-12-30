@@ -98,20 +98,28 @@ test.describe('Ich › Träume, Wunschliste, Ideen', () => {
     await expect(line).toContainText('Alle Träume an einem Ort');
     await expect(line).toContainText('1');
     await line.click();
-    await expect(page).toHaveURL(/#\/me\/ideen\?zeige=dreams$/);
+    // «Träume» is the page of the dream tours under the same row (Noah «1a» 30.12.2026): one page, four tabs
+    await expect(page).toHaveURL(/#\/trips\/dreams$/);
     const filter = page.locator('[data-wuensche-filter]');
     await expect(filter).toHaveAttribute('data-wuensche-filter', 'dreams');
-    await expect(page.locator('[data-wuensche]')).toHaveCount(1);
-    await expect(page.locator('[data-wuensche="dreams"]')).toContainText('test_data_gtp_ Gotthard');
+    await expect(filter.locator('[data-zeige="dreams"]')).toContainText('1');
+    await expect(page.locator('[data-page="dreams"]')).toContainText('test_data_gtp_ Gotthard');
+    await expect(page.locator('[data-an-einem-ort="dreams"]')).toHaveCount(0); // the row says it now
+    // the old address with ?zeige=dreams lands on the same page
+    await page.goto('./#/me/ideen?zeige=dreams');
+    await expect(page).toHaveURL(/#\/trips\/dreams$/);
     // «Alle» shows the three words again, with the same numbers
     await filter.locator('[data-zeige=""]').click();
+    await expect(page).toHaveURL(/#\/me\/ideen$/);
     await expect(page.locator('[data-wuensche]')).toHaveCount(3);
     await expect(filter.locator('[data-zeige=""]')).toContainText('3');
-    // the wishlist and the dreams page carry the same line
+    // the wishlist chip shows one word
+    await filter.locator('[data-zeige="wishes"]').click();
+    await expect(page.locator('[data-wuensche]')).toHaveCount(1);
+    await expect(page.locator('[data-wuensche="wishes"]')).toContainText('test_data_gtp_ Lenkertasche');
+    // the wishlist carries the line «Alle Wünsche an einem Ort»
     await page.goto('./#/gear?view=wish');
     await expect(page.locator('[data-an-einem-ort="wishes"]')).toContainText('1');
-    await page.goto('./#/trips/dreams');
-    await expect(page.locator('[data-an-einem-ort="dreams"]')).toContainText('1');
     expect(errors).toEqual([]);
   });
 
