@@ -46,12 +46,12 @@ test('the profile names the next fountain, the longest stretch without one and t
   const x = b.x + b.width * (3 / km);
   if (phone(info)) await page.touchscreen.tap(x, b.y + b.height / 2);
   else await page.mouse.move(x, b.y + b.height / 2);
-  await expect(rc.locator('[data-profile-nextwater]')).toHaveText(/^nächster Brunnen in \d+(\.\d)? km( · \+\d+ m)? · ca\. \d+\smin$/);
+  await expect(rc.locator('[data-profile-nextwater]')).toHaveText(/^nächster Brunnen in \d+(\.\d)? km( · \+\d+ m)? · ca\.\s\d+\smin$/);
 
   // 5a: zoomed in, the stretch line says its mean gradient and its riding time
   await rc.locator('[data-route-climbs] [data-profile-zoomin]').click();
   await expect(rc.locator('[data-route-climbs] [data-profile-mean]')).toHaveText(/^Ø [+−-]?\d+([.,]\d)? %$/);
-  await expect(rc.locator('[data-route-climbs] [data-profile-spantime]')).toHaveText(/^ca\. .+ Fahrzeit$/);
+  await expect(rc.locator('[data-route-climbs] [data-profile-spantime]')).toHaveText(/^ca\.\s.+ Fahrzeit$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   expect(errors).toEqual([]);
 });

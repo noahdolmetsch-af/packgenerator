@@ -11,6 +11,7 @@
 **Selbst entschieden:**
 - Die nächste Karte schaut am Rand hinein, so sieht man ohne Hinweiszeile, dass man wischen kann; die erste Karte sagt es zusätzlich in einer Zeile.
 - Gerückt wird beim Öffnen aus der Liste sofort, nicht weich, damit das Profil unterwegs nicht auf jeden Anstieg dazwischen zoomt.
+- Kleinigkeit aus dem Live-Test von Schritt 1: «ca.» bleibt am Handy bei der Zeit («ca. 1 h 05» bricht nicht mehr nach «ca.» um), in der Zeile «nächster Brunnen» und bei der Fahrzeit eines Stücks.
 - Die Seite erklärt sich selbst, nichts ist überladen, nichts ist schlechter.
 
 **Prüfschritte:** siehe `src/lib/news/anstiege-wischen.js`.
