@@ -1,4 +1,5 @@
 <script>
+  import { shortPlace } from '../wetter/ort.js';
   import KlappZeile from '../ui/KlappZeile.svelte';
   /**
    * v0.45.0 "Kleiderschrank 2" (Noah, decision 9): "What do I wear today?" on Today, for a day ride
@@ -35,7 +36,7 @@
   const meta = $derived.by(() => {
     if (o.state !== 'ok') return '';
     const { win, outfit, place } = o;
-    const parts = [place.name.split(',')[0], t('{a}–{b} h', { a: hh(win.start), b: hh(win.start + win.hours) }), outfit.from === 'hour' ? t('coldest {c} °C', { c: outfit.real }) : t('lowest {c} °C', { c: outfit.real })];
+    const parts = [shortPlace(place.name), t('{a}–{b} h', { a: hh(win.start), b: hh(win.start + win.hours) }), outfit.from === 'hour' ? t('coldest {c} °C', { c: outfit.real }) : t('lowest {c} °C', { c: outfit.real })];
     if (outfit.c !== outfit.real) parts.push(t('feels {c} °C', { c: outfit.c }));
     if (outfit.wet && outfit.pct != null) parts.push(t('rain {n} %', { n: outfit.pct }));
     return parts.join(' · ');
@@ -354,7 +355,7 @@
       {/if}
       <a class="btn sm go" href="#/wardrobe">{t('Open the wardrobe')}</a>
     {:else}
-      <p class="hint">{o.state === 'noplace' ? t('Set your home place: then Today says what to wear for a ride.') : t('No forecast for {place} right now. It loads when you are online.', { place: o.place.name.split(',')[0] })}</p>
+      <p class="hint">{o.state === 'noplace' ? t('Set your home place: then Today says what to wear for a ride.') : t('No forecast for {place} right now. It loads when you are online.', { place: shortPlace(o.place.name) })}</p>
       <button type="button" class="btn sm go" aria-expanded={editPlace} onclick={() => (editPlace = !editPlace)}>{o.state === 'noplace' ? t('Set home place') : t('Change place')}</button>
       {#if editPlace}<div class="pf"><HomePlaceForm onchosen={() => (editPlace = false)} /></div>{/if}
     {/if}

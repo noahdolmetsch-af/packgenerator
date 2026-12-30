@@ -8,7 +8,7 @@
    */
   import { liveQuery } from 'dexie';
   import { Route, Check, ChevronRight, Map as MapIcon, Camera, Wrench, Power } from '@lucide/svelte';
-  import { t, tn } from '../i18n.svelte.js';
+  import { t, tn, num } from '../i18n.svelte.js';
   import { countdown } from './heute.js';
   import { hasBike, domainOf, domainName } from '../domains.js';
   import { stageDays } from '../stages.js';
@@ -18,6 +18,8 @@
   import { locale } from '../i18n.svelte.js';
   import TileHead from './TileHead.svelte';
   import HeuteBild from './HeuteBild.svelte';
+  import Profile from '../ui/Profile.svelte';
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import SeasonNow from '../care/SeasonNow.svelte'; // «Fits now», which «Your moment» showed beside the tour
 
   // card: meineTour(...) of Heute (null: no planned tour, the tile is away then); trip: the tour it is about
@@ -25,7 +27,8 @@
   // bild: the picture of Heute ({ line, mood, weather, href, onopen }) at the top of the card, or null (Noah 17.11.2026 «1-5a»: «My tour» holds picture and tour)
   // more: how many further tours are planned; they have no second card on Heute (Noah 30.11.2026 «2a»: one tour card), one quiet line leads to them
   // pack: { packed, weight } of this tour while the big trip card is away (Noah 17.11.2026 «1-5a», step 3b): how far the packing is, the base weight and the way to the packing list
-  let { trip, card, now = new Date(), today = '', season = false, bild = null, pack = null, more = 0 } = $props();
+  // route: { km, gainM, points } of this tour's route, only while the big trip card is away: the profile sits behind a closed line «See the route» (Heute-Test 29.12.2026: the tour stood twice)
+  let { trip, card, now = new Date(), today = '', season = false, bild = null, pack = null, more = 0, route = null } = $props();
   // «On the way» mode (step 7a): only on when the user switched it on for THIS tour (a tap, never by itself)
   let modeValue = $state(undefined);
   $effect(() => {
@@ -59,6 +62,12 @@
         <div class="bar" role="progressbar" aria-label={t('Packed')} aria-valuemin="0" aria-valuemax={pack.packed.of} aria-valuenow={pack.packed.packed}><span style:width="{Math.round((pack.packed.packed / pack.packed.of) * 100)}%"></span></div>
         <p class="pl"><b>{t('{n} of {m} packed', { n: pack.packed.packed, m: pack.packed.of })}</b>{#if pack.packed.left.length}<span>{t('Still: {list}', { list: pack.packed.left.join(', ') })}</span>{/if}</p>
       </div>
+    {/if}
+    {#if !way && route}
+      <details class="strecke" data-meinetour-route>
+        <KlappZeile>{t('See the route')} <span class="num">{[`${num(Math.round(route.km))} km`, route.gainM ? `${num(Math.round(route.gainM))} m` : ''].filter(Boolean).join(' · ')}</span></KlappZeile>
+        <Profile detail points={route.points} />
+      </details>
     {/if}
     {#if !way && pack?.weight}<p class="sub num" data-meinetour-weight>{t('Base weight|box')} <b>{pack.weight.base}</b> · <a href="#/pack" onclick={(e) => go(e, '#/pack')} data-meinetour-packlist>{t('Packing list')} ›</a></p>{/if}
     {#if way}
@@ -112,10 +121,22 @@
       align-items: center;
       column-gap: var(--sp-5);
     }
-    .mt > :global(*:not(.hint):not(.all):not(.sn-line)) {
+    .mt > :global(*:not(.hint):not(.all):not(.sn-line):not(.bild)) {
       flex: 0 0 100%;
       min-width: 0;
     }
+    /* the picture reaches over the card's padding (margin -18px on both sides): its row is 100% plus that, else it stops 36 px short of the right edge (Heute-Test 29.12.2026) */
+    .mt > :global(.bild) {
+      flex: 0 0 calc(100% + 36px);
+      min-width: 0;
+    }
+  }
+  .strecke :global(summary) {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .strecke[open] :global(summary) {
+    margin-bottom: 4px;
   }
   .t1 {
     display: flex;

@@ -135,6 +135,18 @@ export function surfaceClass(tags = {}) {
   return 'p';
 }
 
+/**
+ * The shares of a ground string (one letter per cut: s single trail, u gravel or path, p paved, - no way found) in %:
+ * single, unpaved, paved of the cuts with a way, known = cuts with a way of all cuts. The one place for these numbers
+ * (the strip of a suggestion, technik.js technikOf, and the strip under the profile of your own tour, route/pois.js).
+ */
+export function groundParts(ground = '') {
+  const g = String(ground ?? '');
+  const known = g.replace(/-/g, '').length;
+  const part = (c) => (known ? Math.round((100 * (g.split(c).length - 1)) / known) : 0);
+  return { single: part('s'), unpaved: part('u'), paved: part('p'), known: g.length ? Math.round((100 * known) / g.length) : 0 };
+}
+
 const SURF_A = /^(asphalt|paved|concrete|concrete:plates|concrete:lanes|paving_stones|bricks|metal)$/;
 const SURF_G = /^(gravel|fine_gravel|compacted|pebblestone|unpaved)$/;
 const SURF_E = /^(ground|dirt|earth|grass|sand|mud|woodchips)$/;

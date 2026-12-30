@@ -5,19 +5,21 @@
    */
   import AnaCard from '../../training/AnaCard.svelte';
   import { valueMonths } from '../auswertung.js';
+  import { trimMonths } from './saetze.js';
   import { monthName } from './words.js';
   import { t, num } from '../../i18n.svelte.js';
 
   let { d } = $props();
   const FIRST = 6;
-  const rows = $derived(valueMonths(d.vals, d.from, d.to));
+  // months without an answer before the first and after the last one are left out (the period only touches them)
+  const rows = $derived(trimMonths(valueMonths(d.vals, d.from, d.to)));
   let all = $state(false);
   const shown = $derived(all ? rows : rows.slice(0, FIRST));
   const v = (x) => (x == null ? '–' : num(x));
 </script>
 
 {#if rows.length > 1 && rows.some((r) => r.n > 0)}
-  <AnaCard key="anmonths" sub={t('{n} months', { n: rows.length })} wide>
+  <AnaCard key="anmonths" sub={t('{n} months', { n: rows.length })} q={d.title} wide>
     <table class="atab" data-months>
       <thead>
         <tr>
@@ -32,10 +34,14 @@
         {#each shown as r (r.m)}
           <tr data-month={r.m}>
             <th scope="row" class="nm">{monthName(r.m)}</th>
-            <td>{num(r.n)}</td>
-            <td><b>{v(r.mean)}</b></td>
-            <td>{v(r.min)}</td>
-            <td>{v(r.max)}</td>
+            {#if r.n}
+              <td>{num(r.n)}</td>
+              <td><b>{v(r.mean)}</b></td>
+              <td>{v(r.min)}</td>
+              <td>{v(r.max)}</td>
+            {:else}
+              <td colspan="4" class="none">{t('no answer|tk')}</td>
+            {/if}
           </tr>
         {/each}
       </tbody>
@@ -71,6 +77,9 @@
   thead .nm {
     font-weight: 600;
   }
+  .none {
+    color: var(--ink-3);
+  }
   .more {
     align-self: flex-start;
   }
@@ -78,6 +87,13 @@
     th,
     td {
       padding: 8px 3px;
+    }
+  }
+  /* 320 px: the table was one pixel wider than the screen */
+  @media (max-width: 340px) {
+    th,
+    td {
+      padding: 8px 2px;
     }
   }
 </style>

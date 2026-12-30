@@ -127,8 +127,6 @@
   "src/lib/map/PoiFilter.svelte",
   "src/lib/map/PoiPanel.svelte",
   "src/lib/map/ProfileStrip.svelte",
-  "src/lib/med/AudioCard.svelte",
-  "src/lib/med/PlaylistCard.svelte",
   "src/lib/merken/LinkedTodos.svelte",
   "src/lib/merken/ListView.svelte",
   "src/lib/mini/AbfahrtPage.svelte",

@@ -70,8 +70,8 @@ test('Aktiv: after hart the card says the 4th hard session of the week and how t
   await expect(week).toHaveText('Die 4. harte Einheit diese Woche.');
   await expect(ask.locator('[data-wiewars-zeile="before"]')).toContainText('Letztes Mal, gleiche Sportart');
   await expect(ask.locator('[data-wiewars-zeile="before"]')).toContainText('«hart»');
-  // the note under the card tells the truth: it travels, and it says where the answer counts
-  await expect(ask.locator('.fnote')).toContainText('reist mit dem Abgleich und der Sicherung');
+  // under the card one quiet link says where the answers go (the long paragraph moved there, Noah «1-5a» 29.12.2026, Flow-Startseite ruhiger)
+  await expect(ask.locator('.fnote')).toContainText('Wohin deine Antworten fliessen');
   await expect(ask.locator('.fnote')).not.toContainText('Nur auf diesem Gerät');
   await expect(ask.locator('[data-wiewars-wohin]')).toHaveAttribute('href', '#/me/weiss');
   await shot(page, info, 'aktiv-karte', ask);

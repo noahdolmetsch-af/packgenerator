@@ -16,7 +16,8 @@
   import { t, tn, num as fmt } from '../i18n.svelte.js';
   import ErkenntnisBeleg from './ErkenntnisBeleg.svelte';
   import { pairBeleg } from './beleg.js';
-  import { seriesOf, insights, rhrHigh, lastDays, ownNumberQuestions, leversOf, leverId, soonOf, isLever, expMetricOf, certaintyOf, MIN_DAYS, SURE_DAYS, WINDOW_DAYS, OWN_OFF_KEY } from '../erkenntnisse.js';
+  import { insights, rhrHigh, lastDays, ownNumberQuestions, leversOf, leverId, soonOf, isLever, expMetricOf, certaintyOf, MIN_DAYS, SURE_DAYS, WINDOW_DAYS, OWN_OFF_KEY } from '../erkenntnisse.js';
+  import { seriesOf } from './serie.js';
   import Sicherheit from '../flow/form/Sicherheit.svelte';
   import { keepDayWeather, loadDayData } from '../daydata.js';
   import { configOf } from '../abfragen.js';
@@ -97,12 +98,17 @@
     });
   }
   const rhr = $derived(rhrHigh($healthQ ?? [], today));
+  /** The newest recovery note of the series (form.js noteSeries) and its day, or null. */
+  const lastNote = $derived.by(() => {
+    const d = Object.keys(series?.recov ?? {}).sort().at(-1);
+    return d ? { d, n: series.recov[d] } : null;
+  });
 
   const v = (x) => fmt(x);
   /** The text of an own question or an activity as the user typed it (never through t()). */
   const ownName = (key) => (key.startsWith('act:') ? actName(($actsQ?.acts ?? []).find((a) => a.id === key.slice(4))) : (ownAll.find((q) => `own:${q.id}` === key)?.text ?? ''));
   const nameOf = (key) => (key.startsWith('own:') || key.startsWith('act:') ? ownName(key) : t(NAME[key]));
-  const NAME = { hrv: 'HRV', sleepH: 'Sleep (Fitbit)', sleepFelt: 'Sleep felt', battery: 'Battery', mood: 'Mood', sat: 'Satisfaction', km: 'Bike km', med: 'Meditation', steps: 'Steps', rhr: 'Resting pulse', azm: 'Active zone minutes', tmax: 'Daily high', sunH: 'Sunshine', lightH: 'Daylight', rainMm: 'Rain', evts: 'Appointments', work: 'Work|act', strain: 'Demanding day', eat: 'Eating|insight', late: 'Late meal|insight', pulsdrop: 'Pulse drop in meditation' };
+  const NAME = { hrv: 'HRV', sleepH: 'Sleep (Fitbit)', sleepFelt: 'Sleep felt', battery: 'Battery', mood: 'Mood', sat: 'Satisfaction', km: 'Bike km', med: 'Meditation', steps: 'Steps', rhr: 'Resting pulse', azm: 'Active zone minutes', tmax: 'Daily high', sunH: 'Sunshine', lightH: 'Daylight', rainMm: 'Rain', evts: 'Appointments', work: 'Work|act', strain: 'Demanding day', eat: 'Eating|insight', late: 'Late meal|insight', pulsdrop: 'Pulse drop in meditation', recov: 'Recovery note' };
   const sentence = (x) => sentenceOf(t, v, ownName, x);
   const list = $derived(compact ? shown.slice(0, 3) : shown);
   const leverText = (x) => leverLine(t, v, ownName, x);
@@ -245,6 +251,7 @@
       <b class="wh">{t('Also compared')}</b>
       <p class="ich-hs">{t('The weather and daylight of each day at your home place, and how many appointments your Google calendar had. Both are kept quietly on this device.')}</p>
       <p class="ich-hs">{t('The minutes outdoors of your outdoor challenge (Strava, watch and by hand, the same as on Today) are compared with your mood, satisfaction and battery of the same day.')}</p>
+      <p class="ich-hs" data-recov-note>{t('The recovery note: one value from 0 to 100 for each day, made from your resting pulse, your HRV and the night\'s sleep against your own last 12 months (60 means resting pulse and HRV as usual for you and 7 h 30 of sleep). Every lever above is compared with it on the day after, and it is compared with how you feel. It exists on almost every day the watch delivered, also where you gave no answer.')}{#if lastNote}{' '}{t('Latest note: {n} on {d}.', { n: v(lastNote.n), d: dmy(lastNote.d) })}{/if}</p>
       <p class="ich-hs">{t('Every activity you tick in Aktiv (training, sauna, cold water, friends, meditation, habits) is compared with your sleep, resting pulse, HRV, battery and mood, on the day and the day after. An activity needs 6 ticked days first.')}</p>
       <ArbeitQuelle />
       {#if $placeQ === false}<p class="ich-hs" data-insights-noplace>{t('No home place yet: set it under Me › Settings › Home place, then the weather is compared too.')}</p>{/if}
