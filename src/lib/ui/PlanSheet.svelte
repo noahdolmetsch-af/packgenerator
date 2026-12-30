@@ -8,6 +8,7 @@
    * why: a short reason line (optional); noMins: true hides the length (a to-do without one); saveLabel: the main button (default «Plan it»); onsave({ day, time, mins }); onclose.
    * «Trainingswoche jede Woche leicht anpassen» (Noah «1-5a» 13.12.2026): optional `swaps` [{ id, name }] + onswap(item) = «Replace with another sport»,
    * `leaveReasons` [[key, label]] + onleave(key) = «Leave out this week, because …». Both close the window after they ran.
+   * «Der Wochenplan lernt mit» (Noah «1c 2c 3b 4a 5b» 30.12.2026): optional `never` { label } + onnever() = «Does not suit you? Never suggest …»; closes the window after it ran.
    */
   import { tick } from 'svelte';
   import { X } from '@lucide/svelte';
@@ -16,7 +17,7 @@
   import { t } from '../i18n.svelte.js';
   import './daumen.css';
 
-  let { title = '', days = [], day = '', time = '', mins = 0, why = '', noMins = false, saveLabel = '', fit = () => null, swaps = [], onswap, leaveReasons = [], onleave, onsave, onclose } = $props();
+  let { title = '', days = [], day = '', time = '', mins = 0, why = '', noMins = false, saveLabel = '', fit = () => null, swaps = [], onswap, leaveReasons = [], onleave, never = null, onnever, onsave, onclose } = $props();
 
   /* svelte-ignore state_referenced_locally */
   let f = $state({ day, time, mins: mins || '' });
@@ -37,6 +38,11 @@
   }
   async function leave(key) {
     await onleave?.(key);
+    dialog.close();
+  }
+
+  async function forget() {
+    await onnever?.();
     dialog.close();
   }
 
@@ -106,6 +112,12 @@
         <div class="opts">
           {#each leaveReasons as [key, label] (key)}<button type="button" class="chip" data-plan-leave-reason={key} onclick={() => leave(key)}>{t(label)}</button>{/each}
         </div>
+      </div>
+    {/if}
+    {#if never && onnever}
+      <div class="fld" role="group" aria-labelledby="pl-never" data-plan-never>
+        <span class="flbl" id="pl-never">{t('Does not suit you?')}</span>
+        <div class="opts"><button type="button" class="chip" data-plan-never-btn onclick={forget}>{never.label}</button></div>
       </div>
     {/if}
     <div class="foot daumen-foot">
