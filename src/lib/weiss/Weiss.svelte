@@ -15,7 +15,8 @@
   import { tableQuery } from '../messwerte-data.js';
   import { rideDays, fahrtenLines } from '../antworten/fahrten.js';
   import WohinAntworten from '../antworten/WohinAntworten.svelte';
-  import { seriesOf, insights, leversOf, lastDays, WINDOW_DAYS } from '../erkenntnisse.js';
+  import { insights, leversOf, lastDays, WINDOW_DAYS } from '../erkenntnisse.js';
+  import { seriesOf } from '../erkenntnisse/serie.js';
   import { readMut, readPasst } from '../tag/lage-lokal.js';
   import { t, tn, num } from '../i18n.svelte.js';
   import { GROUPS, usualLines, leverLines, fuerHeuteLines } from './weiss.js';

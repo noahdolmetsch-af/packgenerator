@@ -126,7 +126,7 @@
   const wx = $derived(h.wx);
 </script>
 
-{#if x.id === 'meinetour'}{#if meineCard && bildTrip}<div class="stack"><MeineTour trip={bildTrip} card={meineCard} {now} {today} season={momentOnce} pack={tripMerged ? { packed, weight } : null} more={tripMerged ? h.moreTours : 0} bild={bildInCard ? { line: bild, mood: moodOf(now.getHours(), wx?.dry === false), weather: '', href: stepHere(bildTrip).href, onopen: () => openTrip(bildTrip.id) } : null} />{#if tripMerged && ready}<KmCard {today} />{/if}</div>{/if}
+{#if x.id === 'meinetour'}{#if meineCard && bildTrip}<div class="stack"><MeineTour trip={bildTrip} card={meineCard} {now} {today} season={momentOnce} pack={tripMerged ? { packed, weight } : null} route={tripMerged && h.prof && bildTrip.route?.km ? { km: bildTrip.route.km, gainM: bildTrip.route.gainM, points: h.prof } : null} more={tripMerged ? h.moreTours : 0} bild={bildInCard ? { line: bild, mood: moodOf(now.getHours(), wx?.dry === false), weather: '', href: stepHere(bildTrip).href, onopen: () => openTrip(bildTrip.id) } : null} />{#if tripMerged && ready}<KmCard {today} />{/if}</div>{/if}
 {:else if x.id === 'trip'}
   <!-- Start-Karten ST1/ST2 (HN4): the card travels with the trip card, right before it (with one tour: with «Meine Tour») -->
   {#if focus || shown || (loaded && !showFirst)}<div class="stack"><TourKarte half={x.size === 'l' && !phone.matches} />{#if ready && x.size !== 'l'}<KmCard {today} />{/if}</div>{/if}
@@ -138,7 +138,7 @@
     {#snippet balAside()}<div class="joined" data-tile="balance" data-size={x.join}><BalanceTile {today} size="l" isnew={newTile('balance')} {bikes} {tripsDone} bare big /></div>{/snippet}
     <FlowCard {today} round={!onWall.has('daycard')} aside={balAside} rings={false} asideFirst />
   {:else}<FlowCard {today} round={!onWall.has('daycard')} rings={!onWall.has('balance')} />{/if}
-{:else if x.id === 'daycard'}<TagesKarte {today} {now} {fc} {items} {trips} {bikes} {tasks} {visits} rides={$ridesQ ?? []} idea={suggestion ? { text: t('Ride up to {h} h with the {bike}, today', { h: hrs(suggestion.hours), bike: suggestion.bike.name }) } : null} onquick={startQuick} onplan={() => (countUse('trip'), openNew('list'))} onother={suggestion ? nextBike : null} onkm={() => (countUse('km'), openNew('km'))} {debrief} care={careRows} careN={due.points} tomorrowTrip={tomorrowTrip} />
+{:else if x.id === 'daycard'}<TagesKarte {today} {now} {fc} {items} {trips} {bikes} {tasks} {visits} rides={$ridesQ ?? []} idea={suggestion ? { text: t('Ride up to {h} h with the {bike}, today', { h: hrs(suggestion.hours), bike: suggestion.bike.name }) } : null} onquick={startQuick} onplan={() => (countUse('trip'), openNew('list'))} onother={suggestion ? nextBike : null} onkm={() => (countUse('km'), openNew('km'))} {debrief} care={careRows} careN={due.points} careInJetzt={h.careInJetzt} tomorrowTrip={tomorrowTrip} />
 {:else if x.id === 'du'}<DuTile {today} />
 {:else if x.id === 'body'}<div class="bodyw"><BodyTile {today} />{#if ready}<DueToday todos={S[MERKEN_KEY] ?? []} {today} care={h.careInJetzt ? 0 : due.points} sp={spDue} />{/if}</div>
 {:else if x.id === 'haken'}<HakenBlock {today} />

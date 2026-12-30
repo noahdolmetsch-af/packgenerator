@@ -114,7 +114,7 @@ describe('the connections read the minutes outdoors (Datenfluss, Schritt 2)', ()
     expect(xText(pass, (v) => String(v), () => '', 'outdoor', 55)).toBe('more than {v} min outdoors');
     expect(tipOf(pass, () => '', { x: 'outdoor' })).toBe('Try it today: some time outside.');
     expect(isLever('outdoor')).toBe(true);
-    expect(PAIRS.filter((p) => p.x === 'outdoor').map((p) => p.y).sort()).toEqual(['battery', 'mood', 'sat']);
+    expect(PAIRS.filter((p) => p.x === 'outdoor').map((p) => p.y).sort()).toEqual(['battery', 'mood', 'recov', 'sat']);
   });
   it('without a challenge the pairs are simply not shown yet', () => {
     const mood = {};

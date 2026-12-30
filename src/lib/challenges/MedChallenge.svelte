@@ -37,7 +37,7 @@
         <b>{t('Challenge: {name}', { name: t(idea.name) })}</b>
         <small>{t('Every day at least {n} min. Every session counts by itself.', { n: idea.goal })}</small>
       </span>
-      <button type="button" class="btn sm" onclick={() => ((edit = null), (preset = idea), (open = true))} data-med-challenge-start>{t('Start|challenge')}</button>
+      <button type="button" class="btn sm" onclick={() => ((edit = null), (preset = idea), (open = true))} data-med-challenge-start>{t('Start the challenge')}</button>
     </div>
   {/if}
   <ZielSheet bind:open c={edit} {preset} {today} onsave={saveOne} onstop={stopOne} onremove={removeWithUndo} />
@@ -49,7 +49,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px 14px;
-    margin-top: 16px;
+    margin-top: var(--mc-top, 16px);
     padding: 12px 14px;
     border: 1px solid var(--card-line);
     border-radius: var(--radius-card);
@@ -57,7 +57,7 @@
     min-width: 0;
   }
   .mc-card {
-    margin-top: 16px;
+    margin-top: var(--mc-top, 16px);
     min-width: 0;
   }
   .ic {

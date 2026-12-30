@@ -74,11 +74,11 @@
     let gone = false;
     const sub = hintQuery().subscribe({
       next: async (h) => {
-        const [E, W] = await Promise.all([import('../erkenntnisse.js'), import('../erkenntnisse/words.js')]);
+        const [E, W, S] = await Promise.all([import('../erkenntnisse.js'), import('../erkenntnisse/words.js'), import('../erkenntnisse/serie.js')]);
         if (gone) return;
         const ownAll = E.ownNumberQuestions(configOf(h.cfg).own);
         const own = E.ownNumberQuestions(ownAll, h.ownOff);
-        const series = E.seriesOf({ rows: h.rows, health: h.health, log: h.log, days: E.lastDays(today, E.WINDOW_DAYS + 1), weather: h.weather, events: h.events, outdoor: h.outdoor, own });
+        const series = S.seriesOf({ rows: h.rows, health: h.health, log: h.log, days: E.lastDays(today, E.WINDOW_DAYS + 1), weather: h.weather, events: h.events, outdoor: h.outdoor, own });
         const row = E.testHint(series, today, { own });
         hint = row ? { ...row, sentence: W.sentenceOf(t, fmt, (key) => ownAll.find((q) => `own:${q.id}` === key)?.text ?? '', row) } : null;
       },

@@ -22,7 +22,7 @@
   import EveOffer from '../lib/remindlearn/EveOffer.svelte';
   import { remindOf, withAt } from '../lib/abfragen/erinnerung.js';
   import { DAILY, DAILY_KINDS } from '../lib/push/taeglich.js';
-  import { BellRing, Send, Info, Copy, Check } from '@lucide/svelte';
+  import { BellRing, Send, Info, Copy, Check, ChevronRight } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const pushQ = liveQuery(() => db.settings.get(PUSH_KEY));
@@ -170,7 +170,7 @@
         {#each DAILY as e (e.id)}
           {@const h = split(t(e.hint))}
           <li class="ps-row" data-push-kind={e.kind}>
-            <span class="ps-m"><b id="ps-{e.kind}">{t(e.label)}</b><small>{h[0]}</small>{#if h[1]}<details class="ps-more" data-push-more><summary>{t('More|hint')}</summary><small>{h[1]}</small></details>{/if}</span>
+            <span class="ps-m"><b id="ps-{e.kind}">{t(e.label)}</b><small>{h[0]}</small>{#if h[1]}<details class="ps-more" data-push-more><summary>{t('More|hint')}<ChevronRight size={14} aria-hidden="true" /></summary><small>{h[1]}</small></details>{/if}</span>
             <input class="ps-sw" type="checkbox" role="switch" aria-labelledby="ps-{e.kind}" checked={p.kinds[e.kind]} disabled={busy} onchange={(ev) => setDaily(e, ev.currentTarget.checked)} />
           </li>
           {#if p.kinds[e.kind]}
@@ -334,6 +334,7 @@
   .ps-more summary {
     display: inline-flex;
     align-items: center;
+    gap: 2px;
     min-height: var(--tap-sq);
     min-width: var(--tap-sq);
     padding: 0;

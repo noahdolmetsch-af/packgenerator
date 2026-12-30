@@ -26,11 +26,14 @@
   import { t, num, locale } from '../i18n.svelte.js';
 
   let { ctx } = $props();
-  let now = $state(Date.now());
+  let clock = $state(Date.now());
   $effect(() => {
-    const id = setInterval(() => (now = Date.now()), 60_000);
+    const id = setInterval(() => (clock = Date.now()), 60_000);
     return () => clearInterval(id);
   });
+  // before the start the page plans from the start, not from this minute: «planned around Wed 09:13» nine days early was no plan (La-Gloria-Klicktest 29.12.2026, B2)
+  const beforeStart = $derived(!!ctx.plan?.start && clock < ctx.plan.start);
+  const now = $derived(beforeStart ? ctx.plan.start : clock);
 
   const wxQ = cacheQuery(WX_CACHE + ctx.trip.id);
   const wx = $derived($wxQ?.data ?? null);
@@ -70,7 +73,7 @@
   /* 23 my why */
   const tiredNow = $derived(ctx.race.tired.at(-1)?.v ?? 0);
   const whyRows = $derived(ctx.race.why.filter((w) => w.text));
-  const showWhy = $derived(ctx.stored.whyOn !== false && whyRows.length > 0 && (new Date(now).getHours() >= 20 || tiredNow >= 4));
+  const showWhy = $derived(ctx.stored.whyOn !== false && whyRows.length > 0 && (new Date(clock).getHours() >= 20 || tiredNow >= 4));
 
   /* 30 sun cream */
   const uv = $derived(wxAt(wxNear(wx, ctx.pts, km), now)?.uv ?? null);
@@ -130,6 +133,7 @@
       <input id="rm-km" class="inp rm-kminp" type="number" min="0" step="0.1" inputmode="decimal" value={km} onchange={(e) => setKm(e.currentTarget.value)} data-race-km />
       <button type="button" class="btn" onclick={() => setKm(km + 10)} aria-label={t('10 km on')} data-race-km-plus><Plus size={20} aria-hidden="true" />10</button>
     </div>
+    {#if beforeStart}<p class="rc-note" data-race-before-start>{t('The race has not started yet: the times on this page count from the start, {time}.', { time: `${new Date(plan.start).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })} ${hhmm(plan.start)}` })}</p>{/if}
     {#if plan}<button type="button" class="btn sm" onclick={() => setKm(plan.kmAt(now))} data-race-km-plan>{t('Use the plan (km {km} now)', { km: num(Math.round(plan.kmAt(now))) })}</button>{/if}
     {#if total}<p class="rc-note">{t('{left} km to the finish', { left: num(Math.round(total - km)) })}</p>{/if}
     <!-- Paket U3 «Live-Karte»: the km from GPS by itself, the map of the race -->
@@ -194,7 +198,7 @@
   </section>
 
   <div class="rc-grid">
-    <FoodLog {ctx} {now} />
+    <FoodLog {ctx} now={clock} />
 
     <Box id="ride-cream" title={t('Sun cream')} what="Notes when you put sun cream on and says when it is time again (every 2 hours from UV 3)." why="Sunburn on day 1 costs sleep and strength for the whole race." from="The UV forecast at your km from the weather you loaded under «Along the route» (Open-Meteo), and your taps.">
       {#if due}<p class="rm-due rc-warn" data-race-cream-due>{t('Cream again')}</p>{/if}
@@ -219,7 +223,7 @@
 
     {#if sleepOn('nap')}
       <Box id="ride-nap" title={t('Power nap')} what="A timer for a nap of 10, 20 or 30 minutes with an alarm, the hours you are awake and a suggestion when a nap would help." why="A short nap at the right time keeps you safe and faster than riding on half asleep." from="Your sleep log of this race and your taps. The alarm only rings while the app is open and the screen is on.">
-        <NapTimer {ctx} {now} />
+        <NapTimer {ctx} now={clock} />
       </Box>
     {/if}
 
@@ -232,7 +236,7 @@
       {/if}
     </Box>
 
-    <Contacts {ctx} {now} />
+    <Contacts {ctx} now={clock} />
 
     <BagShots {ctx} />
 

@@ -20,9 +20,7 @@
   import Face from '../../lib/timer/Face.svelte';
   import YogaCard from '../../lib/yoga/YogaCard.svelte';
   import MedChallenge from '../../lib/challenges/MedChallenge.svelte';
-  import PlaylistCard from '../../lib/med/PlaylistCard.svelte';
-  import AudioCard from '../../lib/med/AudioCard.svelte';
-  import BewusstseinsLinks from '../../lib/med/BewusstseinsLinks.svelte';
+  import KlangKarte from '../../lib/med/KlangKarte.svelte';
   import LaengerKnopf from '../../lib/flow/hobby/LaengerKnopf.svelte';
   import LaengerHinweis from '../../lib/flow/hobby/LaengerHinweis.svelte';
   import { db } from '../../lib/db.js';
@@ -131,6 +129,12 @@
     const d = recent.length ? recentSessions(data.log, data.sessions, actId, 50).filter((r) => r.e.day >= from).map((r) => noteOf(r.s).depth).filter(Boolean) : [];
     return d.length ? Math.round((d.reduce((a, x) => a + x, 0) / d.length) * 10) / 10 : null;
   });
+  // the list shows the newest 3; the sum above counts all of the last 7 days, so say how many more there are (Impeccable Meditation 29.12.2026)
+  const moreN = $derived.by(() => {
+    if (!data || !recent.length) return 0;
+    const from = addDays(today, -6);
+    return Math.max(0, recentSessions(data.log, data.sessions, actId, 50).filter((r) => r.e.day >= from).length - recent.length);
+  });
   const hm = (min) => {
     const m = Math.round(min);
     return m >= 60 ? t('{h} h {m}', { h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0') }) : t('{n} min', { n: m });
@@ -160,7 +164,7 @@
     <HintCard page="meditation" intro={actId === 'meditation' ? 'meditation' : null} />
     <div class="cols">
       <div class="left">
-      <section class="surf pad tcard" aria-labelledby="m-timer">
+      <section class="surf pad tcard o1" aria-labelledby="m-timer">
         <div class="hl"><h2 id="m-timer" class="h2">{t('Timer')}</h2>{#if main?.name}<p>{t('Template «{name}»', { name: main.name })}</p>{/if}</div>
         {#if main}
           <button type="button" class="btn hi go" onclick={startMain} data-start={ls ? 'last' : 'first'}>
@@ -172,18 +176,17 @@
         {:else}
           <a class="btn hi go" href="{base}/timer?new=1">{t('Set the clock')}</a>
         {/if}
-        <p class="cap" id="m-dur">{t('Duration')}</p>
-        <div class="tchips" role="group" aria-labelledby="m-dur">
+        <div class="durhead"><p class="cap" id="m-dur">{t('Duration')}</p><a class="own" href="{base}/timer?new=1" data-to="own-duration">{t('own|duration')}<ChevronRight size={16} aria-hidden="true" /></a></div>
+        <div class="tchips dur" role="group" aria-labelledby="m-dur">
           {#each MED_DURATIONS as n (n)}
             <button type="button" class="tchip d" class:on={!openMain && minutes === n} aria-pressed={!openMain && minutes === n} onclick={() => (mins = n)} data-dur={n}>{n}</button>
           {/each}
-          <a class="tchip new" href="{base}/timer?new=1">{t('own|duration')}</a>
         </div>
         {#if data && !openMain}<LaengerHinweis sessions={data.sessions} {actId} {minutes} {today} onpick={(n) => (mins = n)} />{/if}
-        <!-- Impeccable week F4 (Noah «1-5a»): the start sits on top, the challenge right under the duration, the clock below -->
-        {#if actId === 'meditation'}<MedChallenge {today} />{/if}
         {#if main}
-          <div class="dial"><Face {face} sec={minutes * 60} frac={0} fmt="auto" size="m" sub={gong} label={t('{n} min', { n: minutes })} /></div>
+          <!-- «Ohne Ende» shows 0:00 (it counts up), not the 60 minutes of the template (Impeccable Meditation 29.12.2026 F5); on a phone the clock is smaller (F7) -->
+          <div class="dial"><Face {face} sec={openMain ? 0 : minutes * 60} frac={0} fmt="auto" size="m" sub={openMain ? t('Runs until you end it') : gong} label={openMain ? t('No end') : t('{n} min', { n: minutes })} /></div>
+          {#if openMain && face !== 'ring'}<p class="dnote" data-open-note>{t('Runs until you end it')}</p>{/if}
         {/if}
         <p class="cap">{t('Templates')}</p>
         <div class="tchips">
@@ -193,21 +196,22 @@
           <a class="tchip new" href="{base}/timer?new=1" data-to="new-tpl"><Plus size={16} aria-hidden="true" />{t('new|template')}</a>
         </div>
         <ul class="opts">
-          <li><a class="row" href="{base}/timer?new=1" data-opt="sounds"><span class="ri" aria-hidden="true"><Bell size={20} /></span><span class="rt"><b>{t('Sounds')}</b><small>{main ? startLine({ ...main, name: null }) : ''}</small></span><span class="v">{t('Change')}<ChevronRight size={16} aria-hidden="true" /></span></a></li>
+          <li><a class="row" href="{base}/timer?new=1&focus=modes" data-opt="sounds"><span class="ri" aria-hidden="true"><Bell size={20} /></span><span class="rt"><b>{t('Sounds')}</b><small>{main ? startLine({ ...main, name: null }) : ''}</small></span><span class="v">{t('Change')}<ChevronRight size={16} aria-hidden="true" /></span></a></li>
           <li><a class="row" href="{base}/mehr" data-opt="kind"><span class="ri" aria-hidden="true"><Flower2 size={20} /></span><span class="rt"><b>{t('Kind|meditation')}</b><small>{(main && kindName(main.art)) || t('none chosen')}</small></span><span class="v">{t('Change')}<ChevronRight size={16} aria-hidden="true" /></span></a></li>
           <li><a class="row" href="#/timer/faces?scope=meditation" data-opt="clock"><span class="ri" aria-hidden="true"><Clock size={20} /></span><span class="rt"><b>{t('Clock')}</b><small>{t('Ring · hourglass · moon · digits')}</small></span><span class="v">{t('Change')}<ChevronRight size={16} aria-hidden="true" /></span></a></li>
         </ul>
       </section>
-      <!-- Noah 30.11.2026 «1a 2a 3a 4a 5b»: the playlist card right under the timer (content first, nothing above it) -->
-      {#if actId === 'meditation'}<PlaylistCard {data} {actId} {minutes} {today} done={doneToday} />{/if}
-      <!-- Noah 21.12.2026 «b»: the BewusstseinsSchule of Robin Kaiser, a card with two links that open his site in a new tab -->
-      {#if actId === 'meditation'}<BewusstseinsLinks ids={['meditationen', 'soul']} card timer={{ data, actId, minutes }} />{/if}
-      <!-- Noah 05.12.2026 «4a»: own audio files, a card right under the playlist -->
-      {#if actId === 'meditation'}<AudioCard {data} {actId} {minutes} />{/if}
+      <!-- Paket P4 (mockup ME4): yoga, the regular classes and the studio, counted apart from meditation -->
+        {#if actId === 'meditation'}<div class="o6"><YogaCard {today} /></div>{/if}
+        <a class="surf row more o7" href="{base}/mehr" data-to="more">
+          <span class="ri" aria-hidden="true"><Ellipsis size={20} /></span>
+          <span class="rt"><b>{t('More')}</b><small>{t('Kinds · sounds · places and things · quotes · links · all stars')}</small></span>
+          <ChevronRight size={20} aria-hidden="true" />
+        </a>
       </div>
 
       <div class="side">
-        <section class="surf pad" aria-labelledby="m-review">
+        <section class="surf pad o2" aria-labelledby="m-review">
           <div class="hl"><h2 id="m-review" class="h2">{t('Look back|page')}</h2><span class="hlr"><a href="{base}/log?view=protokoll" data-to="protokoll">{t('Protocol|tab')}</a><a href="{base}/rueckblick" data-to="review">{t('See everything')}<ChevronRight size={16} aria-hidden="true" /></a></span></div>
           {#if !recent.length}
             <!-- Impeccable runde 2 (onboard): before the first session one sentence instead of four zeros and seven empty circles -->
@@ -240,11 +244,15 @@
               </li>
             {/each}
           </ul>
+          {#if moreN}<a class="moren" href="{base}/log" data-more-sessions>{tn(moreN, '+ {n} more session in the last 7 days', '+ {n} more sessions in the last 7 days')}</a>{/if}
           {/if}
         </section>
 
+        <!-- «Challenge starten» moved from the timer card to under the look back (Impeccable Meditation 29.12.2026, F6): the timer has one «Start» -->
+        {#if actId === 'meditation'}<div class="chal o3"><MedChallenge {today} /></div>{/if}
+
         {#if nextStar}
-          <a class="surf pad row star" href="#/flow/milestones?act={encodeURIComponent(actId)}" data-row="star">
+          <a class="surf pad row star o4" href="#/flow/milestones?act={encodeURIComponent(actId)}" data-row="star">
             <span class="ri warn" aria-hidden="true"><Star size={20} /></span>
             <span class="rt">
               <b>{t('Next star: {name}', { name: msName(nextStar.m) })}</b>
@@ -255,13 +263,9 @@
           </a>
         {/if}
 
-        <!-- Paket P4 (mockup ME4): yoga, the regular classes and the studio, counted apart from meditation -->
-        {#if actId === 'meditation'}<YogaCard {today} />{/if}
-        <a class="surf row more" href="{base}/mehr" data-to="more">
-          <span class="ri" aria-hidden="true"><Ellipsis size={20} /></span>
-          <span class="rt"><b>{t('More')}</b><small>{t('Kinds · sounds · places and things · quotes · links · all stars')}</small></span>
-          <ChevronRight size={20} aria-hidden="true" />
-        </a>
+        <!-- Impeccable Meditation 29.12.2026 (F1): playlist, BewusstseinsSchule and own audios are ONE card; on a phone it stands under the look back, not between the timer and the look back -->
+        {#if actId === 'meditation'}<div class="o5"><KlangKarte {data} {actId} {minutes} {today} done={doneToday} /></div>{/if}
+
       </div>
     </div>
     <!-- Gesamttest 20.10 Design / UI-Grundlagen (idea 1): the tip of the day under the content, not under the help box -->
@@ -337,8 +341,74 @@
     margin: 6px 0 12px;
   }
   .tchip.d {
-    min-width: 52px;
+    min-width: 0;
     justify-content: center;
+  }
+  /* the six durations are one row (six equal columns), «eigene» sits on the label line (Impeccable Meditation 29.12.2026) */
+  .tchips.dur {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .tchips.dur .tchip {
+    padding: 0;
+  }
+  /* very narrow phones (320 px): six chips would be under 44 px wide, so two rows of three */
+  @media (max-width: 359px) {
+    .tchips.dur {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .durhead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .durhead .cap {
+    margin-bottom: 4px;
+  }
+  .own {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .dnote {
+    margin: -6px 0 12px;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    text-align: center;
+  }
+  /* the clock preview is half the size on a phone: the start and the look back come first (F7) */
+  @media (max-width: 599px) {
+    .dial {
+      margin: 0 0 8px;
+    }
+    .dial :global(.wrap) {
+      width: 150px;
+    }
+    .dial :global(.face) {
+      --fs-mid: 24px;
+    }
+    .dial :global(.mid small) {
+      display: none;
+    }
+  }
+  .chal {
+    --mc-top: 0px;
+    min-width: 0;
+  }
+  .moren {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    text-decoration: none;
   }
   .tchip.on {
     background: var(--ink);
@@ -491,6 +561,7 @@
   }
   .row.star {
     padding: 12px 18px;
+    margin-right: 0; /* a global .row margin made this card 4 px narrower than the others (Impeccable Meditation 29.12.2026) */
   }
   .cols {
     display: grid;
@@ -515,6 +586,35 @@
     flex-direction: column;
     gap: 14px;
     min-width: 0;
+  }
+  /* A phone has one column in this order: timer, look back, challenge, next star, sound and audio, yoga, more (Impeccable Meditation 29.12.2026, F1).
+     The computer keeps two columns: timer, yoga and more left; look back, challenge, star and sound and audio right. */
+  @media (max-width: 959px) {
+    .left,
+    .side {
+      display: contents;
+    }
+    .o1 {
+      order: 1;
+    }
+    .o2 {
+      order: 2;
+    }
+    .o3 {
+      order: 3;
+    }
+    .o4 {
+      order: 4;
+    }
+    .o5 {
+      order: 5;
+    }
+    .o6 {
+      order: 6;
+    }
+    .o7 {
+      order: 7;
+    }
   }
   .go {
     width: 100%;

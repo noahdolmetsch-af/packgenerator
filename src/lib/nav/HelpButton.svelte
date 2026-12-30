@@ -100,7 +100,7 @@
     {#if helpHere.more}<p class="lead" data-help-more><b>{t('Good to know')}:</b> {helpHere.more}</p>{/if}
     {#if helpHere.hint}<HintCard page={helpHere.hint} intro={helpHere.intro} only="sheet" />{:else if helpHere.intro}<IntroSheet place={helpHere.intro} onpick={close} />{/if}
     {#if guide}<GuideSheet data={guide} onpick={close} />{/if}
-    {#if isHome}<p class="lead" data-help-home>{t('Today shows what counts now: your next trip, the weather, what is due and what to pack. Everything else is one tap away in the menu. Hide what you do not need with «Customise this page» at the end of the page.')}</p>{/if}
+    {#if isHome}<p class="lead" data-help-home>{t('Today shows what counts now: your next trip, the weather, what is due and what to pack. Everything else is one tap away in the menu. Hide what you do not need with «Arrange Today» at the end of the page.')}</p>{/if}
     {#if here.length}
       <SeitenInhaltListe rows={here} {key} />
     {/if}

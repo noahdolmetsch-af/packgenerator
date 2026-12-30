@@ -13,8 +13,8 @@
   import BakeryMornings from './BakeryMornings.svelte';
   import { db } from '../db.js';
   import { cacheSet, cacheQuery } from './store.js';
-  import { keepRoute, ALL_KM } from '../orte/strecke.js';
-  import { WX_CACHE, POI_KIND, fetchPois, fetchRouteWx, nextSupply, dryStretches, sleepNear, exitStations, nextTrain, wxAt, lowBetween, wxAdvice, uvAdvice, compass } from './outside.js';
+  import { loadAlongPieces, standKey, missingKm, reaskDue } from '../orte/versorgung.js';
+  import { WX_CACHE, POI_KIND, fetchRouteWx, nextSupply, dryStretches, sleepNear, exitStations, nextTrain, wxAt, lowBetween, wxAdvice, uvAdvice, compass } from './outside.js';
   import { fetchRoads, busyInDark, bottlesFor } from './more.js';
   import { biggestGaps } from './files.js';
   import { samples, nightRows, climbsOf, climbWhen, darkRiding, countriesOf, COUNTRIES, COUNTRY, localOf, hhmm, hm } from './race.js';
@@ -29,10 +29,14 @@
   // the page is built anew for every race (RaceDetail keys the part), so the id stays the same here
   const id = untrack(() => ctx.trip.id);
   const wxQ = cacheQuery(WX_CACHE + id);
+  const standQ = cacheQuery(standKey(id));
   const roadsQ = cacheQuery('race-roads:' + id);
   const homeQ = liveQuery(() => db.settings.get('homePlace'));
   const wx = $derived($wxQ?.data ?? null);
   const roads = $derived($roadsQ?.data ?? null);
+  // the last search of the places: the km that got no answer (orte/versorgung.js)
+  const stand = $derived($standQ?.data ?? null);
+  const missing = $derived(missingKm(stand, Number(ctx.route?.km) || 0));
   const home = $derived.by(() => {
     const v = $homeQ?.value;
     return v && v.name && Number.isFinite(Number(v.lat)) ? v : null;
@@ -57,7 +61,15 @@
   /* ---------- toolbar: load from outside, only on a tap ---------- */
   let busy = $state('');
   let msg = $state('');
-  const fail = (err) => (navigator.onLine === false ? t('You are offline. Try again with internet.') : err?.message === 'busy' ? t('The free service is busy. Try again in a minute.') : t('Could not load. Try again later.'));
+  const whenTime = (ms) => new Date(ms).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const fail = (err) =>
+    navigator.onLine === false
+      ? t('You are offline. Try again with internet.')
+      : err?.until
+        ? t('The map services asked to wait until {when}, because they were asked too often. Try again after that.', { when: whenTime(err.until) })
+        : err?.message === 'busy'
+          ? t('The free service is busy. Try again in a minute.')
+          : t('Could not load. Try again later.');
   async function run(key, fn) {
     if (busy) return;
     busy = key;
@@ -71,7 +83,26 @@
       busy = '';
     }
   }
-  const loadPois = () => run('poi', async () => keepRoute(id, await fetchPois(ctx.pts), { replaceKm: ALL_KM }));
+  // Noah 29.12.2026 «3a» (La Gloria, 291 km): the route is asked in pieces of 15 km, each kept as soon as it is there; a piece without an answer
+  // is a hole that is asked again (the button «Search again», and by itself when the page is opened, not more often than every ten minutes)
+  let step = $state(null);
+  const loadPois = (onlyHoles = false) =>
+    run('poi', async () => {
+      step = null;
+      try {
+        const r = await loadAlongPieces(id, ctx.pts, { onlyHoles, onprogress: (i, n) => (step = [i, n]) });
+        // nothing answered at all: the old list stays and the message says why; some answered: the holes line below says how many km are missing
+        if (r.asked && !r.ok) throw Object.assign(new Error(r.why === 'busy' ? 'busy' : 'failed'), { until: r.until });
+      } finally {
+        step = null;
+      }
+    });
+  let autoAsked = false;
+  $effect(() => {
+    if (autoAsked || !ctx.pts?.length || !reaskDue(stand)) return;
+    autoAsked = true;
+    untrack(() => !busy && navigator.onLine !== false && loadPois(true));
+  });
   const loadWx = () =>
     run('wx', async () => {
       const points = samples(ctx.pts, 50, 12).map((p) => ({ lat: p.lat, lon: p.lon, km: Math.round(p.km) }));
@@ -180,13 +211,16 @@
 {:else}
   <div class="rc-box rc-soft" data-race-route-tools>
     <div class="rc-acts">
-      <button type="button" class="btn" onclick={loadPois} disabled={!!busy} data-race-load-pois><MapPin size={20} aria-hidden="true" /> {busy === 'poi' ? t('Loading…') : t('Load places from OpenStreetMap')}</button>
+      <button type="button" class="btn" onclick={() => loadPois(false)} disabled={!!busy} data-race-load-pois><MapPin size={20} aria-hidden="true" /> {busy === 'poi' ? (step ? t('Searching along the route … part {i} of {n}', { i: step[0], n: step[1] }) : t('Loading…')) : t('Load places from OpenStreetMap')}</button>
       <button type="button" class="btn" onclick={loadWx} disabled={!!busy} data-race-load-wx><CloudSun size={20} aria-hidden="true" /> {busy === 'wx' ? t('Loading…') : t('Load the weather')}</button>
     </div>
     <p class="rc-note">
       {ctx.osmAt ? t('Places from {at}', { at: age(ctx.osmAt) }) : t('No places loaded yet.')}
       · {$wxQ?.at ? t('Weather from {at}', { at: age($wxQ.at) }) : t('No weather loaded yet.')}
     </p>
+    {#if missing && busy !== 'poi'}
+      <p class="rc-warn" role="status" data-race-holes>{t('The map service did not answer for {miss} of {total} km of the route: places may be missing there. The app asks again when you open this page.', { miss: missing, total: Math.round(km) })} <button type="button" class="btn btn-link sm" onclick={() => loadPois(true)} disabled={!!busy} data-race-holes-again>{t('Search again')}</button></p>
+    {/if}
     {#if !plan}<p class="rc-note">{t('Without a start time only km are shown. Set the start under «Strategy».')}</p>{/if}
     {#if msg}<p class="rc-warn" role="status" data-race-route-msg>{msg}</p>{/if}
   </div>
