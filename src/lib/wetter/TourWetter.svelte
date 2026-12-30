@@ -87,7 +87,7 @@
     return hm ? Number(hm[1]) + Number(hm[2]) / 60 : 6;
   });
   // a riding day of more than 16 h is no plan: the energy line then says so instead of a number nobody can eat or drink (28 L, A8)
-  const tooLong = $derived(!!energy && energyH > MAX_DAY_H);
+  const tooLong = $derived(!!energy && days > 1 && energyH > MAX_DAY_H);
 
   const hm = (ms) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
   const wd = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'numeric' });

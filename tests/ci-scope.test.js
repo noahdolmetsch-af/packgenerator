@@ -110,10 +110,11 @@ describe('ci-scope: app code with the map (Noah 05.11.2026 «3a ja»)', () => {
     expect(mappedPerFile(['a.js', 'b.js', 'c.js'], map)).toEqual(['x.spec.js', 'y.spec.js']);
     expect(asked).toEqual([['a.js'], ['b.js'], ['c.js']]);
   });
-  it('parts: one per 20 specs, 1 to 5', () => {
+  it('parts: one per 20 specs, 1 to 3', () => {
     expect(partsFor(['a'])).toBe(1);
     expect(partsFor(Array(21).fill('a'))).toBe(2);
-    expect(partsFor(Array(250).fill('a'))).toBe(5);
+    expect(partsFor(Array(60).fill('a'))).toBe(3);
+    expect(partsFor(Array(250).fill('a'))).toBe(3);
   });
 });
 
@@ -340,7 +341,7 @@ describe('ci-scope: after an update only what main brought is run again (Noah 05
   });
   it('a PR that is not scoped (docs only, everything) stays as it is', () => {
     expect(afterUpdate({ mode: 'none', specs: [], parts: 1 }, ['src/pages/Lend.svelte'], map)).toMatchObject({ mode: 'none', update: 'no' });
-    expect(afterUpdate({ mode: 'all', specs: [], parts: 5 }, ['docs/x.md'], map)).toMatchObject({ mode: 'all', update: 'no' });
+    expect(afterUpdate({ mode: 'all', specs: [], parts: 3 }, ['docs/x.md'], map)).toMatchObject({ mode: 'all', update: 'no' });
   });
   it('the shared specs of a shared part of main count, cut to the PR\'s specs', () => {
     const r = afterUpdate(pr, ['src/app.css'], map, () => ({ specs: ['tests/e2e/packen.spec.js', 'tests/e2e/a11y.spec.js'] }));
