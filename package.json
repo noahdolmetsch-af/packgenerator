@@ -33,7 +33,7 @@
     "@lucide/svelte": "^1.96.0",
     "dexie": "^4.4.7",
     "heic2any": "0.0.4",
-    "html-to-image": "^2.3.8",
+    "html-to-image": "^2.3.21",
     "leaflet": "1.9.4",
     "lottie-web": "5.13.0",
     "maplibre-gl": "6.23.1",
