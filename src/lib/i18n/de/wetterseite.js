@@ -50,7 +50,7 @@ export default {
   'The best window for a ride as one short text, with day, hours, temperature, rain and wind. One tap copies it, so you can send it to the people you ride with. Nothing is sent by the app itself.': 'Das beste Fenster für eine Fahrt als ein kurzer Text mit Tag, Stunden, Temperatur, Regen und Wind. Ein Tipp kopiert ihn, damit du ihn den Leuten schicken kannst, mit denen du fährst. Die App sendet selbst nichts.',
   'Open the weather page; «Now» shows the rain of the next 3 hours.': 'Öffne die Wetterseite; «Jetzt» zeigt den Regen der nächsten 3 Stunden.',
   'Read the sentence under the bars: dry, or from when it rains.': 'Lies den Satz unter den Balken: trocken oder ab wann es regnet.',
-  'Tap «Radar and cameras» to see where the rain is.': 'Tippe auf «Radar und Kameras», um zu sehen, wo der Regen ist.',
+  'Tap «Radar» to see where the rain is.': 'Tippe auf «Radar», um zu sehen, wo der Regen ist.',
   'Open a planned trip with a route and look at «Weather along the route».': 'Öffne eine geplante Tour mit Strecke und schau «Wetter entlang der Route» an.',
   'Read the line with headwind and the coldest point; the packing hints say what to add.': 'Lies die Zeile mit Gegenwind und kältester Stelle; die Packhinweise sagen, was dazukommt.',
   'On a trip of several days read the line per riding day under it.': 'Bei einer Tour über mehrere Tage lies darunter die Zeile pro Fahrtag.',

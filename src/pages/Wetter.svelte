@@ -49,6 +49,7 @@
   import NachtBlock from '../lib/wetter/NachtBlock.svelte'; // «Nachttemperatur» (Noah 06.11.2026)
   import HomePlaceSheet from '../lib/ich/HomePlaceSheet.svelte';
   import ZurTour from '../lib/wetter/ZurTour.svelte'; // UI-Prüfung T3 «Für deine Tour»
+  import WarnZeile from '../lib/wetter/WarnZeile.svelte'; // Noah «5a» 29.12.2026: Wetterwarnung und Lawinenstufe als eine ruhige Zeile
   import DarausFolgt from '../lib/wetter/DarausFolgt.svelte'; // Navigationstest 13.12.2026, Vorschlag 10: what the weather asks of you, with the way on
   import { upcomingTrip, comingUp } from '../lib/wetter/zurtour.js';
   import { t, num, locale } from '../lib/i18n.svelte.js';
@@ -136,7 +137,7 @@
   // «Wetter neu» PR 2 (Noah 04.11.2026 «5 alle»): four parts instead of one long page. The part comes from the address
   // (#/wetter?tab=radar), else «Jetzt» (Noah 04.11.2026 «3b»: the page does not remember the part).
   const TABS = ['jetzt', 'radar', 'planen', 'rueckblick'];
-  const TAB_LABEL = { jetzt: 'Now|wxtab', radar: 'Radar and cameras', planen: 'Plan|wxtab', rueckblick: 'Look back|wxtab' };
+  const TAB_LABEL = { jetzt: 'Now|wxtab', radar: 'Radar', planen: 'Plan|wxtab', rueckblick: 'Look back|wxtab' };
   let tabSel = $state(null);
   const tab = $derived(tabSel ?? (TABS.includes(params.get('tab')) ? params.get('tab') : 'jetzt'));
   const pick = (k) => (tabSel = k);
@@ -295,6 +296,7 @@
       {/if}
       {#each storms as x (x.from)}<p class="wx-warn" data-wx-warn="thunder" data-wx-thunder={x.day}><TriangleAlert size={16} aria-hidden="true" />{stormText(x)}{#if x.rainP != null}{' '}{t('Rain chance up to {p} %.', { p: num(Math.round(x.rainP)) })}{/if}</p>{/each}
       {#each warns as w (w.kind)}<p class="wx-warn" data-wx-warn={w.kind}><TriangleAlert size={16} aria-hidden="true" />{warnText(w)}</p>{/each}
+      <WarnZeile />
       {#if fb}<p class="wx-note" data-wx-fb={fb}><Wind size={16} aria-hidden="true" />{fb === 'foehn' ? t('Föhn: strong, dry wind from the south. Gusty in the valleys.') : t('Bise: cold wind from the north-east. It feels colder than the number.')}</p>{/if}
       {#if train}<p class="wx-note" data-wx-train><Train size={16} aria-hidden="true" />{t('Today rather the train? On the way to and from work: {why}.', { why: train.why.map((k) => t(k === 'rain' ? 'heavy rain' : k === 'thunder' ? 'thunderstorms' : k === 'storm' ? 'storm gusts' : 'ice')).join(', ') })} <a href="https://www.sbb.ch/" target="_blank" rel="noopener noreferrer">SBB</a></p>{/if}
       {#if outside}<p class="wx-note" data-wx-outside><Sun size={16} aria-hidden="true" />{outside.now ? t('Good for outside now ({temp} °C).', { temp: num(outside.temp) }) : t('Good for outside from {at} ({temp} °C).', { at: hm(outside.at), temp: num(outside.temp) })}</p>{/if}
@@ -344,8 +346,6 @@
   <!-- extra 7: my webcams -->
   <section class="card wx-sec" aria-labelledby="wx-cams" data-wx-cams>
     <h2 id="wx-cams" class="wx-h"><Camera size={20} aria-hidden="true" />{t('My webcams')}</h2>
-    <!-- «332 Use Cases» (Noah 26.10.2026 «webcams und live-karte» sichtbar) -->
-    <p class="cam-map" data-webcam-map><b>{t('Webcams on the live map')}</b>: {t('give a webcam a place, and it shows as a point on the live map under «My points».')}</p>
     <WebcamList />
   </section>
   {/if}
@@ -443,7 +443,7 @@
 
   <!-- «Wetter ausbauen» (Noah 22.11.2026 «a»): what usually comes next, one quiet line at the end of every part (never above the content) -->
   <p class="wx-next" data-wx-next={tab}>{t('Next:')}
-    {#if tab === 'jetzt'}<button type="button" class="wx-nextlink" onclick={() => pick('planen')} data-wx-next-planen>{t('Plan a ride')}<ChevronRight size={14} aria-hidden="true" /></button> · <button type="button" class="wx-nextlink" onclick={() => pick('radar')} data-wx-next-radar>{t('Radar and cameras')}<ChevronRight size={14} aria-hidden="true" /></button> · <a href="#/pack" data-wx-next-pack>{t('Pack for the day')}<ChevronRight size={14} aria-hidden="true" /></a>
+    {#if tab === 'jetzt'}<button type="button" class="wx-nextlink" onclick={() => pick('planen')} data-wx-next-planen>{t('Plan a ride')}<ChevronRight size={14} aria-hidden="true" /></button> · <button type="button" class="wx-nextlink" onclick={() => pick('radar')} data-wx-next-radar>{t('Radar')}<ChevronRight size={14} aria-hidden="true" /></button> · <a href="#/pack" data-wx-next-pack>{t('Pack for the day')}<ChevronRight size={14} aria-hidden="true" /></a>
     {:else if tab === 'radar'}<button type="button" class="wx-nextlink" onclick={() => pick('planen')} data-wx-next-planen>{t('Plan a ride')}<ChevronRight size={14} aria-hidden="true" /></button> · <a href="#/ride">{t('On the way')}<ChevronRight size={14} aria-hidden="true" /></a>
     {:else if tab === 'planen'}<a href="#/neuland" data-wx-next-neuland>{t('New ground to ride into')}<ChevronRight size={14} aria-hidden="true" /></a> · <a href="#/pack">{t('Pack for the day')}<ChevronRight size={14} aria-hidden="true" /></a>
     {:else}<a href="#/heatmap" data-wx-next-heatmap>{t('Heatmap')}<ChevronRight size={14} aria-hidden="true" /></a> · <a href="#/auswerten/woche">{t('Week in review')}<ChevronRight size={14} aria-hidden="true" /></a>{/if}
@@ -546,6 +546,16 @@
     flex-wrap: wrap;
     gap: 6px;
   }
+  /* the four parts stay in one row on a narrow phone (Noah «5a» 29.12.2026: «Radar» is shorter; on a narrow screen the chips sit closer) */
+  @media (max-width: 360px) {
+    .wx-tabs {
+      gap: 4px;
+    }
+    .wx-tabs .wx-chip {
+      min-width: 0;
+      padding-inline: 8px;
+    }
+  }
   .wx-chip {
     min-height: var(--tap);
     min-width: 56px;
@@ -618,10 +628,5 @@
     min-width: 44px;
     min-height: var(--tap);
     cursor: pointer;
-  }
-  .cam-map {
-    margin: 0 0 var(--sp-2);
-    color: var(--ink-2);
-    font-size: var(--fs-small);
   }
 </style>
