@@ -7,7 +7,8 @@ export default {
   ],
   small: [],
   test: [
-    'Open Reminders on the phone: under a daily message the word «More» has a small arrow. Tap it: the rest of the hint opens.',
+    'Open Reminders on the phone: under a daily message the word «More» has a small arrow.',
+    'Tap «More»: the rest of the hint opens and the word goes away.',
   ],
   since: [],
   ohneBild: 'A repair of one small arrow; the page looks the same otherwise.',
@@ -16,6 +17,7 @@ export default {
     'On the page Reminders on the phone the word «More» under a daily message is a folded line. Like every folded line of the app it now has an arrow.': 'Auf der Seite Erinnerungen aufs Handy ist das Wort «Mehr» unter einer Tagesmeldung eine zugeklappte Zeile. Wie jede zugeklappte Zeile der App hat sie jetzt einen Pfeil.',
     'On Reminders on the phone «More» under a daily message has an arrow, so you see that a line folds': 'Auf Erinnerungen aufs Handy hat «Mehr» unter einer Tagesmeldung einen Pfeil, so siehst du, dass die Zeile aufklappt',
     'Reminders on the phone, the word «More» under a daily message.': 'Erinnerungen aufs Handy, das Wort «Mehr» unter einer Tagesmeldung.',
-    'Open Reminders on the phone: under a daily message the word «More» has a small arrow. Tap it: the rest of the hint opens.': 'Öffne Erinnerungen aufs Handy: unter einer Tagesmeldung hat das Wort «Mehr» einen kleinen Pfeil. Tippe darauf: der Rest des Hinweises klappt auf.',
+    'Open Reminders on the phone: under a daily message the word «More» has a small arrow.': 'Öffne Erinnerungen aufs Handy: unter einer Tagesmeldung hat das Wort «Mehr» einen kleinen Pfeil.',
+    'Tap «More»: the rest of the hint opens and the word goes away.': 'Tippe «Mehr»: der Rest des Hinweises klappt auf und das Wort verschwindet.',
   },
 };
