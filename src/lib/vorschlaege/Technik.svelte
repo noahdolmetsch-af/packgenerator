@@ -15,6 +15,14 @@
   let rec = $state(null);
   let state = $state('loading');
   let tick = $state(0);
+  // a slow answer says so after 15 seconds instead of staying on «Asking …» (Noah 29.12.2026, Impeccable)
+  let slow = $state(false);
+  $effect(() => {
+    slow = false;
+    if (state !== 'loading') return;
+    const id = setTimeout(() => (slow = true), 15000);
+    return () => clearTimeout(id);
+  });
 
   // the question depends on the tour itself (id, length, line), not on the object: a page that rebuilds the tour object must not ask again
   const askKey = $derived(`${tour?.id}|${tour?.km}|${tour?.line?.length}`);
@@ -67,6 +75,7 @@
   <h3>{t('Technique along the tour')}</h3>
   {#if state === 'loading'}
     <p class="note" role="status">{t('Asking OpenStreetMap …')}</p>
+    {#if slow}<p class="note" data-vs-technik-slow>{t('The map service answers slowly. The app keeps asking; you can read on meanwhile.')}</p>{/if}
     <div class="bar load" aria-hidden="true"></div>
   {:else if state === 'ok' && rec.entered === 0 && rec.carry === 0}
     <p class="note" data-vs-technik-empty>{t('Nobody has entered the technical level on this route in OpenStreetMap. That does not mean it is easy.')}</p>
