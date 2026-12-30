@@ -775,6 +775,7 @@ import rennenKommende from './rennen-kommende.js';
 // «Anreise-Check» (Noah 02.12.2026 «1b dann c und a»); spread last
 import rennenAnreise from './rennen-anreise.js';
 import rennenGefehlt from './rennen-gefehlt.js';
+import rennenImpeccable from './rennen-impeccable.js';
 import rennenRoutenbuch from './rennen-routenbuch.js';
 import rennenBuch from './rennen-buch.js';
 import orteSterne from './orte-sterne.js';
@@ -1242,6 +1243,7 @@ const ORDERED = [
   rennenKommende,
   rennenAnreise,
   rennenGefehlt,
+  rennenImpeccable,
   rennenRoutenbuch,
   rennenBuch,
   orteSterne,
