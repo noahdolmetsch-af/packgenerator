@@ -193,33 +193,6 @@
       {/if}
     </RaceBox>
 
-    <RaceBox id="plan-assume" title={t('The assumptions')} what="The numbers behind the plan as cards, each with where it comes from. Change a value or write your own source." why="You see what the plan assumes and change it; everything on this page recalculates at once." from="Your loaded rides, your own values, else standard values. All of them under «Strategy».">
-      <div class="rc-cards">
-        {#each ASSUMPTIONS.filter((a) => MAIN.includes(a.key)) as a (a.key)}
-          {@const cur = ctx.as[a.key]}
-          <div class="rc-card" data-assume-card={a.key}>
-            <span class="rc-card-name">{t(a.name)}</span>
-            <span class="rc-inline">
-              {#if a.unit === 'time'}
-                <input class="inp rc-num" type="time" value={cur.value} onchange={(e) => numIn(a, e)} aria-label={t(a.name)} />
-              {:else}
-                <input class="inp rc-num" type="number" min={a.min} max={a.max} step={a.step} value={cur.value} onchange={(e) => numIn(a, e)} aria-label={t(a.name)} data-assume-card-in={a.key} />
-                <span class="rc-note">{a.unit}</span>
-              {/if}
-              {#if cur.src === 'yours'}<button type="button" class="rc-icon" aria-label={t('Back to the suggestion for {name}', { name: t(a.name) })} onclick={() => resetAssume(a.key)}><RotateCcw size={16} aria-hidden="true" /></button>{/if}
-            </span>
-            <input class="inp rc-srcin" value={notes[a.key] ?? ''} placeholder={srcText(a, cur)} maxlength="60" onchange={(e) => setNote(a.key, e.currentTarget.value)} aria-label={t('Source for {name}', { name: t(a.name) })} data-assume-src={a.key} />
-          </div>
-        {/each}
-        {#each ownList as o (o.id)}
-          <button type="button" class="rc-card own" onclick={() => (own = { ...o })} data-own-card={o.id}><span class="rc-card-name">{o.name}</span><small>{ownLine(o)}</small></button>
-        {/each}
-      </div>
-      <div class="rc-acts">
-        <button type="button" class="btn" onclick={() => (own = { name: '', kind: 'minDay', value: 30 })} data-plan-own-add>{t('+ my own assumption')}</button>
-        <a class="btn sm" href={raceHref(ctx.trip.id, 'strategy')}>{t('All assumptions')}<ChevronRight size={16} aria-hidden="true" /></a>
-      </div>
-    </RaceBox>
 
     {#if sim}
       <RaceBox id="dayplan" title={tn(sim.days.length, 'The {n}-day plan', 'The {n}-day plan')} what="Day by day: date, km, metres up, riding time, arrival and where you sleep." why="Your race as a table; it changes as soon as you change an assumption or the way." from="The way you chose, your route, your stops and the assumptions.">
@@ -267,6 +240,35 @@
         {/if}
       </RaceBox>
     {/if}
+
+    <!-- Impeccable-Test Rennen F3 (Noah «alle befunde» 29.12.2026): the day plan stands first; the main assumptions (editable here, where you see the effect) follow it. All of them are under «Strategy». -->
+    <RaceBox id="plan-assume" title={t('The main assumptions')} what="The numbers behind the plan as cards, each with where it comes from. Change a value or write your own source." why="You see what the plan assumes and change it; everything on this page recalculates at once." from="Your loaded rides, your own values, else standard values. All of them under «Strategy».">
+      <div class="rc-cards">
+        {#each ASSUMPTIONS.filter((a) => MAIN.includes(a.key)) as a (a.key)}
+          {@const cur = ctx.as[a.key]}
+          <div class="rc-card" data-assume-card={a.key}>
+            <span class="rc-card-name">{t(a.name)}</span>
+            <span class="rc-inline">
+              {#if a.unit === 'time'}
+                <input class="inp rc-num" type="time" value={cur.value} onchange={(e) => numIn(a, e)} aria-label={t(a.name)} />
+              {:else}
+                <input class="inp rc-num" type="number" min={a.min} max={a.max} step={a.step} value={cur.value} onchange={(e) => numIn(a, e)} aria-label={t(a.name)} data-assume-card-in={a.key} />
+                <span class="rc-note">{a.unit}</span>
+              {/if}
+              {#if cur.src === 'yours'}<button type="button" class="rc-icon" aria-label={t('Back to the suggestion for {name}', { name: t(a.name) })} onclick={() => resetAssume(a.key)}><RotateCcw size={16} aria-hidden="true" /></button>{/if}
+            </span>
+            <input class="inp rc-srcin" value={notes[a.key] ?? ''} placeholder={srcText(a, cur)} maxlength="60" onchange={(e) => setNote(a.key, e.currentTarget.value)} aria-label={t('Source for {name}', { name: t(a.name) })} data-assume-src={a.key} />
+          </div>
+        {/each}
+        {#each ownList as o (o.id)}
+          <button type="button" class="rc-card own" onclick={() => (own = { ...o })} data-own-card={o.id}><span class="rc-card-name">{o.name}</span><small>{ownLine(o)}</small></button>
+        {/each}
+      </div>
+      <div class="rc-acts">
+        <button type="button" class="btn" onclick={() => (own = { name: '', kind: 'minDay', value: 30 })} data-plan-own-add>{t('+ my own assumption')}</button>
+        <a class="btn sm" href={raceHref(ctx.trip.id, 'strategy')}>{t('All assumptions')}<ChevronRight size={16} aria-hidden="true" /></a>
+      </div>
+    </RaceBox>
 
     <RaceBox id="scenarios" title={t('Scenarios')} what="Saves the current assumptions, nights, way, start and goal under a name, and plays all saved ones through side by side." why="Compare for example 8 against 10 days, or hotels against the tent, and go back to one with a tap." from="Your saved scenarios; each is played through with your route and stops as they are now.">
       {#if paces}

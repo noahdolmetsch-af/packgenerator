@@ -39,10 +39,10 @@
   import { PAGE, fieldsOf, inPeriodRows, sportCounts, byMonth, zoneParts } from './aktivitaeten.js';
   import { emptyActFilter, normActFilter, filterActs, actChips, withoutActChip, sameActFilter } from './actfilter.js';
   import ActFilterSheet from './ActFilterSheet.svelte';
-  import { rideTimeS, elapsedS, n0, n1, dates, monthLong, DASH } from '../review/fmt.js';
+  import { rideTimeS, longTimeS, n0, n1, dates, monthLong, DASH } from '../review/fmt.js';
   import { phone } from '../media.svelte.js';
   import { PHONE_ROWS, ACT_LINE, shortLine, capGroups } from './kurz.js';
-  import { ChevronRight, ChevronDown, Tag, ArrowRight, Bike, Backpack, HeartPulse, Info, Activity, SlidersHorizontal, Bookmark, X, Search, Check, ListChecks, Link2, EyeOff, Eye, LayoutGrid, Trash2 } from '@lucide/svelte';
+  import { ChevronRight, ChevronDown, Tag, ArrowRight, Bike, Backpack, HeartPulse, Info, Activity, SlidersHorizontal, Bookmark, X, Search, Check, ListChecks, Link2, EyeOff, Eye, Trash2 } from '@lucide/svelte';
 
   let { rows: allRows = [], bikes = [], today, periodOf, connected = true, saved = [], onsave, ondrop, view = 'rows', onview, lineOf: mapLines = () => [], onjoin, onhide, onshow } = $props();
 
@@ -96,10 +96,11 @@
   const setSaved = (x) => setFilter(sameActFilter(filter, x.f) ? emptyActFilter() : x.f);
 
   /** The label, the value and the unit of each field. */
-  const secs = rideTimeS;
+  // «Strava-Fahrten» (Noah 29.12.2026, impeccable F2): both times of a row in the one spelling of dauer.js («1 h 19»); from one day on in words, never «00:01:19:34»; the exact time with seconds is on the page of the activity
+  const secs = (s) => (Number(s) >= 86400 ? longTimeS(s) : rideTimeS(s));
   const FIELD = {
     dauer: (r) => [t('Duration|act'), secs(r.dauer), ''],
-    verstr: (r) => [t('Elapsed|col'), elapsedS(r.verstr), ''],
+    verstr: (r) => [t('Elapsed|col'), secs(r.verstr), ''],
     tss: (r) => [t('TSS'), n0(r.tss), ''],
     hf: (r) => [t('Ø HR'), n0(r.hf), t('bpm')],
     hfmax: (r) => [t('Max. HR'), n0(r.hfmax), t('bpm')],
@@ -115,12 +116,20 @@
   const lineOf = (r) => shortLine(ACT_LINE.filter((f) => fieldsOf(r).includes(f)).map((f) => FIELD[f](r)), DASH);
   const when = (r) => (r.n > 1 ? `${dates(r.day, r.endDay)} · ${tn(r.n, '{n} activity', '{n} activities')}` : `${dates(r.day)}${r.time ? ` · ${r.time}` : ''}`);
   const zmin = (m) => dauer(m);
+  // «Strava-Fahrten» (impeccable F6): Strava's type in German words («E-Mountainbike-Fahrt»), and only when the name does not say it already; an unknown type says nothing
+  const typeWord = (r) => {
+    if (!r.type) return '';
+    const key = typeKey(r.type);
+    if (key === 'Other|kind') return '';
+    const w = t(key);
+    const name = String(r.name ?? '').toLowerCase();
+    return name.includes(w.toLowerCase()) ? '' : w;
+  };
 </script>
 
-<section class="acts" aria-labelledby="trips-acts" data-activities>
+<section class="acts" aria-label={t('Strava rides|tab')} data-activities>
   <div class="sh">
     <div>
-      <h2 id="trips-acts">{t('All activities|rides')}</h2>
       <p class="ss" data-acts-sub>{tn(inPeriod.length, '{n} activity', '{n} activities')}{#if !phone.matches}{' · '}{t('newest first, by month')}{/if}</p>
     </div>
     <a class="btn btn-link more" href="#/flow/alle">{t('In Training')}<ChevronRight size={16} aria-hidden="true" /></a>
@@ -136,10 +145,18 @@
     </div>{/if}
     {#if rows.length}<button type="button" class="btn k fbtn" aria-haspopup="dialog" onclick={() => (sheet = true)} data-act-filter-open><SlidersHorizontal size={16} aria-hidden="true" /><span class="kl">{t('Filter')}</span>{#if fchips.length}<span class="fn num" data-act-filter-n>{fchips.length}</span>{/if}</button>{/if}
   </div>
-  <!-- «Handy kurz»: on a phone the views wait behind «Ansicht und Auswahl» under the five rows (page at most 3 screens) -->
-  {#if allRows.length && !(short && view === 'rows' && list.length > PHONE_ROWS)}
+  <!-- «Strava-Fahrten» (Noah 29.12.2026, impeccable F3): the views are always in sight; on a phone one field «Zeilen ▾» instead of four segments, with «Mehrere wählen» beside it -->
+  {#if allRows.length}
     <div class="views" data-act-views>
-      <Seg full={false} label={t('View')} value={view} options={VIEWS} onchange={(v) => (endPick(), onview?.(v))} />
+      {#if phone.matches}
+        <span class="vsel">
+          <select value={view} aria-label={t('View')} onchange={(e) => (endPick(), onview?.(e.currentTarget.value))} data-act-view-select>
+            {#each VIEWS as v (v.key)}<option value={v.key} selected={v.key === view}>{v.name}</option>{/each}
+          </select><ChevronDown size={16} aria-hidden="true" />
+        </span>
+      {:else}
+        <Seg full={false} label={t('View')} value={view} options={VIEWS} onchange={(v) => (endPick(), onview?.(v))} />
+      {/if}
       <div class="vb">
         {#if hiddenN}<button type="button" class="btn btn-link" aria-pressed={showHid} onclick={() => (showHid = !showHid)} data-show-hidden>{#if showHid}<EyeOff size={16} aria-hidden="true" />{t('Leave out hidden')}{:else}<Eye size={16} aria-hidden="true" />{tn(hiddenN, 'Show {n} hidden', 'Show {n} hidden')}{/if}</button>{/if}
         {#if view === 'rows' || view === 'tiles'}<button type="button" class="btn btn-link" aria-pressed={picking} onclick={() => (picking ? endPick() : (picking = true))} data-act-pick>{#if picking}{t('Done')}{:else}<ListChecks size={16} aria-hidden="true" />{t('Choose several')}{/if}</button>{/if}
@@ -194,7 +211,7 @@
                 </div>
                 <p class="as">
                   <span>{when(r)}</span>
-                  {#if r.type}<span class="ty" data-type={r.type}><Tag size={14} aria-hidden="true" />{t('Strava type «{type}»', { type: r.type })}</span>{/if}
+                  {#if typeWord(r)}<span class="ty" data-type={r.type}><Tag size={14} aria-hidden="true" />{typeWord(r)}</span>{/if}
                   {#if r.bikeId && bikeName[r.bikeId]}<span class="bk" data-bike={r.bikeId}><ArrowRight size={14} aria-hidden="true" /><Bike size={14} aria-hidden="true" />{bikeName[r.bikeId]}</span>{/if}
                 </p>
               </div>
@@ -205,23 +222,23 @@
                 {@const line = lineOf(r)}
                 {#if line}<p class="aline num" data-act-line>{line}</p>{/if}
               {:else}
+                <!-- «Strava-Fahrten» (impeccable F4): a value that is not there is not drawn (as on a phone); «No heart rate» is one small word, not a row of its own -->
                 <dl class="av" data-act-values>
                   {#each fieldsOf(r) as f (f)}
                     {@const [label, value, unit] = FIELD[f](r)}
-                    <div class="vc" data-field={f}><dt>{label}{#if HELP[f]}<Help {label} text={t(FIELD_HELP[HELP[f]])} />{/if}</dt><dd class="num">{value}{#if unit && value !== DASH}{' '}<small>{unit}</small>{/if}</dd></div>
+                    {#if value !== DASH}<div class="vc" data-field={f}><dt>{label}{#if HELP[f]}<Help {label} text={t(FIELD_HELP[HELP[f]])} />{/if}</dt><dd class="num">{value}{#if unit}{' '}<small>{unit}</small>{/if}</dd></div>{/if}
                   {/each}
+                  {#if !parts}<div class="vc vn" data-act-zones><dt><HeartPulse size={14} aria-hidden="true" />{t('Time in HR zones')}</dt><dd class="azn">{r.hf != null ? t('Comes when the activity is opened once.') : t('No heart rate.')}</dd></div>{/if}
                 </dl>
-                <div class="az" data-act-zones>
-                  <span class="azl"><HeartPulse size={14} aria-hidden="true" />{t('Time in HR zones')}</span>
-                  {#if parts}
+                {#if parts}
+                  <div class="az" data-act-zones>
+                    <span class="azl"><HeartPulse size={14} aria-hidden="true" />{t('Time in HR zones')}</span>
                     <span class="azb"><ZoneBar secs={r.zones} h={10} /></span>
                     <ul class="azv">
                       {#each parts as p, i (i)}<li><b class="z{i + 1}">Z{i + 1}</b><span class="num">{zmin(p.min)}</span><small class="num">{p.pct} %</small></li>{/each}
                     </ul>
-                  {:else}
-                    <span class="azn">{r.hf != null ? t('Comes when the activity is opened once.') : t('No heart rate.')}</span>
-                  {/if}
-                </div>
+                  </div>
+                {/if}
               {/if}
             </li>
           {/each}
@@ -229,10 +246,7 @@
       {/each}
     </div>
     {#if short && list.length > PHONE_ROWS}
-      <div class="pmrow">
-        <button type="button" class="phone-more" onclick={() => (phoneAll = true)} data-act-phone-more><ChevronDown size={16} aria-hidden="true" />{tn(list.length - PHONE_ROWS, 'Show {n} more activity', 'Show {n} more activities')}</button>
-        <button type="button" class="phone-more pmv" onclick={() => (phoneAll = true)} aria-label={t('Views|act')} title={t('Views|act')} data-act-views-open><LayoutGrid size={16} aria-hidden="true" /><span class="pmvt">{t('Views|act')}</span></button>
-      </div>
+      <button type="button" class="phone-more" onclick={() => (phoneAll = true)} data-act-phone-more><ChevronDown size={16} aria-hidden="true" />{tn(list.length - PHONE_ROWS, 'Show {n} more activity', 'Show {n} more activities')}</button>
     {:else if !short && list.length > shown}
       <button type="button" class="btn k loadmore" onclick={() => (shown += PAGE)} data-load-more>{t('Load more')}<span class="num">{t('{n} of {all}', { n: num(shown), all: num(list.length) })}</span></button>
     {/if}
@@ -260,19 +274,15 @@
   .sh {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 4px 16px;
     margin: 0 0 var(--sp-2);
   }
-  .sh h2 {
-    margin: 0;
-    font: 700 var(--fs-section) / 1.25 var(--font-body);
-  }
   .ss {
-    margin: 2px 0 0;
+    margin: 0;
     color: var(--ink-2);
-    font-size: var(--fs-small);
+    font-size: var(--fs-body);
   }
   .more {
     display: inline-flex;
@@ -618,10 +628,10 @@
   }
   .av {
     grid-column: 2 / 5;
-    display: grid;
-    /* a ride's eleven values in one line at 1440 */
-    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-    gap: 6px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    /* a ride's values in one line at 1440; each keeps its own width, so «170 Schritte/min» never runs into its neighbour */
+    gap: 6px 22px;
     margin: 0;
   }
   .vc {
@@ -652,6 +662,21 @@
   .vc dd {
     margin: 0;
     font-weight: 600;
+    white-space: nowrap;
+  }
+  .vc.vn {
+    flex-basis: 100%;
+    grid-column: 1 / -1;
+  }
+  .vc.vn dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 8px;
+  }
+  .vc.vn dd {
+    display: inline;
+    font-weight: 400;
   }
   .vc small {
     color: var(--ink-2);
@@ -741,22 +766,31 @@
     color: var(--ink-3);
     font-size: var(--fs-small);
   }
-  .pmrow {
-    display: flex;
-    gap: var(--sp-2);
+  /* «Strava-Fahrten» (impeccable F3): the view field of a phone looks like the «Filter» button */
+  .vsel {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
   }
-  .pmrow .phone-more {
-    flex: 1 1 auto;
+  .vsel select {
+    appearance: none;
+    min-height: calc(var(--tap) - 2px);
+    padding: 0 34px 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: 600 var(--fs-body) / 1 var(--font-body);
   }
-  .pmrow .pmv {
-    flex: none;
-    width: auto;
-  }
-  /* a narrow phone: «Ansichten» as its icon, so «Noch n Aktivitäten zeigen» stays on one line (Handy kurz) */
-  @media (max-width: 420px) {
-    .pmrow .pmvt {
-      display: none;
-    }
+  .vsel :global(svg) {
+    position: absolute;
+    right: 12px;
+    pointer-events: none;
   }
   .phone-more {
     display: flex;
@@ -828,6 +862,7 @@
     .av {
       grid-column: 1 / 4;
       /* three columns: «Verstrichen» with its «?» needs the room of a third */
+      display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       padding: 10px;
       border-radius: 12px;

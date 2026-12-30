@@ -27,6 +27,8 @@
   import { deleteWithUndo } from '../lib/ui/ask.js';
   import Empty from '../lib/ui/Empty.svelte';
   import LinkRow from '../lib/ui/LinkRow.svelte';
+  import ActionRow from '../lib/ui/ActionRow.svelte';
+  import { sentenceParts } from '../lib/vorschlaege/ein-satz.js';
   import Help from '../lib/ui/Help.svelte';
   import { sortTours, SORTS, SORT_NAME } from '../lib/vorschlaege/sortieren.js';
   import { tasteOf, tasteMatch } from '../lib/vorschlaege/geschmack.js';
@@ -37,8 +39,6 @@
   import { phone } from '../lib/media.svelte.js';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import SportWahl from '../lib/skivorschlaege/SportWahl.svelte';
-  import { RASTER_GROUNDS } from '../lib/map/sources.js';
-  import { mapGround, chooseGround } from '../lib/map/groundpref.svelte.js';
   import CardFold, { setCardOpen } from '../lib/ui/CardFold.svelte';
   import { starsQuery } from '../lib/orte/starstore.js';
   import { starsOf } from '../lib/orte/sterne.js';
@@ -61,6 +61,7 @@
   import { keepForTrip } from '../lib/orte/strecke.js';
   import PasstMir from '../lib/vorschlaege/PasstMir.svelte';
   import Miniprofil from '../lib/vorschlaege/Miniprofil.svelte';
+  import HomePlaceSheet from '../lib/ich/HomePlaceSheet.svelte';
   import KartenVorschau from '../lib/skivorschlaege/KartenVorschau.svelte';
   import { fineOfTour, coarseOfTour, steepest, stretchOf, STEEP_PCT } from '../lib/vorschlaege/steil.js';
   import { lineKm, pointAtKm, nearestOnLine } from '../lib/spur/kmmarks.js';
@@ -72,7 +73,7 @@
   import { answerLine } from '../lib/flow/form/words.js';
   import { lightDay } from '../lib/wetter/licht.js';
   import { loadCore, bestWindows, hoursBetween, warningsOf, packHints, darkAfter, PACK_TEXT, WARN_TEXT, costWord, COST_WORD } from '../lib/wetter/kern.js';
-  import { CHOICES, cellOf, loadWetter, verdictFor, bestDay, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm, wishLine } from '../lib/vorschlaege/wetter.js';
+  import { CHOICES, cellOf, loadWetter, verdictFor, bestDay, dateOfChoice, weekOf, sortByWeather, addDays, datesOfChoice, slipperyKm, wishLine } from '../lib/vorschlaege/wetter.js';
   import { toggleCompare, MAX_COMPARE } from '../lib/vorschlaege/vergleich.js'; // Klicktest Tour-Reise 2.4: two or three tours side by side
   import { SAVE_KEY, savedOf, savedTours, byWindow, windowOf, withToggled, withGroup, withRenamed, withoutCollection, withNote, groupsOf, notesOf, collectionsOf, idsIn } from '../lib/vorschlaege/merkliste.js';
   import Sammlungen from '../lib/vorschlaege/Sammlungen.svelte';
@@ -476,12 +477,14 @@
     if (r.k === 'free') {
       const until = r.why === 'sunset' ? t('until sunset') : r.why === 'date' ? t('until your next appointment') : t('until the evening');
       const p = { free: hoursText(r.free), until, h: hoursText(r.day) };
+      if (r.day) return r.tone === 'ok' ? t('Free on {day} for {free} {until}. The ride and the journey take about {h}.', { ...p, day: dayName(r.day) }) : t('Free on {day} only for {free} {until}. The ride and the journey take about {h}.', { ...p, day: dayName(r.day) });
       return r.tone === 'ok' ? t('Free today for {free} {until}. The ride and the journey take about {h}.', p) : t('Free today only for {free} {until}. The ride and the journey take about {h}.', p);
     }
     if (r.k === 'form') return t(FORM_TEXT[r.key]);
     if (r.k === 'bike') return r.key === 'mtb' ? t('You have a mountain bike.') : t('You have no mountain bike yet: the tours are made for one.');
     if (r.k === 'weather') {
       const better = r.level !== 'good' && r.best ? ` ${t('Better: {day}.', { day: dateText(r.best.date) })}` : '';
+      if (r.day) return r.level === 'good' ? t('The forecast for {day} fits this tour.', { day: dayName(r.day) }) : `${t('{day}: {what}.', { day: dayName(r.day), what: r.reasons.map((x) => t(WX_REASON[x])).join(', ') })}${better}`;
       return r.level === 'good' ? t('The forecast for today fits this tour.') : `${t('Today: {what}.', { what: r.reasons.map((x) => t(WX_REASON[x])).join(', ') })}${better}`;
     }
     if (r.k === 'snow') {
@@ -603,10 +606,65 @@
     const v = passtMir(tour, { rides: $fitRidesQ ?? [], pace, today }).verdict;
     return v === 'less' || v === 'fits';
   };
-  const why = $derived(open ? whyOf(open, { month, maxHours: flt.maxHours, pace, grid, home, mode: flt.mode, win, form: level, bikes, weather: weatherOf(open) }).filter((r) => !whyOff.includes(r.k) && !(r.k === 'level' && usualHard(open))) : []);
+  // 2a (Noah 29.12.2026): the page judges the tour for ONE day: the day you wished in the list (flt.wday), else the day of the best start, else today.
+  // Free time, weather and the «today» lines follow that day; the form is only known for today, so that line stays away for another day.
+  const tourDay = $derived.by(() => {
+    if (!open) return today;
+    if (flt.wday) {
+      const v = wx ? verdictFor(open, wx, flt.wday, today) : null;
+      return v?.date ?? dateOfChoice(flt.wday, today) ?? today;
+    }
+    return starts?.best?.date ?? today;
+  });
+  const dayOnly = $derived(tourDay !== today);
+  const winDay = $derived(dayOnly && winCore ? freeOn(winCore, calOn ? ($evQ ?? []) : [], ownItems, tourDay) : null);
+  // F5: «Free … for 0 h» only says something while that day still has time
+  const winForWhy = $derived.by(() => {
+    const w = dayOnly ? winDay : win;
+    return w && w.hours >= 0.25 ? w : null;
+  });
+  function weatherOfDay(tour) {
+    if (!wx || !tour) return null;
+    const v = verdictFor(tour, wx, tourDay, today);
+    if (!v) return null;
+    const b = bestDay(tour, wx, today);
+    return { today: v, best: b && b.date !== tourDay ? b : null };
+  }
+  const why = $derived(open ? whyOf(open, { month, maxHours: flt.maxHours, pace, grid, home, mode: flt.mode, win: winForWhy, form: dayOnly ? null : level, bikes, weather: weatherOfDay(open) }).filter((r) => !whyOff.includes(r.k) && !(r.k === 'level' && usualHard(open))).map((r) => (dayOnly && (r.k === 'free' || r.k === 'weather') ? { ...r, day: tourDay } : r)) : []);
   // Klicktest 2.6: «Where to sleep» is for tours of several stages or a day longer than 8 hours (a 3-hour day tour has no night)
   const sleepRelevant = $derived(!!open && ((open.days ?? 1) > 1 || hoursOf(open, pace) > 8));
   const warns = $derived(open ? warnsOf(open, month).filter((w) => !(w.k === 'level' && usualHard(open))) : []);
+  // F1: the box only stands for a warning whose line is switched off, or on your own route (it has no lines)
+  const warnsShown = $derived(isOwn ? warns : warns.filter((w) => whyOff.includes(w.k === 'level' ? 'level' : 'snow')));
+  // F1: what speaks against the tour first, then what speaks for it
+  const whySorted = $derived([...why.filter((r) => r.tone === 'warn'), ...why.filter((r) => r.tone !== 'warn')]);
+  // 1a (Noah 29.12.2026): the answer in one sentence under the title: kind of tour, time at your pace, the one thing that speaks against it
+  const sentence = $derived.by(() => {
+    if (!open) return '';
+    const p = sentenceParts({ cond: open.cond, rows: why, verdict: passtMir(open, { rides: $fitRidesQ ?? [], pace, today }).verdict });
+    const kind = p.kind === 'hard' ? t('Hard tour') : p.kind === 'medium' ? t('Medium tour') : p.kind === 'easy' ? t('Easy tour') : t('This tour');
+    const time = pace.mine ? t('{time} at your pace', { time: hoursText(hoursOf(open, pace)) }) : t('{time} at the standard pace', { time: hoursText(hoursOf(open, pace)) });
+    const c = p.concern;
+    const why1 = c
+      ? c.k === 'snow' ? (c.state === 'likely' ? t('snow is likely up high') : t('snow is possible up high'))
+        : c.k === 'weather' ? t('the weather is against it')
+        : c.k === 'form' ? t('your form says: take it easy')
+        : c.k === 'free' ? t('the free time is short')
+        : c.k === 'time' ? t('longer than your limit')
+        : t('the journey is long')
+      : p.fits ? t('it fits your rides') : '';
+    const text = `${kind}, ${time}${why1 ? `, ${why1}` : ''}.`;
+    return dayOnly ? t('For {day}: {sentence}', { day: dayName(tourDay), sentence: text.charAt(0).toLowerCase() + text.slice(1) }) : text;
+  });
+  let homeOpen = $state(false);
+  // F3: what a phone keeps behind «…» of the tour page
+  const moreActs = $derived(open ? [
+    ...(isSaved(open) ? [{ key: 'collection', name: groupOf[open.id] ? t('Collection: {name}', { name: groupOf[open.id] }) : t('Put in a collection'), icon: FolderOpen, run: () => (chooseFor = open) }] : []),
+    { key: 'dream', name: t('Keep as a dream'), icon: Sparkles, run: () => keepDream(open) },
+    { key: 'gpx', name: t('Save GPX'), icon: Download, run: () => gpx(open) },
+    // the «…» list gives its history entry back a moment after it closes; going to the list at once would be undone by that step back
+    { key: 'hide', name: t('Not for me'), icon: EyeOff, run: () => { const tour = open; setTimeout(() => hideTour(tour), 300); } },
+  ] : []);
   // «Neuland» of the open tour: the pieces you have ridden (grey on the map), the passes and peaks on the way, the canton, the goal
   const runs = $derived(open && grid ? runsOf(open.line, grid) : null);
   const oldRuns = $derived(runs ? runs.filter((r) => !r.fresh) : null);
@@ -625,7 +683,8 @@
   const original = $derived(open ? originalOf(open) : null);
   const originalText = $derived(original ? (original.src === 'osm' ? t('View the route on OpenStreetMap') : original.stage ? t('View the original: SchweizMobil route {route}, stage {stage}', { route: original.route, stage: original.stage }) : t('View the original: SchweizMobil route {route}', { route: original.route })) : '')
   const openShare = $derived(open && shareMap ? shareMap.get(open.id) ?? null : null);
-  const openCanton = $derived(open?.region && nl ? cantonNew(open, nl) : null);
+  // F6: «a new canton» is only said when the app knows your rides (without rides every canton is new, and the line above says it does not know)
+  const openCanton = $derived(open?.region && nl && grid ? cantonNew(open, nl) : null);
   const ticked = $derived(open ? (goal.done[thisMonth] ?? []).includes(open.id) : false);
   // the profile and the map show the same place in both directions (Noah 23.11.2026 «1-5a», idea B): the cursor of the profile
   // is the dot on the map, and a tap on the map moves the cursor
@@ -720,7 +779,7 @@
   }
   // «Jump to» (Noah 07.12.2026): the cards of the tour page are far apart; a tap scrolls to one (the card is there as soon as its data came)
   // a part that is folded on a phone opens first (and stays open: the choice is kept like for every card), then the page scrolls to it
-  const CARD_OF = { '[data-vs-stay]': 'vs:schlafen', '[data-vs-fahrplan]': 'vs:anreise' };
+  const CARD_OF = { '[data-vs-stay]': 'vs:schlafen', '[data-vs-fahrplan]': 'vs:anreise', '#vs-prof': 'vs:hoehe' };
   async function jump(sel) {
     if (CARD_OF[sel]) await setCardOpen(CARD_OF[sel], true);
     for (let i = 0; i < 20 && !document.querySelector(sel)?.getClientRects().length; i++) await new Promise((done) => setTimeout(done, 25));
@@ -822,24 +881,24 @@
   </span>
 {/snippet}
 
-<div class="ich-page vs" class:wide={(skiMode ? true : !open) && !phone.matches} data-page="vorschlaege">
+<div class="ich-page vs" class:wide={(skiMode ? true : !open) && !phone.matches} class:twide={!skiMode && !!open && !phone.matches} data-page="vorschlaege">
   {#if skiMode}
     {#await import('../lib/skivorschlaege/SkiVorschlaege.svelte') then m}<m.default sport="ski" onpick={pickSport} openId={openId === 'ski' ? null : openId} />{:catch}{/await}
   {:else if open}
     <VeloHead crumbs={isOwn ? [{ label: t('Trips|place'), href: '#/trips' }] : [{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={open.title} here={open.title} sub={[kindLine(open), standText(open)].filter(Boolean).join(' · ')} />
     {#if note && phone.matches}<p class="ok" role="status" data-vs-note><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
+    {#if sentence}<p class="vs-sentence" data-vs-sentence>{sentence}</p>{/if}
+    <!-- 3a (Noah 29.12.2026): on a computer two columns: the map on the left, the numbers and «Does the tour fit me?» on the right (the order in the code stays the same, so a phone reads it top down) -->
+    <div class="top" data-vs-top>
+    <div class="tl">
     <div class="map" data-vs-map bind:this={vsMapEl}>
-      {#await import('../lib/spur/TourMap.svelte') then m}<m.default lines={[{ id: open.id, pts: open.line, n: 1, src: 'gpx' }]} marker={mark} height={420} strong onmap={onMapTap} light={lit} {focus} old={oldRuns} spots={mapSpots} label={t('Map of «{name}»: drag to move, pinch or wheel to zoom', { name: open.title })} />{:catch}{/await}
-    </div>
-    <div class="grounds" role="group" aria-label={t('Map ground')} data-vs-grounds>
-      <span class="gl">{t('Map ground')}</span>
-      {#each RASTER_GROUNDS as g (g.key)}
-        <button type="button" class="chip" aria-pressed={mapGround.key === g.key} data-vs-ground={g.key} onclick={() => chooseGround(g.key)}>{t(g.name)}</button>
-      {/each}
+      {#await import('../lib/spur/TourMap.svelte') then m}<m.default lines={[{ id: open.id, pts: open.line, n: 1, src: 'gpx' }]} marker={mark} height={phone.matches ? 300 : 420} strong onmap={onMapTap} light={lit} {focus} old={oldRuns} spots={mapSpots} label={t('Map of «{name}»: drag to move, pinch or wheel to zoom', { name: open.title })} />{:catch}{/await}
     </div>
     {#if oldRuns?.length || mapSpots.length}<p class="src legend" data-vs-legend>{[oldRuns?.length ? t('Grey: you have ridden it before. In colour: new for you.') : null, along.length ? t('Diamond: pass. Triangle: peak. In colour: new for you.') : null, foodStops.some((s) => s.kind !== 'fountain') ? t('Square: a stop for a bite.') : null].filter(Boolean).join(' ')}</p>{/if}
-    <p class="src">{open.src === 'own' ? t('Map and heights: © swisstopo. Ground and technique: © OpenStreetMap contributors. Check closures and snow on the spot.') : open.src === 'osm' ? t('Map and heights: © swisstopo. Route: © OpenStreetMap contributors. The fitness level is estimated from length and climb. Check closures and snow on the spot.') : t('Map and tour: © swisstopo, SchweizMobil. Check closures and snow on the spot.')} {t('Applies to all maps in the app.')}{#if original}{' '}<a href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original-line>{originalText}</a>{/if}</p>
+    <p class="src" data-vs-source-line>{open.src === 'own' ? t('Map: © swisstopo. Ground and technique: © OpenStreetMap contributors. Check closures and snow on the spot.') : open.src === 'osm' ? t('Map: © swisstopo. Route: © OpenStreetMap contributors. Check closures and snow on the spot.') : t('Map and tour: © swisstopo, SchweizMobil. Check closures and snow on the spot.')}{#if original}{' '}<a href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original-line>{originalText}</a>{/if}</p>
 
+    </div>
+    <div class="tr">
     <ul class="facts card" data-vs-facts>
       <li><b class="num">{num(open.km)} km</b><small>{t('Length|tour')}</small></li>
       <li><b class="num">+{num(open.up)} m</b><small>{t('Climb|tour')}</small></li>
@@ -847,34 +906,39 @@
       {#if open.single != null}<li><b class="num">{num(open.single)} %</b><small>{t('Single trail|tour')}</small></li>{/if}
       <!-- «Tour-Blatt» (Noah 22.12.2026 «a Ja, wie bei den Skitouren»): the six figures on top: length, climb, time, ground, fitness, weather -->
       {#if open.cond}<li data-vs-fact="level"><b>{levelName(open.cond)}</b><small>{t('Fitness|tour')}{#if open.est}{' '}<span data-vs-est>({t('estimated')})</span>{/if}</small></li>{/if}
+      {#if open.tech}<li data-vs-fact="tech"><b>{levelName(open.tech)}</b><small>{t('Skill|tour')}</small></li>{/if}
       {#if sheetWx}<li data-vs-fact="weather"><b class="wxp" data-wx-level={sheetWx.today.level}>{wxWord(sheetWx.today)}</b><small>{sheetWx.best && sheetWx.best.date !== today && sheetWx.today.level !== 'good' ? t('Best day: {day}', { day: dateText(sheetWx.best.date) }) : t(WX_DAY.today)}</small></li>{/if}
+      {#if open.ele?.length > 2}<li class="fprof"><button type="button" class="fprofb" onclick={() => jump('#vs-prof')} data-vs-facts-profile aria-label={t('Show the height profile')}><Miniprofil ele={open.ele} label={t('Height profile of the tour')} /></button></li>{/if}
     </ul>
     <LinkRow class="jump" data-vs-jump aria-label={t('Jump to')}>
       <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-einkehr]')} data-vs-jump-ek>{t('Stop on the way|jump')}</button>
       {#if sleepRelevant}<button type="button" class="btn btn-link" onclick={() => jump('[data-vs-stay]')} data-vs-jump-stay>{t('Where to sleep')}</button>{/if}
       <button type="button" class="btn btn-link" onclick={() => jump('[data-vs-fahrplan]')} data-vs-jump-fp>{t('Journey by train')}</button>
     </LinkRow>
-    {@render levels(open, true)}
 
-    {#if warns.length}
+    <!-- Noah «alle Befunde lösen» 29.12.2026 (F1): the box «Please check before you ride» only stands where the line of the same warning below is switched
+         off («Choose the lines») or the tour is your own route (no lines): the warning of snow and level is never lost, and never said twice -->
+    {#if warnsShown.length}
       <section class="warn" role="note" data-vs-warn>
         <TriangleAlert size={20} aria-hidden="true" />
         <div>
           <b>{t('Please check before you ride')}</b>
-          {#each warns as w (w.k)}
+          {#each warnsShown as w (w.k)}
             <p>{w.k === 'level' ? t('This tour is hard for fitness or skill.') : w.state === 'likely' ? t('Snow is likely up high in this month.') : t('Snow is possible up high in this month.')}</p>
           {/each}
         </div>
       </section>
     {/if}
 
-    <!-- Klicktest Tour-Reise 2.6 (Noah 21.12.2026): the summary «Why this suggestion?» stands right under the numbers, not after the tools -->
-    {#if !isOwn}
-    <section class="ich-sec" aria-labelledby="vs-why" data-vs-why>
+    <!-- «Does the tour fit me?» is the one card of the answer (Noah 29.12.2026): the verdict against your rides, then the lines against and for the tour -->
+    <section class="ich-sec" aria-labelledby="vs-fit" data-vs-why data-vs-fit>
+      {#if !isOwn}
       <details class="card pad whybox" open>
-        <KlappZeile id="vs-why">{t('Why this suggestion?')}</KlappZeile>
+        <KlappZeile><h2 id="vs-fit" class="fith">{t('Does the tour fit me?')}</h2></KlappZeile>
+        {#if dayOnly}<p class="ich-hs" data-vs-fit-day>{flt.wday ? t('Judged for {day}, the day you chose.', { day: dayName(tourDay) }) : t('Judged for {day}, the day with the best start.', { day: dayName(tourDay) })}</p>{/if}
+        <PasstMir tour={open} rides={$fitRidesQ ?? []} {pace} {today} />
         <ul>
-          {#each why as r (r.k)}
+          {#each whySorted as r (r.k)}
             {@const Icon = toneIcon(r)}
             <li class:bad={r.tone === 'warn'}><Icon size={16} aria-hidden="true" /><span>{whyText(r)}</span></li>
           {/each}
@@ -887,28 +951,37 @@
             {/each}
           </div>
         </details>
-        {#if !grid}<p class="hint"><Info size={14} aria-hidden="true" />{t('With your own rides (Strava, GPX or recordings) the app also says how much of the tour is new for you.')}</p>{/if}
-        {#if !home}<p class="hint"><Info size={14} aria-hidden="true" />{t('Set your home place and the app says how far the start is.')}</p>{/if}
+        {#if !home}<p class="hint"><Info size={14} aria-hidden="true" /><span>{t('Set your home place and the app says how far the start is.')} <button type="button" class="btn btn-link inl" onclick={() => (homeOpen = true)} data-vs-set-home>{t('Set your home place')}</button></span></p>{/if}
+        <p class="hint"><Info size={14} aria-hidden="true" />{t('Only a help: you decide.')}</p>
       </details>
+      {:else}
+      <div class="ich-h"><div><h2 id="vs-fit">{t('Does the tour fit me?')}</h2></div></div>
+      <div class="card pad"><PasstMir tour={open} rides={$fitRidesQ ?? []} {pace} {today} /></div>
+      {/if}
     </section>
-    {/if}
-
-    <PasstMir tour={open} rides={$fitRidesQ ?? []} {pace} {today} formLine={level ? answerLine(level) : ''} hoursText={hoursText} />
+    </div>
+    </div>
+    {#if homeOpen}<HomePlaceSheet current={null} onclose={() => (homeOpen = false)} />{/if}
 
     <!-- «Einkehr unterwegs» direkt unter «Passt die Tour zu mir?» (Noah 07.12.2026: «Ich sehe die Einkehr-Funktion nicht» — sie stand vier Bildschirme tief) -->
     <Einkehr tour={open} {pace} {month} {hoursText} startMs={starts?.best?.start ?? null} bind:startAt={startPick} bind:changed={startChanged} bind:stops={foodStops} onplan={isOwn ? null : planTour} {planned} />
 
     {#if sleepRelevant}
-    <CardFold id="vs:schlafen" label={t('Where to sleep')} hint={t('At the start, at the end and where the stages end')} keep keepMounted>
+    <CardFold id="vs:schlafen" label={t('Where to sleep')} hint={t('At the start, at the end and where the stages end')} keep keepMounted arrow>
       <Uebernachten tour={open} startAt={startPick} bind:kind={sleepKind} />
     </CardFold>
     {/if}
 
-    <CardFold id="vs:rast" label={t('Water and rest stops')} hint={t('Fountains, shelters, toilets and picnic spots, with the km')} keep>
-      <Rast tour={open} />
+    <CardFold id="vs:rast" label={t('Water and rest stops')} hint={t('Fountains, shelters, toilets, picnic spots and bike workshops, with the km')} keep arrow>
+      <!-- F7 (Noah 29.12.2026): the fountains were asked twice (here, and in «Fountains and bike workshops»); the workshops and pumps now stand at the end of this card -->
+      <Rast tour={open}>
+        {#snippet children()}
+          <RoutePois waterOff trip={{ id: `vs-${open.id}`, title: open.title, route: { line: open.line, km: open.km } }} />
+        {/snippet}
+      </Rast>
     </CardFold>
 
-    <CardFold id="vs:hoehe" label={t('Height and ground')} hint={t('{km} km · +{up} m · highest point {max} m|vs', { km: num(open.km), up: num(open.up), max: num(Math.round(open.max)) })} keep keepMounted>
+    <CardFold id="vs:hoehe" label={t('Height and ground')} hint={t('{km} km · +{up} m · highest point {max} m|vs', { km: num(open.km), up: num(open.up), max: num(Math.round(open.max)) })} keep keepMounted arrow>
       <section class="ich-sec" aria-labelledby="vs-prof">
         <div class="ich-h"><div><h2 id="vs-prof">{t('Height and ground')}</h2><p class="ich-hs">{t('Tap the profile or the map: the dot shows the same place on both.')}</p></div></div>
         <div class="card pad prof">
@@ -938,12 +1011,9 @@
       </section>
     </CardFold>
 
-    <CardFold id="vs:anstiege" label={t('Climbs|race')} hint={climbs.length ? tn(climbs.length, '{n} climb · {m} m up in it', '{n} climbs · {m} m up in them', { m: num(climbs.reduce((a, c) => a + c.gain, 0)) }) : t('No climb of 50 m or more on this tour.')} keep keepMounted>
+    <CardFold id="vs:anstiege" label={t('Climbs|race')} hint={climbs.length ? tn(climbs.length, '{n} climb · {m} m up in it', '{n} climbs · {m} m up in them', { m: num(climbs.reduce((a, c) => a + c.gain, 0)) }) : t('No climb of 50 m or more on this tour.')} keep keepMounted arrow>
       <Anstiege list={climbs} picked={pickedClimb} onpick={pickClimb} {minText} mine={pace.mine} upTotal={open.up ?? 0} />
     </CardFold>
-
-    <!-- «Wasser und Werkstätten»: the card of the trip page, here for the tour (Noah 06.12.2026 «1-4»); what it finds goes with the trip -->
-    <section class="ich-sec" data-vs-pois><div class="card pad"><RoutePois trip={{ id: `vs-${open.id}`, title: open.title, route: { line: open.line, km: open.km } }} /></div></section>
 
     {#if wx && weekOf(open, wx, today).length}
       {@const wk = weekOf(open, wx, today)}
@@ -975,47 +1045,52 @@
       </section>
     {/if}
 
-    <CardFold id="vs:anreise" label={t('Journey by train')} hint={t('Real connections from the timetable')} keep keepMounted>
+    <CardFold id="vs:anreise" label={t('Journey by train')} hint={t('Real connections from the timetable')} keep keepMounted arrow>
       <Fahrplan tour={open} date={planDefaults(open, wx, today).start} rideH={hoursOf(open, pace)} bind:result={timetable} />
     </CardFold>
 
-    <CardFold id="vs:neuland" label={t('New ground on this tour')} hint={openShare !== null ? t('About {n} % of the line is new for you.', { n: Math.round(openShare * 100) }) : t('What you have not ridden or reached yet.|vs')} keep keepMounted>
+    <CardFold id="vs:neuland" label={t('New ground on this tour')} hint={openShare !== null ? t('About {n} % of the line is new for you.', { n: Math.round(openShare * 100) }) : t('What you have not ridden or reached yet.|vs')} keep keepMounted arrow>
       <section class="ich-sec" aria-labelledby="vs-neu" data-vs-neu-sec>
         <div class="ich-h"><div><h2 id="vs-neu">{t('New ground on this tour')}</h2><p class="ich-hs">{t('What you have not ridden or reached yet. Your rides and Neuland are only read.')}</p></div></div>
         <div class="card pad neu">
-          {#if openShare !== null}<p data-vs-neu-share><MapPin size={14} aria-hidden="true" />{t('About {n} % of the line is new for you.', { n: Math.round(openShare * 100) })}</p>{:else}<p class="hint"><Info size={14} aria-hidden="true" />{t('With your own rides (Strava, GPX or recordings) the app can say what is new for you.')}</p>{/if}
+          {#if openShare !== null}<p data-vs-neu-share><MapPin size={14} aria-hidden="true" />{t('About {n} % of the line is new for you.', { n: Math.round(openShare * 100) })}</p>{:else}<p class="hint"><Info size={14} aria-hidden="true" /><span>{t('With your own rides (Strava, GPX or recordings) the app can say what is new for you.')} <a href="#/me/connections" data-vs-neu-connect>{t('Connect your rides')}</a></span></p>{/if}
           {#if openCanton !== null}<p data-vs-neu-canton={openCanton ? 'new' : 'known'}><MapPin size={14} aria-hidden="true" />{openCanton ? t('A new canton for you: {name}.', { name: regionName(open.region) }) : t('You have ridden in {name} before.', { name: regionName(open.region) })}</p>{/if}
-          <h3 class="neuh">{t('Passes and peaks on the way')}</h3>
-          {#if along.length}
-            <ul class="spots" data-vs-spots>
-              {#each along as sp (sp.id)}
-                <li data-vs-spot={sp.id} data-fresh={reached.has(sp.id) ? 'no' : 'yes'}>
-                  <Mountain size={14} aria-hidden="true" />
-                  <span><b>{sp.name}</b>{sp.alt ? ` ${num(sp.alt)} m` : ''} <small>({t(KIND_NAME[sp.kind])}, {t('km {a}', { a: num(sp.km) })})</small></span>
-                  <span class="sp-state" class:fresh={!reached.has(sp.id)}>{reached.has(sp.id) ? t('Already reached') : t('New for you')}</span>
-                </li>
-              {/each}
-            </ul>
-            <p class="ich-hs">{t('Neuland counts a pass or a peak by itself once you have been there.')} <a href="#/neuland">{t('New ground')}</a> · <a href="#/flow/gipfelbuch">{t('Summit book')}</a></p>
-          {:else if nl}
-            <p class="ich-hs" data-vs-spots-none>{t('No pass and no peak of Neuland lies on this tour.')}</p>
+          {#if nl && !along.length && !lakesOnWay.length && !sightsOnWay.length}
+            <!-- F6 (Noah 29.12.2026): three empty headings said «none» three times; now one line -->
+            <p class="ich-hs" data-vs-spots-none>{t('No pass, peak, lake or sight of Neuland lies on this tour.')}</p>
           {:else}
-            <p class="ich-hs">{t('Loading…')}</p>
-          {/if}
-          <h3 class="neuh">{t('Lakes on the way')}</h3>
-          {#if lakesOnWay.length}
-            <ul class="spots" data-vs-lakes>
-              {#each lakesOnWay as lk (lk.id)}
-                <li data-vs-lake={lk.id} data-fresh={reachedLake.has(lk.id) ? 'no' : 'yes'}>
-                  <Waves size={14} aria-hidden="true" />
-                  <span><b>{lk.name}</b>{lk.alt ? ` ${num(lk.alt)} m` : ''} <small>({t(KIND_NAME.lake)}, {t('km {a}', { a: num(lk.km) })})</small></span>
-                  <span class="sp-state" class:fresh={!reachedLake.has(lk.id)}>{reachedLake.has(lk.id) ? t('Already reached') : t('New for you')}</span>
-                </li>
-              {/each}
-            </ul>
-            <p class="ich-hs">{t('A lake counts as passed by when the line comes within 300 m of its shore. Only you can say you were at the lake.')} <a href="#/neuland?c=lakes">{t('Lakes in Neuland')}</a></p>
-          {:else if nl}
-            <p class="ich-hs" data-vs-lakes-none>{t('No lake of Neuland lies on this tour.')}</p>
+            <h3 class="neuh">{t('Passes and peaks on the way')}</h3>
+            {#if along.length}
+              <ul class="spots" data-vs-spots>
+                {#each along as sp (sp.id)}
+                  <li data-vs-spot={sp.id} data-fresh={reached.has(sp.id) ? 'no' : 'yes'}>
+                    <Mountain size={14} aria-hidden="true" />
+                    <span><b>{sp.name}</b>{sp.alt ? ` ${num(sp.alt)} m` : ''} <small>({t(KIND_NAME[sp.kind])}, {t('km {a}', { a: num(sp.km) })})</small></span>
+                    <span class="sp-state" class:fresh={!reached.has(sp.id)}>{reached.has(sp.id) ? t('Already reached') : t('New for you')}</span>
+                  </li>
+                {/each}
+              </ul>
+              <p class="ich-hs">{t('Neuland counts a pass or a peak by itself once you have been there.')} <a href="#/neuland">{t('New ground')}</a> · <a href="#/flow/gipfelbuch">{t('Summit book')}</a></p>
+            {:else if nl}
+              <p class="ich-hs" data-vs-spots-none>{t('No pass and no peak of Neuland lies on this tour.')}</p>
+            {:else}
+              <p class="ich-hs">{t('Loading…')}</p>
+            {/if}
+            <h3 class="neuh">{t('Lakes on the way')}</h3>
+            {#if lakesOnWay.length}
+              <ul class="spots" data-vs-lakes>
+                {#each lakesOnWay as lk (lk.id)}
+                  <li data-vs-lake={lk.id} data-fresh={reachedLake.has(lk.id) ? 'no' : 'yes'}>
+                    <Waves size={14} aria-hidden="true" />
+                    <span><b>{lk.name}</b>{lk.alt ? ` ${num(lk.alt)} m` : ''} <small>({t(KIND_NAME.lake)}, {t('km {a}', { a: num(lk.km) })})</small></span>
+                    <span class="sp-state" class:fresh={!reachedLake.has(lk.id)}>{reachedLake.has(lk.id) ? t('Already reached') : t('New for you')}</span>
+                  </li>
+                {/each}
+              </ul>
+              <p class="ich-hs">{t('A lake counts as passed by when the line comes within 300 m of its shore. Only you can say you were at the lake.')} <a href="#/neuland?c=lakes">{t('Lakes in Neuland')}</a></p>
+            {:else if nl}
+              <p class="ich-hs" data-vs-lakes-none>{t('No lake of Neuland lies on this tour.')}</p>
+            {/if}
           {/if}
           {#if sightsOnWay.length}
             <h3 class="neuh">{t('Huts, towers, bridges and waterfalls on the way')}</h3>
@@ -1040,12 +1115,19 @@
       </section>
     </CardFold>
 
-    <CardFold id="vs:stimmen" label={t('More voices')} hint={t('Komoot, Waymarked Trails and the map')} keep keepMounted>
+    <CardFold id="vs:stimmen" label={t('More voices')} hint={t('Komoot, Waymarked Trails and the map')} keep keepMounted arrow>
       <Stimmen tour={open} />
     </CardFold>
 
 
-    <div class="acts">
+    {#if phone.matches && !isOwn}
+      <!-- F3 (Noah 29.12.2026): on a phone «Keep on the list» is the second button next to the main button below, the rest is in «…» (it was five buttons, one per row) -->
+      <ActionRow class="acts" data-vs-acts>
+        <button type="button" class="btn" aria-pressed={isSaved(open)} data-vs-save onclick={() => toggleSave(open)}><Star size={16} aria-hidden="true" />{isSaved(open) ? t('Kept|vs') : t('Keep on the list')}</button>
+        <MoreActions title={open.title} label={t('More for {name}', { name: open.title })} actions={moreActs} />
+      </ActionRow>
+    {:else}
+    <div class="acts" data-vs-acts>
       {#if isOwn}
         {#if !phone.matches}<button type="button" class="btn hi" onclick={() => switchTrip(ownTrip.id, '#/pack')} data-vs-own-trip><CalendarPlus size={16} aria-hidden="true" />{t('Open the trip')}</button>{/if}
       {:else}
@@ -1059,9 +1141,10 @@
       {#if original}<a class="btn" href={original.url} target="_blank" rel="noopener noreferrer" data-vs-original><ExternalLink size={16} aria-hidden="true" />{t('View original')}</a>{/if}
       {#if !isOwn}<button type="button" class="btn" onclick={() => hideTour(open)} data-vs-hide><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>{/if}
     </div>
+    {/if}
     {#if !isOwn && isSaved(open)}<Notiz value={noteOf[open.id] ?? ''} onsave={(txt) => change(withNote($saveQ, open.id, txt), t('Note saved.'))} />{/if}
     {#if note && !phone.matches}<p class="ok" role="status"><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
-    <p class="next"><ChevronRight size={14} aria-hidden="true" />{isOwn ? t('Next: back to the trip, the packing list waits there.') : t('Next: plan it as a trip, the packing list is ready then. Or keep it as a dream for later.')}</p>
+    {#if !phone.matches}<p class="next"><ChevronRight size={14} aria-hidden="true" />{isOwn ? t('Next: back to the trip, the packing list waits there.') : t('Next: plan it as a trip, the packing list is ready then. Or keep it as a dream for later.')}</p>{/if}
     {#if phone.matches}
       <MainBar>
         {#snippet children()}
@@ -1378,6 +1461,13 @@
 <style>
   .vs { max-width: 900px; }
   .vs.wide { max-width: 1440px; }
+  .vs.twide { max-width: 1440px; }
+  /* 3a: map left, numbers and «Does the tour fit me?» right, from 1000 px; below that one column like on a phone */
+  .top { display: block; }
+  @media (min-width: 1000px) {
+    .top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+    .tl { position: sticky; top: var(--sp-4); }
+  }
   .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--sp-3); }
   .sortl { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; max-width: 100%; color: var(--ink-2); font-weight: 600; }
   .sortl > span { flex: none; }
@@ -1459,22 +1549,30 @@
   .tick { display: flex; flex-wrap: wrap; gap: 8px var(--sp-3); align-items: center; margin-top: var(--sp-2); }
   .tick .btn[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
   .why { display: flex; gap: 6px; align-items: center; font-size: var(--fs-small); color: var(--ink-2); }
-  .map { border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; margin-bottom: var(--sp-2); }
+  .map { border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; margin-bottom: var(--sp-2); }
   .prof { display: grid; gap: var(--sp-3); }
   .steep { margin-top: var(--sp-3); }
   .steep h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-sub); }
   .steep ul { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-2); }
-  .sp { display: flex; flex-wrap: wrap; gap: 4px var(--sp-3); align-items: baseline; width: 100%; text-align: left; padding: var(--sp-3); min-height: var(--tap); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; overflow-wrap: break-word; }
+  .sp { display: flex; flex-wrap: wrap; gap: 4px var(--sp-3); align-items: baseline; width: 100%; text-align: left; padding: var(--sp-3); min-height: var(--tap); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; overflow-wrap: break-word; }
   .sp span { color: var(--ink-2); font-size: var(--fs-small); }
   .sp.on { border-color: var(--bad); background: var(--bad-soft); }
-  .grounds { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--sp-2); }
   .src { margin: 0 0 var(--sp-3); color: var(--ink-3); font-size: var(--fs-small); }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7em, 1fr)); gap: var(--sp-2); list-style: none; margin: 0 0 var(--sp-3); padding: var(--sp-3); }
   .facts li { display: grid; }
+  /* F2/F4 (Noah 29.12.2026): on a phone the numbers stand in three columns, so they fit under the lower map; the small profile runs under all of them */
+  @media (max-width: 700px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-3); } }
+  .facts .fprof { grid-column: 1 / -1; }
+  .fprofb { display: block; width: 100%; min-height: 0; padding: 4px 0 0; border: 0; background: none; cursor: pointer; border-radius: var(--r-ctl); }
+  .fprofb :global(.mp) { height: 44px; }
+  .fprofb:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  .vs-sentence { margin: 0 0 var(--sp-3); font-size: var(--fs-body); font-weight: 600; color: var(--ink); max-width: var(--w-text); }
+  .fith { margin: 0; font: inherit; font-weight: 600; }
+  .hint .inl { min-height: 0; padding: 0; font-weight: 600; }
   .vs :global(.jump) { margin: 0 0 var(--sp-2); }
   .facts b { font-size: var(--fs-body); }
   .facts small { color: var(--ink-3); }
-  .warn { display: flex; gap: var(--sp-2); border: 1px solid var(--bad); border-radius: var(--r-card); padding: var(--sp-3); margin: var(--sp-3) 0; color: var(--ink); }
+  .warn { display: flex; gap: var(--sp-2); border: 1px solid var(--bad); border-radius: var(--radius-card); padding: var(--sp-3); margin: var(--sp-3) 0; color: var(--ink); }
   .warn :global(svg) { flex: none; color: var(--bad); margin-top: 2px; }
   .warn p { margin: 2px 0 0; }
   .whybox ul { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: 6px; }

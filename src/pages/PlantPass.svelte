@@ -60,7 +60,9 @@
   <PageHead title={t('Plant passport')} text={t('Your own observations of the real spot of each plant: sun, wind, soil and photos. A move stays in the history.')} />
 
   {#if $q && !plants.length}
-    <Empty size="klein" text={t('No plant yet. Add the first one and note its spot.')} action={{ label: t('New plant'), onclick: () => (addSheet = true) }} />
+    <Empty size="klein" text={t('No plant yet. Add the first one and note its spot.')} action={{ label: t('New plant'), onclick: () => (addSheet = true) }}>
+      <a href="#/calendar">{t('Remember|tab')}</a>
+    </Empty>
   {/if}
 
   <ul class="rh-cards">

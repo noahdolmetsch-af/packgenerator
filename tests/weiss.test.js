@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import { createDb } from '../src/lib/db.js';
 import { addDays } from '../src/lib/health.js';
-import { GROUPS, usualLines, leverLines, fuerHeuteLines, allLines } from '../src/lib/weiss/weiss.js';
+import { GROUPS, usualLines, leverLines, fuerHeuteLines, allLines, newLeverIds, doorLines } from '../src/lib/weiss/weiss.js';
 import { leversOf, leverId } from '../src/lib/erkenntnisse.js';
 import { readRueck, setRueck, countRueck, rejectedIds } from '../src/lib/weiss/rueckmeldung.js';
 
@@ -126,5 +126,29 @@ describe('«Stimmt nicht» wirkt in den Hebeln (Lern-Paket Stufe 1)', () => {
     expect([...rejectedIds(items, 'lever.')]).toEqual(['lever.km']);
     expect([...rejectedIds(items)].sort()).toEqual(['lever.km', 'usual.hrv']);
     expect(rejectedIds().size).toBe(0);
+  });
+});
+
+// «Tür» auf Auswerten › Stand (Noah «1a» 29.12.2026, Idee 3): neu diese Woche und die Zeilen der Tür
+describe('newLeverIds', () => {
+  const levers = [{ id: 'sleepH>mood', x: 'sleepH' }, { id: 'med>mood', x: 'med' }];
+  it('a lever whose pair is new this week is new, one that was already there is not', () => {
+    expect([...newLeverIds(levers, new Set(['med>mood']))]).toEqual(['lever.med']);
+  });
+  it('while the data is not there nothing is new', () => {
+    expect(newLeverIds(levers, null).size).toBe(0);
+  });
+});
+
+describe('doorLines', () => {
+  const mk = (id, group) => ({ id, group, text: id });
+  const lines = [mk('usual.hrv', 'usual'), mk('lever.a', 'levers'), mk('lever.b', 'levers'), mk('fahrten.x', 'fahrten'), mk('freude.y', 'freude'), mk('fuerheute.z', 'fuerheute'), mk('lever.c', 'levers')];
+  it('leaves out «Your usual», puts the new ones first and stops at five', () => {
+    const out = doorLines(lines, new Set(['lever.c']));
+    expect(out.map((l) => l.id)).toEqual(['lever.c', 'lever.a', 'lever.b', 'fahrten.x', 'freude.y']);
+  });
+  it('without lines the door has none', () => {
+    expect(doorLines([], new Set())).toEqual([]);
+    expect(doorLines([mk('usual.hrv', 'usual')])).toEqual([]);
   });
 });

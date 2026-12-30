@@ -1,5 +1,6 @@
 <script>
   import KlappZeile from '../ui/KlappZeile.svelte';
+  import LinkRow from '../ui/LinkRow.svelte';
   /**
    * Paket Y «Meine Webcams» (Noah 20.10.2026 «unbedingt»): add any webcam (name + address), rename, order
    * with arrows and drag, mark one as home cam (small on Heute), delete with the app's question and Undo.
@@ -153,10 +154,10 @@
   {#if msg}<p class="rc-warn" role="alert">{msg}</p>{/if}
 </form>
 <p class="rc-note">{t('A webcam behind a login opens in the browser, where you sign in yourself; the app never keeps a password.')}</p>
-<div class="rc-acts">
-  <a class="btn sm" href={BERGFEX} target="_blank" rel="noopener noreferrer">{t('Webcams on bergfex')}<ExternalLink size={14} aria-hidden="true" /></a>
-  <a class="btn sm" href={PASSES} target="_blank" rel="noopener noreferrer">{t('Passes open or closed')}<ExternalLink size={14} aria-hidden="true" /></a>
-</div>
+<LinkRow pills fill>
+  <a class="btn btn-link" href={BERGFEX} target="_blank" rel="noopener noreferrer">{t('Webcams on bergfex')}<ExternalLink size={14} aria-hidden="true" /></a>
+  <a class="btn btn-link" href={PASSES} target="_blank" rel="noopener noreferrer">{t('Passes open or closed')}<ExternalLink size={14} aria-hidden="true" /></a>
+</LinkRow>
 
 {#if whyFor}
   {@const c = whyFor}

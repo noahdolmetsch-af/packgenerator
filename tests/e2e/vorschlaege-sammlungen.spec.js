@@ -4,6 +4,19 @@
 import { test, expect } from './clock.js';
 import { ready } from './settle.js';
 
+// On a phone the collection entry sits behind the «…» of the action row (Noah 29.12.2026), on a computer it is a button
+async function collEntry(page) {
+  const direct = page.locator('[data-vs-coll-open]');
+  if (await direct.count()) return direct;
+  await page.locator('[data-vs-acts] button.dots').click();
+  const item = page.locator('[data-menu="collection"]');
+  await expect(item).toBeVisible();
+  return item;
+}
+async function openColl(page) {
+  await (await collEntry(page)).click();
+}
+
 test('Tour suggestions: kept tours go in collections with a note, rename and delete keep the tours', async ({ page, context }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(0, 4).join(' / ')));
@@ -20,11 +33,12 @@ test('Tour suggestions: kept tours go in collections with a note, rename and del
   await expect(save).toHaveAttribute('aria-pressed', 'true');
 
   // put it in a new collection
-  await page.locator('[data-vs-coll-open]').click();
+  await openColl(page);
   await page.locator('[data-vs-coll-opt="__new"]').check();
   await page.locator('[data-vs-coll-new]').fill('Wochenende');
   await page.locator('[data-vs-coll-save]').click();
-  await expect(page.locator('[data-vs-coll-open]')).toContainText('Wochenende');
+  await expect(await collEntry(page)).toContainText('Wochenende');
+  await page.keyboard.press('Escape'); // closes the «…» list on a phone, nothing on a computer
 
   // a note, saved when the field is left
   const note = page.locator('[data-vs-note-text]');

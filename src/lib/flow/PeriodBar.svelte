@@ -68,6 +68,12 @@
     gap: var(--sp-2);
     min-width: 0;
   }
+  /* on a phone the five choices stand three and two (Woche, Monat, Jahr / Alles, Eigener Zeitraum) instead of four and one alone in the second row (Fund F8, 29.12.2026) */
+  @media (max-width: 519px) {
+    .pb :global(.seg > button) {
+      flex: 1 1 30%;
+    }
+  }
   .stp {
     display: flex;
     align-items: center;

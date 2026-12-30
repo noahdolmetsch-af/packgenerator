@@ -40,6 +40,9 @@ const messen = () => {
     if (!text || !el || el.closest('script,style,[aria-hidden="true"],.sr,.sr-only,.visually-hidden')) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+    // the content of a closed fold (the ⋯ menu of the packing list) is skipped by the browser but may still report a place from an earlier
+    // layout: only what is really drawn counts, else the same page counts 26 words more or less from one run to the next
+    if (!el.checkVisibility()) continue;
     const r = el.getBoundingClientRect();
     if (r.top < VH && r.bottom > 0) woerter += text.split(/\s+/).length;
   }
