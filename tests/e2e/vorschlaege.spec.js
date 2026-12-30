@@ -11,7 +11,17 @@ import { anreiseOf, withinTravel } from '../../src/lib/vorschlaege/anreise.js';
 import { fileURLToPath } from 'node:url';
 import { ready, importAndSettle } from './settle.js';
 import { cellOf, cellsOf, addDays } from '../../src/lib/vorschlaege/wetter.js';
+
 import { encodePolyline } from '../../src/lib/spur/polyline.js';
+
+// On a phone «Dream», «GPX» and «Not for me» sit behind the «…» of the action row (F3, Noah 29.12.2026); on a computer they are buttons
+async function act(page, key) {
+  const direct = page.locator(`[data-vs-${key}]`);
+  if (await direct.count()) return direct.click();
+  await page.locator('[data-vs-acts] button.dots').click();
+  await expect(page.locator(`[data-menu="${key}"]`)).toBeVisible();
+  await page.locator(`[data-menu="${key}"]`).click();
+}
 
 const FIX = fileURLToPath(new URL('../fixtures/gesamttest/test_data_gtp_daten.json', import.meta.url));
 const T = (en) => DE[en] ?? en.replace(/\|[a-z ]+$/, '');
@@ -187,15 +197,18 @@ test('Tour suggestions: 600 tours, filters, one tour, hide and undo', async ({ p
   await page.locator('[data-vs-tour="sm-332"] a.tl').click();
   await expect(page.locator('[data-page="vorschlaege"] h1')).toContainText('Davos');
   await expect(page.locator('[data-vs-map]')).toBeVisible();
-  // the line stands out (thick, strong colour, km marks) and the ground is a visible choice under the map
+  // the line stands out (thick, strong colour, km marks) and the ground is chosen with the map's own layers button (no second chip row)
   await expect(page.locator('[data-vs-map] svg.over.strong path.line')).toHaveCount(1);
   await expect(page.locator('[data-vs-map] svg.over .kmt').first()).toBeAttached();
-  await expect(page.locator('[data-vs-grounds]')).toBeVisible();
-  await page.locator('[data-vs-ground="swissimage"]').click();
-  await expect(page.locator('[data-vs-ground="swissimage"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-vs-ground="auto"]')).toHaveAttribute('aria-pressed', 'false');
-  await page.locator('[data-vs-ground="auto"]').click();
-  await expect(page.locator('[data-vs-warn]')).toBeVisible();
+  await expect(page.locator('[data-vs-grounds]')).toHaveCount(0);
+  await page.locator('[data-vs-map] [data-map-layers]').click();
+  await page.locator('[data-vs-map] [data-map-ground-pick="swissimage"]').click();
+  await page.locator('[data-vs-map] [data-map-layers]').click(); // the list closes after a choice
+  await expect(page.locator('[data-vs-map] [data-map-ground-pick="swissimage"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-vs-map] [data-map-ground-pick="auto"]').click();
+  // the warning is said once: as the first red line of «Does the tour fit me?», not as a second box
+  await expect(page.locator('[data-vs-why] ul > li.bad').first()).toBeVisible();
+  await expect(page.locator('[data-vs-warn]')).toHaveCount(0);
   // the shared profile (steepness colours) and the ground strip under it; the profile and the map show the same place
   await expect(page.locator('[data-profile] svg').first()).toBeVisible();
   await expect(page.locator('[data-vs-ground-strip]')).toBeVisible();
@@ -215,22 +228,26 @@ test('Tour suggestions: 600 tours, filters, one tour, hide and undo', async ({ p
   await expect(page.locator('[data-profile-whole]')).toBeEnabled();
   await items.first().click();
   await expect(page.locator('[data-map-lit]')).toHaveCount(0);
-  await expect(page.locator('[data-vs-why]')).toContainText(T('Why this suggestion?'));
+  await expect(page.locator('[data-vs-why]')).toContainText(T('Does the tour fit me?'));
   await expect(page.locator('[data-vs-facts]')).toContainText('33 km');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
   // choose the lines: «Snow» off, the line is gone
   await page.locator('[data-vs-lines] summary').click();
+  const whyN = await page.locator('[data-vs-why] ul > li').count();
   await page.locator('[data-vs-line="snow"]').uncheck();
-  await expect(page.locator('[data-vs-why] li')).toHaveCount(4); // time, journey, difficulty and the distance from Zurich are left
+  await expect(page.locator('[data-vs-why] ul > li')).toHaveCount(whyN - 1);
+  // with the snow line off the warning is not lost: the red box takes it over
+  await expect(page.locator('[data-vs-warn]')).toBeVisible();
   await page.locator('[data-vs-line="snow"]').check();
+  await expect(page.locator('[data-vs-warn]')).toHaveCount(0);
 
   // keep as a dream
-  await page.locator('[data-vs-dream]').click();
+  await act(page, 'dream');
   await expect(page.getByRole('status').filter({ hasText: T('Open Dreams') })).toBeVisible();
 
   // not for me, then undo
-  await page.locator('[data-vs-hide]').click();
+  await act(page, 'hide');
   await expect(page).toHaveURL(/#\/trips\/vorschlaege$/);
   await total(page, hard.length - 1);
   await page.getByRole('button', { name: T('Undo') }).click();
@@ -330,7 +347,9 @@ test('Tour suggestions: weather light on every tour, best day, filter by day, th
   await expect(week.locator('[data-vs-wx-start="best"]')).toHaveCount(1);
   await expect(week.locator('[data-vs-wx-wear]')).toBeVisible();
   await expect(week.locator('[data-vs-wx-wear] a')).toHaveAttribute('href', '#/wardrobe');
-  await expect(page.locator('[data-vs-why] li').filter({ hasText: T('Today: {what}.').replace(' {what}.', '') })).toHaveCount(1);
+  // rain today, dry tomorrow: the page judges the tour for the day of the best start (Noah «2a» 29.12.2026) and says so; the weather line names that day
+  await expect(page.locator('[data-vs-fit-day]')).toContainText(T('Judged for {day}, the day with the best start.').split(' {day}')[0]);
+  await expect(page.locator('[data-vs-why] li').filter({ hasText: T('The forecast for {day} fits this tour.').split(' {day}')[0] })).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

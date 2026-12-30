@@ -41,7 +41,7 @@ describe('«Heute neu» N2: the ready wall (Noah 20.10.2026 «5a»)', () => {
     expect(wallOf(old)).toEqual(READY);
     expect(wallOf({ v: 9, tiles: READY_A })).toEqual(READY);
     const mine = wallRecord([{ id: 'week', size: 'l' }, { id: 'important', size: 'l' }, { id: 'strava', size: 'w' }]);
-    expect(mine.v).toBe(25);
+    expect(mine.v).toBe(26);
     expect(ids(wallOf(mine))).toEqual(['week', 'important', 'strava']);
     // a wall of N2 (v 10) gets «Körperwerte» once, after «Aktiv heute» (else after the body, else on top); taken away it stays away
     // (and, as v < 12, the P6 tiles once: meditation and the weight on top, the last activity after the balance or the week)

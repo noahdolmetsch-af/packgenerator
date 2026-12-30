@@ -77,8 +77,8 @@ export default {
     'Miss der Strasse entlang, nicht Luftlinie: drei Punkte mehr in den Kehren machen aus 20 km die ehrlichen 26.',
   'Scan new gear at home right after buying, while the box is still there: on the trail the code is in the bin.':
     'Scann neues Material gleich nach dem Kauf zu Hause, solange die Schachtel noch da ist: unterwegs ist der Code im Abfall.',
-  'Lay things out on a plain floor with a little space between them; a cluttered bed hides the socks the app is looking for.':
-    'Leg die Sachen mit etwas Abstand auf einen ruhigen Boden; auf einem zerwühlten Bett findet die App die Socken nicht.',
+  'Lay things out side by side on a plain floor with a little space between them and take one photo from above; a cluttered bed hides the socks the app is looking for. The app finds what it knows, you confirm each row.':
+    'Leg die Sachen nebeneinander mit etwas Abstand auf einen ruhigen Boden und mach ein Foto von oben; auf einem zerwühlten Bett findet die App die Socken nicht. Die App findet, was sie kennt, und du bestätigst jede Zeile.',
   'Open it once with internet before the border: the rate stays on the phone and works in the valley without signal.':
     'Öffne es einmal mit Internet vor der Grenze: der Kurs bleibt auf dem Handy und funktioniert auch im Tal ohne Empfang.',
   'The magnifier is made for the tiny print on tyres and spokes: pressure range and size are always too small to read.':

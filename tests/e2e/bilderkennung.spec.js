@@ -29,11 +29,13 @@ const TRIP = {
   ],
 };
 
-async function start(page, context, info) {
+async function start(page, context, info, { noTrips = false, pastTrip = false } = {}) {
   const file = info.outputPath('bilderkennung-fixture.json');
   const data = structuredClone(base);
   data.tables.items.push(item('L2B1', 'Trinkflasche 750 ml'), item('L2S1', 'Schlafsack Sommer'));
-  data.tables.trips.push(TRIP);
+  if (noTrips) data.tables.trips = [];
+  else data.tables.trips.push(TRIP);
+  if (pastTrip) data.tables.trips.push({ ...TRIP, id: 'trip-l2-past', title: 'Alte Tour', startDate: '2020-05-01', days: 1 });
   writeFileSync(file, JSON.stringify(data));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.route(MP_URL, (route) => route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: FAKE_VISION }));
@@ -213,4 +215,79 @@ test('Sitzposition: photo and video, saved with the bike with history, delete wi
   await page.locator('[data-sitpos-measure]').click();
   await expect(page).toHaveURL(/#\/me\/tools\/sitpos\?bike=bike-test/);
   expect(errors).toEqual([]);
+});
+
+// «Packliste per Foto verbessern» (Noah 29.12.2026): F1 the result is in view next to or under the photo, F2 the 30 MB hint only until the first
+// download, F4 trips in groups and «What is this?» without what was found, F5 what is left and the way back, R1 one tap area per row,
+// R2 «Try again», R3 no trip.
+test('Packliste per Foto: result in view, trips in groups, what is left after ticking', async ({ page, context }, info) => {
+  await start(page, context, info, { pastTrip: true });
+  await page.goto(`#/me/tools/packphoto?trip=${TRIP.id}`);
+  await expect(page.locator('[data-pp-trip]')).toHaveValue(TRIP.id);
+  // F4: upcoming trips first, earlier trips as their own group
+  await expect(page.locator('[data-pp-trip] optgroup')).toHaveCount(2);
+  await expect(page.locator('[data-pp-trip] optgroup').first()).toHaveAttribute('label', T('Upcoming trips'));
+  await expect(page.locator('[data-pp-trip] optgroup').last()).toHaveAttribute('label', T('Earlier trips'));
+  await expect(page.locator('[data-pp-trip] optgroup').last().locator('option')).toHaveCount(1);
+  // F2: the hint with the 30 MB stays until the recognition has been loaded once
+  await expect(page.getByText(/30 MB/)).toBeVisible();
+  await page.locator('[data-pp-file]').setInputFiles({ name: 'ausgelegt.png', mimeType: 'image/png', buffer: await photo(page) });
+  await expect(page.locator('[data-pp-row="L2B1"]')).toBeVisible();
+  await expect(page.getByText(/30 MB/)).toHaveCount(0);
+  await expect(page.getByText(T('Private and offline: the photo stays on this device.'))).toBeVisible();
+  // F1: the main button is in the window without scrolling by hand (phone: the page brings the photo to the top, laptop: two columns)
+  await expect(page.locator('[data-pp-apply]')).toBeInViewport();
+  await expect(page.locator('.pp-photo')).toBeInViewport();
+  // F4: «What is this?» offers only what is open and was not found on this photo
+  const opts = await page.locator('[data-pp-ask] select option').allInnerTexts();
+  expect(opts).toContain('Power bank 10000 mAh'); // EL02 of the fixture: open on the trip and not found on the photo
+  expect(opts.some((o) => o.includes('Trinkflasche'))).toBe(false);
+  // F5: tick one of two, then say what is left and lead back to the list
+  await page.locator('[data-pp-row="L2S1"] input[type=checkbox]').uncheck();
+  await page.locator('[data-pp-apply]').click();
+  await expect(page.locator('.pp-rest')).toContainText(T('Still {open} of {total} open.', { open: 2, total: 3 }));
+  await expect(page.locator('[data-pp-tolist]')).toHaveAttribute('href', `#/pack?trip=${TRIP.id}`);
+});
+
+test('Packliste per Foto: one tap area per new row, try again, no trip', async ({ page, context }, info) => {
+  await start(page, context, info);
+  await page.goto('#/me/tools/packphoto');
+  await page.getByRole('button', { name: T('Add new') }).click();
+  // R2: the recognition cannot be loaded: a button tries again without choosing the photo anew
+  await context.unroute(MP_URL);
+  await context.route(MP_URL, (route) => route.abort());
+  await page.locator('[data-pp-file]').setInputFiles({ name: 'neu.png', mimeType: 'image/png', buffer: await photo(page) });
+  await expect(page.getByRole('alert')).toBeVisible();
+  await context.unroute(MP_URL);
+  await context.route(MP_URL, (route) => route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: FAKE_VISION }));
+  await page.locator('[data-pp-retry]').click();
+  await expect(page.locator('[data-pp-ask]')).toHaveCount(1);
+  // R1: the tick box lies in a label with the picture and the number, as big as a tap area
+  await page.locator('[data-pp-ask] input.tool-input').fill('Test Teddy');
+  await page.locator('[data-pp-ask] [data-pp-teach]').click();
+  const row = page.locator('[data-pp-new="0"]');
+  await expect(row.locator('label.pp-pick-new input[type=checkbox]')).toHaveCount(1);
+  expect((await row.locator('label.pp-pick-new').boundingBox()).height).toBeGreaterThanOrEqual(36);
+  await row.locator('label.pp-pick-new').click();
+  await expect(row.locator('input[type=checkbox]')).not.toBeChecked();
+});
+
+test('Packliste per Foto: without a trip the photo is not the main button and a new trip is offered', async ({ page, context }, info) => {
+  await start(page, context, info, { noTrips: true });
+  await page.goto('#/me/tools/packphoto');
+  await expect(page.locator('[data-pp-trip]')).toHaveCount(0);
+  await expect(page.locator('main a[href="#/pack?new"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: T('Take photo') })).not.toHaveClass(/hi/);
+  await page.getByRole('button', { name: T('Add new') }).click();
+  await expect(page.getByRole('button', { name: T('Take photo') })).toHaveClass(/hi/);
+});
+
+test('Packliste: the photo chip stands in the list head as long as something is open', async ({ page, context }, info) => {
+  await start(page, context, info);
+  await page.goto(`#/pack?trip=${TRIP.id}`);
+  const chip = page.locator('[data-pack-photo-chip]');
+  await expect(chip).toBeVisible();
+  await expect(chip).toHaveAttribute('href', `#/me/tools/packphoto?trip=${TRIP.id}`);
+  await chip.click();
+  await expect(page).toHaveURL(/#\/me\/tools\/packphoto\?trip=trip-l2/);
 });

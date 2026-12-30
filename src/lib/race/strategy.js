@@ -450,7 +450,7 @@ export function planFor({ km, profile = [], pois = [], start, stored = {}, fromR
 export function goalNote(fit) {
   if (!fit || fit.days == null) return null;
   if (fit.raised) return { text: 'For {goal} days the plan rides up to {h} h a day (your assumption: {base} h).', args: { goal: fit.goal, h: fit.maxH, base: fit.baseH }, warn: fit.maxH >= 12 };
-  if (!fit.reached) return { text: 'The plan needs {days} days, your goal is {goal}.', args: { days: fit.days, goal: fit.goal }, warn: true };
+  if (!fit.reached) return { text: 'The plan needs {days} days, your goal is {goal}. Set the goal to {days} days, or change the speed or the riding hours under «The assumptions».', args: { days: fit.days, goal: fit.goal }, warn: true };
   return null;
 }
 

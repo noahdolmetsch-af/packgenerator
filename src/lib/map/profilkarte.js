@@ -8,6 +8,7 @@
  */
 import { lineKm } from '../race/race.js';
 import { placeAt, stretch } from './maplib.js';
+import { SPEED_KMH, CLIMB_MH } from '../route.js';
 
 /** The points of a route with their km: [{ lat, lon, km }] ([] without a line). */
 export const kmPoints = (route) => lineKm(route);
@@ -89,4 +90,86 @@ export function nearStop(stops, km, tol = 0.3) {
     if (!best || d < best.d - 1e-9 || (Math.abs(d - best.d) < 1e-9 && s.planned && !best.s.planned)) best = { s, d };
   }
   return best ? best.s : null;
+}
+
+/*
+ * Wasser und Zahlen im Profil (Noah 29.12.2026 «1a 2a 5a», best practice wie Strava und komoot): one place for the next
+ * fountain from a spot, the longest stretch without a known fountain and the riding time of a stretch, so the profile and
+ * the card «Water and bike workshops on the way» say the same.
+ */
+
+/** The next fountain after km (a planned water stop counts too): { stop, distKm } or null. */
+export function nextWater(stops, km) {
+  if (km == null || !stops?.length) return null;
+  const s = stops.find((x) => x.kind === 'water' && x.km > km + 0.05);
+  return s ? { stop: s, distKm: s.km - km } : null;
+}
+
+/**
+ * The longest stretch of the tour without a place to fill the bottle: { fromKm, toKm, km } (the start and the end of the tour count as the edges).
+ * null when the tour has no length. Items [{ kind, km }]; only kind 'water' counts. (Was vorschlaege/rast.js, which reads it from here.)
+ */
+export function waterGap(items = [], totalKm = 0) {
+  if (!(totalKm > 0)) return null;
+  const marks = [0, ...items.filter((p) => p.kind === 'water').map((p) => Math.min(totalKm, Math.max(0, p.km))), totalKm].sort((a, b) => a - b);
+  let top = null;
+  for (let i = 1; i < marks.length; i++) {
+    const km = marks[i] - marks[i - 1];
+    if (!top || km > top.km) top = { fromKm: Math.round(marks[i - 1] * 10) / 10, toKm: Math.round(marks[i] * 10) / 10, km: Math.round(km * 10) / 10 };
+  }
+  return top;
+}
+
+/** Shortest stretch the route card names as «without a known fountain» (shorter gaps are normal). */
+export const DRY_MIN_KM = 15;
+
+/**
+ * The longest stretch without a known fountain on a planned tour (waterGap), but only once at least one fountain is known (else the
+ * card already says «nothing found») and only from DRY_MIN_KM on: { fromKm, toKm, km } or null. stops: [{ kind, km }].
+ */
+export function dryStretch(stops, totalKm, minKm = DRY_MIN_KM) {
+  const water = (stops ?? []).filter((s) => s?.kind === 'water' && Number.isFinite(s.km));
+  if (!water.length) return null;
+  const gap = waterGap(water, totalKm);
+  return gap && gap.km >= minKm ? gap : null;
+}
+
+/**
+ * Riding minutes for dist km with up metres climbing, with the pace of the tour ({ kmh, climbMh }, pack/tourpace.js; the
+ * standard guess without): the same rule as the riding time of the route card. Rounded to 5 minutes, at least 5.
+ */
+export function rideMinutes(distKm, upM, pace = null) {
+  if (!(distKm > 0)) return null;
+  const h = distKm / (pace?.kmh || SPEED_KMH) + Math.max(0, upM || 0) / (pace?.climbMh || CLIMB_MH);
+  return Math.max(5, Math.round((h * 60) / 5) * 5);
+}
+
+/*
+ * «Untergrund» under the profile (Noah 29.12.2026 «3a»): the ground letters of a route (route/pois.js groundOf: one per 100 m of the line,
+ * s single trail, u gravel or path, p paved, - no way found) spread evenly over the profile's km, so they follow its zoom.
+ */
+/** The letters of the stretch vf..vt of a profile with total km (the whole string without a view). */
+export function groundIn(ground = '', total = 0, vf = 0, vt = total) {
+  const g = String(ground ?? '');
+  if (!g || !(total > 0)) return '';
+  const a = Math.max(0, Math.floor((vf / total) * g.length));
+  const b = Math.min(g.length, Math.max(a + 1, Math.ceil((vt / total) * g.length)));
+  return g.slice(a, b);
+}
+
+/** The runs of the same letter in km of the profile: [{ c, fromKm, toKm }], only those inside vf..vt. */
+export function groundRuns(ground = '', total = 0, vf = 0, vt = total) {
+  const g = String(ground ?? '');
+  if (!g || !(total > 0)) return [];
+  const per = total / g.length;
+  const out = [];
+  for (let i = 0; i < g.length; i++) {
+    const from = i * per;
+    const to = from + per;
+    if (to <= vf || from >= vt) continue;
+    const last = out.at(-1);
+    if (last && last.c === g[i] && Math.abs(last.toKm - from) < 1e-9) last.toKm = to;
+    else out.push({ c: g[i], fromKm: from, toKm: to });
+  }
+  return out;
 }
