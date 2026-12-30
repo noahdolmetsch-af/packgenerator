@@ -51,7 +51,7 @@ export const FAMILIEN = [
   {
     name: 'Körperwerte im Vergleich (üblich, Anteil von 100 Tagen)',
     home: 'src/lib/auswerten/normal.js',
-    exports: ['normalOf', 'shareBelow'],
+    exports: ['normalOf', 'shareBelow', 'yearAgo', 'seasonOf'],
     low: [{ import: /from '[^']*\/normal\.js'/ }],
     // health.js: sein normalOf ruft die gemeinsame Stelle nur auf (Fund B3, 07.12.2026), es rechnet nicht selber
     // healthnormal.js: the same call without runes, so wohl.js (read by node tests) can use it; health.js normalOf calls it (Widersprüche-Jagd Runde 6)

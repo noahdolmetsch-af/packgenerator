@@ -11,6 +11,7 @@
   import LineChart from '../lib/charts/LineChart.svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import { Activity } from '@lucide/svelte';
+  import Jahreslauf from '../lib/auswerten/Jahreslauf.svelte';
   import YearBands from '../lib/auswerten/YearBands.svelte';
   import UhrenErholung from '../lib/flow/UhrenErholung.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
@@ -21,7 +22,7 @@
   import { shown } from '../lib/messwerte.js';
   import { addDays } from '../lib/health.js';
   import { PART_NAMES } from '../lib/flow/form/words.js';
-  import { normalOf, normalYears, NORMAL_KEYS } from '../lib/auswerten/normal.js';
+  import { normalOf, normalYears, yearAgo, seasonOf, NORMAL_KEYS } from '../lib/auswerten/normal.js';
   import { bedtimeGroups, rideGroups, MIN_NIGHTS } from '../lib/auswerten/muster.js';
   import ErkenntnisBeleg from '../lib/erkenntnisse/ErkenntnisBeleg.svelte';
   import { patternOf } from '../lib/erkenntnisse/beleg.js';
@@ -117,6 +118,9 @@
   /* your normal by year */
   const years = $derived(table ? Object.fromEntries(NORMAL_KEYS.map((k) => [k, normalYears(table, k)])) : {});
   const fmtYear = (key) => (v) => val(key, v);
+  /* «Vor einem Jahr» and «Dein Jahr in Monaten» (Noah «alle Ideen 1-9» 29.12.2026, Idee 1): the shared calculations of auswerten/normal.js */
+  const ago = $derived(table ? Object.fromEntries(NORMAL_KEYS.map((k) => [k, yearAgo(table, k, today)])) : {});
+  const season = $derived(table ? Object.fromEntries(NORMAL_KEYS.map((k) => [k, seasonOf(table, k)])) : {});
 
   /* the two patterns */
   const bed = $derived(table ? bedtimeGroups(table) : []);
@@ -211,6 +215,10 @@
         {#if years[key]?.years?.length}
           <h3 class="h3">{t(PART_NAMES[key])}</h3>
           <YearBands rows={years[key].years} all={years[key].all} fmt={fmtYear(key)} label={t(PART_NAMES[key])} />
+          {#if ago[key]}
+            <p class="det" data-year-ago={key}>{t('The same 4 weeks a year ago: {then}. The last 4 weeks: {now}.', { then: val(key, ago[key].then), now: val(key, ago[key].now) })}</p>
+          {/if}
+          <Jahreslauf season={season[key]} fmt={fmtYear(key)} label={t(PART_NAMES[key])} />
         {/if}
       {/each}
     </section>
