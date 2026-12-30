@@ -73,7 +73,7 @@
 {#if data && states.length}
   <section class="fc surf" class:join={!!aside} data-section="flow" aria-labelledby="fc-h">
     <div class="hd">
-      <h2 id="fc-h" class="sh">{aside ? t('In the flow + balance') : t('In the flow')}</h2>
+      <h2 id="fc-h" class="sh">{aside ? t('In the flow + balance') : t('Still open today')}</h2>
       <span class="quiet hq">{t('last 7 days')}</span>
       <!-- KT (1b): the head is a way in too; for screen readers and the keyboard the same link «Im Flow ›»
            waits below, so this one is a tap shortcut only (no second link of the same name) -->

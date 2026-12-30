@@ -73,11 +73,11 @@
     const sub = hintQuery().subscribe({
       next: async (hh) => {
         try {
-          const E = await import('../../../erkenntnisse.js');
+          const [E, S] = await Promise.all([import('../../../erkenntnisse.js'), import('../../../erkenntnisse/serie.js')]);
           if (gone) return;
           const ownAll = E.ownNumberQuestions(configOf(hh.cfg).own);
           const own = E.ownNumberQuestions(ownAll, hh.ownOff);
-          const series = E.seriesOf({ rows: hh.rows, health: hh.health, log: hh.log, days: E.lastDays(today, E.WINDOW_DAYS + 1), weather: hh.weather, events: hh.events, outdoor: hh.outdoor, own });
+          const series = S.seriesOf({ rows: hh.rows, health: hh.health, log: hh.log, days: E.lastDays(today, E.WINDOW_DAYS + 1), weather: hh.weather, events: hh.events, outdoor: hh.outdoor, own });
           const all = E.insights(series, today, { own });
           const waiting = E.soonOf(all, series, today).waiting.map(({ x, y, n }) => ({ x, y, n }));
           waitData = { waiting, minDays: E.MIN_DAYS, own: Object.fromEntries(ownAll.map((q) => [`own:${q.id}`, q.text])) };

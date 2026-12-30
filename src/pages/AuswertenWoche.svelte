@@ -6,7 +6,7 @@
    * Content first: one sentence about the period (hours, units, days, against the period before), the numbers, the hours by
    * sport as bars (day by day in a week, week by week in a month, month by month in a year), how you recovered in the period
    * against YOUR OWN usual range, and the longest units. The period is the switch of Auswerten (Woche, Monat, Jahr, Alles, own).
-   * 27.11.2026 (Noah «3a»): the card «Haken-Verlauf» (flow/HakenVerlauf.svelte, which activity on which day) stands on top of the page, under one shared period switch (flow/HakenZeitraum.svelte, 2a) with «Tagestotal» and «Wochenpensum» (Paket A), and «Was auffällt» (flow/HakenHinweise.svelte, 4a) under them.
+   * 27.11.2026 (Noah «3a»): the card «Haken-Verlauf» (flow/HakenVerlauf.svelte, which activity on which day) stands at the top of «More on it» (since 29.12.2026, Fund F1; the period switch (flow/HakenZeitraum.svelte, 2a) sits inside the card) with «Tagestotal» and «Wochenpensum» (Paket A), and «Was auffällt» (flow/HakenHinweise.svelte, 4a) under them.
    * 29.11.2026 (Noah «3a»): the Wochenrückblick (lib/flow/WochenRueckblick.svelte) closes the page, with its own week switch.
    * The hours are the same as in the Sports year (flow/einheiten.js, flow/sportjahr.js). Only looking, nothing is judged or saved.
    */
@@ -102,9 +102,28 @@
       }
       const sel = '[data-haken-verlauf]';
       for (let i = 0; i < 300 && !stop && !document.querySelector(sel); i++) await new Promise((r) => requestAnimationFrame(r));
+      // Fund F2 (29.12.2026): the cards above are still growing while the card appears; a jump started now lands too early. Wait until the page height has stood
+      // still for 300 ms (at most 8 s), jump, and look once more where the card is.
+      let last = -1;
+      let since = performance.now();
+      const t0 = since;
+      while (!stop && performance.now() - t0 < 8000) {
+        const h = document.documentElement.scrollHeight;
+        const now = performance.now();
+        if (h !== last) {
+          last = h;
+          since = now;
+        } else if (now - since > 300) break;
+        await new Promise((r) => requestAnimationFrame(r));
+      }
       const el = stop ? null : document.querySelector(sel);
       if (!el) return;
-      el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // a long way is no scrolling to watch: it jumps at once; a short one glides
+      const far = Math.abs(el.getBoundingClientRect().top) > innerHeight * 1.5;
+      el.scrollIntoView({ block: 'start', behavior: calm || far ? 'auto' : 'smooth' });
+      await new Promise((r) => setTimeout(r, 600));
+      if (!stop && document.querySelector(sel) === el && Math.abs(el.getBoundingClientRect().top) > 260) el.scrollIntoView({ block: 'start', behavior: 'auto' });
       const h = el.querySelector('h2, h3');
       if (h) {
         h.setAttribute('tabindex', '-1');
@@ -243,15 +262,17 @@
     <m.default week={rvMonday} detail={false}>
       <!-- a recording of the watch that is too long to be real asks for an answer: it stays under «This week», above «More on it»; the quiet line of what the watch counted by itself stands there too -->
       {#snippet between()}{#if d}<UhrLang rows={d.health} value={d.feel} /><UhrGezaehlt acts={d.acts} log={d.log} from={rvMonday} to={addDays(rvMonday, 6)} />{/if}{/snippet}
+      <!-- «Haken-Verlauf» first in «More on it», right under the five numbers (Noah «alle Funde» 29.12.2026, Fund F1; before it stood after twenty cards) -->
+      {#snippet first()}
+        {#if d && mehrShown}
+          <CardFold id="wo:verlauf" label={t('Tick history')} hint={t('When you ticked what')} always keep>
+            <HakenVerlauf acts={d.acts} log={d.log} {today} />
+          </CardFold>
+        {/if}
+      {/snippet}
       {#snippet after()}
           {#if d}
             {#if leerGanz}<WocheLeer />{:else if mehrShown}<TagWocheKarte {units} acts={d.acts} log={d.log} activities={d.activities} health={d.health} {today} />{/if}
-            {#if mehrShown}
-            <CardFold id="wo:verlauf" label={t('Tick history')} hint={t('When you ticked what')} always keep>
-              <HakenZeitraum />
-              <HakenVerlauf acts={d.acts} log={d.log} {today} />
-            </CardFold>
-            {/if}
             {#if !leerGanz && mehrShown}
               <CardFold id="wo:hinweise" label={t('What stands out')} hint={t('Gaps, series, recovery')} keep>
                 <HakenHinweise acts={d.acts} log={d.log} {today} />
@@ -269,6 +290,7 @@
           {#if !leerGanz && zeitShown}
           <CardFold id="wo:zeitraum" label={t('Period and report')} hint={t('Day total, week volume, report')} keep>
             {#if d}
+              <HakenZeitraum copy />
               <TagesTotal {units} {today} />
               <WochenPensum {units} {today} />
             {/if}

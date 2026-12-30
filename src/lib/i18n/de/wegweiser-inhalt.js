@@ -6,5 +6,5 @@ export default {
   'Fold the card': 'Einklappen',
   'Open the card': 'Aufklappen',
   'Open the help': 'Hilfe öffnen',
-  'Today shows what counts now: your next trip, the weather, what is due and what to pack. Everything else is one tap away in the menu. Hide what you do not need with «Customise this page» at the end of the page.': 'Heute zeigt, was jetzt zählt: deine nächste Tour, das Wetter, was fällig ist und was du packen musst. Alles andere ist im Menü einen Tipp entfernt. Was du nicht brauchst, blendest du am Seitenende mit «Diese Seite anpassen» aus.',
+  'Today shows what counts now: your next trip, the weather, what is due and what to pack. Everything else is one tap away in the menu. Hide what you do not need with «Arrange Today» at the end of the page.': 'Heute zeigt, was jetzt zählt: deine nächste Tour, das Wetter, was fällig ist und was du packen musst. Alles andere ist im Menü einen Tipp entfernt. Was du nicht brauchst, blendest du am Seitenende mit «Heute anpassen» aus.',
 };

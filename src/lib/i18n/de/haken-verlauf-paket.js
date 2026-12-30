@@ -68,7 +68,6 @@ export default {
   '{n} workouts of the watch have been waiting for more than a week at «Count?». That is no difference, only a pointer.': '{n} Trainings der Uhr warten seit mehr als einer Woche bei «Zählen?». Das ist keine Abweichung, nur ein Hinweis.',
   'Self-test of {day}: {n} difference.': 'Selbsttest vom {day}: {n} Abweichung.',
   'Self-test of {day}: {n} differences.': 'Selbsttest vom {day}: {n} Abweichungen.',
-  'Self-test of {day}: {n} numbers compared with your ticks, all agree.': 'Selbsttest vom {day}: {n} Zahlen mit deinen Haken verglichen, alles stimmt.',
   'Check now': 'Jetzt prüfen',
   'Check the numbers against your ticks': 'Zahlen gegen deine Haken prüfen',
 };

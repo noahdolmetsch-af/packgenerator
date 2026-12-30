@@ -83,20 +83,8 @@ export function countRast(items = []) {
   return c;
 }
 
-/**
- * The longest stretch of the tour without a place to fill the bottle: { fromKm, toKm, km } (the start and the end of the tour count as the edges).
- * null when the tour has no length.
- */
-export function waterGap(items = [], totalKm = 0) {
-  if (!(totalKm > 0)) return null;
-  const marks = [0, ...items.filter((p) => p.kind === 'water').map((p) => Math.min(totalKm, Math.max(0, p.km))), totalKm].sort((a, b) => a - b);
-  let top = null;
-  for (let i = 1; i < marks.length; i++) {
-    const km = marks[i] - marks[i - 1];
-    if (!top || km > top.km) top = { fromKm: Math.round(marks[i - 1] * 10) / 10, toKm: Math.round(marks[i] * 10) / 10, km: Math.round(km * 10) / 10 };
-  }
-  return top;
-}
+// The longest stretch without water: one place for tours and suggestions (map/profilkarte.js, Noah 29.12.2026 «2a»).
+export { waterGap } from '../map/profilkarte.js';
 
 /** The stored answer of a tour: { hash, at, items, partial? } or null. */
 export async function readRast(db, id) {

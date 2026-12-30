@@ -11,7 +11,8 @@
   import { untrack } from 'svelte';
   import { db } from '../db.js';
   import GpxStops from './GpxStops.svelte';
-  import { loadPois, readPois, fitsRoute, countKinds, osmUrl, AROUND_M, MAX_POIS } from './pois.js';
+  import { loadPois, readPois, fitsRoute, countKinds, osmUrl, AROUND_M, MAX_POIS, GROUND_V } from './pois.js';
+  import { dryStretch } from '../map/profilkarte.js';
   import ChipChoice from '../ui/ChipChoice.svelte';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { Droplet, Wrench, MapPin, RefreshCw, ExternalLink } from '@lucide/svelte';
@@ -19,7 +20,8 @@
   // onitems(items | null): the places found for this route (the profile and the map above show them); onpick(place, how): a row
   // under the mouse ('hover') or its sign tapped ('tap') shows the place in the profile and on the map (Noah 20.12.2026
   // «Höhenprofil und Karte gemeinsam bewegen», Schritt 2)
-  let { trip, fetcher = undefined, onitems = null, onpick = null, waterOff = false } = $props();
+  // onground(letters | null): the ground along the route, asked in the same pieces (Noah 29.12.2026 «3a»; the strip under the profile)
+  let { trip, fetcher = undefined, onitems = null, onpick = null, onground = null, waterOff = false } = $props();
 
   const FIRST = 20;
   const REASK_MS = 10 * 60 * 1000;
@@ -45,7 +47,9 @@
       cache = c;
       // Noah 21.12.2026 (live test, La Gloria): a search where pieces got no answer asks again by itself when the tour is opened
       // (the line under the list says so); not more often than every REASK_MS, so busy servers are not asked on every visit
-      if (c?.partial && fitsRoute(c, trip) && Date.now() - Date.parse(c.fetchedAt) > REASK_MS) untrack(() => search());
+      // Noah 29.12.2026 «3a»: a list from before the ground strip is asked once more (online only), then the strip is there
+      const old = !(c?.gv >= GROUND_V) && (typeof navigator === 'undefined' || navigator.onLine !== false);
+      if ((c?.partial || old) && fitsRoute(c, trip) && Date.now() - Date.parse(c.fetchedAt) > REASK_MS) untrack(() => search());
     });
   });
 
@@ -55,7 +59,13 @@
     const list = items;
     untrack(() => onitems?.(list));
   });
+  $effect(() => {
+    const g = fits ? (cache.ground ?? null) : null;
+    untrack(() => onground?.(g));
+  });
   const count = $derived(countKinds(items));
+  // Noah 29.12.2026 «2a»: the longest stretch without a known fountain (the same place as the band in the profile)
+  const dry = $derived(items?.length ? dryStretch(items, Number(trip?.route?.km) || 0) : null);
   // Noah 21.12.2026 (live test, La Gloria): 18 of 19 pieces without an answer read «Nichts gefunden» and «ein Teil»; say how many km
   const missingKm = $derived(cache?.partial && cache?.pieces ? Math.max(1, Math.round(((trip?.route?.km ?? 0) * cache.partial) / cache.pieces)) : 0);
   const shown = $derived((items ?? []).filter((p) => kinds.includes(p.kind)));
@@ -81,7 +91,7 @@
       const r = await loadPois(db, $state.snapshot(trip), { ...(fetcher ? { fetcher } : {}), force, onprogress: (i, n) => (step = [i, n]) });
       failed = !!r?.error;
       waitUntil = r?.waitUntil ?? null;
-      if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, items: r.items, cut: r.cut, partial: r.partial, pieces: r.pieces };
+      if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, gv: r.gv, items: r.items, cut: r.cut, partial: r.partial, pieces: r.pieces, ground: r.ground };
     } finally {
       busy = false;
       step = null;
@@ -119,6 +129,7 @@
       {items.length ? tn(items.length, '{n} place within {m} m of the route', '{n} places within {m} m of the route', { m: AROUND_M }) : cache.partial ? t('Nothing found so far within {m} m of the route.', { m: AROUND_M }) : t('Nothing found within {m} m of the route.', { m: AROUND_M })}
       {#if cache.cut}<span> · {t('the first {n} shown', { n: MAX_POIS })}</span>{/if}
     </p>
+    {#if dry}<p class="rp-quiet" data-rp-dry>{t('Longest stretch without a known fountain: km {a} to {b} ({d} km).', { a: kmOf(dry.fromKm), b: kmOf(dry.toKm), d: kmOf(dry.km) })}</p>{/if}
     {#if items.length}
       <ChipChoice multiple options={options} bind:value={kinds} aria-label={t('Kinds of places|poi')} />
       {#if !shown.length}

@@ -3,6 +3,7 @@
  * day, time, meeting point, route and the weather; the others tap «I am in», «Maybe» or «Not this time».
  * The link closes the day after the ride. Pure, tested in tests/mini-einladung.test.js.
  */
+import { shortPlace } from '../wetter/ort.js';
 export const KIND_INVITE = 'invite';
 /** The answers (English keys for t()). */
 export const REPLIES = [
@@ -39,7 +40,7 @@ export function cleanWx(w) {
 /** The weather of one day from a forecast ({ place, days: [{ date, min, max, rainPct }] }). */
 export function wxOf(forecast, day) {
   const d = forecast?.days?.find((x) => x.date === day);
-  return d ? cleanWx({ place: String(forecast.place?.name ?? '').split(',')[0], min: d.min, max: d.max, rain: d.rainPct }) : null;
+  return d ? cleanWx({ place: shortPlace(forecast.place?.name), min: d.min, max: d.max, rain: d.rainPct }) : null;
 }
 
 /** The invite as it is sealed into the link → object, or null (no day). */

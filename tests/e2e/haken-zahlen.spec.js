@@ -35,9 +35,9 @@ test('Haken-Analysen: one switch on top, then the cards, Tagestotal against the 
   const errors = await open(page, context, sessions());
   const sw = page.locator('[data-haken-zeitraum]');
   await expect(sw).toBeVisible();
-  await expect(sw.getByRole('heading', { name: T('Period for everything here') })).toBeVisible();
-  // the order: switch, tick history, hints, day total, week volume (Woche kürzer 01.12.2026: the hints stand above the cards of the period)
-  const order = await page.evaluate(() => ['[data-haken-zeitraum]', '[data-haken-verlauf]', '[data-haken-hinweise]', '[data-tagestotal]', '[data-wochenpensum]'].map((s) => document.querySelector(s)).map((e, i, a) => (i ? !!(a[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) : !!e)));
+  await expect(page.locator('[data-haken-verlauf]').locator('[data-haken-zeitraum]')).toBeVisible(); // the switch stands inside the tick history (Fund F3, 29.12.2026)
+  // the order: tick history (with the switch inside), hints, day total, week volume (Woche kürzer 01.12.2026: the hints stand above the cards of the period)
+  const order = await page.evaluate(() => ['[data-haken-verlauf]', '[data-haken-hinweise]', '[data-tagestotal]', '[data-wochenpensum]'].map((s) => document.querySelector(s)).map((e, i, a) => (i ? !!(a[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) : !!e)));
   expect(order.every(Boolean)).toBe(true);
   const card = page.locator('[data-tagestotal]');
   await expect(card.getByRole('heading', { name: T('Day total') })).toBeVisible();

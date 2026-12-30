@@ -16,7 +16,7 @@ export default {
   since: [],
   de: {
     'Dreams and wishes: work right on the page': 'Träume und Wünsche: gleich auf der Seite arbeiten',
-    'A row now opens the thing itself, and you can add, change and delete right on the page.': 'Eine Zeile öffnet jetzt die Sache selbst, und du kannst gleich auf der Seite etwas hinzufügen, ändern und löschen.',
+    'A row now opens the thing itself, and you can add, change and delete right on the page.': 'Eine Zeile öffnet jetzt die Sache selbst, und du kannst gleich auf der Seite Neues eintragen, ändern und löschen.',
     'A wish opens its piece in Material, an idea opens its list «My ideas»': 'Ein Wunsch öffnet sein Teil im Material, eine Idee öffnet ihre Liste «Meine Ideen»',
     'Tours › Adventures › Dreams and wishes.': 'Touren › Abenteuer › Träume und Wünsche.',
     'Every row has the ⋯ menu (Change, Delete with Undo) and every word a button for a new one': 'Jede Zeile hat das ⋯-Menü (Ändern, Löschen mit Rückgängig) und jedes Wort einen Knopf für etwas Neues',
