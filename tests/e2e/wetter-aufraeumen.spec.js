@@ -44,7 +44,8 @@ test('One rain start time on the tour card, in Today, in the short answer and un
   await expect(answer).toBeVisible({ timeout: 20_000 });
   await expect(answer).toContainText('Regen ab 11:00');
   await expect(answer).toContainText('Regenzeug einpacken');
-  await expect(page.locator('[data-wx-today] .wx-line')).toContainText('Regen ab 11:00');
+  // Wetterseite kürzer (Noah «1a» 29.12.2026): the card Today no longer repeats the rain of the short answer
+  await expect(page.locator('[data-wx-today]')).not.toContainText('Regen ab 11:00');
   await expect(page.locator('[data-wx-r3-say]')).toContainText('Trocken bis 11:00', { timeout: 20_000 });
   // tomorrow the rain begins at 05:00, before the ride (07:00): the card names the real start
   await expect(page.locator('[data-zt-weather]')).toContainText('Regen ab 05:00', { timeout: 20_000 });
