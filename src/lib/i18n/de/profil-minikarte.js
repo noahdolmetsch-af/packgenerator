@@ -15,4 +15,11 @@ export default {
   'next fountain in {d} km': 'nächster Brunnen in {d} km',
   'longest stretch without a known fountain': 'längste Strecke ohne bekannten Brunnen',
   'Longest stretch without a known fountain: km {a} to {b} ({d} km).': 'Längste Strecke ohne bekannten Brunnen: km {a} bis {b} ({d} km).',
+  // Noah 29.12.2026 «3a»: Untergrund unter dem Profil
+  'Ground:': 'Untergrund:',
+  'Ground of this stretch:': 'Untergrund dieses Stücks:',
+  '{n} % paved|ground': '{n} % befestigt',
+  '{n} % gravel or path|ground': '{n} % Schotter oder Weg',
+  '{n} % single trail|ground': '{n} % Singletrail',
+  'known for {n} % of the way|ground': 'bekannt für {n} % der Strecke',
 };
