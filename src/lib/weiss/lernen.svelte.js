@@ -19,6 +19,7 @@ import { newThisWeek } from '../erkenntnisse/muster.js';
 import { readMut, readPasst } from '../tag/lage-lokal.js';
 import { t, num } from '../i18n.svelte.js';
 import { usualLines, leverLines, fuerHeuteLines, newLeverIds } from './weiss.js';
+import { journalOf, holdDays, goneLevers, JOURNAL_DAYS } from './journal.js';
 import { readRueck, setRueck } from './rueckmeldung.js';
 import { toast, actName } from '../flow/ui.svelte.js';
 import { readLite } from '../actlite.js';
@@ -31,7 +32,7 @@ import { joyLines } from '../flow/freude-sport.js';
 /** A Dexie live query as a plain store whose subscribe gives back a function (fromStore calls it; Dexie's own gives an object with `unsubscribe`). */
 const live = (q) => fromStore({ subscribe: (fn) => { const sub = q.subscribe(fn); return () => sub.unsubscribe(); } });
 
-export function createWeiss() {
+export function createWeiss({ journal = false } = {}) {
   const today = localDay();
   const healthQ = live(liveQuery(() => db.healthDays.toArray()));
   const hint = live(hintQuery());
@@ -64,6 +65,15 @@ export function createWeiss() {
   const listed = $derived(lines.filter((l) => answers[l.id]?.a !== 'no'));
   const neu = $derived(newLeverIds(levers, freshIds));
 
+  // «Lern-Journal» (Idee 9, only where asked for): the levers as they stood 30, 60 and 90 days ago
+  const jr = $derived.by(() => {
+    if (!journal || !hq) return null;
+    const long = seriesOf({ rows: hq.rows, health: hq.health, log: hq.log, days: lastDays(today, WINDOW_DAYS + 1 + JOURNAL_DAYS), weather: hq.weather, events: hq.events, outdoor: hq.outdoor });
+    return journalOf(long, today);
+  });
+  const hidden = $derived(new Set(Object.entries(answers).filter(([id, x]) => x?.a === 'no' && id.startsWith('lever.')).map(([id]) => id)));
+  const gone = $derived(jr ? goneLevers(jr, hidden) : []);
+
   async function answer(id, a) {
     const before = answers[id]?.a ?? null;
     answers = await setRueck(db, id, a);
@@ -77,6 +87,8 @@ export function createWeiss() {
     get listed() { return listed; },
     get wrong() { return wrong; },
     get neu() { return neu; },
+    get gone() { return gone; },
+    holdOf: (id) => (jr ? holdDays(jr, id) : null),
     answer,
   };
 }
