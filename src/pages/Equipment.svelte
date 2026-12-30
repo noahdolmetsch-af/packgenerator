@@ -65,12 +65,12 @@
 
   const sportName = (s) => (!s ? '' : s.key?.startsWith('act:') ? (lang.v === 'de' && s.nameDe ? s.nameDe : s.name) : t(s.name));
   const sportOfKey = (key) => sports.find((s) => s.key === key) ?? { key, name: 'Other|sport' };
-  const unitText = (v, u) => (u === 'hours' ? t('{n} h', { n: num(v) }) : u === 'km' ? t('{n} km', { n: num(v) }) : u === 'days' ? tn(v, '{n} day', '{n} days', { n: num(v) }) : tn(v, '{n} use', '{n} uses', { n: num(v) }));
+  const unitText = (v, u) => (u === 'hm' ? t('{n} m climbed|equipment', { n: num(v) }) : u === 'hours' ? t('{n} h', { n: num(v) }) : u === 'km' ? t('{n} km', { n: num(v) }) : u === 'days' ? tn(v, '{n} day', '{n} days', { n: num(v) }) : tn(v, '{n} use', '{n} uses', { n: num(v) }));
   const dayWord = (day) => (day ? new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '');
   const dayLong = (day) => (day ? new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '–');
   const careName = (c) => t(c.name);
   // Impeccable 20.10.2026: after «in» German wants the dative («in 8 Einsätzen», «in 364 Tagen»)
-  const unitIn = (v, u) => (u === 'hours' ? t('{n} h', { n: num(v) }) : u === 'km' ? t('{n} km', { n: num(v) }) : u === 'days' ? tn(v, '{n} day|in', '{n} days|in', { n: num(v) }) : tn(v, '{n} use|in', '{n} uses|in', { n: num(v) }));
+  const unitIn = (v, u) => (u === 'hm' ? t('{n} m climbed|in', { n: num(v) }) : u === 'hours' ? t('{n} h', { n: num(v) }) : u === 'km' ? t('{n} km', { n: num(v) }) : u === 'days' ? tn(v, '{n} day|in', '{n} days|in', { n: num(v) }) : tn(v, '{n} use|in', '{n} uses|in', { n: num(v) }));
   const leftText = (c) => (c.state === 'due' ? t('now|care') : t('in {left}', { left: unitIn(c.left, c.care.unit) }));
   const firstCare = (r) => [...r.care].sort((a, b) => b.share - a.share)[0] ?? null;
 

@@ -98,7 +98,6 @@
   import { containerWeight } from '../bikes.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { tourNext } from '../tourpfad/naechstes.js';
-  import SkiSchritte from './SkiSchritte.svelte'; // Skitour-Weg Frage 3a (Noah 19.12.2026 «1-5a»): the four ski steps on the tour page
   import Abschnitte from '../ui/Abschnitte.svelte'; // «Navigation verbessern» 5: «Abschnitte»-Knopf nach dem Scrollen
   import { loadTourExtra } from '../tourpfad/kontext.js';
   let { trip, stats, bike, bikeTrip, domainLabel, items, itemsById, trips, candidates, targets, templates, hasPhoto = false, power = false, openLayers, weatherBags = {}, canUndo, changeNote = '', ctxChanged = false, ctxRows = {}, reasons = {}, readyCount, readyTotal, over, fixed = false, phaseOpts = {}, carry = new Set(), q = $bindable(''), zoneKey = $bindable('seat'), review = $bindable(false), actions, settings, picker, moreWeights, preparation, lernt = null, shop = null, starters = null, jumpBefore = false, suggest = null, notice = null, made = false, onion = null, photo = null, edit = null, swapMemory = {}, onroute = null, onstages = null, prep = null, onprep = null, lessons = [], reminders = [], onlist = null, ampel = [], onampel = null, ampelOpen = false, onionLine = '', reicht = null, place = null } = $props();
@@ -187,14 +186,14 @@
     await onlist((cur) => ({ ...cur, ...Object.fromEntries(keys.map((k) => [k, made[k] ?? cur[k]])) }));
     offerDone(t('List of «{name}» taken over.', { name: from.name }), () => onlist((cur) => ({ ...cur, ...before })));
   }
-  const startText = $derived(tpl ? tpl.name : trip.copiedFrom ? t('Last trip') : t('Standard|block'));
+  const startText = $derived(tpl ? tpl.name : trip.copiedFrom ? t('List from the last trip') : t('Standard|block'));
   // «Aus Vorlage» (Noah 19.12.2026): the trip says which template it came from, and what was changed against it can go back
   // Klicktest 3.3: the same piece twice on a copied list: one line offers to merge them (the wardrobe keeps both pieces)
   const doubles = $derived(!fixed && !over && bikeTrip ? doublesOf(trip, itemsById, nameOf) : []);
   const tplDiff = $derived(tpl && !fixed && !over && bikeTrip ? tplChanges(trip, tpl, items) : { n: 0 });
   const until = $derived(trip.startDate ? daysUntil(trip.startDate) : null);
-  const whenText = $derived(until == null ? '' : until > 1 ? tn(until, 'in {n} day', 'in {n} days') : until === 1 ? t('tomorrow') : until === 0 ? t('today') : '');
-  const kicker = $derived([bikeTrip ? t('Trip') : domainLabel, whenText, startText].filter(Boolean).join(' · '));
+  // Impeccable-Test Skitouren F4 (Noah «3a» 29.12.2026): the day is in the state pill («Geplant · in 108 Tagen»), not a second time in the kicker
+  const kicker = $derived([bikeTrip ? t('Trip') : domainLabel, startText].filter(Boolean).join(' · '));
   const zoneTitle = (g) => grouping !== 'bags' ? t(g.zone.name) : (trip.purpose?.[g.key] || t(g.key === 'mounted' ? 'On the bike|zone' : g.zone.name));
   const icon = (g) => g.key === 'body' ? UserRound : g.key === 'mounted' ? Bike : g.worn || g.bag?.pack ? Backpack : Briefcase;
   // v0.37.0 (Noah 5a): a quiet litre note, only from known litres (litreWarning never guesses).
@@ -529,7 +528,6 @@
          jump marks stand right under the band instead of in it, so the band stays compact (D6) -->
     {@render core(true)}
     <!-- Skitour-Weg Frage 3a: the red thread of a ski tour comes first, before the sections and the rest of the page -->
-    {#if domainOf(trip) === 'ski' && !over}<SkiSchritte {trip} />{/if}
     <!-- «Abschnitte» (Noah «d» 08.12.2026): the same parts as the jump chips, a calm line right under the head; it scrolls away with the page -->
     <Abschnitte sections={jumps.map((j) => ({ key: j.key, label: j.label }))} onpick={(s) => jump(s.key)} />
     {@render notice?.()}
