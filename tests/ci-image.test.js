@@ -125,6 +125,14 @@ describe('Stau-Regel: veraltete Läufe abbrechen, leichte PRs leicht prüfen (No
     expect(part).not.toContain('cancel-in-progress: true');
     expect(part).toContain("github.event.label.name != 'ok' && github.event.label.name != 'voll'");
   });
+  it('a full phone check runs in three parts: the list of parts, the cap of the scope script and --shard=n/N agree (Noah 29.12.2026 «Auf drei Teile»)', () => {
+    const scope = job('scope');
+    expect(scope).toContain("all) shards='[1,2,3]' ;;");
+    expect(scope).toContain('Math.min(3, Math.max(1,');
+    expect(job('e2e-part')).toContain('--project=phone --shard=${{ matrix.shard }}/3');
+    // the job's own time limit (a computer limit, not a test limit) has room for a full part of about 60 to 80 minutes
+    expect(Number(/timeout-minutes: (\d+)\n    # Noah 26.10.2026/.exec(deploy)?.[1])).toBeGreaterThanOrEqual(110);
+  });
   it('main and the night run are never cancelled', () => {
     expect(deploy).toContain("cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}");
     expect(deploy.slice(deploy.indexOf('\n  online:'))).not.toContain('cancel-in-progress: true');
