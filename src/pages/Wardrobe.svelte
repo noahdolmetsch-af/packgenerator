@@ -670,7 +670,7 @@
 
 {#snippet chores()}
       {#if sortList.length}
-        <section class="surf sort" aria-labelledby="sort-h">
+        <section class="surf sort" class:ontrip={!!trip} aria-labelledby="sort-h">
           <button type="button" class="sort-h" aria-expanded={sortOpen} aria-controls="sort-list" onclick={() => (sortOpen = !sortOpen)}>
             <span id="sort-h">{t('To sort')}</span><span class="pill act"><span class="r num">{sortList.length}</span></span><span class="sp"></span><ChevronDown class={sortOpen ? 'chev up' : 'chev'} size={20} aria-hidden="true" />
           </button>
@@ -707,7 +707,7 @@
       {/if}
 
       {#if tidyCount}
-        <section class="surf tidy" aria-labelledby="tidy-h" data-tidy>
+        <section class="surf tidy" class:ontrip={!!trip} aria-labelledby="tidy-h" data-tidy>
           <button type="button" class="sort-h" aria-expanded={tidyOpen} aria-controls="tidy-list" onclick={() => (tidyOpen = !tidyOpen)}>
             <span id="tidy-h">{t('Tidy up')}</span><span class="pill act"><span class="r num">{tidyCount}</span></span><span class="sp"></span><ChevronDown class={tidyOpen ? 'chev up' : 'chev'} size={20} aria-hidden="true" />
           </button>
@@ -765,7 +765,7 @@
 
       {#if !sortList.length && sortedHere}
         <!-- v0.47.0: the emptied to-do list says so once, calmly, with the next step -->
-        <p class="surf sortdone" id="sort-done" tabindex="-1" role="status"><Check size={20} aria-hidden="true" /><span>{t('Everything sorted.')}</span><button type="button" class="linkbtn" onclick={() => document.querySelector('.cols')?.scrollIntoView({ behavior: 'smooth' })}>{t('To the layers')}</button></p>
+        <p class="surf sortdone" class:ontrip={!!trip} id="sort-done" tabindex="-1" role="status"><Check size={20} aria-hidden="true" /><span>{t('Everything sorted.')}</span><button type="button" class="linkbtn" onclick={() => document.querySelector('.cols')?.scrollIntoView({ behavior: 'smooth' })}>{t('To the layers')}</button></p>
       {/if}
 {/snippet}
 
@@ -969,6 +969,12 @@
     .sortdone,
     .tidy {
       order: 3;
+    }
+    /* on the page of a trip the chores follow the layers (Impeccable Kleider 29.12.2026, Noah «2a») */
+    .sort.ontrip,
+    .sortdone.ontrip,
+    .tidy.ontrip {
+      order: 6;
     }
     .bar {
       order: 1;
