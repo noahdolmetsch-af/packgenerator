@@ -339,7 +339,7 @@
                         </p>
                       {/each}
                     {:else}
-                      <p class="rcl-note">{t('Fountains and bike shops at the foot and at the top show here once «Water and bike workshops on the way» (under the climbs) has been loaded.')}</p>
+                      <p class="rcl-note">{t('Fountains and bike shops at the foot and at the top show here once «Supplies along the route» (under the climbs) has been loaded.')}</p>
                     {/if}
                   </div>
 

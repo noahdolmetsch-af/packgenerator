@@ -38,7 +38,8 @@ export function stretchOf(pts, view) {
  * shared places (orte/strecke.js: food with sub, shop = a food shop, water).
  */
 export function stopKind(p, from = 'poi') {
-  if (from === 'poi') return ['water', 'shop', 'repair'].includes(p?.kind) ? p.kind : null;
+  // Noah «1d» 29.12.2026: the same search also finds shops to eat from (store), petrol stations (fuel) and places to sit down (food, café)
+  if (from === 'poi') return ['water', 'shop', 'repair', 'store', 'fuel'].includes(p?.kind) ? p.kind : p?.kind === 'food' ? (p.sub === 'cafe' ? 'cafe' : 'food') : null;
   if (p?.kind === 'food') return p.sub === 'cafe' ? 'cafe' : 'food';
   if (p?.kind === 'shop') return 'store';
   if (p?.kind === 'water') return 'water';
@@ -69,7 +70,7 @@ export function stopsOf({ pois = null, places = [], label = (k, n) => n || k, ne
 }
 
 /** The English text key of each kind of stop (for t()). */
-export const STOP_NAMES = { water: 'Fountain|poi', shop: 'Bike shop|poi', repair: 'Pump or repair stand|poi', food: 'Place to eat|stop', cafe: 'Café|poi', store: 'Shop or bakery|ek' };
+export const STOP_NAMES = { water: 'Fountain|poi', shop: 'Bike shop|poi', repair: 'Pump or repair stand|poi', food: 'Place to eat|stop', cafe: 'Café|poi', store: 'Shop or bakery|ek', fuel: 'Petrol station' };
 
 /** The places of «A stop on the way» on the tour suggestions (vorschlaege/Einkehr.svelte: kind restaurant, cafe, hut, shop, fountain) as stops. */
 export function stopsOfEinkehr(list = [], label = (k, n) => n || k) {
@@ -95,7 +96,7 @@ export function nearStop(stops, km, tol = 0.3) {
 /*
  * Wasser und Zahlen im Profil (Noah 29.12.2026 «1a 2a 5a», best practice wie Strava und komoot): one place for the next
  * fountain from a spot, the longest stretch without a known fountain and the riding time of a stretch, so the profile and
- * the card «Water and bike workshops on the way» say the same.
+ * the card «Supplies along the route» say the same.
  */
 
 /** The next fountain after km (a planned water stop counts too): { stop, distKm } or null. */
