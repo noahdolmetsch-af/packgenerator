@@ -10,7 +10,8 @@
   import { loadRain15, rain15Strip, rain15Say, bar15Pct } from './regen15.js';
   import { t, num, locale } from '../i18n.svelte.js';
 
-  let { place = null, now = Date.now(), onradar = null } = $props();
+  // bare: inside the card «The next hours» of the page Wetter (Noah «1a» 29.12.2026): no card of its own, a sub-heading
+  let { place = null, now = Date.now(), onradar = null, bare = false } = $props();
 
   let rows = $state(null);
   let key = '';
@@ -45,8 +46,8 @@
 </script>
 
 {#if strip}
-  <section class="card wx-r3" aria-labelledby="wx-r3" data-wx-r3>
-    <h2 id="wx-r3" class="wx-r3-h"><CloudRain size={20} aria-hidden="true" />{t('Rain in the next 3 hours')}</h2>
+  <svelte:element this={bare ? 'div' : 'section'} class="wx-r3" class:card={!bare} class:bare aria-labelledby="wx-r3" data-wx-r3>
+    <svelte:element this={bare ? 'h3' : 'h2'} id="wx-r3" class="wx-r3-h"><CloudRain size={bare ? 18 : 20} aria-hidden="true" />{t('Rain in the next 3 hours')}</svelte:element>
     <p class="wx-r3-say" data-wx-r3-say>{say}</p>
     <div class="wx-r3-bars" role="img" aria-label={say}>
       {#each strip.bars as b (b.ms)}
@@ -58,7 +59,7 @@
     </div>
     {#if onradar}<button type="button" class="btn sm" onclick={onradar} data-wx-r3-radar><CloudRain size={16} aria-hidden="true" />{t('To the radar')}</button>{/if}
     <p class="rc-src">{t('From the forecast, in steps of 15 minutes. A guide, not a promise.')}</p>
-  </section>
+  </svelte:element>
 {/if}
 
 <style>
@@ -66,6 +67,9 @@
     padding: 12px;
     display: grid;
     gap: 8px;
+  }
+  .wx-r3.bare {
+    padding: 0;
   }
   .wx-r3-h {
     margin: 0;

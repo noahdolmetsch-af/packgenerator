@@ -10,7 +10,8 @@
   import { loadHours, steps, AGREE_TEXT } from './stunden.js';
   import { t, num, locale } from '../i18n.svelte.js';
 
-  let { place = null } = $props();
+  // bare: inside the card «The next hours» of the page Wetter (Noah «1a» 29.12.2026): no card of its own, a sub-heading
+  let { place = null, bare = false } = $props();
 
   let data = $state(null);
   let busy = $state(false);
@@ -50,8 +51,8 @@
   const agreeText = (r) => t(AGREE_TEXT[r.agree], { n: r.of, wet: r.wet });
 </script>
 
-<section class="card nh" aria-labelledby="nh-h" data-wx-hours>
-  <h2 id="nh-h" class="nh-h"><CloudSun size={20} aria-hidden="true" />{t('The next hours')}</h2>
+<svelte:element this={bare ? 'div' : 'section'} class="nh" class:card={!bare} aria-labelledby="nh-h" data-wx-hours>
+  <svelte:element this={bare ? 'h3' : 'h2'} id="nh-h" class="nh-h"><CloudSun size={bare ? 18 : 20} aria-hidden="true" />{bare ? t('Weather models side by side') : t('The next hours')}</svelte:element>
   <p class="nh-lead">{t('Several weather models side by side. Where they agree, the forecast is surer.')}</p>
 
   {#if err}<p class="rc-warn" role="status" data-wx-hours-error>{err}</p>{/if}
@@ -103,7 +104,7 @@
     {#if asOf}<small>{t('As of {at}', { at: asOf })}{data?.old ? ` · ${t('older than an hour')}` : ''} · {t('Open-Meteo, {n} models', { n: names.length })}</small>{/if}
     <button type="button" class="btn sm" onclick={() => load(true)} disabled={busy || !place} data-wx-hours-reload><RefreshCw size={14} aria-hidden="true" />{t('Update')}</button>
   </div>
-</section>
+</svelte:element>
 
 <style>
   .nh {
