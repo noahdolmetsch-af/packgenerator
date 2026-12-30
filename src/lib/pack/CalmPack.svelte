@@ -17,7 +17,7 @@
    */
   import HintCard from '../pageinfo/HintCard.svelte';
   import TipLine from '../pageinfo/TipLine.svelte';
-  import { Bike, Backpack, Clock3, CloudSun, UserRound, Briefcase, ChevronRight, ChevronDown, Plus, Minus, MoreHorizontal, Mountain, Layers, Weight, ArrowRight, Undo2, GripVertical, Wrench, Package, Tag } from '@lucide/svelte';
+  import { Bike, Backpack, Clock3, CloudSun, UserRound, Briefcase, ChevronRight, ChevronDown, Plus, Minus, MoreHorizontal, Camera, Mountain, Layers, Weight, ArrowRight, Undo2, GripVertical, Wrench, Package, Tag } from '@lucide/svelte';
   import Empty from '../ui/Empty.svelte';
   import PasstHier from '../ui/PasstHier.svelte';
   import { toolsOfTrip } from '../passthier.js';
@@ -621,6 +621,8 @@
           <h2>{t('Packing list')}</h2>
           <div class="list-toolbar">
             <label class="group-control"><select aria-label={t('Group packing list')} bind:value={grouping} onchange={(e) => keepChoice({ view: e.currentTarget.value })} data-pack-view><option value="steps">{t('Steps')}</option><option value="bags">{t('By bags')}</option><option value="category">{t('By category')}</option></select><ChevronDown size={16} aria-hidden="true" /></label>
+            <!-- «Packliste per Foto verbessern» F3 (Noah 29.12.2026): the photo tool is visible where the list is, as long as something is still open -->
+            {#if !fixed && trip.entries.some((e) => !e.packed)}<a class="tp-link photo-chip" href={`#/me/tools/packphoto?trip=${encodeURIComponent(trip.id)}`} data-pack-photo-chip><Camera size={20} aria-hidden="true" />{t('Tick off by photo')}</a>{/if}
             {#if !fixed}<button class="tp-link add-mat" onclick={() => show('add')} data-add-mat><Plus size={20} aria-hidden="true" />{t('Add material')}</button>{/if}
             <!-- v0.27.0 (Noah 1a): Undo is announced when it appears (a live region). -->
             <span class="undo-live" role="status" aria-live="polite">{#if canUndo}<button class="tp-link undo" onclick={actions.undo}><Undo2 size={20} aria-hidden="true" />{t('Undo')}</button>{/if}</span>

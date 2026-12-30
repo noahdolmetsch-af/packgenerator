@@ -10,7 +10,7 @@
  */
 import { thinLine, fetchOverpass, overpassUrls, lineHash } from '../route/pois.js';
 import { pointAtKm, lineKm } from '../spur/kmmarks.js';
-import { waysOf, nearestWay, surfaceClass, surfaceLetter } from './osmtour.js';
+import { waysOf, nearestWay, surfaceClass, surfaceLetter, groundParts } from './osmtour.js';
 
 export const TECHNIK_AROUND_M = 30;
 export const TECHNIK_STEP_KM = 0.1;
@@ -118,8 +118,7 @@ export function technikOf(json, line) {
   const carry = (str.match(/c+/g) ?? []).length;
   const carryM = Math.round((str.match(/c/g) ?? []).length * TECHNIK_STEP_KM * 1000);
   // the ground of the same cuts (s single trail, u gravel or path, p asphalt, - no way found): the shares count the cuts with a way (for a route that is not in the data set)
-  const known = ground.replace(/-/g, '').length;
-  const part = (c) => (known ? Math.round((100 * ground.split(c).length - 100) / known) : 0);
+  const gp = groundParts(ground);
   // the surface as the ways name it (v 2): the shares of the cuts where it is entered, and how much of the route that is
   const surfKnown = surf.replace(/-/g, '').length;
   const surfShares = {};
@@ -131,7 +130,7 @@ export function technikOf(json, line) {
   for (const c of ['r', 'w', 'l', 'q', 'v']) trafficShares[c] = trafficKnown ? Math.round((100 * (traffic.split(c).length - 1)) / trafficKnown) : 0;
   const trafficEntered = traffic.length ? Math.round((100 * trafficKnown) / traffic.length) : 0;
   const busyMax = runsKm(traffic, 'v').reduce((m, r) => (!m || r.toKm - r.fromKm > m.toKm - m.fromKm ? r : m), null);
-  return { v: 3, traffic, trafficShares, trafficEntered, busyMax, str, n: str.length, shares, entered: 100 - shares['-'], carry, carryM, scaleMax, upMax, surfShares, surfEntered, ground, single: part('s'), unpaved: part('u'), paved: part('p') };
+  return { v: 3, traffic, trafficShares, trafficEntered, busyMax, str, n: str.length, shares, entered: 100 - shares['-'], carry, carryM, scaleMax, upMax, surfShares, surfEntered, ground, single: gp.single, unpaved: gp.unpaved, paved: gp.paved };
 }
 
 /** The places to carry as stretches in km: [{ fromKm, toKm }] (one per run of «c» in the letters, 100 m per letter). */

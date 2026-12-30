@@ -59,7 +59,7 @@ export default {
   'Morning check: nothing open': 'Wi gaht\'s? am Morgen: nichts offen',
   'Evening check: nothing open': 'Wi gaht\'s? am Abend: nichts offen',
   'See|check': 'Ansehen',
-  'Active today': 'Heute abhaken',
+  'Active today': 'Schon lange nicht und Sterne',
   '{n} done today|acts': '{n} heute abgehakt',
   'Add your activities in Aktiv, then you tick them off here in one tap.': 'Lege deine Aktivitäten unter «Heute abhaken» an, dann hakst du sie hier mit einem Tipp ab.',
   'All {n} in Aktiv': 'Alle {n} in «Heute abhaken»',

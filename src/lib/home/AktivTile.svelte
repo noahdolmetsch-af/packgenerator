@@ -49,7 +49,7 @@
 <section class="ak surf {size}" class:compact aria-labelledby={compact ? 'ak-hc' : 'ak-h'} data-section={compact ? 'aktiv-mini' : 'aktiv'}>
   <div class="hd">
     <span class="ico" aria-hidden="true"><Activity size={16} /></span>
-    <h2 id={compact ? 'ak-hc' : 'ak-h'}>{t('Active|place')}</h2>
+    <h2 id={compact ? 'ak-hc' : 'ak-h'}>{t('Watching today')}</h2>
     <span class="sd">{t('today · observation only')}</span>
     <a class="go" href="#/flow" aria-hidden="true" tabindex="-1" title={t('Open')}><ChevronRight size={16} strokeWidth={2.5} /></a>
   </div>

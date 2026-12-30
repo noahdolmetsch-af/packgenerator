@@ -39,7 +39,7 @@ export default {
   // Wegweiser: Me › Tools (mini tools; card starts folded there)
   'f.mapmeasure': 'Measure along the road, not as the crow flies: three extra points on the hairpins make 20 km into the honest 26.',
   'f.barcode': 'Scan new gear at home right after buying, while the box is still there: on the trail the code is in the bin.',
-  'f.packphoto': 'Lay things out on a plain floor with a little space between them; a cluttered bed hides the socks the app is looking for.',
+  'f.packphoto': 'Lay things out side by side on a plain floor with a little space between them and take one photo from above; a cluttered bed hides the socks the app is looking for. The app finds what it knows, you confirm each row.',
   'f.money': 'Open it once with internet before the border: the rate stays on the phone and works in the valley without signal.',
   'f.light': 'The magnifier is made for the tiny print on tyres and spokes: pressure range and size are always too small to read.',
   'f.zones': 'Add the places of the people you call from the road, then you never wake anyone at home at 6 in the morning.',

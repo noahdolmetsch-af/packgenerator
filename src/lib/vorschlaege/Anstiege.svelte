@@ -84,7 +84,8 @@
   .chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .row { display: flex; gap: var(--sp-3); width: 100%; min-height: var(--tap); padding: var(--sp-2) var(--sp-3); text-align: left; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
   .row.on { border-color: var(--accent); }
-  .tick { flex: 0 0 6px; border-radius: var(--radius); }
+  /* Noah 29.12.2026 (Impeccable): a round dot of the steepness colour instead of a bar down the side of the row */
+  .tick { flex: 0 0 10px; width: 10px; height: 10px; margin-top: 6px; align-self: flex-start; border-radius: 50%; }
   .main { display: grid; gap: 2px; min-width: 0; }
   .sub { color: var(--ink-2); font-size: var(--fs-small); }
   .more { justify-self: start; min-height: var(--tap); padding: 0 var(--sp-3); border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }

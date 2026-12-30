@@ -29,7 +29,7 @@ const shot = async (page, info, name) => {
   await page.screenshot({ path: `${process.env.SHOTS}/${name}-${info.project.name === 'phone' ? 390 : 1440}.png` });
 };
 
-test('the start sits on top, the challenge offer under the durations, «Starten» opens the window with the idea', async ({ page, context }, info) => {
+test('the start sits on top, the challenge offer under the look back, «Starten» opens the window with the idea', async ({ page, context }, info) => {
   const errors = await open(page, context);
   const start = await page.locator('[data-start]').boundingBox();
   const chip = await page.locator('[data-dur="20"]').boundingBox();
@@ -37,10 +37,11 @@ test('the start sits on top, the challenge offer under the durations, «Starten�
   await expect(offer).toBeVisible();
   await expect(offer).toContainText(T('Challenge: {name}', { name: T('30 days of meditation') }));
   const o = await offer.boundingBox();
-  const dial = await page.locator('.tcard .dial').boundingBox();
+  const review = await page.locator('#m-review').boundingBox();
   expect(start.y, 'start above the durations').toBeLessThan(chip.y);
-  expect(chip.y, 'durations above the challenge').toBeLessThan(o.y);
-  expect(o.y, 'challenge above the clock').toBeLessThan(dial.y);
+  // Impeccable Meditation 29.12.2026 (F6): the challenge is no longer inside the timer card, it stands under the look back
+  expect(review.y, 'look back above the challenge').toBeLessThan(o.y);
+  await expect(page.locator('.tcard [data-med-challenge]')).toHaveCount(0);
   await shot(page, info, 'meditation-angebot');
   const btn = page.locator('[data-med-challenge-start]');
   await (info.project.name === 'phone' ? btn.tap() : btn.click());

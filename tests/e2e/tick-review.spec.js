@@ -92,6 +92,13 @@ test('Auswerten › Antworten ausgewertet: the same cards for a check question w
     const day = addDays(TODAY, -i);
     abAnswers.push({ id: `test_ak_${day}`, qid: 'erholung.akku', area: 'erholung', day, at: `${day}T08:10`, slot: `${day}T08:00`, kind: 'scale', value: 4 + (i % 5), note: null, src: 'hand' });
   }
+  // coffees (a number with a unit) and one answer of the air question 50 days back (nothing in the last 4 weeks)
+  for (const i of [9, 6, 2]) {
+    const day = addDays(TODAY, -i);
+    abAnswers.push({ id: `test_kaffee_${day}`, qid: 'erholung.kaffee', area: 'erholung', day, at: `${day}T12:10`, slot: `${day}T12:00`, kind: 'number', value: 2 + (i % 3), note: null, unit: 'cups', src: 'hand' });
+  }
+  const far = addDays(TODAY, -50);
+  abAnswers.push({ id: `test_luft_${far}`, qid: 'natur.luft', area: 'natur', day: far, at: `${far}T12:10`, slot: `${far}T12:00`, kind: 'scale', value: 6, note: null, src: 'hand' });
   await put(page, { ...aktivRows(), abAnswers });
   await page.goto('./#/flow/auswertung?what=answers');
   await page.reload();
@@ -107,7 +114,7 @@ test('Auswerten › Antworten ausgewertet: the same cards for a check question w
   await expect(sec.locator('[data-ana="anhalves"] [data-halves-sentence]')).toContainText(T('In the second half your answer was'));
   // «Diagramme überall verbessern» (Noah 23.11.2026 «ja»): Verlauf and Wochentage are touch charts with the axis 0 to 10, a sentence, a sheet and «Als Tabelle»
   const line = sec.locator('[data-ana="anline"]');
-  await expect(line.locator('[data-chart-sentences]')).toContainText(/^Jetzt /);
+  await expect(line.locator('[data-chart-sentences]')).toContainText(/^Zuletzt Ø /);
   await expect(line.locator('[data-readout]')).toContainText(T('Ø of 7 days'));
   await expect(line.locator('[data-yticks]')).toContainText('10');
   await line.locator('[data-plot]').click({ position: { x: 20, y: 40 } });
@@ -120,6 +127,24 @@ test('Auswerten › Antworten ausgewertet: the same cards for a check question w
   await days.locator('[data-plot]').click({ position: { x: 20, y: 40 } });
   await expect(page.locator('[data-andays-sheet]')).toBeVisible();
   await page.getByRole('button', { name: T('Close') }).click();
+  // the question stands over the tiles and on every card, the list says how many answers each question has in the period
+  await expect(vals.locator('[data-q-name]')).toHaveText(/Akku/);
+  await expect(sec.locator('[data-ana="anmonths"] [data-ana-q]')).toContainText('Akku');
+  await expect(page.locator('[data-tk-q] option').first()).toHaveText(/^\d+ · /);
+  // a unit is a German word: cups → Tassen
+  await page.locator('[data-tk-q]').selectOption('erholung.kaffee');
+  await expect(vals.locator('[data-val="mean"] b')).toContainText('Tassen');
+  await expect(vals.locator('[data-val="mean"] b')).not.toContainText('cups');
+  // a question without an answer in the period: a sentence with the next longer period and a button, no row of dashes
+  await page.locator('[data-tk-q]').selectOption('natur.luft');
+  await page.locator('[data-spanne]').getByText(T('4 weeks|spanne'), { exact: true }).click();
+  const empty = page.locator('[data-empty-period]');
+  await expect(empty).toBeVisible();
+  await expect(empty.locator('[data-val]')).toHaveCount(0);
+  await empty.getByRole('button', { name: new RegExp(T('3 months|spanne')) }).click();
+  await expect(page.locator('[data-section="values"] [data-val="n"] b')).toHaveText('1');
+  // one answer is no course: a sentence instead of a chart
+  await expect(sec.locator('[data-anline-few]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/answer-review-${info.project.name === 'phone' ? 390 : 1440}.png`, fullPage: true });
   expect(errors).toEqual([]);

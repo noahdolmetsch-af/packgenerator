@@ -11,6 +11,7 @@
   import { Play, Pause, Square, FileAudio } from '@lucide/svelte';
   import { liveQuery } from 'dexie';
   import RenameSheet from '../ui/RenameSheet.svelte';
+  import ItemMenu from '../ui/ItemMenu.svelte';
   import { offerRename, offerDone, UNDO_MS } from '../ui/rename.svelte.js';
   import { db } from '../db.js';
   import { putSetting } from '../flowdb.js';
@@ -22,7 +23,8 @@
   import { own, startOwn, pauseOwn, resumeOwn, stopOwn } from './ownaudio.svelte.js';
   import { t } from '../i18n.svelte.js';
 
-  let { data, actId = 'meditation', minutes = 20 } = $props();
+  // flat: a part of the card «Klang und Audio» (Meditation page), no card of its own
+  let { flat = false, data, actId = 'meditation', minutes = 20 } = $props();
 
   const setQ = liveQuery(() => db.settings.get(AUDIO_KEY));
   const store = $derived(audiosOf($setQ?.value));
@@ -128,19 +130,19 @@
   const sessionRuns = $derived(!!clockState.tm);
 </script>
 
-<section class="surf pad au" class:slim={!store.items.length} aria-labelledby="m-au" data-audio-card>
+<section class="{flat ? 'flat' : 'surf pad'} au" class:slim={!store.items.length} aria-labelledby="m-au" data-audio-card>
   <input bind:this={input} type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" hidden onchange={onFile} data-audio-file />
   {#if !store.items.length}
     <!-- empty: one short row that says why and what to do (Fertig-Regel 4) -->
     <div class="srow">
       <div class="st">
-        <h2 id="m-au" class="h2">{t('Own audios')}</h2>
+        <svelte:element this={flat ? 'h3' : 'h2'} id="m-au" class="h2">{t('Own audios')}</svelte:element>
         <p class="hint" data-empty>{t('No own audio yet. A file from your phone plays here, also offline.')}</p>
       </div>
       <button type="button" class="btn" onclick={() => choose()} data-audio-first>{t('+ Audio')}</button>
     </div>
   {:else}
-    <div class="hl"><h2 id="m-au" class="h2">{t('Own audios')}</h2></div>
+    <div class="hl"><svelte:element this={flat ? 'h3' : 'h2'} id="m-au" class="h2">{t('Own audios')}</svelte:element>{#if cur}<ItemMenu name={cur.title} verbs={{ rename: () => (renaming = true), remove }} />{/if}</div>
     <div class="chips" role="group" aria-label={t('Your audios')}>
       {#each store.items as x (x.id)}
         <button type="button" class="chip" class:on={x.id === store.cur} aria-pressed={x.id === store.cur} onclick={() => pick(x.id)} data-audio={x.id}>{x.title}</button>
@@ -155,7 +157,7 @@
           <button type="button" class="btn hi" onclick={() => choose(cur.id)} data-audio-refile><FileAudio size={16} aria-hidden="true" />{t('Choose the file again')}</button>
         </div>
       {:else}
-        <button type="button" class="btn hi go" disabled={file !== 'ready' || sessionRuns} onclick={() => startWith(minutes)} data-audio-start>
+        <button type="button" class="btn go" disabled={file !== 'ready' || sessionRuns} onclick={() => startWith(minutes)} data-audio-start>
           <Play size={24} aria-hidden="true" />{t('Start with audio · {n} min', { n: minutes })}
         </button>
         <div class="two">
@@ -173,10 +175,6 @@
       {/if}
       <p class="hint" data-audio-note>{t('The file stays on this phone and plays offline; it is not in the backup. With the screen locked it should go on, and the lock screen shows Pause. When the file is over, it is quiet until the end gong.')}</p>
       <p class="hint" data-audio-size>{t('Takes {size} on this device.', { size: sizeText(cur.size) })}</p>
-      <p class="manage">
-        <button type="button" class="lk" onclick={() => (renaming = true)} data-audio-rename>{t('Rename')}</button>
-        <button type="button" class="lk" onclick={remove} data-audio-remove>{t('Remove')}</button>
-      </p>
     {/if}
     {#if much}<p class="hint warn" data-audio-much>{t('Your audios take {size} together. That is a lot for a phone; remove the ones you do not need.', { size: sizeText(totalBytes($setQ?.value)) })}</p>{/if}
   {/if}
@@ -197,9 +195,14 @@
     gap: 8px;
     margin-bottom: 10px;
   }
-  .slim {
+  .slim:not(.flat) {
     padding-top: 10px;
     padding-bottom: 10px;
+  }
+  /* «+ Audio» stays one line (Impeccable Meditation 29.12.2026, F9) */
+  .srow .btn {
+    flex: none;
+    white-space: nowrap;
   }
   .srow {
     display: flex;
@@ -299,11 +302,8 @@
     margin-top: 10px;
   }
   .two .btn {
-    flex: 1 1 150px;
-  }
-  .manage {
-    display: flex;
-    gap: 14px;
-    margin: 6px 0 0;
+    flex: 1 1 0;
+    padding-inline: 10px;
+    white-space: nowrap;
   }
 </style>
