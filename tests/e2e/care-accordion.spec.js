@@ -119,9 +119,9 @@ test('accordion: one bike open, the others one row; last work per part with me /
   await expect(tyre.getByRole('group', { name: 'Vorne: Schlauch oder tubeless' }).getByRole('button', { name: 'Tubeless' })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(tyre).toBeHidden();
-  // Folded: the 1000 km check, the log.
+  // Folded: the 1000 km check. The log is part of the «Verlauf» since 29.12.2026 (Noah «4a»), no fold of its own.
   await expect(spark.locator('summary').filter({ hasText: '1’000-km-Check' })).toBeVisible();
-  await expect(spark.locator('summary').filter({ hasText: 'Logbuch' })).toBeVisible();
+  await expect(spark.locator('summary').filter({ hasText: 'Logbuch' })).toHaveCount(0);
   // For the bike shop and the year: one folded row "Velomech & 2026".
   // v0.117.0 «Knöpfe neu» (N4, changed on purpose): «Werkstattauftrag senden» is «Senden» with its explanation.
   await expect(spark.getByRole('button', { name: 'Senden', exact: true })).toHaveCount(0);
@@ -251,7 +251,7 @@ test('no sideways scroll at 320 and 390 px with a bike open', async ({ page, con
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`./#/bikes?tab=care&bike=${SPARK}`);
     await expect(page.locator(`#care-${SPARK} button.prow`).first()).toBeVisible();
-    await page.locator(`#care-${SPARK} summary`).filter({ hasText: 'Logbuch' }).click();
+    if (await page.locator('[data-verlauf-open]').count()) await page.locator('[data-verlauf-open]').click(); // the log is part of the Verlauf (Noah «4a» 29.12.2026)
     await page.locator(`#care-${SPARK} summary`).filter({ hasText: 'Check' }).click();
     await page.locator('details.block summary').first().click();
     await noSideways(page);
