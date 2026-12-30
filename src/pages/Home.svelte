@@ -1,4 +1,5 @@
 <script>
+  import { shortPlace } from '../lib/wetter/ort.js';
   import { backupRows } from '../lib/home/backuprows.js';
   import Bausteine from '../lib/home/heute/Bausteine.svelte';
   import Gruss from '../lib/home/heute/Gruss.svelte';
@@ -307,7 +308,7 @@
   const skiOwnsTour = $derived(loaded && !!bildTrip && skiTourToday(trips, today)?.id === bildTrip.id);
   const bild = $derived(bildTrip && !skiOwnsTour ? bildOf(bildTrip, today) : null);
   const shortDate = $derived(now.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }));
-  const dateLine = $derived([now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }), place?.name?.split(',')[0]].filter(Boolean).join(' · '));
+  const dateLine = $derived([now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }), shortPlace(place?.name)].filter(Boolean).join(' · '));
 
   // The suggestion of the day: a ride when today stays dry, on the bike of the last ride or the best
   // ready one; "Other bike" goes round the bikes.
@@ -349,7 +350,7 @@
       const trip = await quickStart(db, { trips: allTrips.map((x) => ({ ...x })), bikes: raw, items: items.map((x) => ({ ...x })), forecast, bikeId: suggestion?.bike?.id ?? suggestBikeId });
       if (!trip) return openNew('list'); // no bike yet: the New trip window says why
       const w = trip.wx?.min != null && trip.wx?.max != null ? `${trip.wx.min}–${trip.wx.max} °C ${t(RAIN[trip.wx.rain ?? 'none'])}` : t('no weather|quick');
-      const weather = w && trip.wxFrom === 'forecast' && place?.name ? t('{weather} (forecast {place})', { weather: w, place: place.name.split(',')[0] }) : w;
+      const weather = w && trip.wxFrom === 'forecast' && place?.name ? t('{weather} (forecast {place})', { weather: w, place: shortPlace(place.name) }) : w;
       made = { id: trip.id, title: trip.title, line: t('Today · {h} h · {weather} · listed under Trips › Planned', { h: hrs(trip.hours), weather }) };
     } finally {
       quickBusy = false;
