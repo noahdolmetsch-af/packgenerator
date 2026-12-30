@@ -155,7 +155,16 @@ test('Learned in earlier races: the learnings of past races on top', async ({ pa
   await page.goto('./#/racecheck/race-sample');
   const box = page.locator('[data-race-learnings]');
   await expect(box).toContainText(T('Learned in earlier races'));
+  // Impeccable-Test Rennen F2 (Noah «alle befunde» 29.12.2026): the learnings are one closed line, the check itself comes first
+  const fold = box.locator('[data-race-learnings-fold]');
+  await expect(fold).not.toHaveAttribute('open', '');
+  await expect(box.locator('[data-race-learning]').first()).toBeHidden();
+  const yOf = async (sel) => (await page.locator(sel).first().boundingBox()).y;
+  expect(await yOf('[data-check-sheet]')).toBeLessThan(await yOf('[data-race-links]'));
+  expect(await yOf('[data-check-sheet]')).toBeLessThan(await yOf('[data-race-nonstop]'));
+  await fold.locator('summary').click();
   await expect(box.locator('[data-race-learning]')).toHaveCount(2);
+  await expect(box.locator('[data-race-learning]').first()).toBeVisible();
   await expect(box.locator('[data-race-learning="test_data_gtp_l1"]')).toContainText('Look at the shop hours at noon');
   await expect(box).not.toContainText('Not about races');
   await noSideways(page);
