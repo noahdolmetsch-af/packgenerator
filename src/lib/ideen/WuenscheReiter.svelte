@@ -21,8 +21,8 @@
 </script>
 
 <nav class="wu-filter" aria-label={t('Show|wuensche')} data-wuensche-filter={active || 'all'}>
-  <a href={IDEEN_HASH} aria-current={!active ? 'page' : undefined} data-zeige="">{t('All|wuensche')}{#if total != null} <span class="num">{total}</span>{/if}</a>
-  {#each TABS as w (w.key)}<a href={ideenHref(w.key)} aria-current={active === w.key ? 'page' : undefined} data-zeige={w.key}>{t(w.title)}{#if data} <span class="num">{data[w.key].n}</span>{/if}</a>{/each}
+  <a href={IDEEN_HASH} aria-current={!active ? 'page' : undefined} data-zeige="">{t('All|wuensche')}{#if total != null}{' '}<span class="num">{total}</span>{/if}</a>
+  {#each TABS as w (w.key)}<a href={ideenHref(w.key)} aria-current={active === w.key ? 'page' : undefined} data-zeige={w.key}>{t(w.title)}{#if data}{' '}<span class="num">{data[w.key].n}</span>{/if}</a>{/each}
 </nav>
 
 <style>
