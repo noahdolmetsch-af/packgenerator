@@ -17,12 +17,13 @@
   import PasstHier from '../lib/ui/PasstHier.svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../lib/db.js';
-  import { wardrobe, USES, LAYERS, ZONES, layerKey, zoneGroup, tempRange, tempKey, tempKits, CLOTHING_OFFSET, WEAR_RULE, wearRule, wardrobeGaps, gapWish, offsetLine, resetOffset, kitFromOutfit, rangeAround, barStyle } from '../lib/wardrobe.js';
+  import { wardrobe, USES, SKI_USE, onionCheck, isClothing, LAYERS, ZONES, layerKey, zoneGroup, tempRange, tempKey, tempKits, CLOTHING_OFFSET, WEAR_RULE, wearRule, wardrobeGaps, gapWish, offsetLine, resetOffset, kitFromOutfit, rangeAround, barStyle } from '../lib/wardrobe.js';
   import { SETS_KEY, allSets } from '../lib/sets.js';
   import { tick, untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { flip as flipMove } from '../lib/ui/flip.js';
   import { HOME_PLACE, HOME_FORECAST } from '../lib/know.js';
+  import { domainOf } from '../lib/domains.js';
   import { todayOutfit } from '../lib/home/outfit.js';
   import { formatWeight, itemWeight, isInventory } from '../lib/gear.js';
   import { t, tn, nameOf, locale, dateOf, num } from '../lib/i18n.svelte.js';
@@ -61,9 +62,14 @@
       return 'velo';
     }
   };
-  let use = $state(read());
+  // Impeccable Kleider 29.12.2026 (F1): the wardrobe of a ski tour starts on «Ski» (its clothes), not on cycling. «Ski» is never remembered.
+  let storedUse = $state(read());
+  let pickedUse = $state(null);
+  const use = $derived(pickedUse ?? (skiTrip ? 'ski' : storedUse));
   function setUse(v) {
-    use = v;
+    pickedUse = v;
+    if (v === 'ski') return;
+    storedUse = v;
     try {
       localStorage.setItem(KEY, v);
     } catch {
@@ -113,11 +119,24 @@
     return () => window.removeEventListener('hashchange', on);
   });
   const trip = $derived(tripId ? ($tripsQ ?? []).find((x) => x.id === tripId) ?? null : null);
+  const skiTrip = $derived(!!trip && domainOf(trip) === 'ski');
+  const useList = $derived(skiTrip || use === 'ski' ? [SKI_USE, ...USES] : USES);
   const tripR = $derived(trip ? tripRange(trip) : null);
   let fitMode = $state('fits');
   let rainPick = $state(null); // null: as the trip says
   const rainSel = $derived(rainPick ?? (trip ? tripRain(trip) : 'dry'));
   const onTripIds = $derived(new Set((trip?.entries ?? []).map((e) => e.itemId)));
+  // «Auf dieser Tour» (Impeccable Kleider 29.12.2026 F2): what the tour already has from the wardrobe and whether the onion covers it
+  const tripClothes = $derived(trip ? items.filter((i) => onTripIds.has(i.id) && isClothing(i)) : []);
+  const tripOnion = $derived(trip && !trip.skipped ? onionCheck(trip, items, Number($offsetQ?.value) || 0) : null);
+  const onionGaps = $derived((tripOnion?.rows ?? []).filter((r) => !r.ok));
+  function showGap(key) {
+    if (['base', 'mid', 'outer'].includes(key)) (fLayer = key), (fZone = null);
+    else (fZone = key), (fLayer = null);
+    tick().then(() => document.querySelector('.cols')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+  // a ski tour has no °C, but its snow data has the freezing level of the day
+  const freezeM = $derived(trip?.snow?.days?.find((d) => d.date === trip.startDate)?.freezeM ?? null);
   const RAIN_OPTS = [
     { key: 'dry', name: 'Dry|weather' },
     { key: 'wet', name: 'Rain' },
@@ -125,7 +144,7 @@
   ];
   const offset = $derived(Number($offsetQ?.value) || 0);
   // v0.45.0 (decision 2): the gaps are about riding, so not under Alltag.
-  const gaps = $derived(use === 'everyday' ? [] : wardrobeGaps(items, { offset }));
+  const gaps = $derived(use === 'everyday' || use === 'ski' ? [] : wardrobeGaps(items, { offset }));
   const w = $derived(wardrobe(items, use, { gaps }));
   const LAYER_COLOR = { base: 'var(--l1)', mid: 'var(--l2)', outer: 'var(--l3)', accessory: 'var(--l4)' };
   const layerParts = $derived(w.layers.map((l) => ({ key: l.key, label: t(LAYERS.find((x) => x.key === l.key).name), g: l.g || 0, color: LAYER_COLOR[l.key] })));
@@ -150,7 +169,10 @@
   const SHOWN = 5; // v0.47.0 (Noah 3b): a compact list, five rows before "more"
   // v0.47.0 (Noah 3b): one row's own layer and zone buttons ("Other …"), else only the suggestion chip.
   let otherOpen = $state(null);
-  const shown = $derived(showAll ? w.unsorted : w.unsorted.slice(0, SHOWN));
+  // Impeccable Kleider 29.12.2026 (F9): the second piece of a pair that «Tidy up» merges is not sorted twice
+  const twiceLater = $derived(new Set(duplicateGroups(items).flatMap((g) => g.items.slice(1).map((i) => i.id))));
+  const sortList = $derived(w.unsorted.filter((u) => !twiceLater.has(u.item.id)));
+  const shown = $derived(showAll ? sortList : sortList.slice(0, SHOWN));
 
   // The last change, for "Undo" (a classification is never lost). v0.43.0: one snapshot (bulk.js),
   // the same for one piece and for many.
@@ -327,8 +349,9 @@
   let adding = $state(null);
   function startAdd() {
     const everyday = use === 'everyday';
+    const ski = use === 'ski';
     const zone = fZone ? ZONES.find((z) => z.key === fZone)?.set : null;
-    adding = { category: everyday ? 'offbike' : 'onbike', domains: everyday ? ['everyday'] : ['bikepacking'], ...(fLayer ? { layer: fLayer } : {}), ...(zone ? { zone } : {}) };
+    adding = { category: everyday ? 'offbike' : ski ? 'rain' : 'onbike', domains: everyday ? ['everyday'] : ski ? ['ski'] : ['bikepacking'], ...(fLayer ? { layer: fLayer } : {}), ...(zone ? { zone } : {}) };
   }
   // A piece without layer and zone waits under «To sort» (the page guesses from the name); the note says where it is.
   function addedNote(made) {
@@ -345,7 +368,7 @@
   let fZone = $state(null);
   const flipLayer = (k) => (fLayer = fLayer === k ? null : k);
   const flipZone = (k) => (fZone = fZone === k ? null : k);
-  const useN = $derived(Object.fromEntries(USES.map((u) => [u.key, u.key === use ? w.n : wardrobe(items, u.key).n])));
+  const useN = $derived(Object.fromEntries(useList.map((u) => [u.key, u.key === use ? w.n : wardrobe(items, u.key).n])));
   const zoneN = $derived(Object.fromEntries(ZONES.map((z) => [z.key, w.layers.reduce((s, l) => s + (l.zones.find((x) => x.key === z.key)?.items.length ?? 0), 0)])));
   const gapZones = $derived(new Set(gaps.filter((g) => !g.wished).map((g) => g.zone)));
   const layerOf = (key) => w.layers.find((l) => l.key === key) ?? { key, n: 0, g: 0, zones: [] };
@@ -395,7 +418,7 @@
       <Crumbs crumbs={[{ label: t('Gear|place'), href: '#/gear' }]} here={t('Wardrobe')} />
       <h1 class="title">{t('Wardrobe')}</h1>
       <!-- Impeccable runde 2 (Kleider 2): the head line follows the switch (118 for cycling, as in «Velo 118») -->
-      <p class="page-sub">{use === 'velo' ? tn(w.n, '{n} piece of clothing for cycling', '{n} pieces of clothing for cycling') : use === 'everyday' ? tn(w.n, '{n} piece of clothing for everyday', '{n} pieces of clothing for everyday') : tn(w.n, '{n} piece of clothing', '{n} pieces of clothing')} · <span class="num">{kg(w.g)}</span>{#if w.unsorted.length}{" · "}<span class="num" data-sorted-line>{t('{n} sorted ({kg}), {m} still to sort', { n: w.n - w.unsorted.length, kg: kg(w.layers.reduce((s, l) => s + (l.g || 0), 0)), m: w.unsorted.length })}</span>{/if} · {t('the onion from the inside out')}</p>
+      <p class="page-sub">{use === 'ski' ? tn(w.n, '{n} piece of clothing for ski touring', '{n} pieces of clothing for ski touring') : use === 'velo' ? tn(w.n, '{n} piece of clothing for cycling', '{n} pieces of clothing for cycling') : use === 'everyday' ? tn(w.n, '{n} piece of clothing for everyday', '{n} pieces of clothing for everyday') : tn(w.n, '{n} piece of clothing', '{n} pieces of clothing')} · <span class="num">{kg(w.g)}</span>{#if sortList.length}{" · "}<span class="num" data-sorted-line>{t('{n} sorted ({kg}), {m} still to sort', { n: w.n - w.unsorted.length, kg: kg(w.layers.reduce((s, l) => s + (l.g || 0), 0)), m: sortList.length })}</span>{/if} · {t('the onion from the inside out')}</p>
       <!-- 0.159.0 «UI-Regeln» Teil 1 (UI1 + UI8): the weight per layer as one thin bar -->
       <div class="wshare"><ShareBar label={t('Weight by layer')} parts={layerParts} fmt={kg} /></div>
       <!-- v0.45.0 (Noah, decision 8): what the debriefs taught, in words; hidden at 0. v0.47.0: a quiet chip. -->
@@ -405,7 +428,7 @@
     </div>
     <!-- v0.47.0: the one main action of the page; «Neue Kleider direkt anlegen» (Noah 18.12.2026): «Add item» beside it, on a phone in the same row -->
     <ActionRow class="hacts" data-wardrobe-actions>
-      {#if suggestion.state !== 'none'}
+      {#if suggestion.state !== 'none' && !trip}
       <button type="button" class="btn hi wear-btn" aria-controls="w-today" onclick={showToday}><Sparkles size={20} aria-hidden="true" />{suggestion.win?.tomorrow ? t('What do I wear tomorrow?') : t('What do I wear today?')}{#if suggestion.state === 'ok'}<span class="num"> · {suggestion.outfit.c}°</span>{/if}</button>
       {/if}
       <button type="button" class="btn add-btn" onclick={startAdd} data-wardrobe-add><Plus size={20} aria-hidden="true" />{t('Add item')}</button>
@@ -421,7 +444,9 @@
     <section class="tband" aria-labelledby="tband-h">
       <p class="tk">{t('For your trip')}</p>
       <h2 class="tt" id="tband-h">{trip.title}</h2>
-      <p class="tf num">{[trip.startDate ? dateOf(trip.startDate) : null, tripR ? `${tripR.min}–${tripR.max} °C` : t('No weather set'), trip.hours ? t('{n} h', { n: num(trip.hours) }) : null].filter(Boolean).join(' · ')}</p>
+      <p class="tf num">{[trip.startDate ? dateOf(trip.startDate) : null, tripR ? `${tripR.min}–${tripR.max} °C` : freezeM ? t('Freezing level {m}', { m: `${num(freezeM)} m` }) : t('No weather set'), trip.hours ? t('{n} h', { n: num(trip.hours) }) : null].filter(Boolean).join(' · ')}</p>
+      {#if trip.skipped}<p class="tskip" data-trip-skipped>{t('This trip is cancelled. Its list stays as it was.')}</p>{/if}
+      <p class="tsum" data-trip-sum><span class="num">{tripClothes.length ? tn(tripClothes.length, 'On this trip: {n} piece of clothing', 'On this trip: {n} pieces of clothing') : t('No clothing on this trip yet')}</span>{#if tripOnion}{' · '}{#if onionGaps.length}{#each onionGaps as r, k (r.key)}{#if k}{', '}{/if}<button type="button" class="tgap" data-trip-gap={r.key} onclick={() => showGap(r.key)}>{t('Gap: {where}', { where: t(r.name) })}</button>{/each}{:else}<span>{t('Onion: fits')}</span>{/if}{/if}</p>
       <div class="tsegs">
         <Seg small full={false} label={t('Rain|wardrobe trip')} value={rainSel} options={RAIN_OPTS.map((o) => ({ key: o.key, name: t(o.name) }))} onchange={(k) => (rainPick = k)} />
         <Seg small full={false} label={t('Show|wardrobe trip')} value={fitMode} options={[{ key: 'fits', name: tripR ? t('Fits {range}', { range: `${tripR.min}–${tripR.max}°` }) : t('Fits the trip'), n: w.n - hidden.size }, { key: 'all', name: t('All|wardrobe'), n: w.n }]} onchange={(k) => (fitMode = k)} />
@@ -472,7 +497,7 @@
         </section>
       {/if}
 
-      {#if suggestion.state !== 'none'}
+      {#if suggestion.state !== 'none' && !trip}
         <!-- v0.47.0: today's suggestion as the one dark card (phone: opens with the main button) -->
         <section class="today" class:open={todayOpen} id="w-today" tabindex="-1" aria-labelledby="w-today-h">
           {#if suggestion.state === 'ok'}
@@ -505,108 +530,12 @@
     </aside>
 
     <div class="wmain">
-      {#if w.unsorted.length}
-        <section class="surf sort" aria-labelledby="sort-h">
-          <button type="button" class="sort-h" aria-expanded={sortOpen} aria-controls="sort-list" onclick={() => (sortOpen = !sortOpen)}>
-            <span id="sort-h">{t('To sort')}</span><span class="pill act"><span class="r num">{w.unsorted.length}</span></span><span class="sp"></span><ChevronDown class={sortOpen ? 'chev up' : 'chev'} size={20} aria-hidden="true" />
-          </button>
-          {#if sortOpen}
-            <div id="sort-list">
-              <p class="hint">{t('A tap on the suggestion sorts the piece; "Other …" sets layer and zone yourself.')}</p>
-              <ul class="srows">
-                {#each shown as u (u.item.id)}
-                  {@const chip = chipText(u)}
-                  <li class:open={otherOpen === u.item.id} data-sort-id={u.item.id} out:slide={{ duration: MOVE }} animate:flipMove={{ duration: MOVE }}>
-                    {#if selecting}
-                      {@render pickRow(u.item)}
-                    {:else}
-                      <p class="srow">
-                        <span class="zi" style="--lc: var(--l{LN[u.guessLayer] ?? 4}); --ls: var(--l{LN[u.guessLayer] ?? 4}-soft)" aria-hidden="true">{@render zoneIcon(u.guessZone)}</span>
-                        <span class="sname"><span class="snm">{nameOf(u.item)}</span><small class="num">{weight(u.item)}{#if chip}{' · '}{t('Suggested from the name')}{/if}</small></span>
-                        {#if chip}<button type="button" class="chip" aria-label={t('Sort {name} as {where}', { name: nameOf(u.item), where: chip })} onclick={() => takeGuess(u)}><Check size={16} aria-hidden="true" />{chip}</button>{/if}
-                        <button type="button" class="other" aria-expanded={otherOpen === u.item.id} aria-label={t('Other layer or zone: {name}', { name: nameOf(u.item) })} onclick={() => (otherOpen = otherOpen === u.item.id ? null : u.item.id)}>{chip ? t('Other …|sort') : t('Sort …')}</button>
-                      </p>
-                      {#if otherOpen === u.item.id}
-                        <div class="segs">
-                          <Seg small full={false} label={t('Layer of {name}', { name: nameOf(u.item) })} value={u.layer} suggest={u.guessLayer} options={layerOpts} onchange={(k) => setLayer(u.item, k)} />
-                          <Seg small full={false} label={t('Body zone of {name}', { name: nameOf(u.item) })} value={u.zone} suggest={u.guessZone} options={zoneOpts} onchange={(k) => setZone(u.item, k)} />
-                        </div>
-                      {/if}
-                    {/if}
-                  </li>
-                {/each}
-              </ul>
-              {#if w.unsorted.length > SHOWN && !showAll}<p class="more"><button type="button" class="linkbtn" onclick={() => (showAll = true)}>{tn(w.unsorted.length - SHOWN, '{n} more to sort', '{n} more to sort')}</button></p>{/if}
-            </div>
-          {/if}
-        </section>
-      {/if}
-
-      {#if tidyCount}
-        <section class="surf tidy" aria-labelledby="tidy-h" data-tidy>
-          <button type="button" class="sort-h" aria-expanded={tidyOpen} aria-controls="tidy-list" onclick={() => (tidyOpen = !tidyOpen)}>
-            <span id="tidy-h">{t('Tidy up')}</span><span class="pill act"><span class="r num">{tidyCount}</span></span><span class="sp"></span><ChevronDown class={tidyOpen ? 'chev up' : 'chev'} size={20} aria-hidden="true" />
-          </button>
-          {#if tidyOpen}
-            <div id="tidy-list">
-              <p class="hint">{t('Suggestions only: a tap does it, «Undo» takes it back. Nothing is moved or deleted by itself.')}</p>
-              {#if rangeList.length}
-                <h3 class="tg">{tn(rangeList.length, '{n} piece without a temperature range', '{n} pieces without a temperature range')}</h3>
-                <ul class="srows" data-tidy-range>
-                  {#each tidyMore.range ? rangeList : rangeList.slice(0, TIDY_SHOWN) as r (r.item.id)}
-                    <li data-range-id={r.item.id}>
-                      <p class="srow">
-                        <span class="sname"><span class="snm">{nameOf(r.item)}</span><small class="num">{weight(r.item)}{#if r.levels.length}{' · '}{t('Suggested from the name')}{/if}</small></span>
-                        {#if r.levels.length}<button type="button" class="chip" aria-label={t('Set {name} to {where}', { name: nameOf(r.item), where: rangeText(r.levels) })} onclick={() => takeRange(r)}><Check size={16} aria-hidden="true" />{rangeText(r.levels)}</button>{/if}
-                        <a class="other" href="#/wardrobe/setup">{r.levels.length ? t('Other …|sort') : t('Set …')}</a>
-                      </p>
-                    </li>
-                  {/each}
-                </ul>
-                {#if rangeList.length > TIDY_SHOWN && !tidyMore.range}<p class="more"><button type="button" class="linkbtn" onclick={() => (tidyMore.range = true)}>{tn(rangeList.length - TIDY_SHOWN, '{n} more', '{n} more')}</button></p>{/if}
-              {/if}
-              {#if everydayList.length}
-                <h3 class="tg">{tn(everydayList.length, '{n} piece looks like everyday clothing', '{n} pieces look like everyday clothing')}</h3>
-                <ul class="srows" data-tidy-everyday>
-                  {#each tidyMore.everyday ? everydayList : everydayList.slice(0, TIDY_SHOWN) as i (i.id)}
-                    <li data-everyday-id={i.id}>
-                      <p class="srow">
-                        <span class="sname"><span class="snm">{nameOf(i)}</span><small class="num">{weight(i)}</small></span>
-                        <button type="button" class="chip" aria-label={t('Move {name} to everyday', { name: nameOf(i) })} onclick={() => toEveryday(i)}><Check size={16} aria-hidden="true" />{t('Everyday|use')}</button>
-                        <button type="button" class="other" aria-label={t('{name} stays for cycling', { name: nameOf(i) })} onclick={() => keepForBike(i)}>{t('Stays for cycling')}</button>
-                      </p>
-                    </li>
-                  {/each}
-                </ul>
-                {#if everydayList.length > TIDY_SHOWN && !tidyMore.everyday}<p class="more"><button type="button" class="linkbtn" onclick={() => (tidyMore.everyday = true)}>{tn(everydayList.length - TIDY_SHOWN, '{n} more', '{n} more')}</button></p>{/if}
-              {/if}
-              {#if twiceList.length}
-                <h3 class="tg">{tn(twiceList.length, '{n} piece twice', '{n} pieces twice')}</h3>
-                <ul class="srows" data-tidy-twice>
-                  {#each tidyMore.twice ? twiceList : twiceList.slice(0, TIDY_SHOWN) as g (g.items[0].id)}
-                    <li data-twice-id={g.items[0].id}>
-                      <p class="srow">
-                        <span class="sname"><span class="snm">{nameOf(g.items[0])} <span class="num">×{g.items.length}</span></span><small class="num">{g.items.map(weight).join(' · ')}</small></span>
-                        <button type="button" class="chip" aria-label={t('Merge the twice {name}', { name: nameOf(g.items[0]) })} onclick={() => mergeTwice(g)}><Check size={16} aria-hidden="true" />{t('Merge')}</button>
-                      </p>
-                    </li>
-                  {/each}
-                </ul>
-                {#if twiceList.length > TIDY_SHOWN && !tidyMore.twice}<p class="more"><button type="button" class="linkbtn" onclick={() => (tidyMore.twice = true)}>{tn(twiceList.length - TIDY_SHOWN, '{n} more', '{n} more')}</button></p>{/if}
-              {/if}
-            </div>
-          {/if}
-        </section>
-      {/if}
-
-      {#if !w.unsorted.length && sortedHere}
-        <!-- v0.47.0: the emptied to-do list says so once, calmly, with the next step -->
-        <p class="surf sortdone" id="sort-done" tabindex="-1" role="status"><Check size={20} aria-hidden="true" /><span>{t('Everything sorted.')}</span><button type="button" class="linkbtn" onclick={() => document.querySelector('.cols')?.scrollIntoView({ behavior: 'smooth' })}>{t('To the layers')}</button></p>
-      {/if}
+      <!-- Impeccable Kleider 29.12.2026 (F2): on the page of a trip the clothes of the trip come first, «To sort» and «Tidy up» follow the layers -->
+      {#if !trip}{@render chores()}{/if}
 
       <div class="bar">
-        <Seg label={t('Use|wardrobe')} full={false} value={use} options={USES.map((u) => ({ key: u.key, name: t(u.name), n: useN[u.key] }))} onchange={setUse} />
-        <span class="n num">{use === 'all' ? tn(w.n, '{n} piece', '{n} pieces') : t('{n} for {use}', { n: w.n, use: t(USES.find((u) => u.key === use).name) })}</span>
+        <Seg label={t('Use|wardrobe')} full={false} value={use} options={useList.map((u) => ({ key: u.key, name: t(u.name), n: useN[u.key] }))} onchange={setUse} />
+        <span class="n num">{use === 'all' ? tn(w.n, '{n} piece', '{n} pieces') : t('{n} for {use}', { n: w.n, use: t(useList.find((u) => u.key === use).name) })}</span>
         {#if w.n}
           {#if selecting}<button type="button" class="btn sm" disabled={chosen.length === w.all.length} onclick={() => w.all.forEach((i) => picked.add(i.id))}>{t('Select all')}</button>{/if}
           <button type="button" class="btn sm" aria-pressed={selecting} onclick={() => setSelecting(!selecting)}>{selecting ? t('Done') : t('Select')}</button>
@@ -707,6 +636,8 @@
         {/each}
       </div>
 
+      {#if trip}{@render chores()}{/if}
+
       {#if w.wishes.length}
         <!-- Kleider «heute» (Noah 23.11.2026): wishes stand apart; they do not count in the onion, the weights or the suggestion -->
         <section class="surf wishes" aria-labelledby="wish-h" data-wishes>
@@ -736,6 +667,107 @@
   <TipLine page="wardrobe" name={t('Wardrobe')} />
   <PageMore page="wardrobe" name={t('Wardrobe')} />
 </div>
+
+{#snippet chores()}
+      {#if sortList.length}
+        <section class="surf sort" class:ontrip={!!trip} aria-labelledby="sort-h">
+          <button type="button" class="sort-h" aria-expanded={sortOpen} aria-controls="sort-list" onclick={() => (sortOpen = !sortOpen)}>
+            <span id="sort-h">{t('To sort')}</span><span class="pill act"><span class="r num">{sortList.length}</span></span><span class="sp"></span><ChevronDown class={sortOpen ? 'chev up' : 'chev'} size={20} aria-hidden="true" />
+          </button>
+          {#if sortOpen}
+            <div id="sort-list">
+              <p class="hint">{t('A tap on the suggestion sorts the piece; "Other …" sets layer and zone yourself.')}</p>
+              <ul class="srows">
+                {#each shown as u (u.item.id)}
+                  {@const chip = chipText(u)}
+                  <li class:open={otherOpen === u.item.id} data-sort-id={u.item.id} out:slide={{ duration: MOVE }} animate:flipMove={{ duration: MOVE }}>
+                    {#if selecting}
+                      {@render pickRow(u.item)}
+                    {:else}
+                      <p class="srow">
+                        <span class="zi" style="--lc: var(--l{LN[u.guessLayer] ?? 4}); --ls: var(--l{LN[u.guessLayer] ?? 4}-soft)" aria-hidden="true">{@render zoneIcon(u.guessZone)}</span>
+                        <span class="sname"><span class="snm">{nameOf(u.item)}</span><small class="num">{weight(u.item)}{#if chip}{' · '}{t('Suggested from the name')}{/if}</small></span>
+                        {#if chip}<button type="button" class="chip" aria-label={t('Sort {name} as {where}', { name: nameOf(u.item), where: chip })} onclick={() => takeGuess(u)}><Check size={16} aria-hidden="true" />{chip}</button>{/if}
+                        <button type="button" class="other" aria-expanded={otherOpen === u.item.id} aria-label={t('Other layer or zone: {name}', { name: nameOf(u.item) })} onclick={() => (otherOpen = otherOpen === u.item.id ? null : u.item.id)}>{chip ? t('Other …|sort') : t('Sort …')}</button>
+                      </p>
+                      {#if otherOpen === u.item.id}
+                        <div class="segs">
+                          <Seg small full={false} label={t('Layer of {name}', { name: nameOf(u.item) })} value={u.layer} suggest={u.guessLayer} options={layerOpts} onchange={(k) => setLayer(u.item, k)} />
+                          <Seg small full={false} label={t('Body zone of {name}', { name: nameOf(u.item) })} value={u.zone} suggest={u.guessZone} options={zoneOpts} onchange={(k) => setZone(u.item, k)} />
+                        </div>
+                      {/if}
+                    {/if}
+                  </li>
+                {/each}
+              </ul>
+              {#if sortList.length > SHOWN && !showAll}<p class="more"><button type="button" class="linkbtn" onclick={() => (showAll = true)}>{tn(sortList.length - SHOWN, '{n} more to sort', '{n} more to sort')}</button></p>{/if}
+            </div>
+          {/if}
+        </section>
+      {/if}
+
+      {#if tidyCount}
+        <section class="surf tidy" class:ontrip={!!trip} aria-labelledby="tidy-h" data-tidy>
+          <button type="button" class="sort-h" aria-expanded={tidyOpen} aria-controls="tidy-list" onclick={() => (tidyOpen = !tidyOpen)}>
+            <span id="tidy-h">{t('Tidy up')}</span><span class="pill act"><span class="r num">{tidyCount}</span></span><span class="sp"></span><ChevronDown class={tidyOpen ? 'chev up' : 'chev'} size={20} aria-hidden="true" />
+          </button>
+          {#if tidyOpen}
+            <div id="tidy-list">
+              <p class="hint">{t('Suggestions only: a tap does it, «Undo» takes it back. Nothing is moved or deleted by itself.')}</p>
+              {#if rangeList.length}
+                <h3 class="tg">{tn(rangeList.length, '{n} piece without a temperature range', '{n} pieces without a temperature range')}</h3>
+                <ul class="srows" data-tidy-range>
+                  {#each tidyMore.range ? rangeList : rangeList.slice(0, TIDY_SHOWN) as r (r.item.id)}
+                    <li data-range-id={r.item.id}>
+                      <p class="srow">
+                        <span class="sname"><span class="snm">{nameOf(r.item)}</span><small class="num">{weight(r.item)}{#if r.levels.length}{' · '}{t('Suggested from the name')}{/if}</small></span>
+                        {#if r.levels.length}<button type="button" class="chip" aria-label={t('Set {name} to {where}', { name: nameOf(r.item), where: rangeText(r.levels) })} onclick={() => takeRange(r)}><Check size={16} aria-hidden="true" />{rangeText(r.levels)}</button>{/if}
+                        <a class="other" href="#/wardrobe/setup">{r.levels.length ? t('Other …|sort') : t('Set …')}</a>
+                      </p>
+                    </li>
+                  {/each}
+                </ul>
+                {#if rangeList.length > TIDY_SHOWN && !tidyMore.range}<p class="more"><button type="button" class="linkbtn" onclick={() => (tidyMore.range = true)}>{tn(rangeList.length - TIDY_SHOWN, '{n} more', '{n} more')}</button></p>{/if}
+              {/if}
+              {#if everydayList.length}
+                <h3 class="tg">{tn(everydayList.length, '{n} piece looks like everyday clothing', '{n} pieces look like everyday clothing')}</h3>
+                <ul class="srows" data-tidy-everyday>
+                  {#each tidyMore.everyday ? everydayList : everydayList.slice(0, TIDY_SHOWN) as i (i.id)}
+                    <li data-everyday-id={i.id}>
+                      <p class="srow">
+                        <span class="sname"><span class="snm">{nameOf(i)}</span><small class="num">{weight(i)}</small></span>
+                        <button type="button" class="chip" aria-label={t('Move {name} to everyday', { name: nameOf(i) })} onclick={() => toEveryday(i)}><Check size={16} aria-hidden="true" />{t('Everyday|use')}</button>
+                        <button type="button" class="other" aria-label={t('{name} stays for cycling', { name: nameOf(i) })} onclick={() => keepForBike(i)}>{t('Stays for cycling')}</button>
+                      </p>
+                    </li>
+                  {/each}
+                </ul>
+                {#if everydayList.length > TIDY_SHOWN && !tidyMore.everyday}<p class="more"><button type="button" class="linkbtn" onclick={() => (tidyMore.everyday = true)}>{tn(everydayList.length - TIDY_SHOWN, '{n} more', '{n} more')}</button></p>{/if}
+              {/if}
+              {#if twiceList.length}
+                <h3 class="tg">{tn(twiceList.length, '{n} piece twice', '{n} pieces twice')}</h3>
+                <ul class="srows" data-tidy-twice>
+                  {#each tidyMore.twice ? twiceList : twiceList.slice(0, TIDY_SHOWN) as g (g.items[0].id)}
+                    <li data-twice-id={g.items[0].id}>
+                      <p class="srow">
+                        <span class="sname"><span class="snm">{nameOf(g.items[0])} <span class="num">×{g.items.length}</span></span><small class="num">{g.items.map(weight).join(' · ')}</small></span>
+                        <button type="button" class="chip" aria-label={t('Merge the twice {name}', { name: nameOf(g.items[0]) })} onclick={() => mergeTwice(g)}><Check size={16} aria-hidden="true" />{t('Merge')}</button>
+                      </p>
+                    </li>
+                  {/each}
+                </ul>
+                {#if twiceList.length > TIDY_SHOWN && !tidyMore.twice}<p class="more"><button type="button" class="linkbtn" onclick={() => (tidyMore.twice = true)}>{tn(twiceList.length - TIDY_SHOWN, '{n} more', '{n} more')}</button></p>{/if}
+              {/if}
+            </div>
+          {/if}
+        </section>
+      {/if}
+
+      {#if !sortList.length && sortedHere}
+        <!-- v0.47.0: the emptied to-do list says so once, calmly, with the next step -->
+        <p class="surf sortdone" class:ontrip={!!trip} id="sort-done" tabindex="-1" role="status"><Check size={20} aria-hidden="true" /><span>{t('Everything sorted.')}</span><button type="button" class="linkbtn" onclick={() => document.querySelector('.cols')?.scrollIntoView({ behavior: 'smooth' })}>{t('To the layers')}</button></p>
+      {/if}
+{/snippet}
 
 {#snippet body()}
   <path d="M80 48v62M80 58 46 108M80 58l34 50M80 110 64 182M80 110l16 72" fill="none" stroke-linecap="round" stroke-linejoin="round" />
@@ -937,6 +969,12 @@
     .sortdone,
     .tidy {
       order: 3;
+    }
+    /* on the page of a trip the chores follow the layers (Impeccable Kleider 29.12.2026, Noah «2a») */
+    .sort.ontrip,
+    .sortdone.ontrip,
+    .tidy.ontrip {
+      order: 6;
     }
     .bar {
       order: 1;
@@ -1851,6 +1889,26 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  .tband .tsum,
+  .tband .tskip {
+    margin: 0 0 10px;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+  .tband .tskip {
+    font-weight: 600;
+  }
+  .tgap {
+    margin: -8px 0;
+    padding: 8px 2px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
   }
   .tb-back {
     margin: 10px 0 0;
