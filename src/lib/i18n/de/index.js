@@ -56,6 +56,7 @@ import ausstattung from './ausstattung.js';
 import medeinfach from './medeinfach.js';
 import aufraeumen from './aufraeumen.js';
 import abgesagtRuhig from './abgesagt-ruhig.js';
+import nichtGefahren from './nicht-gefahren.js';
 import speicherkarte from './speicherkarte.js';
 import medwunsch from './medwunsch.js';
 import rueckblickantippen from './rueckblickantippen.js';
@@ -850,6 +851,7 @@ const ORDERED = [
   medeinfach,
   aufraeumen,
   abgesagtRuhig,
+  nichtGefahren,
   speicherkarte,
   rueckblickantippen,
   medwunsch,
