@@ -33,6 +33,8 @@ export default {
   'From the Pack Generator': 'Aus dem Packgenerator',
   'No coming appointment in this file.': 'In dieser Datei steht kein kommender Termin.',
   'Where data comes into the app by itself, and what the app may do with it. Each one can be switched off.': 'Woher Daten von selbst in die App kommen und was die App damit tun darf. Alles lässt sich ausschalten.',
+  'More sources and files': 'Weitere Quellen und Dateien',
+  'Spielerplus, TrainingPeaks, calendar file, Fitbit file, Apple Health': 'Spielerplus, TrainingPeaks, Kalender-Datei, Fitbit-Datei, Apple Health',
   'All connections': 'Alle Verbindungen',
   'state and last data': 'Stand und letzte Daten',
   'on|conn': 'an',

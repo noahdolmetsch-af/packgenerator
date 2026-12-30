@@ -70,7 +70,7 @@ test('Training: «Stunden nur diese Woche» replaces lighter and harder for this
   await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h');
   await page.goto('./#/flow/training');
   await ready(page);
-  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 15');
+  await expect(page.locator('[data-ws-done]')).toContainText('von 15 h Ziel');
   await page.locator('[data-wm-open]').click();
   const sheet = page.locator('[data-kind-sheet]');
   await expect(sheet.locator('[data-wm-hvalue]')).toHaveText('–');
@@ -79,12 +79,12 @@ test('Training: «Stunden nur diese Woche» replaces lighter and harder for this
   await expect(sheet.locator('[data-wm-mode="light"]')).toBeDisabled();
   await expect(sheet.locator('[data-wm-mode="hard"]')).toBeDisabled();
   await sheet.getByRole('button', { name: T('Done|sheet') }).click();
-  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 8');
+  await expect(page.locator('[data-ws-done]')).toContainText('von 8 h Ziel');
   await expect(page.locator('[data-wm-open]')).toContainText('8 h');
   // kept after a reload, and on the plan page the hint says it is for this week only
   await page.reload();
   await ready(page);
-  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 8');
+  await expect(page.locator('[data-ws-done]')).toContainText('von 8 h Ziel');
   await page.goto('./#/flow/wochenplan');
   await ready(page);
   await expect(page.locator('[data-wp-hvalue]')).toHaveText('15 h'); // the goal of the plan stays
@@ -96,6 +96,6 @@ test('Training: «Stunden nur diese Woche» replaces lighter and harder for this
   await sheet.locator('[data-wm-hreset]').click();
   await expect(sheet.locator('[data-wm-hvalue]')).toHaveText('–');
   await sheet.getByRole('button', { name: T('Done|sheet') }).click();
-  await expect(page.locator('[data-ws-planned]')).toContainText('Ziel 15');
+  await expect(page.locator('[data-ws-done]')).toContainText('von 15 h Ziel');
   expect(errors).toEqual([]);
 });

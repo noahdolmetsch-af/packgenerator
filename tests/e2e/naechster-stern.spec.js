@@ -176,3 +176,62 @@ test('a sport shows its real name first and its playful name small; rows lead wi
   await fits(page, 'milestones with sports');
   expect(errors).toEqual([]);
 });
+
+// Impeccable-Test Meilensteine 29.12.2026 (Fund 2 und 3): the card says what it counts; «Bald erreichbar» does not contradict the card
+test('the card names what it counts; an empty «Bald erreichbar» does not contradict the card above', async ({ page, context }) => {
+  const errors = await open(page, context, { tennis: 22 });
+  // tennis «Mal gemacht» stands at 22 of 25: a number without a unit, so the card says what is counted
+  await page.goto('./#/flow/milestones?act=tennis');
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('[data-hero]')).toContainText(/noch 3/);
+  await expect(page.locator('[data-hero] [data-hero-what]')).toHaveText(/\S/);
+  // the empty line of «Bald erreichbar» says «Sonst ist nichts …» exactly when the card above stands at 80 % or more, and then has no second «Heute abhaken» button
+  let empties = 0;
+  for (const act of ['pushups', 'yoga', 'bike', 'meditation']) {
+    await page.goto(`./#/flow/milestones?act=${act}`);
+    await ready(page);
+    const soon = page.locator('section[aria-labelledby="soon-h"]');
+    const text = await soon.innerText();
+    if (!text.includes(T('The next stars are under «All».'))) continue; // there are rows: nothing to say
+    empties++;
+    const pct = Number((await page.locator('[data-hero] .pc').innerText()).replace(/\D/g, ''));
+    expect(text.includes(T('Nothing else is at 80 % or more.')), `${act}: card at ${pct} %`).toBe(pct >= 80);
+    if (pct >= 80) await expect(soon.locator('a.act, button.act')).toHaveCount(0);
+  }
+  expect(empties, 'at least one sport view with an empty «Bald erreichbar»').toBeGreaterThan(0);
+  await fits(page, 'milestones of one sport');
+  expect(errors).toEqual([]);
+});
+
+// Impeccable-Test Meilensteine 29.12.2026 (Noah «1-5a»): shorter on a phone, no second «Challenges» button, one sport at a time in «Zahlen und Stufen ändern», no percent number in the path
+test('Meilensteine: no Challenges button on the page, no percent in the path, a sport is chosen before the numbers are changed', async ({ page, context }) => {
+  const errors = await open(page, context, { tennis: 22 });
+  await expect(page.locator('[data-challenges-link]')).toHaveCount(0);
+  await expect(page.locator('[data-path="tennis"] .pc')).toHaveCount(0);
+  const tune = page.locator('main details.tune');
+  await tune.locator('summary').click();
+  const pick = tune.locator('[data-tune-sport]');
+  await expect(pick).toBeVisible();
+  const all = await tune.locator('[data-tune]').count();
+  await pick.selectOption('tennis');
+  const only = await tune.locator('[data-tune]').count();
+  expect(only, 'only the milestones of the chosen sport stand in the list').toBeGreaterThan(0);
+  expect(only).toBeLessThan(all + 1);
+  await expect(tune.locator('[data-tune^="tennis"]')).toHaveCount(only);
+  await fits(page, 'milestones with numbers');
+  expect(errors).toEqual([]);
+});
+
+test('Meilensteine on a phone: «Pro Aktivität» shows five sports and «Alle n zeigen» the rest', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'phone', 'the short list is a phone matter');
+  const errors = await open(page, context, { tennis: 22 });
+  const rows = page.locator('[data-path]');
+  const more = page.locator('[data-path-all]');
+  await expect(more).toBeVisible();
+  await expect(rows).toHaveCount(5);
+  await more.click();
+  expect(await rows.count()).toBeGreaterThan(5);
+  await expect(more).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

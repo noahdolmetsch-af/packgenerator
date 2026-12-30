@@ -7,7 +7,7 @@
   import { ANALYSES } from './analyses.js';
   import { t, tn } from '../i18n.svelte.js';
 
-  let { title = '', groups = ['act'], id = 'ana-h' } = $props();
+  let { title = '', groups = ['act'], id = 'ana-h', open = null } = $props(); // open: how many cards are unfolded (a phone shows two first); null = all that are not hidden
   const all = $derived(groups.flatMap((g) => ANALYSES[g].map((a) => a.key)));
   const off = $derived(all.filter((k) => ana.hidden.includes(k)).length);
 </script>
@@ -15,7 +15,7 @@
 <div class="anh">
   <h2 {id}>{title || t('Analyses')}</h2>
   <p class="num">
-    {t('{a} of {b}', { a: all.length - off, b: all.length })} ·
+    {#if open != null && open < all.length - off}{t('{a} of {b} open', { a: open, b: all.length })}{:else}{t('{a} of {b}', { a: all.length - off, b: all.length })}{/if} ·
     <button type="button" class="btn-link" data-ana-adjust onclick={() => openAnaSheet(groups)}>{off ? tn(off, '{n} hidden · adjust', '{n} hidden · adjust') : t('each can be hidden · adjust')}</button>
   </p>
 </div>

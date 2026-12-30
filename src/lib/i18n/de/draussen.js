@@ -27,6 +27,8 @@ export default {
   'The sun sets at {set}.': 'Die Sonne geht um {set} unter.',
   '{ok} days reached, {miss} missed': '{ok} Tage geschafft, {miss} verpasst',
   '{n} missed': '{n} verpasst',
+  '{ok} of {past} days reached': '{ok} von {past} Tagen geschafft',
+  'History and reminder': 'Verlauf und Erinnerung',
   '{n} day reached': '{n} Tag geschafft',
   '{n} days reached': '{n} Tage geschafft',
   'until {day}': 'bis {day}',

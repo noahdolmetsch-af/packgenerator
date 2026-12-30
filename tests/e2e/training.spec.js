@@ -211,7 +211,8 @@ test('Training › Woche: an optional goal, plan the week, «Wie letzte Woche»,
   const chip = plan.locator('[data-planned]').filter({ hasText: `${P}Intervalle` });
   await expect(chip).toContainText('1 h 15');
   await expect(chip).toContainText('Z4');
-  await expect(page.locator('[data-ws-planned]')).toContainText(/1 h \d\d\s*Ziel 8 h/); // the card «Diese Woche» (29.11.2026)
+  await expect(page.locator('[data-ws-planned]')).toContainText(/1 h \d\d/); // the card «Diese Woche» (29.11.2026): Planned
+  await expect(page.locator('[data-ws-done]')).toContainText('von 8 h Ziel'); // Impeccable Training 29.12.2026: the goal stands in the first row, against what is done
   await shot(page, info, 'TR4');
 
   // the look back: six weeks, this week with the goal
