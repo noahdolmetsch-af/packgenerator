@@ -6,7 +6,7 @@
    * offline. Chips filter by kind; each row «km 23 · Brunnen · name» opens the place on
    * openstreetmap.org. Names from OSM are shown as they are (never through t()).
    *
-   * Props: trip (with route.line), fetcher (for tests).
+   * Props: trip (with route.line), fetcher (for tests), waterOff (the tour page asks the water in «Water and rest stops» itself: only the workshops and pumps here).
    */
   import { untrack } from 'svelte';
   import { db } from '../db.js';
@@ -21,7 +21,7 @@
   // under the mouse ('hover') or its sign tapped ('tap') shows the place in the profile and on the map (Noah 20.12.2026
   // «Höhenprofil und Karte gemeinsam bewegen», Schritt 2)
   // onground(letters | null): the ground along the route, asked in the same pieces (Noah 29.12.2026 «3a»; the strip under the profile)
-  let { trip, fetcher = undefined, onitems = null, onpick = null, onground = null } = $props();
+  let { trip, fetcher = undefined, onitems = null, onpick = null, onground = null, waterOff = false } = $props();
 
   const FIRST = 20;
   const REASK_MS = 10 * 60 * 1000;
@@ -31,7 +31,7 @@
   let waitUntil = $state(null);
   let step = $state(null); // [piece, pieces] while a long tour is asked
   let all = $state(false);
-  let kinds = $state(['water', 'shop', 'repair']);
+  let kinds = $state(waterOff ? ['shop', 'repair'] : ['water', 'shop', 'repair']);
   let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine !== false);
   const hid = `rp-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -54,7 +54,7 @@
   });
 
   const fits = $derived(fitsRoute(cache, trip));
-  const items = $derived(fits ? cache.items : null);
+  const items = $derived(fits ? (waterOff ? cache.items.filter((p) => p.kind !== 'water') : cache.items) : null);
   $effect(() => {
     const list = items;
     untrack(() => onitems?.(list));
@@ -71,7 +71,7 @@
   const shown = $derived((items ?? []).filter((p) => kinds.includes(p.kind)));
   const visible = $derived(all ? shown : shown.slice(0, FIRST));
   const options = $derived([
-    { value: 'water', label: `${t('Water|poi')} ${num(count.water)}` },
+    ...(waterOff ? [] : [{ value: 'water', label: `${t('Water|poi')} ${num(count.water)}` }]),
     { value: 'shop', label: `${t('Workshop|poi')} ${num(count.shop)}` },
     { value: 'repair', label: `${t('Pump|poi')} ${num(count.repair)}` },
   ]);
@@ -101,7 +101,7 @@
 
 <div class="rp" aria-labelledby={hid} role="region" data-route-pois>
   <div class="rp-head">
-    <h3 id={hid} class="rp-title">{t('Water and bike workshops on the way')}</h3>
+    <h3 id={hid} class="rp-title">{waterOff ? t('Bike workshops and pumps on the way') : t('Water and bike workshops on the way')}</h3>
     {#if items}
       <button class="rp-re" type="button" onclick={() => search(true)} disabled={busy} aria-label={t('Load again')} title={t('Load again')}>
         <RefreshCw size={16} aria-hidden="true" class={busy ? 'rp-spin' : ''} />
@@ -114,7 +114,7 @@
     <p class="rp-quiet" role="status" data-rp-step>{t('Searching along the route … part {i} of {n}', { i: num(step[0]), n: num(step[1]) })}</p>
   {/if}
   {#if !items}
-    <p class="rp-quiet">{t('Searches OpenStreetMap for drinking fountains, bike shops and pumps up to {m} m beside your route. Afterwards the list is there offline too.', { m: AROUND_M })}</p>
+    <p class="rp-quiet">{waterOff ? t('Searches OpenStreetMap for bike shops and pumps up to {m} m beside your route. Afterwards the list is there offline too.', { m: AROUND_M }) : t('Searches OpenStreetMap for drinking fountains, bike shops and pumps up to {m} m beside your route. Afterwards the list is there offline too.', { m: AROUND_M })}</p>
     {#if cache && !fits}<p class="rp-quiet">{t('The route has changed since the last search.')}</p>{/if}
     <button class="rp-go" type="button" onclick={() => search(!!cache)} disabled={busy}>
       {busy ? (step ? t('Searching along the route … part {i} of {n}', { i: num(step[0]), n: num(step[1]) }) : t('Searching along the route …')) : t('Search fountains and workshops')}

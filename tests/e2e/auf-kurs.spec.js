@@ -46,6 +46,12 @@ async function start(page, context, iso) {
   await ready(page);
 }
 
+// On Aktiv the challenge card keeps its look back and the reminder behind one closed line (Noah «1-5a» 29.12.2026, Impeccable Aktiv F1): open it first
+const openFold = async (page) => {
+  await page.locator('[data-outdoor-card]').waitFor({ timeout: 20000 });
+  await page.evaluate(() => document.querySelectorAll('[data-outdoor-fold]').forEach((d) => { d.open = true; }));
+};
+
 test('Draussen says on course when the forecast reaches all days, with the forecast, and a little behind when the rest no longer fits the day', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -54,6 +60,7 @@ test('Draussen says on course when the forecast reaches all days, with the forec
   await page.goto('./#/flow');
   await page.reload();
   await ready(page);
+  await openFold(page);
   const kz = page.locator('[data-outdoor-card] [data-outdoor-kurs]');
   await expect(kz).toBeVisible({ timeout: 20000 });
   await expect(kz).toHaveAttribute('data-kurs', 'ok');
@@ -67,8 +74,9 @@ test('Draussen says on course when the forecast reaches all days, with the forec
   await page.clock.setFixedTime(new Date('2026-12-02T23:40:00+01:00'));
   await page.reload();
   await ready(page);
+  await openFold(page);
   await expect(page.locator('[data-outdoor-card] [data-outdoor-kurs]')).toHaveAttribute('data-kurs', 'behind', { timeout: 20000 });
-  await expect(page.locator('[data-outdoor-card] [data-outdoor-kurs]')).toContainText('Etwas dahinter');
+  await expect(page.locator('[data-outdoor-card] [data-outdoor-kurs]')).toContainText('Etwas im Rückstand');
 });
 
 test('Draussen says a little behind, calmly, when the forecast falls short, even early in the day', async ({ page, context }, info) => {
@@ -79,10 +87,11 @@ test('Draussen says a little behind, calmly, when the forecast falls short, even
   await page.goto('./#/flow');
   await page.reload();
   await ready(page);
+  await openFold(page);
   const kz = page.locator('[data-outdoor-card] [data-outdoor-kurs]');
   await expect(kz).toBeVisible({ timeout: 20000 });
   await expect(kz).toHaveAttribute('data-kurs', 'behind');
-  await expect(kz).toContainText('Etwas dahinter');
+  await expect(kz).toContainText('Etwas im Rückstand');
   await expect(kz).not.toContainText('Auf Kurs');
   await expect(kz).toContainText('Heute fehlen noch 35 min. Jeder Tag, der zählt, hilft.');
   await expect(kz).toContainText('etwa 36 von 40 Tagen'); // 9 of 10 decided days, carried over the 40 days
@@ -96,6 +105,7 @@ test('Draussen: a reached day says so, without a number that is missing', async 
   await page.goto('./#/flow');
   await page.reload();
   await ready(page);
+  await openFold(page);
   const kz = page.locator('[data-outdoor-card] [data-outdoor-kurs]');
   await expect(kz).toHaveAttribute('data-kurs', 'done', { timeout: 20000 });
   await expect(kz).toContainText('Heute ist geschafft.');
@@ -139,7 +149,7 @@ test('Neuland: the municipalities show a forecast from your pace, without a date
   await expect(kz).toContainText('Mit deinem Tempo von');
   await expect(kz).toContainText('in den letzten 12 Monaten');
   await expect(kz).not.toContainText('Auf Kurs');
-  await expect(kz).not.toContainText('Etwas dahinter');
+  await expect(kz).not.toContainText('Etwas im Rückstand');
   await shot(page, info, 'AK3-neuland');
   expect(errors).toEqual([]);
 });
@@ -159,7 +169,7 @@ test('Aufholplan: a week that is a little behind offers a plan, one tap writes i
   await ready(page);
   const kz = page.locator('[data-week-kurs]');
   await expect(kz).toHaveAttribute('data-kurs', 'behind', { timeout: 20000 });
-  await expect(kz).toContainText('Etwas dahinter');
+  await expect(kz).toContainText('Etwas im Rückstand');
   await expect(page.locator('[data-catchup]')).toHaveCount(0); // only an offer: closed until asked
   await shot(page, info, 'AK4-aufhol-zu');
   await kz.getByRole('button', { name: 'Aufholplan ansehen' }).click();

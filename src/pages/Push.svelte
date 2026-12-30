@@ -33,6 +33,8 @@
   const tripsQ = liveQuery(() => db.trips.toArray());
   const watchTrips = $derived(watchable($tripsQ ?? [], localDay()));
   const can = supported();
+  // the first sentence of a hint stays in the row, the rest sits behind «More» (Impeccable 29.12.2026, Noah «1-5a» Fund 2)
+  const split = (x) => { const i = x.search(/[.!?](\s|$)/); return i < 0 || i >= x.length - 1 ? [x, ''] : [x.slice(0, i + 1), x.slice(i + 1).trim()]; };
   let busy = $state(false);
   let msg = $state('');
   let planned = $state(null);
@@ -166,8 +168,9 @@
     <div class="card ps-card">
       <ul class="ps-list">
         {#each DAILY as e (e.id)}
+          {@const h = split(t(e.hint))}
           <li class="ps-row" data-push-kind={e.kind}>
-            <span class="ps-m"><b id="ps-{e.kind}">{t(e.label)}</b><small>{t(e.hint)}</small></span>
+            <span class="ps-m"><b id="ps-{e.kind}">{t(e.label)}</b><small>{h[0]}</small>{#if h[1]}<details class="ps-more" data-push-more><summary>{t('More|hint')}</summary><small>{h[1]}</small></details>{/if}</span>
             <input class="ps-sw" type="checkbox" role="switch" aria-labelledby="ps-{e.kind}" checked={p.kinds[e.kind]} disabled={busy} onchange={(ev) => setDaily(e, ev.currentTarget.checked)} />
           </li>
           {#if p.kinds[e.kind]}
@@ -232,6 +235,8 @@
   <section class="ps-sec" aria-labelledby="ps-cron-h" data-push-cron>
     <h2 id="ps-cron-h">{t('Wake-up call for the server')}</h2>
     <div class="card ps-card">
+      <details class="ps-fold ps-setup" data-push-cron-setup>
+        <summary><span class="ps-gl">{t('Set up once')}</span><span class="ps-gs">{t('Without it the reminders do not come on time.')}</span></summary>
       <p class="ps-txt">{t('The reminders only come on time if someone wakes the server every 2 minutes. The free service cron-job.org does that. You set it up once, then you have nothing more to do.')}</p>
       <p class="ps-acts ps-cron-acts">
         <button type="button" class="btn" onclick={copyCron} disabled={cron.busy} data-push-cron-copy><Copy size={16} aria-hidden="true" />{t('Copy the address for cron-job.org')}</button>
@@ -252,6 +257,7 @@
         </ol>
       </details>
       <p class="ps-txt ps-small">{t('Keep the address to yourself: with it, anyone can wake the server.')}</p>
+          </details>
     </div>
   </section>
 
@@ -317,6 +323,30 @@
   }
   .ps-gl {
     font-weight: 600;
+  }
+  .ps-setup {
+    margin-top: 0;
+    border-top: 0;
+  }
+  .ps-more {
+    margin: 0;
+  }
+  .ps-more summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-sq);
+    min-width: var(--tap-sq);
+    padding: 0;
+    cursor: pointer;
+    color: var(--ink-2);
+    text-decoration: underline;
+    font-size: var(--fs-small);
+  }
+  .ps-more[open] summary {
+    display: none;
+  }
+  .ps-more small {
+    display: block;
   }
   .ps-fold {
     margin-top: 12px;

@@ -327,7 +327,7 @@ test('Zahlen-Waechter: Koerperwerte (HFV, Schlaf) stimmen auf Heute und in Auswe
 
 test('Zahlen-Waechter: Ziele im Blick zaehlt jedes Ziel einmal, und Kopfzahl, Streifen und Zeilen gehen auf', async ({ page, context }, info) => {
   // Noah-Daten, Fund B5 (07.12.2026): «22 von 32 Zielen» bei 14 sichtbaren gruenen Zeilen, und dieselbe Sportart zweimal mit gegensaetzlichem Urteil
-  // (die Sportart selbst «Etwas dahinter», ihr Wochenziel «Auf Kurs»). Die erfundenen Daten haben Yoga als Sportart mit eigenem Ziel UND als Wochenziel.
+  // (die Sportart selbst «Etwas im Rückstand», ihr Wochenziel «Auf Kurs»). Die erfundenen Daten haben Yoga als Sportart mit eigenem Ziel UND als Wochenziel.
   test.setTimeout(240_000);
   const errors = await start(page, context, info);
   await seedAll(page, ziele());
@@ -349,7 +349,7 @@ test('Zahlen-Waechter: Ziele im Blick zaehlt jedes Ziel einmal, und Kopfzahl, St
   const gezaehlt = zeilen.filter((z) => ['ok', 'behind', 'done'].includes(z.state));
   const k = kopf(read.satz);
   same('ziele-kopf-streifen', 'Ziele im Blick: Zahl im Satz, Streifen und Zeilen', { 'Zeilen (alle Zeitraeume, auch zugeklappte)': gezaehlt.length, 'Satz «… von m Zielen»': k.m, 'Streifen': read.streifen });
-  same('ziele-kopf-auf-kurs', 'Ziele im Blick: wie viele auf Kurs', { 'Zeilen ohne «Etwas dahinter»': gezaehlt.filter((z) => z.state !== 'behind').length, 'Satz «n von …»': k.n });
+  same('ziele-kopf-auf-kurs', 'Ziele im Blick: wie viele auf Kurs', { 'Zeilen ohne «Etwas im Rückstand»': gezaehlt.filter((z) => z.state !== 'behind').length, 'Satz «n von …»': k.n });
   // eine Sportart mit eigenem Wochenziel steht nur einmal da (Yoga von Hand gezaehlt: das Wochenziel; die Sportart faellt weg)
   const yoga = zeilen.filter((z) => z.id.endsWith(':yoga')).map((z) => z.id);
   same('ziele-eine-sportart', 'Ziele im Blick: Yoga steht einmal da', { 'Zeilen mit «yoga» (von Hand: 1)': 1, 'gefunden': yoga.length });

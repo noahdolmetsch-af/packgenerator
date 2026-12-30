@@ -20,7 +20,10 @@
   import FavOrte from '../lib/quick/FavOrte.svelte';
   import FavTeile from '../lib/quick/FavTeile.svelte';
   import { starsQuery } from '../lib/orte/starstore.js';
-  import { topPins } from '../lib/quick/sicht.js';
+  import { topPins, showTop, shownNames } from '../lib/quick/sicht.js';
+  import { pinPlace } from '../lib/quick/place.js';
+  import FavSection from '../lib/quick/FavSection.svelte';
+  import LinkRow from '../lib/ui/LinkRow.svelte';
   import { readFavLive } from '../lib/quick/livectx.js';
   import { openPin } from '../lib/quick/open.js';
   import { wegText } from '../lib/nav/seiten.js';
@@ -62,12 +65,26 @@
     return () => sub.unsubscribe();
   });
   const top = $derived(topPins(s, u, today));
+  // «Favoriten aufräumen» (Noah «alle Befunde lösen» 29.12.2026): the tiles only stand there when they say more than the first rows of the list (F1);
+  // favourites with the same name get a short word behind it (F3)
+  const withTiles = $derived(showTop(s, top));
+  const names = $derived(shownNames(s.pins, (p) => pinLabel(p, t), (p) => pinPlace(p, t), t));
   const starQ = starsQuery(); // «Orte» (Noah 13.12.2026): the places with a star of the route book, read only
   const stars = $derived($starQ ?? null);
 
   // step 4 (Noah «6a 7a», «20»): recently opened, one quiet suggestion under the list (Noah «4a» 06.12.2026: at most one, never two cards on top)
   const recent = $derived(u.recent.slice(0, 5));
-  const suggest = $derived(suggestions(u, s, today)[0] ?? null);
+  // F4: a page you open often that also stands in «Opened lately» is offered there, on its own row (its «Pin» button leads and the row says «Opened often»),
+  // not a second time in a line above it
+  const pending = $derived(suggestions(u, s, today)[0] ?? null);
+  const pendingInRecent = $derived(!!pending && recent.some((r) => pathOf(r.href) === pathOf(pending.href)));
+  const suggest = $derived(pending && !pendingInRecent ? pending : null);
+  const isOften = (r) => !!pending && pathOf(r.href) === pathOf(pending.href);
+  // the quiet line of a page says where it is; a page that is its own place («Me» in «Me») needs no line
+  const recentLine = (r) => {
+    const w = wegText(r.href, t, r.href.includes('?') ? t('View with its filter') : t('Page|quick'));
+    return [w.trim().toLocaleLowerCase() === String(r.title).trim().toLocaleLowerCase() ? '' : w, isOften(r) ? t('Opened often') : ''].filter(Boolean).join(' · ');
+  };
   const stale = $derived(s.pins.find((p) => p.id === stalePins(u, s, today)[0]) ?? null);
   const saveUsage = (next) => db.settings.put({ key: USED, value: JSON.parse(JSON.stringify(next)) });
   const pinView = (r) => change(addView(s, r.href, r.title, '', today), t('«{name}» pinned.', { name: r.title }));
@@ -105,7 +122,10 @@
 
   {#if adding}
     <section class="tool-card ql-add" data-quick-add aria-labelledby="ql-add-h">
-      <h2 id="ql-add-h" class="ql-h2">{t('Add a pin')}</h2>
+      <div class="ql-addh">
+        <h2 id="ql-add-h" class="ql-h2">{t('Add a pin')}</h2>
+        <button type="button" class="btn btn-link" data-quick-add-close onclick={() => (adding = false)}><X size={16} aria-hidden="true" />{t('Close')}</button>
+      </div>
       <div class="tool-row">
         <label class="tool-field ql-q"><span>{t('Search the functions')}</span>
           <span class="ql-qin"><SearchIcon size={16} aria-hidden="true" /><input class="tool-input" type="search" bind:value={q} autocomplete="off" placeholder={t('e.g. chain, weather, packing')} /></span>
@@ -136,7 +156,6 @@
           </details>
         {/each}
       {/if}
-      <div class="tool-row"><button type="button" class="btn btn-link" onclick={() => (adding = false)}><X size={16} aria-hidden="true" />{t('Close')}</button></div>
     </section>
   {/if}
 
@@ -146,7 +165,7 @@
     </div>
   {/if}
 
-  {#if !editing}<FavTop top={top.top} byUse={top.byUse} {live} {go} />{/if}
+  {#if !editing && withTiles}<FavTop top={top.top} byUse={top.byUse} {live} {go} nameOf={(p) => names.get(p.id) ?? pinLabel(p, t)} />{/if}
   <FavList {s} change={change} {go} {editing} {live} />
   {#if !editing}<FavTeile /><FavOrte value={stars} />{/if}
 
@@ -157,7 +176,7 @@
       <button type="button" class="btn sm hi" onclick={() => pinView(suggest)}><Plus size={16} aria-hidden="true" />{t('Pin|quick')}</button>
       <button type="button" class="btn sm" onclick={() => noThanks(suggest)}>{t('No, thanks')}</button>
     </p>
-  {:else if stale && !editing}
+  {:else if stale && !editing && !pending}
     <p class="ql-quiet" role="status" data-quick-stale={stale.id}>
       <span>{t('You have not opened «{name}» for 30 days. Unpin it?', { name: pinLabel(stale, t) })}</span>
       <button type="button" class="btn sm" onclick={() => unpin(stale)}>{t('Unpin|quick')}</button>
@@ -168,32 +187,43 @@
   <div class="ql-foot">
     <label class="ql-marks" data-quick-marks>
       <span><b>{t('Pins on the cards')}</b><small>{t('A small pin at the top right of every card of a function in the app. A tap pins it here.')}</small></span>
-      <input type="checkbox" role="switch" checked={marksOn} onchange={(e) => setMarks(e.currentTarget.checked)} />
+      <input class="ql-switch" type="checkbox" role="switch" checked={marksOn} onchange={(e) => setMarks(e.currentTarget.checked)} />
     </label>
-    <button type="button" class="btn btn-link" data-quick-tour onclick={() => startTour('quick')}><Play size={16} aria-hidden="true" />{t('Tour of Quick Links')}</button>
-    <a href="#/features">{t('All {n} functions of the app', { n: FEATURES.length })} ›</a>
+    <LinkRow>
+      <button type="button" class="btn btn-link" data-quick-tour onclick={() => startTour('quick')}><Play size={16} aria-hidden="true" />{t('Tour of Quick Links')}</button>
+      <a class="btn btn-link" href="#/features">{t('All {n} functions of the app', { n: FEATURES.length })} ›</a>
+    </LinkRow>
   </div>
 
   {#if recent.length && !editing}
-    <section class="ich-sec" aria-labelledby="ql-recent-h" data-quick-recent>
-      <div class="ich-h"><div><h2 id="ql-recent-h">{t('Opened lately')}</h2><p class="ich-hs">{t('On this device. A pin keeps one for good.')}</p></div></div>
-      <ul class="card ich-list ql-list">
+    <FavSection id="ql-recent-h" title={t('Opened lately')} hint={t('On this device. A pin keeps one for good.')} data-quick-recent>
+      <ul class="card ich-list ql-list ql-cols">
         {#each recent as r (r.href)}
-          <li class="ql-row">
-            <a class="ql-a" href={r.href}><span class="ql-m"><b>{r.title}</b><small>{wegText(r.href, t, r.href.includes('?') ? t('View with its filter') : t('Page|quick'))}</small></span></a>
+          <li class="ql-row" data-quick-suggest={isOften(r) ? pathOf(r.href) : null}>
+            <a class="ql-a" href={r.href}><span class="ql-m"><b>{r.title}</b>{#if recentLine(r)}<small>{recentLine(r)}</small>{/if}</span></a>
             {#if isFav(r.href)}<span class="ql-on"><Check size={16} aria-hidden="true" />{t('Pinned|quick')}</span>
-            {:else}<button type="button" class="btn sm" aria-label={t('Pin «{name}»', { name: r.title })} onclick={() => pinView(r)}><Plus size={16} aria-hidden="true" />{t('Pin|quick')}</button>{/if}
+            {:else}<button type="button" class="btn sm" class:hi={isOften(r)} aria-label={t('Pin «{name}»', { name: r.title })} onclick={() => pinView(r)}><Plus size={16} aria-hidden="true" />{t('Pin|quick')}</button>{/if}
           </li>
         {/each}
       </ul>
-    </section>
+    </FavSection>
   {/if}
 </div>
 
 <style>
   /* «Dichte» (Noah 01.12.2026 «3a»): one list of favourites, as wide as running text */
-  .ql-page > :not(:global(.fl)):not(:global(.fo)):not(:global(.ft)) {
+  .ql-page > :not(:global(.fl)):not(:global(.fsec)):not(:global(.ft)):not(.ql-add) {
     max-width: var(--w-text);
+  }
+  /* «Favoriten aufräumen» (Noah 29.12.2026, F5): every section and the window «New favourite» are as wide as the list */
+  .ql-addh {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+  .ql-addh .ql-h2 {
+    margin: 0;
   }
   .ql-h2 {
     margin: 0 0 var(--sp-2);
@@ -236,6 +266,17 @@
     margin: 0;
     list-style: none;
   }
+  .ql-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+    column-gap: var(--sp-4);
+    padding-block: 0;
+  }
+  .ql-cols > :global(li) {
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: -1px;
+  }
   .ql-row {
     display: flex;
     align-items: center;
@@ -256,6 +297,7 @@
     color: inherit;
     font: inherit;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
   }
   .ql-a :global(svg) {
@@ -291,12 +333,46 @@
     flex: 1 1 100%;
   }
   .ql-marks {
-    justify-self: stretch;
+    justify-self: start;
     display: flex;
     align-items: center;
     gap: var(--sp-3);
     min-height: var(--tap);
-    max-width: 640px;
+    max-width: var(--w-text);
+    cursor: pointer;
+  }
+  /* «Favoriten aufräumen» (Noah 29.12.2026, F4): the switch of the app (green when on), not the grey-blue box of the browser; the whole line is the tap area */
+  .ql-switch {
+    flex: none;
+    appearance: none;
+    width: 52px;
+    height: 30px;
+    margin: 0;
+    border-radius: var(--r-btn);
+    background: var(--line-strong);
+    position: relative;
+    cursor: pointer;
+  }
+  .ql-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--paper);
+    transition: transform 0.15s;
+  }
+  .ql-switch:checked {
+    background: var(--accent);
+  }
+  .ql-switch:checked::after {
+    transform: translateX(22px);
+  }
+  .ql-switch:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
   .ql-marks span {
     display: grid;
@@ -305,10 +381,5 @@
   }
   .ql-marks small {
     color: var(--ink-3);
-  }
-  .ql-foot > a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
   }
 </style>

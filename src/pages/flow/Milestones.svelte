@@ -103,8 +103,16 @@
   // «Dein nächster Stern» (Noah 21.11.2026 «1a»): the card on top; «Soon within reach» below does not repeat its star
   const hero = $derived(ctx && data ? heroOf({ list: scoped, ctx, acts: data.acts, plan: data.plan, weeklog: data.weeklog, sessions: data.plannedSessions ?? [], today }) : null);
   const soon = $derived(soonList(hero ? scoped.filter((r) => r.id !== hero.r.id) : scoped, 5));
+  // «Bald erreichbar» empty (Impeccable-Test 29.12.2026): the card above may itself stand at 80 % or more, and on «All» the next stars are further down, not «under All»
+  const soonNone = $derived(
+    `${hero && hero.pct >= 80 ? t('Nothing else is at 80 % or more.') : t('Nothing at 80 % yet.')} ${filter === 'all' ? t('The next stars are further down, under «Per activity».') : t('The next stars are under «All».')}`,
+  );
   // «Der Sternen-Weg» (Noah 21.11.2026 «2a»): per sport the path of its stars instead of a percent row
   const perActRows = $derived(perAct.map(({ a, r }) => ({ key: a.id, title: actName(a), nick: actNick(a), sub: `${msName(r.m)} · ${r.next ? starLine(r.next) : t('all stars')}`, href: `#/flow/milestones?act=${encodeURIComponent(a.id)}`, r })));
+  // «Handy kürzer» (Noah «1a» 29.12.2026): on a phone «Per activity» shows the 5 sports closest to a star, the rest after «Show all»
+  const PATH_PHONE = 5;
+  let allSports = $state(false);
+  const perActShown = $derived(phone.matches && !allSports && perActRows.length > PATH_PHONE ? [...perActRows].sort((x, y) => y.r.progress - x.r.progress).slice(0, PATH_PHONE) : perActRows);
   // the trophy shelf shows the newest stars only; the next star stands on the card on top (no second «Weiter» line)
   const shelf = $derived(recentStars(scoped, 3).map((x) => ({ id: x.star.id, name: titleOf(x.r), when: dayWord(x.star.day, today), done: true })));
 
@@ -118,7 +126,15 @@
   const opened = (key) => (e) => {
     if (e.currentTarget.open) seen[key] = true;
   };
-  const tuneList = $derived(list.filter(inFilter).filter((r) => r.m.group !== 'challenge'));
+  const tuneBase = $derived(list.filter(inFilter).filter((r) => r.m.group !== 'challenge'));
+  // «Zahlen und Stufen ändern» (Noah «3a» 29.12.2026): on «All» first choose the sport, the list shows only its milestones (the sport of the card on top, else «Over all sports»)
+  const tuneSports = $derived.by(() => {
+    const ids = [...new Set(tuneBase.map((r) => r.m.actId || ''))];
+    return ids.map((id) => ({ id: id || 'cross', name: id ? actName(actById(id)) : t('Over all sports') })).sort((x, y) => (x.id === 'cross' ? -1 : y.id === 'cross' ? 1 : x.name.localeCompare(y.name)));
+  });
+  let tuneSel = $state('');
+  const tuneFor = $derived(tuneSports.some((x) => x.id === tuneSel) ? tuneSel : tuneSports.some((x) => x.id === hero?.r.m.actId) ? hero.r.m.actId : (tuneSports[0]?.id ?? ''));
+  const tuneList = $derived(filter !== 'all' ? tuneBase : tuneBase.filter((r) => (tuneFor === 'cross' ? !r.m.actId : r.m.actId === tuneFor)));
   const stepsText = (r) => r.steps.join(', ');
   async function setTune(r, patch) {
     const all = { ...(data.tune ?? {}) };
@@ -139,12 +155,36 @@
 
 </script>
 
+{#snippet allSec()}
+        {#if filter !== 'all' || cards.length || doneList.length}
+          <Sec id="all-h" title={actOf ? actName(actOf) : filter === 'all' ? t('Over all sports') : t('All milestones')} sub={actOf ? actNick(actOf) : ''}>
+            {#if cards.length}
+              <!-- phone: the first six, the rest after «Alle n zeigen» -->
+              {#if fold && cards.length}
+                <!-- Noah 27.10.2026 «2a»: on a phone only the next star per sport stays open (above); all cards wait folded -->
+                <details class="card fold" data-ms-fold="all" ontoggle={opened('all')}>
+                  <KlappZeile data-ms-all>{t('Show all {n}', { n: cards.length })}</KlappZeile>
+                  {#if seen.all}<div class="grid">{#each cards as r (r.id)}<MsCard {r} sub={r.m.area ? '' : label(r)} />{/each}</div>{/if}
+                </details>
+              {:else}
+                <div class="grid">{#each phone.matches && !allCards ? cards.slice(0, CARDS_PHONE) : cards as r (r.id)}<MsCard {r} sub={r.m.area ? '' : label(r)} />{/each}</div>
+                {#if phone.matches && !allCards && cards.length > CARDS_PHONE}<button type="button" class="btn btn-link" onclick={() => (allCards = true)} data-ms-all>{t('Show all {n}', { n: cards.length })} ›</button>{/if}
+              {/if}
+            {:else if doneList.length}
+              <Empty text={t('Every milestone here has all its stars. They stand on the shelf «Fully done» above.')} />
+            {:else}
+              <Empty text={t('This activity has no milestones yet.')} />
+            {/if}
+          </Sec>
+        {/if}
+
+{/snippet}
+
 <div class="hob">
   <header class="ph">
     <Crumb path={[{ href: '#/auswerten', label: t('Analysis|place') }]} here={t('Milestones')} />
     <PageHead title={t('Reached|tab')} text={t('Only the next star per milestone · stars reached stay · no ranking')} />
-    <!-- «Challenges» (Noah 21.11.2026 «4a»): the page for challenges with a daily goal sits in Meilensteine -->
-    <a class="btn sm" href="#/flow/challenges" data-challenges-link>{t('Challenges|page')} ›</a>
+    <!-- «Challenges» (Noah 21.11.2026 «4a»): the page for challenges with a daily goal sits in Meilensteine; since the tab «Erreicht» (01.12.) the tab and the side bar lead there, the button is gone (Impeccable-Test 29.12.2026, Noah «2a») -->
   </header>
 
   {#if data}
@@ -170,49 +210,36 @@
       <RewardRow list={scoped.filter((r) => r.next)} reward={data.reward} wishlist={data.wishlist} onsave={saveReward} quick={hero?.r ?? null} />
     </Sec>
 
-    <div class="lay">
+    <div class="lay" class:has-wide={filter === 'all'}>
       <div class="col">
         <Sec id="soon-h" title={t('Soon within reach')} sub={t('from 80 %')}>
-          {#if soon.length}<MsRows list={soon} {label} title={titleOf} />{:else}<Empty text={t('Nothing at 80 % yet. The next stars are under «All».')} action={{ label: t('To Active'), href: '#/flow' }} />{/if}
+          {#if soon.length}<MsRows list={soon} {label} title={titleOf} />{:else}<Empty text={soonNone} action={hero?.r.m.actId ? null : { label: t('To Active'), href: '#/flow' }} />{/if}
         </Sec>
 
         {#if perAct.length}
           <Sec id="per-h" title={t('Per activity · your path')} sub={t('Tap a sport to see all its milestones.')}>
-            <StarPath rows={perActRows} />
+            <StarPath rows={perActShown} />
+            {#if perActShown.length < perActRows.length}<button type="button" class="btn btn-link" onclick={() => (allSports = true)} data-path-all>{t('Show all {n}', { n: perActRows.length })} ›</button>{/if}
           </Sec>
         {/if}
 
-        {#if filter !== 'all' || cards.length || doneList.length}
-          <Sec id="all-h" title={actOf ? actName(actOf) : filter === 'all' ? t('Over all sports') : t('All milestones')} sub={actOf ? actNick(actOf) : ''}>
-            {#if cards.length}
-              <!-- phone: the first six, the rest after «Alle n zeigen» -->
-              {#if fold && cards.length}
-                <!-- Noah 27.10.2026 «2a»: on a phone only the next star per sport stays open (above); all cards wait folded -->
-                <details class="card fold" data-ms-fold="all" ontoggle={opened('all')}>
-                  <KlappZeile data-ms-all>{t('Show all {n}', { n: cards.length })}</KlappZeile>
-                  {#if seen.all}<div class="grid">{#each cards as r (r.id)}<MsCard {r} sub={r.m.area ? '' : label(r)} />{/each}</div>{/if}
-                </details>
-              {:else}
-                <div class="grid">{#each phone.matches && !allCards ? cards.slice(0, CARDS_PHONE) : cards as r (r.id)}<MsCard {r} sub={r.m.area ? '' : label(r)} />{/each}</div>
-                {#if phone.matches && !allCards && cards.length > CARDS_PHONE}<button type="button" class="btn btn-link" onclick={() => (allCards = true)} data-ms-all>{t('Show all {n}', { n: cards.length })} ›</button>{/if}
-              {/if}
-            {:else if doneList.length}
-              <Empty text={t('Every milestone here has all its stars. They stand on the shelf «Fully done» above.')} />
-            {:else}
-              <Empty text={t('This activity has no milestones yet.')} />
-            {/if}
-          </Sec>
-        {/if}
+        {#if filter !== 'all'}{@render allSec()}{/if}
+      </div>
 
-        {#if filter === 'all' && fold}
+      {#if filter === 'all'}
+        <!-- wide screen: under both columns, three cards side by side (Impeccable-Test 29.12.2026, Noah «4a») -->
+        <div class="col wide">
+          {@render allSec()}
+        {#if fold}
           <details class="card fold" data-ms-fold="areas" ontoggle={opened('areas')}>
             <KlappZeile>{t('Series, trips and bikes')}</KlappZeile>
             {#if seen.areas}<MsHome />{/if}
           </details>
-        {:else if filter === 'all'}<MsHome />{/if}
-      </div>
+        {:else}<MsHome />{/if}
+        </div>
+      {/if}
 
-      <aside class="col">
+      <aside class="col side">
         <!-- ONE block «Geschafft» (Noah 23.11.2026): the trophy shelf, «Ganz geschafft», the record wall and the year in stars -->
         <Sec id="geschafft-h" title={t('Achieved|ms')} sub={t('Everything you have reached, in one place. Stars stay for ever.')}>
           <div class="card gb" data-geschafft>
@@ -220,7 +247,7 @@
               <h3 id="shelf-h">{t('Trophy shelf')}<small>{t('reached lately')}</small></h3>
               {#if shelf.length}<TrophyShelf items={shelf} more="#/flow/trophies" />{:else}<p class="none">{t('Your first star stands here.')}</p>{/if}
             </section>
-            {#if doneList.length}<DoneShelf embedded list={doneList} {label} title={titleOf} />{/if}
+            {#if doneList.length}<DoneShelf embedded list={doneList} {label} title={titleOf} limit={phone.matches ? 4 : 0} />{/if}
             {#if (filter === 'all' || filter === 'cross') && recs.length}
               <section aria-labelledby="rec-h">
                 <h3 id="rec-h">{t('Record wall')}</h3>
@@ -244,6 +271,13 @@
         <ol class="stages">{#each STAGES as s, i (s)}<li>{i + 1} · {t(s)}</li>{/each}</ol>
         <p class="hint">{t('Every milestone has up to 7 stars with these names.')}</p>
         <p class="hint">{t('The numbers are suggestions. Separate them with commas; empty goes back to the suggestion. Stars reached stay.')}</p>
+        {#if filter === 'all' && tuneSports.length > 1}
+          <label class="tpick"><span>{t('Which sport do you want to change?')}</span>
+            <select class="chip pick" value={tuneFor} onchange={(e) => (tuneSel = e.currentTarget.value)} data-tune-sport>
+              {#each tuneSports as x (x.id)}<option value={x.id}>{x.name}</option>{/each}
+            </select>
+          </label>
+        {/if}
         <ul class="tl">
           {#each tuneList as r (r.id)}
             <li data-tune={r.m.key}>
@@ -318,6 +352,24 @@
   @media (min-width: 1000px) {
     .lay {
       grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    }
+    /* «Über alle Sportarten» and the series go under both columns, so the right column is never left empty (Noah «4a» 29.12.2026) */
+    .lay.has-wide {
+      grid-template-areas:
+        'main side'
+        'wide wide';
+    }
+    .lay.has-wide > .col:first-child {
+      grid-area: main;
+    }
+    .lay.has-wide > .wide {
+      grid-area: wide;
+    }
+    .lay.has-wide > .side {
+      grid-area: side;
+    }
+    .wide .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   .col {
@@ -419,7 +471,7 @@
     border-top: 1px solid var(--line);
   }
   .tn {
-    flex: 1 1 200px;
+    flex: 1 1 100%;
     min-width: 0;
     line-height: 1.3;
   }
@@ -432,7 +484,15 @@
     font-size: var(--fs-small);
   }
   .ti {
-    flex: 1 1 220px;
+    flex: 1 1 160px;
+  }
+  .tpick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-3);
+    margin: var(--sp-3) 0 0;
+    font-weight: 600;
   }
   .ti input {
     width: 100%;

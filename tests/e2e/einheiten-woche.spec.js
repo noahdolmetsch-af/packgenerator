@@ -24,7 +24,7 @@ test('one number for the week on Aktiv, and the week page leads to Woche', async
   const card = await readCard();
   const m = card.match(WEEK_RE);
   expect(m, card).not.toBeNull();
-  await expect(main.locator('[data-today-line]')).toContainText(`diese Woche ${m[1]} (Mo bis So)`);
+  await expect(main.locator('[data-today-line]')).not.toContainText('diese Woche'); // the number stands once, in the card (Noah «1-5a» 29.12.2026)
   // no second count of goals next to it
   await expect(main.locator('[data-week-glance]')).not.toContainText(/Wochenziel/);
   await main.locator('[data-week-glance] .go').click();
