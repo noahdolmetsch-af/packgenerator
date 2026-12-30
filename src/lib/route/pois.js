@@ -14,6 +14,7 @@ import { distKm } from '../route.js';
 
 import { queued } from './oneatatime.js';
 import { pauseOf, pauseServer, pausedUntil, SHORT_MS } from './serverpause.js';
+import { waysOf, nearestWay, surfaceClass } from '../vorschlaege/osmtour.js';
 
 // Live Navigation PR 2 (Noah 26.10.2026 «OSM ausgelastet, Backup-Server»): three free servers in turn, and the
 // Swiss one first when the search lies in Switzerland (it only knows Swiss data, so only there)
@@ -62,12 +63,59 @@ export function thinLine(line, max = MAX_PTS) {
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 
 /** The Overpass QL query for the line, or '' without a usable line. */
-export function buildQuery(line, { around = AROUND_M, max = MAX_PTS, timeout = Math.round(TIMEOUT_MS / 1000) } = {}) {
+export function buildQuery(line, { around = AROUND_M, max = MAX_PTS, timeout = Math.round(TIMEOUT_MS / 1000), ways = false } = {}) {
   const pts = thinLine(line, max);
   if (pts.length < 2) return '';
   const coords = pts.map(([lat, lon]) => `${r5(lat)},${r5(lon)}`).join(',');
   const parts = TAGS.map(([k, v]) => `  nwr(around:${around},${coords})["${k}"="${v}"];`);
-  return `[out:json][timeout:${timeout}];\n(\n${parts.join('\n')}\n);\nout center tags ${MAX_POIS + 100};`;
+  // Noah 29.12.2026 «3a»: the ways of the route in the same question (one question per piece, no second round to the servers)
+  const road = ways ? `\nway(around:${WAYS_AROUND_M},${coords})["highway"];\nout tags geom;` : '';
+  return `[out:json][timeout:${timeout}];\n(\n${parts.join('\n')}\n);\nout center tags ${MAX_POIS + 100};${road}`;
+}
+
+/*
+ * «Untergrund» for your own GPX tours (Noah 29.12.2026 «3a», like komoot since January 2026): the fountain search asks the ways
+ * along the route in the same pieces; one letter per GROUND_STEP_KM of the line (the nearest way within WAYS_AROUND_M):
+ * s single trail, u gravel or path, p asphalt (vorschlaege/osmtour.js surfaceClass, as the tour suggestions), - no answer or no way.
+ */
+export const WAYS_AROUND_M = 30;
+export const GROUND_STEP_KM = 0.1;
+/** The version of a stored answer that has the ground; an older one is asked once more. */
+export const GROUND_V = 1;
+
+/** The km (along the line itself) each piece of piecesOf answers for, without the overlap: [{ fromKm, toKm }]. */
+export function pieceRanges(line = [], len = SECTION_KM) {
+  const pts = (line ?? []).filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  if (pts.length < 2) return [];
+  const total = cumKm(pts).at(-1);
+  if (total <= len * 1.5) return [{ fromKm: 0, toKm: total }];
+  const n = Math.ceil(total / len);
+  const step = total / n;
+  return Array.from({ length: n }, (_, i) => ({ fromKm: i * step, toKm: i === n - 1 ? total : (i + 1) * step }));
+}
+
+/** The ground letters from fromKm (inclusive) to toKm (exclusive; inclusive for the last piece) of a line, from the ways of an answer. */
+export function groundOf(json, line, fromKm, toKm, last = false) {
+  const pts = (line ?? []).filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  const cum = cumKm(pts);
+  const ways = json ? waysOf(json) : [];
+  let out = '';
+  let j = 1;
+  for (let c = Math.ceil(fromKm / GROUND_STEP_KM - 1e-9); ; c++) {
+    const km = c * GROUND_STEP_KM;
+    if (last ? km > toKm + 1e-9 : km >= toKm - 1e-9) break;
+    if (!ways.length || pts.length < 2) {
+      out += '-';
+      continue;
+    }
+    while (j < pts.length - 1 && cum[j] < km) j++;
+    const leg = cum[j] - cum[j - 1];
+    const f = leg > 0 ? Math.max(0, Math.min(1, (km - cum[j - 1]) / leg)) : 0;
+    const p = [pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * f, pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * f];
+    const best = nearestWay(ways, p, WAYS_AROUND_M);
+    out += best ? surfaceClass(best.tags) : '-';
+  }
+  return out;
 }
 
 /** The kind of an OSM element by its tags, or null. A shop stays a shop even when it has a pump. */
@@ -277,7 +325,8 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
   const cache = await readPois(db, trip.id);
   const fits = cache?.hash === hash;
   // an answer with pieces that got no answer (partial) is never fresh: the next opening asks again
-  if (fits && !force && !cache.partial) return cache;
+  // an answer of an older version without the ground (Noah 29.12.2026 «3a») is asked once more, then it has the ground too
+  if (fits && !force && !cache.partial && cache.gv >= GROUND_V) return cache;
   // Noah 21.12.2026 (live test with his data): La Gloria, 291 km, always «Der Kartendienst hat gerade nicht geantwortet»;
   // one question for the whole tour ran out of time. A long tour is asked in pieces of SECTION_KM, like the stops to eat.
   const pieces = piecesOf(line).filter((piece) => buildQuery(piece));
@@ -288,6 +337,13 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
     let failed = 0;
     let last = null;
     let busyRow = 0;
+    // the ground letters of every piece (Noah 29.12.2026 «3a»); a piece without an answer stays «-»
+    const ranges = pieceRanges(line);
+    const sameCut = ranges.length === pieces.length;
+    let ground = '';
+    const groundPiece = (i, json) => {
+      if (sameCut) ground += groundOf(json, line, ranges[i].fromKm, ranges[i].toKm, i === ranges.length - 1);
+    };
     for (const [i, piece] of pieces.entries()) {
       // Noah 28.12.2026 (picture: «Suche entlang der Strecke …» for minutes): the card shows which piece is asked
       if (pieces.length > 1 && busyRow < 2) onprogress?.(i + 1, pieces.length);
@@ -295,18 +351,23 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
       // «busy» gets the address blocked for hours); those km count as without an answer and are asked when the tour is opened again
       if (busyRow >= 2) {
         failed++;
+        groundPiece(i, null);
         continue;
       }
       try {
         // Noah 13.12.2026 (picture): the Swiss server first where the piece lies in Switzerland, then the three world servers
         const where = thinLine(piece).map(([lat, lon]) => ({ lat, lon }));
-        const json = await fetchOverpass(buildQuery(piece), { ...(fetcher ? { fetcher } : {}), ...(wait ? { wait } : {}), urls: urls ?? overpassUrls(where) });
+        const json = await fetchOverpass(buildQuery(piece, { ways: true }), { ...(fetcher ? { fetcher } : {}), ...(wait ? { wait } : {}), urls: urls ?? overpassUrls(where) });
         for (const el of json.elements ?? []) {
+          // the ways of the route (with their bends) are only for the ground, not places
+          if (el?.type === 'way' && Array.isArray(el.geometry)) continue;
           const id = `${el?.type}/${el?.id}`;
           if (!seen.has(id)) (seen.add(id), elements.push(el));
         }
+        groundPiece(i, json);
         busyRow = 0;
       } catch (err) {
+        groundPiece(i, null);
         failed++;
         last = err;
         busyRow = err?.why === 'busy' ? busyRow + 1 : 0;
@@ -314,7 +375,7 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
     }
     if (failed === pieces.length) throw last;
     const all = parsePois({ elements }, line, km, { max: Infinity });
-    const rec = { hash, fetchedAt: now.toISOString(), items: all.slice(0, MAX_POIS), cut: all.length > MAX_POIS, ...(failed ? { partial: failed, pieces: pieces.length } : {}) };
+    const rec = { hash, fetchedAt: now.toISOString(), gv: GROUND_V, items: all.slice(0, MAX_POIS), cut: all.length > MAX_POIS, ...(ground.replace(/-/g, '') ? { ground } : {}), ...(failed ? { partial: failed, pieces: pieces.length } : {}) };
     await db.meta.put({ key: cacheKey(trip.id), value: rec });
     return rec;
   } catch (err) {
