@@ -167,7 +167,9 @@ test('21: the layer check asks about two pieces with the same task', async ({ pa
   await page.goto('./#/pack');
   const line = page.locator('.onion .oline');
   await expect(line).toBeVisible();
-  if (!(await page.locator('[data-onion-twice]').isVisible())) await tap(line, info);
+  if (!(await page.locator('[data-onion-twice-fold]').isVisible())) await tap(line, info);
+  // the questions wait in one closed line (Impeccable Kleider F5)
+  if (!(await page.locator('[data-onion-twice]').isVisible())) await tap(page.locator('[data-onion-twice-fold] summary'), info);
   const twice = page.locator('[data-onion-twice]');
   await expect(twice).toBeVisible();
   await expect(twice).toContainText(T('Same task twice'));

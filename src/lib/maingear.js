@@ -17,9 +17,10 @@
  */
 import { DOMAINS } from './domains.js';
 import { localDay } from './localday.js';
+import { hmOf, WAX_EVERY } from './ski.js';
 
-export const UNITS = ['uses', 'hours', 'km', 'days'];
-export const UNIT_NAME = { uses: 'uses', hours: 'hours', km: 'km', days: 'days' };
+export const UNITS = ['uses', 'hours', 'km', 'days', 'hm'];
+export const UNIT_NAME = { uses: 'uses', hours: 'hours', km: 'km', days: 'days', hm: 'metres climbed' };
 /** Aktiv activities that belong to the bikes (their place is Velos). */
 const BIKE_ACTS = new Set(['bike', 'spin']);
 /** A care step is «soon» from this share of its interval on. */
@@ -57,7 +58,9 @@ export function careSuggest(sport = '', name = '') {
     if (/fell|skin/.test(n)) return [{ name: 'Check the skin glue', every: 20, unit: 'uses' }];
     if (/lvs|transceiver|avalanche|beacon/.test(n)) return [{ name: 'Change the batteries', every: 365, unit: 'days' }];
     if (/schuh|boot/.test(n)) return [{ name: 'Check the buckles', every: 365, unit: 'days' }];
-    return [{ name: 'Wax the base', every: 10, unit: 'uses' }, { name: 'Sharpen the edges', every: 365, unit: 'days' }];
+    // Impeccable-Test Skitouren F5 (Noah «4a»): the wax counts metres climbed, the same rule and the same number as
+    // Saison-Pflege (`WAX_EVERY`, `hmOf` in ski.js); Ausrüstung only reads it
+    return [{ name: 'Wax the base', every: WAX_EVERY, unit: 'hm' }, { name: 'Sharpen the edges', every: 365, unit: 'days' }];
   }
   if (sport === 'act:tennis') return [{ name: 'Restring', every: 30, unit: 'hours' }];
   // Paket O (#197, #200): skates are sharpened after uses; rope and harness have an age limit
@@ -75,6 +78,13 @@ let seq = 0;
 const newId = (p) => `${p}_${Date.now().toString(36)}${(seq++).toString(36)}`;
 const posNum = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
 
+/**
+ * The old suggestion for a ski was «Wax the base every 10 uses». A step still exactly like that is read as the
+ * wax rule of Saison-Pflege (every 5,000 m climbed), so the two pages never say two different things (F5,
+ * Noah «4a»). Nothing is saved: a step you changed yourself stays as you set it.
+ */
+const waxAsMetres = (sport, c) => (sport === 'dom:ski' && c.name === 'Wax the base' && c.unit === 'uses' && c.every === 10 ? { ...c, every: WAX_EVERY, unit: 'hm' } : c);
+
 /** A stored mark made whole (or null for an item that is not main equipment). */
 export function mainOf(item) {
   const m = item?.main;
@@ -83,7 +93,7 @@ export function mainOf(item) {
     sport: String(m.sport),
     unit: UNITS.includes(m.unit) ? m.unit : 'uses',
     since: /^\d{4}-\d{2}-\d{2}$/.test(m.since ?? '') ? m.since : null,
-    care: (Array.isArray(m.care) ? m.care : []).filter((c) => c && c.name && posNum(c.every)).map((c) => ({ id: c.id ?? newId('care'), name: String(c.name), every: Math.round(posNum(c.every)), unit: UNITS.includes(c.unit) ? c.unit : 'uses' })),
+    care: (Array.isArray(m.care) ? m.care : []).filter((c) => c && c.name && posNum(c.every)).map((c) => waxAsMetres(String(m.sport), { id: c.id ?? newId('care'), name: String(c.name), every: Math.round(posNum(c.every)), unit: UNITS.includes(c.unit) ? c.unit : 'uses' })),
     done: m.done && typeof m.done === 'object' ? m.done : {},
     log: (Array.isArray(m.log) ? m.log : []).filter((x) => x?.day),
   };
@@ -119,7 +129,7 @@ export function usesOf(item, { trips = [], log = [], today = localDay() } = {}) 
       if (!day || day > today || x.skipped || x.archivedAt || (x.domain ?? 'bikepacking') !== dom) continue;
       if (!(x.entries ?? []).some((e) => e.itemId === item.id)) continue;
       const days = Math.max(1, Math.round(Number(x.days) || 1));
-      out.push({ day, n: days, h: 0, km: posNum(x.km), from: 'trip' });
+      out.push({ day, n: days, h: 0, km: posNum(x.km), hm: dom === 'ski' ? hmOf(x) : 0, from: 'trip' });
     }
   } else if (m.sport.startsWith('act:')) {
     const act = m.sport.slice(4);
@@ -132,9 +142,9 @@ export function usesOf(item, { trips = [], log = [], today = localDay() } = {}) 
 export function countOf(uses, unit, { since = null, today = localDay(), from = null } = {}) {
   if (unit === 'days') return Math.max(0, daysBetween(from ?? since ?? today, today));
   const rows = from ? uses.filter((x) => x.day > from) : uses;
-  const key = unit === 'hours' ? 'h' : unit === 'km' ? 'km' : 'n';
+  const key = unit === 'hours' ? 'h' : unit === 'km' ? 'km' : unit === 'hm' ? 'hm' : 'n';
   const v = rows.reduce((s, x) => s + (x[key] || 0), 0);
-  return unit === 'uses' ? Math.round(v) : Math.round(v * 10) / 10;
+  return unit === 'uses' || unit === 'hm' ? Math.round(v) : Math.round(v * 10) / 10;
 }
 
 /**

@@ -112,3 +112,26 @@ describe('the page', () => {
     expect(next.since).toBe('2025-11-01');
   });
 });
+
+// Impeccable-Test Skitouren F5 (Noah «4a»): the wax of a ski counts metres climbed, read from the same place as Saison-Pflege.
+describe('ski wax counts metres climbed (one counting place)', () => {
+  const hmTrips = [
+    { id: 'h1', domain: 'ski', startDate: '2026-01-10', days: 1, ski: { hm: 1200 }, entries: [{ itemId: 'test_ski' }] },
+    { id: 'h2', domain: 'ski', startDate: '2026-02-14', days: 1, ski: { hm: 1500 }, entries: [{ itemId: 'test_ski' }] },
+  ];
+  it('suggests 5,000 m for a new ski, the number of Saison-Pflege', () => {
+    expect(careSuggest('dom:ski', 'Tourenski')[0]).toEqual({ name: 'Wax the base', every: 5000, unit: 'hm' });
+  });
+  it('reads the old «every 10 uses» suggestion as the 5,000 m rule, but keeps a step you changed', () => {
+    const old = { ...ski, main: { ...ski.main, care: [{ id: 'w', name: 'Wax the base', every: 10, unit: 'uses' }] } };
+    expect(mainOf(old).care[0]).toMatchObject({ every: 5000, unit: 'hm' });
+    const own = { ...ski, main: { ...ski.main, care: [{ id: 'w', name: 'Wax the base', every: 8, unit: 'uses' }] } };
+    expect(mainOf(own).care[0]).toMatchObject({ every: 8, unit: 'uses' });
+  });
+  it('counts the metres of the trips with the ski, and the wax is due when they reach the rule', () => {
+    const m = { ...ski, main: { ...ski.main, care: [{ id: 'w', name: 'Wax the base', every: 2500, unit: 'hm' }] } };
+    const u = usesOf(m, { trips: hmTrips, today: TODAY });
+    expect(countOf(u, 'hm')).toBe(2700);
+    expect(careState(m, { trips: hmTrips, today: TODAY })[0]).toMatchObject({ used: 2700, state: 'due' });
+  });
+});

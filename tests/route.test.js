@@ -14,8 +14,11 @@ describe('GPX route (answer 12b)', () => {
     const r = routeStats(parseGpx(gpx), 'jura.gpx');
     expect(r.name).toBe('Jura & back');
     expect(r.km).toBeCloseTo(33.4, 0);
-    expect(r.gainM).toBe(400); // the 1 m wiggle does not count
-    expect(r.lossM).toBe(200);
+    // the 1 m wiggle does not count; the heights are smoothed over about 200 m (Noah «a» 29.12.2026), so a few metres at the turns round off
+    expect(r.gainM).toBeGreaterThan(380);
+    expect(r.gainM).toBeLessThanOrEqual(400);
+    expect(r.lossM).toBeGreaterThan(180);
+    expect(r.lossM).toBeLessThanOrEqual(200);
     expect(r.start).toEqual({ lat: 47, lon: 7 });
     expect(r.line).toHaveLength(2); // a straight route needs only its ends (fineLine keeps bends, Noah 27.10.2026)
   });

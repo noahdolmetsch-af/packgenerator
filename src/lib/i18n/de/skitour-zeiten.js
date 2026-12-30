@@ -1,5 +1,10 @@
 // Skitour-Weg Frage 5a (Noah 19.12.2026 «1-5a»): «Tour planen» nach Zeitpunkt und «Zeiten einsetzen» vom Zug rückwärts
 export default {
+  // Impeccable-Test Skitouren F3/F10 (Noah «2b» 29.12.2026): graue Vorschläge statt Knopf; «Fertig» sagt, wohin es führt
+  'Time taken over from the suggestion.': 'Zeit aus dem Vorschlag übernommen.',
+  'Take over {time} as «{name}»': '{time} als «{name}» übernehmen',
+  'List from the last trip': 'Liste von der letzten Tour',
+  'To the ski tours': 'Zu den Skitouren',
   'Now|skiplan': 'Jetzt',
   'The evening before (from 17:00)|skiplan': 'Am Vorabend (ab 17 Uhr)',
   'At the car park|skiplan': 'Am Parkplatz',

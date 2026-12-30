@@ -41,8 +41,8 @@ test('Woche: the card names the day, the mix needs the kinds, the window sets th
   // today one activity ticked (no minutes: the ticks are counted), against a usual day with one tick
   await expect(card.locator('[data-tw="day"]')).toContainText(T('Today|tw'));
   await expect(card.locator('[data-tw="day"]')).toContainText(T('a usual day for you'));
-  // the card stands first, over the period switch (it is about now)
-  const first = await page.evaluate(() => !!(document.querySelector('[data-tagwoche]').compareDocumentPosition(document.querySelector('[data-haken-zeitraum]')) & Node.DOCUMENT_POSITION_FOLLOWING));
+  // the tick history (with the one switch inside) stands over this card: it is the first thing of «More on it» (Fund F1, 29.12.2026)
+  const first = await page.evaluate(() => !!(document.querySelector('[data-haken-verlauf]').compareDocumentPosition(document.querySelector('[data-tagwoche]')) & Node.DOCUMENT_POSITION_FOLLOWING));
   expect(first).toBe(true);
   // no kind yet: the mix row offers the window
   const choose = card.locator('[data-tw-art]');

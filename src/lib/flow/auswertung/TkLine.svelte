@@ -38,7 +38,7 @@
 {/if}
 
 {#if day}
-  <ChartSheet kicker={t('Course|tk')} title={full(day.day)} onclose={() => (open = null)} onprev={open > 0 ? () => open-- : null} onnext={open < rows.length - 1 ? () => open++ : null} prevLabel={t('Day before')} nextLabel={t('Next day')}>
+  <ChartSheet day={day.day} kicker={t('Course|tk')} title={full(day.day)} onclose={() => (open = null)} onprev={open > 0 ? () => open-- : null} onnext={open < rows.length - 1 ? () => open++ : null} prevLabel={t('Day before')} nextLabel={t('Next day')}>
     <TkSheet n={day.n} pills={[{ text: t('Ø {n} a day over 7 days', { n: one(day.mean) }) }]} {es} nameOf={d.nameOf} />
   </ChartSheet>
 {/if}

@@ -71,7 +71,7 @@
 {/if}
 
 {#if day}
-  <ChartSheet kicker={d.title || t('Answers and 7-day mean')} title={full(day.day)} onclose={() => (open = null)} onprev={prevI >= 0 ? () => (open = prevI) : null} onnext={nextI >= 0 ? () => (open = nextI) : null} prevLabel={t('Answer before')} nextLabel={t('Next answer')}>
+  <ChartSheet day={day.day} kicker={d.title || t('Answers and 7-day mean')} title={full(day.day)} onclose={() => (open = null)} onprev={prevI >= 0 ? () => (open = prevI) : null} onnext={nextI >= 0 ? () => (open = nextI) : null} prevLabel={t('Answer before')} nextLabel={t('Next answer')}>
     <ul class="shl" data-anline-sheet>
       <li><span>{t('Answer of the day')}</span><b class="num">{one(day.v)}</b></li>
       <li><span>{t('Ø of 7 days')}</span><b class="num">{one(day.mean)}</b></li>

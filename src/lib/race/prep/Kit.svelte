@@ -3,7 +3,7 @@
   import { Plus, ExternalLink } from '@lucide/svelte';
   import RaceBox from '../RaceBox.svelte';
   import EditList from '../EditList.svelte';
-  import { rulesFromText, checkRules, rigOf, RIG_PARTS, VERDICTS, stomachList, newId } from '../race.js';
+  import { rulesFromText, checkRules, rigOf, RIG_PARTS, VERDICTS, stomachList, newId, isRaceTrip } from '../race.js';
   import { packedOf } from '../prep-lib.js';
   import { t, tn, num, nameOf } from '../../i18n.svelte.js';
 
@@ -31,7 +31,13 @@
   const verdictName = Object.fromEntries(VERDICTS.map((v) => [v.key, v.name]));
 
   // 11 · Rig comparison
-  const others = $derived(ctx.trips.filter((x) => x.id !== ctx.trip.id && (x.entries?.length ?? 0) > 0).sort((a, b) => (b.startDate ?? '').localeCompare(a.startDate ?? '')));
+  // the other races first (the sample race last), then the other trips: 60 tours with «test3» and five «Gravel Ride» in one list were no choice (La-Gloria-Klicktest 29.12.2026)
+  const isRace = (x) => x.id !== 'race-sample' && isRaceTrip(x, ctx.races ?? {});
+  const byDate = (a, b) => (b.startDate ?? '').localeCompare(a.startDate ?? '');
+  const everyOther = $derived(ctx.trips.filter((x) => x.id !== ctx.trip.id && (x.entries?.length ?? 0) > 0));
+  const racesOther = $derived(everyOther.filter(isRace).sort(byDate));
+  const tripsOther = $derived(everyOther.filter((x) => !isRace(x)).sort((a, b) => Number(a.id === 'race-sample') - Number(b.id === 'race-sample') || byDate(a, b)));
+  const others = $derived([...racesOther, ...tripsOther]);
   let otherId = $state('');
   const other = $derived(others.find((x) => x.id === otherId) ?? others[0] ?? null);
   const rigA = $derived(rigOf(ctx.trip, ctx.items));
@@ -110,7 +116,8 @@
   {#if others.length}
     <label class="rc-lab">{t('Compare with')}
       <select class="inp" value={other?.id} onchange={(e) => (otherId = e.currentTarget.value)} data-race-rig-other>
-        {#each others as o (o.id)}<option value={o.id}>{o.title}{o.startDate ? ` · ${o.startDate.slice(0, 4)}` : ''}</option>{/each}
+        {#if racesOther.length}<optgroup label={t('Races')}>{#each racesOther as o (o.id)}<option value={o.id}>{o.title}{o.startDate ? ` · ${o.startDate.slice(0, 4)}` : ''}</option>{/each}</optgroup>{/if}
+        {#if tripsOther.length}<optgroup label={t('Other trips')}>{#each tripsOther as o (o.id)}<option value={o.id}>{o.title}{o.startDate ? ` · ${o.startDate.slice(0, 4)}` : ''}</option>{/each}</optgroup>{/if}
       </select>
     </label>
     <div class="rc-scroll">

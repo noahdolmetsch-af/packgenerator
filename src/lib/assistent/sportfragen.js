@@ -66,7 +66,7 @@ export function rangeLabel(from, to, today) {
 /** The sports a question can name, by words (the question is folded). `ids`: the stock activities; `name`: how a custom activity of that kind is called. */
 const KINDS = [
   { key: 'laufband', re: /laufband|treadmill/, ids: ['run'], name: /lauf|run/, innen: true },
-  { key: 'meditation', re: /meditier|meditation/, ids: ['meditation'], name: /medit/ },
+  { key: 'meditation', re: /meditier|meditat/, ids: ['meditation'], name: /medit/ },
   { key: 'run', re: /\b(gerannt|gelaufen|laufen|joggen|gejoggt|jogging|running|laufe|laeufe|lauf)\b/, ids: ['run'], name: /lauf|run|jogg/ },
   { key: 'spin', re: /indoor.?cycling|spinning|\bzwift\b|\brolle\b|(indoor|innen|drinnen).*(rad|velo|cycling|gefahren)|(rad|velo|cycling).*(indoor|drinnen)/, ids: ['spin'], name: /spin|indoor.*(cycl|rad|velo)/ },
   { key: 'bike', re: /(rad|velo|bike|cycling).*(draussen|outdoor)|(draussen|outdoor).*(rad|velo|bike|cycling)/, ids: ['bike'], name: /cycling outdoor|velo draussen/ },
@@ -147,8 +147,10 @@ const before = (from, to) => {
 };
 const sumLine = (tot) => `${units(tot.n)}, ${dauer(tot.mins)}`;
 
+/** The units of one sport: its ids (and, for a run, drinnen or draussen when the question names it). Shared with musterfragen.js. */
+export const keepSport = (s) => (u) => s.ids.includes(u.sport) && (s.innen == null || (s.innen ? !!u.innen : !u.innen));
 /** One sport in a window: the units of its ids (and, for a run, drinnen or draussen) and their numbers. */
-const pick = (list, s, from, to) => unitsIn(list, { from, to }, (u) => s.ids.includes(u.sport) && (s.innen == null || (s.innen ? !!u.innen : !u.innen)));
+const pick = (list, s, from, to) => unitsIn(list, { from, to }, keepSport(s));
 
 function sportCard(q, s, d, p) {
   const tot = pick(d.all, s, p.from, p.to);

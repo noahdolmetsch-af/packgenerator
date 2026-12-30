@@ -175,6 +175,8 @@ test('you often sit on: the start offers the next longer duration, a tap picks i
   await page.locator('[data-dur="10"]').click();
   await hint.locator('[data-laenger-later]').click();
   await expect(page.locator('[data-laenger-hinweis]')).toHaveCount(0);
+  // the line hides at once, but «quiet for 30 days» is written a moment later: a reload before that cuts the write off and the line is back
+  await expect.poll(() => readDb(page, 'settings', 'flow.medLaenger').then((r) => !!r?.value?.until)).toBe(true);
   await page.reload();
   await ready(page);
   await expect(page.locator('[data-laenger-hinweis]')).toHaveCount(0); // quiet for 30 days
