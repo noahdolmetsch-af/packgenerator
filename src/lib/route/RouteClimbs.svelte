@@ -14,6 +14,7 @@
   import { untrack, tick } from 'svelte';
   import { ChevronDown, Trash2, ZoomIn, Droplet, ShoppingBasket } from '@lucide/svelte';
   import ProfileStrip from '../map/ProfileStrip.svelte';
+  import { dryStretch } from '../map/profilkarte.js';
   import { climbProfile, sortClimbs, climbTotals, stepOf, LEVELS, SORTS } from '../race/climbs-lib.js';
   import { fineOf } from '../map/fineprofile.js';
   import { SHORT_LIST, PLAN_MIN_GAINS, MIN_AVG_PCT, planClimbs, minOf, viewFor, colourOf, noteKey, notesOf, withNote, climbMinutes } from './routeclimbs.js';
@@ -30,11 +31,13 @@
   // moves with the profile (Noah 20.12.2026 «Höhenprofil und Karte gemeinsam bewegen»)
   // stops (map/profilkarte.js stopsOf) and onstop(stop | null): the fountains, shops and planned stops in the profile; jump { km, at }: a
   // stop chosen in a list puts the cursor there (whole route again when it lies outside the zoomed stretch)
-  let { trip, pick = null, onclimbs = null, oncursor = null, onstretch = null, stops = [], onstop = null, jump = null, peek = null } = $props();
+  let { trip, pick = null, onclimbs = null, oncursor = null, onstretch = null, stops = [], onstop = null, jump = null, peek = null, pace = null } = $props();
 
   const route = $derived(trip.route ?? null);
   const f = $derived(route ? fineOf(route.profileFine ?? null, route.profile ?? []) : null);
   const total = $derived(f?.km ?? Number(route?.km) ?? 0);
+  // Noah 29.12.2026 «2a»: the longest stretch without a known fountain, as a band at the bottom of the profile (map/profilkarte.js)
+  const dry = $derived(dryStretch(stops, Number(route?.km) || total || 0));
   const profile = $derived(climbProfile(route));
   const step = $derived(stepOf(profile));
 
@@ -164,7 +167,7 @@
   <div class="rcl" data-route-climbs>
     <div class="rcl-strip" bind:this={strip}>
       <h3 class="rcl-h">{t('Elevation profile')}</h3>
-      <ProfileStrip profile={route.profile ?? []} fine={route.profileFine ?? null} bind:view bind:cursorKm withMap={!!oncursor} fog={fogBand} marks={climbs.map((c) => ({ km: c.fromKm }))} {stops} {onstop} {peek} />
+      <ProfileStrip profile={route.profile ?? []} fine={route.profileFine ?? null} bind:view bind:cursorKm withMap={!!oncursor} fog={fogBand} marks={climbs.map((c) => ({ km: c.fromKm }))} {stops} {onstop} {peek} {pace} {dry} />
     </div>
 
     <section class="rcl-list" aria-labelledby="rcl-h-{trip.id}">
