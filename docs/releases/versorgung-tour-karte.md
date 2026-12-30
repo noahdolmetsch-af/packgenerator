@@ -1,6 +1,6 @@
 # Versorgung an der Strecke: Läden, Tankstellen und Essen auf der Tour-Seite
 
-PR #<Nummer> · 29.12.2026 · Auftrag: Noah «1d 2d» (Thread «Verpflegung entlang der Rennstrecke zeigen»)
+PR #2794 · 29.12.2026 · Auftrag: Noah «1d 2d» (Thread «Verpflegung entlang der Rennstrecke zeigen»)
 
 ## Was ist neu
 - Die Karte «Brunnen und Velo-Werkstätten an der Strecke» (Tour › Planen › Strecke) heisst jetzt **«Versorgung an der Strecke»**. Eine Suche (ein Tipp, dieselben 15-km-Stücke wie bisher) findet Wasser, **Läden** (Supermarkt, Bäckerei, Kiosk, Dorfladen, Hofladen), **Tankstellen** (mit Shop, wenn OpenStreetMap das weiss), **Essen** (Restaurant, Café, Imbiss) und die Velo-Werkstätten und Pumpen. Eine Liste nach km, fünf Chips (Wasser, Läden, Tankstellen, Essen, Velo) mit ihren Zahlen, dieselben Zeichen in Profil und Karte.
