@@ -19,15 +19,18 @@ export const PER_DAY = 2;
 /** A proposal with no minutes (a mind activity ticked without a length) is written with this many, changeable in the window. */
 export const FALLBACK_MINS = 15;
 
-/** A proposal in the common shape { key, src, actId?, name, day, time, mins, weeks?, session? }. */
+/** A proposal in the common shape { key, src, actId?, name, day, time, mins, weeks?, session? }. `tag`: a hard or an easy unit of «Der Wochenplan lernt mit» (`erholung/tage.js`). */
 export const proposalOf = (src, p) =>
   src === 'usual'
     ? { key: `u|${p.actId}|${p.day}`, src, actId: p.actId, name: p.name, day: p.day, time: p.time || '', mins: p.mins || FALLBACK_MINS, weeks: p.weeks }
-    : { key: `l|${p.day}|${p.kind}|${p.mins}`, src, name: p.name || '', kind: p.kind, day: p.day, time: p.time || '', mins: p.mins, session: p };
+    : src === 'tag'
+      ? { key: p.key, src, kind: p.kind, name: p.name, day: p.day, time: '', mins: p.mins, zone: p.zone, why: p.why }
+      : { key: `l|${p.day}|${p.kind}|${p.mins}`, src, name: p.name || '', kind: p.kind, day: p.day, time: p.time || '', mins: p.mins, session: p };
 
 /** The session to write into the training plan for a proposal taken as it is or changed in the window ({ day, time, mins } override). */
 export function sessionOfProposal(p, { day = p.day, time = p.time, mins = p.mins } = {}) {
   if (p.src === 'usual') return sessionOf({ actId: p.actId, name: p.name, mins, day, time });
+  if (p.src === 'tag') return cleanSession({ id: '', day, kind: 'bike', name: p.name, mins, zone: p.zone, ...(time ? { time } : {}) });
   return cleanSession({ ...p.session, id: '', day, mins, ...(time ? { time } : {}) });
 }
 
