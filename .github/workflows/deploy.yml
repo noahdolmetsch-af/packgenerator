@@ -2,7 +2,7 @@
 # Noah 27.10.2026 «1a 2a» (thread «Weg von gebaut zu online»): GitHub gives 20 test computers at once and
 # the old check took 18 of them, so only one check ran at a time and merged PRs waited hours to go online.
 # Now:
-# - a pull request: build + unit tests, the phone browser tests (5 parts) and the Wächter on the computer
+# - a pull request: build + unit tests, the phone browser tests (3 parts) and the Wächter on the computer
 #   (tests/e2e/guard.spec.js, every main page at 1440 px). 8 instead of 18 computers.
 # - main (after a merge): build + unit tests, then straight online (the «Schnellspur», about 5 minutes).
 #   A running publish is never cancelled; merges that come meanwhile go online together right after.
@@ -18,9 +18,9 @@
 # scripts/ci-map.mjs).
 # Noah 22.11.2026 «a»: a small PR (text, view, tests, docs) runs only the quick check: the Wächter and the Kern plus its pages
 # (one part, about 10 minutes). A PR that touches data, backup, sync, the storage structure, api/, build or workflow
-# files, or anything not understood, still runs all five parts. The night run (volle-pruefung.yml) runs everything.
+# files, or anything not understood, still runs all three parts. The night run (volle-pruefung.yml) runs everything.
 # Noah 24.11.2026 «a» (thread «Tests schneller machen», Stau-Regel 5): a «Schwer» PR (data, backup, sync, api/, build and
-# workflow files, anything not understood: scripts/ci-scope.mjs) no longer runs all five phone parts on every push after
+# workflow files, anything not understood: scripts/ci-scope.mjs) no longer runs all phone parts on every push after
 # «ok»: one PR did that five times (170 runner minutes each) and the 20 GitHub computers were busy for everyone. With «ok»
 # it runs the quick stage (the Kern, its own pages, the data specs). The full run starts with the label «voll», which Claude
 # sets right before the merge. «e2e (phone)» stays red for a Schwer PR until «voll» is on it and the run is green, so nothing
@@ -37,7 +37,7 @@
 # ALSO for the phone parts that the label «ok» or «voll» had started (they sat in a group of their own and ran on for the old head):
 # every phone part has its own group per PR and shard (job concurrency below), the newer one cancels the older one; main and the night
 # run never cancel. (b) a PR that changes only docs, news or German texts has no phone parts to run: a light job «scope» (no Playwright
-# image) decides first, and the five parts do not start at all when there is nothing to run (before, five containers started and skipped
+# image) decides first, and the parts do not start at all when there is nothing to run (before, five containers started and skipped
 # their steps); a PR with a few specs starts only as many parts as it needs. «e2e (phone)» counts a skipped part as green only
 # when the scope says «none». No test is loosened.
 name: Build and deploy
@@ -121,14 +121,14 @@ jobs:
           node scripts/ci-scope.mjs ${{ github.base_ref }} ${{ contains(github.event.pull_request.labels.*.name, 'voll') && '--voll' || '' }} ${{ github.event.action == 'synchronize' && vars.PRUEFUNG_NACH_UPDATE != 'aus' && format('--before={0} --after={1}', github.event.before, github.event.after) || '' }} | tee -a "$GITHUB_OUTPUT"
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      # the parts that start: all five for «all», as many as the specs need for «specs»; one (never started) for «none»
+      # the parts that start: all three for «all», as many as the specs need for «specs»; one (never started) for «none»
       - id: shards
         run: |
           mode='${{ steps.scope.outputs.mode }}'
           parts='${{ steps.scope.outputs.parts }}'
           case "$mode" in
-            all) shards='[1,2,3,4,5]' ;;
-            specs) shards=$(node -e "console.log(JSON.stringify(Array.from({ length: Math.min(5, Math.max(1, +process.argv[1] || 1)) }, (_, i) => i + 1)))" "$parts") ;;
+            all) shards='[1,2,3]' ;;
+            specs) shards=$(node -e "console.log(JSON.stringify(Array.from({ length: Math.min(3, Math.max(1, +process.argv[1] || 1)) }, (_, i) => i + 1)))" "$parts") ;;
             *) shards='[1]' ;;
           esac
           echo "shards=$shards" | tee -a "$GITHUB_OUTPUT"
@@ -138,7 +138,7 @@ jobs:
           UPDATE: ${{ steps.scope.outputs.update }}
           WHY: ${{ steps.scope.outputs.update_why }}
 
-  # Phone browser tests in up to five parts at the same time (about 13 minutes). Only on pull requests with the
+  # Phone browser tests in up to three parts at the same time (a full check about an hour per part; Noah «ja» 29.12.2026 21:37 and «Auf drei Teile» 23:12: GitHub gives only about 20 computers at once, five parts per full check left no room for three checks). Only on pull requests with the
   # label «ok» (Noah's ok, see above): they ran here already before the merge, so main does not wait again.
   e2e-part:
     needs: [scope]
@@ -164,7 +164,9 @@ jobs:
     # 70 since 22.11.2026: with many pull requests at once part 1 (early files: a11y, behind, … with the slow ones) took
     # 43 to 47 min while the other parts needed 31 to 37 min, and #1345 was cut off twice at 50 min with no red test.
     # Playwright 1.65 can only cut by number of tests (no cut by duration), so part 1 stays the longest; the limit has room.
-    timeout-minutes: 70
+    # 120 since 29.12.2026 (three parts instead of five): a full check is the same work in fewer parts, about 60 to 80 minutes per
+    # part (before 24 to 54 with five). This is the time limit of the job's computer, not of a test; no test timeout is raised.
+    timeout-minutes: 120
     # Noah 26.10.2026 «1a»: the official Playwright image already has Chromium and its system
     # packages. The tag must match @playwright/test in package.json (tests/ci-image.test.js).
     container:
@@ -187,11 +189,11 @@ jobs:
           git fetch --no-tags origin ${{ github.base_ref }}
       - run: npm ci
       - if: needs.scope.outputs.mode == 'all'
-        run: npm run e2e -- --project=phone --shard=${{ matrix.shard }}/5
+        run: npm run e2e -- --project=phone --shard=${{ matrix.shard }}/3
         env:
           E2E_SKIP_GESAMTTEST: '1' # runs every night (volle-pruefung.yml)
           NEWS_ONLY: ${{ needs.scope.outputs.news }} # «Ausprobieren» taps only this PR's news lines (all of them at night)
-      # Only the specs of the PR's areas, spread over as many parts as they need (2 to 5 parts for a big one, 1 for a few)
+      # Only the specs of the PR's areas, spread over as many parts as they need (2 to 3 parts for a big one, 1 for a few)
       - if: needs.scope.outputs.mode == 'specs'
         run: npm run e2e -- --project=phone --shard=${{ matrix.shard }}/${{ needs.scope.outputs.parts }} --pass-with-no-tests ${{ needs.scope.outputs.specs }}
         env:
