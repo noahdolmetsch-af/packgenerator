@@ -134,15 +134,15 @@ test('Adventures: tab with three chips, keep an adventure, the week, Go, trigger
   await page.evaluate(() => window.scrollBy(0, 160));
   await shot(page, info, 'A0-heute');
 
-  // 2. Touren: the second tab is «Abenteuer» with the chips Erlebt, Als Nächstes, Träume
+  // 2. Touren: the second tab is «Abenteuer» with the chips Erlebt, Als Nächstes, Träume und Wünsche
   await page.goto('./#/trips/abenteuer');
   await ready(page);
   await expect(page.locator('[data-abenteuer-erlebt]')).toBeVisible();
   // a tab or a chip has no path line of its own (Test «App aus einem Guss» F1): the place stands in the bar, the chip is marked below the title
   await expect(page.locator('main nav[data-pfadzeile]')).toHaveCount(0);
-  // On the phone the chips Erlebt, Als Nächstes, Träume stand under the title; on the computer the side bar lists «Abenteuer» (that is «Erlebt») with the two sub-entries (PR 2175/2198)
+  // On the phone the chips Erlebt, Als Nächstes, Träume und Wünsche stand under the title; on the computer the side bar lists «Abenteuer» (that is «Erlebt») with the two sub-entries (PR 2175/2198)
   const phone = info.project.name === 'phone';
-  for (const name of phone ? ['Adventures|tab', 'Lived|tab', 'Up next|tab', 'Dreams|tab'] : ['Adventures|tab', 'Up next|tab', 'Dreams|tab']) await expect(page.getByRole('link', { name: T(name), exact: true }).first()).toBeVisible();
+  for (const name of phone ? ['Adventures|tab', 'Lived|tab', 'Up next|tab', 'Dreams and wishes|tab'] : ['Adventures|tab', 'Up next|tab', 'Dreams and wishes|tab']) await expect(page.getByRole('link', { name: T(name), exact: true }).first()).toBeVisible();
 
   // 3. Erlebt: keep a ride with a name; it lands in the adventure year; a ride kept is no longer offered
   await expect(page.locator('[data-festhalten-ride]')).toHaveCount(2);

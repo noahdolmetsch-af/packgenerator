@@ -5,9 +5,10 @@
    * Nothing is stored or moved here (the data stay where they are); the page only reads. Pure part: lib/ideen/uebersicht.js.
    */
   import { watchIdeen } from '../lib/ideen/data.js';
-  import { SHOWN, IDEEN_HASH, ideenHref, wordOf, gearHref, mixedOrigins } from '../lib/ideen/uebersicht.js';
+  import { SHOWN, ideenHref, wordOf, gearHref, mixedOrigins } from '../lib/ideen/uebersicht.js';
   import { addTo, renameRow, removeRow, canRename } from '../lib/ideen/aendern.js';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
+  import WuenscheReiter from '../lib/ideen/WuenscheReiter.svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import Cols from '../lib/ui/Cols.svelte';
   import LinkRow from '../lib/ui/LinkRow.svelte';
@@ -28,7 +29,10 @@
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   });
-  const total = $derived(data ? data.dreams.n + data.wishes.n + data.ideas.n : 0);
+  // «Träume» is the page of the dream tours (#/trips/dreams) under the same row; an old link ?zeige=dreams lands there
+  $effect(() => {
+    if (zeige === 'dreams') location.replace(ideenHref('dreams'));
+  });
 
   /** The three words in the order of the page; each word: its title, what it is for, how to add. */
   const WORDS = [
@@ -62,10 +66,7 @@
 <div class="ich-page wuensche" data-page="wuensche">
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Dreams and wishes|tab')} sub={t('Everything you wish for and think of, in one place')} />
   {#if data}
-    <nav class="wu-filter" aria-label={t('Show|wuensche')} data-wuensche-filter={zeige || 'all'}>
-      <a href={IDEEN_HASH} aria-current={!zeige ? 'page' : undefined} data-zeige="">{t('All|wuensche')} <span class="num">{total}</span></a>
-      {#each WORDS as w (w.key)}<a href={ideenHref(w.key)} aria-current={zeige === w.key ? 'page' : undefined} data-zeige={w.key}>{t(w.title)} <span class="num">{data[w.key].n}</span></a>{/each}
-    </nav>
+    <WuenscheReiter active={zeige} />
     {#snippet word(w)}
       {@const d = data[w.key]}
       {@const rows = all[w.key] ? d.rows : d.rows.slice(0, SHOWN)}
@@ -115,44 +116,6 @@
 {/if}
 
 <style>
-  /* the filter: one swipeable row on a phone (not two lines with a lonely chip), wrapped on a computer */
-  .wuensche .wu-filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-2);
-    margin: 0 0 var(--sp-3);
-  }
-  @media (max-width: 899px) {
-    .wuensche .wu-filter {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin-inline: calc(-1 * var(--sp-4, 16px));
-      padding-inline: var(--sp-4, 16px);
-    }
-    .wuensche .wu-filter::-webkit-scrollbar {
-      display: none;
-    }
-  }
-  .wuensche .wu-filter a {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: var(--sp-1);
-    min-height: var(--tap);
-    padding: 0 var(--sp-3);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    color: var(--ink-2);
-    text-decoration: none;
-  }
-  /* «gewählt ist gefüllt» (Noah 23.11.2026 «2a») */
-  .wuensche .wu-filter a[aria-current='page'] {
-    border-color: var(--hi);
-    background: var(--hi);
-    color: var(--hi-ink);
-    font-weight: 700;
-  }
   /* the three words side by side as far as the width allows (Cols); a single word keeps one column */
   .wuensche :global(.wu-cols) {
     gap: var(--sp-5, 20px) var(--sp-6);
