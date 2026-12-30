@@ -16,6 +16,7 @@
   import { hm, localOf, msOf, newId, sameRace, seriesKey, countdown } from './race.js';
   import { raceHref } from './parts.js';
   import { t, tn, isDe, num } from '../i18n.svelte.js';
+  import { nightWhere } from './nacht-text.js';
   import { kurzdatum } from '../kurzdatum.js';
   import { stravaName } from '../stravanames.js';
 
@@ -159,7 +160,7 @@
     <label class="rc-lab">{t('Goal: days')}<input class="inp rc-num" type="number" min="1" max="40" value={ctx.trip.days ?? ''} onchange={saveDays} data-race-target /></label>
     {#if needH}<p class="rc-text">{t('For {n} days you ride about {h} a day (without stops).', { n: target, h: hm(needH) })}</p>{/if}
     {#if gnote}<p class={gnote.warn ? 'rc-warn' : 'rc-note'} role="status" data-race-goal-note>{t(gnote.text, Object.fromEntries(Object.entries(gnote.args).map(([k, v]) => [k, num(v)])))}</p>{/if}
-    {#if cd && cd.days > 0}<p class="rc-note">{tn(cd.weeks, 'Still {n} week to the start.', 'Still {n} weeks to the start.')}</p>{/if}
+    {#if cd && cd.days > 0}<p class="rc-note">{cd.days < 14 ? tn(cd.days, 'Still {n} day to the start.', 'Still {n} days to the start.') : tn(cd.weeks, 'Still {n} week to the start.', 'Still {n} weeks to the start.')}</p>{/if}
   </RaceBox>
 
   <RaceBox id="ways" title={t('Hotel, mixed or tent?')} what="Plays the whole race through three times: only hotels, hotels with an emergency bivy, and the tent." why="You see days, riding hours, sleep, weight, costs and risks side by side and choose with a calm head." from="Your route and stops, your rides and the assumptions below (change any of them).">
@@ -206,7 +207,7 @@
             <li class="rc-card" data-stage={d.n}>
               <p class="rc-ch"><b>{d.n} · {dayFmt(d.leave)}</b>{#if d.sunday}<b class="rc-warn">{t('Sunday')}</b>{/if}</p>
               <p class="rc-cm num">{d.fromKm}–{d.toKm} km · {num(d.upM ?? 0)} {t('m up|short')} · {hm(d.rideH)}</p>
-              <p class="rc-cs">{d.bed === 'finish' ? t('Finish') : d.place || (d.bed === 'tent' ? t('Wild camp') : t('Bivy on the way'))}</p>
+              <p class="rc-cs">{nightWhere(d, t)}</p>
               <p class={d.late ? 'rc-warn' : 'rc-meta'}>{t('Arrival')} {timeOf(d.arrive)}{#if d.late}{' '}· {t('late')}{/if}</p>
               {#if d.bed !== 'finish'}
                 <select class="inp" value={nightVal(d.n)} onchange={(e) => setNight(d.n, e.currentTarget.value)} aria-label={t('Night {n}', { n: d.n })} data-race-night={d.n}>
@@ -230,7 +231,7 @@
                 <td class="num">{num(d.upM ?? 0)}</td>
                 <td class="num">{hm(d.rideH)}</td>
                 <td class:rc-warn={d.late}>{timeOf(d.arrive)}{#if d.late}{' '}· {t('late')}{/if}</td>
-                <td>{d.bed === 'finish' ? t('Finish') : d.place || (d.bed === 'tent' ? t('Wild camp') : t('Bivy on the way'))}</td>
+                <td>{nightWhere(d, t)}</td>
                 <td>
                   {#if d.bed !== 'finish'}
                     <select class="inp" value={nightVal(d.n)} onchange={(e) => setNight(d.n, e.currentTarget.value)} aria-label={t('Night {n}', { n: d.n })} data-race-night={d.n}>
@@ -248,7 +249,7 @@
       {/if}
       <div class="rc-acts"><button type="button" class="btn" onclick={() => (karte = true)} data-race-karte-open>{t('Map and beds')}</button></div>
       {#if sim.days[0] && sim.days[0].bed !== 'finish'}
-        <p class="rc-note"><Moon size={14} aria-hidden="true" /> {t('Night 1: {where}, arrival {time}.', { where: sim.days[0].place || t('Bivy on the way'), time: timeOf(sim.days[0].arrive) })}</p>
+        <p class="rc-note"><Moon size={14} aria-hidden="true" /> {t('Night 1: {where}, arrival {time}.', { where: nightWhere(sim.days[0], t), time: timeOf(sim.days[0].arrive) })}</p>
       {/if}
     </RaceBox>
   {/if}
