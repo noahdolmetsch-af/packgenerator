@@ -166,7 +166,7 @@ test('Selbsttest: clean data says all agree', async ({ page, context }) => {
   const errors = await open(page, context, './#/auswerten/woche', { flowLog: [tick('c1', 'gym', 1), tick('c2', 'yoga', 2)] });
   const st = page.locator('[data-selbsttest]');
   await expect(st).toHaveAttribute('data-st-issues', '0');
-  await expect(st.locator('[data-st-line]')).toContainText(T('Check now'));
+  await expect(st.locator('[data-st-line]')).toContainText(T('Check again|st'));
   expect(errors).toEqual([]);
 });
 

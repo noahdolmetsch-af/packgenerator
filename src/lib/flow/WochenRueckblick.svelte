@@ -67,8 +67,9 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   // week: the Monday the page's one period switch shows (Auswerten › Woche); without it the week of ?w= or the default
   // between: something that asks for an answer (a snippet), between «This week» and «More on it»
   // after: the rest of the page (a snippet), shown inside «More on it»
+  // first: what stands at the top of «More on it» (a snippet); the tick history (Noah «alle Funde» 29.12.2026, Fund F1)
   // detail: the switch Ruhig · Mehr · Alles in the head; Auswerten › Wochenblick puts it in its one control line instead (Noah 14.12.2026)
-  let { params = new URLSearchParams(), week = null, between = null, after = null, detail = true } = $props();
+  let { params = new URLSearchParams(), week = null, between = null, first = null, after = null, detail = true } = $props();
   const today = localDay();
 
   // everything once (a person's data is small); the week only picks from it
@@ -303,6 +304,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
 
     <!-- «Diese Woche» above, everything else behind one fold «Mehr dazu» (Noah 05.12.2026 «3a»); on a computer it stays open (CardFold) -->
     <CardFold id="wo:mehr" label={t('More on it')} hint={t('Observations, rhythm, strip, other weeks')} keep>
+      {@render first?.()}
       <!-- Paket M «3 Beobachtungen pro Woche» (#294, #14, #247): from Sunday on, then frozen (lernen/beobachtungen.js) -->
       {#await import('../lernen/Beobachtungen.svelte') then m}<m.default {monday} {today} />{/await}
 

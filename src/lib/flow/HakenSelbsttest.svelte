@@ -2,6 +2,7 @@
   /**
    * «Wöchentlicher Selbsttest» (Noah 29.11.2026, Punkt 4 des Pakets «Haken-Verlauf»): at the end of the card «Haken-Verlauf». Once a week (and with «Check now») the
    * app compares its numbers with the raw ticks (flow/selbsttest.js) and says in words where they differ; it never corrects anything by itself.
+   * Since Noah «alle Funde» 29.12.2026 (Fund F7, Frage 4a) the result is ONE quiet line («Selbsttest vom 29. Dez.: alles stimmt. Nochmal prüfen»); the count of numbers is gone.
    * The last result is kept (setting `haken.selbsttest`), so the line stays until the next run. acts, log: the page's; today: the local day.
    */
   import { liveQuery } from 'dexie';
@@ -66,9 +67,9 @@
         {tn(last.issues.length, 'Self-test of {day}: {n} difference.', 'Self-test of {day}: {n} differences.', { day: dayShort(last.day) })}
       {:else}
         <ShieldCheck size={16} aria-hidden="true" />
-        {t('Self-test of {day}: {n} numbers compared with your ticks, all agree.', { day: dayShort(last.day), n: num(last.checks) })}
+        {t('Self-test of {day}: all agree.', { day: dayShort(last.day) })}
       {/if}
-      <button type="button" class="btn btn-link" data-st-run onclick={run}>{t('Check now')}</button>
+      <button type="button" class="btn btn-link" data-st-run onclick={run}>{t('Check again|st')}</button>
     </p>
     {#if lines.length}
       <ul>

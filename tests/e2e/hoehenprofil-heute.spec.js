@@ -21,10 +21,14 @@ test('Heute: the profile in the card of the tour has steepness colours and shows
   await page.locator('main').waitFor();
   try { await settle(page); } catch {}
 
-  const prof = page.locator('[data-route] svg.prof.detail');
+  // since «Heute ohne Doppeltes» (PR 2765) the profile sits in the card of the tour behind the closed line «See the route»
+  const route = page.locator('[data-meinetour-route]');
+  await expect(route).toHaveCount(1);
+  await route.locator('summary').first().click();
+  const prof = route.locator('svg.prof.detail');
   await expect(prof).toHaveCount(1);
   expect(await prof.locator('path.st').count()).toBeGreaterThan(0);
-  const at = page.locator('[data-route] [data-profile-at]');
+  const at = route.locator('[data-profile-at]');
   await expect(at).toContainText(T('Whole route'));
   await expect(async () => {
     await prof.scrollIntoViewIfNeeded();

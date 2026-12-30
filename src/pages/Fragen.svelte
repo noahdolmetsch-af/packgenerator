@@ -12,6 +12,7 @@
   import Empty from '../lib/ui/Empty.svelte';
   import FragenDaten from '../lib/fragen/FragenDaten.svelte';
   import FrageKarte from '../lib/fragen/FrageKarte.svelte';
+  import OffeneFragen from '../lib/assistent/OffeneFragen.svelte'; // «Frag deine Daten freier» (Noah «alle Ideen 1-9» 29.12.2026, Idee 8)
   import { t } from '../lib/i18n.svelte.js';
 </script>
 
@@ -55,6 +56,8 @@
           <span class="am"><b>{t('Ask your own question')}</b><small>{t('The assistant answers questions about your data, for example «How much did I ride in October?»')}</small></span>
           <ChevronRight size={20} aria-hidden="true" />
         </a>
+
+        <OffeneFragen />
 
         <!-- «Als Nächstes»: where the numbers come from, then the values themselves -->
         <section class="next" aria-labelledby="fr-next-h">

@@ -47,7 +47,8 @@
   const guess = $derived(plan ? estimateBytes(plan.count, ground) : 0);
 
   const stripsQ = liveQuery(() => db.settings.get(STRIPS_KEY));
-  const strips = $derived(Array.isArray($stripsQ?.value?.strips) ? $stripsQ.value.strips : []);
+  // the strips of this tour first, the others after them and marked (a race on Gran Canaria showed a Swiss winter strip as its own, La-Gloria-Klicktest 29.12.2026, B5)
+  const strips = $derived((Array.isArray($stripsQ?.value?.strips) ? $stripsQ.value.strips : []).slice().sort((a, b) => Number(!!theTrip && b.tripId === theTrip) - Number(!!theTrip && a.tripId === theTrip)));
   let present = $state(new Set());
   $effect(() => {
     const list = strips;
@@ -207,6 +208,7 @@
             <div class="om-main">
               <b>{s.name}</b>
               <small>
+                {#if theTrip && s.tripId !== theTrip}{t('For another tour')}{' '}·{' '}{/if}
                 {#if present.has(s.id)}
                   {t('{size} · {date} · {km} km each side', { size: fmtBytes(s.bytes), date: dateOf(s.createdAt), km: s.bufferKm })}
                 {:else}
