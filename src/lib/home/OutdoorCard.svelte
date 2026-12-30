@@ -26,6 +26,7 @@
   import { addDays } from '../flow.js';
 import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the look back on the last day and after (the window loads when it is opened)
   import KursZeile from '../ui/KursZeile.svelte';
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import ZielErreicht from '../ui/ZielErreicht.svelte'; // «Auf Kurs?»: «Ziel erreicht»
   import { challengeKurs, challengeForecast, challengeEnd } from '../kurs.js';
   import { t, tn, locale } from '../i18n.svelte.js';
@@ -34,9 +35,10 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
   import OutdoorOffer from '../remindlearn/OutdoorOffer.svelte'; // Lern-Paket Stufe 3: the reminder learns when you go out
 
   /** `offerLine` false (Aktiv): only a running challenge is shown there, the offer stays on Heute.
+   *  `fold` (Aktiv, Impeccable 29.12.2026): the look back (dots, days reached, «A little behind») and the reminder stand behind one closed line.
    *  `noOffer` (Challenges «Läuft jetzt»): no offer line while nothing runs.
    *  `offerOnly` (Challenges, Noah «jetzt» 11.12.2026): only the quiet offer line, flat, inside the card «Neue Challenge»; a running challenge shows in «Läuft jetzt». */
-  let { today, offerLine = true, offerOnly = false, noOffer = false } = $props();
+  let { today, offerLine = true, offerOnly = false, noOffer = false, fold = false } = $props();
 
   const q = $derived(
     liveQuery(async () => {
@@ -69,6 +71,7 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
   // this card then keeps the course (dots, days reached, the verdict) and the ways to add minutes. Other pages that show this card keep every line.
   const hh = heute();
   const lean = $derived(!!hh?.draussenInZeile && st?.phase === 'running');
+  const folded = $derived(fold && st?.phase === 'running');
   const late = $derived(st?.phase === 'running' && !st.today.done && new Date().getHours() >= 16);
   const light = $derived(st?.phase === 'running' && d.place ? lightLine(d.place, today, st.today.left) : null);
   const totalMin = $derived(live && over ? allMin(live, d.acts, today) : 0);
@@ -213,7 +216,7 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
         {#if !lean}
           <span class="now" data-outdoor-now>
             {#if st.today.done}<Check size={16} strokeWidth={2.5} aria-hidden="true" /> {t('Done today: {min} of {goal} min', { min: st.today.total, goal: st.today.goal })}
-            {:else}<b>{t('{min} of {goal} min today', { min: st.today.total, goal: st.today.goal })}</b> · {t('{n} min to go', { n: st.today.left })}{/if}
+            {:else}<b>{t('{min} of {goal} min today', { min: st.today.total, goal: st.today.goal })}</b> <span class="nw">· {t('{n} min to go', { n: st.today.left })}</span>{/if}
           </span>
           {#if fromLine}<small data-outdoor-strava>{fromLine}</small>{/if}
         {/if}
@@ -241,16 +244,16 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
       {/if}
     {/if}
 
-    <span class="dots" role="img" aria-label={t('{ok} days reached, {miss} missed', { ok: st.doneN, miss: st.missed })}>
+    {#snippet verlauf()}
+    <span class="dots" role="img" aria-label={t('{ok} of {past} days reached', { ok: st.doneN, past: st.doneN + st.missed })}>
       {#each st.days as g (g.day)}<i class={g.state} title={g.state === 'todo' ? dayWord(g.day) : `${dayWord(g.day)} · ${t('{n} min', { n: g.min ?? 0 })}`}></i>{/each}
     </span>
     <small class="sum">
-      {tn(st.doneN, '{n} day reached', '{n} days reached')} · {t('{n} missed', { n: st.missed })}{#if st.streak > 1 && !lean}{' · '}{tn(st.streak, '{n} day in a row', '{n} days in a row')}{/if} · {t('until {day}', { day: new Date(`${live.until}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}
+      {t('{ok} of {past} days reached', { ok: st.doneN, past: st.doneN + st.missed })}{#if st.streak > 1 && !lean}{' · '}{tn(st.streak, '{n} day in a row', '{n} days in a row')}{/if} · {t('until {day}', { day: new Date(`${live.until}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) })}
     </small>
     {#if kurs}<KursZeile state={kurs.state} text={lean ? '' : kursText} small={kursSmall} data-outdoor-kurs />{/if}
-    {#if ended}
-      <ZielErreicht title={ended.all ? t('Goal reached') : t('The challenge is through')} text={ended.all ? t('Every day of «{name}» counted. What you reached stays.', { name }) : t('The time of «{name}» is over. What you reached stays.', { name })} label={t('Pick the next goal')} onnext={openSheet} data-outdoor-ziel />
-    {/if}
+    {/snippet}
+    {#snippet erinnerung()}
     {#if st.phase === 'running' || st.phase === 'soon'}
       <span class="rem" data-outdoor-remind>
         {#if remindOn}
@@ -262,6 +265,23 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
         {#if remindMsg}<small class="bad" role="alert">{remindMsg}</small>{/if}
         {#if st.phase === 'running'}<OutdoorOffer {live} acts={d.acts} {today} save={save} />{/if}
       </span>
+    {/if}
+    {/snippet}
+    {#if folded}
+      <!-- Impeccable Aktiv (Noah «1-5a» 29.12.2026, F1): on Aktiv the card shows what you do now; the look back and the reminder sit behind one closed line -->
+      <details class="fold" data-outdoor-fold>
+        <KlappZeile>{t('History and reminder')}</KlappZeile>
+        <div class="foldin">
+          {@render verlauf()}
+          {@render erinnerung()}
+        </div>
+      </details>
+    {:else}
+      {@render verlauf()}
+    {#if ended}
+      <ZielErreicht title={ended.all ? t('Goal reached') : t('The challenge is through')} text={ended.all ? t('Every day of «{name}» counted. What you reached stays.', { name }) : t('The time of «{name}» is over. What you reached stays.', { name })} label={t('Pick the next goal')} onnext={openSheet} data-outdoor-ziel />
+    {/if}
+      {@render erinnerung()}
     {/if}
     {#if yearOk}
       <span class="adds">
@@ -349,6 +369,10 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
   .no {
     color: var(--ink-3);
     font-weight: 500;
+    white-space: nowrap; /* «Tag 38 von 40» breaks as one piece, not between «Tag» and «38» (Impeccable Aktiv, F1) */
+  }
+  .nw {
+    white-space: nowrap;
   }
   /* 320 px (Noah «1-5a» 05.12.2026, impeccable Heute, Frage 5a): one running text, not a flex row that tore «0 von 60 · noch … Min heute» into columns */
   .now {
@@ -406,6 +430,16 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
     align-items: center;
     gap: 6px;
     justify-content: flex-start;
+  }
+  .fold {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .foldin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding-bottom: 4px;
   }
   .rem {
     flex: 1 1 100%;

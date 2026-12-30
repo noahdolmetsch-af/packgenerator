@@ -8,6 +8,7 @@
   import { liveQuery } from 'dexie';
   import { Star, ChevronRight } from '@lucide/svelte';
   import ItemMenu from '../ui/ItemMenu.svelte';
+  import FavSection from './FavSection.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
   import { db } from '../db.js';
   import { homeTrips } from '../home/heute.js';
@@ -36,8 +37,7 @@
 </script>
 
 {#if g.total}
-  <section class="ft" aria-labelledby="ft-teile-h" data-fav-teile>
-    <div class="ft-h"><h2 id="ft-teile-h">{t('Favourite pieces|fav')} <span>{g.total}</span></h2><p>{t('Things with a star from your gear. When you pack, they come first.')}</p></div>
+  <FavSection id="ft-teile-h" title={t('Favourite pieces|fav')} count={g.total} hint={t('Things with a star from your gear. When you pack, they come first.')} data-fav-teile>
     <ul class="card ich-list ft-list">
       {#each g.rows as r (r.item.id)}
         {@const Icon = catIcon(r.item.category)}
@@ -53,29 +53,10 @@
       {/each}
     </ul>
     <a class="ft-all" href="#/favorites" data-fav-teile-alle>{tn(g.total, 'Open «Proven things»: {n} piece', 'Open «Proven things»: {n} pieces')}<ChevronRight size={16} aria-hidden="true" /></a>
-  </section>
+  </FavSection>
 {/if}
 
 <style>
-  .ft {
-    margin-top: var(--sp-2);
-    display: grid;
-    gap: var(--sp-2);
-    min-width: 0;
-  }
-  .ft-h h2 {
-    margin: 0;
-    font-size: var(--fs-sub);
-  }
-  .ft-h h2 span {
-    color: var(--ink-3);
-    font-weight: 500;
-  }
-  .ft-h p {
-    margin: 2px 0 0;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
   .ft-list {
     margin: 0;
     padding: 0;
@@ -83,6 +64,12 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
     column-gap: var(--sp-4);
+    padding-block: 0;
+  }
+  .ft-list > :global(li) {
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: -1px;
   }
   .ft-row {
     display: flex;
@@ -125,6 +112,7 @@
     display: grid;
     flex: 1 1 auto;
     min-width: 0;
+    padding-inline-end: var(--sp-1);
   }
   .ft-m b,
   .ft-m small {

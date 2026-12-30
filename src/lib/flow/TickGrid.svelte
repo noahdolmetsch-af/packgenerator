@@ -20,6 +20,8 @@
    * three per row on a phone and as many as fit on a computer, the symbol and the name in one line. There is no «•••» in a dense
    * field (it would take a third of the width): a long press, a right click or the context-menu key opens the sheet, and the page
    * Aktiv keeps the «•••».
+   * «Kette geölt» (Noah 29.12.2026 «1b»): `extra` { id, label, icon, onpick } adds one more tile at the end that is no activity (it counts in
+   * no «x of y», sets no tick); Heute uses it for «Chain lubed», which opens «Done on the bike» with that job chosen.
    */
   import { Check, Hand, Ellipsis } from '@lucide/svelte';
   import ActIcon from './ActIcon.svelte';
@@ -30,7 +32,7 @@
   import { t } from '../i18n.svelte.js';
   import { tickPop, tickFlash } from '../ui/rowout.js'; // «Bewegung» 4a: the tick of a tile that was just ticked pops once
   import { buzz } from '../bedienung.svelte.js'; // «Rückmeldung beim Tippen» (Noah 25.11.2026 «1a», «2a»): a short buzz and a soft ring when something gets ticked
-  let { states = [], today, cols = 2, onmed = null, big = false, compact = false, dense = false, help = false, medHelp = false, jump = false } = $props();
+  let { states = [], today, cols = 2, onmed = null, big = false, compact = false, dense = false, help = false, medHelp = false, jump = false, extra = null } = $props();
   const tap = async (s, el) => {
     if (onmed && isMedAct(s.act)) return onmed(s);
     const ticking = !s.todayDone;
@@ -69,6 +71,14 @@
       {#if !dense}<button type="button" class="more" data-more={s.act.id} aria-label={t('More for {name}: duration, place or stopwatch', { name: actName(s.act) })} onclick={() => (ui.tick = s.act.id)}><Ellipsis size={16} strokeWidth={2.5} aria-hidden="true" /></button>{/if}
     </li>
   {/each}
+  {#if extra}
+    <li>
+      <button type="button" class="tile tap-fx everyday" data-tile-extra={extra.id} onclick={() => extra.onpick?.()}>
+        <span class="ic" aria-hidden="true"><extra.icon size={18} /></span>
+        <span class="tx"><b>{extra.label}</b></span>
+      </button>
+    </li>
+  {/if}
 </ul>
 {#if help && states.length}
   <!-- KT (2a): one quiet line what a tap and a long press do -->

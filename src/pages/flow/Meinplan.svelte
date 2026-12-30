@@ -49,10 +49,8 @@
   /* numbers and days in words */
   const loc = $derived(locale());
   const hm = (mins) => dauer(mins);
-  const hrs = (mins) => {
-    const h = mins / 60;
-    return h < 10 ? num(Math.round(h * 10) / 10) : num(Math.round(h));
-  }; // the short label above a bar
+  // the short label above a bar: «5 h 48» like everywhere (Noah «2a» 07.12.2026, `dauer.js`; Impeccable Training 29.12.2026 F6: no «5.8»), from 10 h whole hours
+  const hrs = (mins) => (mins < 600 ? dauer(mins) : dauer(Math.round(mins / 60) * 60));
   const stdOf = (mins) => t('{n} h|plan', { n: dauer(mins) }); // «1:20 Std», the one way to write hours (Noah «2a» 04.12.2026)
   const dayTxt = (day, o) => new Date(`${day}T12:00:00Z`).toLocaleDateString(loc, { ...o, timeZone: 'UTC' });
   const nameOf = (r) => (r.src === 'session' ? r.name || t(KIND_NAMES[r.kind] ?? 'Other|kind') : t(UNIT_NAME[r.type] ?? r.type));
@@ -114,7 +112,7 @@
     <Empty icon={CalendarRange} title={t('No plan yet')} text={t('Make a weekly plan or a week suggestion, and this page shows plan and what you did next to each other.')} action={{ label: t('Make a weekly plan'), href: '#/flow/wochenplan' }} action2={{ label: t('Set a goal'), href: '#/flow/training' }} />
   {:else}
     <section class="card mp-sec" aria-labelledby="mp-goal-h" data-mp-goal>
-      <h2 id="mp-goal-h">{m.goal?.name ? t('Goal: {name}', { name: m.goal.name }) : t('Goal|mp')}</h2>
+      <h2 id="mp-goal-h">{m.goal?.name ? (m.goal.passed ? t('Goal that ended: {name}', { name: m.goal.name }) : t('Goal: {name}', { name: m.goal.name })) : t('Goal|mp')}</h2>
       {#if m.goal?.until}
         <p class="hs num">
           {dayTxt(m.goal.until, { day: 'numeric', month: 'long' })}{#if m.goal.passed}{' · '}{t('The goal day has passed. Set a new goal, or leave it as it is.')}{:else if m.goal.weeks != null}{' · '}{tn(m.goal.weeks, '{n} week to go', '{n} weeks to go')}{/if}

@@ -62,7 +62,7 @@
   <div class="row" data-week-modes>
     {#if canChange}
       {#if hasPlan}
-        <button type="button" class="btn sm kind" aria-haspopup="dialog" onclick={() => (shown = true)} data-wm-open>{t('Kind: {name}', { name: label })}<ChevronDown size={16} aria-hidden="true" /></button>
+        <button type="button" class="btn sm kind" aria-haspopup="dialog" onclick={() => (shown = true)} data-wm-open>{#if mode.hours != null && !on.length}{t('Hours: {name}', { name: label })}{:else}{t('Kind: {name}', { name: label })}{/if}<ChevronDown size={16} aria-hidden="true" /></button>
       {:else}
         <a class="btn sm kind plan" href="#/flow/wochenplan" data-wm-plan>{t('Set up a weekly plan')} ›</a>
       {/if}
@@ -88,7 +88,7 @@
       {#if mode.hours != null}
         <button type="button" class="btn btn-link sm" onclick={reset} data-wm-hreset>{t('Back to the goal')}</button>
       {/if}
-      <p class="hint" data-wm-hhint>{mode.hours != null ? t('The plan spreads {n} hours over this week. Your goal of every other week stays.', { n: dauer(mode.hours * 60) }) : goal ? t('Your goal is {n} h. Write the hours you have this week and the plan spreads them ({a} to {b} h).', { n: dauer(goal * 60), a: dauer(MIN_HOURS * 60), b: dauer(MAX_HOURS * 60) }) : t('Write the hours you have this week and the plan spreads them ({a} to {b} h).', { a: dauer(MIN_HOURS * 60), b: dauer(MAX_HOURS * 60) })}</p>
+      <p class="hint" data-wm-hhint>{mode.hours != null ? t('The plan spreads {n} hours over this week. What TrainingPeaks and dates add stands on the card above under «Planned». Your goal of every other week stays.', { n: dauer(mode.hours * 60) }) : goal ? t('Your goal is {n} h. Write the hours you have this week and the plan spreads them ({a} to {b} h).', { n: dauer(goal * 60), a: dauer(MIN_HOURS * 60), b: dauer(MAX_HOURS * 60) }) : t('Write the hours you have this week and the plan spreads them ({a} to {b} h).', { a: dauer(MIN_HOURS * 60), b: dauer(MAX_HOURS * 60) })}</p>
     </div>
     <p class="hint">{t('Switch the week to lighter, harder, a focus on intervals or strength, a ski tour or rain. It changes this week only, your goals stay.')}</p>
     <div class="modes" role="group" aria-label={t('Kind of week')}>

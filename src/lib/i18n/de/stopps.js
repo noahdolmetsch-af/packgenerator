@@ -4,6 +4,7 @@ export default {
   '{n} places found around you.': '{n} Orte um dich gefunden.',
   'No places found around you.': 'Um dich keine Orte gefunden.',
   '{n} places in the next {km} km.': '{n} Orte in den nächsten {km} km.',
+  'All {n} stops': 'Alle {n} Stopps',
   'Stops nearby': 'Stopps in der Nähe',
   'Water, petrol stations, restaurants, shops, WC, cash and more: around you, or along the route of a trip. Free data from OpenStreetMap.':
     'Brunnen, Tankstellen, Restaurants, Läden, WC, Bancomat und mehr: um dich herum oder entlang der Strecke einer Tour. Gratis-Daten von OpenStreetMap.',

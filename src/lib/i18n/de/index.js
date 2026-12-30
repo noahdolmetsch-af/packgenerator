@@ -56,6 +56,7 @@ import ausstattung from './ausstattung.js';
 import medeinfach from './medeinfach.js';
 import aufraeumen from './aufraeumen.js';
 import abgesagtRuhig from './abgesagt-ruhig.js';
+import nichtGefahren from './nicht-gefahren.js';
 import speicherkarte from './speicherkarte.js';
 import medwunsch from './medwunsch.js';
 import rueckblickantippen from './rueckblickantippen.js';
@@ -713,6 +714,7 @@ import stand from './stand.js';
 import gruppenkarte from './gruppenkarte.js';
 // «Kette vorausschauend» (Noah 25.10.2026): chain steps, forecast, reminders; spread last
 import kettevoraus from './kettevoraus.js';
+import amvelo from './amvelo.js';
 // «Eingaben überall» (Noah 26.10.2026): input bar on ten pages, templates per page, picture card; spread last
 import eingaben from './eingaben.js';
 // Einzelideen Planen (996 Ideen 12, 13, 14): Verbindungen mit Bedeutung, Erinnerung nach Ereignis, Papierkorb; spread last
@@ -849,6 +851,7 @@ const ORDERED = [
   medeinfach,
   aufraeumen,
   abgesagtRuhig,
+  nichtGefahren,
   speicherkarte,
   rueckblickantippen,
   medwunsch,
@@ -1204,6 +1207,7 @@ const ORDERED = [
   freunde,
   gruppenkarte,
   kettevoraus,
+  amvelo,
   eingaben,
   einzelplanen,
   ichideen,

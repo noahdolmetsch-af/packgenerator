@@ -1,6 +1,6 @@
 <script>
   /**
-   * «Ziele im Blick»: one goal as a row: its name, the calm word («Auf Kurs», «Etwas dahinter», never red), a bar with a tick for where the plan stands
+   * «Ziele im Blick»: one goal as a row: its name, the calm word («Auf Kurs», «Etwas im Rückstand», never red), a bar with a tick for where the plan stands
    * and the one line that says what is missing. The whole row is a link to the place where the goal lives.
    */
   import { titleOf, lineOf, stateWord } from './words.js';

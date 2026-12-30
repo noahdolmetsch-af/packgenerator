@@ -88,7 +88,8 @@ test('«•••» opens the tick sheet, a tap on the tile still ticks, the hel
   // on Aktiv the «•••» is there too; «Aktiv neu» (Noah 22.10.2026, spec «Heute abhaken»): the same help line under the grid
   await page.goto('./#/flow');
   await expect(page.locator('[data-more="pushups"]').first()).toBeVisible();
-  await expect(page.locator('main [data-tick-help]')).toHaveCount(1);
+  // Noah «1-5a» 29.12.2026 (Impeccable Aktiv): after the first tick the line is gone on Aktiv (it stays on Heute)
+  await expect(page.locator('main [data-tick-help]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

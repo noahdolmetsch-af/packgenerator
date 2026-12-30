@@ -28,6 +28,7 @@ test('Quick Links: place, suggestions, go there, add, edit, groups', async ({ pa
   }
 
   // the suggestions in one list; the five groups are filter chips (Noah «2a» 06.12.2026), «All» first
+  if (phone) await page.locator('[data-fav-showall]').click(); // a phone shows the first ten rows, «Show all 13» the rest (Noah «alle Befunde lösen» 29.12.2026)
   await expect(page.locator('[data-quick-pin]')).toHaveCount(PINS.length);
   await page.locator('[data-fav-groups-toggle]').click(); // the chips are the areas now (Noah «3a» 13.12.2026), the groups stand behind «Groups»
   await expect(page.locator('[data-fav-chip]')).toHaveCount(STARTER.length);
@@ -73,6 +74,8 @@ test('Quick Links: place, suggestions, go there, add, edit, groups', async ({ pa
   await expect(page.locator('[data-quick-pin="f.race"]')).toHaveCount(1);
 
   // own group: «Order groups» opens their care; a new group is added there (the favourites stay)
+  // («Favoriten aufräumen» 29.12.2026: «Order groups» stands in the row of the groups, behind the chip «Groups»)
+  await page.locator('[data-fav-groups-toggle]').click();
   await page.locator('[data-fav-manage]').click();
   await page.getByRole('button', { name: T('New group') }).click();
   await page.getByLabel(T('Name of the new group')).fill('test_data_gtp_ Winter');
@@ -82,5 +85,6 @@ test('Quick Links: place, suggestions, go there, add, edit, groups', async ({ pa
   // it stays after a reload, on this kind of device
   await page.reload();
   await expect(page.locator('[data-quick-pin="f.race"] [data-quick-note]')).toHaveText('test_data_gtp_ im Mai');
+  if (phone) await page.locator('[data-fav-showall]').click();
   await expect(page.locator('[data-quick-pin]')).toHaveCount(PINS.length + 1);
 });
