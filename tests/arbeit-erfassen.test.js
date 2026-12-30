@@ -87,7 +87,7 @@ describe('Arbeit: the connections and the question', () => {
   });
   it('the pairs look at the night after and the same day', () => {
     const ids = PAIRS.filter((p) => p.x === 'work' || p.x === 'strain').map((p) => `${p.id}:${p.lag}`);
-    expect(ids).toEqual(['work-sleep:1', 'work-hrv:1', 'work-mood:0', 'work-battery:0', 'strain-sleep:1', 'strain-sleepfelt:1', 'strain-hrv:1', 'strain-rhr:1']);
+    expect(ids).toEqual(['work-sleep:1', 'work-hrv:1', 'work-mood:0', 'work-battery:0', 'strain-sleep:1', 'strain-sleepfelt:1', 'strain-hrv:1', 'strain-rhr:1', 'work-recov:1', 'strain-recov:1']);
     expect(niceCut('work', 5.4)).toBe(5.5);
     const t = (k, vars = {}) => Object.entries(vars).reduce((s, [a, b]) => s.replace(`{${a}}`, b), k);
     expect(xText(t, String, () => '', 'work', 5.5)).toBe('more than 5 h 30 of work');
