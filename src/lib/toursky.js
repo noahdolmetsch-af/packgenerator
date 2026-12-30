@@ -15,6 +15,7 @@ import { forecastForTrip } from './weather.js';
 import { distKm } from './route.js';
 import { domainOf } from './domains.js';
 import { isInventory } from './gear.js';
+import { MAX_DAY_H } from './energie.js';
 
 export const UV_HIGH = 6;
 export const UV_SNOW = 3;
@@ -142,6 +143,8 @@ export function darkLoad(trip, place) {
       const to = Math.min(msOf(n.to), msOf(st.endAt));
       if (to > from) ms += to - from;
     }
+    const rideH = (msOf(st.endAt) - msOf(st.startAt)) / 36e5;
+    if (rideH > MAX_DAY_H) continue; // a 21-hour day is no plan: the light is not counted for it (it would say «13 h dark, not enough»)
     const darkH = Math.round((ms / 36e5) * 10) / 10;
     if (!best || darkH > best.darkH) best = { darkH, rideH: Math.round(((msOf(st.endAt) - msOf(st.startAt)) / 36e5) * 10) / 10 };
   }
