@@ -51,6 +51,7 @@
     debrief = null, // a trip with its debrief still open, or null
     care = [], // the bike-care rows of «Important today» (text)
     careN = 0,
+    careInJetzt = false, // «Up now» already says what is due on the bikes: the evening card does not say it again (Heute-Test 29.12.2026)
     tomorrowTrip = null, // { title, href, packed: { packed, of } | null }
   } = $props();
 
@@ -174,23 +175,22 @@
       </div>
     </div>
   {:else if part === 'evening'}
-    <div class="grid g4 ge">
+    <div class="grid g4 ge" style:--cols={2 + 1 + (debrief ? 1 : 0) + (careInJetzt ? 0 : 1)}>
       <div class="c round" data-cell="round"><AbendRunde {today} /></div>
+      {#if debrief}
       <div class="c" data-cell="debrief">
         <div class="ch"><ChartColumn size={16} aria-hidden="true" />{t('Debrief')}</div>
-        {#if debrief}
-          <p class="tx"><b>{debrief.title}</b>: {t('fill in the debrief · 2 min.')}</p>
-          <div class="acts"><a class="btn hi" href="#/debrief/{encodeURIComponent(debrief.id)}">{t('Debrief')}</a></div>
-        {:else}
-          <p class="tx">{t('No debrief open.')}</p>
-        {/if}
+        <p class="tx"><b>{debrief.title}</b>: {t('fill in the debrief · 2 min.')}</p>
+        <div class="acts"><a class="btn hi" href="#/debrief/{encodeURIComponent(debrief.id)}">{t('Debrief')}</a></div>
         <div class="acts"><a class="l" href="#/pack/past">{t('All debriefs')}<ChevronRight size={14} aria-hidden="true" /></a></div>
       </div>
+      {/if}
       <div class="c" data-cell="km">
         <div class="ch"><Gauge size={16} aria-hidden="true" />{t('Log km')}<small>{t('ridden today?')}</small></div>
         <p class="tx">{t('Read the counter and type it: then Bike care knows what is due.')}</p>
         <div class="acts"><button type="button" class="btn" onclick={onkm}>{t('Log km')}</button><a class="l" href="#/debrief/ride">{t('Upload ride')}<ChevronRight size={14} aria-hidden="true" /></a></div>
       </div>
+      {#if !careInJetzt}
       <div class="c" data-cell="care">
         <div class="ch"><Wrench size={16} aria-hidden="true" />{t('Bike care')}{#if careN}<small>{tn(careN, '{n} due', '{n} due')}</small>{/if}</div>
         {#if care.length}
@@ -200,6 +200,7 @@
         {/if}
         <div class="acts"><a class="l" href="#/bikes?tab=care">{t('Bike care')}<ChevronRight size={14} aria-hidden="true" /></a></div>
       </div>
+      {/if}
     </div>
   {:else}
     <div class="c night" data-cell="night">
@@ -291,7 +292,7 @@
   }
   /* «Abend-Runde in der Tageskarte» (Noah «1-5a» 11.12.2026): the evening round needs room for its five answers, so its cell is two wide */
   .grid.g4.ge {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
   }
   .grid.ge > .c.round {
     grid-column: span 2;

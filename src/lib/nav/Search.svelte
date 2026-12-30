@@ -9,8 +9,8 @@
   import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import { TEMPLATES_KEY } from '../templates.js';
+  import { commandActions, COMMAND_HREF, exactPage, exactPageNow, exactFeature, fold, nameStep, pageRank, shorter } from '../search.js';
   import { bikeChoices } from '../amvelo/jobs.js'; // «kette» shows the bikes, the one ridden last on top (Noah 29.12.2026 «1d»)
-  import { commandActions, COMMAND_HREF, exactPage, exactPageNow, exactFeature, fold } from '../search.js';
   import { ops } from '../bedienung.svelte.js';
   import { openTrip, addItem, openNew, openNote, quickRide, openData, openWear, newTrip } from '../nav.js';
   import { sagOf, sayPlan } from '../suche/sagseinfach.js';
@@ -30,6 +30,7 @@
   import { parts, markWords } from '../suche/mark.js'; // «Treffer lesbarer»: the words found are marked
   import { arrange, splitOwn, FILTERS, TOPICS, gearContext, saysGear } from '../suche/ordnung.js';
   import { readLearn, writeLearn, noteOpen, prefersGear, forgetWord } from '../suche/lernen.js'; // «Die Suche lernt von dir» (Noah 24.11.2026 «1-4a»): only on this device // «Klügere Suche» (Noah 24.11.2026 «1-5a»): pages first, gear only where it makes sense
+  const FEATS_SHOWN = 5; // the functions shown under a search before «Show all»
   import { findFeatures, FEATURE, FEATURES, FEATURE_GROUPS, featureHref } from '../features.js';
   import { familyFeatures } from '../suche/vorlagenfamilie.js';
   import { wegText } from './seiten.js';
@@ -116,7 +117,11 @@
     const plain = familyFeatures(findFeatures(q, t), q); // «Packvorlagen auffindbar» Schritt 5: «Vorlage» finds no note templates
     return plain.length || !und?.changed ? { rows: plain, said: null } : { rows: findFeatures(q, t, und.terms), said: und.said };
   })() : { rows: [], said: null });
-  const feats = $derived(q.trim().length >= 2 && !isQuestion(q) ? featsFound.rows.filter((f) => !groups.some((g) => (g.kind === 'page' || g.kind === 'setting') && g.rows.some((r) => r.title === f.title))).sort((a, b) => Number(fold(b.title) === fold(q.trim())) - Number(fold(a.title) === fold(q.trim()))).slice(0, 3).map((f) => ({ ...f, sub: wegText(featureHref(FEATURE[f.featureId]), t, f.sub) })) : []);
+  // «Seiten und Funktionen zuoberst» (Noah 29.12.2026): the functions whose NAME says the word stand first (exact name, starts with it, a word of the name, the name contains it),
+  // those that only mention it in their text last; five stand there, «Show all» opens the rest
+  const featsAll = $derived(q.trim().length >= 2 && !isQuestion(q) ? featsFound.rows.filter((f) => !groups.some((g) => (g.kind === 'page' || g.kind === 'setting') && g.rows.some((r) => r.title === f.title))).map((f, i) => ({ f, i, s: nameStep(f.title, q) })).sort((a, b) => a.s - b.s || shorter(a, b) || a.i - b.i).map((x) => x.f) : []);
+  let featsOpen = $state(false);
+  const feats = $derived(featsAll.slice(0, featsOpen ? 400 : FEATS_SHOWN).map((f) => ({ ...f, sub: wegText(featureHref(FEATURE[f.featureId]), t, f.sub) })));
   // Paket Q Zusatz 2 (Noah «1-3 alle a»): a whole question («Wo stelle ich das Backup-Passwort ein?») that no
   // function fits word for word finds the functions that answer it, with their first step (instead of «Functions»).
   // the answers (help.js with the how-to texts) load when the search is first opened or used, not with the start (thread «App kleiner und schlanker machen», 19.12.2026)
@@ -307,6 +312,7 @@
   $effect(() => {
     if (q.trim().length < 2) filter = 'all';
     gearOpen = false;
+    featsOpen = false; // the effect reads q above, so a new search closes «Show all»
   });
   const here = $derived(open || focused || q ? location.hash : '');
   let learn = $state(readLearn()); // what you opened for which word (this device only)
@@ -320,6 +326,19 @@
   const exactFeat = $derived(!exact && !cmds.length && !says && filter === 'all' && view.groups[0]?.kind !== 'gear' ? exactFeature(feats, q) : null);
   const view = $derived(arrange(groups, { filter, context: gearCtx, learned, q, other: feats.length + cmds.length + help.length + (says ? 1 : 0) + (appHas ? 1 : 0) }));
   const split = $derived(splitOwn(view.groups));
+  // «Seiten und Funktionen zuoberst» (Noah 29.12.2026, replaces «5a» 30.11.2026): pages, functions and the functions under «Ich» stand above your own things;
+  // among the three blocks the one whose names fit the search best leads (pages on a tie), so a page that only mentions the word never stands in front of a function with the word in its name
+  const blockOrder = $derived(
+    [
+      // a page that names the word counts one step better: a page is the safer place to arrive at than a single function
+      { k: 'pages', s: ((b) => (b < 4 ? b - 1 : b))(split.pages.flatMap((g) => g.rows).reduce((m, r) => Math.min(m, pageRank(r, q)), 5)) },
+      { k: 'funcs', s: featsRest.reduce((m, f) => Math.min(m, nameStep(f.title, q)), 5) },
+      { k: 'rest', s: split.rest.flatMap((g) => g.rows).reduce((m, r) => Math.min(m, nameStep(r.title, q)), 5) },
+    ]
+      .map((b, i) => ({ ...b, i }))
+      .sort((a, b) => a.s - b.s || a.i - b.i)
+      .map((b) => b.k),
+  );
   // the line says why the gear stands first, only when the memory is the reason
   const learnedShown = $derived(learned && !gearCtx && !saysGear(q) && view.groups[0]?.kind === 'gear');
   /** Remember what was opened for this word: gear or anything else. */
@@ -534,14 +553,17 @@
   }
   /**
    * Enter opens the row that stands FIRST on the screen (Noah «1a» 09.12.2026, Navigations-Test: «Tourenbuch» + Enter opened another page than the first row):
-   * your own things, then the pages, then the functions, then the rest; the gear stays in front only where it leads (view.groups[0]).
+   * the pages, the functions and the functions under «Ich» (the block that fits best first), then your own things; the gear stays in front only where it leads (view.groups[0]).
    */
   function enterRow() {
     if (view.groups[0]?.kind === 'gear') return go(view.groups[0].rows[0]);
-    const first = split.own[0]?.rows[0] ?? split.pages[0]?.rows[0];
-    if (first) return go(first);
-    if (feats.length && (inAll || filter === 'pages')) return goFeat(feats[0]);
-    go((split.rest[0] ?? view.groups[0]).rows[0]);
+    for (const k of blockOrder) {
+      if (k === 'pages' && split.pages[0]?.rows[0]) return go(split.pages[0].rows[0]);
+      if (k === 'funcs' && featsRest.length && (inAll || filter === 'pages')) return goFeat(featsRest[0]);
+      if (k === 'rest' && split.rest[0]?.rows[0]) return go(split.rest[0].rows[0]);
+    }
+    if (split.own[0]?.rows[0]) return go(split.own[0].rows[0]);
+    go(view.groups[0].rows[0]);
   }
   const key = (e) => {
     if (e.key === 'Escape') {
@@ -587,8 +609,8 @@
   {/if}
 </div>
 
-{#snippet group(g)}
-  <p class="gh">{t(g.name)}{#if g.more}{' · '}<button type="button" class="showall" data-show-all={g.kind} onclick={() => (filter = FILTERS.find((f) => f.kinds?.includes(g.kind))?.key ?? 'all')}>{t('Show all {n}', { n: g.rows.length + g.more })}</button>{/if}</p>
+{#snippet group(g, head = null)}
+  <p class="gh">{t(head ?? g.name)}{#if g.more}{' · '}<button type="button" class="showall" data-show-all={g.kind} onclick={() => (filter = FILTERS.find((f) => f.kinds?.includes(g.kind))?.key ?? 'all')}>{t('Show all {n}', { n: g.rows.length + g.more })}</button>{/if}</p>
   <ul>
     {#each g.rows as r (r.id)}
       <li><button type="button" onclick={() => go({ ...r, kind: g.kind })}><span class="m"><b>{#each parts(r.title, words) as p}{#if p.m}<mark>{p.s}</mark>{:else}{p.s}{/if}{/each}</b>{#if r.sub}<small>{r.sub}</small>{/if}</span>{#if r.v}<span class="v num">{r.v}</span>{/if}</button></li>
@@ -752,24 +774,30 @@
       {/if}
       {#if inAll && saidAs && !listSay}<p class="said" data-search-said>{t('Searched for: «{words}»', { words: saidAs })}</p>{/if}
       <!-- Wohnort und Suche (Noah 30.11.2026 «5a»): your own trips, notes, bikes … first, then pages and functions (suche/ordnung.js splitOwn) -->
+      {#each blockOrder as k (k)}
+        {#if k === 'pages'}
+          {#each split.pages as g (g.kind)}
+            {@const rest = exact && inAll ? { ...g, rows: g.rows.filter((r) => r.id !== exact.id) } : g}
+            {#if rest.rows.length || rest.more}{@render group(rest, g.kind === 'page' && exact && inAll ? 'More pages' : null)}{/if}
+          {/each}
+        {:else if k === 'funcs'}
+          {#if featsRest.length && (inAll || filter === 'pages')}
+            <p class="gh" data-search-funcs>{t(exactFeat && inAll ? 'More functions' : 'Functions')}{#if featsAll.length > feats.length}{' · '}<button type="button" class="showall" data-show-all="feature" onclick={() => (featsOpen = true)}>{t('Show all {n}', { n: featsAll.length })}</button>{/if}</p>
+            <ul>
+              {#each featsRest as f (f.id)}
+                <li><button type="button" data-feat={f.featureId} onclick={() => goFeat(f)}><span class="m"><b>{#each parts(f.title, words) as p}{#if p.m}<mark>{p.s}</mark>{:else}{p.s}{/if}{/each}</b><small>{f.sub}</small></span></button></li>
+              {/each}
+            </ul>
+          {/if}
+        {:else}
+          {#each split.rest as g (g.kind)}
+            {@const left = exact && inAll ? { ...g, rows: g.rows.filter((r) => r.id !== exact.id) } : g}
+            {#if left.rows.length || left.more}{@render group(left)}{/if}
+          {/each}
+        {/if}
+      {/each}
       {#each split.own as g (g.kind)}
         {@render group(g)}
-      {/each}
-      {#each split.pages as g (g.kind)}
-        {@const rest = exact && inAll ? { ...g, rows: g.rows.filter((r) => r.id !== exact.id) } : g}
-        {#if rest.rows.length || rest.more}{@render group(rest)}{/if}
-      {/each}
-      {#if featsRest.length && (inAll || filter === 'pages')}
-        <p class="gh">{t('Functions')}</p>
-        <ul>
-          {#each featsRest as f (f.id)}
-            <li><button type="button" data-feat={f.featureId} onclick={() => goFeat(f)}><span class="m"><b>{f.title}</b><small>{f.sub}</small></span></button></li>
-          {/each}
-        </ul>
-      {/if}
-      {#each split.rest as g (g.kind)}
-        {@const left = exact && inAll ? { ...g, rows: g.rows.filter((r) => r.id !== exact.id) } : g}
-        {#if left.rows.length || left.more}{@render group(left)}{/if}
       {/each}
       {#if view.gear}
         <button type="button" class="gearfold" data-search-gear-fold onclick={() => (gearOpen = true)}><b>{t('Gear')}: {tn(view.gear.n, '{n} item', '{n} items')} ›</b><small>{view.gear.names.join(', ')}{view.gear.n > view.gear.names.length ? ' …' : ''}</small></button>

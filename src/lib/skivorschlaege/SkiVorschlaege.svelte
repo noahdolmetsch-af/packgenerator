@@ -406,6 +406,12 @@
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Ski tours'), href: '#/ski' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege/ski' }]} title={r.peak} here={r.peak} sub={`${r.name}${r.canton ? ` · ${r.canton}` : ''}`} />
   <div class="rp" data-sv-rp>
   <div class="rcl">
+  <!-- Impeccable-Test Skitouren F2 (Noah «1a» 29.12.2026): the buttons that do the next step come first, directly under the title; the map and the numbers follow -->
+  <div class="acts">
+    <button type="button" class="btn hi" data-sv-plan onclick={() => plan(r)}>{have ? t('Open the ski tour') : t('Plan as a ski tour')}</button>
+    <button type="button" class="btn" data-sv-wish disabled={!!wishOf(wishes, r)} onclick={() => wish(r)}>{#if wishOf(wishes, r)}<Check size={16} aria-hidden="true" />{t('On your wish tours')}{:else}<Sparkles size={16} aria-hidden="true" />{t('Wish tour')}{/if}</button>
+    <button type="button" class="btn" data-sv-hide onclick={() => hideRoute(r)}><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>
+  </div>
   <div class="pic big"><KartenVorschau line={r.line} pad={34} stroke={3.6} r={6} /><span class="lab">{fmt(r.startM)} m → {fmt(r.alt)} m</span></div>
   <ul class="tiles card pad" data-sv-tiles>
     <li><b>↑ {fmt(r.hm)} m</b><small>{t('Climb|vs')}</small></li>
@@ -413,13 +419,7 @@
     <li><b>{gradeName(r.grade)}</b><small>{t('SAC grade|vs')}</small></li>
     <li><b>{t('about {km} km', { km: r.km })}</b><small>{t('Way on the map|vs')}</small></li>
   </ul>
-  <!-- Klicktest B8: the numbers, then the button that does the next step; the long explanations follow -->
   <p class="warn" data-sv-warn><TriangleAlert size={16} aria-hidden="true" />{t('This is not an assessment. Read the avalanche bulletin, judge the terrain and the weather on the spot. The decision is yours.')}</p>
-  <div class="acts">
-    <button type="button" class="btn hi" data-sv-plan onclick={() => plan(r)}>{have ? t('Open the ski tour') : t('Plan as a ski tour')}</button>
-    <button type="button" class="btn" data-sv-wish disabled={!!wishOf(wishes, r)} onclick={() => wish(r)}>{#if wishOf(wishes, r)}<Check size={16} aria-hidden="true" />{t('On your wish tours')}{:else}<Sparkles size={16} aria-hidden="true" />{t('Wish tour')}{/if}</button>
-    <button type="button" class="btn" data-sv-hide onclick={() => hideRoute(r)}><EyeOff size={16} aria-hidden="true" />{t('Not for me')}</button>
-  </div>
   </div>
   <div class="rcr">
   <section class="card pad" aria-labelledby="sv-up" data-sv-up>
@@ -435,7 +435,7 @@
     {wetter} {zeit} {berg} {warum} koerper={body ? koerper : undefined} />
   </div>
   </div>
-  <p class="next"><ChevronRight size={14} aria-hidden="true" />{t('Next: plan it as a ski tour, the backpack check follows there.')}</p>
+  <p class="next"><button type="button" class="nextb" data-sv-next onclick={() => plan(r)}><ChevronRight size={14} aria-hidden="true" />{t('Next: plan it as a ski tour, the backpack check follows there.')}</button></p>
   <ul class="links">
     <li><a class="btn" href={BULLETIN_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t('Avalanche bulletin (SLF)')}</a></li>
     <li><a class="btn" href={have ? `#/mountain/map?trip=${have.id}` : '#/mountain/map'}><Mountain size={16} aria-hidden="true" />{t('Map with steep slopes')}</a></li>
@@ -627,7 +627,12 @@
   .tl b { white-space: nowrap; text-align: right; }
   .warn { display: flex; gap: var(--sp-2); background: var(--warn-soft); color: var(--ink); border-radius: var(--r-3, 12px); padding: var(--sp-3); margin: var(--sp-3) 0; }
   .warn :global(svg) { flex: none; color: var(--warn); margin-top: 2px; }
-  .next { display: flex; gap: 4px; align-items: center; color: var(--ink-3); font-size: var(--fs-small); }
+  .next { margin: var(--sp-2) 0; }
+  /* Impeccable-Test Skitouren F9: the line looked like plain text; now it does what the main button does (a quiet button) */
+  .nextb { display: flex; gap: 4px; align-items: center; min-height: var(--tap); padding: 0; background: none; border: 0; color: var(--ink-3); font: inherit; font-size: var(--fs-small); text-align: left; cursor: pointer; }
+  .nextb:hover { color: var(--ink); text-decoration: underline; }
+  /* F9: the four «White Risk» chips keep a gap above «More voices» */
+  :global([data-sv-whiterisk]) { margin-bottom: var(--sp-4); }
   .links { list-style: none; margin: var(--sp-3) 0; padding: 0; display: grid; gap: var(--sp-2); }
   .links .btn { width: 100%; justify-content: flex-start; gap: 8px; }
   [data-sv-up] :global([data-sv-steil]) {

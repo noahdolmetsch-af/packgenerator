@@ -128,7 +128,10 @@ export function pageContent(hash, on = ON_PAGES, know = {}, handbook = {}) {
 /** The rows of the functions whose home is one of these pages (the first page first). */
 function rowsOf(homes, know, handbook) {
   const rank = (f) => homes.indexOf(pageKey(HOME[f.id]));
-  return FEATURES.filter((f) => HOME[f.id] && rank(f) >= 0).sort((a, b) => rank(a) - rank(b)).map((f) => {
+  const list = FEATURES.filter((f) => HOME[f.id] && rank(f) >= 0).sort((a, b) => rank(a) - rank(b));
+  // «Heute fahren» stood twice in the «?» of Heute (a tip and its feature, Heute-Test 29.12.2026): a tip whose title a feature of the page already has stays out
+  const own = list.filter((f) => !f.id.startsWith('f.') && list.some((o) => o.id.startsWith('f.') && o.title === f.title));
+  return list.filter((f) => !own.includes(f)).map((f) => {
     const h = handbook[f.id] ?? {};
     return { id: f.id, title: f.title, text: f.text, steps: h.steps ?? [], example: h.example ?? '', know: know[f.id] ?? '' };
   });

@@ -75,8 +75,12 @@ test.describe('Ich › Träume, Wunschliste, Ideen', () => {
     const wishes = page.locator('[data-wuensche="wishes"]');
     await expect(wishes).toBeVisible();
     await expect(wishes.locator('[data-wuensche-row]')).toHaveCount(0);
-    await expect(wishes.getByRole('link', { name: 'Neuer Wunsch' })).toHaveAttribute('href', /#\/gear/);
-    await expect(wishes.locator('[data-wuensche-homes]')).toContainText('Zu finden in');
+    // an empty word is one calm line with one quiet button (no big card three times), the button opens the field right here
+    await expect(wishes.locator('[data-empty-small]')).toContainText('Was du unter «Wunschliste» ablegst');
+    await expect(wishes.getByRole('button', { name: 'Neuer Wunsch' })).toHaveCount(1);
+    // «Zu finden in» only where a word lives in more than one place; a wish lives in one
+    await expect(wishes.locator('[data-wuensche-homes]')).toHaveCount(0);
+    await expect(page.locator('[data-wuensche="dreams"] [data-wuensche-homes]')).toContainText('Zu finden in');
     expect(errors).toEqual([]);
   });
 
@@ -94,20 +98,85 @@ test.describe('Ich › Träume, Wunschliste, Ideen', () => {
     await expect(line).toContainText('Alle Träume an einem Ort');
     await expect(line).toContainText('1');
     await line.click();
-    await expect(page).toHaveURL(/#\/me\/ideen\?zeige=dreams$/);
+    // «Träume» is the page of the dream tours under the same row (Noah «1a» 30.12.2026): one page, four tabs
+    await expect(page).toHaveURL(/#\/trips\/dreams$/);
     const filter = page.locator('[data-wuensche-filter]');
     await expect(filter).toHaveAttribute('data-wuensche-filter', 'dreams');
-    await expect(page.locator('[data-wuensche]')).toHaveCount(1);
-    await expect(page.locator('[data-wuensche="dreams"]')).toContainText('test_data_gtp_ Gotthard');
+    await expect(filter.locator('[data-zeige="dreams"]')).toContainText('1');
+    await expect(page.locator('[data-page="dreams"]')).toContainText('test_data_gtp_ Gotthard');
+    await expect(page.locator('[data-an-einem-ort="dreams"]')).toHaveCount(0); // the row says it now
+    // the old address with ?zeige=dreams lands on the same page
+    await page.goto('./#/me/ideen?zeige=dreams');
+    await expect(page).toHaveURL(/#\/trips\/dreams$/);
     // «Alle» shows the three words again, with the same numbers
     await filter.locator('[data-zeige=""]').click();
+    await expect(page).toHaveURL(/#\/me\/ideen$/);
     await expect(page.locator('[data-wuensche]')).toHaveCount(3);
     await expect(filter.locator('[data-zeige=""]')).toContainText('3');
-    // the wishlist and the dreams page carry the same line
+    // the wishlist chip shows one word
+    await filter.locator('[data-zeige="wishes"]').click();
+    await expect(page.locator('[data-wuensche]')).toHaveCount(1);
+    await expect(page.locator('[data-wuensche="wishes"]')).toContainText('test_data_gtp_ Lenkertasche');
+    // the wishlist carries the line «Alle Wünsche an einem Ort»
     await page.goto('./#/gear?view=wish');
     await expect(page.locator('[data-an-einem-ort="wishes"]')).toContainText('1');
-    await page.goto('./#/trips/dreams');
-    await expect(page.locator('[data-an-einem-ort="dreams"]')).toContainText('1');
+    expect(errors).toEqual([]);
+  });
+
+  // «Alle Funde» (Noah 29.12.2026, Impeccable-Test): a row leads to the thing itself, the page can add, change and delete, every row has the one menu
+  test('a row opens its thing, and new, change and delete work right on the page with Undo', async ({ page, context }) => {
+    const errors = await start(page, context);
+    await put(page, 'settings', { key: 'dreams', value: { dreams: [{ id: 'a', title: 'test_data_gtp_ Gotthard', kind: 'alps', days: 2, at: '2026-10-01' }] } });
+    await put(page, 'items', { id: 'g1', name: 'test_data_gtp_ Lenkertasche', ownership: 'wishlist' });
+    await page.goto('./#/me/ideen');
+    await page.reload();
+    await ready(page);
+    // the origin line stays away while a word has one place only; the wish leads to its own piece
+    const wishes = page.locator('[data-wuensche="wishes"]');
+    await expect(wishes.locator('[data-wuensche-row] small')).toHaveCount(0);
+    await expect(wishes.locator('[data-wuensche-row]')).toHaveAttribute('href', '#/gear?item=g1');
+    // new idea: the empty line offers it, the field opens right here, the list «My ideas» is made
+    const ideas = page.locator('[data-wuensche="ideas"]');
+    await ideas.getByRole('button', { name: 'Neue Idee' }).click();
+    await page.getByRole('dialog').getByRole('textbox').fill('test_data_gtp_ Sonnenaufgang?');
+    await page.getByRole('dialog').getByRole('textbox').press('Enter');
+    await expect(ideas.locator('[data-wuensche-row]')).toHaveCount(1);
+    await expect(ideas).toContainText('test_data_gtp_ Sonnenaufgang?');
+    await expect(ideas.locator('[data-wuensche-row]')).toHaveAttribute('href', '#/calendar/list/ideas');
+    // change a dream through its ⋯
+    const dreams = page.locator('[data-wuensche="dreams"]');
+    await dreams.locator('[data-item-menu] button[aria-haspopup="menu"]').first().click();
+    await page.getByRole('menuitem', { name: /^Ändern/ }).click();
+    const field = page.getByRole('dialog').getByRole('textbox');
+    await field.fill('test_data_gtp_ Furka');
+    await field.press('Enter');
+    await expect(dreams).toContainText('test_data_gtp_ Furka');
+    await expect(dreams).not.toContainText('Gotthard');
+    // delete it: gone at once, Undo brings it back
+    await dreams.locator('[data-item-menu] button[aria-haspopup="menu"]').first().click();
+    await page.getByRole('menuitem', { name: /^Löschen/ }).click();
+    await expect(dreams.locator('[data-wuensche-row]')).toHaveCount(0);
+    await page.getByRole('button', { name: /Rückgängig/ }).first().click();
+    await expect(dreams).toContainText('test_data_gtp_ Furka');
+    expect(await noSideways(page)).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('on a laptop the three words stand side by side, on a phone the filter is one row', async ({ page, context }) => {
+    const errors = await start(page, context);
+    await put(page, 'items', { id: 'g1', name: 'test_data_gtp_ Lenkertasche', ownership: 'wishlist' });
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.goto('./#/me/ideen');
+    await page.reload();
+    await ready(page);
+    const tops = await page.locator('[data-wuensche]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await ready(page);
+    const chips = await page.locator('[data-wuensche-filter] a').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(chips).size).toBe(1);
+    expect(await noSideways(page)).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
 });

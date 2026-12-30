@@ -50,9 +50,9 @@
     "halb": 0.132
   },
   "#/wetter@390": {
-    "woerter": 69,
-    "leer": 0.203,
-    "halb": 0.247
+    "woerter": 76,
+    "leer": 0.258,
+    "halb": 0.181
   },
   "#/me/phone@390": {
     "woerter": 60,
@@ -110,7 +110,7 @@
     "halb": 0.214
   },
   "#/pack@330": {
-    "woerter": 84,
+    "woerter": 74,
     "leer": 0.143,
     "halb": 0.187
   },

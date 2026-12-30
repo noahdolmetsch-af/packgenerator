@@ -10,6 +10,7 @@
   import { heroOf, daysToStart, clashGroups, eventsOf, bandOf, nextOf, filterItems, countsOf, FILTERS } from './coming-lib.js';
   import { saveRace, racesQuery } from './store.js';
   import { sumOf } from './planung-lib.js';
+  import SumKeeper from './SumKeeper.svelte';
   import { prepareRace } from './coming-make.js';
   import { byMonth } from './atlas.js';
   import { statusText, tileOf, shortDay, longDay, daysLabel } from './atlas-text.js';
@@ -28,6 +29,7 @@
   // «Sichtbarkeit» (Noah «3» 10.12.2026): the state of the race planning, as the planning tab kept it
   const racesQ = racesQuery();
   const planSum = $derived(hero?.kind === 'app' ? sumOf($racesQ?.[hero.key]) : null);
+  // Impeccable-Test Rennen F1 (Noah «alle befunde» 29.12.2026): the count is counted fresh in the background (SumKeeper), so it is the one of the tab «Bereit?»
   const events = $derived(eventsOf(items, today));
   const counts = $derived(countsOf(items, groups));
   let how = $state('all');
@@ -124,13 +126,13 @@
       <div class="cm-meta">{#each meta(it) as m (m)}<span>{m}</span>{/each}</div>
       <div class="cm-foot">
         {#if st}<span class="cm-pill {st.tone}">{#if it.registered}<Check size={14} aria-hidden="true" />{/if}{st.text}</span>{/if}
-        {#if it.kind === 'app'}
+        {#if it.kind === 'app' && it.key !== hero?.key}
           <small class="cm-prog">{t('Packing list')} {it.prep.packed}/{it.prep.total} · {t('Bike countdown')} {it.prep.sum.done}/{it.prep.sum.of}</small>
-        {:else}
+        {:else if it.kind !== 'app'}
           <button type="button" class="cm-link" disabled={busy} onclick={() => prepare(it)} data-coming-prepare-item>{t('Prepare|race')} <ChevronRight size={14} aria-hidden="true" /></button>
         {/if}
       </div>
-      {#if it.kind === 'app' && it.prep.total}
+      {#if it.kind === 'app' && it.key !== hero?.key && it.prep.total}
         <span class="cm-bar" aria-hidden="true"><i style:width="{Math.round((it.prep.packed / it.prep.total) * 100)}%"></i></span>
       {/if}
     </div>
@@ -138,6 +140,7 @@
 {/snippet}
 
 <div class="cm" data-race-coming>
+  {#if hero?.kind === 'app'}<SumKeeper id={hero.key} />{/if}
   {#if hero}
     <section class="cm-hero" aria-labelledby="cm-hero-h" data-coming-hero>
       <div class="cm-hero-top">
@@ -164,7 +167,7 @@
           <small class="cm-lb now" style:left="{band.todayPos}%">{t('Today')}</small>
           <small class="cm-lb end">{t('Start|race')} · {dayShort(hero.date)}</small>
         </div>
-        {#if band.next}<p class="cm-nextstep" data-coming-nextstep><b>{t('Next: {text}', { text: band.next.text })}</b> · {dayShort(band.next.due)}</p>{/if}
+        <!-- Impeccable-Test Rennen F4 (Noah «alle befunde» 29.12.2026): the next step stands once, in «Due next» below -->
       {/if}
 
       <ul class="cm-ticks" data-coming-ticks>
@@ -426,15 +429,6 @@
     font-weight: 600;
     text-decoration: none;
   }
-  .cm-nextstep {
-    color: var(--warn);
-    font-size: var(--fs-label);
-    line-height: 1.4;
-    overflow-wrap: break-word;
-  }
-  .cm-nextstep b {
-    font-weight: 700;
-  }
   .cm-ticks {
     display: grid;
     gap: 8px;
@@ -498,7 +492,8 @@
   }
   @media (min-width: 761px) {
     .cm-ticks {
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      /* Impeccable-Test Rennen F4: six ticks stand three by three, the sixth never alone in a second row */
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 

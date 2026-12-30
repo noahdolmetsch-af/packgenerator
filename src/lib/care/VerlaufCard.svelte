@@ -1,9 +1,10 @@
 <script>
   /**
-   * «Verlauf» on a bike's care page (Noah 21.11.2026 «1a 2a 3a 4a 5a», Schritt D): service, checks and parts you
-   * replaced in ONE list with what each cost. Shut it shows the newest three; «Whole history» opens all of it with
-   * a filter (service, checks, parts), the years and the sum. Worked out from existing data (verlauf.js).
-   * bike: the view with workshop jobs (withVisits); visits: all visits; open: bindable, the glance card opens it.
+   * «Verlauf» on a bike's care page (Noah 21.11.2026 «1a 2a 3a 4a 5a», Schritt D; Noah 29.12.2026 «4a»: the old log is part of it):
+   * everything that was done on the bike in ONE list: chain, wash, sealant and other care, repairs, workshop, parts, checks.
+   * Shut it shows the newest three; «Whole history» opens all of it with a filter (care, repairs, workshop, parts, checks), the
+   * years and the sum of the prices. Worked out from existing data (verlauf.js).
+   * bike: the view with workshop jobs (withVisits); visits: all visits; tasks: all repair tasks; open: bindable, the glance card opens it.
    */
   import { liveQuery } from 'dexie';
   import { History, ChevronRight, ChevronUp } from '@lucide/svelte';
@@ -18,11 +19,12 @@
   import ShowMore from '../ui/ShowMore.svelte';
   import Empty from '../ui/Empty.svelte';
   import { verlaufRows, yearsOf, filterRows, sumRows, KINDS } from './verlauf.js';
+  import { JOB } from '../amvelo/jobs.js';
 
-  let { bike, visits = [], open = $bindable(false) } = $props();
+  let { bike, visits = [], tasks = [], open = $bindable(false) } = $props();
 
   const inspQ = liveQuery(() => db.inspections.toArray());
-  const rows = $derived(verlaufRows(bike, visits, $inspQ ?? []));
+  const rows = $derived(verlaufRows(bike, visits, $inspQ ?? [], tasks));
   let kind = $state('all');
   let year = $state('');
   let all = $state(false);
@@ -32,11 +34,13 @@
   const capped = $derived(phone.matches && !all ? shown.slice(0, PHONE_ROWS) : shown);
   const newest = $derived(rows.slice(0, 3));
 
-  const KIND_NAME = { all: 'All', service: 'Service', check: 'Checks', part: 'Parts' };
+  const KIND_NAME = { all: 'All', care: 'Care|history', repair: 'Repairs', service: 'Service', check: 'Checks', part: 'Parts' };
   const kindOptions = $derived(['all', ...KINDS].map((k) => ({ value: k, label: `${t(KIND_NAME[k])} ${k === 'all' ? rows.length : rows.filter((r) => r.kind === k).length}` })));
   const yearOptions = $derived([{ value: '', label: t('All years') }, ...years.map((y) => ({ value: y, label: y }))]);
 
-  const title = (r) => (r.kind === 'service' ? t('Service at the bike shop') : r.kind === 'check' ? levelName(r.level) : r.action === 'replace' ? t('{part} replaced', { part: r.name }) : t('{part} serviced', { part: r.name }));
+  const careTitle = (r) => (r.job === 'other' ? r.text : r.job ? t(JOB[r.job].name) : r.worn ? t('{part}: work needed', { part: r.name }) : r.action === 'check' ? t('{part} checked', { part: r.name }) : t('{part} serviced', { part: r.name }));
+  const title = (r) => (r.kind === 'service' ? t('Service at the bike shop') : r.kind === 'check' ? levelName(r.level) : r.kind === 'repair' ? r.text : r.kind === 'care' ? careTitle(r) : t('{part} replaced', { part: r.name }));
+  const byText = (r) => (r.by === 'shop' ? t('bike shop|by') : t('me|by'));
   const meta = (r) => {
     const bits = [];
     if (r.kind === 'service') {
@@ -46,10 +50,17 @@
     } else if (r.kind === 'check') {
       if (r.km != null) bits.push(`${num(r.km)} km`);
       bits.push(t('{ok} OK, {watch} to watch, {fix} to fix', { ok: r.ok, watch: r.watch, fix: r.fix }));
+    } else if (r.kind === 'repair') {
+      bits.push(t('done'));
+      if (r.by) bits.push(byText(r));
+    } else if (r.kind === 'care') {
+      if (r.product) bits.push(r.product);
+      if (r.km != null) bits.push(`${num(r.km)} km`);
+      bits.push(byText(r));
     } else {
       if (r.model) bits.push(r.model);
       if (r.km != null) bits.push(`${num(r.km)} km`);
-      bits.push(r.by === 'shop' ? t('bike shop|by') : t('me|by'));
+      bits.push(byText(r));
     }
     return bits.join(' · ');
   };
@@ -71,10 +82,10 @@
 
 <section class="vl" aria-labelledby="vl-h-{bike.id}" id="verlauf-{bike.id}" data-verlauf>
   <h3 id="vl-h-{bike.id}"><History size={20} aria-hidden="true" />{t('History')}</h3>
-  <p class="lead">{t('What was done on the bike and what it cost: workshop, checks and parts in one list.')}</p>
+  <p class="lead">{t('Everything that was done on the bike and what it cost: care, repairs, workshop, parts and checks in one list.')}</p>
 
   {#if !rows.length}
-    <Empty text={t('Nothing recorded yet. Finished checks, workshop visits and parts you replace appear here.')} action={{ label: t('Open inspections'), href: bikesHash({ tab: 'care', view: 'inspect', bike: bike.id }) }} />
+    <Empty text={t('Nothing recorded yet. What you do on the bike, finished checks, repairs, workshop visits and parts you replace appear here.')} action={{ label: t('Open inspections'), href: bikesHash({ tab: 'care', view: 'inspect', bike: bike.id }) }} />
   {:else if !open}
     {@render list(newest)}
     <button type="button" class="btn sm" aria-expanded="false" onclick={() => (open = true)} data-verlauf-open>{t('Whole history')}<span class="n num">{rows.length}</span><ChevronRight size={16} aria-hidden="true" /></button>

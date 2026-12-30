@@ -230,7 +230,7 @@
 {/if}
 
 {#if od}
-  <ChartSheet kicker={t('Form and recovery')} title={longDay(od.day)} onclose={() => (open = null)} onprev={open > 0 ? () => open-- : null} onnext={open < n - 1 ? () => open++ : null} prevLabel={t('Day before')} nextLabel={t('Next day')}>
+  <ChartSheet day={od.day} kicker={t('Form and recovery')} title={longDay(od.day)} onclose={() => (open = null)} onprev={open > 0 ? () => open-- : null} onnext={open < n - 1 ? () => open++ : null} prevLabel={t('Day before')} nextLabel={t('Next day')}>
     <dl class="vals" data-sheet-vals>
       <div><dt><i style:background="var(--hi)"></i>{t('Fitness|form')}</dt><dd class="num">{num(od.fit)}</dd></div>
       <div><dt><i style:background="var(--warn)"></i>{t('Fatigue|form')}</dt><dd class="num">{num(od.fat)}</dd></div>

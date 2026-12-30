@@ -37,6 +37,7 @@ export const GERAET_DATEIEN = {
   'lib/skivorschlaege/SkiVorschlaege.svelte': 'ansicht',
   'lib/skivorschlaege/SkiRouten.svelte': 'ansicht', // reads the filter of the suggestions page («Neue Tour» bei Skitouren), writes nothing
   'lib/skivorschlaege/blatt/Tourenblatt.svelte': 'ansicht', // the warning region of the avalanche bulletin, chosen once; a place on this device, not a setting of the person
+  'lib/vision/PackPhoto.svelte': 'gemerkt', // «the recognition is loaded on this device»: the 30 MB hint stays away once it has been (the model itself lives in this browser)
   'lib/TestBar.svelte': 'laufend', // Testkopie (?test): «Reset» clears the test keys of this tab's copy
   'lib/testboot.js': 'laufend', // Testkopie: its own keys (test:) instead of the real ones
   'lib/testmodus.js': 'laufend', // Testkopie: the tab remembers that it is a test copy
@@ -168,6 +169,7 @@ export const GERAET_DATEIEN = {
   'pages/analyse/Muster.svelte': 'ansicht',
   'pages/analyse/Vergleiche.svelte': 'ansicht',
   'pages/analyse/Zusammenhang.svelte': 'ansicht',
+  'pages/flow/AlleAktivitaeten.svelte': 'ansicht', // the filter, the search and the order of the list of activities: only this tab, until you close it (the tab's own small storage), so a row you open and come back keeps them (Noah «3a» 29.12.2026)
   'pages/flow/Gipfelbuch.svelte': 'ansicht', // the view of the summit book you chose last (Album, List, Collections)
   'start.js': 'gemerkt',
 };

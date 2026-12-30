@@ -9,9 +9,13 @@
   import { backClose } from '../ui/backclose.js';
   import { t, tn } from '../i18n.svelte.js';
 
-  let { kicker = '', title = '', onclose, onprev = null, onnext = null, prevLabel = '', nextLabel = '', list = [], children } = $props();
+  let { kicker = '', title = '', onclose, onprev = null, onnext = null, prevLabel = '', nextLabel = '', list = [], day = '', children } = $props();
   let dialog;
   let showList = $state(false);
+  // «Tagesakte» (Noah «1a 2c 3c 4b 5c» 29.12.2026): a window about ONE day offers everything of that day; the sheet loads only when it is asked for
+  let akteOpen = $state(false);
+  const isDay = $derived(/^\d{4}-\d{2}-\d{2}$/.test(day));
+  const loadAkte = () => import('../tagesakte/Tagesakte.svelte');
   // a new bar starts with the list closed
   $effect(() => {
     title;
@@ -42,6 +46,9 @@
       {/if}
     {/if}
   </div>
+  {#if isDay}
+    <button type="button" class="btn akte" onclick={() => (akteOpen = true)} data-sheet-akte>{t('See everything of this day|akte')}</button>
+  {/if}
   {#if onprev || onnext}
     <div class="nav">
       <button type="button" class="btn" disabled={!onprev} onclick={() => onprev?.()} data-sheet-prev><ChevronLeft size={20} aria-hidden="true" />{prevLabel}</button>
@@ -49,6 +56,10 @@
     </div>
   {/if}
 </dialog>
+
+{#if akteOpen}
+  {#await loadAkte() then m}<m.default {day} onclose={() => (akteOpen = false)} />{/await}
+{/if}
 
 <style>
   .csheet {
@@ -110,6 +121,10 @@
   .ulist .nm {
     min-width: 0;
     overflow-wrap: break-word;
+  }
+  .akte {
+    min-height: var(--tap);
+    margin-top: 12px;
   }
   .nav {
     display: flex;

@@ -4,7 +4,7 @@ export default {
   lead: 'The page of your Strava rides is called «Strava rides» and starts with the list: no text above it, times like «1 h 19», the views in sight on a phone and no empty values.',
   points: [
     { text: 'The page «Weekly rides» is now «Strava rides»; its first ride shows on the first screen of a phone', go: { href: '#/trips/rides' } },
-    { text: 'On a phone «Rows ▾» next to «Filter» switches to tiles, map and calendar', go: { href: '#/trips/rides', steps: [{ sel: '[data-act-view-select]' }] } },
+    { text: 'On a phone «Rows ▾» next to «Filter» switches to tiles, map and calendar', go: { href: '#/trips/rides', steps: [{ sel: '[data-act-view-select]' }], where: 'On a phone: the field «Rows ▾» next to «Filter» on the page Strava rides. A computer shows the four views as buttons.' } },
     { text: 'On a computer a ride shows only the values it has; «No heart rate» is one small word', go: { href: '#/trips/rides' } },
   ],
   small: [
@@ -23,6 +23,7 @@ export default {
     'The page of your Strava rides is called «Strava rides» and starts with the list: no text above it, times like «1 h 19», the views in sight on a phone and no empty values.': 'Die Seite deiner Strava-Fahrten heisst «Strava-Fahrten» und beginnt mit der Liste: kein Text darüber, Zeiten wie «1 h 19», die Ansichten am Handy in Sicht und keine leeren Werte.',
     'The page «Weekly rides» is now «Strava rides»; its first ride shows on the first screen of a phone': 'Die Seite «Wochenfahrten» heisst jetzt «Strava-Fahrten»; die erste Fahrt steht am Handy auf dem ersten Bildschirm',
     'On a phone «Rows ▾» next to «Filter» switches to tiles, map and calendar': 'Am Handy wechselt «Zeilen ▾» neben «Filter» zu Kacheln, Karte und Kalender',
+    'On a phone: the field «Rows ▾» next to «Filter» on the page Strava rides. A computer shows the four views as buttons.': 'Am Handy: das Feld «Zeilen ▾» neben «Filter» auf der Seite Strava-Fahrten. Am Computer stehen die vier Ansichten als Knöpfe da.',
     'On a computer a ride shows only the values it has; «No heart rate» is one small word': 'Am Computer zeigt eine Fahrt nur die Werte, die sie hat; «Ohne Puls» ist ein kleines Wort',
     '«Elapsed» is written like «Duration»: «1 h 19» instead of «00:01:19:34»; the exact time is on the page of the ride': '«Verstrichen» steht wie «Dauer»: «1 h 19» statt «00:01:19:34»; die genaue Zeit steht auf der Seite der Fahrt',
     'Strava’s type shows in German («E-mountain bike ride»), and only when the name does not say it already': 'Der Typ von Strava steht auf Deutsch («E-Mountainbike-Fahrt») und nur, wenn der Name ihn nicht schon sagt',

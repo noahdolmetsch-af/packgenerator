@@ -90,8 +90,10 @@
   </section>
   {@render bookFile()}
 {:else}
+  <!-- Impeccable-Test Rennen F5 (Noah «alle befunde» 29.12.2026): without places the one button «Make the route book» comes first; «Only the places» and the finished file follow quietly -->
+  {#if !pois.length}{@render bookFile()}{/if}
   <div class="rc-grid rb-grid">
-    <RaceBox id="rb-status" title={t('Route book')} what="Makes a book by kilometre from the route of this race." why="At every kilometre you see what comes next: food, water, a bed and a comfort hotel." from="The places of «Along the route» (OpenStreetMap); they stay on this device.">
+    <RaceBox id="rb-status" title={pois.length ? t('Route book') : t('Only the places|buch')} what="Makes a book by kilometre from the route of this race." why="At every kilometre you see what comes next: food, water, a bed and a comfort hotel." from="The places of «Along the route» (OpenStreetMap); they stay on this device.">
       {#if pois.length}
         <p class="rc-text" data-rb-state>{t('{n} places along {km} km.', { n: num(pois.length), km: Math.round(total) })} {ctx.osmAt ? t('Places from {at}', { at: age(ctx.osmAt) }) : ''}</p>
         {#if !hasStars}<p class="rc-note">{t('For stars and spa of the hotels, load the places once more.')}</p>{/if}
@@ -184,7 +186,7 @@
       {/if}
     {/if}
   </div>
-  {@render bookFile()}
+  {#if pois.length}{@render bookFile()}{/if}
 {/if}
 
 <style>

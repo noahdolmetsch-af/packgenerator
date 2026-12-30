@@ -5,6 +5,7 @@
    */
   import AnaCard from '../../training/AnaCard.svelte';
   import { valueHalves } from '../auswertung.js';
+  import { halvesEnough } from './saetze.js';
   import { dayName } from './words.js';
   import { t, num } from '../../i18n.svelte.js';
 
@@ -22,7 +23,7 @@
 </script>
 
 {#if h}
-  <AnaCard key="anhalves" sub={t('halves of equal days')}>
+  <AnaCard key="anhalves" sub={t('halves of equal days')} q={d.title}>
     <table class="hv">
       <thead>
         <tr>
@@ -44,7 +45,11 @@
         {/each}
       </tbody>
     </table>
-    <p class="sent" data-halves-sentence>{t('In the second half your answer was')} <b>{part}</b>.</p>
+    {#if halvesEnough(h)}
+      <p class="sent" data-halves-sentence>{t('In the second half your answer was')} <b>{part}</b>.</p>
+    {:else}
+      <p class="sent" data-halves-sentence>{t('Too few answers for a comparison yet (at least 3 in each half).')}</p>
+    {/if}
     <p class="cap">{t('Observation only.')}</p>
   </AnaCard>
 {/if}

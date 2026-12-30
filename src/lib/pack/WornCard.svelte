@@ -34,6 +34,7 @@
     </span>
     {#if changed}<i class="pill act">{tn(changed, '{n} swapped', '{n} swapped')}</i>{/if}
   </header>
+  {#if range}<p class="mkhint" data-worn-line><b class="mk" aria-hidden="true"></b>{t('Line: this trip')}</p>{/if}
   {#each worn.zones as z (z.zone)}
     <h4 class="zlabel">{zoneName(z.zone)}</h4>
     <ul class="wrows">
@@ -68,7 +69,6 @@
   </p>
   <p class="legend">
     {#each [['base', 'Base|layer'], ['mid', 'Mid|layer'], ['outer', 'Outer|layer'], ['accessory', 'Accessories|layer']] as [k, name] (k)}<span><i style="background: var(--l{LN[k]})" aria-hidden="true"></i>{t(name)}</span>{/each}
-    {#if range}<span><b class="mk" aria-hidden="true"></b>{t('Frame: this trip')}</span>{/if}
   </p>
 </section>
 
@@ -104,5 +104,6 @@
   .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 6px 0 0; color: var(--ink-3); font-size: var(--fs-small); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { width: 8px; height: 8px; border-radius: 50%; }
-  .legend .mk { width: 14px; height: 10px; border: 1.5px solid var(--ink); border-radius: 4px; }
+  .mkhint { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: var(--ink-3); font-size: var(--fs-small); }
+  .mk { width: 14px; height: 3px; border-radius: 2px; background: var(--ink); }
 </style>

@@ -31,6 +31,7 @@
   import { SPANS, SPAN_DEFAULT, seriesOf, axisValue } from '../lib/auswerten/verlauf.js';
   import { fromOld } from '../lib/auswerten/spanne.js';
   import SpanneSchalter from '../lib/auswerten/SpanneSchalter.svelte';
+  import NichtGefahren from '../lib/auswerten/NichtGefahren.svelte';
   import { localDay } from '../lib/localday.js';
   import { t, num, locale } from '../lib/i18n.svelte.js';
   import '../lib/ich/ich.css';
@@ -259,6 +260,9 @@
       </section>
     {/if}
   {/if}
+
+  <!-- «Nicht gefahren» (Noah «1a 2a 3a 4a» 29.12.2026): one closed line at the end, also without watch values; nothing while no tour was cancelled -->
+  <NichtGefahren days={span.days} spanName={t(span.name)} />
 
   <TipLine page="aktiv" name={t('Analysis|place')} />
   <PageMore page="aktiv" name={t('Analysis|place')} />

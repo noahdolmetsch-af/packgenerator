@@ -7,7 +7,7 @@
  */
 import { t } from './i18n.svelte.js';
 import { fineLine } from './route/fineline.js';
-import { buildFine } from './map/fineprofile.js';
+import { buildFine, gainOfTrack } from './map/fineprofile.js';
 
 /** Read the points of a GPX file (track points, else route points). Works without a browser. */
 export function parseGpx(text) {
@@ -104,7 +104,7 @@ export function routeStats(gpx, file = '') {
   const { points } = gpx;
   let km = 0;
   for (let i = 1; i < points.length; i++) km += distKm(points[i - 1], points[i]);
-  const { gain, loss } = climb(points);
+  const { gain, loss } = gainOfTrack(points) ?? climb(points); // smoothed (map/fineprofile.js gainOfSeries)
   const first = points[0];
   const last = points.at(-1);
   return {

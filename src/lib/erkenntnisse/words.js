@@ -26,6 +26,7 @@ export function xText(t, v, ownName, key, cut) {
   if (key === 'rainMm') return cut ? t('more than {v} mm of rain', { v: v(cut) }) : t('rain');
   if (key === 'evts') return cut ? t('more than {v} appointments', { v: v(cut) }) : t('appointments');
   if (key === 'hrv') return t('an HRV above {v}', { v: v(cut) });
+  if (key === 'recov') return t('a recovery note above {v}', { v: v(cut) });
   if (key === 'work') return cut ? t('more than {v} of work', { v: valOf(v, key, cut) }) : t('work');
   if (key === 'strain') return t('a demanding day (above {v})', { v: v(cut) });
   if (key === 'eat') return t('eating well (above {v})', { v: v(cut) });
@@ -45,6 +46,7 @@ export const Y = {
   sleepH: 'your sleep in hours|insight',
   sleepFelt: 'your sleep felt|insight',
   hrv: 'your HRV|insight',
+  recov: 'your recovery note|insight',
   azm: 'your active zone minutes|insight',
   steps: 'your steps|insight',
   km: 'your bike km|insight',
@@ -52,7 +54,7 @@ export const Y = {
 };
 
 /** The short name of a value in a lever line («Akku +1.6»). */
-export const SHORT = { battery: 'Battery|lever', mood: 'Mood|lever', sat: 'Satisfaction|lever', rhr: 'Resting pulse|lever', sleepH: 'Sleep|lever', sleepFelt: 'Sleep felt|lever', hrv: 'HRV|lever', pulsdrop: 'Pulse drop|lever' };
+export const SHORT = { battery: 'Battery|lever', mood: 'Mood|lever', sat: 'Satisfaction|lever', rhr: 'Resting pulse|lever', sleepH: 'Sleep|lever', sleepFelt: 'Sleep felt|lever', hrv: 'HRV|lever', recov: 'Recovery note|lever', pulsdrop: 'Pulse drop|lever' };
 /** The unit that follows a difference in a lever line (hours have theirs from dauer()). */
 export const UNIT = { hrv: ' ms' };
 
@@ -71,6 +73,8 @@ export function leverLine(t, v, ownName, x) {
   const d = `${signed(v, x.hi.mean - x.lo.mean, x.y)}${UNIT[x.y] ?? ''}`;
   return t(x.lag ? '{x}: {y} the next day {d}|lever' : '{x}: {y} on average {d}|lever', { x: xt, y: t(SHORT[x.y]), d });
 }
+/** The question of the try «Test it for 14 days» for a lever (the text a try carries as `q`; the same everywhere, so a finished try is found again). */
+export const askOfLever = (t, v, ownName, x) => t('What changes with «{x}»: {y}?', { x: xText(t, v, ownName, x.x, x.cut), y: `${t(SHORT[x.y])}${x.lag ? ` · ${t('the day after')}` : ''}` });
 export function tipOf(t, ownName, x) {
   const k = x.x;
   if (k === 'sleepH') return t('Try it today: go to bed earlier.');

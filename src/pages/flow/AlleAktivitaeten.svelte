@@ -5,6 +5,9 @@
    * chooses (2a), the sums of the choice, a file for Excel, and the state of both fetches with «Jetzt holen» (5a). A tap on a row opens its own page.
    * The rows come from flow/alle-aktivitaeten.js (on top of abgeschlossen.js, the list of Heute and Training). Only reading; observation only.
    * Look «A» (Noah 23.12.2026): a table with column heads on a computer, one row per activity with its numbers on a phone.
+   * Impeccable «Alle Aktivitäten» 29.12.2026 (Noah «1a 2a 3a 4b 5a»): the quiet things (meditation, sauna) are out of the list until «With quiet things» is on (a search finds
+   * them anyway), the choice stays while you open a row and come back (sessionStorage), a phone has a field for the order, the sums say what they count,
+   * «Show more» brings 100 and «Show all» the rest.
    */
   import { untrack } from 'svelte';
   import { liveQuery } from 'dexie';
@@ -45,6 +48,16 @@
 
   const COLS_KEY = 'aktivitaeten.spalten';
   const PAGE = 50;
+  const MORE = 100;
+  // the choice (filters, order) stays for this visit of the app: a row opens its own page, «Back» comes to the same list (Noah «3a» 29.12.2026)
+  const MEM = 'pg.alle.choice';
+  const mem = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(MEM) ?? '{}') ?? {};
+    } catch {
+      return {};
+    }
+  })();
 
   const rowsQ = alleQ();
   const rows = $derived($rowsQ ?? []);
@@ -75,23 +88,33 @@
   const sportLabel = (s) => (s.own ? s.label : s.typeKey ? t(typeKey(s.typeKey)) : s.label);
 
   // the filters
-  let sport = $state('');
-  let race = $state(false);
-  let ruhe = $state(false);
-  let indoor = $state(false); // «Indoor / Zwift» (Noah 19.11.2026): only the rides on the trainer or in Zwift
-  let month = $state('');
-  let q = $state('');
+  let sport = $state(mem.sport ?? '');
+  let race = $state(!!mem.race);
+  let mitRuhe = $state(!!mem.mitRuhe); // «With quiet things»: meditation and sauna in the list (Noah «1a» 29.12.2026)
+  let indoor = $state(!!mem.indoor); // «Indoor / Zwift» (Noah 19.11.2026): only the rides on the trainer or in Zwift
+  let month = $state(mem.month ?? '');
+  let q = $state(mem.q ?? '');
   let shown = $state(PAGE);
-  let sortKey = $state('date');
-  let dir = $state(-1);
+  let sortKey = $state(mem.sortKey ?? 'date');
+  let dir = $state(mem.dir ?? -1);
   let colsOpen = $state(false);
+  $effect(() => {
+    try {
+      sessionStorage.setItem(MEM, JSON.stringify({ sport, race, mitRuhe, indoor, month, q, sortKey, dir }));
+    } catch {
+      /* private mode: the choice just does not stay */
+    }
+  });
 
-  const chips = $derived(sportChips(rows));
-  const raceN = $derived(rows.filter((r) => r.race).length);
+  // the quiet things stay out of the list until «With quiet things» is on; a text finds them anyway
+  const showQuiet = $derived(mitRuhe || !!q.trim());
+  const base = $derived(showQuiet ? rows : rows.filter((r) => !r.ruhe));
+  const chips = $derived(sportChips(base));
+  const raceN = $derived(base.filter((r) => r.race).length);
   const ruheN = $derived(rows.filter((r) => r.ruhe).length);
-  const months = $derived(monthsOf(rows));
-  const indoorN = $derived(rows.filter(isIndoorBike).length);
-  const chosen = $derived(filtere(rows, { sport, race, ruhe, q }, nameOf).filter((r) => (!month || r.day.startsWith(month)) && (!indoor || isIndoorBike(r))));
+  const months = $derived(monthsOf(base));
+  const indoorN = $derived(base.filter(isIndoorBike).length);
+  const chosen = $derived(filtere(base, { sport, race, q }, nameOf).filter((r) => (!month || r.day.startsWith(month)) && (!indoor || isIndoorBike(r))));
   const sorted = $derived.by(() => {
     const c = COLS.find((x) => x.key === sortKey) ?? COLS[0];
     const list = [...chosen];
@@ -103,10 +126,25 @@
     });
     return list;
   });
-  const sum = $derived(summe(chosen));
+  // the sums count the movement; the quiet things stand beside them as one number of their own
+  const sum = $derived(summe(chosen.filter((r) => !r.ruhe)));
+  const quietSum = $derived(summe(chosen.filter((r) => r.ruhe)));
+  // a phone has no column heads to tap: the order is a field (the same keys as the heads)
+  const SORTS = [
+    { value: 'date:-1', label: 'Newest first' },
+    { value: 'date:1', label: 'Oldest first' },
+    { value: 'time:-1', label: 'Longest first' },
+    { value: 'km:-1', label: 'Most km first' },
+    { value: 'hm:-1', label: 'Most climb first' },
+  ];
+  const setSort = (v) => {
+    const [k, d] = String(v).split(':');
+    sortKey = k;
+    dir = Number(d) || -1;
+  };
   const monthName = (m) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', month: 'long', year: 'numeric' });
-  const reset = () => ((sport = ''), (race = false), (ruhe = false), (indoor = false), (month = ''), (q = ''), (shown = PAGE));
-  const filtered = $derived(!!(sport || race || ruhe || indoor || month || q.trim()));
+  const reset = () => ((sport = ''), (race = false), (indoor = false), (month = ''), (q = ''), (shown = PAGE));
+  const filtered = $derived(!!(sport || race || indoor || month || q.trim()));
   const sortBy = (c) => {
     if (c.key === 'zones') return;
     if (sortKey === c.key) dir = -dir;
@@ -215,7 +253,7 @@
       .filter((c) => !['date', 'name', 'zones', 'note'].includes(c.key))
       .map((c) => ({ c, v: cellText(c, a) }))
       .filter((x) => x.v !== dash)
-      .map((x) => (x.c.key === 'km' ? `${x.v} km` : x.c.key === 'hm' ? `${x.v} ${t('Hm|short')}` : x.c.key === 'time' ? x.v : `${t(x.c.label)} ${x.v}`))
+      .map((x) => (x.c.key === 'km' ? `${x.v}\u00a0km` : x.c.key === 'hm' ? `${x.v}\u00a0${t('Hm|short')}` : x.c.key === 'time' ? x.v : `${t(x.c.label)}\u00a0${x.v}`))
       .join(' · '),
     note: a.note || '',
   });
@@ -262,14 +300,27 @@
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
-  const sumLine = (s) => [tn(s.n, '{n} activity', '{n} activities'), s.min ? dauer(s.min) : '', s.km ? `${num(s.km)} km` : '', s.hm ? `${num(s.hm)} ${t('Hm|short')}` : '', s.hr ? `Ø ${s.hr}` : ''].filter(Boolean).join(' · ');
+  const NB = '\u00a0'; // a number and its unit never break apart at the end of a line
+  const sumLine = (s, q0) =>
+    [
+      tn(s.n, '{n} activity', '{n} activities'),
+      s.min ? dauer(s.min) : '',
+      s.km ? `${num(s.km)}${NB}km` : '',
+      s.hm ? `${num(s.hm)}${NB}${t('Hm|short')}` : '',
+      s.hr ? `${t('Ø pulse|sum')}${NB}${s.hr}` : '',
+      q0?.n ? t('plus {n} quiet ({time})', { n: q0.n, time: dauer(q0.min) }) : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  // the words before the sums say what they count: your choice, everything, or the movement only (the quiet things are out of the list)
+  const sumHead = $derived(filtered ? t('In your choice:') : showQuiet || !ruheN ? t('Everything:') : t('Movement:'));
   const more = $derived(sorted.length - shown);
 </script>
 
 <div class="al" data-alle>
   <header class="ph">
-    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training', label: t('Training|tab') }]} here={t('All activities')} />
-    <PageHead title={t('All activities')} text={`${t('Everything you did, newest first: Strava, your watch and what you ticked.')} ${t('Open any activity: heart rate over time, zones, route.')}`} />
+    <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/training', label: t('Training|tab') }]} here={t('Activities|page')} />
+    <PageHead title={t('Activities|page')} text={`${t('Everything you did, newest first: Strava, your watch and what you ticked.')} ${t('Open any activity: heart rate over time, zones, route.')}`} />
   </header>
   <div class="vw"><TrainingTabs view="list" /></div>
 
@@ -281,17 +332,17 @@
       <button type="button" class="lk quiet" onclick={holen} disabled={busy} aria-label={busy ? t('Fetching …') : t('Fetch now')} data-fetch-now><RefreshCw size={16} aria-hidden="true" /> <span class="fl">{busy ? t('Fetching …') : t('Fetch now')}</span></button>
     </div>
 
-    <TabellenLeiste bind:q bind:month {months} {monthName} placeholder={t('Search name, sport or note')} canFile={!!sorted.length} oncolumns={() => (colsOpen = true)} onfile={toFile} onfilter={() => (shown = PAGE)} />
+    <TabellenLeiste bind:q bind:month {months} {monthName} placeholder={t('Search name, sport or note')} canFile={!!sorted.length} oncolumns={() => (colsOpen = true)} onfile={toFile} onfilter={() => (shown = PAGE)} sorts={phone.matches ? SORTS : []} bind:sort={() => `${sortKey}:${dir}`, (v) => setSort(v)} />
 
     <div class="chips" role="group" aria-label={t('Filter by sport')} data-chips>
-      <button type="button" class="chip" aria-pressed={!filtered} onclick={reset}>{t('All|activities')} <span class="num">{rows.length}</span></button>
+      <button type="button" class="chip" aria-pressed={!filtered} onclick={reset}>{t('All|activities')} <span class="num">{base.length}</span></button>
       {#if raceN}<button type="button" class="chip" aria-pressed={race} onclick={() => ((race = !race), (shown = PAGE))} data-chip-race>{t('Races')} <span class="num">{raceN}</span></button>{/if}
-      {#if ruheN}<button type="button" class="chip" aria-pressed={ruhe} onclick={() => ((ruhe = !ruhe), (shown = PAGE))} data-chip-ruhe>{t('Quiet|activities')} <span class="num">{ruheN}</span></button>{/if}
+      {#if ruheN}<button type="button" class="chip" aria-pressed={mitRuhe} onclick={() => ((mitRuhe = !mitRuhe), (shown = PAGE))} data-chip-ruhe>{t('With quiet things')} <span class="num">{ruheN}</span></button>{/if}
       {#if indoorN}<button type="button" class="chip" aria-pressed={indoor} onclick={() => ((indoor = !indoor), (shown = PAGE))} data-indoor-filter>{t('Indoor / Zwift')} <span class="num">{indoorN}</span></button>{/if}
       {#each chips as c (c.key)}<button type="button" class="chip" aria-pressed={sport === c.key} onclick={() => ((sport = sport === c.key ? '' : c.key), (shown = PAGE))} data-chip-sport={c.key}>{sportLabel(c.sport)} <span class="num">{c.n}</span></button>{/each}
     </div>
 
-    <p class="sum" data-sum><b>{filtered ? t('In your choice:') : t('Everything:')}</b> {sumLine(sum)}</p>
+    <p class="sum" data-sum><b>{sumHead}</b> {sumLine(sum, quietSum)}</p>
 
     {#if !sorted.length}
       <Empty size="klein" text={t('No activity for this choice.')} action={{ label: t('Show all'), onclick: reset }} />
@@ -320,11 +371,16 @@
           {:else}<span class="num">{cellText(c, a)}</span>{/if}
         {/snippet}
         <!-- «Nicht gemacht» (Noah 23.12.2026 «2a»): the ⋯ of a finished activity (a tick, a Strava activity or a workout of the watch) -->
-        {#snippet menu(a)}<ItemMenu name={titleOf(a)} verbs={{ notdone: () => notDoneRow(a) }} />{/snippet}
+        {#snippet menu(a)}<ItemMenu name={titleOf(a)} sheet verbs={{ notdone: () => notDoneRow(a) }} />{/snippet}
       </DatenTabelle>
     {/if}
 
-    {#if more > 0}<button type="button" class="btn more" onclick={() => (shown += PAGE)} data-more>{t('Show more')} <span class="num">({more})</span></button>{/if}
+    {#if more > 0}
+      <div class="morerow">
+        <button type="button" class="btn more" onclick={() => (shown += MORE)} data-more>{t('Show more')} <span class="num">({Math.min(MORE, more)})</span></button>
+        {#if more > MORE}<button type="button" class="btn btn-link more" onclick={() => (shown = sorted.length)} data-all>{t('Show all')} <span class="num">({more})</span></button>{/if}
+      </div>
+    {/if}
     {#if keys.includes('zones')}<div class="lg"><ZoneBar bar={false} legend /></div>{/if}
     <PasstHier place="training" />
   {/if}
@@ -447,8 +503,11 @@
   .nm b {
     overflow-wrap: break-word;
   }
-  .more {
-    align-self: flex-start;
+  .morerow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
   }
   @media (max-width: 899px) {
     .chips {

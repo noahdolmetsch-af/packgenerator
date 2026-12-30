@@ -77,8 +77,9 @@ function perDay(rows, qid) {
  * ride or meditation counts as 0 (only days where the app was used at all).
  * acts: { acts, log } as Analyse counts them (Aktiv ticks plus the Strava sports without a tick), optional.
  * pulse: the pulse rows of the meditations (flow/medpuls.js readRows): the biggest drop of a day (average before the start minus the lowest pulse) is the series `pulsdrop`.
+ * recov: the recovery note per day { day: 0–100 } (form.js noteSeries); the pages call seriesOf of erkenntnisse/serie.js, which makes it from `health`.
  */
-export function seriesOf({ rows = [], health = [], log = [], days = [], weather = {}, events = {}, own = [], acts = null, outdoor = {}, work = null, pulse = [] } = {}) {
+export function seriesOf({ rows = [], health = [], log = [], days = [], weather = {}, events = {}, own = [], acts = null, outdoor = {}, work = null, pulse = [], recov = {} } = {}) {
   const used = new Set(days);
   const km = {};
   for (const r of rows) if (r?.kind === 'ride' && r.day && num(r.value) != null) km[r.day] = (km[r.day] ?? 0) + r.value;
@@ -109,6 +110,9 @@ export function seriesOf({ rows = [], health = [], log = [], days = [], weather 
     rhr: h('restingHr'),
     azm: h('azm'),
     hrv: h('hrvMs'),
+    // «Erholungsnote aus der Uhr» (Noah «2c» 29.12.2026): one value per day from sleep, HRV and resting pulse against the own 12 months. It is made by
+    // form.js, which cannot load without runes, so this file stays pure and the pages get it from erkenntnisse/serie.js (seriesOf there adds it)
+    recov: recov && typeof recov === 'object' ? recov : {},
     steps: h('steps'),
     ...weatherSeries(weather),
     evts: events && typeof events === 'object' ? Object.fromEntries(Object.entries(events).filter(([, v]) => num(v) != null)) : {},
@@ -221,7 +225,7 @@ export const AZM_CUTS = [200, 150, 100, 60, 30];
 export const CUT_SIDE = 5;
 
 /** What an activity is compared with: [y, lag]. The Fitbit night, the felt sleep and the resting pulse of a date come after the day before it. */
-const ACT_OUT = [['sleepH', 1], ['sleepFelt', 1], ['rhr', 1], ['hrv', 1], ['battery', 0], ['battery', 1], ['mood', 0], ['mood', 1]];
+const ACT_OUT = [['sleepH', 1], ['sleepFelt', 1], ['rhr', 1], ['hrv', 1], ['recov', 1], ['battery', 0], ['battery', 1], ['mood', 0], ['mood', 1]];
 /** The pairs of the activities in `series` (keys `act:<id>`): against sleep, resting pulse, HRV, battery and mood, the day itself and the day after. */
 export const actPairs = (series = {}) =>
   Object.keys(series)
@@ -302,6 +306,22 @@ export const PAIRS = [
   { id: 'late-sleep', x: 'late', y: 'sleepH', lag: 0 },
   { id: 'late-hrv', x: 'late', y: 'hrv', lag: 0 },
   { id: 'eat-sleep', x: 'eat', y: 'sleepH', lag: 1 },
+  // «Erholungsnote aus der Uhr» (Noah «2c» 29.12.2026): one measure for the night, the pulse and the HRV, so every lever is compared with ONE value that exists on
+  // nearly every day, not only with the days you answered. The note of a date is the night before it: what you did the day before comes first (lag 1).
+  { id: 'km-recov', x: 'km', y: 'recov', lag: 1 },
+  { id: 'azm-recov', x: 'azm', y: 'recov', lag: 1, fixedCuts: AZM_CUTS },
+  { id: 'med-recov', x: 'med', y: 'recov', lag: 1 },
+  { id: 'outdoor-recov', x: 'outdoor', y: 'recov', lag: 1 },
+  { id: 'steps-recov', x: 'steps', y: 'recov', lag: 1 },
+  { id: 'evts-recov', x: 'evts', y: 'recov', lag: 1 },
+  { id: 'work-recov', x: 'work', y: 'recov', lag: 1 },
+  { id: 'strain-recov', x: 'strain', y: 'recov', lag: 1 },
+  { id: 'eat-recov', x: 'eat', y: 'recov', lag: 1 },
+  { id: 'late-recov', x: 'late', y: 'recov', lag: 0 },
+  // and the other way: does the note of the watch match how you feel (the morning answers of the same date)?
+  { id: 'recov-battery', x: 'recov', y: 'battery', lag: 0 },
+  { id: 'recov-mood', x: 'recov', y: 'mood', lag: 0 },
+  { id: 'recov-sleepfelt', x: 'recov', y: 'sleepFelt', lag: 0 },
 ];
 
 /**
@@ -314,7 +334,7 @@ export const certaintyOf = (x) => (x?.shown ? (x.clear && x.n >= SURE_DAYS ? 'su
 /** The step a cut is rounded to, so that «more than 9.6 km» says «more than 10 km» and «5.46 h» says «5.5 h». */
 const stepOf = (key, v) => {
   if (key === 'sleepH' || key === 'sunH' || key === 'lightH' || key === 'work') return 0.5;
-  if (key === 'strain' || key === 'eat' || key === 'pulsdrop') return 1;
+  if (key === 'strain' || key === 'eat' || key === 'pulsdrop' || key === 'recov') return 1;
   if (key === 'km') return v >= 20 ? 5 : 1;
   if (key === 'steps') return 500;
   if (key === 'med' || key === 'azm' || key === 'outdoor') return 5;
@@ -434,7 +454,7 @@ export function rhrHigh(health = [], today) {
 }
 
 /** Higher is better for these (the resting pulse is better lower). */
-export const BETTER_UP = new Set(['battery', 'mood', 'sat', 'sleepH', 'sleepFelt', 'hrv']);
+export const BETTER_UP = new Set(['battery', 'mood', 'sat', 'sleepH', 'sleepFelt', 'hrv', 'recov']);
 /** What a person can do today: sleep, bike, meditation, steps, active zone minutes and every activity of Aktiv (weather, appointments and the body's own values are not levers). */
 export const isLever = (key) => ['sleepH', 'km', 'med', 'steps', 'azm', 'outdoor'].includes(key) || String(key).startsWith('act:');
 /** Is the group «more of x» the better one for y? */
