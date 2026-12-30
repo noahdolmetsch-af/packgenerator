@@ -63,10 +63,13 @@ test('Planen: the best window can be copied as one text', async ({ page, context
   await page.goto('./#/wetter?tab=planen');
   const share = page.locator('[data-wx-share]');
   await expect(share).toBeVisible({ timeout: 20_000 });
-  const text = page.locator('[data-wx-share-text]');
-  await expect(text).toContainText(/\d\d:\d\d–\d\d:\d\d/);
-  await expect(text).toContainText('trocken');
-  await expect(text).toContainText('Start');
+  // Wetterseite kürzer (Noah «4a» 29.12.2026): the text to copy is no longer printed under the best line; the button copies it
+  await expect(page.locator('[data-wx-share-text]')).toHaveCount(0);
+  await share.click();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toMatch(/\d\d:\d\d–\d\d:\d\d/);
+  expect(text).toContain('trocken');
+  expect(text).toContain('Start');
 });
 
 test('Weather is a place of its own in the sidebar on a computer and leaves the bar of the phone at five', async ({ page, context }, info) => {
