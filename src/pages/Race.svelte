@@ -49,7 +49,7 @@
   const others = $derived(homeTrips($tripsQ ?? []).filter((x) => !list.coming.includes(x) && !list.past.includes(x) && !x.skipped));
   // Impeccable-Gesamttest 04.12.2026 (Noah «1a 2a 3a», P-5): «How it works» is no second help line on the page any more; it
   // stands in the «?» window as «Good to know» (Content first: one closed line, «What you can do here»)
-  $effect(() => (where ? undefined : sayHere({ more: [t('A race is one of your trips. Here it gets five parts: strategy, prepare, along the route, race mode and after the race.'), t('Everything is a suggestion: every number can be changed, every list is yours.'), t('The data: your route files and stops, your rides (Strava), OpenStreetMap, Open-Meteo and the Swiss timetable. Free, and only when you tap.')].join(' ') })));
+  $effect(() => (where ? undefined : sayHere({ more: [t('Bikepacking races and ultra rides: plan the strategy, know the route, ride with a calm head and learn afterwards.'), t('A race is one of your trips. Here it gets five parts: strategy, prepare, along the route, race mode and after the race.'), t('Everything is a suggestion: every number can be changed, every list is yours.'), t('The data: your route files and stops, your rides (Strava), OpenStreetMap, Open-Meteo and the Swiss timetable. Free, and only when you tap.')].join(' ') })));
   let tab = $state('coming'); // «C mit A» (Noah 24.11.2026): Kommende | Rennliste | Erledigt, like Mein Tag
 
   let draft = $state(null); // { title, startDate, days, bikeId, files }
@@ -121,7 +121,12 @@
     <Crumb path={[{ href: '#/trips', label: t('Trips|place') }]} here={t('Races')} />
     <!-- Gesamttest 20.10.2026 Design 1: the common page head (title, one line, one main button); the explanation of the page is in the «?» window (see sayHere above) -->
     <h1 class="rc-h1" tabindex="-1" data-page-title>{t('Races')}</h1>
-    {#if tab !== 'list'}<p class="rc-intro">{t('Bikepacking races and ultra rides: plan the strategy, know the route, ride with a calm head and learn afterwards.')}</p>{/if}
+    <!-- Impeccable-Test Rennen F6 (Noah «alle befunde» 29.12.2026): the views stand right under the title in all three, so the bar never jumps when you change the view; the one-line intro moved into the «?» window (Content first) -->
+    {#if $tripsQ !== undefined}
+      <div class="rc-tabs">
+        <Seg label={t('Views of the races')} value={tab} options={[{ key: 'coming', name: t('Coming|races'), n: coming.length }, { key: 'list', name: t('Race atlas') }, { key: 'done', name: t('Finished|races'), n: list.past.length }]} onchange={(k) => (tab = k)} />
+      </div>
+    {/if}
 
     {#if tab !== 'list'}
       <div class="rc-acts">
@@ -132,9 +137,6 @@
     {/if}
 
     {#if $tripsQ !== undefined}
-      <div class="rc-tabs">
-        <Seg label={t('Views of the races')} value={tab} options={[{ key: 'coming', name: t('Coming|races'), n: coming.length }, { key: 'list', name: t('Race atlas') }, { key: 'done', name: t('Finished|races'), n: list.past.length }]} onchange={(k) => (tab = k)} />
-      </div>
       {#if tab === 'coming'}
         {#if !coming.length && !list.past.length}
           <section class="rc-box rc-soft" data-race-empty>

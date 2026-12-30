@@ -7,12 +7,9 @@ export default {
   'Knee and back angles from a photo or video': 'Knie- und Rückenwinkel aus Foto oder Video',
 
   // Packliste per Foto
-  'Lay your things out side by side and take one photo from above. The app finds what it knows; you confirm each row.': 'Leg deine Sachen nebeneinander aus und mach ein Foto von oben. Die App findet, was sie kennt; du bestätigst jede Zeile.',
   'What should the photo do?': 'Was soll das Foto tun?',
   'Tick off': 'Abhaken',
   'Add new': 'Neu erfassen',
-  'Ticks what it recognises on the packing list of a trip.': 'Hakt Erkanntes auf der Packliste einer Tour ab.',
-  'Suggests new items for your gear from what it sees.': 'Schlägt aus dem Foto neue Gegenstände für dein Material vor.',
   'Packing list of': 'Packliste von',
   'No trip with a packing list yet. Make a trip first, or use «Add new».': 'Noch keine Tour mit Packliste. Leg zuerst eine Tour an oder nimm «Neu erfassen».',
   Recognition: 'Erkennung',
@@ -168,4 +165,17 @@ export default {
   'Open the bike › Sitting position, or Toolbox › Sitting position.': 'Öffne das Velo › Sitzposition oder Werkzeugkasten › Sitzposition.',
   'Choose photo or video and take it from the side.': 'Wähl Foto oder Video und nimm es von der Seite auf.',
   'Read the angles, type the saddle height, «Save with the bike».': 'Lies die Winkel, tipp die Sattelhöhe, «Beim Velo speichern».',
+
+  // Packliste per Foto verbessern (Noah 29.12.2026)
+  'Upcoming trips': 'Kommende Touren',
+  'Earlier trips': 'Frühere Touren',
+  'Private and offline: the photo stays on this device.': 'Privat und offline: das Foto bleibt auf diesem Gerät.',
+  '{n} thing recognised on your list.': '{n} Gegenstand auf deiner Liste erkannt.',
+  '{n} things recognised on your list.': '{n} Gegenstände auf deiner Liste erkannt.',
+  '{n} new thing found.': '{n} neuer Gegenstand gefunden.',
+  '{n} new things found.': '{n} neue Gegenstände gefunden.',
+  '{n} thing to ask about.': '{n} Ding braucht deine Antwort.',
+  '{n} things to ask about.': '{n} Dinge brauchen deine Antwort.',
+  'Still {open} of {total} open.': 'Noch {open} von {total} offen.',
+  'Everything on the list is ticked.': 'Alles auf der Liste ist abgehakt.',
 };

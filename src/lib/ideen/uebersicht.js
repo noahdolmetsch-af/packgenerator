@@ -21,6 +21,12 @@ export const wordOf = (hash = '') => { const w = new URLSearchParams(String(hash
 /** How many rows a word shows before «All …» takes over. */
 export const SHOWN = 5;
 
+/** A wish opens its own item in Material (the page reads ?item=); an idea of «My ideas» opens that list (Noah «1a» 29.12.2026: a row leads to the thing). */
+export const gearHref = (id) => `#/gear?item=${encodeURIComponent(id)}`;
+export const IDEAS_LIST_HASH = `#/calendar/list/${IDEAS_ID}`;
+/** A word shows where each row comes from only when its rows come from more than one place (Noah «3a» 29.12.2026). */
+export const mixedOrigins = (rows = []) => new Set(rows.map((r) => r.from)).size > 1;
+
 const clean = (s, n = 90) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /** The first words of a thought: its place, else its text. */
@@ -41,21 +47,21 @@ export function overview({ dreams = null, compass = null, lists = [], longings =
   const c = compassOf(compass);
   const ownIdeas = (Array.isArray(lists) ? lists : []).find((l) => l?.id === IDEAS_ID);
   const dreamRows = once([
-    ...d.dreams.filter((x) => !x.tripId).map((x) => ({ id: `dr-${x.id}`, text: clean(x.title), from: 'Adventure', href: '#/trips/dreams' })),
-    ...entriesOf(c, 'dreams').map((x) => ({ id: `ce-${x.id}`, text: clean(x.text), from: 'My compass', href: '#/me/compass' })),
-    ...longings.filter((x) => thoughtText(x)).map((x) => ({ id: `lg-${x.id}`, text: thoughtText(x), from: 'Travel wishes', href: '#/me/frei/reise' })),
+    ...d.dreams.filter((x) => !x.tripId).map((x) => ({ id: `dr-${x.id}`, kind: 'dream', rid: x.id, text: clean(x.title), from: 'Adventure', href: '#/trips/dreams' })),
+    ...entriesOf(c, 'dreams').map((x) => ({ id: `ce-${x.id}`, kind: 'compass', rid: x.id, text: clean(x.text), from: 'My compass', href: '#/me/compass' })),
+    ...longings.filter((x) => thoughtText(x)).map((x) => ({ id: `lg-${x.id}`, kind: 'longing', rid: x.id, text: thoughtText(x), from: 'Travel wishes', href: '#/me/frei/reise' })),
   ].filter((r) => r.text));
   const wishRows = items
     .filter((i) => i && (i.ownership === 'wishlist' || i.ownership === 'to-buy'))
-    .map((i) => ({ id: `gw-${i.id}`, text: clean(i.name), from: 'Wishlist|put', href: '#/gear?tab=wishlist' }))
+    .map((i) => ({ id: `gw-${i.id}`, kind: 'wish', rid: i.id, text: clean(i.name), from: 'Wishlist|put', href: gearHref(i.id) }))
     .filter((r) => r.text);
   const ideaRows = once([
-    ...entriesOf(c, 'ideas').map((x) => ({ id: `ci-${x.id}`, text: clean(x.text), from: 'My compass', href: '#/me/compass' })),
-    ...((ownIdeas?.items ?? []).filter((x) => !x.done).map((x) => ({ id: `mi-${x.id}`, text: clean(x.text), from: 'My ideas', href: '#/notes' }))),
+    ...entriesOf(c, 'ideas').map((x) => ({ id: `ci-${x.id}`, kind: 'compass', rid: x.id, text: clean(x.text), from: 'My compass', href: '#/me/compass' })),
+    ...((ownIdeas?.items ?? []).filter((x) => !x.done).map((x) => ({ id: `mi-${x.id}`, kind: 'idea', rid: x.id, text: clean(x.text), from: 'My ideas', href: IDEAS_LIST_HASH }))),
   ].filter((r) => r.text));
   return {
     dreams: { rows: dreamRows, n: dreamRows.length, homes: [{ label: 'Adventure', href: '#/trips/dreams' }, { label: 'My compass', href: '#/me/compass' }, { label: 'Travel wishes', href: '#/me/frei/reise' }] },
     wishes: { rows: wishRows, n: wishRows.length, homes: [{ label: 'Wishlist|put', href: '#/gear?tab=wishlist' }] },
-    ideas: { rows: ideaRows, n: ideaRows.length, homes: [{ label: 'My compass', href: '#/me/compass' }, { label: 'My ideas', href: '#/notes' }, { label: 'Impulses', href: '#/flow/impulse' }] },
+    ideas: { rows: ideaRows, n: ideaRows.length, homes: [{ label: 'My compass', href: '#/me/compass' }, { label: 'My ideas', href: IDEAS_LIST_HASH }, { label: 'Impulses', href: '#/flow/impulse' }] },
   };
 }
