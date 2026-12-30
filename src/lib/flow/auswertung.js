@@ -211,11 +211,11 @@ export function months(list = [], from, to) {
 
 /* ---------- your answers (Check-Fragen): the same cards for values ---------- */
 export const VALUE_KINDS = ['scale', 'number'];
-/** The answers with a number of one question, oldest first: [{ day, at, v }]. */
+/** The answers with a number of one question, oldest first: [{ day, at, v, note }]. */
 export function valuesOf(rows = [], qid) {
   return rows
     .filter((r) => r?.qid === qid && r.day && VALUE_KINDS.includes(r.kind) && r.value !== '' && r.value != null && Number.isFinite(Number(r.value)))
-    .map((r) => ({ day: r.day, at: r.at ?? null, v: Number(r.value) }))
+    .map((r) => ({ day: r.day, at: r.at ?? null, v: Number(r.value), note: typeof r.note === 'string' && r.note.trim() ? r.note.trim() : null }))
     .sort((a, b) => a.day.localeCompare(b.day) || String(a.at ?? '').localeCompare(String(b.at ?? '')));
 }
 /** The questions with at least one answer with a number, most answers first: [{ qid, n }]. */

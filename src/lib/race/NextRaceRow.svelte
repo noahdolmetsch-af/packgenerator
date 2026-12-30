@@ -9,6 +9,7 @@
   import { db } from '../db.js';
   import { racesQuery } from './store.js';
   import { sumOf } from './planung-lib.js';
+  import SumKeeper from './SumKeeper.svelte';
   import { raceTrips, daysBetween } from './race.js';
   import { raceHref } from './parts.js';
   import { localDay } from '../localday.js';
@@ -24,6 +25,7 @@
   const sum = $derived(next ? sumOf($racesQ?.[next.id]) : null);
 </script>
 
+{#if next}<SumKeeper id={next.id} />{/if}
 {#if next && !cardIds($tripsQ ?? [], today).has(next.id)}
   {@const d = daysBetween(today, next.startDate)}
   <a class="race-top" href={raceHref(next.id)} data-next-race-top>
