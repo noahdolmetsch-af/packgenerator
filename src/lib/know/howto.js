@@ -353,7 +353,7 @@ const LISTED = {
   'f.bagweigh': ['Pack the bag, then open it in Packing list › By bags.', 'Put the packed bag on the scale and type the grams under «Packed bag on the scale».', 'Read what the app says: it fits, or where to look (a missing piece, a wrong weight).'],
   'f.baglabel': ['Pack the bag, then open it in Packing list › By bags.', 'Tap «Label of the bag»: a picture with the items and the weights appears.', 'Tap «Share» (phone) or «Save» (computer) and keep or print it.'],
   'f.bagphoto': ['Pack the bag, then open it in Packing list › By bags.', 'Tap «Photo of this bag» and take the photo.', 'In race mode the box «What lies where» shows it.'],
-  'f.routepois': ['Open the trip in Packen › Plan; the route card needs a GPX route.', 'Tap «Search supplies along the route» under the map.', 'Filter with Water, Shops, Fuel stations, Food, Bike; a tap on a row opens the place in OpenStreetMap.'],
+  'f.routepois': ['Open the trip in Packen › Plan; the route card needs a GPX route.', 'Tap «Search supplies along the route» under the map.', 'Filter with the five chips; a tap on a row opens the place in OpenStreetMap.'],
   'f.lake': ['Open Aktiv.', 'Look at the card «Lake Zurich».', 'Set from how many degrees it is warm enough for you.'],
   'f.datastars': ['Connect Strava or Fitbit.', 'Open Aktiv › Milestones.', 'The new stars stand under Bike, Fitbit and Everyday.'],
   'f.trello': ['Open Calendar › Remember.', 'Tap «Connect Trello» and allow it in Trello.', 'In a list\'s settings choose «Also in Trello».'],

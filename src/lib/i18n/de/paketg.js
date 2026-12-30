@@ -197,5 +197,5 @@ export default {
   'Along your route, the app finds drinking fountains, shops, petrol stations, places to eat, bike shops and pumps from OpenStreetMap, sorted by km, and says whether they are open when you get there.': 'Entlang deiner Strecke findet die App Trinkbrunnen, Läden, Tankstellen, Essen, Velo-Werkstätten und Pumpen aus OpenStreetMap, nach km sortiert, und sagt, ob sie offen sind, wenn du ankommst.',
   'Open the trip in Packen › Plan; the route card needs a GPX route.': 'Öffne die Tour in Packen › Plan; die Strecken-Karte braucht eine GPX-Strecke.',
   'Tap «Search supplies along the route» under the map.': 'Tippe unter der Karte auf «Versorgung entlang der Strecke suchen».',
-  'Filter with Water, Shops, Fuel stations, Food, Bike; a tap on a row opens the place in OpenStreetMap.': 'Filtere mit Wasser, Läden, Tankstellen, Essen, Velo; ein Tipp auf eine Zeile öffnet den Ort in OpenStreetMap.',
+  'Filter with the five chips; a tap on a row opens the place in OpenStreetMap.': 'Filtere mit den fünf Chips; ein Tipp auf eine Zeile öffnet den Ort in OpenStreetMap.',
 };
