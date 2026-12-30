@@ -15,4 +15,7 @@ export default {
   'The first points are more than 5 days away: a forecast that far out is still uncertain.': 'Die ersten Punkte liegen mehr als 5 Tage voraus: Eine so weite Vorhersage ist noch unsicher.',
   'Other trips': 'Andere Touren',
   'Hotel: none known yet': 'Hotel: noch keins bekannt (Orte laden)',
+  'from today': 'ab heute',
+  'You put this race into the app after the day of {n} step. It counts from today, not as missed.': 'Du hast dieses Rennen erst nach dem Tag von {n} Schritt in die App eingetragen. Er zählt ab heute, nicht als verpasst.',
+  'You put this race into the app after the days of {n} steps. They count from today, not as missed.': 'Du hast dieses Rennen erst nach den Tagen von {n} Schritten in die App eingetragen. Sie zählen ab heute, nicht als verpasst.',
 };

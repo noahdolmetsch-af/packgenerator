@@ -30,3 +30,54 @@ describe('a riding day over the limit is no plan', () => {
     expect(darkLoad({ ...base, days: 2, rideStart: ['02:00', '02:00'], hours: 20 }, place)).toBe(null);
   });
 });
+
+import { stateOf, summary, sinceOf, shiftedDue } from '../src/lib/race/countdown-lib.js';
+import { paperDueSince } from '../src/lib/race/prep-lib.js';
+
+describe('a race entered late: days before the entry count from today', () => {
+  const ld = (d) => d.toISOString().slice(0, 10);
+  const race = '2027-01-08';
+  const today = '2026-12-30';
+  const since = sinceOf('2026-12-14T22:56:05.360Z', ld);
+  it('the day it was entered', () => {
+    expect(since).toBe('2026-12-14');
+    expect(sinceOf('', ld)).toBe('');
+    expect(sinceOf('kein Datum', ld)).toBe('');
+  });
+  it('a step due before the entry is no failure, one due after it that has passed is', () => {
+    expect(stateOf({ weeks: 6 }, race, today, since)).toBe('now'); // due 27 Nov, before the entry
+    expect(stateOf({ weeks: 3 }, race, today, since)).toBe('late'); // due 18 Dec, after the entry
+    expect(stateOf({ weeks: 6 }, race, today)).toBe('late'); // without `since` as before
+    expect(summary([{ weeks: 6 }, { weeks: 5 }, { weeks: 3 }], race, today, since)).toMatchObject({ late: 1, now: 2 });
+  });
+  it('a day in the future stays, a day you wrote yourself stays', () => {
+    expect(shiftedDue('2027-01-02', since, today)).toBe('2027-01-02');
+    expect(paperDueSince({ daysBefore: 60 }, race, since, today)).toBe(today);
+    expect(paperDueSince({ due: '2026-11-01' }, race, since, today)).toBe('2026-11-01');
+    expect(paperDueSince({ daysBefore: 3 }, race, since, today)).toBe('2027-01-05');
+  });
+});
+
+import { doublesOf } from '../src/lib/pack/doppelt.js';
+
+describe('the same thing under different names', () => {
+  const mk = (names) => {
+    const items = {};
+    const entries = names.map((n, i) => { items[`i${i}`] = { id: `i${i}`, name: n }; return { itemId: `i${i}`, qty: 1, packed: false }; });
+    return { items, trip: { entries } };
+  };
+  it('a number mark, a word more or a unit do not make another thing', () => {
+    const { items, trip } = mk(['Spare tube', 'Spare tube #2', 'Latex spare tube', 'Power bank 20,000', 'Power bank 20,000 mAh', 'Power bank 20,000 fast (2x USB-C)']);
+    const g = doublesOf(trip, items);
+    expect(g).toHaveLength(2);
+    expect(g.map((x) => x.drop.length + 1).sort()).toEqual([3, 3]);
+  });
+  it('another size or a single word does not join', () => {
+    const { items, trip } = mk(['Power bank 10,000', 'Power bank 20,000', 'Charger', 'Charger, electronic shifting', 'Mini pump', 'Mini cable lock']);
+    expect(doublesOf(trip, items)).toHaveLength(0);
+  });
+  it('the old rule stays: the same name twice', () => {
+    const { items, trip } = mk(['Reflective vest', 'Reflective vest']);
+    expect(doublesOf(trip, items)).toHaveLength(1);
+  });
+});
