@@ -25,6 +25,8 @@ describe('a riding day over the limit is no plan', () => {
     const base = { id: 't', startDate: '2026-11-07', days: 1, rideStart: ['15:00'], entries: [] };
     expect(darkLoad({ ...base, hours: 5 }, place).darkH).toBeGreaterThan(0);
     expect(MAX_DAY_H).toBe(16);
-    expect(darkLoad({ ...base, rideStart: ['02:00'], hours: 20 }, place)).toBe(null);
+    // one stage at a stretch (a night ride) keeps its light, several days of 20 h do not
+    expect(darkLoad({ ...base, rideStart: ['02:00'], hours: 20 }, place)).not.toBe(null);
+    expect(darkLoad({ ...base, days: 2, rideStart: ['02:00', '02:00'], hours: 20 }, place)).toBe(null);
   });
 });

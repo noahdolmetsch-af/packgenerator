@@ -144,7 +144,8 @@ export function darkLoad(trip, place) {
       if (to > from) ms += to - from;
     }
     const rideH = (msOf(st.endAt) - msOf(st.startAt)) / 36e5;
-    if (rideH > MAX_DAY_H) continue; // a 21-hour day is no plan: the light is not counted for it (it would say «13 h dark, not enough»)
+    // a day of 21 hours in a tour of several days is no plan: the light is not counted for it (it said «13 h dark, not enough»); one stage ridden at a stretch (a night ride) stays
+    if (rideH > MAX_DAY_H && stageCount(trip) > 1) continue;
     const darkH = Math.round((ms / 36e5) * 10) / 10;
     if (!best || darkH > best.darkH) best = { darkH, rideH: Math.round(((msOf(st.endAt) - msOf(st.startAt)) / 36e5) * 10) / 10 };
   }
