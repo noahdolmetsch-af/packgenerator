@@ -213,11 +213,11 @@
       </Box>
     {/if}
 
-    <RideOrSleep {ctx} {now} {km} {wx} {bufferH} />
+    <RideOrSleep {ctx} now={clock} {km} {wx} {bufferH} />
 
     {#if sleepOn('hotels')}
       <Box id="ride-hotels" title={t('Hotels for tonight')} what="In the afternoon shows the hotels where you will be in the evening, with phone, mail and the reception hours when you arrive, and a ready sentence in the language of the place." why="Many receptions close at 20 or 21 h; one call in the afternoon gets you a bed and a late check-in." from="OpenStreetMap hotels (phone, mail and opening hours as entered there), your plan and your pace. The app never calls or writes by itself.">
-        <CallHotels {ctx} {now} {km} {eta} kmh={kmhNow} />
+        <CallHotels {ctx} now={clock} {km} {eta} kmh={kmhNow} />
       </Box>
     {/if}
 
