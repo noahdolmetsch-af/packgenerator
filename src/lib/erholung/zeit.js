@@ -41,7 +41,7 @@ const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const hoursOf = (table, day) => (fin(table.get(day)?.time) ?? 0) / 3600;
 
 /** { mean, se, n } of a list of numbers, or null for an empty list. */
-function stat(list) {
+export function stat(list) {
   const v = list.filter((x) => fin(x) != null);
   if (!v.length) return null;
   const mean = v.reduce((a, b) => a + b, 0) / v.length;
@@ -70,13 +70,17 @@ function dipOf(rhr, hrv) {
 }
 
 /**
- * The recovery after one kind of load: { kind, n, steps: [{ k, rhr, hrv, dip }], verdict, days } (see above).
+ * The recovery after one kind of load: { kind, n, steps: [{ k, rhr, hrv, dip }], verdict, days } (see above). cache: the recoveryParts of days already counted.
  * today: the last day that counts as a load is `today − 1 − max step`, so every load has all its days after it.
  */
-export function recoveryAfter(table, kind, today) {
+export function recoveryAfter(table, kind, today, cache = new Map()) {
   const last = addDays(today, -(STEPS[STEPS.length - 1] + 1));
   const loads = loadDays(table, kind, addDays(today, -WINDOW_DAYS), last);
-  const at = (day, key) => recoveryParts(table, day).find((p) => p.key === key)?.delta ?? null;
+  // recoveryParts counts 365 days back: one call per day, shared by both values and both kinds
+  const at = (day, key) => {
+    if (!cache.has(day)) cache.set(day, recoveryParts(table, day));
+    return cache.get(day).find((p) => p.key === key)?.delta ?? null;
+  };
   const steps = STEPS.map((k) => {
     const rhr = stat(loads.map((d) => at(addDays(d, k), 'rhr')));
     const hrv = stat(loads.map((d) => at(addDays(d, k), 'hrv')));
@@ -90,7 +94,8 @@ export function recoveryAfter(table, kind, today) {
 
 /** Both kinds: { long, big }. */
 export function erholungszeit(table, today) {
-  return { long: recoveryAfter(table, 'long', today), big: recoveryAfter(table, 'big', today) };
+  const cache = new Map();
+  return { long: recoveryAfter(table, 'long', today, cache), big: recoveryAfter(table, 'big', today, cache) };
 }
 
 /**

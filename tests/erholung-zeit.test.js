@@ -64,7 +64,7 @@ describe('recoveryAfter', () => {
     expect(r.days).toBe(1);
     expect(r.steps[0].dip.hrv).toBe(true);
   });
-  it('says «none» when enough long days left no trace', () => {
+  it('says none when enough long days left no trace', () => {
     const r = recoveryAfter(table(), 'long', TODAY);
     expect(r.verdict).toBe('none');
     expect(r.days).toBe(0);
