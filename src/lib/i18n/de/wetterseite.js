@@ -38,7 +38,7 @@ export default {
   'Pack for the day': 'Packen für den Tag',
   'New ground to ride into': 'Neuland zum Hineinfahren',
   'Weather per riding day': 'Wetter pro Fahrtag',
-  'Each day starts at 08:00 and rides at the pace of the tour. A guide, not a promise.': 'Jeder Tag startet um 08:00 und fährt im Tempo der Tour. Ein Anhaltspunkt, kein Versprechen.',
+  'Each day starts at {time} and rides at the pace of the tour. A guide, not a promise.': 'Jeder Tag startet um {time} und fährt im Tempo der Tour. Ein Anhaltspunkt, kein Versprechen.',
   'Load the weather along the route above, then the days show here.': 'Lade oben das Wetter entlang der Route, dann erscheinen hier die Tage.',
   'Rain in the next hours': 'Regen in den nächsten Stunden',
   'The rain of the next three hours in steps of 15 minutes, with one sentence («Dry for the next 3 hours», «Rain from 14:30, until about 15:15»). On the day of a ride one line on Today says it too. Free data from Open-Meteo; it only shows on the weather page and on Today when it matters.': 'Der Regen der nächsten drei Stunden in 15-Minuten-Schritten, mit einem Satz («Trocken in den nächsten 3 Stunden», «Regen ab 14:30, bis etwa 15:15»). Am Fahrtag sagt es auch eine Zeile auf Heute. Freie Daten von Open-Meteo; es erscheint auf der Wetterseite und auf Heute nur, wenn es zählt.',
