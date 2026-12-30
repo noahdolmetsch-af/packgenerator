@@ -131,6 +131,9 @@
     const m = Number(params.get('min'));
     if (m > 0) minutes = Math.min(600, Math.round(m));
     ready = true;
+    // «…/timer?new=1&focus=modes» (Meditation page, row «Sounds»; Impeccable Meditation 29.12.2026 F8): the form opens at that part
+    const at = params.get('focus');
+    if (at && /^[a-z]+$/.test(at)) setTimeout(() => document.getElementById(at)?.scrollIntoView({ block: 'start' }), 60);
   });
 
   const total = $derived(Math.max(60, Math.round(minutes * 60)));
