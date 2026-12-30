@@ -27,7 +27,7 @@
    * its mean gradient and its riding time.
    * Touch: one finger scrolls the page up and down (touch-action pan-y) and moves sideways; two fingers zoom.
    */
-  import { Plus, Minus, Maximize2, ScanLine, Link2, Droplet, Wrench, Utensils, Coffee, ShoppingBasket } from '@lucide/svelte';
+  import { Plus, Minus, Maximize2, ScanLine, Link2, Droplet, Wrench, Utensils, Coffee, ShoppingBasket, Fuel } from '@lucide/svelte';
   import { nearStop, kmPointsOf, spotAt, stretchOf, nextWater, rideMinutes, groundIn, groundRuns } from './profilkarte.js';
   import { groundParts } from '../vorschlaege/osmtour.js';
   import { dauer } from '../dauer.js';
@@ -155,7 +155,7 @@
   const pctY = (m) => `${((y(m) / H) * 100).toFixed(2)}%`;
 
   /* ---------- the stops (Schritt 2 «Höhenprofil und Karte gemeinsam bewegen») ---------- */
-  const STOP_ICON = { water: Droplet, shop: Wrench, repair: Wrench, food: Utensils, cafe: Coffee, store: ShoppingBasket };
+  const STOP_ICON = { water: Droplet, shop: Wrench, repair: Wrench, food: Utensils, cafe: Coffee, store: ShoppingBasket, fuel: Fuel };
   const stopsIn = $derived((stops ?? []).filter((s) => s.km >= vf && s.km <= vt));
   // Noah 29.12.2026 «1a»: the next fountain from the cursor, with the metres up and the riding time to it
   const water = $derived.by(() => {
@@ -698,6 +698,9 @@
   .ps-stop.shop,
   .ps-stop.repair {
     background: var(--ok);
+  }
+  .ps-stop.fuel {
+    background: var(--ink-2);
   }
   .ps-stop.hot {
     outline: 2px solid var(--ink);

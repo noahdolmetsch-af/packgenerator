@@ -86,7 +86,7 @@ describe('parsing the answer', () => {
     expect(shop).toMatchObject({ name: 'test_data_gtp_ Velo', open: 'Mo-Fr 08:00-18:00', lat: 47.08, lon: 7.502 });
     expect(shop.km).toBeCloseTo(17.6, 0);
     expect(list.find((p) => p.id === 'node/1')).toMatchObject({ name: '', open: '' });
-    expect(countKinds(list)).toEqual({ water: 2, shop: 1, repair: 3 });
+    expect(countKinds(list)).toEqual({ water: 2, shop: 1, repair: 3, store: 0, fuel: 0, food: 0 });
     expect(osmUrl('node/1')).toBe('https://www.openstreetmap.org/node/1');
   });
   it('at most max, the nearest km first; nothing for a broken answer', () => {
@@ -176,7 +176,7 @@ describe('cache per trip', () => {
   it('stores at most MAX_POIS and says it cut', async () => {
     const db = createDb(`routepois-${Math.random()}`);
     const many = { elements: Array.from({ length: 350 }, (_, i) => ({ type: 'node', id: i + 1, lat: 47 + (i % 100) * 0.001, lon: 7.5 + Math.floor(i / 100) * 0.0005, tags: { amenity: 'drinking_water' } })) };
-    const r = await loadPois(db, trip(), { fetcher: async () => ok(many) });
+    const r = await loadPois(db, trip(), { fetcher: async () => ok(many), supply: false });
     expect(r.items).toHaveLength(MAX_POIS);
     expect(r.cut).toBe(true);
     db.close();

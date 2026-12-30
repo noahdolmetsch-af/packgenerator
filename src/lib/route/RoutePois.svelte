@@ -1,21 +1,28 @@
 <script>
   /**
-   * «Brunnen und Velo-Werkstätten an der Strecke» (Noah 19.10.2026, built without mockups): inside the
-   * route card on the pack page. Nothing loads by itself: a tap on «Search fountains and workshops»
+   * «Versorgung an der Strecke» (Noah 19.10.2026 as «Brunnen und Velo-Werkstätten», grown on 29.12.2026 «1d 2d»): inside the
+   * route card on the pack page. Nothing loads by itself: a tap on «Search supplies along the route»
    * asks OpenStreetMap (Overpass, free, no key) once; the answer stays on the device and is there
-   * offline. Chips filter by kind; each row «km 23 · Brunnen · name» opens the place on
-   * openstreetmap.org. Names from OSM are shown as they are (never through t()).
+   * offline. It finds water, shops to eat from, petrol stations, places to sit down and bike shops and pumps in one search and one
+   * list; the places also go into the shared list of the route (orte/versorgung-karte.js), and what the race page found there shows here.
+   * Chips filter by kind; each row «km 23 · Bäckerei · name» opens the place on openstreetmap.org, and says whether it is open when
+   * you get there. Names from OSM are shown as they are (never through t()).
    *
    * Props: trip (with route.line), fetcher (for tests), waterOff (the tour page asks the water in «Water and rest stops» itself: only the workshops and pumps here).
    */
   import { untrack } from 'svelte';
+  import { liveQuery } from 'dexie';
   import { db } from '../db.js';
   import GpxStops from './GpxStops.svelte';
-  import { loadPois, readPois, fitsRoute, countKinds, osmUrl, AROUND_M, MAX_POIS, GROUND_V } from './pois.js';
+  import { loadPois, readPois, fitsRoute, osmUrl, AROUND_M, MAX_POIS, MAX_ALL, GROUND_V, SUPPLY_V } from './pois.js';
+  import { CHIPS, chipOf, subName, withShared, loadSupply, arrivalOf, openOnArrival } from '../orte/versorgung-karte.js';
+  import { keyOf } from '../orte/strecke.js';
+  import { FUEL_KEY } from '../fuel.js';
+  import { paceOf, PACE_KEY } from '../pace.js';
   import { dryStretch } from '../map/profilkarte.js';
   import ChipChoice from '../ui/ChipChoice.svelte';
   import { t, tn, num, locale } from '../i18n.svelte.js';
-  import { Droplet, Wrench, MapPin, RefreshCw, ExternalLink } from '@lucide/svelte';
+  import { Droplet, Wrench, MapPin, RefreshCw, ExternalLink, ShoppingBasket, Fuel, Utensils, Coffee } from '@lucide/svelte';
 
   // onitems(items | null): the places found for this route (the profile and the map above show them); onpick(place, how): a row
   // under the mouse ('hover') or its sign tapped ('tap') shows the place in the profile and on the map (Noah 20.12.2026
@@ -31,7 +38,12 @@
   let waitUntil = $state(null);
   let step = $state(null); // [piece, pieces] while a long tour is asked
   let all = $state(false);
-  let kinds = $state(waterOff ? ['shop', 'repair'] : ['water', 'shop', 'repair']);
+  let kinds = $state(waterOff ? ['bike'] : CHIPS.map((c) => c.key));
+  // the shared list of the route (the race page, the stops and «Rast suchen» keep their places there) and what the arrival needs
+  const sharedQ = $derived(trip?.id && !waterOff ? liveQuery(() => db.meta.get(keyOf(trip.id))) : null);
+  const fuelQ = liveQuery(() => db.settings.get(FUEL_KEY));
+  const paceQ = liveQuery(() => db.settings.get(PACE_KEY));
+  const arrive = $derived(waterOff ? null : arrivalOf(trip, { setting: $fuelQ?.value ?? null, pace: paceOf($paceQ?.value ?? null) }));
   let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine !== false);
   const hid = `rp-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -48,13 +60,14 @@
       // Noah 21.12.2026 (live test, La Gloria): a search where pieces got no answer asks again by itself when the tour is opened
       // (the line under the list says so); not more often than every REASK_MS, so busy servers are not asked on every visit
       // Noah 29.12.2026 «3a»: a list from before the ground strip is asked once more (online only), then the strip is there
-      const old = !(c?.gv >= GROUND_V) && (typeof navigator === 'undefined' || navigator.onLine !== false);
+      // Noah «1d» 29.12.2026: the same for a list from before the shops, petrol stations and places to eat
+      const old = (!(c?.gv >= GROUND_V) || (!waterOff && !(c?.sv >= SUPPLY_V))) && (typeof navigator === 'undefined' || navigator.onLine !== false);
       if ((c?.partial || old) && fitsRoute(c, trip) && Date.now() - Date.parse(c.fetchedAt) > REASK_MS) untrack(() => search());
     });
   });
 
   const fits = $derived(fitsRoute(cache, trip));
-  const items = $derived(fits ? (waterOff ? cache.items.filter((p) => p.kind !== 'water') : cache.items) : null);
+  const items = $derived(fits ? (waterOff ? cache.items.filter((p) => p.kind === 'shop' || p.kind === 'repair') : withShared(cache.items, $sharedQ?.data ?? [])) : null);
   $effect(() => {
     const list = items;
     untrack(() => onitems?.(list));
@@ -63,20 +76,32 @@
     const g = fits ? (cache.ground ?? null) : null;
     untrack(() => onground?.(g));
   });
-  const count = $derived(countKinds(items));
+  const count = $derived.by(() => {
+    const c = Object.fromEntries(CHIPS.map((x) => [x.key, 0]));
+    for (const p of items ?? []) if (chipOf(p)) c[chipOf(p)]++;
+    return c;
+  });
   // Noah 29.12.2026 «2a»: the longest stretch without a known fountain (the same place as the band in the profile)
   const dry = $derived(items?.length ? dryStretch(items, Number(trip?.route?.km) || 0) : null);
   // Noah 21.12.2026 (live test, La Gloria): 18 of 19 pieces without an answer read «Nichts gefunden» and «ein Teil»; say how many km
   const missingKm = $derived(cache?.partial && cache?.pieces ? Math.max(1, Math.round(((trip?.route?.km ?? 0) * cache.partial) / cache.pieces)) : 0);
-  const shown = $derived((items ?? []).filter((p) => kinds.includes(p.kind)));
+  const shown = $derived((items ?? []).filter((p) => kinds.includes(chipOf(p))));
   const visible = $derived(all ? shown : shown.slice(0, FIRST));
-  const options = $derived([
-    ...(waterOff ? [] : [{ value: 'water', label: `${t('Water|poi')} ${num(count.water)}` }]),
-    { value: 'shop', label: `${t('Workshop|poi')} ${num(count.shop)}` },
-    { value: 'repair', label: `${t('Pump|poi')} ${num(count.repair)}` },
-  ]);
+  const CHIP_NAME = { water: () => t('Water|poi'), store: () => t('Shops|poi'), fuel: () => t('Fuel stations|poi'), food: () => t('Food|poi'), bike: () => t('Bike|poi') };
+  const options = $derived(CHIPS.filter((c) => !waterOff || c.key === 'bike').map((c) => ({ value: c.key, label: `${CHIP_NAME[c.key]()} ${num(count[c.key])}` })));
   const KIND = { water: () => t('Fountain|poi'), shop: () => t('Bike shop|poi'), repair: () => t('Pump or repair stand|poi') };
-  const ICON = { water: Droplet, shop: Wrench, repair: MapPin };
+  const kindName = (p) => (KIND[p.kind] ? KIND[p.kind]() : t(subName(p)));
+  const ICON = { water: Droplet, shop: Wrench, repair: MapPin, store: ShoppingBasket, fuel: Fuel, food: Utensils };
+  const iconOf = (p) => (p.kind === 'food' && p.sub === 'cafe' ? Coffee : ICON[p.kind]);
+  // the places for the GPX file: the card's shops are food shops, the bike shops keep their kind
+  const gpxKind = (p) => (p.kind === 'store' ? 'shop' : p.kind);
+  // «Open when you get there» (Noah «2d» 29.12.2026): only with a start day and opening hours; the arrival is the same sum as the fuel plan
+  const arrival = (p) => (arrive ? openOnArrival(p, arrive) : null);
+  const arrivalText = (a) => {
+    const when = whenTime(new Date(a.at).toISOString());
+    if (a.state === 'open') return a.closes ? t('Open when you arrive ({when}), until {time}', { when, time: a.closes }) : t('Open when you arrive ({when})', { when });
+    return a.opens ? t('Closed when you arrive ({when}); opens at {time}', { when, time: a.opens }) : t('Closed when you arrive ({when})', { when });
+  };
   const when = (iso) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
   const whenTime = (iso) => new Date(iso).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   const kmOf = (km) => num(km < 10 ? Math.round(km * 10) / 10 : Math.round(km));
@@ -88,10 +113,11 @@
     failed = false;
     try {
       step = null;
-      const r = await loadPois(db, $state.snapshot(trip), { ...(fetcher ? { fetcher } : {}), force, onprogress: (i, n) => (step = [i, n]) });
+      const opts = { ...(fetcher ? { fetcher } : {}), force, onprogress: (i, n) => (step = [i, n]) };
+      const r = waterOff ? await loadPois(db, $state.snapshot(trip), { ...opts, supply: false }) : await loadSupply(db, $state.snapshot(trip), opts);
       failed = !!r?.error;
       waitUntil = r?.waitUntil ?? null;
-      if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, gv: r.gv, items: r.items, cut: r.cut, partial: r.partial, pieces: r.pieces, ground: r.ground };
+      if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, gv: r.gv, sv: r.sv, items: r.items, cut: r.cut, partial: r.partial, pieces: r.pieces, ground: r.ground };
     } finally {
       busy = false;
       step = null;
@@ -101,7 +127,7 @@
 
 <div class="rp" aria-labelledby={hid} role="region" data-route-pois>
   <div class="rp-head">
-    <h3 id={hid} class="rp-title">{waterOff ? t('Bike workshops and pumps on the way') : t('Water and bike workshops on the way')}</h3>
+    <h3 id={hid} class="rp-title">{waterOff ? t('Bike workshops and pumps on the way') : t('Supplies along the route')}</h3>
     {#if items}
       <button class="rp-re" type="button" onclick={() => search(true)} disabled={busy} aria-label={t('Load again')} title={t('Load again')}>
         <RefreshCw size={16} aria-hidden="true" class={busy ? 'rp-spin' : ''} />
@@ -114,10 +140,10 @@
     <p class="rp-quiet" role="status" data-rp-step>{t('Searching along the route … part {i} of {n}', { i: num(step[0]), n: num(step[1]) })}</p>
   {/if}
   {#if !items}
-    <p class="rp-quiet">{waterOff ? t('Searches OpenStreetMap for bike shops and pumps up to {m} m beside your route. Afterwards the list is there offline too.', { m: AROUND_M }) : t('Searches OpenStreetMap for drinking fountains, bike shops and pumps up to {m} m beside your route. Afterwards the list is there offline too.', { m: AROUND_M })}</p>
+    <p class="rp-quiet">{waterOff ? t('Searches OpenStreetMap for bike shops and pumps up to {m} m beside your route. Afterwards the list is there offline too.', { m: AROUND_M }) : t('Searches OpenStreetMap for drinking fountains, shops, petrol stations, places to eat, bike shops and pumps up to {m} m beside your route. Afterwards the list is there offline too.', { m: AROUND_M })}</p>
     {#if cache && !fits}<p class="rp-quiet">{t('The route has changed since the last search.')}</p>{/if}
     <button class="rp-go" type="button" onclick={() => search(!!cache)} disabled={busy}>
-      {busy ? (step ? t('Searching along the route … part {i} of {n}', { i: num(step[0]), n: num(step[1]) }) : t('Searching along the route …')) : t('Search fountains and workshops')}
+      {busy ? (step ? t('Searching along the route … part {i} of {n}', { i: num(step[0]), n: num(step[1]) }) : t('Searching along the route …')) : waterOff ? t('Search fountains and workshops') : t('Search supplies along the route')}
     </button>
     {#if failed}
       <p class="rp-warn" role="alert">
@@ -127,7 +153,7 @@
   {:else}
     <p class="rp-count num" aria-live="polite">
       {items.length ? tn(items.length, '{n} place within {m} m of the route', '{n} places within {m} m of the route', { m: AROUND_M }) : cache.partial ? t('Nothing found so far within {m} m of the route.', { m: AROUND_M }) : t('Nothing found within {m} m of the route.', { m: AROUND_M })}
-      {#if cache.cut}<span> · {t('the first {n} shown', { n: MAX_POIS })}</span>{/if}
+      {#if cache.cut}<span> · {t('the first {n} shown', { n: waterOff ? MAX_POIS : MAX_ALL })}</span>{/if}
     </p>
     {#if dry}<p class="rp-quiet" data-rp-dry>{t('Longest stretch without a known fountain: km {a} to {b} ({d} km).', { a: kmOf(dry.fromKm), b: kmOf(dry.toKm), d: kmOf(dry.km) })}</p>{/if}
     {#if items.length}
@@ -137,23 +163,25 @@
       {:else}
         <ul class="rp-list">
           {#each visible as p (p.id)}
-            {@const Icon = ICON[p.kind]}
+            {@const Icon = iconOf(p)}
+            {@const arr = arrival(p)}
             <li onpointerenter={(e) => e.pointerType === 'mouse' && onpick?.(p, 'hover')}>
               {#if onpick}<button type="button" class="rp-ic rp-jump {p.kind}" onclick={() => onpick(p, 'tap')} aria-label={t('Show km {km} on the map and in the profile', { km: kmOf(p.km) })} data-rp-jump={p.id}><Icon size={16} aria-hidden="true" /></button>{/if}
               <a class="rp-row" href={osmUrl(p.id)} target="_blank" rel="noopener noreferrer" data-kind={p.kind}>
                 {#if !onpick}<span class="rp-ic {p.kind}" aria-hidden="true"><Icon size={16} /></span>{/if}
                 <span class="rp-txt">
-                  <span class="rp-main"><b class="num">km {kmOf(p.km)}</b>{' · '}{KIND[p.kind]()}{#if p.name}{' · '}<span class="rp-name">{p.name}</span>{/if}</span>
+                  <span class="rp-main"><b class="num">km {kmOf(p.km)}</b>{' · '}{kindName(p)}{#if p.name}{' · '}<span class="rp-name">{p.name}</span>{/if}</span>
                   {#if p.off >= 50 || p.open}
                     <span class="rp-meta">{[p.off >= 50 ? t('{m} m beside the route', { m: num(Math.round(p.off / 10) * 10) }) : '', p.open].filter(Boolean).join(' · ')}</span>
                   {/if}
+                  {#if arr}<span class="rp-meta rp-arr" class:rp-shut={arr.state === 'closed'} data-rp-arrive={arr.state}>{arrivalText(arr)}</span>{/if}
                 </span>
                 <ExternalLink size={14} aria-hidden="true" class="rp-ext" />
               </a>
             </li>
           {/each}
         </ul>
-        <GpxStops route={trip.route} points={shown.map((p) => ({ ...p, note: [`km ${kmOf(p.km)}`, p.open].filter(Boolean).join(' · ') }))} name={trip.title} chips={false} />
+        <GpxStops route={trip.route} points={shown.map((p) => ({ ...p, kind: gpxKind(p), note: [`km ${kmOf(p.km)}`, p.open].filter(Boolean).join(' · ') }))} name={trip.title} chips={false} />
         {#if shown.length > FIRST}
           <button class="rp-more" type="button" onclick={() => (all = !all)} aria-expanded={all}>
             {all ? t('Show fewer') : t('Show all {n}', { n: num(shown.length) })}
@@ -308,6 +336,10 @@
   .rp-ic.shop {
     background: var(--ok-soft);
   }
+  .rp-ic.store,
+  .rp-ic.food {
+    background: var(--warn-soft, var(--paper-2));
+  }
   .rp-txt {
     display: grid;
     flex: 1;
@@ -323,6 +355,9 @@
   .rp-meta {
     color: var(--ink-3);
     font-size: var(--fs-tiny);
+  }
+  .rp-shut {
+    color: var(--bad);
   }
   .rp-row :global(.rp-ext) {
     flex: none;

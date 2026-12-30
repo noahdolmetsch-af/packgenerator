@@ -32,7 +32,7 @@ test('the profile names the next fountain, the longest stretch without one and t
   await openHome(page, context, info, { data: d, hour: 9 });
   await page.goto('./#/pack');
   const rc = page.locator('section.rc');
-  await rc.locator('[data-route-pois]').getByRole('button', { name: 'Brunnen und Werkstätten suchen' }).click();
+  await rc.locator('[data-route-pois]').getByRole('button', { name: 'Versorgung entlang der Strecke suchen' }).click();
   await expect(rc.locator('[data-route-climbs] [data-profile-poi]')).toHaveCount(2);
 
   // 2a: the card and the profile name the same stretch

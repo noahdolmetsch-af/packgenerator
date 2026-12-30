@@ -10,7 +10,7 @@
    * cursor { lat, lon }: the spot under the finger or the mouse in the profile next to the map, a dot on the
    * line; part [[lat, lon], …]: the stretch a zoomed profile shows, drawn stronger (Noah 20.12.2026 «Höhenprofil
    * und Karte gemeinsam bewegen», map/profilkarte.js). A 'stop' mark ({ key, group: water | shop | repair | food |
-   * cafe | store, planned, hot }) is a small dot of a fountain, a shop or a planned stop; hot = the one under the cursor.
+   * cafe | store | fuel, planned, hot }) is a small dot of a fountain, a shop or a planned stop; hot = the one under the cursor.
    */
   import { mapView, linePath } from '../staticmap.js';
   import { rasterGround } from '../map/sources.js';
@@ -140,6 +140,9 @@
   .stop.cafe,
   .stop.store {
     fill: var(--warn);
+  }
+  .stop.fuel {
+    fill: var(--ink);
   }
   .stop.plan {
     stroke-width: 2.5;
