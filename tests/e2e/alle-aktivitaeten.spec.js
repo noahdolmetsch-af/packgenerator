@@ -36,7 +36,7 @@ async function open(page, context) {
 
 test('Alle Aktivitaeten: Tabelle, Filter, Summe, Spalten und Datei', async ({ page, context }, info) => {
   const errors = await open(page, context);
-  await expect(page.getByRole('heading', { level: 1, name: 'Alle Aktivitäten' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Aktivitäten', exact: true })).toBeVisible(); // Noah «4b» 29.12.2026: the title is the name of the tab
   const rows = page.locator('[data-section="activities"] a[data-activity]');
   await expect(rows.first()).toBeVisible();
   const total = await rows.count();
@@ -44,13 +44,14 @@ test('Alle Aktivitaeten: Tabelle, Filter, Summe, Spalten und Datei', async ({ pa
   await expect(page.locator('[data-fetch-state]')).toBeVisible();
   // every row has the ⋯ of the app («Nicht gemacht»)
   await expect(page.locator('[data-activity-menu]')).toHaveCount(total);
-  await expect(page.locator('[data-sum]')).toContainText('Alles');
+  // Noah «1a» 29.12.2026: the quiet things are out of the list; the sum says it counts the movement
+  await expect(page.locator('[data-sum]')).toContainText('Bewegung');
 
-  // a chip per sport, the quiet ones apart; the sum follows the choice
+  // «Mit Ruhe» brings them in (the sum names them beside the movement), the second tap takes them out again
   await page.locator('[data-chip-ruhe]').click();
-  await expect(rows).toHaveCount(1);
-  await expect(page.locator('[data-sum]')).toContainText('In deiner Auswahl');
-  await expect(page.locator('[data-sum]')).toContainText('20 min');
+  await expect(rows).toHaveCount(total + 1);
+  await expect(page.locator('[data-sum]')).toContainText('Alles');
+  await expect(page.locator('[data-sum]')).toContainText('dazu 1 ruhige (20 min)');
   await page.locator('[data-chip-ruhe]').click();
   await expect(rows).toHaveCount(total);
 
@@ -98,6 +99,50 @@ test('Alle Aktivitaeten: die alte Adresse der Liste fuehrt hierher', async ({ pa
   const errors = await open(page, context);
   await page.goto('./#/flow/training?view=list');
   await expect(page).toHaveURL(/#\/flow\/alle/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Alle Aktivitäten' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Aktivitäten', exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+// Noah «1a» 29.12.2026: a search finds the quiet things without «Mit Ruhe»
+test('Alle Aktivitaeten: die Suche findet auch Ruhiges, ohne den Chip', async ({ page, context }) => {
+  const errors = await open(page, context);
+  const rows = page.locator('[data-section="activities"] a[data-activity]');
+  const total = await rows.count();
+  await expect(page.locator('[data-chip-ruhe]')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('[data-find]').fill('ruhig');
+  await expect(rows).toHaveCount(1);
+  await page.locator('[data-find]').fill('');
+  await expect(rows).toHaveCount(total);
+  expect(errors).toEqual([]);
+});
+
+// Noah «3a» 29.12.2026: the choice stays when a row is opened and «Back» comes to the list
+test('Alle Aktivitaeten: der Filter bleibt beim Zurueckgehen', async ({ page, context }) => {
+  const errors = await open(page, context);
+  const rows = page.locator('[data-section="activities"] a[data-activity]');
+  await page.locator('[data-find]').fill('Rückhand');
+  await expect(rows).toHaveCount(1);
+  await rows.first().click();
+  await expect(page).not.toHaveURL(/#\/flow\/alle$/);
+  await page.goBack();
+  await expect(page.locator('[data-sum]')).toContainText('In deiner Auswahl');
+  await expect(page.locator('[data-find]')).toHaveValue('Rückhand');
+  await expect(rows).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+// Noah «3a» 29.12.2026: a phone has no column heads, so the order is a field next to the month
+test('Alle Aktivitaeten: am Handy waehlt ein Feld die Reihenfolge', async ({ page, context }, info) => {
+  const errors = await open(page, context);
+  const sel = page.locator('[data-sort-select]');
+  if (info.project.name !== 'phone') {
+    await expect(sel).toHaveCount(0);
+  } else {
+    const rows = page.locator('[data-section="activities"] a[data-activity]');
+    await sel.selectOption('km:-1');
+    const kms = await rows.evaluateAll((els) => els.map((e) => Number((/(\d+(?:[.,]\d+)?)\s*km/.exec(e.textContent) ?? [0, 0])[1].toString().replace(',', '.'))));
+    expect(kms.length).toBeGreaterThan(2);
+    for (let i = 1; i < kms.length; i++) expect(kms[i]).toBeLessThanOrEqual(kms[i - 1]);
+  }
   expect(errors).toEqual([]);
 });
