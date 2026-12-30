@@ -21,7 +21,7 @@ export default {
   'That did not work just now. You can switch it on later under Ich › Erinnerungen aufs Handy.': 'Das hat gerade nicht geklappt. Du kannst es später unter Ich › Erinnerungen aufs Handy einschalten.',
   // phone message and switch (push/schedule.js)
   'Evening question': 'Frage am Abend',
-  'Every day at the time you set (the app suggests it after 3 evenings): one tap, how was your day? Not on a day you already answered.': 'Jeden Tag zur eingestellten Zeit (die App schlägt sie nach drei Abenden vor): ein Tipp, wie war dein Tag? Nicht an einem Tag, an dem du schon geantwortet hast.',
+  'Every day at the time you set (the app suggests it after 3 evenings): one tap, how was your day? Not on a day you already answered. The message has two buttons: «Good day» and «Hard day».': 'Jeden Tag zur eingestellten Zeit (die App schlägt sie nach drei Abenden vor): ein Tipp, wie war dein Tag? Nicht an einem Tag, an dem du schon geantwortet hast. Die Mitteilung hat zwei Knöpfe: «Guter Tag» und «Schwerer Tag».',
   'How are you?|reminder': 'Wie geht’s?',
   'One tap: how was your day?': 'Ein Tipp: Wie war dein Tag?',
   'Time of the message': 'Zeit der Mitteilung',
