@@ -22,6 +22,9 @@
   import { supplyGaps } from '../orte/versorgung-luecke.js';
   import { is24h, ridesAtNight, shutIds } from '../orte/versorgung-nacht.js';
   import { restDaysOf } from '../orte/versorgung-ruhetag.js';
+  import StarButton from '../orte/StarButton.svelte';
+  import { starsQuery } from '../orte/starstore.js';
+  import { starOf } from '../orte/sterne.js';
   import { hoursText } from '../komoot.js';
   import ChipChoice from '../ui/ChipChoice.svelte';
   import { t, tn, num, locale } from '../i18n.svelte.js';
@@ -45,6 +48,12 @@
   let all = $state(false);
   let kinds = $state(waterOff ? ['bike'] : CHIPS.map((c) => c.key));
   // the shared list of the route (the race page, the stops and «Rast suchen» keep their places there) and what the arrival needs
+  // Noah «7d» 29.12.2026: the star of the route book («Must» first) on the tour page; one star, kept once (orte/sterne.js); the course for the bike computer and «Rast suchen» read it
+  const starQ = starsQuery();
+  const starVal = $derived($starQ ?? null);
+  const STAR_KIND = { store: 'shop', cafe: 'food', repair: 'bike' };
+  const starPlace = (p) => ({ id: String(p.id), name: p.name ?? '', kind: STAR_KIND[p.kind] ?? p.kind, sub: p.sub ?? '', lat: Number(p.lat), lon: Number(p.lon), phone: '' });
+  const tierOf = (p) => starOf(starVal, { id: String(p.id) })?.tier ?? '';
   const sharedQ = $derived(trip?.id && !waterOff ? liveQuery(() => db.meta.get(keyOf(trip.id))) : null);
   const fuelQ = liveQuery(() => db.settings.get(FUEL_KEY));
   const paceQ = liveQuery(() => db.settings.get(PACE_KEY));
@@ -202,7 +211,7 @@
           {#each visible as p (p.id)}
             {@const Icon = iconOf(p)}
             {@const arr = arrival(p)}
-            <li onpointerenter={(e) => e.pointerType === 'mouse' && onpick?.(p, 'hover')}>
+            <li class:rp-starred={!waterOff} onpointerenter={(e) => e.pointerType === 'mouse' && onpick?.(p, 'hover')}>
               {#if onpick}<button type="button" class="rp-ic rp-jump {p.kind}" onclick={() => onpick(p, 'tap')} aria-label={t('Show km {km} on the map and in the profile', { km: kmOf(p.km) })} data-rp-jump={p.id}><Icon size={16} aria-hidden="true" /></button>{/if}
               <a class="rp-row" href={osmUrl(p.id)} target="_blank" rel="noopener noreferrer" data-kind={p.kind}>
                 {#if !onpick}<span class="rp-ic {p.kind}" aria-hidden="true"><Icon size={16} /></span>{/if}
@@ -215,10 +224,11 @@
                 </span>
                 <ExternalLink size={14} aria-hidden="true" class="rp-ext" />
               </a>
+              {#if !waterOff}<StarButton place={starPlace(p)} value={starVal} tall />{/if}
             </li>
           {/each}
         </ul>
-        <GpxStops route={trip.route} points={shown.map((p) => ({ ...p, kind: gpxKind(p), note: [`km ${kmOf(p.km)}`, p.open].filter(Boolean).join(' · ') }))} name={trip.title} chips={false} />
+        <GpxStops route={trip.route} points={[...shown, ...items.filter((p) => !shown.includes(p) && tierOf(p) === 'must')].map((p) => ({ ...p, kind: gpxKind(p), star: tierOf(p), note: [`km ${kmOf(p.km)}`, p.open].filter(Boolean).join(' · ') }))} name={trip.title} chips={false} />
         {#if shown.length > FIRST}
           <button class="rp-more" type="button" onclick={() => (all = !all)} aria-expanded={all}>
             {all ? t('Show fewer') : t('Show all {n}', { n: num(shown.length) })}
@@ -335,12 +345,14 @@
   .rp-list li + li {
     border-top: 1px solid var(--line);
   }
-  .rp-list li:has(.rp-jump) {
+  .rp-list li:has(.rp-jump),
+  .rp-list li.rp-starred {
     display: flex;
     align-items: center;
     gap: var(--sp-2);
   }
-  .rp-list li:has(.rp-jump) .rp-row {
+  .rp-list li:has(.rp-jump) .rp-row,
+  .rp-list li.rp-starred .rp-row {
     flex: 1;
     min-width: 0;
   }
