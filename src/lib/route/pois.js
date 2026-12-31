@@ -41,6 +41,16 @@ export const MAX_PTS = 150;
 export const MAX_POIS = 300;
 export const TIMEOUT_MS = 25000;
 export const KINDS = ['water', 'shop', 'repair'];
+// «Versorgung an der Strecke» (Noah «1d 2d» 29.12.2026): the same search also finds shops to eat from (supermarket, bakery,
+// kiosk, village shop), petrol stations and places to sit down (restaurant, café). kind: store | fuel | food; sub: the OSM value.
+export const SUPPLY_KINDS = ['store', 'fuel', 'food'];
+/** Version of a stored answer that has the supplies; an older one (the fountains only) is asked once more. */
+export const SUPPLY_V = 1;
+/** At most this many of a supply kind per SUPPLY_BUCKET_KM of the route (a town has dozens; the list stays readable). */
+export const SUPPLY_BUCKET_KM = 5;
+export const SUPPLY_CAP = { store: 3, fuel: 2, food: 3 };
+/** The most places kept for a tour with supplies (the fountains alone keep MAX_POIS). */
+export const MAX_ALL = 1200;
 export const cacheKey = (tripId) => `pois.${tripId}`;
 
 /** The tags asked for: [key, value, kind]. The first matching one gives the kind. */
@@ -50,6 +60,13 @@ export const TAGS = [
   ['amenity', 'bicycle_repair_station', 'repair'],
   ['service:bicycle:pump', 'yes', 'repair'],
   ['amenity', 'compressed_air', 'repair'],
+];
+
+/** The supply tags asked for: [key, regular expression, kind]. A petrol station that also sells things stays a petrol station. */
+export const SUPPLY_TAGS = [
+  ['amenity', '^fuel$', 'fuel'],
+  ['shop', '^(supermarket|convenience|bakery|kiosk|general|deli|farm)$', 'store'],
+  ['amenity', '^(restaurant|cafe|fast_food)$', 'food'],
 ];
 
 /** Every n-th point, the first and the last kept: at most `max` points. */
@@ -63,14 +80,15 @@ export function thinLine(line, max = MAX_PTS) {
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 
 /** The Overpass QL query for the line, or '' without a usable line. */
-export function buildQuery(line, { around = AROUND_M, max = MAX_PTS, timeout = Math.round(TIMEOUT_MS / 1000), ways = false } = {}) {
+export function buildQuery(line, { around = AROUND_M, max = MAX_PTS, timeout = Math.round(TIMEOUT_MS / 1000), ways = false, supply = false } = {}) {
   const pts = thinLine(line, max);
   if (pts.length < 2) return '';
   const coords = pts.map(([lat, lon]) => `${r5(lat)},${r5(lon)}`).join(',');
   const parts = TAGS.map(([k, v]) => `  nwr(around:${around},${coords})["${k}"="${v}"];`);
+  if (supply) for (const [k, re] of SUPPLY_TAGS) parts.push(`  nwr(around:${around},${coords})["${k}"~"${re}"];`);
   // Noah 29.12.2026 «3a»: the ways of the route in the same question (one question per piece, no second round to the servers)
   const road = ways ? `\nway(around:${WAYS_AROUND_M},${coords})["highway"];\nout tags geom;` : '';
-  return `[out:json][timeout:${timeout}];\n(\n${parts.join('\n')}\n);\nout center tags ${MAX_POIS + 100};${road}`;
+  return `[out:json][timeout:${timeout}];\n(\n${parts.join('\n')}\n);\nout center tags ${(supply ? MAX_ALL : MAX_POIS) + 100};${road}`;
 }
 
 /*
@@ -121,7 +139,28 @@ export function groundOf(json, line, fromKm, toKm, last = false) {
 /** The kind of an OSM element by its tags, or null. A shop stays a shop even when it has a pump. */
 export function kindOf(tags = {}) {
   for (const [k, v, kind] of TAGS) if (tags[k] === v) return kind;
+  for (const [k, re, kind] of SUPPLY_TAGS) if (new RegExp(re).test(String(tags[k] ?? ''))) return kind;
   return null;
+}
+
+/** Does a petrol station also sell things (a shop on the site)? Only what OpenStreetMap says. */
+export const fuelShop = (tags = {}) => (!!tags.shop && tags.shop !== 'no') || tags.convenience === 'yes' || tags['shop:convenience'] === 'yes';
+
+/**
+ * Per kind and SUPPLY_BUCKET_KM of the route only the SUPPLY_CAP best of a supply kind stay: those with opening hours first (a petrol
+ * station with a shop first), then the nearest to the route. The fountains, bike shops and pumps are never cut here.
+ */
+export function capSupply(list = []) {
+  const rank = (p) => (p.open ? 0 : 1) * 1000 + (p.kind === 'fuel' && !p.shop ? 500 : 0) + (p.off ?? 0) / 10;
+  const groups = new Map();
+  for (const p of list) {
+    if (!SUPPLY_KINDS.includes(p.kind)) continue;
+    const key = `${p.kind}|${Math.floor((p.km ?? 0) / SUPPLY_BUCKET_KM)}`;
+    (groups.get(key) ?? groups.set(key, []).get(key)).push(p);
+  }
+  const keep = new Set();
+  for (const [key, g] of groups) for (const p of g.sort((a, b) => rank(a) - rank(b)).slice(0, SUPPLY_CAP[key.split('|')[0]])) keep.add(p);
+  return list.filter((p) => !SUPPLY_KINDS.includes(p.kind) || keep.has(p));
 }
 
 /** Cumulative km of the line's points: [0, …, sum]. */
@@ -211,7 +250,13 @@ export function parsePois(json, line, totalKm = null, { max = MAX_POIS } = {}) {
     const tags = el.tags ?? {};
     const name = String(tags.name ?? tags.operator ?? tags.brand ?? '').trim();
     const { km, off } = projectKm(pts, lat, lon, totalKm, cum);
-    out.push({ id, kind, name, lat: r5(lat), lon: r5(lon), km, off, open: String(tags.opening_hours ?? '').trim(), n: Object.keys(tags).length });
+    const supply = SUPPLY_KINDS.includes(kind);
+    out.push({
+      id, kind, name, lat: r5(lat), lon: r5(lon), km, off, open: String(tags.opening_hours ?? '').trim(),
+      ...(supply ? { sub: String(kind === 'store' ? tags.shop : kind === 'food' ? tags.amenity : 'fuel') } : {}),
+      ...(kind === 'fuel' && fuelShop(tags) ? { shop: true } : {}),
+      n: Object.keys(tags).length,
+    });
   }
   const order = (a, b) => a.km - b.km || a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id);
   out.sort(order);
@@ -222,7 +267,7 @@ export function parsePois(json, line, totalKm = null, { max = MAX_POIS } = {}) {
     if (at < 0) kept.push(p);
     else if (p.n > kept[at].n) kept[at] = p;
   }
-  return kept.sort(order).slice(0, max).map(({ n, ...p }) => p);
+  return capSupply(kept.sort(order)).slice(0, max).map(({ n, ...p }) => p);
 }
 
 /** A short hash of the line and its km: tells when the route changed. */
@@ -318,7 +363,7 @@ export const fitsRoute = (cache, trip) => !!cache && cache.hash === lineHash(tri
  * The card's one call. The stored answer when it fits the route (unless force), else a new one (stored).
  * On an error: the stored one that fits, with error set, or { error: true, items: null }.
  */
-export async function loadPois(db, trip, { fetcher, force = false, now = new Date(), urls, onprogress = null, wait } = {}) {
+export async function loadPois(db, trip, { fetcher, force = false, now = new Date(), urls, onprogress = null, wait, supply = true } = {}) {
   const line = trip?.route?.line;
   const km = trip?.route?.km;
   const hash = lineHash(line, km);
@@ -326,7 +371,8 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
   const fits = cache?.hash === hash;
   // an answer with pieces that got no answer (partial) is never fresh: the next opening asks again
   // an answer of an older version without the ground (Noah 29.12.2026 «3a») is asked once more, then it has the ground too
-  if (fits && !force && !cache.partial && cache.gv >= GROUND_V) return cache;
+  // an answer from before the supplies (Noah «1d» 29.12.2026) is asked once more too (not for the search that only wants the workshops)
+  if (fits && !force && !cache.partial && cache.gv >= GROUND_V && (!supply || cache.sv >= SUPPLY_V)) return cache;
   // Noah 21.12.2026 (live test with his data): La Gloria, 291 km, always «Der Kartendienst hat gerade nicht geantwortet»;
   // one question for the whole tour ran out of time. A long tour is asked in pieces of SECTION_KM, like the stops to eat.
   const pieces = piecesOf(line).filter((piece) => buildQuery(piece));
@@ -357,7 +403,7 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
       try {
         // Noah 13.12.2026 (picture): the Swiss server first where the piece lies in Switzerland, then the three world servers
         const where = thinLine(piece).map(([lat, lon]) => ({ lat, lon }));
-        const json = await fetchOverpass(buildQuery(piece, { ways: true }), { ...(fetcher ? { fetcher } : {}), ...(wait ? { wait } : {}), urls: urls ?? overpassUrls(where) });
+        const json = await fetchOverpass(buildQuery(piece, { ways: true, supply }), { ...(fetcher ? { fetcher } : {}), ...(wait ? { wait } : {}), urls: urls ?? overpassUrls(where) });
         for (const el of json.elements ?? []) {
           // the ways of the route (with their bends) are only for the ground, not places
           if (el?.type === 'way' && Array.isArray(el.geometry)) continue;
@@ -375,7 +421,8 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
     }
     if (failed === pieces.length) throw last;
     const all = parsePois({ elements }, line, km, { max: Infinity });
-    const rec = { hash, fetchedAt: now.toISOString(), gv: GROUND_V, items: all.slice(0, MAX_POIS), cut: all.length > MAX_POIS, ...(ground.replace(/-/g, '') ? { ground } : {}), ...(failed ? { partial: failed, pieces: pieces.length } : {}) };
+    const limit = supply ? MAX_ALL : MAX_POIS;
+    const rec = { hash, fetchedAt: now.toISOString(), gv: GROUND_V, ...(supply ? { sv: SUPPLY_V } : {}), items: all.slice(0, limit), cut: all.length > limit, ...(ground.replace(/-/g, '') ? { ground } : {}), ...(failed ? { partial: failed, pieces: pieces.length } : {}) };
     await db.meta.put({ key: cacheKey(trip.id), value: rec });
     return rec;
   } catch (err) {
@@ -385,9 +432,9 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
   }
 }
 
-/** Counts per kind: { water, shop, repair }. */
+/** Counts per kind: { water, shop, repair, store, fuel, food }. */
 export function countKinds(items) {
-  const c = { water: 0, shop: 0, repair: 0 };
+  const c = { water: 0, shop: 0, repair: 0, store: 0, fuel: 0, food: 0 };
   for (const p of items ?? []) if (p.kind in c) c[p.kind]++;
   return c;
 }

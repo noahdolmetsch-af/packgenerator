@@ -43,10 +43,10 @@ test('route card: search on tap, rows by km with OSM links, chips filter, the li
   await expect(page.locator('.calm-pack')).toBeVisible();
 
   const box = page.locator('section.rc [data-route-pois]');
-  await expect(box.getByRole('heading', { name: T('Water and bike workshops on the way') })).toBeVisible();
+  await expect(box.getByRole('heading', { name: T('Supplies along the route') })).toBeVisible();
   // nothing loads by itself
   expect(asked).toBe(0);
-  await box.getByRole('button', { name: T('Search fountains and workshops') }).click();
+  await box.getByRole('button', { name: T('Search supplies along the route') }).click();
   await expect(box.locator('.rp-list li')).toHaveCount(3);
   // the fictional route is between 22.5 and 30 km long: it is asked in two pieces of about 15 km (SECTION_KM, Noah 21.12.2026,
   // La Gloria 291 km gave no answer as one question); both pieces answer the same three places, the list keeps each once
@@ -61,12 +61,12 @@ test('route card: search on tap, rows by km with OSM links, chips filter, the li
   await expect(box.getByText('Mo-Fr 08:00-18:00')).toBeVisible();
   await expect(box.getByText(T('Data: OpenStreetMap, as of {when}. Opening hours and water can change; check on the spot.', { when: 'X' }).split('X')[0])).toBeVisible();
 
-  // chips: only workshops
+  // chips (Noah «1d» 29.12.2026: five chips; the bike shop and the pump are both under «Velo»): water off leaves the two places for the bike
   const chips = box.getByRole('group', { name: T('Kinds of places|poi') });
+  await expect(chips.getByRole('button')).toHaveCount(5);
   await chips.getByRole('button', { name: new RegExp(`^${T('Water|poi')}`) }).click();
-  await chips.getByRole('button', { name: new RegExp(`^${T('Pump|poi')}`) }).click();
-  await expect(box.locator('.rp-list li')).toHaveCount(1);
-  await expect(box.locator('.rp-list a')).toHaveAttribute('href', 'https://www.openstreetmap.org/way/9002');
+  await expect(box.locator('.rp-list li')).toHaveCount(2);
+  await expect(box.locator('.rp-list a').first()).toHaveAttribute('href', 'https://www.openstreetmap.org/way/9002');
   for (const a of await box.locator('.rp-list a, button').all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(Math.min(40, await tapMin(page)));
   expect(await wide(page)).toBeLessThanOrEqual(0);
 
@@ -76,7 +76,7 @@ test('route card: search on tap, rows by km with OSM links, chips filter, the li
   const file = await dl;
   expect(file.suggestedFilename()).toMatch(/\.gpx$/);
   const gpx = readFileSync(await file.path(), 'utf8');
-  expect((gpx.match(/<wpt /g) ?? []).length).toBe(1);
+  expect((gpx.match(/<wpt /g) ?? []).length).toBe(2);
   expect(gpx).toContain('test_data_gtp_ Velo Werkstatt');
   expect(gpx).toContain('<trkpt ');
   await expect(box.getByRole('status')).toContainText(T('Saved. On the Garmin: copy it with Garmin Express or the Connect app; on the Wahoo: import it in the app.'));
@@ -111,10 +111,10 @@ test('route card: the map service fails, a plain message and a retry', async ({ 
   await page.goto('./#/pack');
   await page.reload();
   const box = page.locator('section.rc [data-route-pois]');
-  await box.getByRole('button', { name: T('Search fountains and workshops') }).click();
+  await box.getByRole('button', { name: T('Search supplies along the route') }).click();
   await expect(box.getByRole('alert')).toHaveText(T('The map service did not answer right now. It is often busy; try again in a minute.'));
   ok = true;
-  await box.getByRole('button', { name: T('Search fountains and workshops') }).click();
+  await box.getByRole('button', { name: T('Search supplies along the route') }).click();
   await expect(box.locator('.rp-list li')).toHaveCount(3);
   await expect(box.getByRole('alert')).toHaveCount(0);
 });
@@ -139,7 +139,7 @@ test('route card: a piece without an answer, the card names the km, and asks aga
   await page.goto('./#/pack');
   await page.reload();
   const box = page.locator('section.rc [data-route-pois]');
-  await box.getByRole('button', { name: T('Search fountains and workshops') }).click();
+  await box.getByRole('button', { name: T('Search supplies along the route') }).click();
   const line = box.locator('[data-rp-partial]');
   // two pieces, one without an answer: half of the 135 km of the trip
   await expect(line).toContainText(T('The map service did not answer for {miss} of {total} km of the route: places may be missing there. The app asks again the next time you open the tour.', { miss: 68, total: 135 }));
@@ -192,7 +192,7 @@ test('route card: search again asks the pieces without an answer again', async (
   await page.goto('./#/pack');
   await page.reload();
   const box = page.locator('section.rc [data-route-pois]');
-  await box.getByRole('button', { name: T('Search fountains and workshops') }).click();
+  await box.getByRole('button', { name: T('Search supplies along the route') }).click();
   const line = box.locator('[data-rp-partial]');
   await expect(line).toBeVisible();
   fix = true;
@@ -222,7 +222,7 @@ test('route card: the button says which piece is asked', async ({ page, context 
   await page.goto('./#/pack');
   await page.reload();
   const box = page.locator('section.rc [data-route-pois]');
-  await box.getByRole('button', { name: T('Search fountains and workshops') }).click();
+  await box.getByRole('button', { name: T('Search supplies along the route') }).click();
   await expect(box.locator('.rp-go')).toHaveText(T('Searching along the route … part {i} of {n}', { i: 2, n: 2 }));
   release();
   await expect(box.locator('.rp-list li')).toHaveCount(3);
@@ -253,7 +253,7 @@ test('route card: asking again with a list, the counter shows above the list', a
   await page.goto('./#/pack');
   await page.reload();
   const box = page.locator('section.rc [data-route-pois]');
-  await box.getByRole('button', { name: T('Search fountains and workshops') }).click();
+  await box.getByRole('button', { name: T('Search supplies along the route') }).click();
   await expect(box.locator('[data-rp-partial]')).toBeVisible();
   round = 2;
   await box.locator('[data-rp-partial]').getByRole('button', { name: T('Search again') }).click();

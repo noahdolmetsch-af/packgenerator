@@ -1,8 +1,19 @@
-/** «Brunnen und Velo-Werkstätten an der Strecke» (Noah 19.10.2026): src/lib/route/RoutePois.svelte. */
+/** «Versorgung an der Strecke» (Noah 19.10.2026 als «Brunnen und Velo-Werkstätten», 29.12.2026 «1d 2d»): src/lib/route/RoutePois.svelte. */
 export default {
-  'Water and bike workshops on the way': 'Brunnen und Velo-Werkstätten an der Strecke',
-  'Searches OpenStreetMap for drinking fountains, bike shops and pumps up to {m} m beside your route. Afterwards the list is there offline too.':
-    'Sucht in OpenStreetMap Trinkbrunnen, Velo-Werkstätten und Pumpen bis {m} m neben deiner Strecke. Danach ist die Liste auch offline da.',
+  'Supplies along the route': 'Versorgung an der Strecke',
+  'Searches OpenStreetMap for drinking fountains, shops, petrol stations, places to eat, bike shops and pumps up to {m} m beside your route. Afterwards the list is there offline too.':
+    'Sucht in OpenStreetMap Trinkbrunnen, Läden, Tankstellen, Essen, Velo-Werkstätten und Pumpen bis {m} m neben deiner Strecke. Danach ist die Liste auch offline da.',
+  'Search supplies along the route': 'Versorgung entlang der Strecke suchen',
+  'Shops|poi': 'Läden',
+  'Fuel stations|poi': 'Tankstellen',
+  'Bike|poi': 'Velo',
+  'Restaurant|poi': 'Restaurant',
+  'Snack bar|poi': 'Imbiss',
+  'Petrol station with shop|poi': 'Tankstelle mit Shop',
+  'Open when you arrive ({when}), until {time}': 'Offen, wenn du ankommst ({when}), bis {time}',
+  'Open when you arrive ({when})': 'Offen, wenn du ankommst ({when})',
+  'Closed when you arrive ({when}); opens at {time}': 'Zu, wenn du ankommst ({when}); öffnet um {time}',
+  'Closed when you arrive ({when})': 'Zu, wenn du ankommst ({when})',
   'The route has changed since the last search.': 'Die Strecke hat sich seit der letzten Suche geändert.',
   'Search fountains and workshops': 'Brunnen und Werkstätten suchen',
   'Searching along the route …': 'Suche entlang der Strecke …',

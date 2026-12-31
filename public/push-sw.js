@@ -20,7 +20,7 @@ self.addEventListener('push', (event) => {
       icon: `${base}icons/app-192.png`,
       badge: `${base}icons/app-192.png`,
       data: { url },
-      ...(url === MORNING_URL ? { actions: quickActions() } : {}),
+      ...(url === MORNING_URL ? { actions: quickActions() } : EVENING_TAG.test(String(msg.tag ?? '')) ? { actions: eveningActions() } : {}),
     }),
   );
 });
@@ -41,12 +41,26 @@ function quickActions() {
     { action: 'akku-muede', title: de ? 'Müde' : 'Tired' },
   ];
 }
+/*
+ * «Zwei Knöpfe in der Abend-Mitteilung» (Noah «C» 29.12.2026, Frage 2c «Antworten weiter erleichtern», Thread «Erholungsnote und Langzeit-Analysen bauen»):
+ * the evening message (tag `moment:<day>`, push/taeglich.js, alone, not bundled with another one) carries «Guter Tag» and «Schwerer Tag». A tap keeps the
+ * mood of this evening (spass.stimmung, 8 or 3 of 10) the same way as the morning buttons keep the battery: without opening the app, via `pg-inbox`.
+ */
+const EVENING_TAG = /^moment:/;
+const QUICK_EVENING = { 'stimmung-gut': 8, 'stimmung-schwer': 3 };
+function eveningActions() {
+  const de = String(self.navigator?.language ?? '').toLowerCase().startsWith('de');
+  return [
+    { action: 'stimmung-gut', title: de ? 'Guter Tag' : 'Good day' },
+    { action: 'stimmung-schwer', title: de ? 'Schwerer Tag' : 'Hard day' },
+  ];
+}
 const p2 = (n) => String(n).padStart(2, '0');
 function stampNow() {
   const d = new Date();
   return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
 }
-function keepQuick(value) {
+function keepQuick(value, qid = 'erholung.akku', key = 'akku') {
   return new Promise((ok, bad) => {
     const r = indexedDB.open(INBOX_DB, 1);
     r.onupgradeneeded = () => r.result.createObjectStore('answers', { keyPath: 'id' });
@@ -54,7 +68,7 @@ function keepQuick(value) {
     r.onsuccess = () => {
       const at = stampNow();
       const tx = r.result.transaction('answers', 'readwrite');
-      tx.objectStore('answers').put({ id: `akku-${at.slice(0, 10)}`, qid: 'erholung.akku', value, at });
+      tx.objectStore('answers').put({ id: `${key}-${at.slice(0, 10)}`, qid, value, at });
       tx.oncomplete = () => (r.result.close(), ok());
       tx.onerror = () => (r.result.close(), bad(tx.error));
     };
@@ -63,10 +77,11 @@ function keepQuick(value) {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  if (event.action && QUICK[event.action]) {
+  if (event.action && (QUICK[event.action] || QUICK_EVENING[event.action])) {
     event.waitUntil(
       (async () => {
-        await keepQuick(QUICK[event.action]);
+        if (QUICK_EVENING[event.action]) await keepQuick(QUICK_EVENING[event.action], 'spass.stimmung', 'stimmung');
+        else await keepQuick(QUICK[event.action]);
         // an open app takes it at once
         const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
         for (const w of wins) w.postMessage({ type: 'pg-inbox' });

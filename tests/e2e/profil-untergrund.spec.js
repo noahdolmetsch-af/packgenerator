@@ -36,7 +36,7 @@ test('the profile of a tour shows its ground as a strip and in percent, also for
   // before the search: no strip
   await expect(climbs.locator('[data-profile-box]')).toBeVisible();
   await expect(climbs.locator('[data-profile-ground]')).toHaveCount(0);
-  await rc.locator('[data-route-pois]').getByRole('button', { name: 'Brunnen und Werkstätten suchen' }).click();
+  await rc.locator('[data-route-pois]').getByRole('button', { name: 'Versorgung entlang der Strecke suchen' }).click();
   await expect(climbs.locator('[data-profile-poi]')).toHaveCount(1);
 
   // the strip and the line of the whole tour: about three quarters paved, a quarter gravel

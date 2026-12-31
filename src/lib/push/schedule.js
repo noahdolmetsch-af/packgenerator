@@ -116,7 +116,7 @@ export const KINDS = [
   { key: 'tourfrage', label: 'Trip question', hint: 'The morning after the last day of a planned trip (at the time you set, 8:00 at the start): did you ride? One tap on Today. Only when you have not answered yet.' },
   { key: 'weekplan', label: 'Weekly plan reminder', hint: 'Every Sunday at the time you set (18:00 at the start): plan the next week. Not when it is planned already.' },
   { key: 'weigh', label: 'Weigh-in reminder', hint: 'Every Sunday at the time you set (8:00 at the start): step on the scale. Not when the last 7 days have a weight.' },
-  { key: 'moment', label: 'Evening question', hint: 'Every day at the time you set (the app suggests it after 3 evenings): one tap, how was your day? Not on a day you already answered.' },
+  { key: 'moment', label: 'Evening question', hint: 'Every day at the time you set (the app suggests it after 3 evenings): one tap, how was your day? Not on a day you already answered. The message has two buttons: «Good day» and «Hard day».' },
   // «Challenges» PR 4 (Noah 22.11.2026 «c»): the question every 10 days, off until switched on
   { key: 'challengeask', label: 'Challenge question', hint: 'Every 10 days at 18:00: do you want a new challenge, a milestone or a crazy idea? Opens the page Challenges.' },
   // «Challenges» (Noah 22.11.2026): the phone reminder of an own challenge, at the time set in its window

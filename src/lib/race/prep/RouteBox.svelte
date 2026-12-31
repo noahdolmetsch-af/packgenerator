@@ -6,6 +6,7 @@
    */
   import { Upload, MapPin, CloudDownload, Trash2 } from '@lucide/svelte';
   import RaceBox from '../RaceBox.svelte';
+  import RoadbookPart from './RoadbookPart.svelte';
   import { db } from '../../db.js';
   import { readSectorFiles, parseWaypoints, ownPois, biggestGaps } from '../files.js';
   import { keepRouteFiles, isUserCheckpoint as isUser } from '../routefiles.js';
@@ -210,6 +211,8 @@
   <p class="rc-note">{t('Stop files rarely have opening hours: OpenStreetMap fills them in.')}</p>
   {#if osmMsg}<p class="rc-note" role="status">{osmMsg}</p>{/if}
   {#if ctx.osmAt}<p class="rc-src">{tn(ctx.osm.length, '{n} place from OpenStreetMap, loaded {when}', '{n} places from OpenStreetMap, loaded {when}', { when: age(ctx.osmAt) })}</p>{/if}
+
+  <RoadbookPart {ctx} />
 
   {#if holes.length}
     <h3 class="rc-h2">{t('Longest gaps')}</h3>

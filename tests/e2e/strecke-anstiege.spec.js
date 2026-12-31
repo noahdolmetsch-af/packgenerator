@@ -64,10 +64,10 @@ test('Strecken-Karte: ein Punkt Start und Ziel, Anstiege ab 4 Prozent nummeriert
   await expect(card.getByText(T('bottom height'))).toBeVisible();
   await expect(card.locator('[data-route-climb-time]')).toContainText(T('riding time up (estimate)'));
   await expect(card.locator('[data-route-climb-time] b')).toHaveText(/\d/);
-  await expect(card.locator('[data-route-climb-supplies="2"]')).toContainText(T('Fountains and bike shops at the foot and at the top show here once «Water and bike workshops on the way» (under the climbs) has been loaded.'));
+  await expect(card.locator('[data-route-climb-supplies="2"]')).toContainText(T('Fountains and bike shops at the foot and at the top show here once «Supplies along the route» (under the climbs) has been loaded.'));
 
   // after the search the first climb names the fountain at its foot
-  await rc.locator('[data-route-pois]').getByRole('button', { name: T('Search fountains and workshops') }).click();
+  await rc.locator('[data-route-pois]').getByRole('button', { name: T('Search supplies along the route') }).click();
   await expect(rc.locator('[data-route-pois] .rp-list li')).toHaveCount(2);
   await tap(rows.first().locator('[data-route-climb-open]'), info);
   const one = rc.locator('[data-route-climb-card="1"]');

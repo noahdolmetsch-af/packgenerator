@@ -1,0 +1,20 @@
+// «Der Wochenplan lernt mit» (Noah «alle Ideen 1-9» 29.12.2026, «1c 2c 3b 4a 5b» 30.12.2026): src/lib/erholung/words.js, src/pages/WochePlanen.svelte, src/lib/ui/PlanSheet.svelte
+export default {
+  'Harder session': 'Härtere Einheit',
+  'Easy session': 'Leichte Einheit',
+  'Your answer for today says rest or easy.': 'Deine Antwort für heute sagt: Ruhe oder leicht.',
+  'Your answer for today says you are fresh.': 'Deine Antwort für heute sagt: du bist frisch.',
+  'Your long day in «Meine ideale Woche».': 'Dein langer Tag in «Meine ideale Woche».',
+  'Dry weather.': 'Trockenes Wetter.',
+  'After a long day your resting pulse and HRV needed time, so an easy day.': 'Nach einem langen Tag brauchten Ruhepuls und HFV bei dir Zeit, darum ein leichter Tag.',
+  'After a long day you felt less energy in the morning, so an easy day.': 'Nach einem langen Tag hattest du morgens weniger Energie, darum ein leichter Tag.',
+  'No hard day yet this week.': 'Diese Woche noch kein harter Tag.',
+  'Never suggest a harder session on {day}': 'Nie mehr eine härtere Einheit am {day} vorschlagen',
+  'Never suggest an easy session on {day}': 'Nie mehr eine leichte Einheit am {day} vorschlagen',
+  'Does not suit you?': 'Passt nicht zu dir?',
+  'Plan {name}': '{name} einplanen',
+  '«{name}» is not suggested on {day} any more.': '«{name}» wird am {day} nicht mehr vorgeschlagen.',
+  'Not suggested any more ({n})': 'Nicht mehr vorgeschlagen ({n})',
+  'Suggest again': 'Wieder vorschlagen',
+  'Proposed for your week': 'Für deine Woche vorgeschlagen',
+};
