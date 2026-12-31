@@ -3,15 +3,16 @@
    * Vorbereiten › Paperwork (40), Drop bags (21), My why (23), Bad-weather plan (28), Laundry plan (37),
    * Briefing sheet (33).
    */
-  import { BellPlus, Plus, FileText } from '@lucide/svelte';
+  import { Plus, FileText } from '@lucide/svelte';
   import RaceBox from '../RaceBox.svelte';
   import EditList from '../EditList.svelte';
+  import PaperList from './PaperList.svelte';
   import { db } from '../../db.js';
   import { addTodo } from '../../merkendb.js';
   import { offerDone } from '../../ui/rename.svelte.js';
   import { BAD_WEATHER, nightRows, newId } from '../race.js';
   import { laundryPlan } from '../more.js';
-  import { showStd, keepStd, PAPER_ROWS, paperDue, paperDueSince, whenOf } from '../prep-lib.js';
+  import { showStd, keepStd, PAPER_ROWS, paperDueSince, whenOf } from '../prep-lib.js';
   import { sinceOf } from '../countdown-lib.js';
   import { localDay } from '../../localday.js';
   import { t, tn, num, locale } from '../../i18n.svelte.js';
@@ -38,9 +39,7 @@
   const papersStored = $derived(Array.isArray(ctx.stored.papers) ? ctx.stored.papers : PAPER_ROWS);
   const papers = $derived(showStd(papersStored, ['text'], tr));
   const savePapers = (list) => ctx.save({ papers: keepStd(list, papersStored, ['text'], tr) });
-  const setPaper = (id, patch) => savePapers(papers.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   const hotelNights = $derived(nightRows(ctx.race, ctx.plan).filter((n) => n.kind === 'hotel').length);
-  const day = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : '');
   async function remind(r) {
     const res = await addTodo(db, { text: r.text, due: paperDueSince(r, start, since, today) || null });
     if (res) offerDone(t('Added to your to-dos.'), res.undo);
@@ -74,21 +73,15 @@
   why="Nothing is forgotten: entry, licence, tracker, insurance, travel and the beds."
   from="A list as the app comes, yours to change; the dates count back from the start."
 >
-  <EditList rows={papers} onchange={savePapers} label={t('What to do')} addLabel={t('Add')} placeholder={t('e.g. Book the train to the start')} name={t('Paperwork')} testid="papers" blank={{ done: false }}>
-    {#snippet sub(r)}
-      <small>
-        {paperDue(r, start) ? (paperDueSince(r, start, since, today) !== paperDue(r, start) && !r.done ? t('from today') : t('due {date}', { date: day(paperDue(r, start)) })) : t('no date')}
-        {#if r.id === 'pp-hotels' && hotelNights}{' '}· {tn(hotelNights, '{n} night in a hotel in the plan', '{n} nights in a hotel in the plan')}{/if}
-      </small>
-    {/snippet}
-    {#snippet row(r)}
-      <label class="rc-icon"><input type="checkbox" checked={!!r.done} aria-label={t('Done: {name}', { name: r.text })} onchange={(e) => setPaper(r.id, { done: e.currentTarget.checked })} data-race-paper-done /></label>
-      <button type="button" class="rc-icon" aria-label={t('To my reminders: {name}', { name: r.text })} title={t('To my reminders')} onclick={() => remind(r)} data-race-paper-remind><BellPlus size={20} aria-hidden="true" /></button>
-    {/snippet}
-    {#snippet fields(edit)}
-      <label class="rc-lab">{t('Due on')}<input class="inp" type="date" value={paperDue(edit, start)} onchange={(e) => (edit.due = e.currentTarget.value)} /></label>
-    {/snippet}
-  </EditList>
+  <PaperList
+    rows={papers}
+    onchange={savePapers}
+    {start}
+    {since}
+    {today}
+    remind={remind}
+    note={(r) => (r.id === 'pp-hotels' && hotelNights ? tn(hotelNights, '{n} night in a hotel in the plan', '{n} nights in a hotel in the plan') : '')}
+  />
 </RaceBox>
 
 <RaceBox
