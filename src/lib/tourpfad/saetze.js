@@ -4,6 +4,7 @@
  * t(); a row without data says what to do, never «fine». Tested in tests/tourpfad.test.js.
  */
 import { t, tn, num, locale } from '../i18n.svelte.js';
+import { erholungText } from '../erholung/zeile.js';
 
 /** Titles of the four phases. */
 export const PHASE_TITLE = () => ({
@@ -36,6 +37,10 @@ export function rowWords(row) {
       return { title: t('Body'), line: f.form === 'good' ? t('Form is good') : f.form === 'ok' ? t('Form is fine') : f.form === 'low' ? t('Form is low, go easy') : t('Look at your form') };
     case 'koerper-tour':
       return { title: t('Body and tour'), line: tn(f.days, 'Tour ≈ {n} day × {km} km, your longest: {longest} km', 'Tour ≈ {n} days × {km} km, your longest: {longest} km', { km: f.perDay, longest: f.longestKm }) };
+    case 'erholung':
+      return { title: t('Recovery after the tour'), line: erholungText({ zeit: f.erholung?.zeit, felt: f.erholung?.felt, days: f.days }) ?? '' };
+    case 'erholung-nach':
+      return { title: t('Recovery|path'), line: erholungText({ zeit: f.erholung?.zeit, felt: f.erholung?.felt, days: f.days }) ?? '' };
     case 'velo':
       return { title: t('Bike'), line: f.careDue > 0 ? tn(f.careDue, '{n} care point due', '{n} care points due') : f.careDue === 0 ? t('Care is up to date') : t('Look at the care of your bike') };
     case 'packen':
