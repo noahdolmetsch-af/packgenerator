@@ -21,6 +21,7 @@
   import { paceOf, PACE_KEY } from '../pace.js';
   import { supplyGaps } from '../orte/versorgung-luecke.js';
   import { is24h, ridesAtNight, shutIds } from '../orte/versorgung-nacht.js';
+  import { restDaysOf } from '../orte/versorgung-ruhetag.js';
   import { hoursText } from '../komoot.js';
   import ChipChoice from '../ui/ChipChoice.svelte';
   import { t, tn, num, locale } from '../i18n.svelte.js';
@@ -107,6 +108,9 @@
     const s = waterOff ? null : shut;
     untrack(() => onshut?.(s));
   });
+  // Noah «6d» 29.12.2026: a Sunday or a public holiday in the days of the tour: shops are often shut, the line from the race page's country info says how
+  const rest = $derived(waterOff ? null : restDaysOf(trip));
+  const restDay = (r) => `${r.kind === 'holiday' ? t('Public holiday') : t('Sunday')} ${new Date(`${r.day}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}`;
   const shown = $derived((items ?? []).filter((p) => kinds.includes(chipOf(p)) && (!night || !only24.includes('night24') || is24h(p.open))));
   const visible = $derived(all ? shown : shown.slice(0, FIRST));
   const CHIP_NAME = { water: () => t('Water|poi'), store: () => t('Shops|poi'), fuel: () => t('Fuel stations|poi'), food: () => t('Food|poi'), bike: () => t('Bike|poi') };
@@ -178,6 +182,9 @@
       {items.length ? tn(items.length, '{n} place within {m} m of the route', '{n} places within {m} m of the route', { m: AROUND_M }) : cache.partial ? t('Nothing found so far within {m} m of the route.', { m: AROUND_M }) : t('Nothing found within {m} m of the route.', { m: AROUND_M })}
       {#if cache.cut}<span> · {t('the first {n} shown', { n: waterOff ? MAX_POIS : MAX_ALL })}</span>{/if}
     </p>
+    {#if rest && items.length}
+      <p class="rp-quiet rp-tight" data-rp-rest>{t('{days}: shops are often shut ({shops}). Buy before, and carry more food and water.', { days: rest.days.map(restDay).join(', '), shops: t(rest.shops ?? 'Mostly closed') })}</p>
+    {/if}
     {#if gap}
       <p class={gap.state === 'ok' ? 'rp-quiet' : gap.state === 'tight' ? 'rp-quiet rp-tight' : 'rp-quiet rp-short'} data-rp-gap={gap.state}>
         {t('Longest stretch without water, shop or petrol station: km {a} to {b} ({d} km, about {h} riding).', { a: kmOf(gap.fromKm), b: kmOf(gap.toKm), d: kmOf(gap.km), h: hoursText(Math.max(5, Math.round((gap.hours * 60) / 5) * 5)) })}
