@@ -53,7 +53,7 @@
         <small>{sub}</small>
       </a>
       <button type="button" class="go" onclick={go} aria-label={on ? t('Pause') : t('Play')} data-weiter-play>
-        {#if pl.loading && pl.playing && !pl.failed}<Loader size={22} aria-hidden="true" />{:else if on}<Pause size={22} aria-hidden="true" />{:else}<Play size={22} aria-hidden="true" />{/if}
+        {#if pl.loading && pl.playing && !pl.failed}<Loader size={24} aria-hidden="true" />{:else if on}<Pause size={24} aria-hidden="true" />{:else}<Play size={24} aria-hidden="true" />{/if}
       </button>
     </div>
     {#if !on}<button type="button" class="away" data-weiterhoeren-away onclick={putDown}><X size={16} aria-hidden="true" />{t('Not today any more')}</button>{/if}
