@@ -56,6 +56,7 @@
   // Schritt 2: the stops of the tour (planned places to eat, the fuel plan, fountains and bike shops) in the profile and on the map;
   // the one near the cursor, or the row under the mouse, lights up on the map; a tap on a row's sign jumps there
   let pois = $state.raw(null);
+  let shut = $state.raw(null); // the places closed when you get there (route/RoutePois.svelte → the map and the profile mark them)
   let gaps = $state.raw(null); // the stretches without water, shop or petrol station (route/RoutePois.svelte → the profile colours them)
   // Noah 29.12.2026 «3a»: the ground along the route (asked with the fountains), a strip under the profile
   let ground = $state(null);
@@ -73,8 +74,15 @@
     readRoute(id).then((l) => mine === trip && (places = l)).catch(() => (places = []));
   });
   const stopLabel = (kind, name) => [t(STOP_NAMES[kind] ?? STOP_NAMES.food), name].filter(Boolean).join(' · ');
-  const stops = $derived(route?.line?.length > 1 ? stopsOf({ pois, places, label: stopLabel }).map((s) => (s.planned ? { ...s, label: t('{what} (planned)', { what: s.label }) } : s)) : []);
-  const stopMarks = $derived(stops.map((s) => ({ lat: s.lat, lon: s.lon, kind: 'stop', key: s.id, group: s.kind, planned: s.planned, hot: hotStop?.id === s.id })));
+  const stops = $derived(
+    route?.line?.length > 1
+      ? stopsOf({ pois, places, label: stopLabel }).map((s) => {
+          if (s.planned) return { ...s, label: t('{what} (planned)', { what: s.label }) };
+          return shut?.has(String(s.id).replace(/^poi-/, '')) ? { ...s, shut: true, label: `${s.label} · ${t('closed when you arrive')}` } : s;
+        })
+      : [],
+  );
+  const stopMarks = $derived(stops.map((s) => ({ lat: s.lat, lon: s.lon, kind: 'stop', key: s.id, group: s.kind, planned: s.planned, shut: !!s.shut, hot: hotStop?.id === s.id })));
   async function pickPoi(p, how) {
     const s = stops.find((x) => x.id === `poi-${p.id}`);
     if (!s) return;
@@ -188,7 +196,7 @@
       {#if foot}<p class="foot">{foot}</p>{/if}
       <RouteKnown {route} />
       {@render climbs()}
-      {#if !isSki}<RoutePois {trip} onitems={(l) => (pois = l)} onground={(g) => (ground = g)} ongaps={(g) => (gaps = g)} onpick={pickPoi} />{/if}
+      {#if !isSki}<RoutePois {trip} onitems={(l) => (pois = l)} onground={(g) => (ground = g)} ongaps={(g) => (gaps = g)} onshut={(x) => (shut = x)} onpick={pickPoi} />{/if}
       <!-- Verpflegung (Noah 19.10.2026 «1a»): the food and water plan of this trip -->
       <!-- «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026): the page of a suggestion for this route (start by weather, light, places to eat, doable day) -->
       <LinkRow data-route-links>

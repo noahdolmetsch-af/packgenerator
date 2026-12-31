@@ -394,9 +394,9 @@
         {#each stopsIn as s (s.id)}
           {#if s.planned}
             {@const Icon = STOP_ICON[s.kind] ?? Utensils}
-            <span class="ps-stop {s.kind}" class:hot={near?.id === s.id} style:left={pctX(s.km)} style:top={pctY(heightAt(f, s.km))} aria-hidden="true" data-profile-stop={s.id}><Icon size={14} /></span>
+            <span class="ps-stop {s.kind}" class:hot={near?.id === s.id} class:shut={s.shut} style:left={pctX(s.km)} style:top={pctY(heightAt(f, s.km))} aria-hidden="true" data-profile-stop={s.id}><Icon size={14} /></span>
           {:else}
-            <span class="ps-poi {s.kind}" class:hot={near?.id === s.id} style:left={pctX(s.km)} aria-hidden="true" data-profile-poi={s.id}></span>
+            <span class="ps-poi {s.kind}" class:hot={near?.id === s.id} class:shut={s.shut} style:left={pctX(s.km)} aria-hidden="true" data-profile-poi={s.id}></span>
           {/if}
         {/each}
         {#if curIn}<span class="ps-dot" style:left={pctX(at.km)} style:top={pctY(at.m)} aria-hidden="true"></span>{/if}
@@ -441,6 +441,7 @@
         {#if nights.length}<span class="ps-ki"><span class="ps-k ps-k-night"></span>{t('in the dark (your plan)')}</span>{/if}
         {#if snow.length}<span class="ps-ki"><span class="ps-k ps-k-snow"></span>{t('snow or above the snow line')}</span>{/if}
         {#if gaps?.length}<span class="ps-ki"><span class="ps-k ps-k-dry"></span>{t('stretch without water, shop or petrol station')}</span>{/if}
+        {#if stops?.some((x) => x.shut)}<span class="ps-ki"><span class="ps-k ps-k-shut"></span>{t('closed when you arrive')}</span>{/if}
         {#if bandShort}<span class="ps-ki"><span class="ps-k ps-k-dry ps-k-dry-bad"></span>{t('your bottles do not last there')}</span>{/if}
         {#if !gaps && dry}<span class="ps-ki"><span class="ps-k ps-k-dry"></span>{t('longest stretch without a known fountain')}</span>{/if}
       </p>
@@ -722,6 +723,12 @@
   .ps-stop.hot {
     outline: 2px solid var(--ink);
   }
+  /* closed when you get there (Noah «5d» 29.12.2026): an empty dot with a red ring */
+  .ps-stop.shut {
+    background: var(--paper);
+    color: var(--bad);
+    border-color: var(--bad);
+  }
   .ps-poi {
     position: absolute;
     top: 100%;
@@ -740,6 +747,10 @@
   .ps-poi.shop,
   .ps-poi.repair {
     background: var(--ok);
+  }
+  .ps-poi.shut {
+    background: var(--paper);
+    border-color: var(--bad);
   }
   .ps-poi.hot {
     width: 12px;
@@ -874,6 +885,11 @@
   .ps-k-dry {
     background: repeating-linear-gradient(135deg, var(--warn) 0 3px, transparent 3px 6px);
     box-shadow: inset 0 0 0 1px var(--warn);
+  }
+  .ps-k-shut {
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 2px var(--bad);
   }
   .ps-k-dry-bad {
     background: repeating-linear-gradient(135deg, var(--bad) 0 3px, transparent 3px 6px);

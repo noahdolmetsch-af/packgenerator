@@ -10,7 +10,7 @@
    * cursor { lat, lon }: the spot under the finger or the mouse in the profile next to the map, a dot on the
    * line; part [[lat, lon], …]: the stretch a zoomed profile shows, drawn stronger (Noah 20.12.2026 «Höhenprofil
    * und Karte gemeinsam bewegen», map/profilkarte.js). A 'stop' mark ({ key, group: water | shop | repair | food |
-   * cafe | store | fuel, planned, hot }) is a small dot of a fountain, a shop or a planned stop; hot = the one under the cursor.
+   * cafe | store | fuel, planned, hot, shut }) is a small dot of a fountain, a shop or a planned stop; hot = the one under the cursor.
    */
   import { mapView, linePath } from '../staticmap.js';
   import { rasterGround } from '../map/sources.js';
@@ -51,7 +51,7 @@
       <path class="rt" class:dim={!!partD} d={d} />
       {#if partD}<path class="part" d={partD} data-map-part />{/if}
       {#each at.filter((m) => m.kind === 'stop') as m (m.key)}
-        <circle class="stop {m.group}" class:plan={m.planned} class:hot={m.hot} cx={m.x} cy={m.y} r={m.hot ? 9 : m.planned ? 6 : 4} data-map-stop={m.key} data-hot={m.hot ? '' : undefined} />
+        <circle class="stop {m.group}" class:plan={m.planned} class:hot={m.hot} class:shut={m.shut} cx={m.x} cy={m.y} r={m.hot ? 9 : m.planned ? 6 : 4} data-map-stop={m.key} data-hot={m.hot ? '' : undefined} data-shut={m.shut ? '' : undefined} />
       {/each}
       {#each at.filter((m) => m.kind !== 'climb' && m.kind !== 'stop') as m, n (n)}
         <g class="mk {m.kind}">
@@ -145,6 +145,12 @@
     fill: var(--ink);
   }
   .stop.plan {
+    stroke-width: 2.5;
+  }
+  /* closed when you get there (Noah «5d» 29.12.2026): an empty dot with a red ring */
+  .stop.shut {
+    fill: var(--paper);
+    stroke: var(--bad);
     stroke-width: 2.5;
   }
   .stop.hot {
