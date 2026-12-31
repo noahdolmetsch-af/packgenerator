@@ -366,7 +366,7 @@ export const fitsRoute = (cache, trip) => !!cache && cache.hash === lineHash(tri
  * The card's one call. The stored answer when it fits the route (unless force), else a new one (stored).
  * On an error: the stored one that fits, with error set, or { error: true, items: null }.
  */
-export async function loadPois(db, trip, { fetcher, force = false, now = new Date(), urls, onprogress = null, wait, supply = true, onlyHoles = false } = {}) {
+export async function loadPois(db, trip, { fetcher, force = false, now = new Date(), urls, onprogress = null, wait, supply = true, onlyHoles = false, pauseMs = wait ? 0 : PIECE_PAUSE_MS } = {}) {
   const line = trip?.route?.line;
   const km = trip?.route?.km;
   const hash = lineHash(line, km);
@@ -416,7 +416,7 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
       asked++;
       // Noah 31.12.2026 (La Gloria, 19 pieces, the servers got busy after a third): a long tour waits a moment between pieces, so the
       // servers are not asked in one burst
-      if (asked > 1 && toAsk > LONG_TOUR_PIECES && busyRow < 2) await (wait ?? sleep)(PIECE_PAUSE_MS);
+      if (asked > 1 && toAsk > LONG_TOUR_PIECES && busyRow < 2 && pauseMs > 0) await sleep(pauseMs);
       // Noah 28.12.2026 (picture: «Suche entlang der Strecke …» for minutes): the card shows which piece is asked
       if (pieces.length > 1 && busyRow < 2) onprogress?.(i + 1, pieces.length);
       // Noah 28.12.2026: two pieces in a row where every server was busy: the rest is not asked now (asking again right after
