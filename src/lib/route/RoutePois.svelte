@@ -66,7 +66,7 @@
       // Noah 29.12.2026 «3a»: a list from before the ground strip is asked once more (online only), then the strip is there
       // Noah «1d» 29.12.2026: the same for a list from before the shops, petrol stations and places to eat
       const old = (!(c?.gv >= GROUND_V) || (!waterOff && !(c?.sv >= SUPPLY_V))) && (typeof navigator === 'undefined' || navigator.onLine !== false);
-      if ((c?.partial || old) && fitsRoute(c, trip) && Date.now() - Date.parse(c.fetchedAt) > REASK_MS) untrack(() => search());
+      if ((c?.partial || old) && fitsRoute(c, trip) && Date.now() - Date.parse(c.fetchedAt) > REASK_MS) untrack(() => search(c?.partial && Array.isArray(c.holes) && c.holes.length > 0, true));
     });
   });
 
@@ -87,7 +87,9 @@
   });
   // Noah «4d» 29.12.2026: the stretches without water, an open shop or a petrol station, and whether your bottles last through the longest
   // (orte/versorgung-luecke.js; the same list colours the profile above)
-  const gaps = $derived(items?.length && !waterOff ? supplyGaps({ items, trip, setting: $fuelQ?.value ?? null, pace: paceOf($paceQ?.value ?? null), arrive }) : []);
+  // Noah 31.12.2026 (La Gloria): km the map service did not answer for are «not known», never «without supplies»: they are left out of the stretches;
+  // an older list that says only that pieces are missing (no km) names no stretch at all
+  const gaps = $derived(items?.length && !waterOff && !(cache?.partial && !Array.isArray(cache?.holes)) ? supplyGaps({ items, trip, setting: $fuelQ?.value ?? null, pace: paceOf($paceQ?.value ?? null), arrive, holes: cache?.partial ? cache.holes : [] }) : []);
   const gap = $derived(gaps[0] ?? null);
   $effect(() => {
     const g = waterOff ? null : gaps;
@@ -127,18 +129,18 @@
   const litres = (x) => t('{n} l', { n: num(x) });
   const kmOf = (km) => num(km < 10 ? Math.round(km * 10) / 10 : Math.round(km));
 
-  async function search(force = false) {
+  async function search(force = false, onlyHoles = false) {
     if (busy || !trip?.id) return;
     online = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
     busy = true;
     failed = false;
     try {
       step = null;
-      const opts = { ...(fetcher ? { fetcher } : {}), force, onprogress: (i, n) => (step = [i, n]) };
+      const opts = { ...(fetcher ? { fetcher } : {}), force, onlyHoles, onprogress: (i, n) => (step = [i, n]) };
       const r = waterOff ? await loadPois(db, $state.snapshot(trip), { ...opts, supply: false }) : await loadSupply(db, $state.snapshot(trip), opts);
       failed = !!r?.error;
       waitUntil = r?.waitUntil ?? null;
-      if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, gv: r.gv, sv: r.sv, items: r.items, cut: r.cut, partial: r.partial, pieces: r.pieces, ground: r.ground };
+      if (r?.items) cache = { hash: r.hash, fetchedAt: r.fetchedAt, gv: r.gv, sv: r.sv, items: r.items, cut: r.cut, partial: r.partial, pieces: r.pieces, holes: r.holes, ground: r.ground };
     } finally {
       busy = false;
       step = null;
@@ -218,7 +220,7 @@
       {/if}
     {/if}
     {#if cache.partial && !failed}
-      <p class="rp-warn" role="status" data-rp-partial>{missingKm ? t('The map service did not answer for {miss} of {total} km of the route: places may be missing there. The app asks again the next time you open the tour.', { miss: num(missingKm), total: num(Math.round(trip?.route?.km ?? 0)) }) : t('The map service did not answer for part of the route: places may be missing there.')} <button type="button" class="btn btn-link sm" onclick={() => search(true)} disabled={busy}>{t('Search again')}</button></p>
+      <p class="rp-warn" role="status" data-rp-partial>{missingKm ? t('The map service did not answer for {miss} of {total} km of the route: places may be missing there. The app asks again the next time you open the tour.', { miss: num(missingKm), total: num(Math.round(trip?.route?.km ?? 0)) }) : t('The map service did not answer for part of the route: places may be missing there.')} <button type="button" class="btn btn-link sm" onclick={() => search(true, true)} disabled={busy}>{t('Search again')}</button></p>
     {/if}
     {#if failed}
       <p class="rp-warn" role="alert">{online ? t('Could not refresh; the list is from {when}.', { when: when(cache.fetchedAt) }) : t('Offline: the list is from {when}.', { when: when(cache.fetchedAt) })}</p>

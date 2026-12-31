@@ -87,3 +87,20 @@ describe('supplyGaps: stretches without a place to fill up', () => {
     expect(hoursToOf({ route: null }, PACE)).toBeNull();
   });
 });
+
+describe('km without an answer are not a stretch without supplies (Noah 31.12.2026, La Gloria)', () => {
+  const trip = { route: { km: 100, gainM: 0, profile: [] }, startDate: '2027-06-01' };
+  const base = { trip, items: [{ kind: 'water', km: 10 }, { kind: 'water', km: 90 }], arrive: null };
+  it('without holes the whole stretch between the two fountains is named', () => {
+    const g = supplyGaps(base);
+    expect(g.map((x) => [x.fromKm, x.toKm])).toContainEqual([10, 90]);
+  });
+  it('a hole in the middle cuts the stretch: only the parts that were asked and found empty stay', () => {
+    const g = supplyGaps({ ...base, holes: [[30, 70]] });
+    expect(g.map((x) => [x.fromKm, x.toKm]).sort((a, b) => a[0] - b[0])).toEqual([[10, 30], [70, 90]]);
+    expect(supplyGaps({ ...base, holes: [[20, 80]] })).toEqual([]);
+    const g2 = supplyGaps({ ...base, holes: [[50, 90]] });
+    expect(g2.map((x) => [x.fromKm, x.toKm])).toContainEqual([10, 50]);
+    expect(g2.every((x) => x.toKm <= 50 || x.fromKm >= 90)).toBe(true);
+  });
+});

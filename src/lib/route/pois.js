@@ -286,6 +286,9 @@ export function fetchOverpass(query, opts = {}) {
   return queued(() => askOverpass(query, opts));
 }
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+/** A tour of more than this many pieces waits PIECE_PAUSE_MS between two pieces. */
+export const LONG_TOUR_PIECES = 6;
+export const PIECE_PAUSE_MS = 700;
 async function askOverpass(query, { fetcher = (...a) => fetch(...a), urls = OVERPASS_URLS, timeout = TIMEOUT_MS, wait = sleep, rounds = 3 } = {}) {
   const errors = [];
   const firstPause = () => Math.min(...urls.map((url) => pausedUntil(url)).filter(Boolean));
@@ -363,7 +366,7 @@ export const fitsRoute = (cache, trip) => !!cache && cache.hash === lineHash(tri
  * The card's one call. The stored answer when it fits the route (unless force), else a new one (stored).
  * On an error: the stored one that fits, with error set, or { error: true, items: null }.
  */
-export async function loadPois(db, trip, { fetcher, force = false, now = new Date(), urls, onprogress = null, wait, supply = true } = {}) {
+export async function loadPois(db, trip, { fetcher, force = false, now = new Date(), urls, onprogress = null, wait, supply = true, onlyHoles = false } = {}) {
   const line = trip?.route?.line;
   const km = trip?.route?.km;
   const hash = lineHash(line, km);
@@ -387,16 +390,40 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
     const ranges = pieceRanges(line);
     const sameCut = ranges.length === pieces.length;
     let ground = '';
+    const lastPiece = (i) => i === ranges.length - 1;
     const groundPiece = (i, json) => {
-      if (sameCut) ground += groundOf(json, line, ranges[i].fromKm, ranges[i].toKm, i === ranges.length - 1);
+      if (sameCut) ground += groundOf(json, line, ranges[i].fromKm, ranges[i].toKm, lastPiece(i));
     };
+    // Noah 31.12.2026 (La Gloria on his phone: «184 von 291 km ohne Antwort»): «Nochmals suchen» asks only the pieces that had no answer
+    // (the holes of the last search), keeps the places and the ground of the others, and adds what the new answers bring
+    const old = onlyHoles && fits && sameCut && Array.isArray(cache.holes) && cache.holes.length ? cache : null;
+    // (the holes are stored rounded to 0.1 km, so a piece next to a hole must overlap it by more than that)
+    // the places stand at km of the tour (parsePois scales the km of the line to the km of the tour), so the holes do too
+    const lineKm = ranges.at(-1)?.toKm || 0;
+    const scale = lineKm > 0 && Number(km) > 0 ? Number(km) / lineKm : 1;
+    const askIt = (i) => !old || old.holes.some(([a, b]) => ranges[i].fromKm * scale < b - 0.06 && ranges[i].toKm * scale > a + 0.06);
+    const toAsk = pieces.filter((_, i) => askIt(i)).length;
+    const holes = [];
+    const holeOf = (i) => holes.push(sameCut ? [Math.round(ranges[i].fromKm * scale * 10) / 10, Math.round(ranges[i].toKm * scale * 10) / 10] : [0, Math.round((Number(km) || 0) * 10) / 10]);
+    let asked = 0;
     for (const [i, piece] of pieces.entries()) {
+      if (!askIt(i)) {
+        // a piece that had an answer: its ground stays
+        const n = groundOf(null, line, ranges[i].fromKm, ranges[i].toKm, lastPiece(i)).length;
+        ground += typeof old.ground === 'string' && old.ground.length >= ground.length + n ? old.ground.slice(ground.length, ground.length + n) : '-'.repeat(n);
+        continue;
+      }
+      asked++;
+      // Noah 31.12.2026 (La Gloria, 19 pieces, the servers got busy after a third): a long tour waits a moment between pieces, so the
+      // servers are not asked in one burst
+      if (asked > 1 && toAsk > LONG_TOUR_PIECES && busyRow < 2) await (wait ?? sleep)(PIECE_PAUSE_MS);
       // Noah 28.12.2026 (picture: «Suche entlang der Strecke …» for minutes): the card shows which piece is asked
       if (pieces.length > 1 && busyRow < 2) onprogress?.(i + 1, pieces.length);
       // Noah 28.12.2026: two pieces in a row where every server was busy: the rest is not asked now (asking again right after
       // «busy» gets the address blocked for hours); those km count as without an answer and are asked when the tour is opened again
       if (busyRow >= 2) {
         failed++;
+        holeOf(i);
         groundPiece(i, null);
         continue;
       }
@@ -415,14 +442,19 @@ export async function loadPois(db, trip, { fetcher, force = false, now = new Dat
       } catch (err) {
         groundPiece(i, null);
         failed++;
+        holeOf(i);
         last = err;
         busyRow = err?.why === 'busy' ? busyRow + 1 : 0;
       }
     }
-    if (failed === pieces.length) throw last;
-    const all = parsePois({ elements }, line, km, { max: Infinity });
+    if (failed === toAsk) throw last;
+    let all = parsePois({ elements }, line, km, { max: Infinity });
+    if (old) {
+      const have = new Set(old.items.map((p) => p.id));
+      all = [...old.items, ...all.filter((p) => !have.has(p.id))].sort((a, b) => a.km - b.km);
+    }
     const limit = supply ? MAX_ALL : MAX_POIS;
-    const rec = { hash, fetchedAt: now.toISOString(), gv: GROUND_V, ...(supply ? { sv: SUPPLY_V } : {}), items: all.slice(0, limit), cut: all.length > limit, ...(ground.replace(/-/g, '') ? { ground } : {}), ...(failed ? { partial: failed, pieces: pieces.length } : {}) };
+    const rec = { hash, fetchedAt: now.toISOString(), gv: GROUND_V, ...(supply ? { sv: SUPPLY_V } : {}), items: all.slice(0, limit), cut: all.length > limit, ...(ground.replace(/-/g, '') ? { ground } : {}), ...(failed ? { partial: failed, pieces: pieces.length, holes } : {}) };
     await db.meta.put({ key: cacheKey(trip.id), value: rec });
     return rec;
   } catch (err) {
