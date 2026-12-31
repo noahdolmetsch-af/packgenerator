@@ -18,6 +18,7 @@
   import Cover from './BuchCover.svelte';
   import NextButton from './NextButton.svelte';
   import { fromItem } from './queue.js';
+  import './rows.css';
 
   let { b, mine = false, onstar, verbs = null, at = 0, open = $bindable(false), thumb = undefined, onthumb = null } = $props();
   let items = $state.raw(null);
@@ -57,7 +58,7 @@
 </script>
 
 <li class="bk" data-book={b.id} data-on={on ? '' : undefined}>
-  <div class="srow">
+  <div class="srow hrow">
     <Cover id={b.id} size={44} />
     <span class="sm"><b>{b.title}</b><small>{[b.author, hoursOf(b.min)].filter(Boolean).join(' · ')}</small></span>
     {#if onthumb}
@@ -67,8 +68,8 @@
       </span>
     {/if}
     <span class="rowacts">
-      <Btn kind="hi" icon={busy ? Loader : playing ? Pause : Play} {label} explain={t('Plays the audiobook here, from where you stopped; it goes on in the background')} onclick={listen} disabled={busy} data-book-play />
-      <Btn icon={ListOrdered} label={t('Chapters')} explain={t('Shows the chapters, each to play on its own')} onclick={chapters} aria-expanded={open} data-book-chapters />
+      <Btn kind="hi" class="rnd" icon={busy ? Loader : playing ? Pause : Play} {label} explain={t('Plays the audiobook here, from where you stopped; it goes on in the background')} onclick={listen} disabled={busy} data-book-play />
+      <Btn class="sq" icon={ListOrdered} label={t('Chapters')} explain={t('Shows the chapters, each to play on its own')} onclick={chapters} aria-expanded={open} data-book-chapters />
       {#if !onthumb}
       <button type="button" class="favstar" class:is={mine} onclick={() => onstar(b, !mine)} aria-pressed={mine} aria-label={mine ? t('«{what}» is on your bookshelf. Tap to take it off.', { what: b.title }) : t('Put «{what}» on your bookshelf, under «Want to hear»', { what: b.title })} data-explain={mine ? t('On your bookshelf. Tap to take it off.') : t('Puts the book on your bookshelf, under «Want to hear»')} data-book-star><Star size={20} fill={mine ? 'currentColor' : 'none'} aria-hidden="true" /></button>
       {/if}

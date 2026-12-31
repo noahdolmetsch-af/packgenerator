@@ -74,7 +74,7 @@
 
     <div class="opts">
       {#if !e.live && !e.loop}<button type="button" class="opt" onclick={() => setRate(nextRate(pl.rate))} aria-label={t('Speed {r}. Tap for the next speed.', { r: rateText(pl.rate) })} data-explain={t('Speed: one tap goes to the next')} data-podcast-rate><Gauge size={16} aria-hidden="true" /><span class="num">{rateText(pl.rate)}</span></button>{/if}
-      {#if !e.live && !e.loop}<button type="button" class="opt" onclick={() => addBookmark(e, pl.t)} aria-label={t('Bookmark at {time}', { time: clock(pl.t) })} data-explain={t('Keeps this place as a bookmark')} data-podcast-bookmark><BookmarkPlus size={16} aria-hidden="true" /><span>{t('Bookmark')}</span></button>{/if}
+      {#if !e.live && !e.loop}<button type="button" class="opt ic" onclick={() => addBookmark(e, pl.t)} aria-label={t('Bookmark at {time}', { time: clock(pl.t) })} data-explain={t('Keeps this place as a bookmark')} data-podcast-bookmark><BookmarkPlus size={16} aria-hidden="true" /><span>{t('Bookmark')}</span></button>{/if}
       <label class="opt sleep" data-explain={t('The sound stops by itself')}>
         <Moon size={16} aria-hidden="true" />
         <span class="sr">{t('Sleep timer')}</span>
@@ -85,10 +85,10 @@
           {#if !e.live && !e.loop}<option value={String(END_OF_EPISODE)}>{e.book ? t('End of the chapter') : t('End of the episode')}</option>{/if}
         </select>
       </label>
-      {#if e.link && e.live}<a class="opt" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the website of the station')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Website')}</span></a>
-      {:else if e.link && e.loop}<a class="opt" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the recording in the Internet Archive (free, CC0)')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Source|sound')}</span></a>
-      {:else if e.link && e.book}<a class="opt" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the page of the book in the Internet Archive')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Book page')}</span></a>
-      {:else if e.link}<a class="opt" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the episode in your podcast app')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Podcast app')}</span></a>{/if}
+      {#if e.link && e.live}<a class="opt ic" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the website of the station')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Website')}</span></a>
+      {:else if e.link && e.loop}<a class="opt ic" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the recording in the Internet Archive (free, CC0)')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Source|sound')}</span></a>
+      {:else if e.link && e.book}<a class="opt ic" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the page of the book in the Internet Archive')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Book page')}</span></a>
+      {:else if e.link}<a class="opt ic" href={e.link} target="_blank" rel="noopener noreferrer" data-explain={t('Opens the episode in your podcast app')}><ExternalLink size={16} aria-hidden="true" /><span>{t('Podcast app')}</span></a>{/if}
     </div>
 
     {#if sleepNote}<p class="note" data-podcast-sleepnote>{sleepNote}</p>{/if}
@@ -133,6 +133,14 @@
   .opts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
   .opt { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: var(--fs-small); text-decoration: none; cursor: pointer; }
   .opt select { border: 0; background: transparent; color: inherit; font: inherit; max-width: 11em; cursor: pointer; }
+  /* phone (impeccable 29.12.2026 F6): speed, bookmark, sleep timer and the link in ONE line (the words of the bookmark and the link stay for screen readers) */
+  @media (max-width: 719px) {
+    .opts { flex-wrap: nowrap; gap: var(--sp-1); }
+    .opt { flex: none; padding: 0 10px; }
+    .opt.ic { position: relative; width: var(--tap-sq); justify-content: center; padding: 0; }
+    .opt.ic > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .opt select { max-width: 8.5em; }
+  }
   .note { margin: 0; text-align: center; font-size: var(--fs-small); color: var(--ink-2); }
   .nx { display: flex; align-items: center; gap: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
 </style>

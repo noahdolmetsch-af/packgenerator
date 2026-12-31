@@ -20,6 +20,7 @@
   import { fromItem } from './queue.js';
   import { keepOffline, dropOffline, restoreOffline, canKeep } from './offline.js';
   import { offerDone } from '../ui/rename.svelte.js';
+  import './rows.css';
 
   let { e, mark = undefined, today, onmark, fav = false, onfav = undefined, kept = false, onshow = undefined } = $props();
   let saving = $state(-1); // -1: not saving; else the share 0…1
@@ -52,7 +53,7 @@
   const inNext = $derived(!!nextQ && qs.list.some((x) => x.qid === nextQ.qid));
 </script>
 
-<li class="srow ep" class:on data-episode={e.id} data-on={on ? '' : undefined}>
+<li class="srow ep hrow" class:on data-episode={e.id} data-on={on ? '' : undefined}>
   <span class="sib info" aria-hidden="true"><Headphones size={20} /></span>
   <span class="sm">
     <b>{e.title}</b>
@@ -62,9 +63,9 @@
   </span>
   <span class="rowacts">
     {#if e.audio}
-      <Btn kind="hi" icon={playing ? Pause : Play} {label} explain={t('Plays the episode here; it goes on in the background')} onclick={() => play(e)} data-episode-play />
+      <Btn kind="hi" class="rnd" icon={playing ? Pause : Play} {label} explain={t('Plays the episode here; it goes on in the background')} onclick={() => play(e)} data-episode-play />
     {:else}
-      <Btn kind="hi" icon={ExternalLink} label={t('Listen')} explain={t('Opens the episode in your podcast app')} href={e.link} target="_blank" rel="noopener noreferrer" />
+      <Btn kind="hi" class="rnd" icon={ExternalLink} label={t('Listen')} explain={t('Opens the episode in your podcast app')} href={e.link} target="_blank" rel="noopener noreferrer" />
     {/if}
     {#if onfav}
       <button type="button" class="favstar" class:is={fav} onclick={() => onfav(e, !fav)} aria-pressed={fav} aria-label={fav ? t('Favourite show: «{what}». Tap to remove.', { what: e.show }) : t('Make «{what}» a favourite', { what: e.show })} data-explain={fav ? t('Favourite show. Tap to remove.') : t('Favourite: keeps this show and its new episodes')} data-episode-fav><Star size={20} fill={fav ? 'currentColor' : 'none'} aria-hidden="true" /></button>

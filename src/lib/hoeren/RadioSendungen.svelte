@@ -39,7 +39,7 @@
         <li>
           <button type="button" class="srow go" onclick={() => onshow({ id: s.id, name: s.name })} data-sendung-open={s.id}>
             <span class="sib info" aria-hidden="true"><Mic size={20} /></span>
-            <span class="sm"><b>{s.name}</b><small>{t('Show of {from}', { from: fromOf(s.from).name })}</small></span>
+            <span class="sm"><b>{s.name}</b></span>
             <ChevronRight size={16} aria-hidden="true" />
           </button>
         </li>

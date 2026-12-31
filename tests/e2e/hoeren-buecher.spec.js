@@ -28,6 +28,8 @@ const SHORT = silence(2);
 const LONG = silence(60);
 const doc = (id, title, creator, runtime = '2:10:00') => ({ identifier: id, title, creator, runtime });
 const SHELF_DE = [doc('erfundene_bergfahrt_librivox', 'Die erfundene Bergfahrt', 'Erna Beispiel'), doc('erfundenes_tagebuch_librivox', 'Ein erfundenes Tagebuch', 'Otto Muster', '45:00')];
+// the shelves by kind show other books than the list below them: what stands on a shelf is not repeated in the list (impeccable 29.12.2026)
+const SHELF_KIND = [doc('erfundene_felsroute_librivox', 'Die erfundene Felsroute', 'Erna Beispiel'), doc('erfundene_hafenstadt_librivox', 'Die erfundene Hafenstadt', 'Otto Muster', '45:00')];
 const SHELF_EN = [doc('invented_voyage_librivox', 'An Invented Voyage', 'Jane Example')];
 const FOUND = [doc('erfundene_reise_um_die_welt_librivox', 'Erfundene Reise um die Welt', 'Jules Beispiel', '7:20:52')];
 const KRIMI = [doc('erfundener_krimi_librivox', 'Der erfundene Fall', 'Agatha Beispiel', '3:05:00')];
@@ -57,9 +59,13 @@ const keptChapter = (page, id) =>
   );
 
 test.describe('Hoeren Hoerbuecher', () => {
+  let kindDocs = SHELF_KIND; // the shelf «Abenteuer» (and the kind part of a tour shelf)
+  let tourDocs = []; // the books of a tour shelf (only the test with a tour in two days has some)
   let page;
   let context;
   test.beforeEach(async ({ browser }, info) => {
+    tourDocs = [];
+    kindDocs = SHELF_KIND;
     context = await browser.newContext({ viewport: { width: 1440, height: 800 }, timezoneId: 'Europe/Zurich', serviceWorkers: 'block', baseURL: info.project.use.baseURL, permissions: [] });
     page = await context.newPage();
     await start(page, context, info, { lang: 'de' });
@@ -73,13 +79,28 @@ test.describe('Hoeren Hoerbuecher', () => {
       if (/language:eng/.test(q)) return route.fulfill({ headers: cors, json: { response: { numFound: 1, docs: SHELF_EN } } });
       // the list without a kind has two pages (24 rows each in the app; here 3 books in all)
       const list = !/subject:/.test(q);
-      const docs = list && u.searchParams.get('page') === '2' ? PAGE2 : SHELF_DE;
+      const kind = /abenteuer OR adventure/.test(q);
+      const docs = list && u.searchParams.get('page') === '2' ? PAGE2 : list ? SHELF_DE : kind ? kindDocs : tourDocs;
       return route.fulfill({ headers: cors, json: { response: { numFound: list ? 30 : docs.length, docs } } });
     });
     await context.route(/archive\.org\/metadata\//, (route) => route.fulfill({ headers: cors, json: files(decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop())) }));
     // the first chapter is short (it ends by itself), the others are long; every chapter of the short story is short
     await context.route(/archive\.org\/download\//, (route) => route.fulfill({ status: 200, contentType: 'audio/wav', headers: cors, body: /_01_64kb|kurzgeschichte/.test(route.request().url()) ? SHORT : LONG }));
-    await settle(page);
+    // no tour of the fixture: its shelf takes the books of the kind first, and nothing stands twice (impeccable 29.12.2026)
+    await page.evaluate(
+      () =>
+        new Promise((ok, no) => {
+          const r = indexedDB.open('pack-generator');
+          r.onerror = () => no(r.error);
+          r.onsuccess = () => {
+            const tx = r.result.transaction('trips', 'readwrite');
+            tx.objectStore('trips').clear();
+            tx.oncomplete = () => (r.result.close(), ok(true));
+            tx.onerror = () => no(tx.error);
+          };
+        }),
+    );
+    await settle(page, { sameTrips: false });
   });
   test.afterEach(async () => {
     await context.close();
@@ -163,8 +184,8 @@ test.describe('Hoeren Hoerbuecher', () => {
     await page.locator('[data-books-reset]').click();
     await expect(all.locator('[data-book]')).toHaveCount(2);
     // a cover on a shelf opens the book's window first (text and chapters); «Anhören» plays it
-    await page.locator('[data-books-shelf="abenteuer"] [data-shelf-book="erfundene_bergfahrt_librivox"] button').click();
-    const info = page.locator('[data-book-info="erfundene_bergfahrt_librivox"]');
+    await page.locator('[data-books-shelf="abenteuer"] [data-shelf-book="erfundene_felsroute_librivox"] button').click();
+    const info = page.locator('[data-book-info="erfundene_felsroute_librivox"]');
     await expect(info).toBeVisible();
     await expect(info.locator('[data-book-about]')).toContainText('Gelesen von Erna Beispiel');
     await expect(info.locator('[data-book-info-list] [data-chapter]')).toHaveCount(3);
@@ -175,8 +196,8 @@ test.describe('Hoeren Hoerbuecher', () => {
     await expect(info.locator('[data-book-info-star]')).toHaveAttribute('aria-pressed', 'true');
     await info.locator('.vd-x').click();
     await expect(info).toHaveCount(0);
-    await expect(page.locator('[data-books-regal] [data-book="erfundene_bergfahrt_librivox"]')).toBeVisible();
-    await expect(page.locator('[data-books-shelf="abenteuer"] [data-shelf-book="erfundene_bergfahrt_librivox"]')).toHaveAttribute('data-on', '');
+    await expect(page.locator('[data-books-regal] [data-book="erfundene_felsroute_librivox"]')).toBeVisible();
+    await expect(page.locator('[data-books-shelf="abenteuer"] [data-shelf-book="erfundene_felsroute_librivox"]')).toHaveAttribute('data-on', '');
   });
 
   test('Letztes Kapitel zu Ende: Buch still unter Gehoert, Jahreszeile, Daumen, zurueck zu Will ich', async () => {
@@ -220,7 +241,7 @@ test.describe('Hoeren Hoerbuecher', () => {
     await phoneCtx.route(/itunes\.apple\.com\/(search|lookup)/, (route) => route.fulfill({ headers: cors, json: { resultCount: 0, results: [] } }));
     await phoneCtx.route(/archive\.org\/advancedsearch\.php/, (route) => {
       const q = new URL(route.request().url()).searchParams.get('q') ?? '';
-      const docs = /language:eng/.test(q) ? SHELF_EN : SHELF_DE;
+      const docs = /language:eng/.test(q) ? (/subject:/.test(q) ? [] : SHELF_EN) : /subject:/.test(q) ? [] : SHELF_DE; // nothing is on a shelf and in the list
       return route.fulfill({ headers: cors, json: { response: { numFound: docs.length, docs } } });
     });
     await p.goto('./#/hoeren?tab=buecher');
@@ -262,6 +283,8 @@ test.describe('Hoeren Hoerbuecher', () => {
           };
         }),
     );
+    tourDocs = SHELF_DE;
+    kindDocs = [];
     await page.goto('./#/hoeren?tab=buecher');
     const shelf = page.locator('[data-books-tour]');
     await expect(shelf).toContainText('Passt zu deiner Tour am');

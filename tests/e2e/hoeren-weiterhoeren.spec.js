@@ -59,7 +59,7 @@ test.describe('Hoeren Weiterhoeren nach Update', () => {
       const results = u.get('entity') === 'podcastEpisode' && u.get('term') === 'Radtraining' ? [ep(9001, 'Klangfolge Eins')] : [];
       return route.fulfill({ headers: cors, json: { resultCount: results.length, results } });
     });
-    await context.route(/archive\.org\/advancedsearch\.php/, (route) => route.fulfill({ headers: cors, json: { response: { numFound: 1, docs: [doc] } } }));
+    await context.route(/archive\.org\/advancedsearch\.php/, (route) => route.fulfill({ headers: cors, json: { response: { numFound: 1, docs: /subject:/.test(new URL(route.request().url()).searchParams.get('q') ?? '') ? [] : [doc] } } })); // no shelf: the book stands in the list (impeccable 29.12.2026: nothing twice)
     await context.route(/archive\.org\/metadata\//, (route) => route.fulfill({ headers: cors, json: files(decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop())) }));
     await context.route(/archive\.org\/download\//, sound);
     await context.route(/audio\.example\.test/, sound);

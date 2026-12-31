@@ -129,8 +129,6 @@
     </section>
   {/if}
 
-  <KlaengeCard />
-
   {#each KINDS as k (k)}
     {@const Icon = ICONS[k]}
     <Section title={t(KIND_NAMES[k])}>
@@ -173,6 +171,9 @@
       </ul>
     </Section>
   {/each}
+
+  <!-- impeccable 29.12.2026 F7 (Noah «4a»): the exercises first, the sounds for falling asleep under them -->
+  <KlaengeCard />
 
   <!-- Noah 21.12.2026: the guided meditations of the BewusstseinsSchule (Robin Kaiser), a link out; hidden with one tap, back under Meditation › More -->
   <BewusstseinsLinks ids={['meditationen', 'soul']} section={t('More guided meditations')} />

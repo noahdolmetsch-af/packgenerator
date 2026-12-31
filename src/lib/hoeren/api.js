@@ -117,16 +117,20 @@ async function searchShelf(shelf, fetcher, wait, limit = PER_SEARCH) {
  * The episodes for the topics: from the saved answers while they are fresh and complete, else asked again (per topic: a topic whose search
  * words did not change keeps its answer while fresh; the shows you chose are asked in one call). Returns { cache, stale } with `cache` = { at, byShow, byShelf } and stale true when
  * something could not be asked (offline, limit) and older answers are shown. Throws only when there is nothing to show at all.
- * opts: { force, now, fetcher, wait }.
+ * opts: { force, now, fetcher, wait, shelfIds, onPart }. «Topics one by one» (impeccable 29.12.2026 F1, Noah «1a»): `shelfIds` asks only these topics now (on the phone the two that
+ * are open; the others when they are opened; `[]`: none, only the shows), and `onPart(cache)` hears of each answer as it comes, so the page shows a topic as soon as its
+ * searches are done instead of waiting for all of them.
  */
-export async function episodesFor(st, { force = false, now = Date.now(), fetcher = fetch, wait = PAUSE_MS } = {}) {
+export async function episodesFor(st, { force = false, now = Date.now(), fetcher = fetch, wait = PAUSE_MS, shelfIds = null, onPart = null } = {}) {
   const old = (await db.meta.get(HOEREN_CACHE))?.value ?? null;
   const ids = allShows(st);
   // an answer saved before the player existed has no sound address: it is asked again once
   const noSound = (h) => !!h?.eps?.length && !h.eps.some((e) => 'audio' in e);
   const needShows = ids.length && (force || !cacheFresh({ at: old?.showsAt }, now) || !ids.every((id) => old?.byShow?.[id]) || ids.some((id) => noSound(old?.byShow?.[id])));
   const needShelf = (s) => s.terms.length && (force || old?.byShelf?.[s.id]?.sig !== sigOf(s) || !cacheFresh(old.byShelf[s.id], now) || noSound(old.byShelf[s.id]));
-  const todo = st.shelves.filter(needShelf);
+  const todoAll = st.shelves.filter(needShelf);
+  const todo = shelfIds ? todoAll.filter((s) => shelfIds.includes(s.id)) : todoAll;
+  const skipped = todo.length < todoAll.length;
   if (!needShows && !todo.length && old) return { cache: old, stale: false };
 
   let stale = false;
@@ -134,10 +138,12 @@ export async function episodesFor(st, { force = false, now = Date.now(), fetcher
   let showsAt = old?.showsAt ?? 0;
   const byShelf = {};
   for (const s of st.shelves) if (old?.byShelf?.[s.id]?.sig === sigOf(s)) byShelf[s.id] = old.byShelf[s.id];
+  const part = () => onPart?.({ at: old?.at ?? 0, showsAt, byShow, byShelf: { ...byShelf } });
   if (needShows) {
     try {
       byShow = { ...byShow, ...(await lookupShows(ids, fetcher)) };
       showsAt = now;
+      part();
     } catch {
       stale = true;
     }
@@ -146,6 +152,7 @@ export async function episodesFor(st, { force = false, now = Date.now(), fetcher
     try {
       if (i) await pause(wait);
       byShelf[s.id] = { sig: sigOf(s), at: now, eps: await searchShelf(s, fetcher, wait) };
+      part();
     } catch {
       stale = true; // the old answer of this topic (if any) stays
     }
@@ -155,7 +162,7 @@ export async function episodesFor(st, { force = false, now = Date.now(), fetcher
     throw new Error('no answer');
   }
   // `at` (read by the line on Today) moves only when everything was asked successfully, so a partial answer is asked again soon
-  const cache = { at: stale ? (old?.at ?? 0) : now, showsAt, byShow, byShelf };
+  const cache = { at: stale || skipped ? (old?.at ?? 0) : now, showsAt, byShow, byShelf };
   await db.meta.put({ key: HOEREN_CACHE, value: cache });
   return { cache, stale };
 }

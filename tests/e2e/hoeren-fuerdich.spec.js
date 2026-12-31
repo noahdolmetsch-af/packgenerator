@@ -16,12 +16,14 @@ const BY_KIND = [doc('erfundene_maerchenreise_librivox', 'Eine erfundene Märche
 const BY_PLACE = [doc('erfundenes_engadin_librivox', 'Erfundene Tage im Engadin', 'Lea Probe', '2:00:00')];
 const cors = { 'access-control-allow-origin': '*' };
 const asked = [];
+let shelfDocs = []; // the books the kind shelves (and the kind part of a tour) get: none, unless a test needs them
 
 test.describe('Hoeren Fuer dich und Ort der Tour', () => {
   let page;
   let context;
   test.beforeEach(async ({ browser }, info) => {
     asked.length = 0;
+    shelfDocs = [];
     context = await browser.newContext({ viewport: { width: 1440, height: 800 }, timezoneId: 'Europe/Zurich', serviceWorkers: 'block', baseURL: info.project.use.baseURL, permissions: [] });
     page = await context.newPage();
     await start(page, context, info, { lang: 'de' });
@@ -37,7 +39,9 @@ test.describe('Hoeren Fuer dich und Ort der Tour', () => {
             ? BY_PLACE
             : /subject:\(märchen/.test(q)
               ? BY_KIND
-              : SHELF;
+              : /subject:/.test(q)
+                ? shelfDocs // no shelf of a kind: the books stand in the list (impeccable 29.12.2026: nothing twice)
+                : SHELF;
       return route.fulfill({ headers: cors, json: { response: { numFound: docs.length, docs } } });
     });
     // the liked book: read by an invented voice, a fairy tale by its keywords
@@ -91,6 +95,7 @@ test.describe('Hoeren Fuer dich und Ort der Tour', () => {
   });
 
   test('Tour mit Ort: zuerst Buecher zum Ort, dann zur Art der Tour', async () => {
+    shelfDocs = SHELF;
     await page.evaluate(
       () =>
         new Promise((ok, no) => {

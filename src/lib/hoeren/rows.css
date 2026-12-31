@@ -1,0 +1,64 @@
+/*
+ * Hören on the phone (impeccable 29.12.2026 F3, Noah «3a»): a row of an episode, a station or a book keeps its play button in the row,
+ * a round one on the right, like on the computer, instead of a full-width green button under the text (a Radio row was 118 px, now about 64).
+ * Station: play, star, … in one line. Episode and book: the play button on top, star and … (or «Chapters» and star) under it.
+ * The label stays for screen readers (clipped, not hidden). The class `hrow` stands on the row, `rnd` on the play button, `sq` on a small icon button.
+ */
+@media (max-width: 719px) {
+  li.srow.hrow.hrow,
+  div.srow.hrow.hrow {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .hrow > .rowacts {
+    flex: none;
+    width: auto;
+    margin-left: auto;
+    display: grid;
+    grid-template-columns: repeat(2, var(--tap-sq));
+    gap: 4px 6px;
+    justify-items: center;
+  }
+  .hrow.st > .rowacts {
+    display: flex;
+    gap: 4px;
+  }
+  .hrow > .rowacts > .btn.rnd {
+    grid-column: 1 / -1;
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    height: var(--tap-sq);
+    padding: 0;
+    border-radius: 999px;
+  }
+  .hrow.st > .rowacts > .btn.rnd {
+    width: var(--tap-sq);
+  }
+  .hrow > .rowacts > .btn.sq {
+    flex: none;
+    width: var(--tap-sq);
+    min-width: 0;
+    height: var(--tap-sq);
+    padding: 0;
+    border-radius: 50%;
+  }
+  .hrow .btn.rnd .kl,
+  .hrow .btn.sq .kl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* the icon tile of an episode is only decoration: the text gets the room */
+  li.srow.hrow.ep > .sib {
+    display: none;
+  }
+  li.srow.hrow.ep .sm small.txt {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+}
