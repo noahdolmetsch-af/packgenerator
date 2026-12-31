@@ -12,7 +12,7 @@
   import RaceSheet from './RaceSheet.svelte';
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { db } from '../db.js';
-  import { WAYS, ASSUMPTIONS, ASSUME_GROUPS, OWN_KINDS, raceTime, goalNote } from './strategy.js';
+  import { WAYS, ASSUMPTIONS, ASSUME, ASSUME_GROUPS, OWN_KINDS, raceTime, goalNote } from './strategy.js';
   import { hm, localOf, msOf, newId, sameRace, seriesKey, countdown } from './race.js';
   import { raceHref } from './parts.js';
   import { t, tn, isDe, num } from '../i18n.svelte.js';
@@ -29,6 +29,15 @@
   const dayFmt = (ms) => new Date(ms).toLocaleDateString(isDe() ? 'de-CH' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'numeric' });
   const timeOf = (ms) => localOf(ms).slice(11, 16);
   const finishText = (r) => (r ? `${dayFmt(r.finish)} ${timeOf(r.finish)}` : '–');
+  // the comparison numbers for the speed on the flat: your light and loaded rides, the standard (tap = put in)
+  const paceChips = $derived(
+    [
+      ctx.fromRides?.light?.flatKmh != null ? { key: 'light', value: Number(ctx.fromRides.light.flatKmh), name: 'light, your rides' } : null,
+      ctx.fromRides?.loaded?.flatKmh != null ? { key: 'loaded', value: Number(ctx.fromRides.loaded.flatKmh), name: 'loaded, your rides' } : null,
+      { key: 'standard', value: ASSUME.flatKmh.def, name: 'standard' },
+    ].filter(Boolean),
+  );
+  const loadedFaster = $derived(ctx.fromRides?.light?.flatKmh != null && ctx.fromRides?.loaded?.flatKmh != null && Number(ctx.fromRides.loaded.flatKmh) > Number(ctx.fromRides.light.flatKmh));
   const SRC = { yours: 'yours', goal: 'for your goal', loaded: 'your loaded rides', rides: 'your rides', standard: 'standard' };
 
   // start of the race (learning 17:22: start day and time are inputs; they set the Sundays and day 1)
@@ -270,6 +279,17 @@
             {/if}
             <span class="rc-note">{unitOf(a.unit)}</span>
             {#if cur.src === 'yours'}<button type="button" class="rc-icon" aria-label={t('Back to the suggestion for {name}', { name: t(a.name) })} onclick={() => resetAssume(a.key)}><RotateCcw size={16} aria-hidden="true" /></button>{/if}
+            {#if a.key === 'flatKmh' && paceChips.length}
+              <!-- La-Gloria-Klicktest (Noah «2c» 31.12.2026): your comparison numbers under the speed, one tap puts one in -->
+              <div class="pace-chips" data-pace-chips>
+                <div class="rc-chips">
+                  {#each paceChips as c (c.key)}
+                    <button type="button" class="rc-chip" aria-pressed={Number(cur.value) === c.value} onclick={() => setAssume('flatKmh', c.value)} data-pace-chip={c.key}>{c.value} · {t(c.name)}</button>
+                  {/each}
+                </div>
+                {#if loadedFaster}<small class="rc-note">{t('Loaded faster than light: few or special rides, take it with care.')}</small>{/if}
+              </div>
+            {/if}
           </li>
         {/each}
       </ul>
@@ -335,6 +355,16 @@
 {/if}
 
 <style>
+  .rc-row:has(.pace-chips) {
+    flex-wrap: wrap;
+  }
+  .pace-chips {
+    display: flex;
+    flex: 1 0 100%;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 6px;
+  }
   .rc-h3 {
     margin: 8px 0 0;
     font: 700 var(--fs-body) var(--font-body);

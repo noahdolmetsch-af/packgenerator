@@ -31,6 +31,8 @@
   import { hasBike, domainOf, domainName } from '../domains.js';
   import { layerSuggest, openRows } from '../layers.js';
   import { openTrip } from '../nav.js';
+  import { RACES_KEY, racesOf, isRaceTrip } from '../race/race.js';
+  import SumKeeper from '../race/SumKeeper.svelte';
   import { phone } from '../media.svelte.js';
   import { localDay } from '../localday.js';
   import { tabsOf, stepsOf, stepCount, tabStatus, tripDates, tabHref } from '../tabs.js';
@@ -124,7 +126,14 @@
   $effect(() => () => clearTimeout(savedTimer));
   // v0.47.1 (Noah a): the duration: hours for a one-day ride, days for a longer trip.
   const tripDays = $derived(Math.max(1, Number(trip.days) || 1));
+  // «Ziel: 2 Tage · Plan braucht 4» (La-Gloria-Klicktest, Noah «1b» 31.12.2026): a race says its goal and, next to it, the days its time plan needs
+  const racesQ = liveQuery(() => db.settings.get(RACES_KEY));
+  const races = $derived(racesOf($racesQ?.value));
+  const isRace = $derived(isRaceTrip(trip, races));
+  const planDays = $derived(isRace ? Number(races[trip.id]?.planDays) || 0 : 0);
+  const planNeeds = $derived(tab === 'plan' && planDays > 0 && planDays !== tripDays ? planDays : 0);
   const duration = $derived(tripDays === 1 ? (trip.hours ? t('{n} h', { n: num(trip.hours) }) : edit ? t('Set hours') : '') : tn(tripDays, '{n} day', '{n} days'));
+  const durationShown = $derived(planNeeds && duration ? t('Goal: {days}', { days: duration }) : duration);
   let factOpen = $state(null);
   const allBikes = $derived($bikesQ ?? []);
   // G7: «Schritt 2 von 4» in the bar at the bottom
@@ -165,13 +174,15 @@
     <p class="meta">
       {#if edit}
         <button type="button" class="fact" aria-label={t('Date: {value}. Change', { value: tripDates(trip) })} onclick={() => (factOpen = 'date')}><CalendarDays size={16} aria-hidden="true" />{tripDates(trip)}</button>
-        <button type="button" class="fact" data-fact="duration" aria-label={t('Duration: {value}. Change', { value: duration })} onclick={() => (factOpen = 'duration')}><Clock3 size={16} aria-hidden="true" />{duration}</button>
+        <button type="button" class="fact" data-fact="duration" aria-label={t('Duration: {value}. Change', { value: duration })} onclick={() => (factOpen = 'duration')}><Clock3 size={16} aria-hidden="true" />{durationShown}</button>
+        {#if planNeeds}<a class="fact planneed" href="#/race/{encodeURIComponent(trip.id)}/strategy" data-fact="plan-days">{t('Plan needs {n}', { n: planNeeds })}</a>{/if}
         {#if byBike}<button type="button" class="fact" aria-label={t('Bike: {value}. Change', { value: bike?.name ?? trip.bike ?? t('No bike') })} onclick={() => (factOpen = 'bike')}><Bike size={16} aria-hidden="true" />{bike?.name ?? trip.bike ?? t('No bike')}</button>{:else}<span><Backpack size={16} aria-hidden="true" />{t(domainName(domainOf(trip)))}</span>{/if}
         {#if byBike}<button type="button" class="fact" aria-label={t('Weather: {value}. Change', { value: wx || t('No weather set') })} onclick={() => (factOpen = 'weather')}><CloudSun size={16} aria-hidden="true" />{wx || t('No weather set')}</button>{:else if wx}<span><CloudSun size={16} aria-hidden="true" />{wx}</span>{/if}
         {#if stats && stats.count}<span class="num"><ShoppingBag size={16} aria-hidden="true" /><b>{weight ? kg(weight) : '–'}</b>{#if stats.packMissing && weighHint}<i class="badge">{t('{n} not weighed', { n: stats.packMissing })}</i>{/if}</span>{/if}
       {:else}
       <span><CalendarDays size={16} aria-hidden="true" />{tripDates(trip)}</span>
-      {#if duration}<span data-fact="duration"><Clock3 size={16} aria-hidden="true" />{duration}</span>{/if}
+      {#if duration}<span data-fact="duration"><Clock3 size={16} aria-hidden="true" />{durationShown}</span>{/if}
+      {#if planNeeds}<a class="fact planneed" href="#/race/{encodeURIComponent(trip.id)}/strategy" data-fact="plan-days">{t('Plan needs {n}', { n: planNeeds })}</a>{/if}
       {#if byBike}<span><Bike size={16} aria-hidden="true" />{bike?.name ?? trip.bike ?? t('No bike')}</span>{:else}<span><Backpack size={16} aria-hidden="true" />{t(domainName(domainOf(trip)))}</span>{/if}
       {#if stats && stats.count}<span class="num"><ShoppingBag size={16} aria-hidden="true" /><b>{weight ? kg(weight) : '–'}</b>{#if stats.packMissing && weighHint}<i class="badge">{t('{n} not weighed', { n: stats.packMissing })}</i>{/if}</span>{/if}
       {#if wx}<span><CloudSun size={16} aria-hidden="true" />{wx}</span>{/if}
@@ -180,6 +191,7 @@
       {#if trip.route?.komoot}<span class="kmw"><KomootSign {trip} /></span>{/if}
       <span class="saved" class:on={saved} role="status">{#if shown}<Check size={14} aria-hidden="true" />{t('Saved')}{/if}</span>
     </p>
+    {#if isRace && tab === 'plan'}<SumKeeper id={trip.id} />{/if}
   </div>
   <!-- L7: no button (the debrief before the last day): no empty bar at the bottom of a phone.
        v0.67.0 (kit): the one main button sits in the MainBar of the kit (bottom of a phone). -->
@@ -379,6 +391,13 @@
     .meta .fact:hover {
       background: var(--paper-2);
     }
+  }
+  .meta .fact.planneed {
+    border-color: transparent;
+    background: var(--warn-soft);
+    color: var(--warn);
+    font-weight: 600;
+    text-decoration: none;
   }
   .meta .fact:focus-visible {
     outline: 2px solid var(--focus);
