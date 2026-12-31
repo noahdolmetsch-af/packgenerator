@@ -11,7 +11,8 @@
 import { isKnown, keyOf, rangeOf } from './atlas.js';
 import { statusOf, lineOf, diffDays } from './atlas-view.js';
 import { raceTrips, addDay } from './race.js';
-import { stepsOf, dueOf, summary } from './countdown-lib.js';
+import { stepsOf, dueOf, summary, sinceOf } from './countdown-lib.js';
+import { localDay } from '../localday.js';
 import { travelOf } from './travel-lib.js';
 import { biggestGaps } from './files.js';
 
@@ -45,7 +46,7 @@ export function prepOf(trip, stored = {}, today = '', t = (x) => x, osm = []) {
     packed: entries.filter((e) => e.packed).length,
     total: entries.length,
     steps,
-    sum: summary(steps, trip.startDate ?? '', today),
+    sum: summary(steps, trip.startDate ?? '', today, sinceOf(trip.createdAt, localDay)),
     travel: travelOf(stored, trip, today),
     supply: supplyOf(route?.km ? Math.round(route.km) : 0, [...(Array.isArray(stored.pois) ? stored.pois : []), ...osm], supplyLimit(stored)),
   };

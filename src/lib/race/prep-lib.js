@@ -29,6 +29,11 @@ export const PAPER_ROWS = [
 ];
 /** When a paper is due: your date, else the start minus its days before. */
 export const paperDue = (r, startDay) => r.due || (startDay && r.daysBefore != null ? addDay(startDay, -Number(r.daysBefore)) : '');
+/** A paper whose day lay before the race was put into the app counts «from today» (see countdown-lib.js `shiftedDue`). */
+export const paperDueSince = (r, startDay, since, today) => {
+  const d = paperDue(r, startDay);
+  return d && since && !r.due && d < since && d < today ? today : d;
+};
 
 /** «Sat 14:30» for a time in ms (loc: the locale of the app). */
 export function whenOf(ms, loc = 'de-CH') {

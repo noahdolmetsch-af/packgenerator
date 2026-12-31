@@ -11,7 +11,9 @@
   import { offerDone } from '../../ui/rename.svelte.js';
   import { BAD_WEATHER, nightRows, newId } from '../race.js';
   import { laundryPlan } from '../more.js';
-  import { showStd, keepStd, PAPER_ROWS, paperDue, whenOf } from '../prep-lib.js';
+  import { showStd, keepStd, PAPER_ROWS, paperDue, paperDueSince, whenOf } from '../prep-lib.js';
+  import { sinceOf } from '../countdown-lib.js';
+  import { localDay } from '../../localday.js';
   import { t, tn, num, locale } from '../../i18n.svelte.js';
 
   let { ctx } = $props();
@@ -27,6 +29,9 @@
     { key: 'least', name: 'At least|goal', hint: 'The least you still accept.', example: 'e.g. Ride to the second checkpoint' },
   ];
   const start = $derived(ctx.trip.startDate ?? '');
+  // entered late: a paper whose day lay before the race was put into the app counts «from today» (Noah «5a», La-Gloria-Klicktest 29.12.2026)
+  const since = $derived(sinceOf(ctx.trip.createdAt, localDay));
+  const today = localDay();
   const tr = (s) => t(s);
 
   // 40 · Paperwork
@@ -37,7 +42,7 @@
   const hotelNights = $derived(nightRows(ctx.race, ctx.plan).filter((n) => n.kind === 'hotel').length);
   const day = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : '');
   async function remind(r) {
-    const res = await addTodo(db, { text: r.text, due: paperDue(r, start) || null });
+    const res = await addTodo(db, { text: r.text, due: paperDueSince(r, start, since, today) || null });
     if (res) offerDone(t('Added to your to-dos.'), res.undo);
   }
 
@@ -72,7 +77,7 @@
   <EditList rows={papers} onchange={savePapers} label={t('What to do')} addLabel={t('Add')} placeholder={t('e.g. Book the train to the start')} name={t('Paperwork')} testid="papers" blank={{ done: false }}>
     {#snippet sub(r)}
       <small>
-        {paperDue(r, start) ? t('due {date}', { date: day(paperDue(r, start)) }) : t('no date')}
+        {paperDue(r, start) ? (paperDueSince(r, start, since, today) !== paperDue(r, start) && !r.done ? t('from today') : t('due {date}', { date: day(paperDue(r, start)) })) : t('no date')}
         {#if r.id === 'pp-hotels' && hotelNights}{' '}· {tn(hotelNights, '{n} night in a hotel in the plan', '{n} nights in a hotel in the plan')}{/if}
       </small>
     {/snippet}
