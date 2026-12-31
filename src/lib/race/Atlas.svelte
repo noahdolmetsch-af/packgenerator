@@ -16,7 +16,7 @@
   import { saveRace, putRace, racesQuery } from './store.js';
   import { experienceOf, rodeYears } from './experience-lib.js';
   import { raceHref } from './parts.js';
-  import { parseAtlas, isKnown, atlasOf, keyOf, yearsOf, MAX_FILE } from './atlas.js';
+  import { parseAtlas, isKnown, atlasOf, keyOf, yearsOf, MAX_FILE, withRoute } from './atlas.js';
   import { newFilter, mineOf, yearLine, matches } from './atlas-view.js';
   import { atlasQuery, loadAtlas, putAtlas, markRace } from './atlas-store.js';
   import { longDay } from './atlas-text.js';
@@ -60,7 +60,12 @@
   const today = localDay();
   const known = (r) => isKnown(r, trips);
   const tripOf = (r) => trips.find((x) => isKnown(r, [x]));
-  const rows = $derived(atlas?.rows ?? []);
+  // a race of the app with its own route shows the numbers of that route (Noah 31.12.2026); the file itself stays as it is
+  const routeOf = (r) => {
+    const trip = tripOf(r);
+    return trip ? ($racesQ ?? {})[trip.id]?.route ?? trip.route ?? null : null;
+  };
+  const rows = $derived((atlas?.rows ?? []).map((r) => withRoute(r, routeOf(r))));
   const mine = $derived(mineOf(rows, known));
   const ctx = $derived({ today, mine });
   const fresh = $derived(mine.filter((r) => (r.registered || r.fav) && !known(r)));
@@ -160,7 +165,7 @@
     {#if error}<p class="at-err" role="alert" data-race-atlas-error>{t(ERRORS[error] ?? ERRORS.unreadable)}</p>{/if}
 
     {#if view === 'list'}
-      <AtlasList {atlas} {filter} {ctx} {known} rode={(r) => rodeYears(expOf(r))} onfilter={(f) => (filter = f)} onmark={mark} onopen={(r) => (open = r)} />
+      <AtlasList atlas={{ ...atlas, rows }} {filter} {ctx} {known} rode={(r) => rodeYears(expOf(r))} onfilter={(f) => (filter = f)} onmark={mark} onopen={(r) => (open = r)} />
     {:else if view === 'year'}
       <AtlasYear rows={yearRows} total={rows.length} years={yearsOf(rows)} {year} own={ownKeys} {clashKeys} {wide} onopen={(r) => (open = r)} onmonth={(key) => ((filter = { ...filter, month: key }), (view = 'list'))} onlist={() => (view = 'list')} />
     {:else if view === 'line'}
