@@ -4,7 +4,7 @@
     import SeitenInhalt from './lib/ui/SeitenInhalt.svelte'; // «Wegweiser statt Katalog» PR 11
   import SearchHere from './lib/suche/SearchHere.svelte'; // «Suche am Ort» (Warteliste 1, V2)
   import { hereKind } from './lib/suche/ort.js';
-    import { warmUp, WARM_UP_MS } from './lib/nav/lazy.js';
+    import { warmUp, WARM_UP_MS, reloadForMissingPart } from './lib/nav/lazy.js';
   import { noteHashMove } from './lib/nav/herkunft.svelte.js';
   import { startCounting } from './lib/selten/zaehler.js'; // «Vereinfachen» 9: the last day a page was opened, only on this device
   import SkiTurn from './lib/ski/SkiTurn.svelte';
@@ -128,6 +128,7 @@ import { tripParam } from './lib/tripaddress.js';
   const onfail = (e, reset) => {
     failReset = reset;
     console.error(e);
+    reloadForMissingPart(e); // a part gone after a new version: the page loads fresh by itself (31.12.2026)
     recordError(e); // «Fehler-Melder»: noted on this device only (the page is the address now)
   };
   const failName = $derived.by(() => {
