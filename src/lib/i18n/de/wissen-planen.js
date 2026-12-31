@@ -61,8 +61,8 @@ export default {
     'Speicher die Notrufnummer des Landes vor der Abfahrt; im Tal ohne Empfang willst du sie nicht suchen.',
   'Sunday afternoon closes more shops than any pass. Check the long gaps first, then the grams per hour.':
     'Der Sonntagnachmittag schliesst mehr Läden als jeder Pass. Schau zuerst auf die langen Lücken, dann auf die Gramm pro Stunde.',
-  'Wind decides more than rain: start against the wind while your legs are fresh and let it push you home.':
-    'Wind entscheidet mehr als Regen: fahr frisch gegen den Wind los und lass dich von ihm heimschieben.',
+  'Wind decides more than rain: start against the wind while your legs are fresh. «Weather: good … bad» counts rain first, then thunder, storm, ice, wind, cold, heat and dark.':
+    'Wind entscheidet mehr als Regen: fahr frisch gegen den Wind los. «Wetter: gut … schlecht» zählt zuerst Regen, dann Gewitter, Sturm, Glätte, Wind, Kälte, Hitze und Dunkelheit.',
   'Eat before you are hungry: a bite every 30 to 45 minutes beats one big stop when the legs are already empty.':
     'Iss, bevor du Hunger hast: alle 30 bis 45 Minuten ein Bissen schlägt die grosse Pause, wenn die Beine schon leer sind.',
   'Stops as waypoints show on the bike computer even without signal; a fountain on the screen is worth more than one in the app.':

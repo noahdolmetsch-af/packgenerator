@@ -248,7 +248,7 @@
 
   {#if tab === 'jetzt'}
   {#if core}<KurzAntwort {story} {line} hints={hintKeys} {hm} />{/if}
-  <ZurTour trip={forTrip} fallback={$homeQ?.value ?? null} onplan={() => pick('planen')} />
+  <!-- Wetterseite kürzer (Noah «3a» 29.12.2026): the choice of the place stands right under the short answer, before the tour card, because it decides what both show -->
   <div class="card wx-place">
     <!-- Wetter-Seite klarer: the choice «Wohnort / Nächste Tour» shows only when there is a choice (two or more places) -->
     {#if $homeQ?.value && nextTrip}
@@ -273,6 +273,7 @@
     {/if}
     {#if !place}<p class="rc-note">{t('Set your home place, or search a place above.')}</p>{/if}
   </div>
+  <ZurTour trip={forTrip} fallback={$homeQ?.value ?? null} onplan={() => pick('planen')} />
   {/if}
 
   {#if tab !== 'jetzt'}
@@ -358,13 +359,14 @@
         {#each DURS as d (d)}<button type="button" class="wx-chip" aria-pressed={dur === d} onclick={() => (dur = d)} data-wx-dur={d}>{t('{n} h', { n: d })}</button>{/each}
       </div>
       {#if windows.best}
-        <p class="wx-bestline" data-wx-bestline>{t('Best: {day}, {from}–{to}', { day: wd(windows.best.date), from: hm(windows.best.start), to: hm(windows.best.end) })}{#if windows.best.line}{' '}· {degRange(windows.best.line.tmin, windows.best.line.tmax, num)}{/if}</p>
+        <p class="wx-bestline" data-wx-bestline>{t('Best: {day}, {from}–{to}', { day: wd(windows.best.date), from: hm(windows.best.start), to: hm(windows.best.end) })}{#if windows.best.line}{' '}· {degRange(windows.best.line.tmin, windows.best.line.tmax, num)}{/if} · {t(COST_WORD[costWord(windows.best.cost)])}</p>
         {#if darkAfter(core, windows.best.end)}<p class="wx-note" data-wx-best-dark><Moon size={16} aria-hidden="true" />{t('Back {n} min after sunset: lights on.', { n: num(darkAfter(core, windows.best.end)) })}</p>{/if}
         <div class="rc-acts"><button type="button" class="btn sm" onclick={copyWindow} data-wx-share><Copy size={16} aria-hidden="true" />{copied ? t('Copied') : t('Share this window (copy the text)')}</button></div>
-        <p class="rc-src" data-wx-share-text>{shareText}</p>
-        <ul class="wx-days">
-          {#each windows.days as d (d.date)}
-            <li class:best={d === windows.best} data-wx-day={costWord(d.cost)}>
+        <!-- Wetterseite kürzer (Noah «4a» 29.12.2026): the best window stands ONCE (the line above); the list below holds the other days, and the text to copy is no longer printed a second time -->
+        {#if windows.days.some((d) => d !== windows.best)}
+        <ul class="wx-days" aria-label={t('Other days|wx')}>
+          {#each windows.days.filter((d) => d !== windows.best) as d (d.date)}
+            <li data-wx-day={costWord(d.cost)}>
               <b>{wd(d.date)}</b>
               <span>{hm(d.start)}–{hm(d.end)}</span>
               <span class="wx-word w-{costWord(d.cost)}">{t(COST_WORD[costWord(d.cost)])}</span>
@@ -372,6 +374,7 @@
             </li>
           {/each}
         </ul>
+        {/if}
         <p class="rc-src">{t('From the forecast: rain counts most, then thunderstorms, storm and ice, then wind, cold, heat and the dark. A guide, not a promise.')}</p>
       {:else}
         <p class="rc-note">{t('No full window in the next days.')}</p>

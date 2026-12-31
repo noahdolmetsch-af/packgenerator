@@ -13,6 +13,7 @@ export default {
   'Fog comes in around {h} h': 'Nebel zieht gegen {h} Uhr auf',
   'clears around {h} h': 'löst sich gegen {h} Uhr auf',
   'Fog line through the day': 'Nebelgrenze im Tagesverlauf',
+  'Fog line tomorrow': 'Nebelgrenze morgen',
   'no fog line': 'keine Nebelgrenze',
   'At {h} m it is {d} °C warmer than at your place': 'Auf {h} m ist es {d} °C wärmer als bei dir',
   'At {h} m it is {d} °C colder than at your place': 'Auf {h} m ist es {d} °C kälter als bei dir',

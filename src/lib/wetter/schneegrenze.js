@@ -22,6 +22,15 @@ export const STEP_M = 100;
 /** At or below this temperature at the place (2 m) precipitation can still come as snow (08.11.2026). */
 export const SNOW_TEMP_C = 2;
 export const SLOTS = [6, 9, 12, 15, 18, 21];
+/** From this hour the tiles show tomorrow's early morning to afternoon (Noah «2a» 29.12.2026): the hours of today are past by then. */
+export const EVENING_FROM = 18;
+export const TOMORROW_SLOTS = [6, 9, 12, 15];
+/** The day the tiles show: { date, tomorrow, slots } at the place (offset in seconds). */
+export function slotDay(now = Date.now(), off = 0) {
+  const d = localDate(now, off);
+  if (localHour(now, off) < EVENING_FROM) return { date: d, tomorrow: false, slots: SLOTS };
+  return { date: localDate(atLocal(d, 12, off) + 24 * 36e5, off), tomorrow: true, slots: TOMORROW_SLOTS };
+}
 export const OWN_KEY = 'snowOwnM';
 export const HOME_KEY = 'snowHome';
 
@@ -56,10 +65,12 @@ export function lineRange(core, now = Date.now()) {
   return { min: Math.min(...ms), max: Math.max(...ms), own: ls.every((l) => l.own) };
 }
 
-/** The line at 6, 9, 12, 15, 18 and 21 h today → [{ hour, m }] (an hour without a value is left out). */
+/** The line at 6, 9, 12, 15, 18 and 21 h today (from 18 h: at 6, 9, 12 and 15 h tomorrow) → [{ hour, m }] (an hour without a value is left out). */
 export function lineSlots(core, now = Date.now()) {
-  return dayHours(core, now)
-    .filter((h) => SLOTS.includes(localHour(h.ms, core?.offset ?? 0)))
+  const off = core?.offset ?? 0;
+  const day = slotDay(now, off);
+  return hoursBetween(core, atLocal(day.date, 6, off), atLocal(day.date, 22, off))
+    .filter((h) => day.slots.includes(localHour(h.ms, off)))
     .map((h) => ({ hour: localHour(h.ms, core?.offset ?? 0), line: lineOf(h) }))
     .filter((s) => s.line)
     .map((s) => ({ hour: s.hour, m: s.line.m, own: s.line.own }));
