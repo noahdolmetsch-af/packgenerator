@@ -1,6 +1,6 @@
 # Sonntag und Feiertag auf der Tour: Hinweis und Reserve
 
-PR (Nummer folgt) · 31.12.2026 · Auftrag: Noah «6d» (Thread «Verpflegung entlang der Rennstrecke zeigen»; «fortfahren mit teil 4-6» am 31.12.2026)
+PR #2815 · 31.12.2026 · Auftrag: Noah «6d» (Thread «Verpflegung entlang der Rennstrecke zeigen»; «fortfahren mit teil 4-6» am 31.12.2026)
 
 ## Was ist neu
 - Liegt ein **Sonntag oder landesweiter Feiertag** in den Tagen der Tour, steht in der Karte **«Versorgung an der Strecke»** eine Zeile: «Sonntag 11. Okt.: Läden sind oft zu (Meist zu; offen an Bahnhöfen und Tankstellen). Kaufe vorher ein und nimm mehr zu essen und zu trinken mit.» Der Satz in Klammern kommt aus der **Länder-Info des Rennen-Bereichs** (Land des Startpunkts).
