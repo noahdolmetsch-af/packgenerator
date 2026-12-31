@@ -16,6 +16,8 @@ export const TIMEOUT_MS = 6000;
 export const MAX_BYTES = 1_500_000;
 // MeteoAlarm's Swiss feed holds every warning of every region: 2.1 MB on 31.12.2026 (31.12.2026: it was refused as too big)
 export const WEATHER_MAX_BYTES = 6_000_000;
+// the SLF bulletin is 2.1 MB once unpacked (135 regional bulletins, 31.12.2026): it was refused as «too_big», so the app never saw a level
+export const AVALANCHE_MAX_BYTES = 6_000_000;
 export const WEATHER_FEED = 'https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-switzerland';
 export const AVALANCHE_JSON = 'https://aws.slf.ch/api/bulletin/caaml/de/json';
 export const AVALANCHE_PAGE = 'https://www.slf.ch/de/lawinenbulletin-und-schneesituation/';
@@ -51,7 +53,7 @@ export function makeHandler({ doFetch = (...a) => fetch(...a), timeout = TIMEOUT
           let data = null;
           let unavailable = false;
           try {
-            data = JSON.parse(await get(AVALANCHE_JSON, 'application/json, */*;q=0.5'));
+            data = JSON.parse(await get(AVALANCHE_JSON, 'application/json, */*;q=0.5', AVALANCHE_MAX_BYTES));
           } catch (err) {
             // the page still gets the link; the log says why there is no level (not the bulletin's quiet days)
             console.error('news: avalanche bulletin not readable:', err?.code ?? err?.message ?? err);
