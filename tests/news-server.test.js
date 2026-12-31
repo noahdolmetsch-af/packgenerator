@@ -1,7 +1,7 @@
 // Paket Q #148: /api/news reads feeds, weather warnings and the avalanche level for the app.
 import { describe, it, expect } from 'vitest';
 import { parseFeed, parseWarnings, avalancheLevel, safeFeedUrl, decode } from '../api/_lib/news.js';
-import { makeHandler, WEATHER_FEED, WEATHER_ACCEPT, MAX_BYTES } from '../api/news.js';
+import { makeHandler, WEATHER_FEED, WEATHER_ACCEPT, MAX_BYTES, AVALANCHE_MAX_BYTES } from '../api/news.js';
 
 const RSS = `<?xml version="1.0"?><rss><channel><title>Testvelo &amp; Berg</title>
 <item><title><![CDATA[Neue Route im Jura]]></title><link>https://example.org/a</link><pubDate>Mon, 19 Oct 2026 08:00:00 GMT</pubDate></item>
@@ -78,6 +78,14 @@ describe('/api/news', () => {
   it('says so when the avalanche bulletin cannot be read', async () => {
     const h = makeHandler({ doFetch: async () => new Response('nope', { status: 403 }) });
     expect((await (await h(req('alerts=avalanche'))).json()).unavailable).toBe(true);
+  });
+  it('reads the avalanche level from a bulletin of 2 MB (31.12.2026: it was refused as too big, the level never showed)', async () => {
+    const big = JSON.stringify({ bulletins: [{ dangerRatings: [{ mainValue: 'considerable' }], customData: { pad: 'x'.repeat(MAX_BYTES + 500_000) } }] });
+    const h = makeHandler({ doFetch: async () => new Response(big) });
+    const b = await (await h(req('alerts=avalanche'))).json();
+    expect(b.level).toBe(3);
+    expect(b.unavailable).toBeUndefined();
+    expect(AVALANCHE_MAX_BYTES).toBeGreaterThan(MAX_BYTES);
   });
   it('gives the avalanche page even when the bulletin cannot be read', async () => {
     const h = makeHandler({ doFetch: async () => new Response('nope', { status: 403 }) });
