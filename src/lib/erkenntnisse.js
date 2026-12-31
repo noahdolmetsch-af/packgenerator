@@ -98,7 +98,7 @@ export function seriesOf({ rows = [], health = [], log = [], days = [], weather 
     return out;
   };
   const h = (k) => Object.fromEntries(health.filter((r) => r?.date).map((r) => [r.date, k === 'sleep' ? num(r.sleep?.asleepMin) != null ? round1(r.sleep.asleepMin / 60) : null : num(r[k])]).filter(([, v]) => v != null));
-  return {
+  const base = {
     sleepFelt: perDay(rows, 'erholung.schlaf'),
     battery: perDay(rows, 'erholung.akku'),
     mood: perDay(rows, 'spass.stimmung'),
@@ -127,6 +127,27 @@ export function seriesOf({ rows = [], health = [], log = [], days = [], weather 
     ...ownSeries(rows, own),
     ...actSeries(acts, days, new Set([...answered, ...health.filter((r) => r?.date).map((r) => r.date)])),
   };
+  return { ...base, ...comboSeries(base) };
+}
+
+/**
+ * «Mehrfaktor» (Noah «5c» 29.12.2026): a few combined causes that people really say together, each as one yes/no value per day. A day counts only when
+ * every part has a value (a missing part is not «no»). parts: { x, min } = the value is at least min, { x, max } = the value is under max.
+ * Kept short on purpose: every combination is one more chance to find something by luck, so only these two and a strict guard (look() with `guard`).
+ */
+export const COMBOS = {
+  'combo:rest': [{ x: 'sleepH', min: 7 }, { x: 'outdoor', min: 60 }],
+  'combo:hard': [{ x: 'strain', min: 4 }, { x: 'sleepH', max: 6 }],
+};
+const partOk = (p, v) => (p.min != null ? v >= p.min : v < p.max);
+/** { 'combo:…': { day: 1 | 0 } } from the series: 1 when all parts are true, 0 when one is not, nothing when one has no value. */
+export function comboSeries(series = {}) {
+  const out = {};
+  for (const [key, parts] of Object.entries(COMBOS)) {
+    const days = Object.keys(series[parts[0].x] ?? {}).filter((d) => parts.every((p) => num(series[p.x]?.[d]) != null));
+    out[key] = Object.fromEntries(days.map((d) => [d, parts.every((p) => partOk(p, series[p.x][d])) ? 1 : 0]));
+  }
+  return out;
 }
 
 /** The evening question «Wie streng war dein Tag?» (abfragen.js). */
@@ -322,7 +343,45 @@ export const PAIRS = [
   { id: 'recov-battery', x: 'recov', y: 'battery', lag: 0 },
   { id: 'recov-mood', x: 'recov', y: 'mood', lag: 0 },
   { id: 'recov-sleepfelt', x: 'recov', y: 'sleepFelt', lag: 0 },
+  // «Mehrfaktor mit Verzögerung» (Noah «5c» 29.12.2026): what shows only two or three days later, and two things together. Both are the places where
+  // chance finds the most, so every one of these has `guard` (look(): at least GUARD_DAYS days, a clear rho, the same direction in both halves of the
+  // period and, for two things together, better than each alone and than neither).
+  { id: 'km-recov2', x: 'km', y: 'recov', lag: 2, guard: true },
+  { id: 'km-recov3', x: 'km', y: 'recov', lag: 3, guard: true },
+  { id: 'azm-recov2', x: 'azm', y: 'recov', lag: 2, fixedCuts: AZM_CUTS, guard: true },
+  { id: 'azm-recov3', x: 'azm', y: 'recov', lag: 3, fixedCuts: AZM_CUTS, guard: true },
+  { id: 'strain-recov2', x: 'strain', y: 'recov', lag: 2, guard: true },
+  { id: 'strain-recov3', x: 'strain', y: 'recov', lag: 3, guard: true },
+  { id: 'rest-mood', x: 'combo:rest', y: 'mood', lag: 0, guard: true, parts: COMBOS['combo:rest'] },
+  { id: 'rest-battery', x: 'combo:rest', y: 'battery', lag: 0, guard: true, parts: COMBOS['combo:rest'] },
+  { id: 'rest-recov', x: 'combo:rest', y: 'recov', lag: 1, guard: true, parts: COMBOS['combo:rest'] },
+  { id: 'hard-recov', x: 'combo:hard', y: 'recov', lag: 1, guard: true, parts: COMBOS['combo:hard'] },
+  { id: 'hard-battery', x: 'combo:hard', y: 'battery', lag: 1, guard: true, parts: COMBOS['combo:hard'] },
 ];
+
+/** The guard of a pair with `guard` (Noah «5c» 29.12.2026): enough days, a clear rho, the same direction in both halves, and for two parts better than each alone. */
+export const GUARD_DAYS = 30;
+export const GUARD_RHO = 0.4;
+export const GUARD_HALF = 0.15;
+export const GUARD_GROUP = 3;
+function guardOk(pair, xs, ys, flags, rho) {
+  if (xs.length < GUARD_DAYS || Math.abs(rho) < GUARD_RHO) return false;
+  const sign = Math.sign(rho);
+  const h = xs.length >> 1;
+  for (const [a, b] of [[0, h], [h, xs.length]]) {
+    const r = spearman(xs.slice(a, b), ys.slice(a, b));
+    if (r == null || Math.sign(r) !== sign || Math.abs(r) < GUARD_HALF) return false;
+  }
+  if (pair.parts?.length === 2) {
+    const group = (f) => ys.filter((_, i) => f(flags[i]));
+    const both = group((f) => f[0] && f[1]);
+    const others = [(f) => f[0] && !f[1], (f) => !f[0] && f[1], (f) => !f[0] && !f[1]].map(group);
+    if (both.length < GUARD_GROUP || others.some((g) => g.length < GUARD_GROUP)) return false;
+    const m = mean(both);
+    return others.every((g) => (sign > 0 ? m > mean(g) : m < mean(g)));
+  }
+  return true;
+}
 
 /**
  * How sure an insight is, the same three words as «Form im Vergleich» (flow/form/Sicherheit.svelte):
@@ -396,12 +455,14 @@ export function look(pair, series, days, { minDays = MIN_DAYS, minRho = MIN_RHO 
   const Y = series[pair.y] ?? {};
   const xs = [];
   const ys = [];
+  const flags = []; // per paired day: which part of a combination is true (only for pairs with `parts`)
   for (const d of days) {
     const x = X[d];
     const y = Y[pair.lag ? addDays(d, pair.lag) : d];
     if (x == null || y == null) continue;
     xs.push(x);
     ys.push(y);
+    if (pair.parts) flags.push(pair.parts.map((p) => partOk(p, series[p.x]?.[d])));
   }
   const n = xs.length;
   const base = { ...pair, n, rho: null, ready: n >= minDays, shown: false, clear: false, cut: null, hi: null, lo: null, hiVals: [], loVals: [] };
@@ -426,7 +487,8 @@ export function look(pair, series, days, { minDays = MIN_DAYS, minRho = MIN_RHO 
   const hi = hiY.length ? { mean: round1(mean(hiY)), n: hiY.length } : null;
   const lo = loY.length ? { mean: round1(mean(loY)), n: loY.length } : null;
   const side = pair.minSide ?? 1;
-  const shown = Math.abs(rho) >= (pair.minRho ?? minRho) && !!hi && !!lo && hi.n >= side && lo.n >= side && hi.mean !== lo.mean;
+  let shown = Math.abs(rho) >= (pair.minRho ?? minRho) && !!hi && !!lo && hi.n >= side && lo.n >= side && hi.mean !== lo.mean;
+  if (shown && pair.guard) shown = guardOk(pair, xs, ys, flags, rho);
   // hiVals / loVals: the values of y on the days above / not above the cut, for the little picture
   return { ...base, rho: Math.round(rho * 100) / 100, shown, clear: Math.abs(rho) >= CLEAR_RHO, cut: round1(cut), hi, lo, hiVals: hiY.map(round1), loVals: loY.map(round1) };
 }
@@ -456,7 +518,7 @@ export function rhrHigh(health = [], today) {
 /** Higher is better for these (the resting pulse is better lower). */
 export const BETTER_UP = new Set(['battery', 'mood', 'sat', 'sleepH', 'sleepFelt', 'hrv', 'recov']);
 /** What a person can do today: sleep, bike, meditation, steps, active zone minutes and every activity of Aktiv (weather, appointments and the body's own values are not levers). */
-export const isLever = (key) => ['sleepH', 'km', 'med', 'steps', 'azm', 'outdoor'].includes(key) || String(key).startsWith('act:');
+export const isLever = (key) => ['sleepH', 'km', 'med', 'steps', 'azm', 'outdoor', 'combo:rest'].includes(key) || String(key).startsWith('act:');
 /** Is the group «more of x» the better one for y? */
 export const goodWay = (row) => (row.y === 'rhr' ? row.hi.mean < row.lo.mean : BETTER_UP.has(row.y) && row.hi.mean > row.lo.mean);
 
@@ -492,7 +554,7 @@ export function soonOf(all = [], series = {}, today, days = WINDOW_DAYS) {
   const span = lastDays(today, days);
   let first = null;
   for (const w of soon) {
-    const r = look({ id: w.id, x: w.x, y: w.y, lag: w.lag }, series, span, { minDays: EARLY_DAYS, minRho: EARLY_RHO });
+    const r = look({ id: w.id, x: w.x, y: w.y, lag: w.lag, guard: w.guard, parts: w.parts }, series, span, { minDays: EARLY_DAYS, minRho: EARLY_RHO });
     if (r.shown && (!first || Math.abs(r.rho) > Math.abs(first.rho))) first = r;
   }
   return { waiting, soon, first };
