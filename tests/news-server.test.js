@@ -1,7 +1,7 @@
 // Paket Q #148: /api/news reads feeds, weather warnings and the avalanche level for the app.
 import { describe, it, expect } from 'vitest';
 import { parseFeed, parseWarnings, avalancheLevel, safeFeedUrl, decode } from '../api/_lib/news.js';
-import { makeHandler, WEATHER_FEED } from '../api/news.js';
+import { makeHandler, WEATHER_FEED, WEATHER_ACCEPT, MAX_BYTES } from '../api/news.js';
 
 const RSS = `<?xml version="1.0"?><rss><channel><title>Testvelo &amp; Berg</title>
 <item><title><![CDATA[Neue Route im Jura]]></title><link>https://example.org/a</link><pubDate>Mon, 19 Oct 2026 08:00:00 GMT</pubDate></item>
@@ -59,6 +59,25 @@ describe('/api/news', () => {
     const r = await h(req('alerts=weather'));
     expect(asked).toBe(WEATHER_FEED);
     expect((await r.json()).warnings.length).toBe(1);
+  });
+  it('asks MeteoAlarm with an open Accept list and takes its big feed (31.12.2026: 406 and too big)', async () => {
+    let accept = '';
+    const big = WARN.replace('</feed>', `<!--${'x'.repeat(MAX_BYTES + 500_000)}--></feed>`);
+    const h = makeHandler({ doFetch: async (u, o) => ((accept = o.headers.Accept), new Response(big)) });
+    const r = await h(req('alerts=weather'));
+    expect(r.status).toBe(200);
+    expect(accept).toBe(WEATHER_ACCEPT);
+    expect(WEATHER_ACCEPT).toBe('*/*');
+    expect((await r.json()).warnings.length).toBe(1);
+  });
+  it('still refuses a normal feed over 1.5 MB', async () => {
+    const h = makeHandler({ doFetch: async () => new Response('x'.repeat(MAX_BYTES + 10)) });
+    const r = await h(req('feed=' + encodeURIComponent('https://example.org/feed')));
+    expect((await r.json()).code).toBe('too_big');
+  });
+  it('says so when the avalanche bulletin cannot be read', async () => {
+    const h = makeHandler({ doFetch: async () => new Response('nope', { status: 403 }) });
+    expect((await (await h(req('alerts=avalanche'))).json()).unavailable).toBe(true);
   });
   it('gives the avalanche page even when the bulletin cannot be read', async () => {
     const h = makeHandler({ doFetch: async () => new Response('nope', { status: 403 }) });

@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createECDH, createDecipheriv, createPublicKey, hkdfSync, randomBytes, verify } from 'node:crypto';
 import { newVapidKeys, vapidOk, vapidHeader, encrypt, pad32 } from '../api/_lib/webpush.js';
 import { cleanList, split, weatherReasons, weatherMessage, devKey, nextAt, STALE_MS, dayGood, watchVerdict, watchNews, watchMessage, keepWatch, watchUrl, WATCH_EVERY_MS } from '../api/_lib/push.js';
-import { makeHandler, sameToken, VAPID_KEY, TICK_KEY, LAST_TICK, DEFAULT_SUBJECT, pushEnv } from '../api/push.js';
+import { makeHandler, withTimeout, FETCH_MS, sameToken, VAPID_KEY, TICK_KEY, LAST_TICK, DEFAULT_SUBJECT, pushEnv } from '../api/push.js';
 import { hash, KEYS } from '../api/_lib/oauth.js';
 
 const REDIS = 'https://redis.example.test';
@@ -239,6 +239,29 @@ describe('/api/push', () => {
     expect(w.sent[0].init.headers.Authorization).toMatch(/^vapid t=/);
     expect(decrypt(w.sent[0].init.body, ph)).toEqual({ title: 'Vorabend', body: 'Morgen: Testtour.', url: '#/pack', tag: 'eve:1' });
     expect(JSON.parse(w.store[devKey(TOKEN)]).items).toEqual([]);
+  });
+  it('gives up on a call to the outside that hangs, and on the tick leaves a phone for the next tick when the time is used up (cron-job.org Timeout 31.12.2026)', async () => {
+    // a fetch that never answers on its own: only the signal ends it
+    const hang = (url, init) => new Promise((_, no) => init.signal.addEventListener('abort', () => no(new Error('aborted'))));
+    const t0 = Date.now();
+    await expect(withTimeout(hang, 30)(REDIS, {})).rejects.toThrow('aborted');
+    expect(Date.now() - t0).toBeLessThan(2000);
+    expect(FETCH_MS).toBeLessThanOrEqual(10000);
+    // a signal that is already there is kept
+    const own = new AbortController().signal;
+    let seen;
+    await withTimeout(async (u, i) => ((seen = i.signal), new Response('')), 30)(REDIS, { signal: own });
+    expect(seen).toBe(own);
+    // the tick: with no time left it starts no phone, sends nothing, and the reminder stays
+    const w = world();
+    const ph = phone();
+    let now = T0;
+    const h = makeHandler({ env: env(), doFetch: w.doFetch, now: () => now, budgetMs: -1 });
+    await h(post({ a: 'save', token: TOKEN, sub: ph.sub, items: [{ key: 'eve:1', at: T0 + 60000, title: 'Vorabend', body: 'Morgen: Testtour.', url: '#/pack' }] }));
+    now = T0 + 61000;
+    expect(await (await h(get(`a=tick&key=${TICK}`))).json()).toMatchObject({ sent: 0, next: T0 + 60000 });
+    expect(w.sent).toHaveLength(0);
+    expect(JSON.parse(w.store[devKey(TOKEN)]).items).toHaveLength(1);
   });
   it('checks the weather on the tour morning and sends only when there is a reason', async () => {
     const forecast = { daily: { time: ['2026-10-21'], weather_code: [95], wind_gusts_10m_max: [40], temperature_2m_max: [24] } };
