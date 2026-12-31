@@ -17,6 +17,8 @@
   import { loadPois, readPois, fitsRoute, osmUrl, AROUND_M, MAX_POIS, MAX_ALL, GROUND_V, SUPPLY_V } from './pois.js';
   import { CHIPS, chipOf, subName, withShared, loadSupply, arrivalOf, openOnArrival } from '../orte/versorgung-karte.js';
   import { keyOf } from '../orte/strecke.js';
+  import { roadbookOf, raceOf, withRoadbook } from '../orte/versorgung-roadbook.js';
+  import { RACES_KEY } from '../race/race.js';
   import { FUEL_KEY } from '../fuel.js';
   import { paceOf, PACE_KEY } from '../pace.js';
   import { supplyGaps } from '../orte/versorgung-luecke.js';
@@ -55,6 +57,9 @@
   const starPlace = (p) => ({ id: String(p.id), name: p.name ?? '', kind: STAR_KIND[p.kind] ?? p.kind, sub: p.sub ?? '', lat: Number(p.lat), lon: Number(p.lon), phone: '' });
   const tierOf = (p) => starOf(starVal, { id: String(p.id) })?.tier ?? '';
   const sharedQ = $derived(trip?.id && !waterOff ? liveQuery(() => db.meta.get(keyOf(trip.id))) : null);
+  // the places of the road book that «Read road book» put into the race of this tour (Noah «a) ja» 31.12.2026)
+  const racesQ = liveQuery(() => db.settings.get(RACES_KEY));
+  const roadbook = $derived(waterOff || !trip?.id ? [] : roadbookOf(raceOf($racesQ?.value, trip.id)));
   const fuelQ = liveQuery(() => db.settings.get(FUEL_KEY));
   const paceQ = liveQuery(() => db.settings.get(PACE_KEY));
   const arrive = $derived(waterOff ? null : arrivalOf(trip, { setting: $fuelQ?.value ?? null, pace: paceOf($paceQ?.value ?? null) }));
@@ -81,7 +86,7 @@
   });
 
   const fits = $derived(fitsRoute(cache, trip));
-  const items = $derived(fits ? (waterOff ? cache.items.filter((p) => p.kind === 'shop' || p.kind === 'repair') : withShared(cache.items, $sharedQ?.data ?? [])) : null);
+  const items = $derived(fits ? (waterOff ? cache.items.filter((p) => p.kind === 'shop' || p.kind === 'repair') : withRoadbook(withShared(cache.items, $sharedQ?.data ?? []), roadbook)) : null);
   $effect(() => {
     const list = items;
     untrack(() => onitems?.(list));
@@ -213,17 +218,18 @@
             {@const arr = arrival(p)}
             <li class:rp-starred={!waterOff} onpointerenter={(e) => e.pointerType === 'mouse' && onpick?.(p, 'hover')}>
               {#if onpick}<button type="button" class="rp-ic rp-jump {p.kind}" onclick={() => onpick(p, 'tap')} aria-label={t('Show km {km} on the map and in the profile', { km: kmOf(p.km) })} data-rp-jump={p.id}><Icon size={16} aria-hidden="true" /></button>{/if}
-              <a class="rp-row" href={osmUrl(p.id)} target="_blank" rel="noopener noreferrer" data-kind={p.kind}>
+              <!-- a place from the road book has no page on openstreetmap.org: it is no link (Noah «a) ja» 31.12.2026) -->
+              <svelte:element this={p.rb === 'place' ? 'div' : 'a'} class="rp-row" href={p.rb === 'place' ? undefined : osmUrl(p.id)} target={p.rb === 'place' ? undefined : '_blank'} rel={p.rb === 'place' ? undefined : 'noopener noreferrer'} data-kind={p.kind} data-rp-rb={p.rb ?? undefined}>
                 {#if !onpick}<span class="rp-ic {p.kind}" aria-hidden="true"><Icon size={16} /></span>{/if}
                 <span class="rp-txt">
                   <span class="rp-main"><b class="num">km {kmOf(p.km)}</b>{' · '}{kindName(p)}{#if p.name}{' · '}<span class="rp-name">{p.name}</span>{/if}</span>
-                  {#if p.off >= 50 || p.open}
-                    <span class="rp-meta">{[p.off >= 50 ? t('{m} m beside the route', { m: num(Math.round(p.off / 10) * 10) }) : '', p.open].filter(Boolean).join(' · ')}</span>
+                  {#if p.off >= 50 || p.open || p.rb}
+                    <span class="rp-meta">{[p.off >= 50 ? t('{m} m beside the route', { m: num(Math.round(p.off / 10) * 10) }) : '', p.open, p.rb === 'place' ? t('From the road book|poi') : p.rb === 'hours' ? t('Hours from the road book|poi') : ''].filter(Boolean).join(' · ')}</span>
                   {/if}
                   {#if arr}<span class="rp-meta rp-arr" class:rp-shut={arr.state === 'closed'} data-rp-arrive={arr.state}>{arrivalText(arr)}</span>{/if}
                 </span>
-                <ExternalLink size={14} aria-hidden="true" class="rp-ext" />
-              </a>
+                {#if p.rb !== 'place'}<ExternalLink size={14} aria-hidden="true" class="rp-ext" />{/if}
+              </svelte:element>
               {#if !waterOff}<StarButton place={starPlace(p)} value={starVal} tall />{/if}
             </li>
           {/each}
