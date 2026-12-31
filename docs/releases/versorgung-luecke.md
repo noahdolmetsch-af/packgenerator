@@ -1,6 +1,6 @@
 # Strecke ohne Versorgung: Wasser nötig gegen deine Flaschen
 
-PR #PR-NUMMER · 31.12.2026 · Auftrag: Noah «4d» (Thread «Verpflegung entlang der Rennstrecke zeigen»; «jetzt» am 31.12.2026)
+PR #2808 · 31.12.2026 · Auftrag: Noah «4d» (Thread «Verpflegung entlang der Rennstrecke zeigen»; «jetzt» am 31.12.2026)
 
 ## Was ist neu
 - Die Karte **«Versorgung an der Strecke»** (Tour › Planen › Strecke) nennt unter der Zahl der Orte die **längste Strecke ohne Wasser, offenen Laden und Tankstelle**: «Längste Strecke ohne Wasser, Laden oder Tankstelle: km 36 bis 62 (26 km, etwa 1 h 35 Fahrzeit).» Danach sagt sie, wie viel Wasser du dafür brauchst und was deine Flaschen fassen. Reicht es nicht, steht «Fülle vorher auf oder nimm mehr mit.»
