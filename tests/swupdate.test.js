@@ -219,6 +219,55 @@ describe('watchUpdates', () => {
     expect(f.reg.waiting.postMessage).not.toHaveBeenCalled();
   });
 
+  // 31.12.2026 (Noah: the phone stayed on 0.1988 while 0.2034 was online): the version is stored while the app rests, so it is there on the way back
+  it('asks for the version as soon as the app goes out of sight, so it is stored while the app rests', async () => {
+    const f = napping();
+    watchUpdates(f.w);
+    await later();
+    f.reg.update.mockClear();
+    f.w.document.visibilityState = 'hidden';
+    f.docFire('visibilitychange');
+    await later();
+    expect(f.reg.update).toHaveBeenCalledTimes(1);
+  });
+
+  it('back after a long break: a version stored while the app rested is switched on at once, even when the check is slow', async () => {
+    const f = napping();
+    f.w.__PG_QUIET_MS__ = 1000;
+    watchUpdates(f.w);
+    await later();
+    f.w.document.visibilityState = 'hidden';
+    f.docFire('visibilitychange');
+    await new Promise((r) => setTimeout(r, 1100));
+    const waiting = { postMessage: vi.fn() };
+    f.reg.waiting = waiting;
+    f.reg.update = vi.fn(() => new Promise(() => {})); // a check that never answers
+    f.w.document.visibilityState = 'visible';
+    f.docFire('visibilitychange');
+    await later();
+    expect(waiting.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING', now: true });
+  });
+
+  it('a start waits for a version that is still being stored and switches it on, as long as nothing is tapped', async () => {
+    const f = napping();
+    watchUpdates(f.w);
+    await later();
+    const waiting = { postMessage: vi.fn() };
+    f.reg.waiting = waiting; // stored a moment after the start
+    await new Promise((r) => setTimeout(r, 30));
+    expect(waiting.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING', now: true });
+  });
+
+  it('a start does not switch a late version on once something was tapped', async () => {
+    const f = napping();
+    watchUpdates(f.w);
+    await later();
+    f.docFire('touchstart');
+    f.reg.waiting = { postMessage: vi.fn() };
+    await new Promise((r) => setTimeout(r, 30));
+    expect(f.reg.waiting.postMessage).not.toHaveBeenCalled();
+  });
+
   it('does nothing without service workers', () => {
     expect(watchUpdates({ navigator: {} })).toBe(null);
   });
