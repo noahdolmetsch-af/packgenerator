@@ -2,7 +2,7 @@
  * Paket U «Rennen» › Vorbereiten: small pure helpers of the part (tested in tests/race-prep.test.js).
  */
 import { PAPERS } from './more.js';
-import { addDay, hhmm } from './race.js';
+import { addDay, hhmm, daysBetween } from './race.js';
 
 /**
  * Lists that start from the app's rows (paperwork, bad-weather plans): such a row keeps its English keys
@@ -34,6 +34,30 @@ export const paperDueSince = (r, startDay, since, today) => {
   const d = paperDue(r, startDay);
   return d && since && !r.due && d < since && d < today ? today : d;
 };
+
+/**
+ * Papierkram nach Dringlichkeit (Noah «b» 31.12.2026): the open papers in three groups by their day
+ * (the shifted day of a late entry, see paperDueSince): now = today or earlier, soon = within 7 days,
+ * later = further away or without a date; the done ones apart. Inside a group by day, then as stored.
+ * Each row gets `due` (the day that counts), `shifted` (counts «from today») and `days` (days from today, null without date).
+ */
+export function paperGroups(rows = [], { start = '', since = '', today = '' } = {}) {
+  const withDue = rows.map((r, i) => {
+    const raw = paperDue(r, start);
+    const due = paperDueSince(r, start, since, today);
+    return { ...r, i, rawDue: raw, due, shifted: !!raw && due !== raw, days: due && today ? daysBetween(today, due) : null };
+  });
+  const byDay = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || a.i - b.i;
+  const open = withDue.filter((r) => !r.done).sort(byDay);
+  return {
+    now: open.filter((r) => r.days != null && r.days <= 0),
+    soon: open.filter((r) => r.days != null && r.days > 0 && r.days <= 7),
+    later: open.filter((r) => r.days == null || r.days > 7),
+    done: withDue.filter((r) => r.done).sort(byDay),
+    total: rows.length,
+    overdue: open.filter((r) => r.days != null && r.days < 0 && !r.shifted).length,
+  };
+}
 
 /** «Sat 14:30» for a time in ms (loc: the locale of the app). */
 export function whenOf(ms, loc = 'de-CH') {

@@ -11,6 +11,7 @@
    * verbs    { rename, replace, copy, move, hide, remove }: a function or { run, explain }; leave out what does not fit
    * button   false: no «…» button (a quiet chip); the long press and the right click still open the list
    * title    the head line of the list (default: the name)
+   * extra    more entries of this one place (not a verb of the app), shown before «Delete»: [{ name, explain, icon, run }]
    * sheet    always as a sheet, also on a computer: for a chip inside a column that scrolls or clips (the list under the button would be cut off there)
    */
   import MoreActions from './MoreActions.svelte';
@@ -18,9 +19,14 @@
   import { itemActions } from './itemverbs.js';
   import { t } from '../i18n.svelte.js';
 
-  let { name = '', verbs = {}, button = true, small = true, title = '', sheet = false, children } = $props();
+  let { name = '', verbs = {}, extra = [], button = true, small = true, title = '', sheet = false, children } = $props();
   let menu = $state();
-  const actions = $derived(itemActions(verbs));
+  const actions = $derived.by(() => {
+    const list = itemActions(verbs);
+    if (!extra.length) return list;
+    const at = list.findIndex((a) => a.danger);
+    return at < 0 ? [...list, ...extra] : [...list.slice(0, at), ...extra, ...list.slice(at)];
+  });
 </script>
 
 {#if actions.length}
