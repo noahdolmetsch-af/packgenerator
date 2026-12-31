@@ -46,13 +46,15 @@
   // «üblich lo–hi» (Noah «4a» 16.12.2026, one «üblich» everywhere): the middle half of your 12 months, the same numbers as on Auswerten › Stand;
   // the distance next to the value is to the middle of that range; without 30 days no range and no distance
   const usualOf = (p, f) => (p.span ? t(WORD.short, { lo: f(p.span.lo), hi: f(p.span.hi) }) : '');
+  // «Vor einem Jahr war es so» (Noah «alle Ideen 1-9» 29.12.2026, Idee 1): the middle of the last 4 weeks next to the same 4 weeks a year ago (health.js yearOf), a line under the range, never good or bad
+  const yearOf = (p, f) => (p.year ? t('A year ago {then} · now {now} (4 weeks each)', { then: f(p.year.then), now: f(p.year.now) }) : '');
   const pct = (a, b) => Math.round(((a - b) / b) * 100);
   /** One row: name, value, «usual lo–hi» and the distance (a number with an arrow, no colour for good or bad). */
   function rowOf(p) {
     const r = (n) => num(Math.round(n));
-    if (p.key === 'rhr') return { key: p.key, name: t('Resting pulse'), value: `${num(p.v)}`, usual: usualOf(p, r), diff: p.span ? `${sign(p.v - p.span.median)} ${num(Math.abs(Math.round(p.v - p.span.median)))}` : '' };
-    if (p.key === 'hrv') return { key: p.key, name: t('HRV'), value: `${num(Math.round(p.v))} ms`, usual: usualOf(p, r), diff: p.span?.median > 0 ? `${sign(pct(p.v, p.span.median))} ${num(Math.abs(pct(p.v, p.span.median)))} %` : '' };
-    if (p.key === 'sleep') return { key: p.key, name: t('Night sleep'), value: hm(p.v), usual: usualOf(p, hm), diff: p.span?.median > 0 ? `${sign(pct(p.v, p.span.median))} ${num(Math.abs(pct(p.v, p.span.median)))} %` : '' };
+    if (p.key === 'rhr') return { key: p.key, name: t('Resting pulse'), value: `${num(p.v)}`, usual: usualOf(p, r), year: yearOf(p, r), diff: p.span ? `${sign(p.v - p.span.median)} ${num(Math.abs(Math.round(p.v - p.span.median)))}` : '' };
+    if (p.key === 'hrv') return { key: p.key, name: t('HRV'), value: `${num(Math.round(p.v))} ms`, usual: usualOf(p, r), year: yearOf(p, r), diff: p.span?.median > 0 ? `${sign(pct(p.v, p.span.median))} ${num(Math.abs(pct(p.v, p.span.median)))} %` : '' };
+    if (p.key === 'sleep') return { key: p.key, name: t('Night sleep'), value: hm(p.v), usual: usualOf(p, hm), year: yearOf(p, hm), diff: p.span?.median > 0 ? `${sign(pct(p.v, p.span.median))} ${num(Math.abs(pct(p.v, p.span.median)))} %` : '' };
     return null;
   }
   const rows = $derived(parts.map(rowOf).filter(Boolean));
@@ -70,7 +72,7 @@
   <ul class="rows" data-fuerheute-rows>
     {#each rows as r (r.key)}
       <li>
-        <span class="nm">{r.name}<small>{r.usual}</small></span>
+        <span class="nm">{r.name}<small>{r.usual}</small>{#if r.year}<small data-fh-year>{r.year}</small>{/if}</span>
         <span class="vl">{r.value}<small>{r.diff}</small></span>
       </li>
     {/each}
