@@ -97,7 +97,6 @@
     <ErinnerungenReiter view="alerts" />
   {/if}
   <AreaIntro place="alerts" />
-  <NeedsCard />
   <div class="hw-top">
     <button type="button" class="btn sm" onclick={refresh} disabled={news.busy} data-news-refresh><RefreshCw size={16} aria-hidden="true" />{t('Refresh')}</button>
     {#if news.alerts?.at}<small>{t('As of {when}', { when: when(news.alerts.at) })}</small>{/if}
@@ -202,6 +201,9 @@
       <button type="button" class="btn" onclick={() => (edit = { id: null, name: '', url: '', error: '' })} data-feed-add><Plus size={16} aria-hidden="true" />{t('Add source')}</button>
     {/if}
   </section>
+
+  <!-- Noah «5a» 29.12.2026: what the app still needs to know stands at the end, not before the alerts you came for -->
+  <NeedsCard />
 </section>
 
 <style>

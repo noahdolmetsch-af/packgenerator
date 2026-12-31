@@ -2,7 +2,7 @@
   /**
    * «Regen in den nächsten 3 Stunden» (Wetter-Ausbau B, Noah 22.11.2026 «a»): the card of the part «Jetzt» under «Today».
    * 15-minute bars for the next three hours and one sentence («Dry until 16:30. Then about 40 minutes of rain …»).
-   * It answers «Should I go now?» without a window; the Landi radar stays one tap away (it opens the part «Radar and cameras»).
+   * It answers «Should I go now?» without a window; the Landi radar stays one tap away (it opens the part «Radar»).
    * Quiet: without a place or without an answer it shows nothing. The strip fills itself every 5 minutes.
    */
   import { CloudRain } from '@lucide/svelte';
