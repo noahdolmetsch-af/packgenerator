@@ -44,8 +44,10 @@ export const isMissingPart = (err) => /dynamically imported module|importing a m
  * and never in the middle of a recorded ride (holdreload.js). Returns true when it started loading.
  * Used by loadPage, by the error boundary of App.svelte and by start.js (vite:preloadError, unhandled promise errors).
  */
-export function reloadForMissingPart(err, { reload = () => freshReload(), store = globalThis.sessionStorage, now = Date.now() } = {}) {
+export function reloadForMissingPart(err, { reload = () => freshReload(), store = globalThis.sessionStorage, now = Date.now(), online = globalThis.navigator?.onLine !== false } = {}) {
   if (!isMissingPart(err)) return false;
+  // no net: a fresh load would only show the browser's «no internet» page and drop the offline copy; the part is missing because of the net, not a new version
+  if (!online) return false;
   let last = 0;
   try {
     last = Number(store?.getItem(RELOAD_KEY)) || 0;
