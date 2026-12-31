@@ -10,7 +10,7 @@
  * Only to look at, no diagnosis. Pure functions; tests/form.test.js.
  */
 import { sleepPending } from './schlaf-vorlaeufig.js';
-import { addDays, spanOf } from './health.js';
+import { addDays, spanOf, yearOf } from './health.js';
 import { powerLoad, isoWeek } from './training.js';
 import { dayAnswer } from './flow/form/tagesantwort.js';
 
@@ -134,6 +134,8 @@ export function recoveryParts(table, today, felt = null, { span = false } = {}) 
   // «üblich lo–hi» next to each body value (Noah «4a» 16.12.2026): the usual range of the shared place (health.js spanOf → auswerten/normal.js),
   // only for showing (span: true, the «Why?» of Heute); the points above stay as they were
   if (span) for (const p of parts) if (p.key === 'rhr' || p.key === 'hrv' || p.key === 'sleep') p.span = spanOf(null, p.key, today, table);
+  // «Vor einem Jahr war es so» (Noah «alle Ideen 1-9» 29.12.2026, Idee 1): the last 4 weeks next to the same 4 weeks a year ago, shown with the range («Why?» of Heute)
+  if (span) for (const p of parts) if (p.key === 'rhr' || p.key === 'hrv' || p.key === 'sleep') p.year = yearOf(table, p.key, today);
   return parts;
 }
 

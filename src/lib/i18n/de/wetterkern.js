@@ -45,7 +45,7 @@ export default {
   'Home cam · on Today': 'Heim-Webcam · auf Heute',
   'Home cam': 'Heim-Webcam',
   'Make home cam': 'Als Heim-Webcam',
-  'No webcams yet.': 'Noch keine Webcams.',
+  'No webcams yet': 'Noch keine Webcams',
   'Name, e.g. Lake at home': 'Name, z. B. See daheim',
   'Address of the webcam': 'Adresse der Webcam',
   'Home cam (small on Today)': 'Heim-Webcam (klein auf Heute)',
