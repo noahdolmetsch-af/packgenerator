@@ -94,10 +94,14 @@ test.describe('Hoeren Weiterhoeren nach Update', () => {
     await expect(card.locator('[data-podcast-restored]')).toHaveCount(0);
     await expect.poll(() => timeOf(page), { timeout: 8000 }).toBeGreaterThan(at);
     expect(await timeOf(page)).toBeGreaterThanOrEqual(25);
-    // auf einer anderen Seite kommt nach einem Neuladen die kleine Leiste zurück
+    // auf einer anderen Seite kommt nach einem Neuladen die kleine Leiste zurück; auf Heute steht dafür die Zeile «Weiterhören» (nicht beides)
     await page.locator('[data-podcast-toggle]').click();
     await page.goto('./#/');
     await page.reload();
+    await settle(page);
+    await expect(page.locator('[data-row="weiterhoeren"]')).toContainText('Klangfolge Eins');
+    await expect(page.locator('[data-podcast-float]')).toHaveCount(0);
+    await page.goto('./#/week');
     await settle(page);
     await expect(page.locator('[data-podcast-float]')).toContainText('Klangfolge Eins');
     // geschlossen: nach dem nächsten Start kommt nichts zurück
@@ -107,6 +111,40 @@ test.describe('Hoeren Weiterhoeren nach Update', () => {
     await page.reload();
     await expect(page.locator('[data-episode="9001"]')).toBeVisible();
     await expect(card).toHaveCount(0);
+  });
+
+  test('Heute: Weiterhoeren zeigt die angefangene Folge mit Rest und macht mit einem Tipp dort weiter', async () => {
+    await page.goto('./#/');
+    const last = { at: Date.now() - 3600e3, t: 30, d: 90, e: { id: 'erfunden-1', title: 'Folge Zwoelf: Pausen', show: 'Rad und Weg', audio: 'https://audio.example.test/a.wav', min: 40 } };
+    await page.evaluate((v) => localStorage.setItem('hoeren.last', JSON.stringify(v)), last);
+    await page.reload();
+    await settle(page);
+    const row = page.locator('[data-row="weiterhoeren"]');
+    await expect(row).toContainText('Weiterhören');
+    await expect(row).toContainText('Folge Zwoelf: Pausen');
+    await expect(row).toContainText('Rad und Weg · Noch 1 min');
+    await expect(page.locator('[data-podcast-float]')).toHaveCount(0);
+    await page.locator('[data-weiter-play]').click();
+    await expect(page.locator('[data-weiter-play]')).toHaveAttribute('aria-label', 'Pause');
+    await page.locator('[data-weiter-play]').click();
+    // Heute nicht mehr: die Zeile geht, nach einem Neuladen bleibt sie weg
+    await page.locator('[data-weiterhoeren-away]').click();
+    await expect(row).toHaveCount(0);
+    await page.reload();
+    await settle(page);
+    await expect(row).toHaveCount(0);
+  });
+
+  test('Heute: ein Sender und eine zu Ende gehoerte Folge zeigen keine Zeile', async () => {
+    await page.goto('./#/');
+    await page.evaluate(() => localStorage.setItem('hoeren.last', JSON.stringify({ at: Date.now(), e: { id: 'r', title: 'Radio Beispiel', show: 'Schweiz', audio: 'https://stream.example.test/a', live: true } })));
+    await page.reload();
+    await settle(page);
+    await expect(page.locator('[data-row="weiterhoeren"]')).toHaveCount(0);
+    await page.evaluate(() => localStorage.setItem('hoeren.last', JSON.stringify({ at: Date.now(), t: 2390, d: 2400, e: { id: 'f', title: 'Fertig', show: 'Rad und Weg', audio: 'https://audio.example.test/a.wav' } })));
+    await page.reload();
+    await settle(page);
+    await expect(page.locator('[data-row="weiterhoeren"]')).toHaveCount(0);
   });
 
   test('Sender: nach Neuladen steht er ohne Stelle da, die Karte sagt Dein letzter Sender', async () => {

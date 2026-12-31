@@ -36,6 +36,7 @@
   import { INSPO_WISH } from './lib/inspiration.js';
   import { listsReady } from './lib/listsready.svelte.js';
   import TimerFloat from './lib/timer/TimerFloat.svelte';
+  import { weiterHeute } from './lib/hoeren/weiterheute.svelte.js'; // the line «Keep listening» on Heute stands in for the pill there
   import PodFloat from './lib/hoeren/PodFloat.svelte'; // «Hören» player pill (Noah 19.12.2026): what plays, on every page but Hören
   import RemindCard from './lib/remind/RemindCard.svelte';
   import CalmHome from './lib/ruhig/CalmHome.svelte'; // Paket C: on Today the calm view shows only its one thing
@@ -1017,7 +1018,7 @@ import { tripParam } from './lib/tripaddress.js';
 {#if !guest}<FlowLayer page={page === 'flow' && !/^#\/flow\/?$/.test(hash) ? 'flow-sub' : page} />{/if}
 <!-- «Timer» (Z1): a running timer stays in sight on every other page -->
 {#if !guest && page !== 'timer'}<TimerFloat />{/if}
-{#if !guest && page !== 'hoeren'}<PodFloat />{/if}
+{#if !guest && page !== 'hoeren' && !(page === 'home' && weiterHeute.on)}<PodFloat />{/if}
 <!-- empty AI credit: the sentence once (Noah 18.10.2026 «1a») -->
 <TabTitle {hash} {page} {place} />
 <Keys bind:open={keysOpen} />
