@@ -47,6 +47,9 @@
   import { tageVorschlaege, neverKey } from '../lib/erholung/tage.js';
   import { NEVER_KEY, neverOf, withNever, withoutNever } from '../lib/erholung/lernen.js';
   import { kindName, whyText, whyShort, neverText, weekdayWord } from '../lib/erholung/words.js';
+  import { erholungText } from '../lib/erholung/zeile.js';
+  import { shiftDays as addDays } from '../lib/daymath.js';
+  import { LONG_H } from '../lib/erholung/zeit.js';
   import { t, tn } from '../lib/i18n.svelte.js';
 
   const today = localDay();
@@ -156,6 +159,16 @@
     return tageVorschlaege({ week7, today, level: ein.level, ideal: ein.ideal, wet, sessions: units, ridden: ein.ridden, free: week7.filter(pausedOn), need: ein.need, never: neverList })
       .filter((p) => !gone.includes(p.key))
       .map((p) => proposalOf('tag', { ...p, name: kindName(p.kind) }));
+  });
+  /* «Erholungszeit nach langen Tagen» (Noah «1c 2c» 30.12.2026): on the day after a long day (ridden, or planned with LONG_H hours or more) one calm line of your own
+     numbers: how many days your body needed, or that no recovery time shows, plus how your mornings felt. Observation only; nothing is changed by it. */
+  const erhText = $derived(ein ? erholungText({ zeit: ein.zeit, felt: ein.felt, days: 1 }) : null);
+  const erhDays = $derived.by(() => {
+    if (!erhText || !week) return new Set();
+    const mins = {};
+    for (const s of sessions) mins[s.day] = (mins[s.day] ?? 0) + (s.mins ?? 0);
+    const long = new Set([...(ein?.ridden ?? []), ...Object.keys(mins).filter((d) => mins[d] >= LONG_H * 60)]);
+    return new Set(week7.filter((d) => long.has(addDays(d, -1))));
   });
   async function neverSuggest(p) {
     const rec = (await db.settings.get(NEVER_KEY))?.value ?? null;
@@ -445,6 +458,7 @@
                 </span>
               </div>
             {/each}
+            {#if erhDays.has(d.day)}<p class="erh" data-erholung-zeile>{erhText}</p>{/if}
             {#if tform?.day === d.day}
               <form class="fx" onsubmit={addSession} data-plan-training>
                 <label>{t('Kind|training')}<select bind:value={tform.kind}>{#each Object.entries(TRAIN_KINDS) as [k, n] (k)}<option value={k}>{t(n)}</option>{/each}</select></label>
@@ -734,6 +748,11 @@
   }
   .ses.prop .tx {
     border-left-style: dashed;
+  }
+  .erh {
+    margin: var(--sp-1) 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
   }
   .nv ul {
     list-style: none;

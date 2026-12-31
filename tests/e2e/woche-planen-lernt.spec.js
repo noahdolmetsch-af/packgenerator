@@ -7,7 +7,7 @@ import { openHome, homeFixture, day } from './home0460-fixture.js';
 const SAT = day(1); // the clock stands on Friday 9 October 2026, the week of the mask is 5.–11. October
 
 /** 150 days of nights and a four hour ride on every Saturday, so «Meine ideale Woche» finds Saturday as the long day. */
-function fixture() {
+function fixture(extra = []) {
   const data = homeFixture();
   const T = data.tables;
   const health = [];
@@ -20,14 +20,14 @@ function fixture() {
     }
   }
   T.healthDays = health;
-  T.activities = acts;
+  T.activities = [...acts, ...extra];
   return data;
 }
 
-async function open(page, context, info) {
+async function open(page, context, info, extra = []) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await openHome(page, context, info, { data: fixture() });
+  await openHome(page, context, info, { data: fixture(extra) });
   await page.goto('./#/week/plan');
   await expect(page.locator('[data-plan-days]')).toBeVisible();
   return errors;
@@ -85,5 +85,16 @@ test('Woche planen: leaving a proposal out hides it for this visit only and plan
   await expect(page.locator('[data-never-list]')).toHaveCount(0);
   await page.reload();
   await expect(row(page)).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('Woche planen: the day after a long ride says what the nights showed after long days', async ({ page, context }, info) => {
+  const tue = day(-3); // Tuesday of the week of the mask: a four hour ride
+  const ride = { id: 'test_data_erh_tue', day: tue, time: '09:00', start: `${tue}T07:00:00Z`, name: 'test_data_erh_ Lange Fahrt', type: 'Ride', kind: 'bike', km: 90, hm: 800, movingS: 4 * 3600, elapsedS: 4.5 * 3600, commute: false, trainer: false };
+  const errors = await open(page, context, info, [ride]);
+  const line = page.locator(`[data-plan-day="${day(-2)}"] [data-erholung-zeile]`);
+  await expect(line).toHaveCount(1);
+  await expect(line).toContainText('keine Erholungszeit');
+  await expect(page.locator(`[data-plan-day="${day(-1)}"] [data-erholung-zeile]`)).toHaveCount(0);
   expect(errors).toEqual([]);
 });

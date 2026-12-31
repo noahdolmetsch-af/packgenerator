@@ -40,6 +40,9 @@ import { isSki, START_CHECKS } from '../ski.js';
 /** The four phases in order. */
 export const PHASES = ['planen', 'vorbereiten', 'unterwegs', 'danach'];
 
+/** A one-day tour with a route of this many km counts as a long day for the recovery line (about three hours on the bike). */
+export const LONG_DAY_KM = 80;
+
 const has = (v) => v != null && v !== '';
 const hasRoute = (r) => !!(r?.km || r?.line?.length > 1 || r?.komoot);
 const kmOf = (trip) => Number(trip?.route?.km) || 0;
@@ -116,6 +119,15 @@ function rowsOf(trip, c) {
   // Danach (D2, D3)
   rows.push(R('danach', 'rueckblick', c.debriefDone ? 'done' : 'open', tabHref('debrief', trip)));
   if (c.ridden != null) rows.push(R('danach', 'fahrt', c.ridden ? 'done' : 'open', '#/debrief/ride'));
+  // Erholung (Noah «1c 2c» 30.12.2026): one calm line for a tour of several days (a big stretch) or a long day ride, before it and after it; the numbers are
+  // the rider's own (erholung/), «none» is said as honestly as a dip. A hint, never counted; only a dip is a note («warn»).
+  const er = c.erholung ? c.erholung[days > 1 ? 'big' : 'long'] : null;
+  if (er?.has && (days > 1 || kmOf(trip) >= LONG_DAY_KM)) {
+    const f = { erholung: c.erholung, days };
+    const st = er.easy > 0 ? 'warn' : 'done';
+    rows.push(R('vorbereiten', 'erholung', st, '#/flow/form', f, true));
+    rows.push(R('danach', 'erholung-nach', st, '#/flow/form', f, true));
+  }
   return rows.filter((r) => !c.hidden?.includes(r.key));
 }
 
