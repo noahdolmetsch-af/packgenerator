@@ -81,3 +81,16 @@ describe('the same thing under different names', () => {
     expect(doublesOf(trip, items)).toHaveLength(1);
   });
 });
+
+// La-Gloria-Klicktest, Paket 4 (Noah «1b» 31.12.2026): the days the time plan needs are kept with the race.
+describe('planDaysPatch', () => {
+  it('writes the days of the plan once and only when they changed', async () => {
+    const { planDaysPatch } = await import('../src/lib/race/planung-lib.js');
+    const plan = { days: [{}, {}, {}, {}] };
+    expect(planDaysPatch({}, plan)).toEqual({ planDays: 4 });
+    expect(planDaysPatch({ planDays: 4 }, plan)).toBeNull();
+    expect(planDaysPatch({ planDays: 2 }, plan)).toEqual({ planDays: 4 });
+    expect(planDaysPatch({}, null)).toBeNull();
+    expect(planDaysPatch({}, { days: [] })).toBeNull();
+  });
+});
