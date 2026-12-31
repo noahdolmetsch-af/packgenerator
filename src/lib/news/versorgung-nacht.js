@@ -5,8 +5,9 @@ export default {
   points: [
     { text: 'A chip «Open 24 h» keeps only the places that never close (petrol stations, shops open round the clock); it shows when your plan puts you on the route between 22:00 and 6:00', go: { href: '#/pack', where: 'Tours › a tour › Plan › Route › Supplies along the route.' } },
     { text: 'Places that are closed when you arrive are drawn as an empty dot with a red ring on the tour map and in the elevation profile, and named «closed when you arrive»', go: { href: '#/pack', where: 'Tours › a tour › Plan › Route › Elevation profile.' } },
+    { text: 'Km the map service did not answer for are «not known», not «without supplies»; «Search again» asks only those pieces and keeps the places already found', go: { href: '#/pack', where: 'Tours › a tour › Plan › Route › Supplies along the route.' } },
   ],
-  test: ['Open a tour with a GPX route and set the start in the fuel plan to 21:00 for this tour.', 'Under Plan › Route search the supplies: a chip «Open 24 h» appears; tap it to see only the places that never close.', 'Places that are shut at your time of arrival show a red ring on the map and in the profile.'],
+  test: ['Open a tour with a GPX route and set the start in the fuel plan to 21:00 for this tour.', 'Under Plan › Route search the supplies: a chip «Open 24 h» appears; tap it to see only the places that never close.', 'Places that are shut at your time of arrival show a red ring on the map and in the profile.', 'Open a long tour (200 km or more) and search the supplies; if the line «The map service did not answer for … km» shows, the red warning names only known stretches.', 'Tap «Search again»: the card asks only the missing pieces; the list keeps what was found.'],
   since: [],
   de: {
     'Night on the tour': 'Nacht auf der Tour',
@@ -16,5 +17,8 @@ export default {
     'Open a tour with a GPX route and set the start in the fuel plan to 21:00 for this tour.': 'Öffne eine Tour mit GPX-Strecke und stelle im Verpflegungsplan für diese Tour den Start auf 21 Uhr.',
     'Under Plan › Route search the supplies: a chip «Open 24 h» appears; tap it to see only the places that never close.': 'Suche unter Planen › Strecke die Versorgung: Es erscheint ein Chip «24 h offen»; tippe darauf, um nur Orte zu sehen, die nie schliessen.',
     'Places that are shut at your time of arrival show a red ring on the map and in the profile.': 'Orte, die bei deiner Ankunft zu sind, haben einen roten Ring auf der Karte und im Profil.',
+    'Open a long tour (200 km or more) and search the supplies; if the line «The map service did not answer for … km» shows, the red warning names only known stretches.': 'Öffne eine lange Tour (ab 200 km) und suche die Versorgung; steht die Zeile «Der Kartendienst hat für … km nicht geantwortet», nennt die rote Warnung nur bekannte Strecken.',
+    'Tap «Search again»: the card asks only the missing pieces; the list keeps what was found.': 'Tippe auf «Nochmals suchen»: Die Karte fragt nur die fehlenden Stücke ab; die Liste behält, was gefunden war.',
+    'Km the map service did not answer for are «not known», not «without supplies»; «Search again» asks only those pieces and keeps the places already found': 'Km, für die der Kartendienst nicht geantwortet hat, sind «nicht bekannt» und keine «Strecke ohne Versorgung»; «Nochmals suchen» fragt nur diese Stücke ab und behält die schon gefundenen Orte.',
   },
 };
