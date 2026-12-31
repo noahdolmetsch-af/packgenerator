@@ -21,8 +21,8 @@
     [
       [t('Start|race'), [longDay(row.date) || t('no date yet'), row.quality].filter(Boolean).join(' · ')],
       [t('Place|race'), [row.city, row.land].filter(Boolean).join(', ')],
-      [t('Distance|race'), kmText(row)],
-      [t('Climb|race'), row.hm ? hmText(row) : t('not known'), hmBasis(row)],
+      [t('Distance|race'), kmText(row), row.fromRoute ? t('from your route') : ''],
+      [t('Climb|race'), row.hm ? hmText(row) : t('not known'), row.fromRoute ? t('from your route') : hmBasis(row)],
       [t('Length|race'), daysLabel(row)],
       [t('Ground|race'), row.surface],
       [t('Support|race'), row.support],
