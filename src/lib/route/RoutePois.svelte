@@ -20,6 +20,7 @@
   import { FUEL_KEY } from '../fuel.js';
   import { paceOf, PACE_KEY } from '../pace.js';
   import { supplyGaps } from '../orte/versorgung-luecke.js';
+  import { is24h, ridesAtNight, shutIds } from '../orte/versorgung-nacht.js';
   import { hoursText } from '../komoot.js';
   import ChipChoice from '../ui/ChipChoice.svelte';
   import { t, tn, num, locale } from '../i18n.svelte.js';
@@ -28,9 +29,10 @@
   // onitems(items | null): the places found for this route (the profile and the map above show them); onpick(place, how): a row
   // under the mouse ('hover') or its sign tapped ('tap') shows the place in the profile and on the map (Noah 20.12.2026
   // «Höhenprofil und Karte gemeinsam bewegen», Schritt 2)
+  // onshut(Set of place ids): the places that are closed when you get there, so the map and the profile mark them (Noah «5d» 29.12.2026)
   // onground(letters | null): the ground along the route, asked in the same pieces (Noah 29.12.2026 «3a»; the strip under the profile)
   // ongaps(list | null): the stretches without water, shop or petrol station with what you need against your bottles (Noah «4d» 29.12.2026; the profile colours them)
-  let { trip, fetcher = undefined, onitems = null, onpick = null, onground = null, ongaps = null, waterOff = false } = $props();
+  let { trip, fetcher = undefined, onitems = null, onpick = null, onground = null, ongaps = null, onshut = null, waterOff = false } = $props();
 
   const FIRST = 20;
   const REASK_MS = 10 * 60 * 1000;
@@ -93,7 +95,17 @@
   });
   // Noah 21.12.2026 (live test, La Gloria): 18 of 19 pieces without an answer read «Nichts gefunden» and «ein Teil»; say how many km
   const missingKm = $derived(cache?.partial && cache?.pieces ? Math.max(1, Math.round(((trip?.route?.km ?? 0) * cache.partial) / cache.pieces)) : 0);
-  const shown = $derived((items ?? []).filter((p) => kinds.includes(chipOf(p))));
+  // Noah «5d» 29.12.2026: when your plan puts you on the road at night, a chip «24 h offen» shows only the places that never close
+  // (orte/versorgung-nacht.js); the places closed when you get there are marked on the map and in the profile
+  let only24 = $state([]);
+  const n24 = $derived((items ?? []).filter((p) => is24h(p.open)).length);
+  const night = $derived(!waterOff && !!arrive && n24 > 0 && ridesAtNight(arrive, Number(trip?.route?.km) || 0));
+  const shut = $derived(!waterOff && items?.length && arrive ? shutIds(items, arrive) : new Set());
+  $effect(() => {
+    const s = waterOff ? null : shut;
+    untrack(() => onshut?.(s));
+  });
+  const shown = $derived((items ?? []).filter((p) => kinds.includes(chipOf(p)) && (!night || !only24.includes('night24') || is24h(p.open))));
   const visible = $derived(all ? shown : shown.slice(0, FIRST));
   const CHIP_NAME = { water: () => t('Water|poi'), store: () => t('Shops|poi'), fuel: () => t('Fuel stations|poi'), food: () => t('Food|poi'), bike: () => t('Bike|poi') };
   const options = $derived(CHIPS.filter((c) => !waterOff || c.key === 'bike').map((c) => ({ value: c.key, label: `${CHIP_NAME[c.key]()} ${num(count[c.key])}` })));
@@ -173,6 +185,7 @@
     {/if}
     {#if items.length}
       <ChipChoice multiple options={options} bind:value={kinds} aria-label={t('Kinds of places|poi')} />
+      {#if night}<ChipChoice multiple options={[{ value: 'night24', label: `${t('Open 24 h|poi')} ${num(n24)}` }]} bind:value={only24} aria-label={t('Open at night|poi')} data-rp-night />{/if}
       {#if !shown.length}
         <p class="rp-quiet">{t('Choose at least one kind above.')}</p>
       {:else}
