@@ -1,6 +1,6 @@
 # Nacht auf der Tour: «24 h offen» und «zu, wenn du ankommst»
 
-PR (Nummer folgt) · 31.12.2026 · Auftrag: Noah «5d» (Thread «Verpflegung entlang der Rennstrecke zeigen»; «fortfahren mit teil 4-6» am 31.12.2026)
+PR #2810 · 31.12.2026 · Auftrag: Noah «5d» (Thread «Verpflegung entlang der Rennstrecke zeigen»; «fortfahren mit teil 4-6» am 31.12.2026)
 
 ## Was ist neu
 - Bringt dich der Plan nachts (22 bis 6 Uhr, nach Start und Tempo der Tour) auf die Strecke und es gibt Orte mit Öffnungszeiten «24/7» oder «00:00-24:00», zeigt die Karte **«Versorgung an der Strecke»** unter den Arten-Chips einen Chip **«24 h offen N»**. Tippst du ihn, bleiben nur diese Orte (innerhalb der gewählten Arten).
