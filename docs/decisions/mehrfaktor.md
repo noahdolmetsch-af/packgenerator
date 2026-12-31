@@ -1,0 +1,11 @@
+# Mehrfaktor mit Verzögerung
+
+29.12.2026 · Auftrag: Noah «1a 2c 3c 4b 5c» auf die Analysen-Liste, Idee 5 («3c Beides, erst b»: Idee 1 zuerst, dann Idee 5; Thread «Erholungsnote und Langzeit-Analysen bauen»)
+
+- Wirkt etwas erst zwei oder drei Tage später? Und zählen zwei Dinge zusammen mehr als jedes allein? Beides sind die Stellen, an denen der Zufall am meisten findet, darum gibt es für jedes neue Paar eine feste Prüfung (`guard` in `look()` von `src/lib/erkenntnisse.js`): mindestens 30 Tage, |ρ| mindestens 0.4 (sonst 0.3), dieselbe Richtung und mindestens 0.15 in der ersten und in der zweiten Hälfte des Zeitraums, und bei zwei Dingen zusammen muss «beides» besser (oder schlechter) sein als «nur das eine», «nur das andere» und «keines», je mit mindestens 3 Tagen.
+- Verzögerung: Fahrt-km, Aktivzonenminuten und «strenger Tag» gegen die Erholungsnote zwei und drei Tage später (sechs Paare). Die Sätze heissen «Zwei Tage nach …» und «Drei Tage nach …»; ein Hebel mit zwei oder drei Tagen sagt «zwei Tage später».
+- Zwei Dinge zusammen: nur zwei feste Paare (`COMBOS`): «Nacht ab 7 Stunden und ab 60 Minuten draussen» gegen Stimmung und Akku am selben Tag und die Erholungsnote am Tag danach; «strenger Tag (ab 4) und Nacht unter 6 Stunden» gegen Akku und Erholungsnote am Tag danach. Ein Tag zählt nur, wenn beide Teile einen Wert haben (ein fehlender Teil ist nicht «nein»). Nur die erste Kombination ist ein Hebel (etwas, das man heute tun kann).
+- Ort: die bestehende Seite Ich › Zusammenhänge, kein neuer Block; ein kurzer Absatz unter «Ebenfalls verglichen» nennt die Prüfung. Eine frühe Tendenz («Zeigt sich schon») gibt es für diese Paare nie, weil sie unter 30 Tagen die Prüfung nicht bestehen können.
+- Nur Beobachtung, nie eine Ursache: ein Zusammenhang nach zwei Tagen ist kein Beweis, dass das eine das andere macht.
+- Ehrlich dazu: auch mit der Prüfung bleibt bei 11 Vergleichen ein kleines Restrisiko für einen Zufallstreffer; in 40 Läufen mit reinem Rauschen (`tests/mehrfaktor.test.js`) zeigte kein neues Paar etwas.
+- Verworfen: freie Kombinationen aller Werte (ein paar tausend Paare, fast nur Zufall); Verzögerung auch für Stimmung und Akku (die Antworten sind zu dünn, 43 Tage); eine eigene Seite für Mehrfaktor (Content first, die Sätze gehören zu den bestehenden Zusammenhängen).

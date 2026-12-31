@@ -32,6 +32,9 @@ export function xText(t, v, ownName, key, cut) {
   if (key === 'eat') return t('eating well (above {v})', { v: v(cut) });
   if (key === 'late') return t('a late meal the evening before');
   if (key === 'pulsdrop') return t('a pulse drop of more than {v} beats in meditation', { v: v(cut) });
+  // two things together (erkenntnisse.js COMBOS, Noah «5c» 29.12.2026): the numbers are those of COMBOS
+  if (key === 'combo:rest') return t('a night of 7 hours or more and an hour outdoors');
+  if (key === 'combo:hard') return t('a demanding day and a night under 6 hours');
   // own questions and activities keep the text the user typed (never through t())
   if (key.startsWith('own:')) return t('«{name}» above {v}', { name: ownName(key), v: v(cut) });
   if (key.startsWith('act:')) return ownName(key);
@@ -71,10 +74,13 @@ export const cap = (s) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s);
 export function leverLine(t, v, ownName, x) {
   const xt = cap(xText(t, v, ownName, x.x, x.cut));
   const d = `${signed(v, x.hi.mean - x.lo.mean, x.y)}${UNIT[x.y] ?? ''}`;
-  return t(x.lag ? '{x}: {y} the next day {d}|lever' : '{x}: {y} on average {d}|lever', { x: xt, y: t(SHORT[x.y]), d });
+  return x.lag > 1 ? t('{x}: {y} {w} {d}|lever', { x: xt, y: t(SHORT[x.y]), w: lagLater(t, x.lag), d }) : t(x.lag ? '{x}: {y} the next day {d}|lever' : '{x}: {y} on average {d}|lever', { x: xt, y: t(SHORT[x.y]), d });
 }
 /** The question of the try «Test it for 14 days» for a lever (the text a try carries as `q`; the same everywhere, so a finished try is found again). */
-export const askOfLever = (t, v, ownName, x) => t('What changes with «{x}»: {y}?', { x: xText(t, v, ownName, x.x, x.cut), y: `${t(SHORT[x.y])}${x.lag ? ` · ${t('the day after')}` : ''}` });
+export const askOfLever = (t, v, ownName, x) => t('What changes with «{x}»: {y}?', { x: xText(t, v, ownName, x.x, x.cut), y: `${t(SHORT[x.y])}${x.lag ? ` · ${lagAfter(t, x.lag)}` : ''}` });
+/** «the day after» / «two days after» / «three days after» (a pair with lag 1, 2, 3) and «two days later» for the lever line. */
+export const lagAfter = (t, lag) => (lag >= 3 ? t('three days after') : lag === 2 ? t('two days after') : t('the day after'));
+export const lagLater = (t, lag) => (lag >= 3 ? t('three days later') : t('two days later'));
 export function tipOf(t, ownName, x) {
   const k = x.x;
   if (k === 'sleepH') return t('Try it today: go to bed earlier.');
@@ -83,12 +89,13 @@ export function tipOf(t, ownName, x) {
   if (k === 'steps') return t('Try it today: a walk.');
   if (k === 'outdoor') return t('Try it today: some time outside.');
   if (k === 'azm') return t('Try it today: something that gets your pulse up.');
+  if (k === 'combo:rest') return t('Try it today: a long night and an hour outside.');
   return t('Try it today: {name}.', { name: ownName(k) });
 }
 
 /** The one sentence of an insight x (a row of insights()). */
 export const sentenceOf = (t, v, ownName, x) =>
-  t(x.lag ? 'The day after {x}, {y} was {hi} on average, otherwise {lo}.' : 'On days with {x}, {y} was {hi} on average, otherwise {lo}.', {
+  t(x.lag > 2 ? 'Three days after {x}, {y} was {hi} on average, otherwise {lo}.' : x.lag === 2 ? 'Two days after {x}, {y} was {hi} on average, otherwise {lo}.' : x.lag ? 'The day after {x}, {y} was {hi} on average, otherwise {lo}.' : 'On days with {x}, {y} was {hi} on average, otherwise {lo}.', {
     x: xText(t, v, ownName, x.x, x.cut),
     y: t(Y[x.y]),
     hi: valOf(v, x.y, x.hi.mean),
