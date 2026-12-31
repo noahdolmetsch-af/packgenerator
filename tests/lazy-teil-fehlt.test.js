@@ -32,6 +32,13 @@ describe('reloadForMissingPart', () => {
     expect(reload).toHaveBeenCalledTimes(2);
   });
 
+  it('does not load fresh without a net: the browser would only show its offline page (a part missing offline is no new version)', () => {
+    const reload = vi.fn();
+    expect(reloadForMissingPart(GONE, { reload, store: store(), now: 1_000_000, online: false })).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+    expect(reloadForMissingPart(GONE, { reload, store: store(), now: 1_000_000, online: true })).toBe(true);
+  });
+
   it('does nothing for other errors', () => {
     const reload = vi.fn();
     expect(reloadForMissingPart(new Error('boom'), { reload, store: store(), now: 5 })).toBe(false);

@@ -106,6 +106,7 @@
     /* «Letzte Aktivität» (Noah 06.12.2026): the newest thing done stands first, in the full width, right under the greeting; so does the ski tour on its day (SkiTourtag, Noah 19.12.2026 «1-5a») */
     .greet.solo > :global([data-letzte]),
     .greet.solo > :global([data-abschnitte-host]),
+    .greet.solo > :global([data-section='weiterhoeren']), /* «Weiterhören» (Noah 31.12.2026 «a»): one calm line, stays on top */
     .greet.solo > :global([data-ski-tourtag]) {
       order: 0;
     }

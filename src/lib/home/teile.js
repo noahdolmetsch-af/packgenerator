@@ -22,6 +22,7 @@ export const BLOCK_INFO = {
   GesternBlock: { label: 'Yesterday|teil', pitch: 'The review of yesterday: sleep, resting pulse and what you did.' },
   HeuteFaellig: { label: 'Due today|teil', pitch: 'To-dos, birthdays, plants and bike care that are due today.' },
   HoerenBlock: { label: 'Listen today|teil', pitch: 'One episode that fits the day, if you use Listen.' },
+  HoerenWeiterBlock: { label: 'Keep listening|teil', pitch: 'The episode or chapter you began, with one tap to go on.' },
   IdeenZeileBlock: { label: 'Never tried|ideas', pitch: 'One function you never opened, with its why.' },
   LetzteAktivitaet: { label: 'Last activity', pitch: 'The newest thing you did, with its numbers.' },
   NeuHeuteZeile: { label: 'New today|teil', pitch: 'One line after a ride: what is new for you.' },

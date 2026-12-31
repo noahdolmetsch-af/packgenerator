@@ -95,6 +95,8 @@ function readLast() {
     return null;
   }
 }
+/** The kept item as written (for the line «Keep listening» on Heute, weiterhoeren.js). */
+export const peekLast = readLast;
 function dropLast() {
   try {
     globalThis.localStorage?.removeItem(LAST_KEY);
