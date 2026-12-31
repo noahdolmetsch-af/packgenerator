@@ -70,3 +70,41 @@ test('small bottles: the card warns and the profile colours the stretch red', as
   await expect(rc.locator('[data-route-climbs] [data-profile-dry-state="short"]').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+// Noah 31.12.2026 (La Gloria on his phone: «Für 184 von 291 km der Strecke hat der Kartendienst nicht geantwortet»): km without an answer are
+// «not known», never «without supplies»; «Search again» asks only the pieces that had no answer.
+test('km without an answer are no stretch without supplies, and search again asks only those pieces', async ({ page, context }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let calls = 0;
+  let healthy = false;
+  await page.route(/overpass/, (route) => {
+    calls++;
+    if (!healthy && calls > 2) return route.fulfill({ status: 504, contentType: 'text/plain', body: 'Gateway Timeout' });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(ANSWER) });
+  });
+  await context.route(/tile|openstreetmap|opentopomap/, (route) => route.abort());
+  const d = homeFixture();
+  d.tables.trips = [trip('Luecken-Tour', day(4), { days: 1, route: ROUTE }), ...d.tables.trips.filter((x) => !/Herbstrunde|TEST-Runde/.test(x.title))];
+  await context.addInitScript((id) => localStorage.setItem('pack.currentTrip', id), PLAN);
+  await openHome(page, context, info, { data: d, hour: 9 });
+  await page.goto('./#/pack');
+  const box = page.locator('section.rc [data-route-pois]');
+  await box.getByRole('button', { name: 'Versorgung entlang der Strecke suchen' }).click();
+  await expect(box.locator('[data-rp-partial]')).toBeVisible({ timeout: 60_000 });
+  // the end of the tour (km 37 to 62) lies in km nobody answered for: no warning about it, only the known stretch (km 12 to 30) is named
+  await expect(box.locator('[data-rp-gap]')).toContainText(/km 1\d bis 3\d/);
+  await expect(box.locator('[data-rp-gap]')).not.toContainText('bis 62');
+  await expect(box.locator('[data-rp-gaps]')).toHaveCount(0);
+  // the servers are fine again: only the pieces without an answer are asked
+  healthy = true;
+  const before = calls;
+  await box.locator('[data-rp-partial]').getByRole('button', { name: 'Nochmals suchen' }).click();
+  await expect(box.locator('[data-rp-partial]')).toHaveCount(0, { timeout: 60_000 });
+  const asked = calls - before;
+  expect(asked).toBeGreaterThanOrEqual(1);
+  expect(asked).toBeLessThanOrEqual(3);
+  // now the end is known too: the longest stretch runs to the end of the tour
+  await expect(box.locator('[data-rp-gap]')).toContainText(/km 3\d bis 62/);
+  expect(errors).toEqual([]);
+});

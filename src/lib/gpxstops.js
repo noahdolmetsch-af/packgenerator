@@ -6,6 +6,7 @@
  * Pure functions, tested in tests/gpxstops.test.js.
  */
 import { gpxString, WPT_MAX } from './gpxout.js';
+import { TIERS, TIER_MARK } from './orte/sterne.js';
 
 /** The kinds of places a stop can be, in the order the chips show them. */
 export const STOP_KINDS = ['shop', 'food', 'fuel', 'water', 'sleep', 'camp', 'bike', 'repair', 'station', 'shelter', 'own'];
@@ -34,20 +35,37 @@ export function stopsOf(points = [], { kinds = null, max = WPT_MAX } = {}) {
   for (const p of points ?? []) {
     if (!p || !fin(p.lat) || !fin(p.lon)) continue;
     const kind = kindOf(p);
-    if (kinds && !kinds.includes(kind)) continue;
-    const s = { lat: Number(p.lat), lon: Number(p.lon), name: String(p.name ?? '').trim(), kind, km: fin(p.km) ? Number(p.km) : null, note: p.note ? String(p.note) : '' };
-    if (out.some((q) => q.kind === s.kind && near(q, s))) continue;
+    // Noah «7d» 29.12.2026: a place with a star («Muss» first) goes in whatever the kind chips say, and stays when there are too many
+    const star = TIERS.includes(p.star) ? p.star : '';
+    if (kinds && !kinds.includes(kind) && star !== 'must') continue;
+    const s = { lat: Number(p.lat), lon: Number(p.lon), name: String(p.name ?? '').trim(), kind, km: fin(p.km) ? Number(p.km) : null, note: p.note ? String(p.note) : '', star };
+    const twin = out.findIndex((q) => q.kind === s.kind && near(q, s));
+    if (twin >= 0) {
+      if (!out[twin].star && s.star) out[twin] = s; // the twin with the star is the one that stays
+      continue;
+    }
     out.push(s);
   }
-  out.sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9));
-  return out.slice(0, max);
+  const byKm = (a, b) => (a.km ?? 1e9) - (b.km ?? 1e9);
+  if (out.length > max) {
+    // too many: the starred ones first (must, tired, maybe), then the others by km
+    const rank = (s) => (s.star ? TIERS.indexOf(s.star) : TIERS.length);
+    return [...out].sort((a, b) => rank(a) - rank(b) || byKm(a, b)).slice(0, max).sort(byKm);
+  }
+  return out.sort(byKm);
 }
+
+/** The name on the device: a starred place starts with the mark of its star («!» for must), the same as the stars of the route book (orte/sterne.js). */
+export const starName = (stop, fallback = '') => {
+  const name = stop?.name || fallback;
+  return stop?.star ? `${TIER_MARK[stop.star]} ${name}`.trim() : name;
+};
 
 /**
  * The GPX text of a route with its stops. route: { name, line [[lat, lon]] }; points as stopsOf.
  * nameOf(stop): the name for a stop without one (the kind, translated by the caller).
  */
 export function routeGpx(route, points = [], { name = null, kinds = null, nameOf = (s) => s.kind } = {}) {
-  const stops = stopsOf(points, { kinds }).map((s) => ({ ...s, name: s.name || nameOf(s) }));
+  const stops = stopsOf(points, { kinds }).map((s) => ({ ...s, name: starName(s, nameOf(s)) }));
   return gpxString({ name: name || route?.name || 'Route', line: route?.line ?? [], stops });
 }

@@ -496,6 +496,7 @@ import hoerenoffline from './hoeren-offline.js'; // «Hören»: Für die Fahrt u
 import hoerenfavoriten from './hoeren-favoriten.js'; // «Hören» › Favoriten (Noah 20.12.2026)
 import hoerennaechstes from './hoeren-naechstes.js'; // «Hören» › Als Nächstes (Noah 20.12.2026 «4a»)
 import hoerenklaenge from './hoeren-klaenge.js'; // «Hören» › Ruhe-Klänge und eigene Atemübung (Noah 20.12.2026 «5a»)
+import hoerenheute from './hoeren-heute.js'; // «Weiterhören» auf Heute (Noah 31.12.2026)
 import hoerenruhiger from './hoeren-ruhiger.js'; // «Hören» ruhiger und kürzer (impeccable 29.12.2026)
 import hoerenfilme from './hoeren-filme.js'; // «Hören» › Videos: Freie Filme, Video-Podcasts, YouTube «Mehr laden» (Noah 21.12.2026 «c»)
 
@@ -1070,6 +1071,7 @@ const ORDERED = [
   hoerenklaenge,
   hoerenfilme,
   hoerenruhiger,
+  hoerenheute,
   lernen,
   lernenquiz,
   lernenrueckschau,

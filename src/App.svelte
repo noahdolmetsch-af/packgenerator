@@ -4,7 +4,7 @@
     import SeitenInhalt from './lib/ui/SeitenInhalt.svelte'; // «Wegweiser statt Katalog» PR 11
   import SearchHere from './lib/suche/SearchHere.svelte'; // «Suche am Ort» (Warteliste 1, V2)
   import { hereKind } from './lib/suche/ort.js';
-    import { warmUp, WARM_UP_MS } from './lib/nav/lazy.js';
+    import { warmUp, WARM_UP_MS, reloadForMissingPart } from './lib/nav/lazy.js';
   import { noteHashMove } from './lib/nav/herkunft.svelte.js';
   import { startCounting } from './lib/selten/zaehler.js'; // «Vereinfachen» 9: the last day a page was opened, only on this device
   import SkiTurn from './lib/ski/SkiTurn.svelte';
@@ -36,6 +36,7 @@
   import { INSPO_WISH } from './lib/inspiration.js';
   import { listsReady } from './lib/listsready.svelte.js';
   import TimerFloat from './lib/timer/TimerFloat.svelte';
+  import { weiterHeute } from './lib/hoeren/weiterheute.svelte.js'; // the line «Keep listening» on Heute stands in for the pill there
   import PodFloat from './lib/hoeren/PodFloat.svelte'; // «Hören» player pill (Noah 19.12.2026): what plays, on every page but Hören
   import RemindCard from './lib/remind/RemindCard.svelte';
   import CalmHome from './lib/ruhig/CalmHome.svelte'; // Paket C: on Today the calm view shows only its one thing
@@ -128,6 +129,7 @@ import { tripParam } from './lib/tripaddress.js';
   const onfail = (e, reset) => {
     failReset = reset;
     console.error(e);
+    reloadForMissingPart(e); // a part gone after a new version: the page loads fresh by itself (31.12.2026)
     recordError(e); // «Fehler-Melder»: noted on this device only (the page is the address now)
   };
   const failName = $derived.by(() => {
@@ -1016,7 +1018,7 @@ import { tripParam } from './lib/tripaddress.js';
 {#if !guest}<FlowLayer page={page === 'flow' && !/^#\/flow\/?$/.test(hash) ? 'flow-sub' : page} />{/if}
 <!-- «Timer» (Z1): a running timer stays in sight on every other page -->
 {#if !guest && page !== 'timer'}<TimerFloat />{/if}
-{#if !guest && page !== 'hoeren'}<PodFloat />{/if}
+{#if !guest && page !== 'hoeren' && !(page === 'home' && weiterHeute.on)}<PodFloat />{/if}
 <!-- empty AI credit: the sentence once (Noah 18.10.2026 «1a») -->
 <TabTitle {hash} {page} {place} />
 <Keys bind:open={keysOpen} />

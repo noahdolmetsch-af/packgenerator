@@ -29,24 +29,39 @@ export async function loadPage(load, { reload = () => freshReload(), store = glo
     done.set(load, m.default);
     return m.default;
   } catch (err) {
-    let last = 0;
-    try {
-      last = Number(store?.getItem(RELOAD_KEY)) || 0;
-    } catch {
-      /* private mode */
-    }
-    // never in the middle of a recorded ride (holdreload.js): then the error page shows, the ride goes on
-    if (now - last > 60_000 && !held()) {
-      try {
-        store?.setItem(RELOAD_KEY, String(now));
-      } catch {
-        /* private mode */
-      }
-      reload();
-      return new Promise(() => {}); // the page reloads; nothing to draw meanwhile
-    }
+    if (reloadForMissingPart(err, { reload, store, now })) return new Promise(() => {}); // the page reloads; nothing to draw meanwhile
     throw err; // the error page shows (App.svelte svelte:boundary)
   }
+}
+
+/** Does this error say a part of the app (a file of the page's code) could not be fetched? (Chrome, Firefox and Safari word it differently) */
+export const isMissingPart = (err) => /dynamically imported module|importing a module script failed|unable to preload|failed to fetch.*module/i.test(String(err?.message ?? err ?? ''));
+
+/**
+ * A part of the app is gone from the server after a new version went live (31.12.2026, Noah's phone: «Hier ist etwas schiefgelaufen:
+ * Failed to fetch dynamically imported module assets/PlanSheet-….js» on Heute): the open page runs the old code and asks for a part with
+ * its old name. The page loads fresh once (freshreload.js: old offline copy removed, data stays), at most once a minute, so it can never loop,
+ * and never in the middle of a recorded ride (holdreload.js). Returns true when it started loading.
+ * Used by loadPage, by the error boundary of App.svelte and by start.js (vite:preloadError, unhandled promise errors).
+ */
+export function reloadForMissingPart(err, { reload = () => freshReload(), store = globalThis.sessionStorage, now = Date.now(), online = globalThis.navigator?.onLine !== false } = {}) {
+  if (!isMissingPart(err)) return false;
+  // no net: a fresh load would only show the browser's «no internet» page and drop the offline copy; the part is missing because of the net, not a new version
+  if (!online) return false;
+  let last = 0;
+  try {
+    last = Number(store?.getItem(RELOAD_KEY)) || 0;
+  } catch {
+    /* private mode */
+  }
+  if (now - last <= 60_000 || held()) return false;
+  try {
+    store?.setItem(RELOAD_KEY, String(now));
+  } catch {
+    /* private mode */
+  }
+  reload();
+  return true;
 }
 
 /** Tempo (29.11.2026): the quiet loading starts this long after the app started, not at once (App.svelte). */

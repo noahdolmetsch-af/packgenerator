@@ -226,6 +226,25 @@ describe('a long tour is asked in pieces (Noah 21.12.2026, La Gloria 291 km: «D
     expect(again.partial).toBeUndefined();
     db.close();
   });
+  it('the km without an answer are kept as holes, and «search again» asks only those pieces and keeps the rest (Noah 31.12.2026, La Gloria 184 of 291 km)', async () => {
+    const db = createDb(`routepois-${Math.random()}`);
+    let n = 0;
+    const r = await loadPois(db, tour, { fetcher: async () => (++n === 2 ? fail(504) : ok({ elements: [at(47, 7 + n * 0.15, n)] })), urls: ['https://overpass.test'] });
+    expect(r.holes).toHaveLength(1);
+    const [from, to] = r.holes[0];
+    expect(to - from).toBeGreaterThan(10);
+    expect(to - from).toBeLessThanOrEqual(15.1);
+    let m = 0;
+    const again = await loadPois(db, tour, { fetcher: async () => (m++, ok({ elements: [at(47, 7.2, 77)] })), urls: ['https://overpass.test'], force: true, onlyHoles: true });
+    expect(m).toBe(1);
+    expect(again.partial).toBeUndefined();
+    expect(again.holes).toBeUndefined();
+    // the places of the first answer stay, the new one joins, sorted by km
+    expect(again.items).toHaveLength(PIECES);
+    expect(again.items.some((p) => p.id === 'node/77')).toBe(true);
+    expect(again.items.map((p) => p.km)).toEqual([...again.items.map((p) => p.km)].sort((a, b) => a - b));
+    db.close();
+  });
   it('every piece fails: an error, nothing stored', async () => {
     const db = createDb(`routepois-${Math.random()}`);
     const r = await loadPois(db, tour, { fetcher: async () => fail(504), urls: ['https://overpass.test'] });

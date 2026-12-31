@@ -27,6 +27,7 @@
   import { placeStore } from '../lib/map/poiprefs.js';
   import { keyOf, joinPlaces } from '../lib/orte/strecke.js';
   import { lineKm, snap } from '../lib/race/race.js';
+  import { restDaysOf, reserveOf, RESERVE } from '../lib/orte/versorgung-ruhetag.js';
   import { openAt } from '../lib/race/outside.js';
   import {
     FUEL_KEY, LIMITS, ROUTE_KINDS, PLACE_KINDS, valuesOf, withValue, withStandardValues, fuelForTrip, tripOwnOf, tripDiff, fuelPlan, packOf, moveProduct, productId,
@@ -110,6 +111,9 @@
   // without a route: the riding hours of the trip only
   // Paket X: the one energy rule, what the ride uses next to what you eat
   const kgQ = liveQuery(() => db.settings.get(RIDER_KEY));
+  // Noah «6d» 29.12.2026: on a Sunday or a public holiday of the tour shops are often shut: the plan says how much more to carry
+  const rest = $derived(restDaysOf(trip));
+  const reserve = $derived(plan && rest ? reserveOf(plan.totals) : null);
   const used = $derived(plan && trip ? energyFor({ hours: plan.totals.hours, km: totalKm, gainM: Number(trip.route?.gainM) || 0, kg: riderKg($kgQ?.value), fuel: $fuelQ?.value ?? null }) : null);
   // Paket X: the places along the route as GPX waypoints; a planned stop says what to buy there
   const gpxPoints = $derived(
@@ -267,6 +271,7 @@
           <span><Droplet size={20} aria-hidden="true" /><b class="num">{l(plan.totals.waterL)}</b><small>{t('water')}</small></span>
           {#if used}<span data-fuel-kcal><Flame size={20} aria-hidden="true" /><b class="num">{num(used.burn)}</b><small>{t('kcal used, about')}</small></span>{/if}
         </div>
+        {#if reserve && (reserve.carbs || reserve.waterL)}<p class="note" data-fuel-reserve>{t('{days}: shops may be shut. Carry about {pct} % more: {carbs} and {water}.', { days: rest.days.map((r) => (r.kind === 'holiday' ? t('Public holiday') : t('Sunday'))).filter((x, i, a) => a.indexOf(x) === i).join(' / '), pct: num(Math.round(RESERVE * 100)), carbs: g(reserve.carbs), water: l(reserve.waterL) })}</p>{/if}
         {#if v.view === 'products'}<p class="note" data-fuel-pack>{t('In all: {list}', { list: packText(plan.totals.carbs) })}</p>{/if}
         <p class="note">{t('{km} km, {n} h riding a day with your pace; water {a}–{b} l per hour by temperature and climbing. Your bottles hold {cap}.', { km: kmOf(totalKm), n: num(rideH), a: num(v.coolLh), b: num(v.hotLh), cap: l(plan.capacityL) })}{#if plan.guessedTemp}{' '}{t('No forecast for some parts yet: 20 °C assumed there.')}{/if}{#if !trip.startDate}{' '}{t('Without a start day the app cannot check the weather and the opening hours.')}{/if}{#if used}{' '}<Nussgipfel kcal={used.burn} />{/if}</p>
       {:else if plain}

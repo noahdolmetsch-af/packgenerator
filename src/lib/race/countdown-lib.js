@@ -37,19 +37,28 @@ export const daysTo = (today, day) => daysBetween(today, day);
 export const dueOf = (raceDay, weeks) => (raceDay ? addDay(raceDay, -7 * weeksOf(weeks)) : null);
 
 /**
+ * A race entered late (La-Gloria-Klicktest 29.12.2026, Noah «5a»): a day that lay before the race was put into the app
+ * was never missed. `since` is the day it was put in (local day of trip.createdAt, '' when unknown); such a day
+ * counts «from today» (the day moves to `today`), a later day that has passed stays late.
+ */
+export const sinceOf = (createdAt, localDay) => (createdAt && Number.isFinite(Date.parse(createdAt)) ? localDay(new Date(createdAt)) : '');
+export const shiftedDue = (due, since, today) => (due && since && due < since && due < today ? today : due);
+export const isShifted = (due, since, today) => !!due && !!since && due < since && due < today;
+
+/**
  * Where a step stands today: 'done', 'late' (its day has passed), 'now' (due within 7 days),
  * 'later', or 'open' without a race day.
  */
-export function stateOf(step, raceDay, today) {
+export function stateOf(step, raceDay, today, since = '') {
   if (step.done) return 'done';
-  const due = dueOf(raceDay, step.weeks);
+  const due = shiftedDue(dueOf(raceDay, step.weeks), since, today);
   if (!due) return 'open';
   const d = daysBetween(today, due);
   return d < 0 ? 'late' : d <= 7 ? 'now' : 'later';
 }
 
 /** The count for the head: { done, of, late, now }. */
-export function summary(steps, raceDay, today) {
-  const st = steps.map((s) => stateOf(s, raceDay, today));
+export function summary(steps, raceDay, today, since = '') {
+  const st = steps.map((s) => stateOf(s, raceDay, today, since));
   return { done: st.filter((x) => x === 'done').length, of: steps.length, late: st.filter((x) => x === 'late').length, now: st.filter((x) => x === 'now').length };
 }

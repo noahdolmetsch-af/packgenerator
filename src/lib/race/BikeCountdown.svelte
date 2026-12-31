@@ -17,7 +17,7 @@
   import BikeQuickDialog from '../hubs/BikeQuickDialog.svelte';
   import { SHOP_STEP } from './countdown-lib.js';
   import EditList from './EditList.svelte';
-  import { stepsOf, dueOf, stateOf, summary, daysTo } from './countdown-lib.js';
+  import { stepsOf, dueOf, stateOf, summary, daysTo, sinceOf, isShifted } from './countdown-lib.js';
   import { localDay } from '../localday.js';
   import { t, tn, locale } from '../i18n.svelte.js';
 
@@ -25,7 +25,10 @@
   const today = localDay();
   const race = $derived(ctx.trip.startDate ?? '');
   const rows = $derived(stepsOf(ctx.stored, t));
-  const sum = $derived(summary(rows, race, today));
+  // entered late: a day before the race was put into the app is no failure, it counts from today (Noah «5a», La-Gloria-Klicktest)
+  const since = $derived(sinceOf(ctx.trip.createdAt, localDay));
+  const sum = $derived(summary(rows, race, today, since));
+  const movedN = $derived(race ? rows.filter((r) => !r.done && isShifted(dueOf(race, r.weeks), since, today)).length : 0);
   const save = (list) => ctx.save({ countdown: list.map((r) => ({ id: r.id, text: r.text, weeks: Math.max(0, Math.round(Number(r.weeks) || 0)), done: r.done === true })) });
   const tick = (id, done) => {
     save(rows.map((r) => (r.id === id ? { ...r, done } : r)));
@@ -80,6 +83,7 @@
           <small class="bc-lb down mid" style:left="{(stopPct + 100) / 2}%">{t('nothing changes')}</small>
         </div>
       {/if}
+      {#if movedN}<p class="rc-note" data-countdown-late-entry>{tn(movedN, 'You put this race into the app after the day of {n} step. It counts from today, not as missed.', 'You put this race into the app after the days of {n} steps. They count from today, not as missed.')}</p>{/if}
       <p class="bc-sum" role="status" data-countdown-sum>
         {t('{done} of {of} done', sum)}{#if sum.late}{' '}· <span class="bc-late">{tn(sum.late, '{n} overdue', '{n} overdue')}</span>{/if}{#if sum.now}{' '}· {tn(sum.now, '{n} this week', '{n} this week')}{/if}
       </p>
@@ -89,14 +93,14 @@
   {#if rows.length}
     <div class="bc-list" data-countdown-list>
       {#each rows as r, i (r.id)}
-        {@const st = stateOf(r, race, today)}
+        {@const st = stateOf(r, race, today, since)}
         {#if freezeAt > 0 && i === 0}<h3 class="bc-ph">{t('Until the stop')}</h3>{/if}
         {#if freezeAt >= 0 && i === freezeAt + 1}<h3 class="bc-ph">{t('Until the start')}</h3>{/if}
         <label class="bc-row bc-s-{st}" class:bc-done={r.done} class:bc-lock={i === freezeAt}>
           <span class="bc-wk num" aria-hidden="true">{#if i === freezeAt}<Lock size={14} aria-hidden="true" />{/if}{r.weeks}<small>{t('wk|countdown')}</small></span>
           <span class="bc-text">
             <b>{r.text}</b>
-            <small class="bc-when" class:bc-late={st === 'late'} data-countdown-state={st}>{tn(r.weeks, '{n} week before', '{n} weeks before')}{#if race}{' '}· {day(dueOf(race, r.weeks))}{/if}</small>
+            <small class="bc-when" class:bc-late={st === 'late'} data-countdown-state={st}>{tn(r.weeks, '{n} week before', '{n} weeks before')}{#if race}{' '}· {isShifted(dueOf(race, r.weeks), since, today) && !r.done ? t('from today') : day(dueOf(race, r.weeks))}{/if}</small>
             {#if STATE[st] && st !== 'done'}<small class="bc-chip">{t(STATE[st])}</small>{/if}
           </span>
           <input class="bc-cb" type="checkbox" checked={r.done} onchange={(e) => tick(r.id, e.currentTarget.checked)} aria-label={r.text} data-countdown-done={r.id} />

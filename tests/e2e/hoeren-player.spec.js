@@ -93,7 +93,7 @@ test.describe('Hoeren Player und Favoriten-Sendungen', () => {
     await page.locator('[data-podcast-sleep]').selectOption({ label: 'Ende der Folge' });
     await expect(page.locator('[data-podcast-sleepnote]')).toContainText('Ende dieser Folge');
     // auf einer anderen Seite steht die kleine Leiste und lässt sich pausieren und wieder starten
-    await page.goto('./#/');
+    await page.goto('./#/week');
     await settle(page);
     const pill = page.locator('[data-podcast-float]');
     await expect(pill).toContainText('Klangfolge Eins');
