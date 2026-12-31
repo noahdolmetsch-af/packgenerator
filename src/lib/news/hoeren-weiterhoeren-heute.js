@@ -5,7 +5,7 @@ export default {
   points: [
     { text: 'At the top of Today a quiet line «Keep listening» shows the episode or chapter you began, with the time left and a round play button that goes on where you stopped', go: { href: '#/' } },
   ],
-  small: [{ box: 'new', text: '«Not today any more» puts the line away for the day', go: { href: '#/' } }],
+  small: [{ box: 'new', text: '«Not today any more» puts the line away for the day' }],
   ohneBild: 'The line only shows once something is begun in the player, so the fictional data set of the picture tool has no spot for it.',
   test: [
     'Start an episode in Listen, stop it halfway and open Today: the line «Keep listening» stands there with the minutes left.',
