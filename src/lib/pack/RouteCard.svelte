@@ -56,6 +56,7 @@
   // Schritt 2: the stops of the tour (planned places to eat, the fuel plan, fountains and bike shops) in the profile and on the map;
   // the one near the cursor, or the row under the mouse, lights up on the map; a tap on a row's sign jumps there
   let pois = $state.raw(null);
+  let gaps = $state.raw(null); // the stretches without water, shop or petrol station (route/RoutePois.svelte → the profile colours them)
   // Noah 29.12.2026 «3a»: the ground along the route (asked with the fountains), a strip under the profile
   let ground = $state(null);
   let places = $state.raw([]);
@@ -164,7 +165,7 @@
 
 {#snippet climbs()}
   {#if route.profile?.length > 1 || route.profileFine}
-    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} pick={climbTap} onclimbs={(l) => (climbList = l)} oncursor={route?.line?.length > 1 ? (k) => (profKm = k) : null} onstretch={(v) => (profView = v)} {stops} onstop={(st) => (hotStop = st)} {jump} pace={tp?.pace ?? null} {ground} peek={route?.line?.length > 1 ? { line: route.line, km: route.km, el: mapEl } : null} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
+    {#await import('../route/RouteClimbs.svelte') then m}<m.default {trip} pick={climbTap} onclimbs={(l) => (climbList = l)} oncursor={route?.line?.length > 1 ? (k) => (profKm = k) : null} onstretch={(v) => (profView = v)} {stops} {gaps} onstop={(st) => (hotStop = st)} {jump} pace={tp?.pace ?? null} {ground} peek={route?.line?.length > 1 ? { line: route.line, km: route.km, el: mapEl } : null} />{:catch}<p class="foot">{t('The profile could not be loaded. Online again, open the trip once more.')}</p>{/await}
   {/if}
 {/snippet}
 
@@ -187,7 +188,7 @@
       {#if foot}<p class="foot">{foot}</p>{/if}
       <RouteKnown {route} />
       {@render climbs()}
-      {#if !isSki}<RoutePois {trip} onitems={(l) => (pois = l)} onground={(g) => (ground = g)} onpick={pickPoi} />{/if}
+      {#if !isSki}<RoutePois {trip} onitems={(l) => (pois = l)} onground={(g) => (ground = g)} ongaps={(g) => (gaps = g)} onpick={pickPoi} />{/if}
       <!-- Verpflegung (Noah 19.10.2026 «1a»): the food and water plan of this trip -->
       <!-- «Meine Route wie ein Vorschlag» (Noah «1 2 4 5» 16.12.2026): the page of a suggestion for this route (start by weather, light, places to eat, doable day) -->
       <LinkRow data-route-links>

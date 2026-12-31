@@ -19,7 +19,8 @@
   import { keyOf } from '../orte/strecke.js';
   import { FUEL_KEY } from '../fuel.js';
   import { paceOf, PACE_KEY } from '../pace.js';
-  import { dryStretch } from '../map/profilkarte.js';
+  import { supplyGaps } from '../orte/versorgung-luecke.js';
+  import { hoursText } from '../komoot.js';
   import ChipChoice from '../ui/ChipChoice.svelte';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { Droplet, Wrench, MapPin, RefreshCw, ExternalLink, ShoppingBasket, Fuel, Utensils, Coffee } from '@lucide/svelte';
@@ -28,7 +29,8 @@
   // under the mouse ('hover') or its sign tapped ('tap') shows the place in the profile and on the map (Noah 20.12.2026
   // «Höhenprofil und Karte gemeinsam bewegen», Schritt 2)
   // onground(letters | null): the ground along the route, asked in the same pieces (Noah 29.12.2026 «3a»; the strip under the profile)
-  let { trip, fetcher = undefined, onitems = null, onpick = null, onground = null, waterOff = false } = $props();
+  // ongaps(list | null): the stretches without water, shop or petrol station with what you need against your bottles (Noah «4d» 29.12.2026; the profile colours them)
+  let { trip, fetcher = undefined, onitems = null, onpick = null, onground = null, ongaps = null, waterOff = false } = $props();
 
   const FIRST = 20;
   const REASK_MS = 10 * 60 * 1000;
@@ -81,8 +83,14 @@
     for (const p of items ?? []) if (chipOf(p)) c[chipOf(p)]++;
     return c;
   });
-  // Noah 29.12.2026 «2a»: the longest stretch without a known fountain (the same place as the band in the profile)
-  const dry = $derived(items?.length ? dryStretch(items, Number(trip?.route?.km) || 0) : null);
+  // Noah «4d» 29.12.2026: the stretches without water, an open shop or a petrol station, and whether your bottles last through the longest
+  // (orte/versorgung-luecke.js; the same list colours the profile above)
+  const gaps = $derived(items?.length && !waterOff ? supplyGaps({ items, trip, setting: $fuelQ?.value ?? null, pace: paceOf($paceQ?.value ?? null), arrive }) : []);
+  const gap = $derived(gaps[0] ?? null);
+  $effect(() => {
+    const g = waterOff ? null : gaps;
+    untrack(() => ongaps?.(g));
+  });
   // Noah 21.12.2026 (live test, La Gloria): 18 of 19 pieces without an answer read «Nichts gefunden» and «ein Teil»; say how many km
   const missingKm = $derived(cache?.partial && cache?.pieces ? Math.max(1, Math.round(((trip?.route?.km ?? 0) * cache.partial) / cache.pieces)) : 0);
   const shown = $derived((items ?? []).filter((p) => kinds.includes(chipOf(p))));
@@ -104,6 +112,7 @@
   };
   const when = (iso) => new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
   const whenTime = (iso) => new Date(iso).toLocaleString(locale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const litres = (x) => t('{n} l', { n: num(x) });
   const kmOf = (km) => num(km < 10 ? Math.round(km * 10) / 10 : Math.round(km));
 
   async function search(force = false) {
@@ -155,7 +164,13 @@
       {items.length ? tn(items.length, '{n} place within {m} m of the route', '{n} places within {m} m of the route', { m: AROUND_M }) : cache.partial ? t('Nothing found so far within {m} m of the route.', { m: AROUND_M }) : t('Nothing found within {m} m of the route.', { m: AROUND_M })}
       {#if cache.cut}<span> · {t('the first {n} shown', { n: waterOff ? MAX_POIS : MAX_ALL })}</span>{/if}
     </p>
-    {#if dry}<p class="rp-quiet" data-rp-dry>{t('Longest stretch without a known fountain: km {a} to {b} ({d} km).', { a: kmOf(dry.fromKm), b: kmOf(dry.toKm), d: kmOf(dry.km) })}</p>{/if}
+    {#if gap}
+      <p class={gap.state === 'ok' ? 'rp-quiet' : gap.state === 'tight' ? 'rp-quiet rp-tight' : 'rp-quiet rp-short'} data-rp-gap={gap.state}>
+        {t('Longest stretch without water, shop or petrol station: km {a} to {b} ({d} km, about {h} riding).', { a: kmOf(gap.fromKm), b: kmOf(gap.toKm), d: kmOf(gap.km), h: hoursText(Math.max(5, Math.round((gap.hours * 60) / 5) * 5)) })}
+        {gap.state === 'short' ? t('You need about {need} of water, your bottles hold only {have}. Fill up before it or carry more.', { need: litres(gap.needL), have: litres(gap.haveL) }) : gap.state === 'tight' ? t('You need about {need} of water, your bottles just hold {have}.', { need: litres(gap.needL), have: litres(gap.haveL) }) : t('You need about {need} of water, your bottles hold {have}.', { need: litres(gap.needL), have: litres(gap.haveL) })}
+      </p>
+      {#if gaps.length > 1}<p class="rp-quiet" data-rp-gaps>{t('Other stretches of 15 km or more without them: {list}.', { list: gaps.slice(1, 5).sort((x, y) => x.fromKm - y.fromKm).map((g) => t('km {a} to {b}', { a: kmOf(g.fromKm), b: kmOf(g.toKm) })).join(', ') })}</p>{/if}
+    {/if}
     {#if items.length}
       <ChipChoice multiple options={options} bind:value={kinds} aria-label={t('Kinds of places|poi')} />
       {#if !shown.length}
@@ -277,6 +292,12 @@
     margin: 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
+  }
+  .rp-tight {
+    color: var(--warn);
+  }
+  .rp-short {
+    color: var(--bad);
   }
   .rp-warn {
     margin: 0;

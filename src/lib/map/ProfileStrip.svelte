@@ -25,6 +25,8 @@
    * «1a 2a 5a» (best practice like Strava and komoot): the line below names the next fountain from the cursor with km, metres
    * up and the riding time; the longest stretch without a known fountain is a band at the bottom; a zoomed stretch also says
    * its mean gradient and its riding time.
+   * gaps [{ fromKm, toKm, state }] (orte/versorgung-luecke.js, Noah «4d» 29.12.2026): every stretch without water, an open shop or a
+   * petrol station as a band at the bottom, in red where your bottles do not last through it; without gaps the band of dry stays.
    * Touch: one finger scrolls the page up and down (touch-action pan-y) and moves sideways; two fingers zoom.
    */
   import { Plus, Minus, Maximize2, ScanLine, Link2, Droplet, Wrench, Utensils, Coffee, ShoppingBasket, Fuel } from '@lucide/svelte';
@@ -65,6 +67,7 @@
     peek = null,
     pace = null,
     dry = null,
+    gaps = null,
     // «Untergrund» (Noah 29.12.2026 «3a»): the ground letters of the route (route/pois.js), a strip under the profile and a line with the shares
     ground = null,
   } = $props();
@@ -78,6 +81,7 @@
     return w.min ? t('next fountain in {d} km · about {t}', vars) : t('next fountain in {d} km', vars);
   };
   const dryId = `ps-dry-${Math.random().toString(36).slice(2, 8)}`;
+  const dryBadId = `ps-drybad-${Math.random().toString(36).slice(2, 8)}`;
   const peekPts = $derived(peek?.line?.length > 1 ? kmPointsOf(peek.line, peek.km ?? null) : []);
   let mapSeen = $state(false);
   $effect(() => {
@@ -169,7 +173,10 @@
   const spanMin = $derived(v && pace ? rideMinutes(span, ud.up, pace) : null);
   const gRuns = $derived(ground ? groundRuns(ground, total, vf, vt) : []);
   const gParts = $derived(ground ? groundParts(groundIn(ground, total, vf, vt)) : null);
-  const dryIn = $derived(dry && dry.toKm > vf && dry.fromKm < vt ? dry : null);
+  // the bands at the bottom: every stretch without a place to fill up (gaps), else (no list given) the one stretch without a known fountain (dry)
+  const bands = $derived(gaps ? gaps : dry ? [{ ...dry, state: 'water' }] : []);
+  const bandsIn = $derived(bands.filter((b) => b.toKm > vf && b.fromKm < vt));
+  const bandShort = $derived(bands.some((b) => b.state === 'short'));
   const near = $derived(at && stops?.length ? nearStop(stops, at.km, Math.max(0.15, span * 0.012)) : null);
   $effect(() => {
     const s = near;
@@ -355,10 +362,15 @@
             <path class="ps-fill ps-{c.key}" d={c.d} vector-effect="non-scaling-stroke" />
           {/each}
           {#if fogY != null}<rect class="ps-fog" x="0" y={fogY} width={W} height={H - fogY} />{/if}
-          {#if dryIn}
+          {#if bandsIn.length}
             <!-- striped, so it is not taken for a colour of the gradient (or of the ground strip below) -->
-            <defs><pattern id={dryId} width="10" height="7" patternUnits="userSpaceOnUse" patternTransform="skewX(-45)"><rect class="ps-dry-st" width="5" height="7" /></pattern></defs>
-            <rect class="ps-dry" x={x(dryIn.fromKm)} y={H - 7} width={Math.max(2, x(dryIn.toKm) - x(dryIn.fromKm))} height="7" fill="url(#{dryId})" data-profile-dry />
+            <defs>
+              <pattern id={dryId} width="10" height="7" patternUnits="userSpaceOnUse" patternTransform="skewX(-45)"><rect class="ps-dry-st" width="5" height="7" /></pattern>
+              <pattern id={dryBadId} width="10" height="7" patternUnits="userSpaceOnUse" patternTransform="skewX(-45)"><rect class="ps-dry-st ps-dry-bad" width="5" height="7" /></pattern>
+            </defs>
+            {#each bandsIn as b (b.fromKm)}
+              <rect class="ps-dry" x={x(b.fromKm)} y={H - 7} width={Math.max(2, x(b.toKm) - x(b.fromKm))} height="7" fill="url(#{b.state === 'short' ? dryBadId : dryId})" data-profile-dry data-profile-dry-state={b.state} />
+            {/each}
           {/if}
           <path class="ps-ridge" d={ridge} vector-effect="non-scaling-stroke" />
           {#each snow as s, i (i)}
@@ -428,7 +440,9 @@
         {#each STEEPNESS as c (c.key)}<span class="ps-ki"><span class="ps-k ps-{c.key}"></span>{t(c.name)}</span>{/each}
         {#if nights.length}<span class="ps-ki"><span class="ps-k ps-k-night"></span>{t('in the dark (your plan)')}</span>{/if}
         {#if snow.length}<span class="ps-ki"><span class="ps-k ps-k-snow"></span>{t('snow or above the snow line')}</span>{/if}
-        {#if dry}<span class="ps-ki"><span class="ps-k ps-k-dry"></span>{t('longest stretch without a known fountain')}</span>{/if}
+        {#if gaps?.length}<span class="ps-ki"><span class="ps-k ps-k-dry"></span>{t('stretch without water, shop or petrol station')}</span>{/if}
+        {#if bandShort}<span class="ps-ki"><span class="ps-k ps-k-dry ps-k-dry-bad"></span>{t('your bottles do not last there')}</span>{/if}
+        {#if !gaps && dry}<span class="ps-ki"><span class="ps-k ps-k-dry"></span>{t('longest stretch without a known fountain')}</span>{/if}
       </p>
       <p class="ps-note">{withMap ? t('Zoom with «+» and «−», two fingers or the mouse wheel. Drag sideways to move along. «Select stretch» (or Shift and drag): drag over a stretch to see it large; the map shows the same stretch.') : t('Zoom with «+» and «−», two fingers or the mouse wheel. Drag sideways to move along. «Select stretch» (or Shift and drag): drag over a stretch to see it large.')}</p>
       {#if f.coarse}<p class="ps-note" data-profile-coarse>{t('This route has only a coarse profile. Load its GPX file again: then the profile has a point every 50 to 100 m.')}</p>{/if}
@@ -658,6 +672,9 @@
   .ps-dry-st {
     fill: var(--warn);
   }
+  .ps-dry-st.ps-dry-bad {
+    fill: var(--bad);
+  }
   .ps-snow.lies {
     opacity: 0.9;
   }
@@ -857,5 +874,9 @@
   .ps-k-dry {
     background: repeating-linear-gradient(135deg, var(--warn) 0 3px, transparent 3px 6px);
     box-shadow: inset 0 0 0 1px var(--warn);
+  }
+  .ps-k-dry-bad {
+    background: repeating-linear-gradient(135deg, var(--bad) 0 3px, transparent 3px 6px);
+    box-shadow: inset 0 0 0 1px var(--bad);
   }
 </style>
