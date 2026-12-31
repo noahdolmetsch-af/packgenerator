@@ -20,6 +20,12 @@
 //   time or longer (a phone freezes the 2-minute timer of a hidden page, so the version never switched on), as soon as the version is stored
 //   and while nothing has been tapped, (3) when the person looks at the version row in Ich and asks for it (loadNewVersionNow). A page in use is
 //   still never reloaded.
+// - 31.12.2026 (Noah: the phone still ran 0.1988 while 0.2034 was online; "Updates auf dem Handy automatisch laden, wie auf dem Computer"):
+//   the three moments above were too narrow for a phone. The new version was only asked for when the person came back, and it needs
+//   seconds to be stored; the person had tapped by then, so the «moment» was over and nothing was ever switched on. Now the new version is
+//   asked for and stored WHILE THE APP RESTS (as soon as it goes out of sight, the browser keeps storing it without the page), so on the way
+//   back it is already there and is switched on at once, before the first tap. On a start the watcher also waits for a version that is
+//   still being stored (up to MOMENT_MS) instead of looking once. A page in use is still never reloaded.
 // - never while a ride is recorded (holdreload.js): then after the ride, when the app goes to the background.
 // - when the new version still has not arrived 15 minutes after it went online, a bar says so (behind.js).
 // 27.10.2026 (Noah «1-5 a»): the bar comes after 2 minutes; and 30 seconds after a start the app loads itself
@@ -104,7 +110,8 @@ export function watchUpdates(w = globalThis, { every = HOUR, behind = warnIfBehi
   const applyNow = async () => {
     try {
       const reg = await sw.getRegistration();
-      if (!reg?.waiting || held()) return false;
+      // asked again after the await: a tap in between ends the moment (31.12.2026)
+      if (!reg?.waiting || held() || !inMoment()) return false;
       w[WANTED] = true;
       reg.waiting.postMessage({ type: 'SKIP_WAITING', now: true });
       return true;
@@ -139,6 +146,9 @@ export function watchUpdates(w = globalThis, { every = HOUR, behind = warnIfBehi
     dropQuiet();
     if (d.visibilityState === 'hidden') {
       hiddenAt = Date.now();
+      moment = null; // the moment of the start or of the last return is over once the app leaves the screen
+      // 31.12.2026: the app rests now, so the browser can store a new version without the person waiting for it (at most once a minute)
+      if (Date.now() - last > 60_000) check().catch(() => {});
       if (pending && !held()) return reloadNow();
       // the app is out of sight for a while: the quiet moment for a new version (stored and waiting, or online but not yet arrived).
       // A short trip to another app and back (the person comes back before the timer runs out) loads nothing.
@@ -156,13 +166,16 @@ export function watchUpdates(w = globalThis, { every = HOUR, behind = warnIfBehi
     hiddenAt = 0;
     if (broke) {
       moment = { at: Date.now(), touched: false };
-      check().then(() => settle(true)).catch(() => {});
+      // not «check, then settle»: a slow check must not eat the moment; a version stored while the app rested is switched on at once
+      settle(true).catch(() => {});
+      check().catch(() => {});
       return;
     }
     if (Date.now() - last > 60_000) check();
   });
   // on a start: a new version that is already stored and waits is switched on at once (nothing is on the screen to lose yet)
-  settle(false).catch(() => {});
+  // 31.12.2026: one that is still on its way (the browser looks for a new worker on a start and needs seconds to store it) is waited for, as long as nothing is tapped
+  settle(true).catch(() => {});
   w.setInterval(() => d.visibilityState === 'visible' && check(), every);
   // on start too (the browser itself looks for a new worker on a start; this only asks for the version):
   // 27.11.2026: a newer version that has not arrived after 30 seconds no longer loads the page by itself (autofresh.js
