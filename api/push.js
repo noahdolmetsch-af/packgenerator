@@ -98,7 +98,17 @@ export async function needOwner(request, store, cfg) {
 }
 const tokenOk = (t) => typeof t === 'string' && /^[A-Za-z0-9_-]{32,128}$/.test(t);
 
-export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(...a), now = () => Date.now(), send = sendPush, makeKeys = newVapidKeys, readHrv = readHrvOf, readRhr = readRhrOf } = {}) {
+/**
+ * Every call to the outside (Upstash, the push services, Open-Meteo, Google) gives up after 8 seconds, and the tick stops
+ * starting new phones after 20 seconds: cron-job.org waits 30 seconds, and one slow or hanging answer made a whole tick
+ * «Timeout» (31.12.2026 11:38, the first one). What is left stays due and goes out with the next tick.
+ */
+export const FETCH_MS = 8000;
+export const TICK_BUDGET_MS = 20000;
+export const withTimeout = (doFetch, ms = FETCH_MS) => (url, init = {}) => doFetch(url, init.signal ? init : { ...init, signal: AbortSignal.timeout(ms) });
+
+export function makeHandler({ env = () => pushEnv(), doFetch: rawFetch = (...a) => fetch(...a), now = () => Date.now(), budgetMs = TICK_BUDGET_MS, send = sendPush, makeKeys = newVapidKeys, readHrv = readHrvOf, readRhr = readRhrOf } = {}) {
+  const doFetch = withTimeout(rawFetch);
   /** What this server instance remembers between calls (a warm Vercel function lives for minutes): never anything a phone sent. */
   const memo = { url: '', vapid: null, vapidAt: 0, tick: '', tickAt: 0, lastTickAt: 0 };
   const fresh = (at) => now() - at < MEMO_MS;
@@ -151,7 +161,9 @@ export function makeHandler({ env = () => pushEnv(), doFetch = (...a) => fetch(.
     const next = Number(await store.get(NEXT));
     if (!next || next > t) return { sent: 0, next: next || null };
     let sent = 0;
+    const started = Date.now();
     for (const k of (await store.cmd('SMEMBERS', DEVS)) ?? []) {
+      if (Date.now() - started > budgetMs) break; // the rest stays due for the next tick
       const rec = await read(store, k);
       if (!rec) continue;
       let gone = false;
