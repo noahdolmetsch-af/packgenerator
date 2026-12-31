@@ -1,6 +1,6 @@
 # Stern «Muss» auf der Tour-Seite: in den Kurs für den Edge und zuerst in «Rast suchen»
 
-PR # · 31.12.2026 · Auftrag: Noah «7d» (Thread «Verpflegung entlang der Rennstrecke zeigen»; «fortfahren mit teil 4-6» am 31.12.2026)
+PR #2817 · 31.12.2026 · Auftrag: Noah «7d» (Thread «Verpflegung entlang der Rennstrecke zeigen»; «fortfahren mit teil 4-6» am 31.12.2026)
 
 ## Was ist neu
 - Jeder Ort der Karte **«Versorgung an der Strecke»** hat einen **Stern**. Ein Tipp macht ihn zu «Muss»; es ist derselbe Stern wie im Routenbuch (Rennen › Routenbuch), nur einmal gespeichert (`orte/sterne.js`), und er reist mit dem Backup.
