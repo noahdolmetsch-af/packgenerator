@@ -1,7 +1,7 @@
 // «Versteckte Funktionen» (Noah 03.11.2026 «2a 5a»): the robot starts on Heute and taps links like a person.
 // A link you see costs 1 tap, a link inside a closed fold or window («Alle n», the + menu) costs 2. Every
 // function's page (HOME in src/lib/know/heimat.js) must be at most MAX_TAPS away, except TAP_GAPS.
-import { test, expect } from './clock.js';
+import { test, expect, shiftDate, noonToday } from './clock.js';
 import { HOME } from '../../src/lib/know/heimat.js';
 import { MAX_TAPS, FINDERS, TAP_GAPS, TAP_GAPS_BY_DATA } from '../../src/lib/know/tipps.js';
 import { start } from './gesamttest/lib.js';
@@ -14,6 +14,12 @@ const BASIS = JSON.parse(readFileSync(new URL('../tipps-basis.json', import.meta
 
 test.use({ cardsOpen: false });
 test.setTimeout(900_000);
+
+// 01.01.2027 (red since the year change): the links on Heute change with the day. The short way to «Look back on the bike year» exists only
+// in December (SEASON_RULES in src/lib/season.js) and the «impulse of the day» (src/lib/frei.js, impulseOfDay) leads to another
+// collection every day. The basis file was counted on Wed 16.12.2026 (the mid-month day the test clock showed in December), so the
+// robot counts on that day again, in the page and in the test: the same day gives the same links in every month of the year.
+const BASIS_DAY = new Date('2026-12-16T12:00:00Z');
 
 const isFinder = (h) => FINDERS.some((f) => h === f || h.startsWith(f + '?') || h.startsWith(f + '/'));
 const split = (h) => { const [p, q = ''] = h.split('?'); return { p: decodeURIComponent(p), q: [...new URLSearchParams(q).entries()] }; };
@@ -28,6 +34,11 @@ function reaches(href, target) {
 
 test('every function is at most 3 taps from Heute', async ({ page, context }, info) => {
   test.skip(info.project.name !== 'phone' && !process.env.TIPPS_DESKTOP, 'counted on the phone, where the bar has the least room (TIPPS_DESKTOP=1 counts the computer too)');
+  const offset = noonToday(BASIS_DAY).getTime() - (globalThis.__realDate ?? Date).now();
+  globalThis.__pgShift = offset;
+  // the fixture's own init scripts (prepare() in gesamttest/lib.js) set the shift again on every load: this one holds it
+  await page.addInitScript((o) => Object.defineProperty(globalThis, '__pgShift', { get: () => o, set() {}, configurable: true }), offset);
+  await page.addInitScript(shiftDate, offset);
   await start(page, context, info);
   const dist = { '#/': 0 };
   const via = {};
