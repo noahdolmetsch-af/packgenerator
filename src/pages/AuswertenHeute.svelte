@@ -97,7 +97,7 @@
         <ActionRow class="acts">
           <button class="btn hi" type="button" onclick={note} disabled={noted} data-heute-note>{noted ? t('Noted ✓') : t('Note it for today')}</button>
         </ActionRow>
-        <LinkRow class="links">
+        <LinkRow class="links" fill>
           <button class="btn btn-link" type="button" onclick={() => (differ = true)} data-heute-differ>{t('I see it differently')}</button>
           <a class="btn btn-link" href="#/flow/form" data-heute-why-link>{t('Why does the app say this?')} <ChevronRight size={16} aria-hidden="true" /></a>
         </LinkRow>
@@ -123,7 +123,7 @@
             <h2 id="h-fq" class="h2">{t('Your questions|stand')}</h2>
             <!-- the two most important questions written out in full, the rest one tap away on «Fragen» (Impeccable Auswerten 01.01.2027, Frage 2a: no cut-off answer, nothing twice) -->
             <ul class="fql">
-              {#each okQs.slice(0, 2) as qq (qq.key)}<li><FrageKarte q={qq} a={answers[qq.key]} stand={stand(qq.key)} /></li>{/each}
+              {#each okQs.slice(0, 2) as qq (qq.key)}<li><FrageKarte q={qq} a={answers[qq.key]} stand={stand(qq.key)} noGroup /></li>{/each}
             </ul>
             <a class="more" href="#/auswerten/fragen" data-heute-alle-fragen>{t('All {n} questions', { n: num(okQs.length + fewQs.length) })} <ChevronRight size={16} aria-hidden="true" /></a>
           </section>

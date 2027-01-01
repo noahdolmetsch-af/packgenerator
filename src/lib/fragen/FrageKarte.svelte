@@ -14,7 +14,7 @@
   import ErkenntnisBeleg from '../erkenntnisse/ErkenntnisBeleg.svelte';
   import { questionBeleg } from '../erkenntnisse/beleg.js';
 
-  let { q, a, stand = '', slim = false, row = false, calm = false } = $props();
+  let { q, a, stand = '', slim = false, row = false, calm = false, noGroup = false } = $props();
   const m = $derived(more(q.key, a));
   // «Erkenntniskarten» (P1 Soll-Ist, Noah «3b» 16.12.2026): how sure and how many days stand behind the answer, the same line as on Wochenblick, Verlauf and Gut tut
   const beleg = $derived(questionBeleg(q.key, a));
@@ -62,7 +62,7 @@
   </div>
 {:else}
   <div class="card q" data-frage={q.key} data-state={a.state}>
-    <p class="g">{GROUP[q.group]()}</p>
+    {#if !noGroup}<p class="g">{GROUP[q.group]()}</p>{/if}
     <h2 class="ask-t">{ASK[q.key]()}</h2>
     <p class="ans" data-frage-antwort>{sentence(q.key, a)}</p>
     <ErkenntnisBeleg b={beleg} />
