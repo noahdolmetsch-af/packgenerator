@@ -5,6 +5,7 @@
    * or the minutes are typed (or the range fields moved); the new length, the pulse of that part and what happens to the other numbers stand below.
    * Nothing is written here: `onsave({ a, b, hr, mx })` hands the part to the caller (flow/kuerzen.js `setCut`), `onreset()` takes a cut back.
    * name: the workout's name; min0: the minutes of the whole recording; curve: [[minute, bpm], …] of the whole recording (may be empty);
+   * source: 'watch' (a workout of the watch) or 'strava' (an activity of Strava: the texts name Strava);
    * cut: the cut that stands now ({ a, b }) or null; suggested: the minute the app thinks the workout ended (uhrkurve.js `suggestEnd`) or null.
    */
   import { X } from '@lucide/svelte';
@@ -13,7 +14,7 @@
   import { t } from '../i18n.svelte.js';
   import '../bikes/velo-dlg.css';
 
-  let { name = '', min0 = 0, curve = [], cut = null, suggested = null, onsave, onreset, onclose } = $props();
+  let { name = '', min0 = 0, curve = [], cut = null, suggested = null, source = 'watch', onsave, onreset, onclose } = $props();
   const total = $derived(Math.max(2, Math.round(min0)));
   /* svelte-ignore state_referenced_locally */
   let a = $state(cut?.a ?? 0);
@@ -83,7 +84,7 @@
       <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
     </div>
 
-    <p class="hint">{t('Choose the part that really was the workout. The recording of the watch stays as it is, and you can take the cut back at any time.')}</p>
+    <p class="hint">{source === 'strava' ? t('Choose the part that really was the activity. Strava keeps the recording as it is, and you can take the cut back at any time.') : t('Choose the part that really was the workout. The recording of the watch stays as it is, and you can take the cut back at any time.')}</p>
 
     {#if pts.length > 1}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -112,10 +113,10 @@
 
     <p class="res" data-kuerzen-result role="status">
       <b>{t('Counts: {t}', { t: hoursMin(b - a) })}</b>
-      <span>{t('(the watch: {t})', { t: hoursMin(total) })}</span>
+      <span>{source === 'strava' ? t('(Strava: {t})', { t: hoursMin(total) }) : t('(the watch: {t})', { t: hoursMin(total) })}</span>
       {#if avg}<span>{t('Heart rate of this part: Ø {avg}, max {max}', { avg, max })}</span>{/if}
     </p>
-    <p class="hint">{t('Calories, steps and distance are cut by the share of time and marked «ca.». The zone minutes of the watch belong to the whole recording and stay out.')}</p>
+    <p class="hint">{source === 'strava' ? t('Distance, climbing and energy are cut by the share of time and marked «ca.». Heart rate and time in zones are made new from the measuring points of the curve.') : t('Calories, steps and distance are cut by the share of time and marked «ca.». The zone minutes of the watch belong to the whole recording and stay out.')}</p>
 
     <div class="vd-foot">
       {#if cut && onreset}<button type="button" class="btn" onclick={reset} data-kuerzen-reset>{t('Use the whole recording')}</button>{/if}
