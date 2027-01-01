@@ -264,7 +264,7 @@
     {/if}
 
     {#if noPosPlaces.length}
-      <p class="sub" data-gk-nopos>{t('Not on the map, because they have no position:')} {#each noPosPlaces.slice(0, 5) as p, i (p.id)}{i ? ', ' : ''}<a href="#/flow/gipfelbuch/{p.id}">{p.name}</a>{/each}{#if noPosPlaces.length > 5} {t('and {n} more', { n: noPosPlaces.length - 5 })}{/if}. {t('Open one and set its position.')}</p>
+      <p class="sub" data-gk-nopos>{t('Not on the map, because they have no position:')} {#each noPosPlaces.slice(0, 5) as p, i (p.id)}{i ? ', ' : ''}<a href="#/flow/gipfelbuch/{p.id}">{p.name}</a>{/each}{#if noPosPlaces.length > 5}{' '}{t('and {n} more', { n: noPosPlaces.length - 5 })}{/if}. {t('Open one and set its position.')}</p>
     {/if}
 
     <p class="next">{t('Next:')} <a href="#/flow/gipfelbuch">{t('All places')}</a> · <a href="#/trips/vorschlaege">{t('Tour suggestions')}</a> · <a href="#/neuland">{t('New ground')}</a></p>
