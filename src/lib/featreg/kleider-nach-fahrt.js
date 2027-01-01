@@ -8,7 +8,7 @@ export default {
     'f.kleidernachfahrt': {
       on: 'Needs clothes in your wardrobe',
       steps: ['Open Training › Activities and tap a bike ride.', 'Tap «What did you wear?» at the end of the page and check the suggestion or swap a piece.', 'Under «What did you miss?» tap a piece of your wardrobe that was not along.'],
-      example: 'Example: you wore the thin gloves and missed the sunglasses: swap the gloves, tap «Sunglasses» under «What did you miss?», and next time the app suggests them.',
+      example: 'Example: you missed your sunglasses: tap «Sunglasses» under «What did you miss?» and the app remembers.',
     },
   },
   home: { 'f.kleidernachfahrt': '#/flow/alle' },

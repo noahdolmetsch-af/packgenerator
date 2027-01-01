@@ -27,4 +27,10 @@ export default {
   'More …|wardrobe': 'Mehr …',
   'What did you miss?': 'Was hast du vermisst?',
   'From your wardrobe, not along. Something you do not have: type it below.': 'Aus deinem Kleiderschrank, nicht dabei. Etwas, das du nicht hast: tippe es unten ein.',
+  'After a ride, note what you wore: the clothes come from your wardrobe, one tap swaps a piece, what stayed in the bag can be «not used», and what you missed is one tap too. The wardrobe then says on how many trips a piece was along.': 'Halte nach einer Fahrt fest, was du anhattest: Die Kleider kommen aus deinem Kleiderschrank, ein Tipp tauscht ein Teil, was in der Tasche blieb, kann «nicht gebraucht» sein, und was du vermisst hast, ist auch ein Tipp. Der Kleiderschrank sagt dann, auf wie vielen Touren ein Teil dabei war.',
+  'Open Training › Activities and tap a bike ride.': 'Öffne Training › Aktivitäten und tippe auf eine Radfahrt.',
+  'Tap «What did you wear?» at the end of the page and check the suggestion or swap a piece.': 'Tippe am Seitenende auf «Was hattest du an?» und prüfe den Vorschlag oder tausche ein Teil.',
+  'Under «What did you miss?» tap a piece of your wardrobe that was not along.': 'Tippe unter «Was hat gefehlt?» ein Teil aus dem Kleiderschrank an, das nicht dabei war.',
+  'Needs clothes in your wardrobe': 'Braucht Kleider im Kleiderschrank',
+  'Example: you missed your sunglasses: tap «Sunglasses» under «What did you miss?» and the app remembers.': 'Beispiel: Du hast die Sonnenbrille vermisst: Tippe unter «Was hat gefehlt?» auf «Sonnenbrille», die App merkt es sich.',
 };
