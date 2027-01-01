@@ -1,6 +1,6 @@
 # Demnächst: was kommt als Nächstes und was kostet es
 
-PR folgt · 01.01.2027 · Auftrag: Noah «1 a b c 2a 3a 4c 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»), Idee b. Baut auf den PRs 2844 und 2845 auf.
+PR #2847 · 01.01.2027 · Auftrag: Noah «1 a b c 2a 3a 4c 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»), Idee b. Baut auf den PRs 2844 und 2845 auf.
 
 ## Was ist neu
 - Auf der Seite Werkstatt steht unter dem Auftrag eine geschlossene Zeile «Demnächst» mit der Zahl der Arbeiten und «etwa CHF …». Offen: je Velo (bei gewähltem Velo nur dieses) die Arbeiten, die bald fällig werden, mit Datum oder Kilometern und den Tagen, die noch bleiben, und mit dem Preis, den die Werkstatt dir letztes Mal dafür berechnet hat («etwa CHF 180, zuletzt Jan. 2026»); ohne Quittung steht «noch kein Preis».
