@@ -15,7 +15,7 @@
 import { PART, CHECK_PARTS, ensureParts, logPart, kmSince, partInfo, partStd, fits, upcomingTrips } from './care.js';
 import { FIT_KEY, fitValue, hasSuspension, specValue } from './bikespecs.js';
 import { lastWork, partStatus, isDueState, shopSkip } from './care/last.js';
-import { orderText, withVisits, tyreSetup, timeDue, workshopOrder } from './workshop.js';
+import { orderText, withVisits, tyreSetup, timeDue, workshopOrder, orderSum } from './workshop.js';
 import { bikesHash, editHash, bikeTypeName } from './bikes.js';
 import { t, tn, num, dateOf } from './i18n.svelte.js';
 
@@ -300,10 +300,13 @@ export function startPickup(rows, today) {
  * row = { id, label, hint, value, edit }. A fresh check takes the jobs of the order (orderRows); it is
  * stored with the first tick, so its jobs stay the same when the work done leaves the order.
  */
-export function pickupCheck(bike, orderRows, { today }) {
+export function pickupCheck(bike, orderRows, { today, tasks = null }) {
   const stored = sheetsOf(bike).pickup;
   // a stored check stays (also once taken into care, with its ticks) until a new one is started
-  const pickup = stored ?? startPickup(orderRows, today);
+  const pickup0 = stored ?? startPickup(orderRows, today);
+  // a repair that is gone or done since the check was started (a deleted note) is not a job any more (Mappe-Test 01.01.2027 R5)
+  const open = tasks ? new Set(tasks.filter((x) => x.status === 'open' || x.status === 'needed').map((x) => x.id)) : null;
+  const pickup = open && stored && !stored.applied ? { ...pickup0, jobs: (pickup0.jobs ?? []).filter((j) => j.action !== 'repair' || j.taskId == null || open.has(j.taskId)) } : pickup0;
   const b = { ...bike, parts: ensureParts(bike ?? {}) };
   const jobs = pickup.jobs.map((j) => ({ id: `job:${j.key}`, label: j.name, hint: j.detail, value: j.action === 'replace' ? t('replaced → start point') : '', part: j.part, action: j.action }));
   const values = PICKUP_VALUES.filter((k) => !FIT_KEY[k].susp || hasSuspension(b, FIT_KEY[k].susp) || fitValue(b, k) != null).map((k) => ({
@@ -357,6 +360,25 @@ export function pickupEntries(bike, pickup, { today, km = null, note = '' }) {
   return { parts, logged: [...new Set(logged)], replaced, taskIds };
 }
 
+/* ---------- the first inspection of a new bike in the workshop order ---------- */
+
+/** The km from which the Break-in plan asks for the first inspection at the bike shop (step 4, `BREAKIN` in sheets2.js). */
+export const FIRST_SERVICE_KM = 300;
+export const FIRST_SERVICE_KEY = 'firstservice:now';
+
+/**
+ * Step 4 of the Break-in plan sends you to the Workshop order («Suggest a date»), so the order has to say it: a bike
+ * that shows the Break-in plan, has FIRST_SERVICE_KM km and no ticked first inspection gets that line (Mappe-Test 01.01.2027 R3).
+ */
+export function withFirstService(bike, order, { today, visits = [] } = {}) {
+  if (!order || typeof bike?.km !== 'number' || bike.km < FIRST_SERVICE_KM) return order;
+  if (sheetsOf(bike).breakin?.ticks?.['s4:inspect']) return order;
+  if (!isShown(bike, 'breakin', { today, visits })) return order;
+  if (order.rows.some((r) => r.key === FIRST_SERVICE_KEY)) return order;
+  const rows = [...order.rows, { key: FIRST_SERVICE_KEY, name: t('First inspection (300 km service)'), de: 'Erstinspektion (300-km-Service)', detail: t('New bike: often a condition of the warranty'), when: 'now', chf: null, from: null, part: null, action: 'service' }];
+  return { ...order, rows, ...orderSum(rows) };
+}
+
 /* ---------- everything the four sheets of one bike need ---------- */
 
 /**
@@ -369,9 +391,9 @@ export function sheetData(bike, { visits = [], tasks = [], trips = [], today }) 
   const tyres = tyreSetup(view, visits);
   const time = timeDue(view, tyres, today);
   const trip = upcomingTrips(trips, today).find((x) => x.bikeId === bike.id) ?? null;
-  const order = workshopOrder(view, trip, tasks, visits, tyres, today, { skip: shopSkip(view) });
+  const order = withFirstService(bike, workshopOrder(view, trip, tasks, visits, tyres, today, { skip: shopSkip(view) }), { today, visits });
   const picked = orderPicked(order, bike);
-  return { view, tyres, time, trip, order, picked, pass: bikePass(view, { tyres }), plan: servicePlan(view, { time, today }), pickup: pickupCheck(view, picked, { today }) };
+  return { view, tyres, time, trip, order, picked, pass: bikePass(view, { tyres }), plan: servicePlan(view, { time, today }), pickup: pickupCheck(view, picked, { today, tasks }) };
 }
 
 /* ---------- the folder: one line per sheet ---------- */

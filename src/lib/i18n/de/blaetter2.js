@@ -69,7 +69,7 @@ export default {
   'Fork {n} %': 'Gabel {n} %',
   'Shock {n} %': 'Dämpfer {n} %',
   'Sag about 20–30 %, as the maker suggests': 'Sag etwa 20–30 %, wie der Hersteller vorschlägt',
-  'at {km} km': 'bei {km} km',
+  'at {km} km': 'bei {km} km',
   'done {date}': 'erledigt {date}',
   'due now': 'jetzt fällig',
   '{from}–{to} km or by {date}': '{from}–{to} km oder bis {date}',
@@ -215,4 +215,7 @@ export default {
   'tell them, with a photo and the frame number': 'Bescheid geben, mit Foto und Rahmennummer',
   'Photo saved: {name}. It is also in the photos of the bike.': 'Foto gespeichert: {name}. Es ist auch bei den Fotos des Velos.',
   'Pack Generator · only you see this sheet until you share it': 'Pack Generator · nur du siehst dieses Blatt, bis du es teilst',
+  // Mappe-Test 01.01.2027 R3: the first inspection in the Workshop order
+  'First inspection (300 km service)': 'Erstinspektion (300-km-Service)',
+  'New bike: often a condition of the warranty': 'Neues Velo: oft Bedingung für die Garantie',
 };

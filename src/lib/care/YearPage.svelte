@@ -8,6 +8,8 @@
   import { CalendarRange, Trophy } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t, tn, num, dateOf } from '../i18n.svelte.js';
+  import { chfText } from '../money.js';
+  import { yearToShow, yearEmpty } from './jahr.js';
   import { sortBikes } from '../bikes.js';
   import { localDay } from '../localday.js';
   import { withVisits } from '../workshop.js';
@@ -29,12 +31,18 @@
     return ys.includes(today.slice(0, 4)) ? ys : [today.slice(0, 4), ...ys];
   });
   let chosen = $state(null);
-  const year = $derived(chosen ?? years[0]);
+  // January and nothing in the new year yet: the year before opens (jahr.js, Noah «2a» 01.01.2027); a tap on a year stays
+  const curSum = $derived(allYear(views.map((v) => ({ id: v.id, name: v.name, year: bikeYear(v, { entries: $dataQ?.entries ?? [], visits: $dataQ?.visits ?? [], year: today.slice(0, 4) }) }))));
+  const firstYear = $derived.by(() => {
+    const y = yearToShow(today, yearEmpty(curSum));
+    return years.includes(y) ? y : years[0];
+  });
+  const year = $derived(chosen ?? firstYear);
   const list = $derived(views.map((v) => ({ id: v.id, name: v.name, year: bikeYear(v, { entries: $dataQ?.entries ?? [], visits: $dataQ?.visits ?? [], year }) })));
   const sum = $derived(allYear(list));
   // the chosen bike first, then the others with km in that year
   const shown = $derived([...list].sort((a, b) => (a.id === bike?.id ? -1 : b.id === bike?.id ? 1 : b.year.km - a.year.km)).filter((x) => x.id === bike?.id || x.year.km > 0 || x.year.changed.length || x.year.visits));
-  const chf = (n) => t('CHF {chf}', { chf: num(n) });
+  const chf = (n) => chfText(n); // one way to write an amount (money.js): «CHF 2'969» or «CHF 2'968.50», never «CHF 2'968.5»
 </script>
 
 <div class="gp">

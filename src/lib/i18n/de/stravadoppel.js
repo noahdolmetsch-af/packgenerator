@@ -11,4 +11,5 @@ export default {
   'Could not tidy up. Nothing was changed.': 'Aufräumen hat nicht geklappt. Es wurde nichts geändert.',
   '{n} double ride': '{n} Fahrt doppelt',
   '{n} double rides': '{n} Fahrten doppelt',
+  'of it {km} km twice': 'davon {km} km doppelt',
 };

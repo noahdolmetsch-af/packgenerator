@@ -38,7 +38,7 @@
   const kindOptions = $derived(['all', ...KINDS].map((k) => ({ value: k, label: `${t(KIND_NAME[k])} ${k === 'all' ? rows.length : rows.filter((r) => r.kind === k).length}` })));
   const yearOptions = $derived([{ value: '', label: t('All years') }, ...years.map((y) => ({ value: y, label: y }))]);
 
-  const careTitle = (r) => (r.job === 'other' ? r.text : r.job ? t(JOB[r.job].name) : r.worn ? t('{part}: work needed', { part: r.name }) : r.action === 'check' ? t('{part} checked', { part: r.name }) : t('{part} serviced', { part: r.name }));
+  const careTitle = (r) => (r.job === 'other' ? r.text : r.job === 'chain' && (/wax|wachs/i.test(r.product ?? '') || (r.waxed && !/öl|oil/i.test(r.product ?? ''))) ? t('Chain waxed') : r.job ? t(JOB[r.job].name) : r.worn ? t('{part}: work needed', { part: r.name }) : r.action === 'check' ? t('{part} checked', { part: r.name }) : t('{part} serviced', { part: r.name }));
   const title = (r) => (r.kind === 'service' ? t('Service at the bike shop') : r.kind === 'check' ? levelName(r.level) : r.kind === 'repair' ? r.text : r.kind === 'care' ? careTitle(r) : t('{part} replaced', { part: r.name }));
   const byText = (r) => (r.by === 'shop' ? t('bike shop|by') : t('me|by'));
   const meta = (r) => {

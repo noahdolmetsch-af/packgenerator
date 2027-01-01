@@ -80,6 +80,7 @@ test('Velopflege kurz: phone shows five rows per list, then more', async ({ page
   const pmore = edit.locator('[data-points-more]');
   await expect(pmore).toHaveText(MORE);
   const shortI = await height(page);
+  await page.locator('[data-inspect-edit-fold] > summary').click(); // the editor is a closed line (Noah «5a» 01.01.2027)
   await pmore.click();
   expect(await edit.locator('[data-point-row]').count()).toBeGreaterThan(PHONE_ROWS);
   expect(shortI).toBeLessThan(await height(page));

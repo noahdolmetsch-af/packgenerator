@@ -10,10 +10,14 @@
   import { t } from '../i18n.svelte.js';
   import { claudeUrl } from './elsewhere.js';
   import LocalAsk from '../localai/LocalAsk.svelte'; // «KI im Gerät» (Noah 20.10.2026 «5b»)
+  import { canRunLocal } from '../localai/models.js';
+  import { local } from '../localai/localai.svelte.js';
 
   let { ask = '', lines = [], name = '' } = $props();
   let withPage = $state(false);
   const clean = $derived(lines.filter(Boolean));
+  // the «load the AI once» link lives in the same line as the note, not in a second line below (Noah «5a» 01.01.2027)
+  const setup = $derived(canRunLocal() && local.checked && !local.ready && String(ask).trim().length >= 3);
   const href = $derived(claudeUrl(ask, withPage ? clean : []));
 </script>
 
@@ -21,8 +25,8 @@
   <div class="acl" data-ask-claude={name}>
     <a class="btn sm acl-go" {href} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden="true" />{t('Talk it through with Claude')}</a>
     <label class="acl-tick"><input type="checkbox" bind:checked={withPage} data-ask-claude-page />{t('Send what this page shows along ({n} lines)', { n: clean.length })}</label>
-    <p class="acl-note">{t('Opens claude.ai with your own subscription. The answer comes there.')}</p>
-    <div class="acl-local"><LocalAsk q={ask} lines={clean} {name} /></div>
+    <p class="acl-note">{t('Opens claude.ai with your own subscription. The answer comes there.')}{#if setup}{' '}<a href="#/me/look" data-local-setup>{t('Without internet: load the small AI once')}</a>{/if}</p>
+    <div class="acl-local"><LocalAsk q={ask} lines={clean} {name} hideSetup /></div>
   </div>
 {/if}
 

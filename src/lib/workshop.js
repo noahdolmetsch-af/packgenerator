@@ -215,7 +215,7 @@ export function bikeDue(bike, trip, setup, today, end) {
   for (const t of timeDue(bike, setup, today)) {
     if (t.never || t.next > end) continue;
     const now = t.next < trip.startDate;
-    rows.push({ key: t.key, name: t.name, when: now ? 'now' : 'during', late: t.overdue, detail: t.overdue ? overdueFor(t.next, today) : now ? tr('due {date}, before the start', { date: t.next }) : tr('due {date}, on the trip', { date: t.next }) });
+    rows.push({ key: t.key, name: t.name, when: now ? 'now' : 'during', late: t.overdue, detail: t.overdue ? overdueFor(t.next, today) : now ? tr('due {date}, before the start', { date: dateOf(t.next) }) : tr('due {date}, on the trip', { date: dateOf(t.next) }) });
   }
   // By km: services with their own interval (wax the chain every 150 km).
   for (const p of (bike.parts ?? []).map(partInfo).filter((x) => x.everyKm)) {
@@ -238,14 +238,14 @@ export function bikeDue(bike, trip, setup, today, end) {
     const detail = sv.by === 'km' ? tr('{since} km since the last service (every {every} km)', { since: num(sv.sinceKm), every: num(sv.values.everyKm) }) : sv.by === 'hours' ? tr('{since} since the last service (every {every} h)', { since: hoursText(sv.sinceHours, sv.hoursEst), every: num(sv.values.everyHours) }) : overdueFor(sv.next, today);
     rows.push({ key: 'service', name: tr('Bike service'), when: 'now', late: true, service: true, detail });
   } else if (sv.on && !sv.never) {
-    if (sv.next && sv.next <= end) rows.push({ key: 'service', name: tr('Bike service'), when: sv.next < trip.startDate ? 'now' : 'during', service: true, detail: sv.next < trip.startDate ? tr('due {date}, before the start', { date: sv.next }) : tr('due {date}, on the trip', { date: sv.next }) });
+    if (sv.next && sv.next <= end) rows.push({ key: 'service', name: tr('Bike service'), when: sv.next < trip.startDate ? 'now' : 'during', service: true, detail: sv.next < trip.startDate ? tr('due {date}, before the start', { date: dateOf(sv.next) }) : tr('due {date}, on the trip', { date: dateOf(sv.next) }) });
     else if (tripKm != null && sv.kmLeft != null && tripKm >= sv.kmLeft) rows.push({ key: 'service', name: tr('Bike service'), when: 'during', service: true, detail: tr('due after {km} km of the route', { km: sv.kmLeft }) });
   }
   // «Velo-Inspektion» (3a): the full inspection, by weighted km, days or the start of the season. It is done
   // at home (not in the workshop order); before a trip when it falls due by then.
   const full = insp.byBike[bike.id]?.full ?? null;
   if (full?.due) rows.push({ key: 'inspect', name: tr('Full inspection'), when: 'now', late: true, inspect: true, detail: inspectWhy(full) });
-  else if (full && !full.never && !full.off && full.next && full.next <= end && trip.startDate > today) rows.push({ key: 'inspect', name: tr('Full inspection'), when: full.next < trip.startDate ? 'now' : 'during', inspect: true, detail: tr('due {date}, before the start', { date: full.next }) });
+  else if (full && !full.never && !full.off && full.next && full.next <= end && trip.startDate > today) rows.push({ key: 'inspect', name: tr('Full inspection'), when: full.next < trip.startDate ? 'now' : 'during', inspect: true, detail: tr('due {date}, before the start', { date: dateOf(full.next) }) });
   // Noah 19.10.2026 «1»: the Kurzcheck before a tour (a real trip, from two days before the start; setting INSPECT_TRIP)
   const st = insp.byBike[bike.id] ?? null;
   if (insp.beforeTrip && trip.id && st && !st.full?.off && quickBeforeTrip(trip.startDate, st.lastDone, today)) {

@@ -145,6 +145,19 @@ describe('the Pick-up check (V4 a)', () => {
     for (const s of PICKUP_SAFE) expect(DE[s.label] && DE[s.hint], s.key).toBeTruthy();
   });
 
+  it('a repair that is gone or done since the check was started is no job any more (Mappe-Test R5)', () => {
+    const stored = { date: '2026-09-01', jobs: jobs.filter((j) => j.key !== 'chain:now'), ticks: { 'safe:brakes': true }, applied: null };
+    const b = trail({ sheets: { pickup: stored } });
+    const open = [{ id: 7, status: 'open' }];
+    expect(pickupCheck(b, [], { today: TODAY, tasks: open }).sections[0].rows.map((r) => r.id)).toContain('job:repair:7');
+    const gone = pickupCheck(b, [], { today: TODAY, tasks: [{ id: 7, status: 'gone' }] });
+    expect(gone.sections[0].rows.map((r) => r.id)).toEqual(['job:fork:now', 'job:check:now']);
+    expect(gone.ticked).toBe(1);
+    // without the tasks, or once taken into care, the stored jobs stay as they were
+    expect(pickupCheck(b, [], { today: TODAY }).sections[0].rows).toHaveLength(3);
+    expect(pickupCheck(trail({ sheets: { pickup: { ...stored, applied: TODAY } } }), [], { today: TODAY, tasks: [] }).sections[0].rows).toHaveLength(3);
+  });
+
   it('the ticked jobs become care entries by the bike shop; a replaced part gets its start point; a repair is a task to close', () => {
     const b = trail();
     let p = startPickup(jobs, TODAY);
