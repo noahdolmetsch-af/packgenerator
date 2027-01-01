@@ -1,9 +1,9 @@
 <script module>
-  // «Fenster der Woche» (Noah «1-5a» 01.01.2027, Idee C): ONE closed line under the cards of the day that Noah opens himself (the week's best day for a longer ride, with the
+  // «Fenster der Woche» (Noah «1-5a» 01.01.2027, Idee C): ONE closed line under the first cards of the day that Noah opens himself (the week's best day for a longer ride, with the
   // weather, your body, the plan and a round; a tap makes the tour and the packing list). No notification. Nothing is drawn without a home place and a bike. It stands
-  // after the week review and never above «Heute abhaken» or the favourites.
-  export const slot = 'unter-gruss';
-  export const order = 55;
+  // after the favourites and never above «Heute abhaken» or the favourites.
+  export const slot = 'gruss';
+  export const order = 30;
   export const show = (h) => h.loaded && !h.firstQuiet && !!h.place && (h.bikes?.length ?? 0) > 0;
 </script>
 

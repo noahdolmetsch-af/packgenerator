@@ -1,6 +1,6 @@
 <script>
   /**
-   * «Fenster der Woche» on Heute (Noah «1-5a» 01.01.2027, Idee C; docs/decisions/fenster-der-woche.md): ONE closed line under the cards of the day. Noah opens it
+   * «Fenster der Woche» on Heute (Noah «1-5a» 01.01.2027, Idee C; docs/decisions/fenster-der-woche.md): ONE closed line under the first cards of the day. Noah opens it
    * himself; nothing is sent, no notification comes. It names the one day of the next seven that is a good window for a longer ride (dry and light, your body
    * ready, the plan leaving the day free, no tour on it yet: `rechnen.js`) and shows four lines: weather, you, week, round. «Create tour and packing list» makes
    * the tour on that day with the round as its route and opens the packing list (Undo for a moment); «Another day» shows the next day that fits; «Not this week»
