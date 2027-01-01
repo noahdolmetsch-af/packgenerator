@@ -37,6 +37,8 @@
   const book = $derived(data?.book ?? bookOf(null));
   // places of the book without a position are not on the map; the head says how many (Noah «1a» 01.01.2027: 50 in the book, 46 on the map)
   const noPos = $derived(book.places.filter((p) => p.lat == null || p.lon == null).length);
+  // the places the map cannot draw: each one a link to its page, where its position is set (Noah «alles umsetzen» 01.01.2027)
+  const noPosPlaces = $derived(book.places.filter((p) => p.lat == null || p.lon == null));
   const noPosText = $derived(noPos ? ` · ${tn(noPos, '{n} place without a position', '{n} places without a position')}` : '');
   const home = $derived(data?.home ?? null);
   const lists = $derived(data?.lists ?? listsOf(null));
@@ -259,6 +261,10 @@
           </section>
         </div>
       </div>
+    {/if}
+
+    {#if noPosPlaces.length}
+      <p class="sub" data-gk-nopos>{t('Not on the map, because they have no position:')} {#each noPosPlaces.slice(0, 5) as p, i (p.id)}{i ? ', ' : ''}<a href="#/flow/gipfelbuch/{p.id}">{p.name}</a>{/each}{#if noPosPlaces.length > 5} {t('and {n} more', { n: noPosPlaces.length - 5 })}{/if}. {t('Open one and set its position.')}</p>
     {/if}
 
     <p class="next">{t('Next:')} <a href="#/flow/gipfelbuch">{t('All places')}</a> · <a href="#/trips/vorschlaege">{t('Tour suggestions')}</a> · <a href="#/neuland">{t('New ground')}</a></p>

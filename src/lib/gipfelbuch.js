@@ -157,6 +157,13 @@ export function addPlace(book, place, visit, now = new Date().toISOString()) {
 export function addVisit(book, placeId, visit) {
   return { ...book, visits: [...book.visits, { id: newId('gbv'), placeId, day: visit.day, ref: visit.ref ?? 'hand', hm: cleanEle(visit.hm) }] };
 }
+/** «46.5312, 8.4123» (copied from a map app, also with «°», «N/E» or a semicolon) → { lat, lon } or null. */
+export function parseLatLon(text) {
+  const nums = String(text ?? '').replace(/[°NEnse]/g, ' ').match(/-?\d+(?:[.,]\d+)?/g)?.map((x) => Number(x.replace(',', '.'))) ?? [];
+  if (nums.length !== 2) return null;
+  const [lat, lon] = nums;
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5 } : null;
+}
 /** Change a place (name, height, sport, label, note). */
 export function editPlace(book, id, patch) {
   return { ...book, places: book.places.map((p) => (p.id === id ? { ...p, ...patch, ...(patch.ele !== undefined ? { ele: cleanEle(patch.ele) } : {}), ...(patch.sport && !SPORT[patch.sport] ? { sport: 'other' } : {}) } : p)) };
