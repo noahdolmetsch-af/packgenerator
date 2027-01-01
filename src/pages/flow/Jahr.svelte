@@ -4,7 +4,7 @@
    * One look back on the bike year: km, metres climbed, hours and rides (with the year before beside them), the months as bars, the
    * longest ride and the one with the most climbing, a card each for the Sportjahr and the Gipfelbuch of the year, and at the end up to three offers
    * for the goals of the next year with «Übernehmen». Only looking, except the tap on «Übernehmen». The numbers are the shared ones (yeargoals.js,
-   * gipfelbuch.js); the rules are in src/lib/jahr/. Opens on the year before in January and February, else on the running year.
+   * GipfelJahr.svelte); the rules are in src/lib/jahr/. Opens on the year before in January and February, else on the running year.
    */
   import { liveQuery } from 'dexie';
   import VeloHead from '../../lib/bikes/VeloHead.svelte';
@@ -16,7 +16,7 @@
   import ZielAngebot from '../../lib/jahr/ZielAngebot.svelte';
   import { db } from '../../lib/db.js';
   import { withStravaRides, bikeActs } from '../../lib/kmbook.js';
-  import { GB_KEY, bookOf, coreOf, yearGroups } from '../../lib/gipfelbuch.js';
+  import GipfelJahr from '../../lib/flow/GipfelJahr.svelte';
   import { yearsWithRides, startYear, jahrOf } from '../../lib/jahr/jahr.js';
   import { vorjahrLine, monthLine, monthName, monthShort, dayText } from '../../lib/jahr/worte.js';
   import { enterPage, setPeriod } from '../../lib/flow/zeitraum.svelte.js';
@@ -26,8 +26,8 @@
 
   const today = localDay();
   const q = liveQuery(async () => {
-    const [rides, book, acts, gb] = await Promise.all([db.rides.toArray(), db.kmBook.toArray(), bikeActs(db), db.settings.get(GB_KEY)]);
-    return { counted: withStravaRides(rides, book, acts), acts, gb: bookOf(gb?.value) };
+    const [rides, book, acts] = await Promise.all([db.rides.toArray(), db.kmBook.toArray(), bikeActs(db)]);
+    return { counted: withStravaRides(rides, book, acts), acts };
   });
   const d = $derived($q ?? null);
   const years = $derived(d ? yearsWithRides(d.counted, d.acts) : []);
@@ -48,8 +48,6 @@
   const table = $derived({ head: [t('Month'), 'km'], rows: months.map((m) => ({ key: m.month, cells: [monthName(m.month), num(m.km)] })) });
 
   const sameRide = $derived(!!y?.longest && !!y?.climb && y.longest.id === y.climb.id);
-  const core = $derived(d ? coreOf(d.gb, year) : null);
-  const visits = $derived(d ? (yearGroups(d.gb).find((g) => g.year === year)?.visits ?? 0) : 0);
   // the Sportjahr opens on the whole year shown here (the page remembers its own choice per device)
   function openSportjahr() {
     enterPage('sportjahr');
@@ -120,17 +118,8 @@
         <LinkRow><a class="btn" href="#/auswerten/sportjahr" onclick={openSportjahr} data-jahr-sportjahr-link>{t('Open the Sports year|jahr')}</a></LinkRow>
       </section>
 
-      <section class="card blk" aria-labelledby="jg-h" data-jahr-gipfelbuch>
-        <h2 id="jg-h">{t('Summit book {year}|jahr', { year })}</h2>
-        {#if visits}
-          <p class="hint">
-            {t('{n} visits in the summit book|jahr', { n: num(visits) })}{core?.fresh ? ` · ${t('{n} new places|jahr', { n: num(core.fresh) })}` : ''}{core?.top ? ` · ${t('highest point: {name}, {ele} m|jahr', { name: core.top.name, ele: num(core.top.ele) })}` : ''}
-          </p>
-        {:else}
-          <p class="hint">{t('No visit of this year in the summit book yet.|jahr')}</p>
-        {/if}
-        <LinkRow><a class="btn" href="#/flow/gipfelbuch" data-jahr-gipfelbuch-link>{t('Open the summit book|jahr')}</a></LinkRow>
-      </section>
+      <!-- the summit book counts its own year (block of the Gipfelbuch, src/lib/flow/GipfelJahr.svelte); this page takes it in -->
+      <GipfelJahr {year} />
     </Cols>
 
     {#if offers}<ZielAngebot {y} {next} />{/if}

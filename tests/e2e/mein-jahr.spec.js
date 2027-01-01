@@ -29,7 +29,15 @@ function rows() {
   for (const [day, km] of [['2025-05-10', 900], ['2025-06-14', 1200], ['2025-07-20', 700]]) {
     activities.push({ id: `fx-25-${day}`, day, time: '09:00', start: `${day}T07:00:00.000Z`, name: 'Fictional ride 2025', type: 'Ride', kind: 'bike', km, hm: km * 14, movingS: km * 200, hrAvg: 140 });
   }
-  return { activities };
+  // a small fictional summit book: three places, four visits in 2026 (the block «Gipfelbuch 2026» of the summit book thread shows it)
+  const place = (id, name, sport, ele) => ({ id, name, sport, ele, lat: 46.5, lon: 8.4, label: '', note: '', createdAt: '2025-08-10T10:00:00.000Z' });
+  const visit = (id, placeId, day, hm) => ({ id, placeId, day, ref: 'hand', hm });
+  const book = {
+    places: [place('fx_p1', 'Testpass Nord', 'bike', 2100), place('fx_p2', 'Piz Fiktiv', 'ski', 2940), place('fx_p3', 'Col Test', 'bike', 1800)],
+    visits: [visit('fx_v0', 'fx_p1', '2025-08-10', 900), visit('fx_v1', 'fx_p1', '2026-06-14', 1000), visit('fx_v2', 'fx_p2', '2026-08-02', 1300), visit('fx_v3', 'fx_p3', '2026-08-20', 700), visit('fx_v4', 'fx_p1', '2026-08-30', 950)],
+    dismissed: [],
+  };
+  return { activities, settings: [{ key: 'gipfelbuch', value: book }] };
 }
 
 async function open(page, context, hash = './#/flow/jahr') {

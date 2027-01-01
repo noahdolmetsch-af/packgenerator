@@ -2,7 +2,7 @@
 
 01.01.2027 · Auftrag: Noah «1-5a» (Thread «Neue Ideen für die App gemeinsam entwickeln», Idee a «Mein Jahr 2026»), gebaut im Thread «Mein Jahr 2026 bauen»
 
-- **Entscheid 1a:** «Mein Jahr» ist eine eigene Seite (`#/flow/jahr`, Reiter «Erreicht» in Auswerten). Sie bindet das Sportjahr und das Gipfelbuch des Jahres ein und rechnet nichts nach (verworfen: die Zahlen des Sportjahrs hier nochmals rechnen).
+- **Entscheid 1a:** «Mein Jahr» ist eine eigene Seite (`#/flow/jahr`, Reiter «Erreicht» in Auswerten). Sie verlinkt das Sportjahr und bindet den Gipfelbuch-Baustein `GipfelJahr.svelte` (Gipfelbuch-Thread, PR 2871) ein und rechnet nichts nach (verworfen: die Zahlen des Sportjahrs hier nochmals rechnen).
 - **Entscheid 2a:** Drei Ziel-Vorschläge aus den Zahlen (Velo-km, Höhenmeter, die Sommer-Lücke), je mit «Übernehmen»; gespeichert als Jahresziele in Aktiv › Ziele. Ohne Tippen ändert sich nichts; «Rückgängig» nimmt es zurück.
 - **Selbst entschieden (Umsetzung):**
   - Das Jahresziel «Mindestens km pro Sommermonat» (Schlüssel `min`, April bis Oktober) ist ein viertes Jahresziel im bestehenden Eintrag `yearGoals`, weil die «Sommer-Lücke» sonst keinen Ort in Aktiv › Ziele hätte. Es beginnt ohne Zahl und steht dort mit dem anderen Jahreszielen.
