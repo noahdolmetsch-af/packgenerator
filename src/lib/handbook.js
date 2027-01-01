@@ -2519,11 +2519,6 @@ const LISTED = {
     steps: ['Open Trips › Ski tours › Season care.', 'Choose the phase: start, during, end.', 'Tap «Done»; the day and the metres climbed stay.'],
     example: 'Example: skins glued again after 6000 m climbed.',
   },
-  'f.uhrkorrigieren': {
-    on: null,
-    steps: ['Open Training › Activities and tap a workout of your watch.', 'Tap «Shorten …» and set the start and the end, or tap the suggestion under the heart rate curve.', 'On the treadmill type the speed when the page asks, or tap «Speed …» for sections and templates.'],
-    example: 'Example: the watch ran 1 h 37, the real run was 58 minutes at 10.9 km/h: 58 min, 10.54 km instead of 11.49 km.',
-  },
   'f.skiafter': {
     on: null,
     steps: ['Open Trips › Ski tours › After the tour.', 'Enter summit, metres and who was there.', 'Answer the three questions.'],

@@ -73,8 +73,6 @@ export default {
     "Drei Beobachtungen sind Hinweise zum Bemerken, keine Ratschläge. Behalte die, die zu deinem Gefühl passt.",
   "Write your comment on the ride page while the legs still remember; it is the part you will read again in a year.":
     "Schreib deinen Kommentar auf die Fahrtseite, solange die Beine sich erinnern. Das liest du in einem Jahr wieder.",
-  "Type the speed from the treadmill display, not your feeling: the watch guesses the distance there, speed times time is exact.":
-    'Tipp das Tempo vom Display des Laufbands ein, nicht dein Gefühl: Die Uhr schätzt dort die Strecke, Tempo mal Zeit ist genau.',
   "Choose two or three sources and a long period; with everything on, every line looks like the Alps.":
     "Wähl zwei oder drei Quellen und einen langen Zeitraum. Mit allem eingeschaltet sieht jede Linie aus wie die Alpen.",
   "Weigh at the same time, for example in the morning; day-to-day jumps are mostly water.":
