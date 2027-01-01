@@ -1,6 +1,6 @@
 # Impeccable-Detektor im Nachtbericht
 
-PR #… · 01.01.2027 · Auftrag: Noah «ja einbauen» (Thread «Impeccable-Detektor in die Tests einbauen»). Nichts Sichtbares in der App: ein Test und ein Bericht.
+PR #2874 · 01.01.2027 · Auftrag: Noah «ja einbauen» (Thread «Impeccable-Detektor in die Tests einbauen»). Nichts Sichtbares in der App: ein Test und ein Bericht.
 
 ## Was ist neu
 - Der automatische Prüfer von Impeccable (Paket `impeccable`, Apache-2.0) prüft jede Nacht alle Adressen der App-Liste auf Handy 390, Laptop 1440×800 und Computer 1440×900 mit erfundenen Daten (`tests/e2e/impeccable/detektor.spec.js`).
