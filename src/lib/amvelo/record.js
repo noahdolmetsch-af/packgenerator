@@ -42,10 +42,10 @@ export function afterText(job, since, every) {
 }
 
 /**
- * Record one job. { bikeId, job, day, text, product } → { text, more, undo } or null (no such bike or nothing to write).
+ * Record one job. { bikeId, job, day, text, product, reading } → { text, more, undo } or null (no such bike or nothing to write).
  * undo: { bikeId, prev } for undoCare (care-tap.js); `more` is the sentence of afterText.
  */
-export async function recordJob({ bikeId, job, day = localDay(), text = '', product = '' }, db = appDb) {
+export async function recordJob({ bikeId, job, day = localDay(), text = '', product = '', reading = '' }, db = appDb) {
   if (!JOB[job]) return null;
   const today = localDay();
   const kmDay = day === today ? null : kmOn(await db.kmBook.toArray().catch(() => []), bikeId, day);
@@ -53,7 +53,7 @@ export async function recordJob({ bikeId, job, day = localDay(), text = '', prod
   await db.transaction('rw', db.bikes, async () => {
     const stored = await db.bikes.get(bikeId);
     if (!stored) return;
-    const res = writeJob(stored, job, { day, km: kmDay, text, product });
+    const res = writeJob(stored, job, { day, km: kmDay, text, product, reading });
     if (!res) return;
     const prev = Object.fromEntries(Object.keys(res.changes).map((k) => [k, stored[k]]));
     const since = sinceLast(stored, job, { day, km: res.entry.km, text });

@@ -16,7 +16,7 @@
   import { localDay } from '../localday.js';
   import { getSetting } from '../griffdb.js';
   import { chooseBike } from '../lastchoice.js';
-  import { JOBS, bikeChoices, dayChoices, safeDay, otherText, productNames } from './jobs.js';
+  import { JOBS, READING_JOBS, bikeChoices, dayChoices, safeDay, otherText, productNames } from './jobs.js';
   import { recordJob, toastJob, PRODUCTS_KEY } from './record.js';
   import '../bikes/velo-dlg.css';
 
@@ -35,6 +35,7 @@
   let otherDay = $state(today);
   let text = $state('');
   let product = $state('');
+  let reading = $state('');
   let busy = $state(false);
   let error = $state('');
   let dialog;
@@ -64,7 +65,7 @@
     busy = true;
     error = '';
     try {
-      const r = await recordJob({ bikeId, job, day, text, product });
+      const r = await recordJob({ bikeId, job, day, text, product, reading });
       if (!r) {
         error = t('Nothing was saved. Choose what you did and the bike.');
         busy = false;
@@ -82,7 +83,7 @@
   function pick(key) {
     job = key;
     // one bike: a tap on a job enters it at once, for today (more than that has its choices below)
-    if (choices.length === 1 && key !== 'other') save();
+    if (choices.length === 1 && !READING_JOBS.includes(key)) save();
   }
 </script>
 
@@ -110,6 +111,13 @@
     <label class="fld"><span class="flbl">{t('What was it?')}</span>
       <input class="inp" bind:value={text} maxlength="80" enterkeyhint="done" placeholder={t('e.g. brake pads cleaned')} data-amvelo-text />
     </label>
+  {/if}
+
+  {#if READING_JOBS.includes(job)}
+    <div class="fld">
+      <label class="flbl" for="av-read">{t('Value (optional)')}</label>
+      <input id="av-read" class="inp" bind:value={reading} maxlength="24" enterkeyhint="done" placeholder={job === 'pressure' ? t('e.g. 2 bar') : t('e.g. 1 cm lower')} data-amvelo-reading />
+    </div>
   {/if}
 
   {#if job === 'chain'}

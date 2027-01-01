@@ -8,10 +8,10 @@
    * the page Mein Tag; nothing is copied or stored here.
    */
   import { liveQuery } from 'dexie';
-  import { Check, ChevronRight, Wrench } from '@lucide/svelte';
+  import { Check, ChevronRight, Wrench, Droplets, Gauge } from '@lucide/svelte';
   import { db } from '../db.js';
   import { activeBikes } from '../bikeretire.js';
-  import { openNew } from '../nav.js';
+  import { quickJobLast } from '../amvelo/quick.js';
   import TickGrid from '../flow/TickGrid.svelte';
   import { flowQuery, seedIfNeeded } from '../flow/data.svelte.js';
   import { flowStates } from '../flow.js';
@@ -27,10 +27,19 @@
   });
   const states = $derived(data ? flowStates(data.acts, data.log, today, data.tripDays) : []);
   const pick = $derived(hakenPick(states));
-  // «Kette geölt» (Noah 29.12.2026 «1b»): one more tile, only with a bike; a tap asks for the bike («Done on the bike», chain chosen)
+  // «Kette geölt» (Noah 29.12.2026 «1b») and since Noah «5a» 01.01.2027 three tiles, only with a bike: one tap writes «Chain lubed», «Bike washed»
+  // or «Tyres pumped» for the bike ridden last, with Undo in the toast (another bike, another day or a value: «New» › «Done on the bike»)
   const bikesQ = liveQuery(() => db.bikes.toArray());
   const hasBike = $derived(activeBikes($bikesQ ?? []).length > 0);
-  const careTile = $derived(hasBike ? { id: 'chain', label: t('Chain lubed|job'), icon: Wrench, onpick: () => openNew('amvelo:chain') } : null);
+  const careTiles = $derived(
+    hasBike
+      ? [
+          { id: 'chain', label: t('Chain lubed|job'), icon: Wrench, onpick: () => quickJobLast('chain') },
+          { id: 'wash', label: t('Bike washed|job'), icon: Droplets, onpick: () => quickJobLast('wash') },
+          { id: 'pressure', label: t('Tyres pumped|quick'), icon: Gauge, onpick: () => quickJobLast('pressure') },
+        ]
+      : null,
+  );
   let medFor = $state(null);
   const medSt = $derived(medFor ? (states.find((s) => s.act.id === medFor) ?? null) : null);
 </script>
@@ -38,7 +47,7 @@
 {#if data && pick.shown.length}
   <section class="hk surf" aria-labelledby="hk-h" data-section="haken">
     <TileHead icon={Check} id="hk-h" title={t('Tick off today')} side={t('{done} of {total}|haken', { done: pick.done, total: pick.total })} />
-    <TickGrid states={pick.shown} {today} cols={3} compact dense onmed={(s) => (medFor = s.act.id)} extra={careTile} />
+    <TickGrid states={pick.shown} {today} cols={3} compact dense onmed={(s) => (medFor = s.act.id)} extra={careTiles} />
     <a class="lk" href="#/flow" data-haken-all>{t('All|haken')}<ChevronRight size={16} aria-hidden="true" /></a>
   </section>
 {/if}
