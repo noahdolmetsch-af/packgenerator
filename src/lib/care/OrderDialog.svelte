@@ -32,6 +32,9 @@
     off = s;
   };
   const day = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  // «Werkstatt-Seite» (Noah «5a» 01.01.2027): «no price on your receipts» is said once (the line «n without a price» above the list), not on every job
+  const fromShown = (r) => (r.from ? from(r) : '');
+  const byPrice = (rows) => [...rows].sort((a, b) => (a.chf == null) - (b.chf == null)); // the jobs with a price first
   const from = (r) => (r.from ? `${t('like on {date}', { date: day(r.from.date) })}${r.from.bikeId !== bike.id ? ` (${bikeNames[r.from.bikeId] ?? t('other bike')})` : ''}` : t('no price on your receipts'));
 
   async function send() {
@@ -94,11 +97,11 @@
     </p>
   {/if}
   <ul class="jobs vd-panel">
-    {#each order.rows as r (r.key)}
+    {#each byPrice(order.rows) as r (r.key)}
       <li class:off={off.has(r.key)}>
         <label>
           <input type="checkbox" checked={!off.has(r.key)} onchange={() => toggle(r.key)} />
-          <span class="j"><b>{r.name}</b><small>{r.when === 'during' ? `${t('due on the trip')} · ` : ''}{r.detail}</small><small>{from(r)}</small></span>
+          <span class="j"><b>{r.name}</b><small>{r.when === 'during' ? `${t('due on the trip')} · ` : ''}{r.detail}</small>{#if fromShown(r)}<small>{fromShown(r)}</small>{/if}</span>
         </label>
         <span class="num c">{r.chf == null ? '' : `CHF ${Math.round(r.chf)}`}</span>
       </li>
