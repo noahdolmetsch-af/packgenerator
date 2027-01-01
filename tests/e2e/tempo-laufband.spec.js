@@ -87,7 +87,7 @@ test('Tempo: the question offers the speed of the note, the distance becomes spe
   // once more, then the button under the numbers takes the speed back
   await ask.locator('[data-tempo-ask-v]').fill('11,5');
   await ask.locator('[data-tempo-ask-yes]').click();
-  await expect(page.locator('[data-val="km"]')).toContainText('18.6'); // 11.5 × 97 / 60 = 18.59
+  await expect(page.locator('[data-val="km"]')).toContainText('18.59'); // 11.5 × 97 / 60
   await page.reload();
   await ready(page);
   await expect(page.locator('[data-val="tempo"]')).toContainText('11.5 km/h'); // kept

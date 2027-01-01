@@ -228,7 +228,7 @@
       <div class="col">
         <div class="card vals num" data-section="values">
           <span data-val="min"><b>{rideTimeS(Math.round(w.min * 60))}</b><small>{w.cut ? t('Shortened (the watch: {t})', { t: hoursMin(watchLen) }) : t('Time|duration')}</small></span>
-          {#if showKm}<span data-val="km"><b>{w.approx && !w.tempo ? `${t('ca.')} ` : ''}{num(w.km)} km</b><small>{w.tempo ? t('Distance (speed × time)') : t('Distance')}</small></span>{#if w.tempo}<span data-val="tempo"><b>{num(w.kmh)} km/h</b><small>{w.seg?.length > 1 ? t('Ø speed') : t('Speed')} · {paceOf(w.kmh)}</small></span>{/if}{:else if zahl}<span data-val="z2"><b>{t('{n} min', { n: zahl.z2.min })} · {zahl.z2.pct} %</b><small>{t('Zone 2 Endurance')}</small></span>{/if}
+          {#if showKm}<span data-val="km"><b>{w.approx && !w.tempo ? `${t('ca.')} ` : ''}{num(w.km)} km</b><small>{w.tempo ? t('Distance (speed × time)') : t('Distance')}</small></span>{#if w.tempo}<span data-val="tempo"><b>{num(w.kmh)} km/h</b><small>{w.seg?.length > 1 ? t('Ø speed') : t('Speed|treadmill')} · {paceOf(w.kmh)}</small></span>{/if}{:else if zahl}<span data-val="z2"><b>{t('{n} min', { n: zahl.z2.min })} · {zahl.z2.pct} %</b><small>{t('Zone 2 Endurance')}</small></span>{/if}
           {#if w.hm}<span data-val="hm"><b>{w.approx ? `${t('ca.')} ` : ''}{num(w.hm)} {t('Hm|short')}</b><small>{t('Metres climbed')}</small></span>{/if}
           {#if avg != null}<span data-val="hr"><b>{avg}{cur.state === 'ok' && cur.max ? ` / ${cur.max}` : ''}</b><small>{cur.state === 'ok' && cur.max ? t('Ø / max heart rate') : t('Ø heart rate')}</small></span>{/if}
           {#if w.kcal}<span data-val="kcal"><b>{w.approx ? `${t('ca.')} ` : ''}{num(w.kcal)}</b><small>kcal</small></span>{/if}

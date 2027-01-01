@@ -14,6 +14,7 @@ export default {
   'Use the distance of the watch': 'Strecke der Uhr nehmen',
   'Speed …': 'Tempo …',
   'Change the speed …': 'Tempo ändern …',
+  'Speed|treadmill': 'Tempo',
   'Ø speed': 'Ø Tempo',
   'Distance (speed × time)': 'Distanz (Tempo × Zeit)',
   'At what speed did you run on the treadmill?': 'Mit welchem Tempo bist du auf dem Laufband gelaufen?',
