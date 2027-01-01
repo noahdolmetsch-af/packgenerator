@@ -4,6 +4,7 @@
 import { test, expect } from './clock.js';
 import { ready } from './settle.js';
 import { seedAll, seed, ziele, clear } from './ziele-data.js';
+import { day } from './leistung-data.js';
 
 async function open(page, context, hash, withData = true, before = null) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
@@ -119,6 +120,10 @@ test('Ziele: the zone minutes of the year can be loaded from Fitbit with one tap
     });
   });
   await seed(page, 'settings', [{ key: 'health', value: { connected: true, fetch: 'manual' } }]);
+  // the invented data hold 60 days of zone minutes: from the start of the year until the end of February that is the WHOLE year, nothing is missing, the line and the
+  // button are not there (red on 1 Jan 2027). So only the last three days are known here, at every time of the year; the older days are what Fitbit delivers.
+  await clear(page, ['healthDays']);
+  await seed(page, 'healthDays', [0, -1, -2].map((n) => ({ date: day(n), restingHr: 54, hrvMs: 48, azm: 30 })));
   await page.reload();
   const azm = page.locator('[data-ziel="year:azm"]');
   await expect(azm).toContainText('so weit bekannt');
@@ -126,7 +131,10 @@ test('Ziele: the zone minutes of the year can be loaded from Fitbit with one tap
   await expect(knopf).toBeVisible();
   await knopf.click();
   await expect(page.locator('[data-ziele-azm-fertig]')).toContainText('dazugekommen');
-  expect(asked.length).toBeGreaterThan(3);
+  // one request per 30 days that hold a missing day, from 1 January up to three days before today (more than three only from the end of April on)
+  const t = day(0);
+  const missing = Math.round((Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10)) - Date.UTC(+t.slice(0, 4), 0, 1)) / 864e5) + 1 - 3;
+  expect(asked.length).toBe(Math.ceil(missing / 30));
   // the days came in: the year is known now, the line and the offer are gone
   // the page recalculates the year after the write: wait for that state, with room for a slow runner
   await expect(azm).not.toContainText('so weit bekannt', { timeout: 30_000 });

@@ -26,7 +26,10 @@ test('SL3: the ride ledger by month with its km, the newest month open', async (
   const kb = page.locator(`#care-${NEU} section.kmbook`);
   const months = kb.locator('.mg');
   await expect(months.first()).toHaveClass(/open/);
-  expect(await months.count()).toBeGreaterThan(1);
+  // only the newest year shows at first, older years come on a tap: in January (Jan 2027: red) the current year holds one month of the fixture, the rest is last year
+  const olderYear = kb.locator('.kyear');
+  if (await olderYear.count()) await olderYear.click();
+  await expect.poll(() => months.count()).toBeGreaterThan(1);
   await expect(kb.locator('.mg.open')).toHaveCount(1);
   await expect(months.first().locator('.mk')).toContainText('km');
   await months.nth(1).locator('.mh').click();

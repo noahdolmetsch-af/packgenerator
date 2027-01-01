@@ -14,14 +14,21 @@ const BIKE = base.tables.bikes[0];
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
 // calendar days in Europe/Zurich
 const day = (n) => ((d) => (d.setUTCDate(d.getUTCDate() + n), d.toISOString().slice(0, 10)))(new Date(`${today()}T12:00:00Z`));
+// «the costs of the year» (the price of the chain and of the visit) only count when both lie in THIS year: in January «40 days ago» is last year and the tile
+// says «no costs yet» (Jan 2027: red). So the dates of the priced entries never go back past 1 January.
+const inYear = (n) => {
+  const t = today();
+  const back = Math.round((Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10)) - Date.UTC(+t.slice(0, 4), 0, 1)) / 864e5);
+  return day(Math.max(n, -back));
+};
 const rep = (date, km, extra = {}) => ({ date, km, value: null, action: 'replace', result: 'done', by: 'self', note: '', ...extra });
 Object.assign(BIKE, {
   km: 2600,
   life: { chain: 1000 },
-  parts: [{ key: 'chain', model: 'Testkette', history: [rep(day(-60), 1900, { chf: 54 })] }],
-  service: { last: { day: day(-40), km: 2200 } },
+  parts: [{ key: 'chain', model: 'Testkette', history: [rep(inYear(-60), 1900, { chf: 54 })] }],
+  service: { last: { day: inYear(-40), km: 2200 } },
 });
-base.tables.visits = [{ id: 'test_data_blick_v1', bikeId: BIKE.id, date: day(-40), km: 2200, shop: 'Test-Werkstatt', totalChf: 189, parts: [] }];
+base.tables.visits = [{ id: 'test_data_blick_v1', bikeId: BIKE.id, date: inYear(-40), km: 2200, shop: 'Test-Werkstatt', totalChf: 189, parts: [] }];
 base.tables.inspections = [{ id: 'test_data_blick_i1', bikeId: BIKE.id, level: 'monthly', date: day(-5), km: 2500, done: true, doneAt: `${day(-5)}T10:00:00.000Z`, results: [{ id: 'pressure', state: 'ok' }, { id: 'brakefeel', state: 'watch' }] }];
 
 async function load(page, context, info, data) {
