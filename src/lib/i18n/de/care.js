@@ -21,6 +21,11 @@ export default {
   '{km} km old': '{km} km alt',
   // the page
   'Show parts': 'Teile zeigen',
+  'Show:|filter': 'Anzeigen:',
+  '{n} parts, all alike': '{n} Teile, alle gleich',
+  'Ride ledger, bike sheets, care rules': 'Fahrtenbuch, Velo-Blätter, Pflegeregeln',
+  'The main parts, looked at every {km} km': 'Die wichtigsten Teile, alle {km} km angeschaut',
+  'Order, workshop visits and costs of the year': 'Auftrag, Werkstattbesuche und Kosten des Jahres',
   'All parts': 'Alle Teile',
   'Only due': 'Nur fällige',
   'by me': 'von mir',

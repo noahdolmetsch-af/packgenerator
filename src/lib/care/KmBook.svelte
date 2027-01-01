@@ -22,7 +22,7 @@
   import { stravaName } from '../stravanames.js';
   import HeartLine from '../strava/HeartLine.svelte';
   import { addEntries, updateEntry, restoreEntries, deleteEntries, undoImport, removeDoubles, LAST_KM_IMPORT } from '../kmbookdb.js';
-  import { stravaDoubles } from '../stravasync.js';
+  import { doubleRides } from './doppel.js';
   import { takeSnapshot, snapDb } from '../maintenance/snapshots.js';
   import KmChips from './KmChips.svelte';
   import DateInput from '../ui/DateInput.svelte';
@@ -44,8 +44,9 @@
   let bannerOff = $state(null);
 
   // Strava rides that stand twice as «counted» (two devices fetched them before they compared): only a line, nothing changes until the tap
-  const doubles = $derived(stravaDoubles(entries));
-  const doubleKm = $derived(Math.round(doubles.reduce((s, d) => s + d.drop.reduce((x, e) => x + (Number(e.km) || 0), 0), 0) * 10) / 10);
+  const dbl = $derived(doubleRides(entries)); // one place for the number (doppel.js)
+  const doubles = $derived(dbl.list);
+  const doubleKm = $derived(dbl.km);
   let tidy = $state(false);
   let tidying = $state(false);
   async function cleanDoubles() {

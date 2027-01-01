@@ -94,6 +94,7 @@ export function verlaufRows(bike, visits = [], inspections = [], tasks = []) {
       action: h.action,
       worn: h.action === 'check' && h.result === 'needed',
       product: h.product || '',
+      waxed: p.key === 'chain' && /wax/i.test(p.service ?? ''), // the bike's own chain part says «wax» (set by the user, not the default): the row says so too (Impeccable Velopflege 01.01.2027)
       by: h.by ?? null,
       chf: typeof h.chf === 'number' && h.chf > 0 ? h.chf : null,
     }),

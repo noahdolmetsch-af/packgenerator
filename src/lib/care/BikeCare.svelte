@@ -25,7 +25,7 @@
   import { bikeCareWords } from '../readiness.js';
   import { wearRows } from '../wear.js';
   import { ledgerCounts, partStart } from '../kmbook.js';
-  import { stravaDoubles } from '../stravasync.js';
+  import { doubleRides } from './doppel.js';
 
   let {
     c, tasks = [], visits = [], wished = {}, kmMsg = null, open = false, filter = 'all', today,
@@ -37,6 +37,7 @@
   import PartsTable from './PartsTable.svelte';
   import KmBook from './KmBook.svelte';
   import Q1Status from './Q1Status.svelte';
+  import { yearToShow } from './jahr.js';
   import GlanceCard from './GlanceCard.svelte'; // «Auf einen Blick» (Noah 21.11.2026): chain, service, check, costs on top
   import VerlaufCard from './VerlaufCard.svelte'; // «Verlauf» (Schritt D): service, checks and parts with their costs in one list
   import StravaChanges from '../strava/StravaChanges.svelte';
@@ -124,7 +125,7 @@
     verlaufOpen = true;
     requestAnimationFrame(() => document.getElementById(`verlauf-${bike.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
-  const doubleN = $derived(open ? stravaDoubles(kmEntries.filter((e) => e.bikeId === bike.id)).length : 0); // Strava rides that stand twice: a badge on «More», the line itself is in the ride ledger
+  const doubleN = $derived(open ? doubleRides(kmEntries.filter((e) => e.bikeId === bike.id)).n : 0); // Strava rides that stand twice: a badge on «More», the line itself is in the ride ledger
   const ledgerOpen = $derived(open ? ledgerCounts(kmEntries, bike.id).open.length : 0);
   $effect(() => {
     if (ledgerOpen) moreOpen = true;
@@ -142,7 +143,13 @@
   }
 
   /* ---------- the year and the shop ---------- */
-  const year = $derived(open ? yearSummary(bike, visits, tasks, today.slice(0, 4)) : null);
+  // around New Year the new year shows the year before as long as it has no job and no visit (jahr.js, Noah «2a» 01.01.2027)
+  const year = $derived.by(() => {
+    if (!open) return null;
+    const now = yearSummary(bike, visits, tasks, today.slice(0, 4));
+    const shown = yearToShow(today, !now.self && !now.shop);
+    return shown === today.slice(0, 4) ? now : yearSummary(bike, visits, tasks, shown);
+  });
   const split = $derived(year && year.self + year.shop ? Math.round((year.self / (year.self + year.shop)) * 100) : 0);
   const chf = (n) => `CHF ${n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -376,7 +383,7 @@
       {#if filter === 'all'}<VerlaufCard {bike} {visits} {tasks} bind:open={verlaufOpen} />{/if}
       <div class="folds">
         <details class="fold" id="more-{bike.id}" bind:open={moreOpen} data-care-more>
-          <summary><MoreHorizontal size={20} aria-hidden="true" /><span class="fl">{t('More')}</span><span class="r">{#if ledgerOpen}<span class="badge warn">{tn(ledgerOpen, '{n} unclear ride', '{n} unclear rides')}</span>{/if}{#if doubleN}<span class="badge warn" data-km-doubles-badge>{tn(doubleN, '{n} double ride', '{n} double rides')}</span>{/if}<ChevronRight size={20} aria-hidden="true" /></span></summary>
+          <summary><MoreHorizontal size={20} aria-hidden="true" /><span class="fl">{t('More')}<small class="fsub">{t('Ride ledger, bike sheets, care rules')}</small></span><span class="r">{#if ledgerOpen}<span class="badge warn">{tn(ledgerOpen, '{n} unclear ride', '{n} unclear rides')}</span>{/if}{#if doubleN}<span class="badge warn" data-km-doubles-badge>{tn(doubleN, '{n} double ride', '{n} double rides')}</span>{/if}<ChevronRight size={20} aria-hidden="true" /></span></summary>
           {#if moreOpen}
             <p class="hint">{t('The ride ledger, the bike sheets and the care rules. Nothing is gone, it is just one tap down.')}</p>
           {#if q1On}
@@ -397,7 +404,7 @@
           {/if}
         </details>
         <details class="fold" id="check-{bike.id}" bind:open={checkOpen}>
-          <summary><ListChecks size={20} aria-hidden="true" /><span class="fl">{t('{km} km check', { km: num(c.check.every ?? CHECK_KM) })}</span><span class="r">{#if c.check.due}<span class="badge warn">{t('{n} open', { n: c.check.due })}</span>{/if}<ChevronRight size={20} aria-hidden="true" /></span></summary>
+          <summary><ListChecks size={20} aria-hidden="true" /><span class="fl">{t('{km} km check', { km: num(c.check.every ?? CHECK_KM) })}<small class="fsub">{t('The main parts, looked at every {km} km', { km: num(c.check.every ?? CHECK_KM) })}</small></span><span class="r">{#if c.check.due}<span class="badge warn">{t('{n} open', { n: c.check.due })}</span>{/if}<ChevronRight size={20} aria-hidden="true" /></span></summary>
           {#if checkOpen}
             <ul class="checks">
               {#each c.check.rows as r (r.key)}
@@ -409,7 +416,7 @@
           {/if}
         </details>
         <details class="fold" bind:open={shopOpen}>
-          <summary><Store size={20} aria-hidden="true" /><span class="fl">{t('Bike shop & {year}', { year: year.year })}</span><span class="r num">{#if c.order?.rows.length}<span class="badge n">{tn(c.order.rows.length, '{n} job', '{n} jobs')}</span>{/if}{t('me|by')} {year.self} · {t('bike shop|by')} {year.shop}<ChevronRight size={20} aria-hidden="true" /></span></summary>
+          <summary><Store size={20} aria-hidden="true" /><span class="fl">{t('Bike shop & {year}', { year: year.year })}<small class="fsub">{t('Order, workshop visits and costs of the year')}</small></span><span class="r num">{#if c.order?.rows.length}<span class="badge n">{tn(c.order.rows.length, '{n} job', '{n} jobs')}</span>{/if}<span class="nw">{t('me|by')} {year.self}</span> · <span class="nw">{t('bike shop|by')} {year.shop}</span><ChevronRight size={20} aria-hidden="true" /></span></summary>
           {#if shopOpen}
             <section class="sub-sec" aria-labelledby="shop-h-{bike.id}">
               <h3 id="shop-h-{bike.id}" class="ch">{t('Order for the bike shop')}</h3>
@@ -962,6 +969,15 @@
   }
   .fold[open] > summary .r > :global(svg:last-child) {
     transform: rotate(90deg);
+  }
+  .nw {
+    white-space: nowrap; /* «Velomech 3» never breaks between the word and its number */
+  }
+  .fsub {
+    display: block;
+    font-weight: 400;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
   }
   .fl {
     min-width: min-content; /* the words of the row's name stay whole; the right part gives way (wraps) first */

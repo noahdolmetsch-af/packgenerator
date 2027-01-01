@@ -15,7 +15,8 @@
   import { localDay } from '../localday.js';
   import { insp } from '../inspect/live.svelte.js';
   import { levelName } from '../inspect/names.js';
-  import { chainGlance, serviceGlance, checkGlance, costGlance } from './glance.js';
+  import { chainGlance, serviceGlance, checkGlance, costGlanceNow } from './glance.js';
+  import { doubleRides } from './doppel.js';
 
   let { bike, visits = [], entries = [], onrecord = null, onverlauf = null } = $props();
 
@@ -24,7 +25,7 @@
   const chain = $derived(chainGlance(bike, { entries, today }));
   const service = $derived(serviceGlance(bike, visits, today));
   const check = $derived(checkGlance($inspQ ?? [], bike.id, insp.byBike[bike.id] ?? null));
-  const cost = $derived(costGlance(bike, visits, today.slice(0, 4)));
+  const cost = $derived(costGlanceNow(bike, visits, today)); // January, nothing yet: the year before (jahr.js)
   const month = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const daysAgo = (day) => Math.max(0, Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / 864e5));
   const wearHref = $derived(bikesHash({ tab: 'care', view: 'wear', bike: bike.id }));
@@ -38,6 +39,9 @@
     const bits = [n.kmLeft != null ? t('in {km} km', { km: num(n.kmLeft) }) : '', n.day ? t('by {date}', { date: dateOf(n.day) }) : ''].filter(Boolean);
     return bits.length ? `${t('Next check')}: ${bits.join(` ${t('or|either')} `)}` : '';
   });
+  // the km of the chain and of the bike count the doubles too: say so under the big number (Noah «1a» 01.01.2027), the tidy-up is in the ride ledger
+  const dbl = $derived(doubleRides(entries));
+  const kmHref = $derived(bikesHash({ tab: 'care', view: 'km', bike: bike.id }));
   const pct = $derived(chain ? Math.max(0, Math.min(100, Math.round((chain.frac ?? 0) * 100))) : 0);
 </script>
 
@@ -49,6 +53,7 @@
       {#if chain}
         <p class="big num">{t('{km} km done', { km: num(chain.km) })}</p>
         <div class="meter {tone}" role="img" aria-label={t('{km} of {life} km', { km: num(chain.km), life: num(chain.life) })}><i style:width="{pct}%"></i></div>
+        {#if dbl.n}<p class="dbl s" data-glance-doubles>{t('of it {km} km twice', { km: num(dbl.km) })} · <a href={kmHref}>{t('Tidy up?')}</a></p>{/if}
         <div class="scale num"><span>0</span><span>{chain.left == null ? '' : chain.left > 0 ? t('about {km} km left', { km: num(chain.left) }) : t('{km} km over', { km: num(-chain.left) })}</span><span>{num(chain.life)} km</span></div>
         <dl class="kv">
           {#if chain.due}<dt>{t('Runs out about')}</dt><dd>{month(chain.due)}</dd>{/if}
