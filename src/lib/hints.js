@@ -95,13 +95,13 @@ export const HINTS = {
     jumps: [['Your onion', 'onion-h'], ['Your kits', 'kits-h']],
   },
   workshop: {
-    lead: ['Here are your visits to the bike shop and their receipts.', 'What waits for the bike shop is on the left, the visits and costs on the right.'],
+    lead: ['Here are your visits to the bike shop and their receipts.', 'The order for the bike shop comes first, then the visits with their costs.'],
     uses: [
       ['wrench', 'Before the visit', 'collect what the bike shop should look at'],
       ['camera', 'After the visit', 'photograph the receipt, it stays with the bike'],
       ['shield', 'Warranty', 'the receipt is easy to find again'],
     ],
-    jumps: [['For the bike shop', 'forshop-h'], ['Visits and receipts', 'visits-h'], ['Receipts', 'rc-h']],
+    jumps: [], // Impeccable Werkstatt 01.01.2027 «4a»: the row «On this page» is gone (three parts on a page of two screens); the receipts stand in the visits
   },
   me: {
     lead: ['Here are your data, the settings and help.', 'Everything stays on this device; a backup keeps it safe.'],
@@ -164,7 +164,7 @@ export const HINTS = {
       ['bag', 'After a good trip', 'turn its packing list into a template'],
       ['save', 'Not needed now', 'archive it, it comes back with one tap'],
     ],
-    jumps: [['Your templates', 'tpl-all-h'], ['From your trips', 'tpl-src-h'], ['Archived', 'tpl-arch-h']],
+    jumps: [], // Impeccable Vorlagen 01.01.2027 (Noah «3a»): the row «On this page» is gone; the page has the calm line «Sections» (Templates.svelte)
   },
   rides: {
     lead: ['Here you upload a recorded ride as GPX.', 'The app shows pauses, planned against real and what you can learn from it.'],

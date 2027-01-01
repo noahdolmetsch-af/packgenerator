@@ -121,8 +121,8 @@ test('Wochenrückblick: five numbers, strip, sentences, highlights and next week
   const five = main.locator('[data-wr="five"]');
   await expect(five.getByRole('heading', { name: T('Your week in 5 numbers') })).toBeVisible();
   await expect(five.locator('[data-five]')).toHaveCount(5);
-  await expect(five.locator('[data-five="hours"]')).toContainText('6 h 20');
-  await expect(five.locator('[data-five="hours"]')).toContainText('+3 h 35');
+  await expect(five.locator('[data-five="hours"]')).toContainText('6 h 40'); // with the meditation of the week (20 min, Noah «Ja» 01.01.2027)
+  await expect(five.locator('[data-five="hours"]')).toContainText('+3 h 55');
   await expect(five.locator('[data-five="km"]')).toContainText('134.6'); // only the rides: the run of the week (9.6 km) stands in its own line, never as «Velo»
   await expect(five.locator('p.cap').first()).toContainText('9.6');
   await expect(five.locator('[data-five="hm"]')).toContainText('1’660');
@@ -195,7 +195,7 @@ test('Wochenrückblick: Training › Rückblick links here', async ({ page, cont
   expect(errors).toEqual([]);
 });
 
-test('Wochenrückblick: «Erholung und Rituale» counts sauna and meditation as times, never as hours (Schritt J)', async ({ page, context }, info) => {
+test('Wochenrückblick: «Erholung und Rituale» counts sauna and meditation as times; the meditation is in the hours, the sauna is not (Schritt J)', async ({ page, context }, info) => {
   const errors = await open(page, context);
   await put(page, rows());
   await page.goto('./#/auswerten/woche');
@@ -208,8 +208,8 @@ test('Wochenrückblick: «Erholung und Rituale» counts sauna and meditation as 
   await expect(card.locator('[data-ritual="sauna"]')).toContainText(T('Goal: {n} a week', { n: '2' }));
   await expect(card.locator('[data-ritual="meditation"]')).toContainText('2 Mal');
   await expect(card.locator('[data-ritual="meditation"]')).toContainText(T('{n} min measured', { n: '20' }));
-  // the sport hours stay as they were: rituals never count in them
-  await expect(main.locator('[data-five="hours"]')).toContainText('6 h 20');
+  // the hours hold the sport and the meditation (20 min, Noah «Ja» 01.01.2027); the sauna stays out of them
+  await expect(main.locator('[data-five="hours"]')).toContainText('6 h 40');
   await fits(page, 'review with rituals');
   if (process.env.SHOTS) await card.screenshot({ path: `${process.env.SHOTS}/rituale-woche-${info.project.name === 'phone' ? 390 : 1440}.png` });
 

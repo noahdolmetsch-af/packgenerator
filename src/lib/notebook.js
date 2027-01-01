@@ -30,6 +30,8 @@ export function topicText(k, tr) {
   const x = TOPICS.find((y) => y.key === k);
   return !x ? tr('No topic') : x.raw ? x.name : tr(x.name);
 }
+/** «Thema Allgemein» says nothing (Noah «a» 01.01.2027): only a topic that tells something is shown under a note. */
+export const topicLabel = (k, tr) => (k === 'general' ? '' : `${tr('Topic')} ${topicText(k, tr)}`);
 export const MAX_PINNED = 3;
 
 /** Is this a kept note (the Notes page), not an open inbox entry or one filed elsewhere? */

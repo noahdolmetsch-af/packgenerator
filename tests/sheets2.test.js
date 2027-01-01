@@ -1,10 +1,10 @@
 import './setup/de.js'; // this test needs the German texts
 import { describe, it, expect, afterEach } from 'vitest';
-import { SHEETS, shownSheets, isShown, chooseSheet, breakinAuto, firstServiceDone, NEW_KM, sheetData, withFirstService, FIRST_SERVICE_KEY } from '../src/lib/sheets.js';
+import { sizeText, SHEETS, shownSheets, isShown, chooseSheet, breakinAuto, firstServiceDone, NEW_KM, sheetData, withFirstService, FIRST_SERVICE_KEY } from '../src/lib/sheets.js';
 import {
   BREAKIN, BREAKIN_MARKS, KIT, KIT_ROW, RIDE_TYPES, WARRANTY_PARTS, THEFT_FIELDS, THEFT_PHOTOS, THEFT_STEPS, addYears, addDays, breakIn, tickBreakin, breakinEntries,
   kitMatch, kitType, repairKit, tickKit, kitItem, kitToTrip, warranty, warrantyIcs, theftSheet, moreState, sheetReminders, laterChanges, breakinText, kitText,
-  warrantyText, theftText, inText, LATER_DAYS,
+  warrantyText, theftText, inText, LATER_DAYS, groupReplaced,
 } from '../src/lib/sheets2.js';
 import { lang } from '../src/lib/i18n.svelte.js';
 import DE from '../src/lib/i18n/de/index.js';
@@ -385,5 +385,26 @@ describe('the Break-in plan is not «done» while a step is due (R2) and the fir
   it('the German texts are there', () => {
     expect(DE['First inspection (300 km service)']).toBeTruthy();
     expect(DE['New bike: often a condition of the warranty']).toBeTruthy();
+  });
+});
+
+describe('Mappe-Test F3/F4: replaced parts of one visit are one row; sizes say their unit', () => {
+  const row = (n, end) => ({ key: `v:${n}`, label: `Teil ${n} (replaced)`, name: `Teil ${n}`, yearsText: '2 years', end });
+  it('three or more replaced parts with the same end are one row with their names, fewer stay as they are', () => {
+    const many = groupReplaced([1, 2, 3, 4].map((n) => row(n, '2028-10-08')));
+    expect(many).toHaveLength(1);
+    expect(many[0]).toMatchObject({ label: '4 replaced parts', names: ['Teil 1', 'Teil 2', 'Teil 3', 'Teil 4'] });
+    const few = groupReplaced([row(1, '2028-10-08'), row(2, '2028-10-08'), row(3, '2029-01-01')]);
+    expect(few.map((r) => r.key)).toEqual(['v:1', 'v:2', 'v:3']);
+  });
+  it('a tyre width and a wheel size get inch or mm, other text stays', () => {
+    expect(sizeText('tyre', '2.4')).toBe('2.4 inch');
+    expect(sizeText('tyre', '32')).toBe('32 mm');
+    expect(sizeText('wheel', '29')).toBe('29 inch');
+    expect(sizeText('wheel', '700c')).toBe('700c');
+    expect(sizeText('tyre', null)).toBe(null);
+  });
+  it('the German texts are there', () => {
+    for (const k of ['Suggestion front / rear', 'Tick a step first. Then it can be taken into care.', 'Tick a job first. Then it can be taken into care.', '{n} replaced part', '{n} replaced parts']) expect(DE[k], k).toBeTruthy();
   });
 });

@@ -25,14 +25,15 @@
  *                       'walk' | 'declined' | 'toolong' (the watch, uhreinheiten.js watchSkipped), 'unclear' (a watch workout longer than the tick of
  *                       its sport, but several workouts or a Strava activity: the tick counts), 'trip' (a tick on a trip day), 'commute' (the ride
  *                       to work), 'nosport' (a tick of a sport that was deleted: a unit without time).
- *   Recovery            `rest` (Noah «D5» 10.12.2026): minutes of the ticks of recovery and mind (sauna, stretching, meditation …), never in the hours,
- *                       told next to them: { min, n, names }.
+ *   Recovery            `rest` (Noah «D5» 10.12.2026): minutes of the ticks of recovery (sauna, cold …), never in the hours, told next to them: { min, n, names }.
+ *                       Meditation and stretching are in the hours since Noah «Ja» 01.01.2027: `weekCalcAll` (the hours of Heute, the review, Auswerten and Training).
  */
 import { shiftDay, handSecs, doneBy } from './training.js';
 import { normAct } from './flow.js';
 import { einheiten } from './flow/einheiten.js';
 import { training } from './flow/sportjahr.js';
 import { watchUnits, watchSkipped, clearlyLonger } from './flow/uhreinheiten.js';
+import { QUIET, logOf, weekLog } from './training/wochenlog.js';
 import { counts, handRides, notIgnored, onePerStravaId, waitsInStrava, withStravaRides } from './kmbook.js';
 
 const round1 = (x) => Math.round(x * 10) / 10;
@@ -134,7 +135,9 @@ export function weekCalc(data, monday, upto = shiftDay(monday, 6)) {
 
   // recovery and mind: told next to the hours, never in them (daily habits like meditation count here; trip days do not)
   const restUnits = einheiten({ log: log.filter((e) => e.via !== 'trip' && within(e.day)), activities: acts.filter((a) => within(a.day)), acts: flowActs, usual, map }).filter((u) => (u.ring === 'rest' || u.ring === 'mind') && within(u.day) && Number(u.min) > 0);
-  const rest = { min: restUnits.reduce((a, u) => a + Number(u.min), 0), n: restUnits.length, names: [...new Set(restUnits.map((u) => actName.get(u.actId)).filter(Boolean))] };
+  // Meditation (ring «mind») is in the hours since Noah «Ja» 01.01.2027 (weekCalcAll below); what stays next to them is the rest of recovery (sauna, cold …)
+  const sideUnits = restUnits.filter((u) => u.ring === 'rest');
+  const rest = { min: sideUnits.reduce((a, u) => a + Number(u.min), 0), n: sideUnits.length, names: [...new Set(sideUnits.map((u) => actName.get(u.actId)).filter(Boolean))] };
 
   const nameOf = new Map(flowActs.map((a) => [a.id, a.name]));
   const deOf = new Map(flowActs.filter((a) => a.nameDe).map((a) => [a.id, a.nameDe])); // the German name of a built-in sport, for «Woher?»
@@ -147,4 +150,44 @@ export function weekCalc(data, monday, upto = shiftDay(monday, 6)) {
   const days = [...new Set([...units.map((u) => u.day), ...list.map((r) => r.date), ...waiting.map((e) => e.date)])].sort();
 
   return { secs: (measured + ca) * 60, measuredSecs: measured * 60, caSecs: ca * 60, nCa, noTime, n: units.length + handN, hand: { n: handN, secs: handS }, km, hm, waiting: waiting.length, other, watch, uhr, dropped, rest, days, items };
+}
+
+/**
+ * Meditation and stretching that count in the hours of a week (Noah «a» and «Ja» 01.01.2027, Thread «Training-Seite mit impeccable testen»: the week's
+ * hours are the same number on Training, Heute, the review and Auswerten). Two sources, each minute once:
+ *   - a meditation in the history (ring «mind»: ticked, timed or typed), by its minutes;
+ *   - a unit of the weekly plan ticked «only in the plan» (weekly log `done`, its snapshot `snap`), by its planned minutes. It stays out on a day
+ *     that already has the same in the history (meditation) or in the movement units (stretching), so a habit ticked twice is not counted twice.
+ * Stretching ticked on Heute is a movement unit (ring «move») and is in the hours of weekCalc already.
+ * `c` is the result of weekCalc for the same days; `upto` the last day that counts (a running week).
+ * → { secs, n, list: [{ day, kind: 'med' | 'stretch', name?, min, plan? }] }
+ */
+export function quietDone(data, c, monday, upto = shiftDay(monday, 6)) {
+  const end = shiftDay(monday, 6) < upto ? shiftDay(monday, 6) : upto;
+  const nameOf = new Map((data?.flowActs ?? []).map((a) => [a.id, a.name]));
+  const mind = (c.items?.rest ?? []).filter((u) => u.ring === 'mind' && u.min > 0);
+  const medDays = new Set(mind.map((u) => u.day));
+  const stretchDays = new Set((c.items?.sessions ?? []).filter((s) => s.actId === 'stretch').map((s) => s.day));
+  const list = mind.map((u) => ({ day: u.day, kind: 'med', name: nameOf.get(u.actId) || '', min: u.min }));
+  const w = weekLog(logOf(data?.planner?.weeklog ?? data?.weeklog), monday);
+  const released = new Set(w.released ?? []);
+  for (const u of w.snap?.units ?? []) {
+    if (!QUIET.includes(u.type) || !w.done?.[u.id] || released.has(u.id)) continue;
+    const day = shiftDay(monday, u.d);
+    if (day > end) continue;
+    if (u.type === 'med' ? medDays.has(day) : stretchDays.has(day)) continue;
+    list.push({ day, kind: u.type, min: u.mins, plan: true });
+  }
+  list.sort((a, b) => a.day.localeCompare(b.day));
+  return { secs: list.reduce((a, x) => a + x.min * 60, 0), n: list.length, list };
+}
+
+/**
+ * The week as Heute, the review, Auswerten and Training say it: weekCalc plus the meditation and stretching that count (quietDone). `secs` is
+ * movement and quiet together; `moveSecs` the movement alone, `quietSecs` / `quietN` / `quiet` the quiet part (for «Woher?»).
+ */
+export function weekCalcAll(data, monday, upto = shiftDay(monday, 6)) {
+  const c = weekCalc(data, monday, upto);
+  const q = quietDone(data, c, monday, upto);
+  return { ...c, moveSecs: c.secs, secs: c.secs + q.secs, quietSecs: q.secs, quietN: q.n, quiet: q.list };
 }

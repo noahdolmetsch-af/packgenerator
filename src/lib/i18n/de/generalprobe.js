@@ -187,7 +187,7 @@ export default {
   // part 3: the small ideas for the bike shop and the bike (werkstatt/), the door, the house, ended early
   'Type the francs as a number, e.g. 250.': 'Gib die Franken als Zahl ein, z. B. 250.',
   'At most CHF': 'Höchstens CHF',
-  'no limit': 'kein Dach',
+  'no limit': 'kein Limit',
   'Call me first if it costs more or something comes up': 'Vorher anrufen, wenn es mehr kostet oder etwas dazukommt',
   'Goes into the message as a wish. The shop decides with you, not the app.': 'Kommt als Wunsch in die Nachricht. Die Werkstatt entscheidet mit dir, nicht die App.',
   'Only this step goes.': 'Nur dieser Schritt geht weg.',

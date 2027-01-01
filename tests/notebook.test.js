@@ -1,6 +1,6 @@
 // v0.48.0 «Notizen»: kept notes, topics, tags, pinning, checklists, Markdown, the line on Today.
 import { describe, it, expect } from 'vitest';
-import { tagsOf, linkFrom, checklistFrom, newKeptNote, togglePin, noteList, filterCounts, todayNotes, notesMarkdown, noteTitle, addLink, MAX_PINNED, continueList } from '../src/lib/notebook.js';
+import { tagsOf, linkFrom, checklistFrom, newKeptNote, togglePin, noteList, filterCounts, todayNotes, notesMarkdown, noteTitle, addLink, MAX_PINNED, continueList, topicLabel } from '../src/lib/notebook.js';
 
 const P = 'test_data_gtp_';
 const kept = (id, extra = {}) => ({ id, kind: 'note', status: 'kept', at: '2026-10-01T08:00:00.000Z', title: `${P} ${id}`, text: '', topic: 'general', ...extra });
@@ -86,5 +86,13 @@ describe('checklist in the capture field (Impeccable Notizen F1, Noah «1-5a» 0
     const n = newKeptNote({ text: 'Regenjacke\nAkku laden\n- ' }, { id: 'n1' });
     expect(n.text).toBe('Akku laden');
     expect(n.checklist).toBeUndefined();
+  });
+});
+
+describe('the topic under a note (Impeccable Notizen F7)', () => {
+  const tr = (x) => x;
+  it('says nothing for «General», a real topic is named', () => {
+    expect(topicLabel('general', tr)).toBe('');
+    expect(topicLabel('bike', tr)).toBe('Topic Bike|topic');
   });
 });

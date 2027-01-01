@@ -5,7 +5,7 @@ export default {
   "Change one data field at a time and ride with it once. Five new fields at once and you only look at the screen.":
     "Ändere ein Datenfeld nach dem anderen und fahr einmal damit. Fünf neue Felder auf einmal und du schaust nur noch aufs Display.",
   "Keep the PDF on the phone, not only in the cloud: in the bike shop in a valley without signal, the folder still opens.":
-    "Leg das PDF aufs Handy, nicht nur in die Cloud: in der Werkstatt im Tal ohne Netz öffnet sich der Ordner trotzdem.",
+    "Leg das PDF aufs Handy, nicht nur in die Cloud: in der Werkstatt im Tal ohne Netz öffnet sich die Mappe trotzdem.",
   "New cables stretch and new bolts settle. The first check after a few hundred km is normal, not a sign of a bad bike.":
     "Neue Züge längen sich, neue Schrauben setzen sich. Die erste Kontrolle nach ein paar hundert km ist normal, kein Zeichen für ein schlechtes Velo.",
   "Try every tool of the kit at home once. A multitool whose bit does not fit is only weight with a good conscience.":

@@ -49,9 +49,9 @@ test('the list: last used first, area switch, long not used with Keep, Archive w
   await expect(rows).toHaveCount(4);
   // Sorted by last use: the after-work ride was used most recently.
   await expect(rows.first()).toContainText('test_data_gtp_ Feierabendrunde');
-  // Composition on the row, with the building blocks by name.
-  await expect(page.locator('[data-tpl="tpl-jura"]')).toContainText('Standard');
-  await expect(page.locator('[data-tpl="tpl-jura"]')).toContainText('Regen');
+  // Composition on the row, with the building blocks by name: at most two and «+ 2» for the rest (Noah «4a» 01.01.2027).
+  await expect(page.locator('[data-tpl="tpl-jura"] [data-tpl-blocks]')).toHaveText(/^Standard \+ [^+]+ \+ 2$/);
+  await expect(page.locator('[data-tpl="tpl-regen"] [data-tpl-blocks]')).toContainText('Regen');
   // Every template is linked after the start (one-time update, identical content).
   for (const tp of await templates(page)) expect(Array.isArray(tp.blocks)).toBe(true);
 

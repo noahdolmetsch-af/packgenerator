@@ -37,4 +37,9 @@ export default {
   'Bags in {n} template': 'Taschen in {n} Vorlage',
   'Bags in {n} templates': 'Taschen in {n} Vorlagen',
   'Bike and bags per template': 'Velo und Taschen pro Vorlage',
+  // Impeccable Vorlagen 01.01.2027 (Noah «1a», «2a»): Aufräumen als Zeile mit Fenster, Sammel-Knopf
+  'Take over all {n} descriptions': 'Alle {n} Beschreibungen übernehmen',
+  'The English descriptions become the suggested German ones. One Undo for all.': 'Die englischen Beschreibungen werden durch die vorgeschlagenen deutschen ersetzt. Ein Rückgängig für alle.',
+  '{n} descriptions changed.': '{n} Beschreibungen geändert.',
+  'Everything is tidy.': 'Alles ist aufgeräumt.',
 };

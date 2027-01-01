@@ -483,6 +483,25 @@ function warrantyRow({ key, label, years, law = false, from, today, edit = true 
 }
 
 /**
+ * Mappe-Test 01.01.2027 F3: replaced parts with the same warranty and the same end (a workshop visit that
+ * changed 19 parts) are one row «19 replaced parts» with their names under it; fewer than 3 stay rows.
+ */
+export function groupReplaced(rows) {
+  const by = new Map();
+  for (const r of rows) {
+    const k = `${r.end}|${r.yearsText}`;
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(r);
+  }
+  const out = [];
+  for (const g of by.values()) {
+    if (g.length < 3) out.push(...g);
+    else out.push({ ...g[0], key: `group:${g[0].end}`, label: tn(g.length, '{n} replaced part', '{n} replaced parts'), names: g.map((x) => x.name ?? x.label) });
+  }
+  return out;
+}
+
+/**
  * Warranty & receipts of one bike: { bought, shop, price, rows, replaced, receipts, soon, remind,
  * calendar, withPhoto }. rows: per part (from the purchase; none without a purchase date);
  * replaced: the parts replaced since (workshop visits, 2 years from the visit, while running);
@@ -509,7 +528,7 @@ export function warranty(bike, { visits = [], today }) {
     if (seen.has(x.part)) continue;
     seen.add(x.part);
     const r = warrantyRow({ key: x.key, label: t('{part} (replaced)', { part: PART[x.part] ? t(PART[x.part].name) : x.what || x.part }), years: 2, from: x.date, today, edit: false });
-    if (r.left >= 0) replaced.push(r);
+    if (r.left >= 0) replaced.push({ ...r, name: PART[x.part] ? t(PART[x.part].name) : x.what || x.part });
   }
   const receipts = mine.map((v) => ({
     id: v.id,

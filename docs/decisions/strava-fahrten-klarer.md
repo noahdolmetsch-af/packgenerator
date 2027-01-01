@@ -7,4 +7,4 @@
 - **Zeit (2a):** «Verstrichen» und «Dauer» einer Zeile stehen in einer Schreibweise («1 h 19», ab einem Tag in Worten, `rideTimeS`/`longTimeS`). Die Schreibweise `dd:hh:mm:ss` von Noah 21.10.2026 bleibt für die Stellen, die `elapsedS` nutzen; die Seite der Fahrt zeigt die Zeit mit Sekunden (`longTimeS`, `StravaOverview`).
 - **Ansichten am Handy (3a):** immer sichtbar als Feld «Zeilen ▾» (`data-act-view-select`) neben «Mehrere wählen»; das wortlose Symbol unter der Liste entfällt (ersetzt «Handy kurz»: Ansichten hinter «Ansicht und Auswahl», Noah 15.10.2026 «2b»).
 - **Leere Werte (4a):** am Computer nur Werte mit Zahl; «Ohne Puls» als kleines Wort in der Wertezeile. Der Typ von Strava steht auf Deutsch (`typeKey`) und nur, wenn der Name ihn nicht schon sagt (F6).
-- **Offen:** F7, die Zonen-Summe zählt bei ca. 3 % der Fahrten mit Puls die Pausen mit (`api/strava.js`, `trimStreams`); eigener PR mit Test auf einer Backup-Kopie.
+- **F7 (Zonen-Summe bei Pausen):** eigener PR, siehe `docs/decisions/strava-zonen-bewegung.md`.

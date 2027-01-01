@@ -88,7 +88,7 @@ export default {
   'Every part like a maker’s data sheet: name, details, weight, price.': 'Jedes Teil wie ein Hersteller-Datenblatt: Name, Details, Gewicht, Preis.',
   'Only rows with a value; on a phone two bikes side by side.': 'Nur Zeilen mit Wert; am Handy zwei Velos nebeneinander.',
   'Bike folder': 'Velo-Mappe',
-  'Bike pass, service plan, workshop order and pickup check, as PDF.': 'Velo-Pass, Service-Plan, Werkstatt-Auftrag und Abhol-Check, als PDF.',
+  'Eight sheets per bike, from the break-in plan to the warranty. Also as PDF.': 'Acht Blätter pro Velo, vom Einfahr-Plan bis zur Garantie. Auch als PDF.',
   'A new bike: 4 steps to the first service, with a reminder on Today.': 'Ein neues Velo: 4 Schritte bis zum ersten Service, mit Erinnerung auf Heute.',
   'Fits the parts of your bike; missing things go to Gear.': 'Passend zu den Teilen deines Velos; Fehlendes kommt ins Material.',
   'Warranty and receipts': 'Garantie und Belege',
