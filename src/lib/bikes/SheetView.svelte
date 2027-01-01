@@ -164,7 +164,7 @@
     const wear = part === 'chain' ? chainState(data.view) : null;
     const w = wear ? t('wear {value} %', { value: num(wear.value) }) : '';
     if (!rep) return w;
-    return [rep.before != null ? t('new since {date} · the one before rode {km} km', { date: dateOf(rep.date), km: num(rep.before) }) : t('new since {date}', { date: dateOf(rep.date) }), w].filter(Boolean).join(' · ');
+    return [rep.before != null && rep.before >= 50 ? t('new since {date} · the one before rode {km} km', { date: dateOf(rep.date), km: num(rep.before) }) : t('new since {date}', { date: dateOf(rep.date) }), w].filter(Boolean).join(' · ');
   }
   let messen = $state(null); // W5 / W6: 'pressure' | 'chain'
   const lastPress = $derived(data ? (pressures(data.view).at(-1) ?? null) : null);
@@ -434,7 +434,8 @@
             <h3>{sec.name}</h3>
             <dl class="vals">
               {#each sec.rows as r (r.id)}
-                <div class="vr"><dt>{r.label}</dt><dd>{#if r.value != null}{r.value}{:else}{@render enter(r.edit)}{/if}{#if r.note}<small class="vnote" class:chk={r.chk}>{#if r.chk}<Check size={14} aria-hidden="true" />{/if}{r.note}</small>{/if}{#if r.id === 'fit:pressureR'}<span class="noprint"><PressureHint bikeId={bike.id} /></span>{/if}</dd></div>
+                <div class="vr"><dt>{r.label}</dt><dd>{#if r.value != null}{r.value}{:else}{@render enter(r.edit)}{/if}{#if r.note}<small class="vnote" class:chk={r.chk}>{#if r.chk}<Check size={14} aria-hidden="true" />{/if}{r.note}</small>{/if}</dd></div>
+                {#if r.id === 'fit:pressureR'}<div class="vr noprint"><dt>{t('Suggestion front / rear')}</dt><dd><PressureHint bikeId={bike.id} /></dd></div>{/if}
               {/each}
             </dl>
           </section>
@@ -588,7 +589,7 @@
   {#if !applied}
     <div class="apply noprint">
       <button type="button" class="btn ink" disabled={!jobsTicked} onclick={takeIntoCare} data-explain={t('Take the ticked work into care')}>{t('Take over|care')}</button>
-      <small>{t('Each ticked job becomes a care entry by the bike shop, today at {km}. A replaced part gets its start point.', { km: kmLine })}</small>
+      <small>{jobsTicked ? t('Each ticked job becomes a care entry by the bike shop, today at {km}. A replaced part gets its start point.', { km: kmLine }) : t('Tick a job first. Then it can be taken into care.')}</small>
     </div>
   {/if}
   <p class="pfoot"><span>{t('Pack Generator · the ticks stay saved in the app')}</span></p>
@@ -615,6 +616,27 @@
     <VeloReiter view="mappe" bikeId={bikeId} />
     {#if choosing}<div class="noprint"><SheetPick {bike} ctx={{ today, visits: $visitsQ ?? [] }} id="sheetview-pick" /></div>{/if}
     {#if said}<p class="said noprint" role="status">{said}</p>{/if}
+    {#if sheet === 'all'}
+      <!-- Mappe-Test 01.01.2027 F1 (a): the list of the sheets first, one tap opens one sheet; the whole folder
+           stays the PDF: the sheets are in the page for the print only. -->
+      <div class="svall noprint">
+        {#if !kinds.length}<p class="card">{t('All sheets are hidden. «Choose sheets» in the folder shows them again.')}</p>{/if}
+        <SheetFolder {bike} {from} current="all" acts={false} wide bind:choosing />
+        <div class="bar">
+          <button type="button" class="btn" onclick={copy}><Copy size={16} aria-hidden="true" />{t('Copy text')}</button>
+        </div>
+      </div>
+      <div class="forprint">
+      <div class="papers">
+        {#each kinds as kind (kind)}
+          <article class="paper" data-sheet={kind} aria-label={t(SHEET[kind].name)}>
+            {#if MORE.includes(kind)}<SheetMore {kind} {bike} {data} {more} items={$itemsQ ?? []} {today} {kmNow} visits={$visitsQ ?? []} back={sheet} {from} bind:editing />
+            {:else if kind === 'pass'}{@render pass()}{:else if kind === 'plan'}{@render plan()}{:else if kind === 'order'}{@render order()}{:else}{@render pickup()}{/if}
+          </article>
+        {/each}
+      </div>
+      </div>
+    {:else}
     <div class="svcols">
       <div class="svmain">
         {#if !kinds.length}<p class="card">{t('All sheets are hidden. «Choose sheets» in the folder shows them again.')}</p>{/if}
@@ -639,6 +661,7 @@
         <p class="svnote"><Check size={16} aria-hidden="true" />{t('Pack Generator · all values are suggestions and can be changed')}</p>
       </aside>
     </div>
+    {/if}
   {/if}
 </div>
 
@@ -673,9 +696,19 @@
   .svside {
     margin-top: 24px;
   }
+  /* F1 (a): the sheets of the folder are for the print only while the list stands on the screen */
+  @media screen {
+    .forprint {
+      display: none;
+    }
+  }
   @media (min-width: 1000px) {
     .svside {
       margin-top: 0;
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
     }
   }
   .svnote {
@@ -740,15 +773,20 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    margin: 0;
+    margin: 0 0 0 auto;
     color: var(--ink-2);
     font-size: var(--fs-tiny);
     font-variant-numeric: tabular-nums;
   }
+  /* Mappe-Test 01.01.2027 F2: two independent columns, no gaps under the shorter one */
   .cols2 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 32px;
+    columns: 2;
+    column-gap: 32px;
+  }
+  /* padding, not margin: a margin stays at the top of the second column and the two columns start unevenly */
+  .cols2 > :global(.psec) {
+    margin-top: 0;
+    padding-top: 22px;
   }
   .psec {
     margin-top: 22px;
@@ -1050,7 +1088,7 @@
       padding: 20px 16px 16px;
     }
     .cols2 {
-      grid-template-columns: minmax(0, 1fr);
+      columns: 1;
     }
     .bar .btn {
       flex: 1 1 auto;

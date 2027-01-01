@@ -20,7 +20,7 @@
   import { PART } from '../care.js';
   import { sheetsOf, bikeLine, isShown, NEW_KM } from '../sheets.js';
   import ClaimDraft from '../werkstatt/ClaimDraft.svelte'; // Paket B, UC-180-I2: a claim draft
-  import { BREAKIN_MARKS, RIDE_TYPES, WARRANTY_PARTS, THEFT_FIELDS, THEFT_STEPS, tickBreakin, breakinEntries, tickKit, kitItem, kitToTrip, warrantyIcs, chf, dayMonth } from '../sheets2.js';
+  import { BREAKIN_MARKS, RIDE_TYPES, WARRANTY_PARTS, THEFT_FIELDS, THEFT_STEPS, tickBreakin, breakinEntries, tickKit, kitItem, kitToTrip, warrantyIcs, groupReplaced, chf, dayMonth } from '../sheets2.js';
   import Seg from '../ui/Seg.svelte';
   import DateInput from '../ui/DateInput.svelte';
   import { t, tn, num, dateOf, isDe } from '../i18n.svelte.js';
@@ -198,8 +198,9 @@
     {#each rows as r (r.id)}
       <div class="vr">
         <dt>{r.label}</dt>
-        <dd style:white-space={r.auto ? 'pre-line' : null}>
-          {#if r.value != null}{r.value}{#if r.href}{' · '}<a class="inl" href={r.href.href}>{r.href.label}</a>{/if}
+        <dd>
+          {#if r.auto && r.value != null}<ul class="autol">{#each r.value.split('\n') as line, n (n)}<li>{line}</li>{/each}</ul>
+          {:else if r.value != null}{r.value}{#if r.href}{' · '}<a class="inl" href={r.href.href}>{r.href.label}</a>{/if}
           {:else if r.field}{@render enterHere(r.field)}
           {:else}{@render enter(r.edit)}{/if}
         </dd>
@@ -213,8 +214,8 @@
   <div class="kmbar" role="img" aria-label={t('{km} of {all} km until the first service', { km: num(plan.km ?? 0), all: num(NEW_KM) })}>
     <span class="track"></span>
     <span class="fill" style:width={pos(plan.km ?? 0)}></span>
-    {#each BREAKIN_MARKS as m (m.km)}
-      <span class="mk" class:on={(plan.km ?? 0) >= m.km} style:left={pos(m.km)}><i></i><small>{t(m.label)}</small></span>
+    {#each BREAKIN_MARKS as m, n (m.km)}
+      <span class="mk" class:m0={n === 0} class:m1={n === 1} class:on={(plan.km ?? 0) >= m.km} style:left={pos(m.km)}><i></i><small>{t(m.label)}</small></span>
     {/each}
     {#if plan.km != null}
       <!-- the label stays inside the bar: near an end it is aligned to that end -->
@@ -237,7 +238,7 @@
   {/each}
   <div class="apply noprint">
     <button type="button" class="btn ink" disabled={!plan.toApply} onclick={breakinIntoCare} data-explain={t('Take the ticked into care')}>{t('Take over|care')}</button>
-    <small>{t('Each tick becomes a care entry «by me», with the day and the km from the ride ledger. What is due later reminds you on Today.')}</small>
+    <small>{plan.toApply ? t('Each tick becomes a care entry «by me», with the day and the km from the ride ledger. What is due later reminds you on Today.') : t('Tick a step first. Then it can be taken into care.')}</small>
   </div>
   <label class="opt noprint"><input type="checkbox" checked={plan.remind} onchange={(e) => remindBreakin(e.currentTarget.checked)} /><span>{t('Remind me on Today when a step is due')}</span></label>
   <p class="pfoot"><span>{t('Pack Generator · due is what comes first: km or date')}</span><span>{t('After the first service the sheet goes away')}</span></p>
@@ -307,9 +308,9 @@
       <table class="wtab">
         <thead><tr><th scope="col">{t('Part')}</th><th scope="col">{t('Warranty')}</th><th scope="col">{t('Until')}</th></tr></thead>
         <tbody>
-          {#each [...w.rows, ...w.replaced] as r (r.key)}
+          {#each [...w.rows, ...groupReplaced(w.replaced)] as r (r.key)}
             <tr>
-              <th scope="row">{r.label}</th>
+              <th scope="row">{r.label}{#if r.names}<small class="names">{r.names.join(', ')}</small>{/if}</th>
               <td data-l={t('Warranty')}>{r.yearsText}</td>
               <td data-l={t('Until')}>
                 <span class="until">{dateOf(r.end)}{#if r.badge}{' '}{@render badge({ text: r.badge, tone: r.tone })}{/if}</span>
@@ -434,15 +435,35 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    margin: 0;
+    margin: 0 0 0 auto;
     color: var(--ink-2);
     font-size: var(--fs-tiny);
     font-variant-numeric: tabular-nums;
   }
+  .names {
+    display: block;
+    margin-top: 2px;
+    color: var(--ink-3);
+    font: 400 var(--fs-tiny) / 1.4 var(--font-body);
+  }
+  .autol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .autol li + li {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+  }
   .cols2 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 32px;
+    columns: 2;
+    column-gap: 32px;
+  }
+  /* padding, not margin: a margin stays at the top of the second column and the two columns start unevenly */
+  .cols2 > :global(.psec) {
+    margin-top: 0;
+    padding-top: 22px;
   }
   .psec {
     margin-top: 22px;
@@ -944,7 +965,9 @@
     .notice {
       bottom: calc(84px + env(safe-area-inset-bottom));
     }
-    .cols2,
+    .cols2 {
+      columns: 1;
+    }
     .edit {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -957,7 +980,12 @@
     .kmbar {
       margin: 18px 10px 4px;
     }
-    .mk small {
+    /* Mappe-Test F5 (b): the labels fit a phone: the first stands to the right of its dot, the second is left out */
+    .mk.m0 {
+      align-items: flex-start;
+      transform: translateX(-9px);
+    }
+    .mk.m1 small {
       display: none;
     }
     .wtab thead {

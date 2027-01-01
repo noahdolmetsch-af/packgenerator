@@ -141,6 +141,19 @@ export const PASS = [
 
 const empty = (v) => v == null || v === '';
 /** A value with its unit: «72 psi», «1.6 bar», «29 × 2.4» (text as typed). */
+/**
+ * Mappe-Test 01.01.2027 F4: «2.4» and «29» say nothing alone. A tyre width up to 4.5 is inches, from 20 mm;
+ * a wheel size from 20 to 30 is inches («700c» and the like stay as typed).
+ */
+export function sizeText(kind, value) {
+  if (empty(value)) return value;
+  const v = String(value).trim();
+  if (!/^\d+([.,]\d+)?$/.test(v)) return value;
+  const n = Number(v.replace(',', '.'));
+  if (kind === 'tyre') return n <= 4.5 ? t('{size} inch', { size: v }) : n >= 20 && n <= 70 ? `${v} mm` : value;
+  if (kind === 'wheel') return n >= 20 && n <= 30 ? t('{size} inch', { size: v }) : value;
+  return value;
+}
 export const withUnit = (v, unit = '') => (empty(v) ? null : typeof v === 'number' ? `${num(v)}${unit ? ` ${unit}` : ''}` : String(v));
 
 /** Tube or tubeless in words, from { front, rear } (workshop.js tyreSetup); null when not known. */
@@ -167,12 +180,12 @@ export function bikePass(bike, { tyres = null } = {}) {
           const f = FIT_KEY[r.fit];
           const value = fitValue(b, r.fit);
           if (f.susp && empty(value) && !hasSuspension(b, f.susp)) return null;
-          return { id: `fit:${r.fit}`, label: t(f.name), value: withUnit(value, f.unit), edit: editHash(b.id, `fit:${r.fit}`) };
+          return { id: `fit:${r.fit}`, label: t(f.name), value: r.fit.startsWith('tyreWidth') ? sizeText('tyre', withUnit(value, f.unit)) : withUnit(value, f.unit), edit: editHash(b.id, `fit:${r.fit}`) };
         }
         if (r.tubeless) return { id: 'tubeless', label: t(r.label), value: tubelessText(tyres), edit: bikesHash({ tab: 'care', bike: b.id, open: true }) };
         const value = specValue(b, r.part, r.field);
         if (r.susp && empty(value) && !hasSuspension(b, r.susp)) return null;
-        if (!empty(value) || fits(b, PART[r.part] ?? {})) return { id: `${r.part}:${r.field}`, label: t(r.label), value: withUnit(value, r.unit), edit: editHash(b.id, `${r.part}:${r.field}`) };
+        if (!empty(value) || fits(b, PART[r.part] ?? {})) return { id: `${r.part}:${r.field}`, label: t(r.label), value: r.part === 'wheelF' && r.field === 'attrs.size' ? sizeText('wheel', withUnit(value, r.unit)) : withUnit(value, r.unit), edit: editHash(b.id, `${r.part}:${r.field}`) };
         return null;
       })
       .filter(Boolean);

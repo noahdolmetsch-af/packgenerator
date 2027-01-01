@@ -85,6 +85,9 @@ test('the folder of a bike: its sheets, each can be hidden and shown again; whol
   // the whole folder: every shown sheet one after the other, «Als PDF teilen» opens the print dialog
   await folder.getByRole('link', { name: 'Ganze Mappe' }).click();
   await expect(page.locator('article.paper')).toHaveCount(OLD.length);
+  // Mappe-Test F1 (a): on the screen the page is the list of the sheets, the sheets themselves are for the print
+  await expect(page.locator('.svall a.sheet')).toHaveCount(OLD.length);
+  await expect(page.locator('article.paper').first()).toBeHidden();
   await page.getByRole('button', { name: 'PDF teilen' }).click();
   expect(await page.evaluate(() => window.__printed)).toBe(1);
   // only the paper prints: the toolbar and the page head are hidden in print

@@ -218,4 +218,10 @@ export default {
   // Mappe-Test 01.01.2027 R3: the first inspection in the Workshop order
   'First inspection (300 km service)': 'Erstinspektion (300-km-Service)',
   'New bike: often a condition of the warranty': 'Neues Velo: oft Bedingung für die Garantie',
+  // Mappe-Test 01.01.2027 F1 bis F5
+  'Suggestion front / rear': 'Vorschlag vorne / hinten',
+  'Tick a step first. Then it can be taken into care.': 'Hake zuerst einen Schritt ab. Dann kann er in die Pflege übernommen werden.',
+  'Tick a job first. Then it can be taken into care.': 'Hake zuerst eine Arbeit ab. Dann kann sie in die Pflege übernommen werden.',
+  '{n} replaced part': '{n} ersetztes Teil',
+  '{n} replaced parts': '{n} ersetzte Teile',
 };
