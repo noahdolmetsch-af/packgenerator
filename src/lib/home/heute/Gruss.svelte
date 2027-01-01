@@ -107,6 +107,7 @@
     .greet.solo > :global([data-letzte]),
     .greet.solo > :global([data-abschnitte-host]),
     .greet.solo > :global([data-section='weiterhoeren']), /* «Weiterhören» (Noah 31.12.2026 «a»): one calm line, stays on top */
+    .greet.solo > :global([data-examples-band]), /* «Das sind Beispiele» (Noah «5a» 01.01.2027): stays on top, before «Letzte Aktivität» */
     .greet.solo > :global([data-ski-tourtag]) {
       order: 0;
     }
