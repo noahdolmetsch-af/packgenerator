@@ -83,6 +83,14 @@ export function interestsOfPicks(picks = {}) {
 export const wantsTours = (interests) => interestsOf(interests).some((k) => k === 'nights' || k === 'days');
 
 /**
+ * «Welche Sportart zuerst?» (Noah «1a» 01.01.2027, Paket 3): the welcome window may name the sports the person comes for. Only the app's own
+ * trip areas (domains.js) are offered, none picked at first; the picks stay in the record `firstStart` (field `sports`, in the backup).
+ * They decide one thing: the area the first new trip of «Starte hier» opens with (the first pick). Nothing is filtered by them.
+ */
+export const FIRST_SPORTS = ['bikepacking', 'ski', 'hiking'];
+export const sportsOf = (list) => [...new Set((Array.isArray(list) ? list : []).filter((k) => FIRST_SPORTS.includes(k)))];
+
+/**
  * «Später» (Noah «3a» 07.12.2026, Idee 3): the welcome window rests for three days on this device instead of coming
  * back at every start. Days are calendar days (localDay), never milliseconds.
  */
@@ -271,12 +279,12 @@ async function unusedSeedActs(db, ids = null) {
  * The answer: 'examples' or 'empty'. Writes the setting first, so a second tab or a reload never asks
  * again. Returns the setting's value.
  */
-export async function chooseStart(db, choice, today, interests = ALL_INTERESTS) {
+export async function chooseStart(db, choice, today, interests = ALL_INTERESTS, sports = []) {
   const at = new Date().toISOString();
-  if (choice === 'examples') return addExamples(db, today, { at, first: true, interests });
+  if (choice === 'examples') return addExamples(db, today, { at, first: true, interests, sports });
   // the picks of «Wofür kommst du?» stay with an empty start too (only when not all: «Starte hier» leads by them)
   const want = interestsOf(interests);
-  const value = { choice: 'empty', at, ids: {}, ...(want.length < ALL_INTERESTS.length ? { interests: want } : {}) };
+  const value = { choice: 'empty', at, ids: {}, ...(want.length < ALL_INTERESTS.length ? { interests: want } : {}), ...(sportsOf(sports).length ? { sports: sportsOf(sports) } : {}) };
   await db.settings.put({ key: FIRST_KEY, value });
   const acts = await unusedSeedActs(db);
   if (acts.length) await db.flowActs.bulkDelete(acts.map((a) => a.id));
@@ -288,7 +296,7 @@ export async function chooseStart(db, choice, today, interests = ALL_INTERESTS) 
  * the «ex-» ids are written; a starter activity that is missing comes back. Never touches own data
  * (first: the first start, where every starter activity is still the app's own).
  */
-export async function addExamples(db, today, { at = new Date().toISOString(), first = false, interests = ALL_INTERESTS } = {}) {
+export async function addExamples(db, today, { at = new Date().toISOString(), first = false, interests = ALL_INTERESTS, sports = null } = {}) {
   const want = interestsOf(interests);
   let file = examplesFile(today, want);
   const active = want.includes('active');
@@ -313,7 +321,9 @@ export async function addExamples(db, today, { at = new Date().toISOString(), fi
   for (const k of Object.keys(old)) ids[k] = [...new Set([...(ids[k] ?? []), ...old[k]])];
   const had = before?.choice === 'examples' ? interestsOf(before.interests) : [];
   const all = [...new Set([...had, ...want])];
-  const value = { choice: 'examples', at, ids, ...(all.length < ALL_INTERESTS.length ? { interests: all } : {}) };
+  // the sports of the welcome window stay when the examples are adjusted later
+  const sportsNow = sportsOf(sports ?? before?.sports);
+  const value = { choice: 'examples', at, ids, ...(all.length < ALL_INTERESTS.length ? { interests: all } : {}), ...(sportsNow.length ? { sports: sportsNow } : {}) };
   await db.settings.put({ key: FIRST_KEY, value });
   await restoreBackup(db, file, 'merge');
   await blocksAfterImport(db, file, 'merge');
