@@ -1,6 +1,6 @@
 # Auswerten ist klarer
 
-PR #<Nummer> · 01.01.2027 · Auftrag: Noah «alles lösen» (Thread «Auswerten-Seite mit impeccable testen»)
+PR #2872 · 01.01.2027 · Auftrag: Noah «alles lösen» (Thread «Auswerten-Seite mit impeccable testen»)
 
 ## Was ist neu
 - **Wochenblick am Computer (F1):** Die Karten haben wieder Abstand (die eigenen `margin: 0` der Karten schlugen den Abstand der Seite); «Meine Notiz» und «Beobachtungen» stehen nicht mehr als halbe Reihe allein.
@@ -12,6 +12,9 @@ PR #<Nummer> · 01.01.2027 · Auftrag: Noah «alles lösen» (Thread «Auswerten
 - **Belegzeile (F11, Frage 4a):** «Sicher» heisst «Viele Daten», «Tendenz» heisst «Wenig Daten» (nur in der Belegzeile der Erkenntniskarten; die Form-Seiten behalten ihre Wörter).
 - **Was mir gut tut (F12):** Jede Zeile mit Vergleich zeigt die Belegzeile (Tage mit und ohne); der Abschnitt heisst «Was dir hilft»; der Schalter «Energieräuber zeigen» sieht aus wie die anderen Schalter.
 - **Uhr-Karte (F13):** «Aufzeichnung zu lang» erscheint nur in der Woche, in der die Einheit liegt; der Knopf heisst «Rückgängig».
+- **Fragen, einmal statt sechsmal (Noah «Ja» 01.01.2027, Fund F6):** «Beobachtung, keine Ursache.» und «Stand heute, Daten bis heute» stehen auf der Seite «Fragen» einmal unter dem Titel; eine Karte nennt ihren eigenen «Stand» nur, wenn ihre Daten einen anderen Tag erreichen.
+- **Belohnung (Noah «Ja» 01.01.2027):** Teile, die die App selbst auf die Wunschliste gesetzt hat (Problem mit Ersatzteil, «Aus der Velopflege»), werden bei «Belohnung» nicht mehr als Wunsch angeboten; sie bleiben auf der Wunschliste.
+- **Erreicht:** Unter «Dein nächster Stern» steht wie von Noah am 21.11.2026 gewollt gleich die Belohnung; die Filter-Chips folgen danach (eine Vorversion dieses Pull Requests hatte sie dazwischen gesetzt, der Test «Belohnung unter der Karte» hat das gefunden).
 - **Kleinigkeiten:** «Für heute vormerken» wird «Vorgemerkt ✓» mit klarem Hinweistext; die leere Bereitschaft sagt, was kommt, sobald Strava oder Fitbit verbunden ist; in «Erreicht» steht die Filterzeile nach der Karte «Dein nächster Stern»; die zugeklappte Zeile im Wochenblick sagt, dass ein Tipp Zeitraum und Detailgrad ändert.
 
 ## Was fällt weg oder rutscht tiefer
@@ -24,7 +27,7 @@ PR #<Nummer> · 01.01.2027 · Auftrag: Noah «alles lösen» (Thread «Auswerten
 - Selbsterklärend geprüft: Stand wird kürzer, jede Änderung macht eine Zahl oder ein Wort eindeutiger, nichts kommt über den Inhalt.
 - F3 (d) «Skitour 1 von 1 in Ziele im Ring, aber Mo nichts erfasst in Spuren» konnte ich nicht nachstellen; nicht geändert.
 - F3 (c) Übersicht: «Im Fokus» sagt schon «die letzten 7 Tage»; die Woche KW 53 im Wochenblick ist davon getrennt beschriftet.
-- Nicht gebaut (bleibt offen, kein Schaden): «Stand» dreimal am Handy, die Zeile «Beobachtung, keine Ursache.» einmal statt je Frage, «Kette kaputt, ersetzen» bei Belohnung, Belegzeile bei Übersicht-Kopf.
+- Nicht gebaut: «Stand» dreimal am Handy (Reiter, erster Chip, Titel): das kommt aus der gemeinsamen Navigation aller Bereiche (Noahs Entscheid «Titel = Reiter-Name», 07.12.2026); ändern wäre eine Navigationsfrage für alle Seiten, als a/b-Frage an Noah gestellt. Belegzeile bei Übersicht-Kopf bleibt offen, kein Schaden.
 - Das Fenster «Ich sehe das anders» ändert die Antwort der Seite nicht; es lehrt «Für heute» (lokal, nichts wird gesendet).
 
 ## Entscheide (eigene Datei `docs/decisions/auswerten-klar.md`)

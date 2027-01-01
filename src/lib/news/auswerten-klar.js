@@ -7,7 +7,7 @@ export default {
     { text: '«I see it differently» under the answer of the day asks in three taps how today really is, and «For today» learns from it', go: { href: '#/auswerten', steps: [{ sel: '[data-heute-differ]' }], where: 'Analysis › Status: under the answer of the day.' } },
     { text: 'Course: HRV values above 150 ms are named as a possible measuring error and not ranked; the bars start at 0', go: { href: '#/auswerten/verlauf', steps: [{ sel: '[data-verlauf-hfv]' }], where: 'Analysis › Course: «Your highest HRV days».' } },
   ],
-  small: [{ box: 'nicer', text: 'Good for me shows how many days stand behind a line, and its switch looks like the other switches' }],
+  small: [{ box: 'nicer', text: 'Good for me shows how many days stand behind a line, and its switch looks like the other switches' }, { box: 'nicer', text: 'Questions say «Observation, not a cause» once under the title, and the reward no longer offers repair parts as a wish' }],
   test: ['Open Analysis › Week in review on a computer: the cards have a gap, and each arrow says «vs. week before».', 'Open Analysis › Status and tap «I see it differently»: a small window asks «Better than shown», «As shown» or «Worse than shown».', 'Open Analysis › Course: the bars of «HRV by the hour you went to bed» start at zero.'],
   de: {
     'Analysis is clearer': 'Auswerten ist klarer',
@@ -18,6 +18,7 @@ export default {
     'Analysis › Status: under the answer of the day.': 'Auswerten › Stand: unter der Antwort des Tages.',
     'Course: HRV values above 150 ms are named as a possible measuring error and not ranked; the bars start at 0': 'Verlauf: HFV-Werte über 150 ms werden als möglicher Messfehler genannt und nicht gereiht; die Balken beginnen bei 0',
     'Analysis › Course: «Your highest HRV days».': 'Auswerten › Verlauf: «Deine höchsten HFV-Tage».',
+    'Questions say «Observation, not a cause» once under the title, and the reward no longer offers repair parts as a wish': 'Fragen sagen «Beobachtung, keine Ursache» einmal unter dem Titel, und die Belohnung bietet Reparaturteile nicht mehr als Wunsch an',
     'Good for me shows how many days stand behind a line, and its switch looks like the other switches': '«Was mir gut tut» zeigt, wie viele Tage hinter einer Zeile stehen, und sein Schalter sieht aus wie die anderen Schalter',
     'Open Analysis › Week in review on a computer: the cards have a gap, and each arrow says «vs. week before».': 'Öffne Auswerten › Wochenblick am Computer: Die Karten haben Abstand, und jeder Pfeil sagt «gegen Vorwoche».',
     'Open Analysis › Status and tap «I see it differently»: a small window asks «Better than shown», «As shown» or «Worse than shown».': 'Öffne Auswerten › Stand und tippe «Ich sehe das anders»: Ein kleines Fenster fragt «Besser als angezeigt», «Stimmt so» oder «Schlechter als angezeigt».',

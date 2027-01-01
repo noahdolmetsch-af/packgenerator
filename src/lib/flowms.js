@@ -21,6 +21,13 @@ export const TUNE_KEY = 'flow.msTune';
 export const REWARD_KEY = 'flow.reward';
 /** From this share of the next threshold on a milestone is «soon» (Bald erreichbar). */
 export const SOON = 0.8;
+
+/**
+ * «Belohnung: nur Wünsche» (Noah «Ja» 01.01.2027, Impeccable-Test Auswerten): the wishlist also holds parts the app put there itself
+ * (a problem that needs a part, a worn part from Bike care: «Kette kaputt, ersetzen»). Those are repairs, not rewards: the
+ * reward picker leaves them out. Read-only: nothing is changed or deleted, the items stay on the wishlist.
+ */
+export const isRepairWish = (item) => /^(From a problem on the |From Bike care:|Aus der Velopflege:)/.test(item?.note ?? '');
 /** Activities that happen outside unless the activity says otherwise (act.outdoor). A suggestion. */
 export const OUTDOOR = ['bike', 'run', 'walk'];
 

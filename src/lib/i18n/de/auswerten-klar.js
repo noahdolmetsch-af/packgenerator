@@ -27,4 +27,6 @@ export default {
   // Belegzeile
   'Lots of data': 'Viele Daten',
   'Little data': 'Wenig Daten',
+  // Fragen: gemeinsame Zeile einmal
+  'Observation, not a cause.': 'Beobachtung, keine Ursache.',
 };

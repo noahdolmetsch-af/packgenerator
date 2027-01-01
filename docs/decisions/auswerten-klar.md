@@ -11,3 +11,4 @@ Noah antwortete auf die fünf Fragen nicht einzeln; «alles lösen» ist gelesen
 - **Frage 5a:** Wochenblick: Pfeile mit «gegen Vorwoche»; der Satz nennt auch die Stunden.
 - **Wort «Normal»:** Die Antwort des Tages heisst «Passt» statt «Normal»; «Dein Normal» bleibt (Regel in `docs/namen.md`).
 - **HFV über 150 ms** gilt als möglicher Messfehler: nicht in der Rangliste, nicht in den Vergleichen, aber genannt.
+- **Noah «Ja, in Pull Request 2872» (01.01.2027, Karte):** «Beobachtung, keine Ursache.» und der Stand auf «Fragen» einmal unter dem Titel; Belohnung bietet keine Reparaturteile an (`isRepairWish`, `src/lib/flowms.js`, nur Lesen, nichts wird geändert). «Stand» dreimal am Handy bleibt als Frage zur Navigation offen.

@@ -15,7 +15,7 @@ import { ensureSeed, ensureSeed2, ensureMedSeed, ensureMedSeed2 } from '../flowd
 import { alignWeekGoals } from './wochenziel-eins.js';
 import { ARTS_KEY, PLACES_KEY, THINGS_KEY, LINKS_KEY, SOUND_KEY, CHALLENGE_KEY, MED_SEED_KEY, MED_SEED2_KEY, MED_SEED3_KEY, HELPED_KEY, NEXT_KEY, tplOf } from '../flowmed.js';
 import { QUOTES_KEY } from '../flowquotes.js';
-import { TUNE_KEY, REWARD_KEY } from '../flowms.js';
+import { TUNE_KEY, REWARD_KEY, isRepairWish } from '../flowms.js';
 import { HIDDEN_KEY } from '../flowsugg.js';
 import { SEED2_KEY } from '../flowtiles.js';
 import { UMZUG_KEY, ensureAlltagUmzug, undoAlltagUmzug } from './alltag-umzug.js';
@@ -162,7 +162,7 @@ export function hobbyQuery(today) {
       tune: set[TUNE_KEY] ?? {},
       reward: set[REWARD_KEY] ?? null,
       hidden: Array.isArray(set[HIDDEN_KEY]) ? set[HIDDEN_KEY] : [],
-      wishlist: wish.map((i) => ({ id: i.id, name: i.name, nameDe: i.nameDe })),
+      wishlist: wish.filter((i) => !isRepairWish(i)).map((i) => ({ id: i.id, name: i.name, nameDe: i.nameDe })),
       rides: rides.map((r) => ({ km: r.km, date: r.date })),
       weather: wx ? { max: wx.max, rain: wx.rain } : null,
       seeded: !!set.flowSeeded || acts.length > 0,
