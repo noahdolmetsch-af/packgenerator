@@ -7,17 +7,14 @@
   import { ChevronRight } from '@lucide/svelte';
   import LinkRow from '../ui/LinkRow.svelte';
   import { t } from '../i18n.svelte.js';
+  import { rememberFor } from './zeitraum.svelte.js';
 
   let { today } = $props();
   const year = $derived(Number(today.slice(0, 4)) - 1);
   const show = $derived(today.slice(5, 7) === '01');
 
   function openYear() {
-    try {
-      localStorage.setItem('pg.period.sportjahr', JSON.stringify({ mode: 'custom', from: `${year}-01-01`, to: `${year}-12-31` }));
-    } catch {
-      /* not saved: the page opens on its own period */
-    }
+    rememberFor('sportjahr', { mode: 'custom', from: `${year}-01-01`, to: `${year}-12-31` });
     location.hash = '#/auswerten/sportjahr';
   }
 </script>
