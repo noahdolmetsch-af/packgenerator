@@ -1,6 +1,6 @@
 # Rennsetups und Bestes Material
 
-PR (nach dem Öffnen eintragen) · 01.01.2027 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Bikepacking-Setups und beste Ausrüstung sammeln»)
+PR 2854 · 01.01.2027 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Bikepacking-Setups und beste Ausrüstung sammeln»)
 
 ## Was ist neu
 - Unter Velos und Material › Vorlagen gibt es zwei neue Chips: **Rennsetups** und **Bestes Material**.
