@@ -1,6 +1,6 @@
 # Vorlagen-Seite: Ort bleibt, «Verwerfen» führt zurück
 
-Auftrag: Noah 01.01.2027 «impeccable test für #/pack/templates?von=mitnehmen» (Thread «Packvorlagen-Seite mit impeccable testen»); Reparaturen ohne Frage (Regel 3). Bericht: Funde F2, F3, F7, F9.
+Auftrag: Noah 01.01.2027 «impeccable test» für die Vorlagen-Seite unter Velos und Material (Thread «Packvorlagen-Seite mit impeccable testen»); Reparaturen ohne Frage (Regel 3). Bericht: Funde F2, F3, F7, F9.
 
 ## Was ist neu
 - Eine einzelne Vorlage, «Neue Vorlage», der Weg zurück (Pfad oben), Kopieren und Löschen bleiben an dem Ort, von dem du kamst: kommst du aus «Velos und Material › Vorlagen», bleibst du dort (Reiter hell, blaue Seitenleiste); kommst du aus Touren, bleibst du in Touren. Die Adresse trägt es mit (`?von=mitnehmen`).
