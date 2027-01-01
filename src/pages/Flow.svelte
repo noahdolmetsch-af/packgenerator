@@ -298,7 +298,7 @@
             <!-- «Challenges» (Noah 22.11.2026): running challenges (Outdoors, own daily goals) with «Tick off», only when one runs -->
             <div class="chal" data-aktiv-challenges>
               <OutdoorCard {today} offerLine={false} fold />
-              <ZielCards {today} />
+              <ZielCards {today} skipMed={hasMed} />
             </div>
             <!-- package G #156: Strava activities waiting for «Count» (only when ticking is set to «suggest first») -->
             <TickSuggest />
