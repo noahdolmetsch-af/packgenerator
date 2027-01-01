@@ -1,0 +1,23 @@
+// «Tempo» auf dem Laufband (Noah 01.01.2027): die Geschwindigkeit eines Laufband-Trainings eintippen, Strecke = Tempo mal Zeit
+export default {
+  'Speed on the treadmill': 'Tempo auf dem Laufband',
+  'The watch only guesses the distance on a treadmill. Type the speed from the display: the distance is then speed times time.': 'Die Uhr schätzt die Strecke auf dem Laufband nur. Tippe das Tempo vom Display ein: Die Strecke ist dann Tempo mal Zeit.',
+  'Speed (km/h)': 'Tempo (km/h)',
+  'Remove this section': 'Diesen Abschnitt entfernen',
+  'Add a section': 'Abschnitt hinzufügen',
+  'Distance: {km} km': 'Strecke: {km} km',
+  'Ø {v} km/h, {p} per km': 'Ø {v} km/h, {p} pro km',
+  'Type the speed to see the distance.': 'Tippe das Tempo ein, dann siehst du die Strecke.',
+  '{a} of {b} minutes have a speed': '{a} von {b} Minuten haben ein Tempo',
+  'Minutes beyond the end of the workout are left out ({t}).': 'Minuten nach dem Ende des Trainings ({t}) bleiben weg.',
+  'The distance of the watch is replaced. You can take it back at any time.': 'Die Strecke der Uhr wird ersetzt. Du kannst das jederzeit zurücknehmen.',
+  'Use the distance of the watch': 'Strecke der Uhr nehmen',
+  'Speed …': 'Tempo …',
+  'Change the speed …': 'Tempo ändern …',
+  'Ø speed': 'Ø Tempo',
+  'Distance (speed × time)': 'Distanz (Tempo × Zeit)',
+  'At what speed did you run on the treadmill?': 'Mit welchem Tempo bist du auf dem Laufband gelaufen?',
+  'Speed kept. The distance is now speed times time.': 'Tempo gemerkt. Die Strecke ist jetzt Tempo mal Zeit.',
+  'The distance of the watch counts again.': 'Die Strecke der Uhr zählt wieder.',
+  'Understood, I will not ask again.': 'Verstanden, ich frage nicht mehr.',
+};
