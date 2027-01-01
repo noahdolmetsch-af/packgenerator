@@ -418,6 +418,8 @@ import { tripParam } from './lib/tripaddress.js';
     Pack: () => import('./pages/Pack.svelte'),
     PackVorschlag: () => import('./pages/PackVorschlag.svelte'), // «Dein Vorschlag» (Noah 22.11.2026 «1b»): Packen › Vorschlag
     Templates: () => import('./pages/Templates.svelte'),
+    Rennsetups: () => import('./pages/Rennsetups.svelte'),
+    BestesMaterial: () => import('./pages/BestesMaterial.svelte'),
     Debrief: () => import('./pages/Debrief.svelte'),
     Share: () => import('./pages/Share.svelte'),
     Ride: () => import('./pages/Ride.svelte'),
@@ -609,7 +611,7 @@ import { tripParam } from './lib/tripaddress.js';
 <DbWaitLine />
 {#if !mini && !guest}<ComebackWindow care={$dueQ ?? 0} inbox={$inboxQ ?? 0} /><YearCheckWindow {hash} /><DiaryReminder {hash} /><NeuFenster />{/if}
 
-<main data-s2-page={page} data-s2-place={place} data-slide={slide || undefined} class:calm class:wide={page === 'pack' || page === 'ride' || page === 'debrief' || page === 'rides' || page === 'stravarides' || page === 'past' || page === 'templates' || page === 'gear' || page === 'supplies' || page === 'power' || page === 'fuel' || page === 'compare' || page === 'tour' || page === 'lend' || page === 'blocks' || page === 'blockcheck' || page === 'packcleanup' || page === 'home' || page === 'features' || page === 'wardrobe' || page === 'flow' || page === 'auswerten' || page === 'timer' || page === 'check' || page === 'routine' || page === 'week' || page === 'neuland' || page === 'heatmap' || page === 'dreams' || page === 'abenteuer' || page === 'vorschlaege' || page === 'gemeinden'} class:hub={HUB_PAGES.includes(page)} class:bar={!wide.matches || !!mini}>
+<main data-s2-page={page} data-s2-place={place} data-slide={slide || undefined} class:calm class:wide={page === 'pack' || page === 'ride' || page === 'debrief' || page === 'rides' || page === 'stravarides' || page === 'past' || page === 'templates' || page === 'rennsetups' || page === 'bestes' || page === 'gear' || page === 'supplies' || page === 'power' || page === 'fuel' || page === 'compare' || page === 'tour' || page === 'lend' || page === 'blocks' || page === 'blockcheck' || page === 'packcleanup' || page === 'home' || page === 'features' || page === 'wardrobe' || page === 'flow' || page === 'auswerten' || page === 'timer' || page === 'check' || page === 'routine' || page === 'week' || page === 'neuland' || page === 'heatmap' || page === 'dreams' || page === 'abenteuer' || page === 'vorschlaege' || page === 'gemeinden'} class:hub={HUB_PAGES.includes(page)} class:bar={!wide.matches || !!mini}>
   {#if !calm && !guest && !mini}<PlaceTabs {place} {hash} {moved} onclosemoved={() => (moved = null)} />{/if}
   <!-- AU1 «1b»: on a phone Velos and Ausrüstung share a slot. Gesamttest 20.10.2026 B7: the switch stands only
        on Ausrüstung (the way back); Velos already has its tabs and path, Ausrüstung is one row on Velos › Übersicht -->
@@ -640,6 +642,12 @@ import { tripParam } from './lib/tripaddress.js';
     <LazyPage load={PAGES.Equipment} />
   {:else if page === 'templates'}
     <LazyPage load={PAGES.Templates} />
+  {:else if page === 'rennsetups'}
+    <!-- «Rennsetups» (Noah «1a» 01.01.2027): the setups of others from videos and articles, part by part; the links are those of Mein Setup -->
+    <LazyPage load={PAGES.Rennsetups} {hash} />
+  {:else if page === 'bestes'}
+    <!-- «Bestes Material» (Noah «2a» 01.01.2027): the best pieces in eight areas, each with a link; «Hab ich» / «Will ich» write to Material -->
+    <LazyPage load={PAGES.BestesMaterial} />
   {:else if page === 'between'}
     <!-- v0.67.0 «Übergänge 1» (Ü3a): #/trip/<id>/packed | ended | debriefed, the interstitials -->
     {@const b = parseBetween(hash)}
