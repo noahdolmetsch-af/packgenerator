@@ -64,11 +64,13 @@ export function openPrep(id) {
 
 /**
  * New packing list: from a template (its id), 'last' (copy the last trip on the bike, or of the
- * area) or 'standard'. domain (v0.21.0): the area chosen in the "New" sheet.
+ * area) or 'standard'. domain (v0.21.0): the area chosen in the "New" sheet. back: the address «Discard» returns to.
  */
-export function newTrip(startFrom, domain = null) {
+export function newTrip(startFrom, domain = null, back = null) {
   keep('pack.startFrom', startFrom);
   if (domain) keep('pack.domain', domain);
+  // Impeccable Vorlagen 01.01.2027: «Discard» in the window leads back to the page it was opened from (the templates), not to the trip behind it
+  if (back) keep('pack.newBack', back);
   location.hash = '#/pack';
   window.dispatchEvent(new Event('pg:newtrip'));
 }
@@ -554,8 +556,11 @@ const BIKE_PAGES = {
 /** «Automatik»: the same page as Bausteine, showing the rules instead of the blocks (`Blocks.svelte`, prop `hash`). */
 export const AUTOMATIK = /^#\/blocks\/automatik(?:[?/]|$)/;
 
-/** The page of the templates opened from «Mitnehmen» (`#/pack/templates?von=mitnehmen`) stays in Velos und Material under the chip «Vorlagen». */
-export const FROM_MITNEHMEN = /^#\/pack\/templates\?(?:[^#]*&)?von=mitnehmen(?:&|$)/;
+/**
+ * The page of the templates opened from «Mitnehmen» (`#/pack/templates?von=mitnehmen`) stays in Velos und Material under the chip «Vorlagen».
+ * Impeccable Vorlagen 01.01.2027: one template (`#/pack/templates/<id>?von=mitnehmen`) and «New template» carry the wish along, so the place does not jump to Touren.
+ */
+export const FROM_MITNEHMEN = /^#\/pack\/templates(?:\/[^?#]*)?\?(?:[^#]*&)?von=mitnehmen(?:&|$)/;
 
 /**
  * Klicktest B6 (Noah 18.12.2026): the ski side of the suggestions (`#/trips/vorschlaege/ski` and the page of one ski route, `…/sk-<n>`) belongs to the tab
