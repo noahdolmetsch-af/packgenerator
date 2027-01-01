@@ -10,7 +10,7 @@
   import { Mountain } from '@lucide/svelte';
   import Empty from '../ui/Empty.svelte';
   import { db } from '../db.js';
-  import { GB_KEY, bookOf } from '../gipfelbuch.js';
+  import { GB_KEY, bookOf, clock } from '../gipfelbuch.js';
   import { WX_KEY, wxMapOf } from '../gipfelwetter.js';
   import { gipfelJahr } from '../gipfeljahr.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
@@ -44,6 +44,7 @@
         {#if r.hm > 0}<div data-gj-hm><dt>{t('Metres climbed')}</dt><dd class="num">{num(r.hm)}{NB}Hm</dd></div>{/if}
         {#if r.warmest}<div data-gj-warm><dt>{t('Warmest day')}</dt><dd><span class="num">{deg(r.warmest.t)}</span> · <a href={place(r.warmest.placeId)}>{r.warmest.name}</a> · {dayShort(r.warmest.day)}</dd></div>{/if}
         {#if r.coldest}<div data-gj-cold><dt>{t('Coldest day')}</dt><dd><span class="num">{deg(r.coldest.t)}</span> · <a href={place(r.coldest.placeId)}>{r.coldest.name}</a> · {dayShort(r.coldest.day)}</dd></div>{/if}
+        {#if r.faster}<div data-gj-faster><dt>{t('Faster than before')}</dt><dd>{t('{n} of {of} places', { n: r.faster.n, of: r.faster.of })}{#each r.faster.list as f (f.placeId)}{' · '}<a href={place(f.placeId)}>{f.name}</a>{' '}<span class="num">{t('{d} faster', { d: clock(f.gain) })}</span>{/each}</dd></div>{/if}
         {#if r.month}<div data-gj-month><dt>{t('Favourite month')}</dt><dd>{monthName(r.month.m)} · {tn(r.month.n, '{n} visit', '{n} visits')}</dd></div>{/if}
       </dl>
     {/if}
