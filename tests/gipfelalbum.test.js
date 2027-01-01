@@ -38,6 +38,15 @@ describe('Gipfelbuch album', () => {
     expect(cardsById(b, { acts, fotos }).get(idOf(b, 'Testgipfel Ost')).photo).toEqual({ url: 'data:image/jpeg;base64,AAA', own: true });
   });
 
+  it('shows the weather of the place, not the highest reading of the bike computer (Noah «1a» 01.01.2027)', () => {
+    let b = place(emptyBook(), 'Testpass Hoch', 'bike', 2757, '2026-07-16', { ref: 'act:test_hot' });
+    b = { ...b, visits: b.visits.map((v) => ({ ...v, wx: { tmin: 6, tmax: 16, mm: 0.3, code: 51 } })) };
+    const acts = [{ id: 'test_hot', name: 'Testrunde', tempMin: 15, tempMax: 37 }];
+    expect(cardsById(b, { acts }).get(idOf(b, 'Testpass Hoch')).temp).toBe(16); // not 37
+    const noWx = { ...b, visits: b.visits.map(({ wx, ...v }) => v) };
+    expect(cardsById(noWx, { acts }).get(idOf(noWx, 'Testpass Hoch')).temp).toBe(37); // only then the device
+  });
+
   it('reads the temperature fetched for the day when Strava has none', () => {
     let b = place(emptyBook(), 'Testgipfel Ost', 'hike', 1200, '2026-03-02');
     b = { ...b, visits: b.visits.map((v) => ({ ...v, wx: { tmin: 2, tmax: 7, mm: 0 } })) };

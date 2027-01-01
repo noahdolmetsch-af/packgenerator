@@ -81,7 +81,7 @@ export function skyOf(visit, { fogDays = [] } = {}) {
 
 /**
  * One card: the newest photo (yours first, then Strava's), the warmest temperature known of the newest visit that has
- * one (Strava's, else the one fetched for the day), the sky of the newest visit and the stamps.
+ * one (the one fetched for the place and day, else the device's from Strava), the sky of the newest visit and the stamps.
  */
 export function cardOf(row, { fotos = {}, acts = [], fogDays = [], stars = [] } = {}) {
   const newest = [...row.visits].reverse();
@@ -100,8 +100,10 @@ export function cardOf(row, { fotos = {}, acts = [], fogDays = [], stars = [] } 
   }
   let temp = null;
   for (const v of newest) {
+    // the weather of the place first; the highest reading of the bike computer over the whole ride only when no weather is known
+    // (Noah «1a» 01.01.2027: 37 ° beside drizzle on the Stelvio came from the device, the weather service said 16 °)
     const f = visitFacts(v, row.place, { acts });
-    const hi = f.tmax ?? v.wx?.tmax ?? null;
+    const hi = v.wx?.tmax ?? f.tmax ?? null;
     if (hi != null) {
       temp = hi;
       break;

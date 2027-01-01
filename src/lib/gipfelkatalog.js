@@ -27,7 +27,7 @@ export const HAUSBERGE = [
 
 /** The collections of the book. kind: which items; min: height at least (m). */
 export const COLLECTIONS = [
-  { id: 'vier', name: 'All four-thousanders', hint: 'The 48 summits over 4000 m in Switzerland.' },
+  { id: 'vier', name: 'All four-thousanders', hint: 'The summits over 4000 m in Switzerland, with their lower tops.' },
   { id: 'paesse2000', name: 'Passes over 2000 m', hint: 'Passes of the Alps from 2000 m up.' },
   { id: 'haus', name: 'Zürich house mountains', hint: 'The hills around Zürich. A beginning: add your own with «New list».' },
 ];

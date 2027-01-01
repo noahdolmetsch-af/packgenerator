@@ -476,9 +476,10 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
     background: var(--accent);
     border-color: var(--accent);
   }
+  /* a day that did not reach the goal is a plain empty circle, never red (Noah «1b» 01.01.2027, Impeccable Aktiv 2, F1): the app never passes a verdict on days */
   .dots i.miss {
-    background: var(--bad-soft);
-    border-color: var(--bad);
+    background: var(--paper-2);
+    border-color: var(--line);
   }
   .dots i.today {
     border: 2px solid var(--hi);
