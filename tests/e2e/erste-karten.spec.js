@@ -18,16 +18,18 @@ async function start(page, context) {
 }
 
 /** Writes rows into the app's own database (the app has created it by now), then reloads. */
-async function seed(page, { firstAgo = null, trip = null, item = false } = {}) {
-  await page.evaluate(async ({ firstAt, trip, item }) => {
+async function seed(page, { firstAgo = null, trip = null, trips = [], item = false, backup = false } = {}) {
+  await page.evaluate(async ({ firstAt, trip, trips, item, backup }) => {
     const open = indexedDB.open('pack-generator');
     const db = await new Promise((res, rej) => { open.onsuccess = () => res(open.result); open.onerror = () => rej(open.error); });
     const put = (store, row) => new Promise((res, rej) => { const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).put(row); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
     if (firstAt) await put('settings', { key: 'firstStart', value: { choice: 'empty', at: firstAt, ids: {} } });
     if (trip) await put('trips', trip);
+    for (const x of trips) await put('trips', x);
+    if (backup) await put('meta', { key: 'lastBackup', at: new Date().toISOString() });
     if (item) await put('items', { id: 'test_data_karte_helm', name: 'Testhelm', category: 'clothing', ownership: 'own', weightG: 300, domains: ['bike'] });
     db.close();
-  }, { firstAt: firstAgo == null ? null : new Date(`${dayPlus(-firstAgo)}T10:00:00+01:00`).toISOString(), trip, item });
+  }, { firstAt: firstAgo == null ? null : new Date(`${dayPlus(-firstAgo)}T10:00:00+01:00`).toISOString(), trip, trips, item, backup });
   await page.reload();
   await expect(page.locator('[data-section="greeting"]')).toBeVisible();
 }
@@ -91,5 +93,35 @@ test('die rote Backup-Zeile schweigt bei Neuen in den ersten 14 Tagen und kommt 
   await expect(red).toHaveCount(0);
   await seed(page, { firstAgo: 20, trip: TRIP(dayPlus(-1)), item: true });
   await expect(red).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('nach drei abgeschlossenen Touren und 14 Tagen sagt eine ruhige Karte, was der App auffaellt, und kommt nur einmal', async ({ page, context }) => {
+  const errors = await start(page, context);
+  // three finished trips on the same weekday (7, 14, 21 days back), one of them two days long; a backup exists, so the backup card stays away
+  const done = [7, 14, 21].map((n, i) => ({ ...TRIP(dayPlus(-n)), id: `tour-${i}`, status: 'done', days: i === 1 ? 2 : 1 }));
+  await seed(page, { firstAgo: 5, trips: done, backup: true });
+  await expect(card(page)).toHaveCount(0); // day 5 and only three trips: too early
+  await seed(page, { firstAgo: 20, trips: done, backup: true });
+  await expect(card(page)).toHaveAttribute('data-first-card', 'learned');
+  const lines = card(page).locator('[data-first-card-lines] li');
+  await expect(lines).toHaveCount(3);
+  await expect(lines.nth(0)).toContainText('3 abgeschlossene Touren');
+  await expect(lines.nth(1)).toContainText('Die meisten deiner Touren starten an einem');
+  await expect(lines.nth(2)).toContainText('1 Tag');
+  await expect(card(page).locator('[data-first-card-go]')).toHaveAttribute('href', '#/trips');
+  const box = await card(page).boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
+  await card(page).locator('[data-first-card-later]').click();
+  await expect(card(page)).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('[data-section="greeting"]')).toBeVisible();
+  await expect(card(page)).toHaveCount(0);
+  const rest = await page.evaluate(async () => {
+    const open = indexedDB.open('pack-generator');
+    const db = await new Promise((res) => { open.onsuccess = () => res(open.result); });
+    return new Promise((res) => { const r = db.transaction('settings').objectStore('settings').get('firstCards'); r.onsuccess = () => res(r.result?.value ?? null); });
+  });
+  expect(rest.learned).toBe(dayPlus(365));
   expect(errors).toEqual([]);
 });

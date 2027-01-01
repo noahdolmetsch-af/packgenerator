@@ -1,7 +1,8 @@
 // Bereich: Heute
 // «Ruhige Karten» (Noah «1-5a» 01.01.2027, 4a): which calm card stands on Heute in the first days, and the quiet red backup line.
 import { describe, it, expect } from 'vitest';
-import { nextCard, newcomerQuiet, ageDays, restUntil, daysBetween, REST_DAYS, BACKUP_FROM_DAY } from '../src/lib/firststart/karten.js';
+import { nextCard, newcomerQuiet, ageDays, restUntil, restDaysOf, daysBetween, REST_DAYS, BACKUP_FROM_DAY } from '../src/lib/firststart/karten.js';
+import { learned, finishedOwn } from '../src/lib/firststart/gelernt.js';
 
 const TODAY = '2027-01-10';
 const base = { today: TODAY, firstAt: '2027-01-01T08:00:00.000Z', hasData: true };
@@ -72,5 +73,34 @@ describe('the red backup line stays quiet for a newcomer', () => {
     expect(newcomerQuiet('2027-01-01T08:00:00Z', null, '2027-01-15')).toBe(false);
     expect(newcomerQuiet('2027-01-01T08:00:00Z', '2027-01-05T00:00:00Z', '2027-01-06')).toBe(false);
     expect(newcomerQuiet(null, null, '2027-01-06')).toBe(false); // an older app: as before
+  });
+});
+
+describe('«Das fällt der App bei dir auf» (Paket 3)', () => {
+  const T = (id, startDate, days = 1, extra = {}) => ({ id, startDate, days, status: 'done', ...extra });
+  const threeSat = [T('a', '2027-01-02'), T('b', '2027-01-09', 2), T('c', '2026-12-26')]; // three Saturdays
+  it('says nothing below three finished trips of your own', () => {
+    expect(learned([T('a', '2027-01-02'), T('ex-x', '2027-01-03'), T('c', '2027-01-04', 1, { status: 'cancelled' })], '2027-01-20')).toEqual({ n: 1, weekday: null, days: null });
+    expect(finishedOwn([T('a', '2027-01-20')], '2027-01-20')).toHaveLength(0); // today is not finished yet
+  });
+  it('finds the usual weekday and the middle length', () => {
+    expect(learned(threeSat, '2027-01-20')).toEqual({ n: 3, weekday: 6, days: 1 });
+  });
+  it('names no weekday when the trips are spread over the week', () => {
+    const spread = [T('a', '2027-01-04'), T('b', '2027-01-06'), T('c', '2027-01-08')];
+    expect(learned(spread, '2027-01-20').weekday).toBeNull();
+  });
+  it('stands after 14 days or 10 trips, never before three trips, and only once', () => {
+    const many = Array.from({ length: 10 }, (_, i) => T(`t${i}`, `2027-01-0${(i % 9) + 1}`));
+    expect(nextCard({ ...base, firstAt: '2027-01-08T08:00:00Z', lastBackup: 'x', doneTrips: 3 })).toBeNull(); // day 2: too early
+    expect(nextCard({ ...base, firstAt: '2026-12-20T08:00:00Z', lastBackup: 'x', doneTrips: 2 })).toBeNull(); // two trips: nothing to say
+    expect(nextCard({ ...base, firstAt: '2026-12-20T08:00:00Z', lastBackup: 'x', doneTrips: 3 })).toBe('learned'); // day 21
+    expect(nextCard({ ...base, firstAt: '2027-01-08T08:00:00Z', lastBackup: 'x', doneTrips: many.length })).toBe('learned'); // 10 trips
+    expect(nextCard({ ...base, firstAt: '2026-12-20T08:00:00Z', lastBackup: 'x', doneTrips: 3, rest: { learned: restUntil(TODAY, restDaysOf('learned')) } })).toBeNull();
+    expect(restDaysOf('learned')).toBe(365);
+    expect(restDaysOf('backup')).toBe(30);
+  });
+  it('comes after the other cards', () => {
+    expect(nextCard({ ...base, firstAt: '2026-12-20T08:00:00Z', doneTrips: 3 })).toBe('backup');
   });
 });
