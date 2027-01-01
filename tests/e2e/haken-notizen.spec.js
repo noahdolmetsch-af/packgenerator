@@ -123,6 +123,8 @@ test('NZ-4 the window of a long press has «Notiz (freiwillig)» and writes it w
 test('NZ-5 «Ändern» in the ⋯ of a line of the list opens the note and saves a change', async ({ page, context }, info) => {
   await open(page, context);
   await press(page.locator('[data-section="flow"] [data-act="pushups"]'), info);
+  // the tick is written a moment after the tap: a reload before that cuts the write off and the list stays empty
+  await expect.poll(async () => (await noteOfLog(page)).some((e) => e.actId === 'pushups')).toBe(true);
   await page.reload(); // the clock stands still in the test: the message after the tick would stay and cover the line
   await ready(page);
   const list = await openList(page, info);
