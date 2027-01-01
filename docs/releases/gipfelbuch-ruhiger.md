@@ -1,6 +1,6 @@
 # Gipfelbuch: wahrer und ruhiger
 
-PR (Nummer folgt) · 01.01.2027 · Auftrag: Noah «ja. 1a 2a 3a 4a 5a» (Thread «Gipfelbuch mit impeccable testen»)
+PR 2824 · 01.01.2027 · Auftrag: Noah «ja. 1a 2a 3a 4a 5a» (Thread «Gipfelbuch mit impeccable testen»)
 
 ## Was ist neu
 - Karten und Ortsseiten zeigen die Temperatur des Ortes; der Wert des Velocomputers steht nur noch als «Gerät: …» daneben oder wenn nichts anderes da ist.
