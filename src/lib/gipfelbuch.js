@@ -322,14 +322,37 @@ export function visitFacts(visit, place, { acts = [], rides = [] } = {}) {
   return base;
 }
 
-/** The fastest time up over all visits: { s, day, visitId, name } or null. */
-export function fastestUp(book, placeId, sources) {
+/**
+ * Every time up of a place, oldest first: [{ s, day, visitId, name }]. The ONE place that reads the climbs of the visits;
+ * the fastest time, the line on the place page and the year review all come from here.
+ */
+export function timesUp(book, placeId, sources) {
   const place = placeById(book, placeId);
-  if (!place) return null;
-  let best = null;
+  if (!place) return [];
+  const out = [];
   for (const v of book.visits.filter((x) => x.placeId === placeId)) {
     const up = visitFacts(v, place, sources).up;
-    if (up && (!best || up.s < best.s)) best = { s: up.s, day: v.day, visitId: v.id, name: up.name };
+    if (up) out.push({ s: up.s, day: v.day, visitId: v.id, name: up.name });
   }
+  return out.sort((a, b) => String(a.day).localeCompare(String(b.day)));
+}
+
+/** The fastest time up over all visits: { s, day, visitId, name } or null. */
+export function fastestUp(book, placeId, sources) {
+  let best = null;
+  for (const x of timesUp(book, placeId, sources)) if (!best || x.s < best.s) best = x;
   return best;
+}
+
+/**
+ * The line «faster than last time»: the times up of a place with how the last one compares.
+ * → null with fewer than two times, else { times, best, last, diff, gain } where diff = last.s − best.s (0 when the last is the best)
+ * and gain = seconds the last time is faster than the one before (0 or less when it is not faster).
+ */
+export function timeLine(book, placeId, sources) {
+  const times = timesUp(book, placeId, sources);
+  if (times.length < 2) return null;
+  const best = fastestUp(book, placeId, sources);
+  const last = times[times.length - 1];
+  return { times, best, last, diff: last.s - best.s, gain: times[times.length - 2].s - last.s };
 }
