@@ -65,7 +65,7 @@ test('parts first, one menu per part, counter from the parts, one line for missi
   await expect(page.locator('[data-start-skip]')).toBeVisible();
 });
 
-test('the fold «More for wear» is closed and holds chain rotation, noises, brands and reminders', async ({ page }) => {
+test('the fold More for wear is closed and holds chain rotation, noises, brands and reminders', async ({ page }) => {
   await page.goto(`./#/bikes?tab=care&view=wear&bike=${BIKE.id}`);
   const fold = page.locator('[data-morefold="wear-more"]');
   await expect(fold).toBeVisible();
@@ -76,7 +76,7 @@ test('the fold «More for wear» is closed and holds chain rotation, noises, bra
   await expect(page.locator('[data-brands]')).toBeVisible();
 });
 
-test('the chain row points at chain rotation and «what lasts longest» and opens the closed line', async ({ page }) => {
+test('the chain row points at chain rotation and what lasts longest, and opens the closed line', async ({ page }) => {
   await page.goto(`./#/bikes?tab=care&view=wear&bike=${BIKE.id}`);
   const fold = page.locator('[data-morefold="wear-more"]');
   await expect(fold).not.toHaveAttribute('open', '');
