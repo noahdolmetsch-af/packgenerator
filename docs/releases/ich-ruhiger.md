@@ -1,6 +1,6 @@
 # Ich ruhiger: Funde des Impeccable-Tests gebaut
 
-PR NNNN · 01.01.2027 · Auftrag: Noah «alle Befunde lösen F1-F7, 1-5a» (Thread «Ich-Seite mit impeccable testen»)
+PR 2850 · 01.01.2027 · Auftrag: Noah «alle Befunde lösen F1-F7, 1-5a» (Thread «Ich-Seite mit impeccable testen»)
 
 ## Was ist neu
 - Die Suche «Einstellung suchen» findet zuerst die Zeilen der Seite (Wohnort, Sprache, Darstellung, Backup … auch über «dunkel», «Mitteilung», «Papierkorb») und danach die Funktionen von Ich; unter jedem Treffer steht die Überschrift der Seite («Einstellungen», «Die App» …), kein Titel doppelt.
