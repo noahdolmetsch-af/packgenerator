@@ -23,6 +23,7 @@ export default {
   'f.weekreview': "Read it on Sunday evening with the plan for next week open; one small change is enough.",
   'f.wochengeschichte': "The pictures only show what your week already says; «What does you good» comes from your last 90 days and says how sure it is.",
   'f.ziele': "Take an offer as an invitation, not an order: one easy session or a short walk is enough, and on a day of rest the page offers nothing at all.",
+  'f.meinjahr': "Read the year before you set a goal: a goal a little above what you rode is an invitation, and the one you leave out is fine, too.",
   'f.weekgoals': "Two or three goals are plenty: a goal you can reach by Thursday keeps the week friendly, a big one only on Sunday.",
   'f.form': "Readiness is an observation, not an order. If the number and your legs disagree, the legs know more.",
   'f.overview': "Sleep and pulse go up and down; look at the week, not at one night. The period counts for the list and the averages of «Your questions»; «Today» and «In focus» always show the latest days.",

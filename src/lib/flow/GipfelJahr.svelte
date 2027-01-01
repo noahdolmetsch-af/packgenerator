@@ -8,6 +8,7 @@
    */
   import { liveQuery } from 'dexie';
   import { Mountain } from '@lucide/svelte';
+  import Empty from '../ui/Empty.svelte';
   import { db } from '../db.js';
   import { GB_KEY, bookOf } from '../gipfelbuch.js';
   import { WX_KEY, wxMapOf } from '../gipfelwetter.js';
@@ -34,7 +35,7 @@
   <section class="card gj" aria-labelledby="gj-h" data-gipfeljahr>
     <h2 id="gj-h"><Mountain size={20} aria-hidden="true" /> {t('Summit book {year}', { year })}</h2>
     {#if !r}
-      <p class="none" data-gj-none>{t('The summit book has no visit in {year} yet.', { year })}</p>
+      <div data-gj-none><Empty size="klein" text={t('The summit book has no visit in {year} yet.', { year })} action={{ label: t('Open the summit book'), href: '#/flow/gipfelbuch' }} /></div>
     {:else}
       <dl>
         <div data-gj-visits><dt>{t('Visits')}</dt><dd>{tn(r.visits, '{n} visit', '{n} visits')} · {tn(r.places, '{n} place', '{n} places')}</dd></div>
@@ -46,7 +47,7 @@
         {#if r.month}<div data-gj-month><dt>{t('Favourite month')}</dt><dd>{monthName(r.month.m)} · {tn(r.month.n, '{n} visit', '{n} visits')}</dd></div>{/if}
       </dl>
     {/if}
-    <p class="more"><a href="#/flow/gipfelbuch">{t('Open the summit book')}</a></p>
+    {#if r}<p class="more"><a href="#/flow/gipfelbuch">{t('Open the summit book')}</a></p>{/if}
   </section>
 {/if}
 
@@ -65,10 +66,6 @@
   .gj h2 :global(svg) {
     flex: none;
     color: var(--accent);
-  }
-  .none {
-    margin: 0;
-    color: var(--ink-2);
   }
   dl {
     display: grid;
