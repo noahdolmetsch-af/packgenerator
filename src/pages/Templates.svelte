@@ -45,11 +45,12 @@
   import Toast from '../lib/tpl/Toast.svelte';
   import { newTrip } from '../lib/nav.js';
   import { localDay } from '../lib/localday.js';
-  import { lineOf, tripSources, tplOneHref, tplNewHref } from '../lib/tpl/view.js';
+  import { lineOf, blocksShort, tripSources, tplOneHref, tplNewHref } from '../lib/tpl/view.js';
   import { tplByBike } from '../lib/templates.js';
   import TemplateEdit from './TemplateEdit.svelte';
   import TemplateNew from './TemplateNew.svelte';
   import Aufraeumen from '../lib/tpl/Aufraeumen.svelte';
+  import Abschnitte from '../lib/ui/Abschnitte.svelte';
   import { t, tn } from '../lib/i18n.svelte.js';
 
   // #/pack/templates/<id> opens one template; #/pack/templates/new?area=… a new one.
@@ -110,10 +111,8 @@
         const use = templateUse(tp, trips, today);
         const w = templateWeight(tp, items, setsValue);
         const hints = templateHints(tp, trips, $debriefsQ ?? [], items).length;
-        // Impeccable Vorlagen 1: a loose list without blocks says its count once («12 einzelne Teile · 1.93 kg»)
-        const parts = templateParts(tp, setsValue);
-        const loose = !parts || (!parts.standard && !parts.blocks.length);
-        return { tp, use, w, hints, loose, line: lineOf(tp, setsValue), stale: isStale(tp, trips, today) };
+        // Impeccable Vorlagen 01.01.2027 (Noah «4a»): line 1 = items, weight, long unused; line 2 = the blocks, at most two and «+ 2» (blocksShort)
+        return { tp, use, w, hints, blocks: blocksShort(tp, setsValue), stale: isStale(tp, trips, today) };
       })
       .sort((a, b) => (b.use.last ?? '').localeCompare(a.use.last ?? '') || (b.tp.createdAt ?? '').localeCompare(a.tp.createdAt ?? '') || a.tp.name.localeCompare(b.tp.name)),
   );
@@ -169,7 +168,8 @@
 
   /* ---------- SN3 «Aus deinen Touren»: save a planned or rated trip as a template ---------- */
   const infos = $derived(tripStates(trips, { debriefs: $debriefsQ ?? [], rides: $ridesQ ?? [], today }));
-  const sources = $derived(tripSources(trips, infos, all, today));
+  // Noah «5a»: «From your trips» follows the chosen kind of trip (the «Area» chips)
+  const sources = $derived(tripSources(trips, infos, all, today, showSwitch ? area : ''));
   let saving = $state(null); // the trip whose «Save as template» window is open
   // Design audit T2: from the empty page straight to "Save as template" on Pack.
   function saveCurrent() {
@@ -196,6 +196,13 @@
     </PathHead>
     <!-- Noah 19.10 «2a»: one card per page; the Einstieg «Vorlagen» lives in the card «Was hier steht» -->
     <HintCard page="templates" intro="templates" />
+    <!-- Impeccable Vorlagen 01.01.2027 (Noah «3a»): the calm closed line «Sections» instead of the two rows of chips «On this page» -->
+    <Abschnitte sections={[
+      { key: 'all', label: t('Your templates'), sel: '#tpl-all-h' },
+      { key: 'src', label: t('From your trips'), sel: '#tpl-src-h' },
+      { key: 'arch', label: t('Archived'), sel: '#tpl-arch-h' },
+      { key: 'tidy', label: t('Tidy up'), sel: '#tpl-tidy-h' },
+    ]} />
 
     {#if showSwitch}
       <div class="areas">
@@ -218,7 +225,8 @@
                   <span class="sib" class:ok={!r.stale} class:warn={r.stale} aria-hidden="true"><Icon size={18} /></span>
                   <a class="sm main" href={tplOneHref(r.tp.id, hash)}>
                     <b>{r.tp.name}</b>
-                    <small>{[r.line, r.w.n && !r.loose ? tn(r.w.n, '{n} item', '{n} items') : '', weight(r.w), r.stale ? `${t('long not used')} (${tn(monthsSince(r.use.last ?? r.tp.createdAt), '{n} month', '{n} months')})` : ''].filter(Boolean).join(' · ')}</small>
+                    <small>{[tn(r.w.n ?? 0, '{n} item', '{n} items'), weight(r.w), r.stale ? `${t('long not used')} (${tn(monthsSince(r.use.last ?? r.tp.createdAt), '{n} month', '{n} months')})` : ''].filter(Boolean).join(' · ')}</small>
+                    {#if r.blocks}<small class="blk" data-tpl-blocks>{r.blocks}</small>{/if}
                     {#if r.hints}<span class="spill"><i class="pill">{tn(r.hints, '{n} suggestion', '{n} suggestions')}</i></span>{/if}
                   </a>
                   <span class="rowacts">
@@ -249,7 +257,7 @@
                   <span class="sib {s.state}" aria-hidden="true">{#if s.state === 'plan'}<Pencil size={20} />{:else if s.state === 'rated'}<Star size={20} />{:else}<Mountain size={20} />{/if}</span>
                   <span class="sm">
                     <b>{s.trip.title}</b>
-                    <small>{s.state === 'done' ? t('possible after the debrief') : [tn(s.trip.entries?.length ?? 0, '{n} item', '{n} items'), s.state === 'plan' ? t('as planned') : t('as ridden')].join(' · ')}</small>
+                    <small>{s.state === 'done' ? t('possible after the debrief') : tn(s.trip.entries?.length ?? 0, '{n} item', '{n} items')}</small>
                     <span class="spill"><TripState state={s.state} /></span>
                   </span>
                   <span class="rowacts">
@@ -358,6 +366,11 @@
   .arch .main small {
     color: var(--ink-3);
   }
+  /* Noah «4a»: the blocks stand quietly under the count */
+  .blk {
+    display: block;
+    color: var(--ink-3);
+  }
   /* Vorlagen 3: the small title over the planned trips in «Aus deinen Touren» */
   .subh {
     padding: var(--sp-3) 0 var(--sp-1);
@@ -367,23 +380,28 @@
   }
   /* Vorlagen 2: on a phone «Neue Tour» stays small at the right of the name, as on a computer */
   @media (max-width: 719px) {
-    .mainc .srow {
+    .mainc .srow,
+    .side .srow {
       flex-wrap: nowrap;
     }
-    .mainc .srow .sm {
+    .mainc .srow .sm,
+    .side .srow .sm {
       flex: 1 1 0;
     }
     /* the name gets the room: the icon tile goes on a phone (the state stays in «lange nicht gebraucht») */
-    .mainc .srow .sib {
+    .mainc .srow .sib,
+    .side .srow .sib {
       display: none;
     }
-    .mainc .rowacts {
+    .mainc .rowacts,
+    .side .rowacts {
       flex: none;
       width: auto;
       margin-left: 0;
       gap: 4px;
     }
-    .mainc .rowacts > :global(.btn:not(.dots)) {
+    .mainc .rowacts > :global(.btn:not(.dots)),
+    .side .rowacts > :global(.btn:not(.dots)) {
       flex: none;
       min-width: 0;
       min-height: var(--tap);

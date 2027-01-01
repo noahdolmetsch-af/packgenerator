@@ -4,7 +4,7 @@
  */
 import { allSets, blocksLine, blockLabel, qtyOf } from '../sets.js';
 import { itemWeight, sumKnown, isInventory, CATEGORIES } from '../gear.js';
-import { inDomain, itemDomains, BIKEPACKING, VELO } from '../domains.js';
+import { inDomain, itemDomains, domainOf, BIKEPACKING, VELO } from '../domains.js';
 import { STANDARD, blockOrder } from '../blocks2026.js';
 import { SLOTS, FIXED_ZONES } from '../bikes.js';
 import { templateItems, templateParts, templateWeight, blockMembers, tplDomain } from '../templates.js';
@@ -132,6 +132,21 @@ export function lineOf(tpl, setsValue = []) {
   return parts ? blocksLine(parts, blockLabel) : tn((tpl?.entries ?? []).length, '{n} item', '{n} items');
 }
 
+/**
+ * Impeccable Vorlagen 01.01.2027 (Noah «4a»): the quiet second line of a template row. Only the blocks, at most SHOW_BLOCKS names and
+ * «+ 2» for the rest («Standard + Regen + 2»); the count of items and the weight stand in the first line, so nothing is said twice.
+ * Single items are in the count already. An older template (no blocks) or one without blocks gives ''.
+ */
+export const SHOW_BLOCKS = 2;
+export function blocksShort(tpl, setsValue = []) {
+  const parts = templateParts(tpl, setsValue);
+  if (!parts) return '';
+  const names = [...(parts.standard ? [t('Standard|block')] : []), ...parts.blocks.map(blockLabel)];
+  if (!names.length) return '';
+  const more = names.length - SHOW_BLOCKS;
+  return more > 0 ? `${names.slice(0, SHOW_BLOCKS).join(' + ')} + ${more}` : names.join(' + ');
+}
+
 /** What the sticky line of a new template says: { line, n, g, missing }. */
 export function summary(tpl, items, setsValue = []) {
   const w = templateWeight(tpl, items, setsValue);
@@ -183,11 +198,12 @@ export function zonesOf(tpl, items, setsValue = [], bags = []) {
  * SN3 «Seiten neu»: the trips to make a template from («Aus deinen Touren»): the next planned ones
  * (up to 2) and the last ridden ones (up to 3; listed first), only trips with a packing list and not already the
  * source of a template. A completed trip (not rated) shows too: it can be saved after its debrief.
- * infos: tripstate.js tripStates(); templates: the template list. → [{ trip, state }]
+ * infos: tripstate.js tripStates(); templates: the template list; area: only trips of this kind ('' = all). → [{ trip, state }]
  */
-export function tripSources(trips, infos, templates = [], today = '') {
+export function tripSources(trips, infos, templates = [], today = '', area = '') {
   const made = new Set((templates ?? []).filter((x) => !x.archivedAt && x.fromTrip).map((x) => x.fromTrip));
-  const live = (trips ?? []).filter((x) => x.entries?.length && !made.has(x.id) && infos?.[x.id]?.state);
+  // Impeccable Vorlagen 01.01.2027 (Noah «5a»): the list follows the chosen kind of trip («Area» chips); '' or 'all' = every trip
+  const live = (trips ?? []).filter((x) => x.entries?.length && !made.has(x.id) && infos?.[x.id]?.state && (!area || area === 'all' || domainOf(x) === area));
   const plan = live.filter((x) => infos[x.id].state === 'plan').sort((a, b) => (a.startDate ?? '9999').localeCompare(b.startDate ?? '9999'));
   const past = live
     .filter((x) => infos[x.id].state !== 'plan' && (x.startDate ?? '') <= (today || '9999'))

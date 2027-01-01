@@ -164,7 +164,7 @@ export const HINTS = {
       ['bag', 'After a good trip', 'turn its packing list into a template'],
       ['save', 'Not needed now', 'archive it, it comes back with one tap'],
     ],
-    jumps: [['Your templates', 'tpl-all-h'], ['From your trips', 'tpl-src-h'], ['Archived', 'tpl-arch-h']],
+    jumps: [], // Impeccable Vorlagen 01.01.2027 (Noah «3a»): the row «On this page» is gone; the page has the calm line «Sections» (Templates.svelte)
   },
   rides: {
     lead: ['Here you upload a recorded ride as GPX.', 'The app shows pauses, planned against real and what you can learn from it.'],
