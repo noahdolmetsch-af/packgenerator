@@ -6,6 +6,8 @@
    * Noah «1a-5a» 07.12.2026: it stands right under the greeting while the app is new (Idee 1), a quiet line «Look first?»
    * fills the examples later (Idee 3), and whoever picked only «Tick off every day» in the welcome window gets that as
    * the main step instead of the bike (Idee 4).
+   * Noah «1-5a» 01.01.2027: the line «Planning a race?» (sample race) became «Connect your data?» (Strava, Fitbit); the sample race
+   * stays under Trips › Races. The three steps of the welcome window already asked for the place and the name.
    */
   import { Check } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
@@ -43,7 +45,7 @@
   <ul class="quiet">
     {#if canFill && nothing}<li data-start-fill><span><b>{t('Look first?')}</b></span><button type="button" class="lk" onclick={onfill}>{t('Fill with examples ›')}</button></li>{/if}
     <li data-tourline><span><b>{t('New here?')}</b> {t('Tour, 2 minutes')}</span><button type="button" class="lk" onclick={ontour}>{t('Start ›|tour')}</button></li>
-    <li data-tourline-race><span><b>{t('Planning a race?')}</b></span><a class="lk" href="#/race?sample">{t('See a sample ›')}</a></li>
+    <li data-start-data><span><b>{t('Connect your data?')}</b></span><a class="lk" href="#/me/connections">{t('Strava, Fitbit ›')}</a></li>
     <li data-start-backup><span><b>{t('Backup from before')}</b></span><button type="button" class="lk" onclick={ondata}>{t('Import ›')}</button></li>
   </ul>
 </section>
