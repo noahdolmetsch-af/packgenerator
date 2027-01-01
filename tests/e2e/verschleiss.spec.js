@@ -62,6 +62,12 @@ test.beforeEach(async ({ page, context }, info) => {
   SEP = await page.evaluate(() => (1000).toLocaleString('de-CH').charAt(1));
 });
 
+// «Verschleiss ruhiger» (Noah «1-5a» 01.01.2027): what were three links per part is the ⋯ menu of the row
+async function rowMenu(page, row, name) {
+  await row.locator('[data-item-menu] button').first().click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${name}`) }).click();
+}
+
 test('chain at a glance in Velopflege, the page with bars, own limit, back to the suggestion, off and back', async ({ page }) => {
   await page.goto(`./#/bikes?tab=care&bike=${BIKE.id}&open=1`);
   await expect(page.locator('[data-chain-wear]').first()).toHaveText(T('Chain {km} of {life} km', { km: '800', life: N(1000) }));
@@ -82,6 +88,7 @@ test('chain at a glance in Velopflege, the page with bars, own limit, back to th
   expect(await noSideways(page)).toBe(0);
 
   // back to the suggestion (3000 km): fine; Undo brings the 1000 back
+  await rowMenu(page, chain, T('Change|item'));
   await chain.locator('[data-wear-std]').click();
   await expect(chain).toHaveAttribute('data-wear-state', 'ok');
   await expect(chain).toContainText(T('start value'));
@@ -89,14 +96,14 @@ test('chain at a glance in Velopflege, the page with bars, own limit, back to th
   await expect.poll(async () => (await bikeNow(page)).life).toEqual({ chain: 1000 });
 
   // an own value typed in
-  await chain.locator('[data-wear-edit]').click();
+  await rowMenu(page, chain, T('Change|item'));
   await chain.locator('[data-wear-life]').fill('900');
   await chain.getByRole('button', { name: T('Save') }).click();
   await expect.poll(async () => (await bikeNow(page)).life.chain).toBe(900);
   await expect(chain).toContainText(T('{km} of {life} km', { km: '800', life: '900' }));
 
   // off the page, the history stays, and back
-  await page.locator('[data-wear="tyres"] [data-wear-hide]').click();
+  await rowMenu(page, page.locator('[data-wear="tyres"]'), T('Hide|item'));
   await expect(page.locator('[data-wear="tyres"]')).toHaveCount(0);
   await page.locator('[data-wear-show="tyres"]').click();
   await expect(page.locator('[data-wear="tyres"]')).toBeVisible();

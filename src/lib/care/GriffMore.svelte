@@ -5,9 +5,11 @@
    * switches: the evening reminder after a wet ride (1128), a new wear photo every X km (1129), the month of
    * the spring service (1134, a to-do in Kalender › Merken).
    * bike: the shown bike; stats: brandStats of all bikes.
+   * part: 'all' (all three cards), 'brands', 'pages' or 'prefs' (Noah «1-5a» 01.01.2027: the page Wear shows the list of pages
+   * open and the other two behind the closed line «More for wear»).
    */
   import { liveQuery } from 'dexie';
-  import { Award, Camera, Tag, Luggage, Package, ChevronRight, Bell, CalendarRange, Snowflake } from '@lucide/svelte';
+  import { Award, Camera, Tag, Luggage, Package, ChevronRight, Bell, CalendarRange, Snowflake, Wrench } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t, tn, num, locale } from '../i18n.svelte.js';
   import { bikesHash } from '../bikes.js';
@@ -15,7 +17,7 @@
   import { longOf, LONG_STD } from './afterride.js';
   import { changeSetting, syncSpringTodo } from '../griffdb.js';
 
-  let { bike, stats } = $props();
+  let { bike, stats, part = 'all' } = $props();
   const prefsQ = liveQuery(() => db.settings.get(PREFS_KEY));
   const prefs = $derived(prefsOf($prefsQ?.value));
   const long = $derived(longOf($prefsQ?.value)); // «Pflege nach der Fahrt»: from when a tour counts as long
@@ -33,12 +35,15 @@
     { view: 'sell', icon: Tag, title: 'Sale listing', sub: 'A text from km, services and parts' },
     { view: 'bikepack', icon: Luggage, title: 'Pack the bike', sub: 'Checklist and photos for train or plane' },
     { view: 'stock', icon: Package, title: 'Spare parts at home', sub: 'What is in stock, what is missing' },
+    // the chip row on top of the page Wear is gone (Noah «1-5a» 01.01.2027): every page it reached stands here once
+    { view: 'rounds', icon: Wrench, title: 'Workshop rounds', sub: 'Your own routines for the work at home' },
     // Noah 26.10.2026 «3a» and «12a»
     { view: 'year', icon: CalendarRange, title: 'Year in review', sub: 'km, changes, services and costs per year' },
     { view: 'season', icon: Snowflake, title: 'Winter and spring', sub: 'Put the bike away for the winter, get it ready in spring' },
   ];
 </script>
 
+{#if part === 'all' || part === 'brands'}
 <section class="gcard" aria-labelledby="gm-brand" data-brands>
   <h2 id="gm-brand"><Award size={20} aria-hidden="true" />{t('What lasts longest')}</h2>
   {#if Object.values(stats).some((l) => l.length)}
@@ -52,7 +57,9 @@
     <p class="quiet">{t('Once a chain, tyre or brake pad with a model name is replaced, the app shows here which brand lasted longest.')}</p>
   {/if}
 </section>
+{/if}
 
+{#if part === 'all' || part === 'pages'}
 <section class="gcard" aria-labelledby="gm-more">
   <h2 id="gm-more">{t('More for the bike')}</h2>
   <ul class="list">
@@ -61,7 +68,9 @@
     {/each}
   </ul>
 </section>
+{/if}
 
+{#if part === 'all' || part === 'prefs'}
 <section class="gcard" aria-labelledby="gm-rem" data-griff-prefs>
   <h2 id="gm-rem"><Bell size={20} aria-hidden="true" />{t('Reminders')}</h2>
   <label class="gsw"><input type="checkbox" checked={prefs.wetChain} onchange={(e) => set({ wetChain: e.currentTarget.checked })} data-pref-wet /> <span>{t('After a ride in the rain: «Dry and oil the chain» here and at 19:00 on the phone')}</span></label>
@@ -84,6 +93,7 @@
   <!-- Noah 26.10.2026 «7a»: the coming changes in the Google calendar «Packgenerator» -->
   <p class="quiet">{t('The coming part changes can also go into your Google calendar «Packgenerator»:')} <a class="lnk" href="#/me/connections" data-griff-cal>{t('Me › Connections')}</a></p>
 </section>
+{/if}
 
 <style>
   .go {

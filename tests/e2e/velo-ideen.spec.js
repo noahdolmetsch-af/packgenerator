@@ -134,11 +134,17 @@ test('73 setup log keeps the measures and brings them back', async ({ page }) =>
   expect(await noSideways(page)).toBe(0);
 });
 
+// «Verschleiss ruhiger» (Noah «1-5a» 01.01.2027): what were three links per part is the ⋯ menu of the row
+async function rowMenu(page, row, name) {
+  await row.locator('[data-item-menu] button').first().click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${name}`) }).click();
+}
+
 test('74 a noise marks the chain check until it is checked', async ({ page }) => {
   await page.goto(`./#/bikes?tab=care&view=wear&bike=${BIKE.id}`);
   const chain = page.locator('[data-wear="chain"]');
   await expect(chain).toHaveAttribute('data-wear-state', 'ok');
-  await chain.locator('[data-wear-flag]').click();
+  await rowMenu(page, chain, T('Crash or noise?'));
   const form = chain.locator('[data-wear-flag-form]');
   await form.getByLabel(T('Noise')).check();
   await form.locator('[data-wear-flag-note]').fill('test_data_gtp_ knackt bergauf');

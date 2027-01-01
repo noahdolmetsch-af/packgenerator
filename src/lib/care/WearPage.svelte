@@ -14,7 +14,7 @@
    * Everything comes from the part histories and the workshop visits (wear.js); nothing is counted twice.
    */
   import { liveQuery } from 'dexie';
-  import { Gauge, Pencil, RotateCcw, EyeOff, Plus, Trash2, ChevronRight, TriangleAlert, Check } from '@lucide/svelte';
+  import { Gauge, RotateCcw, Plus, Trash2, ChevronRight, TriangleAlert, Check, MapPin } from '@lucide/svelte';
   import { db } from '../db.js';
   import { t, tn, num, dateOf, locale } from '../i18n.svelte.js';
   import { bikesHash, sortBikes } from '../bikes.js';
@@ -27,7 +27,12 @@
   import { changeList, restoreLists, loadLists } from '../frei/shoplist.js'; // «Verschleiss → Einkaufsliste» (UI-Prüfung 07.11.2026, V1)
   import VeloHead from '../bikes/VeloHead.svelte';
   import VeloReiter from '../bikes/VeloReiter.svelte'; // «Eine Velo-Seite pro Velo»: Pflege · Verschleiss · Setup · Werkstatt · Mappe
-  import QuickLinks from '../ui/QuickLinks.svelte';
+  import ItemMenu from '../ui/ItemMenu.svelte'; // «Jedes Ding hat ein ⋯» (Noah «1-5a» 01.01.2027)
+  import MoreFold from '../ui/MoreFold.svelte';
+  import StartRun from './StartRun.svelte'; // «Startpunkte schnell setzen»: one window for every part without a start point
+  import StartPointDialog from './StartPointDialog.svelte';
+  import { withStart } from './startrun.js';
+  import { tick } from 'svelte';
   import ChainRotation from './ChainRotation.svelte';
   import WearCosts from './WearCosts.svelte'; // idea C1 (02.11.2026)
   import GriffMore from './GriffMore.svelte';
@@ -55,6 +60,10 @@
   // Paket VG 1133: km per brand from the own used-up parts of all bikes
   const stats = $derived(brandStats(bikes.map((b) => withVisits(b, $visitsQ ?? []))));
   const now = $derived(periods.find((p) => p.now) ?? null);
+  // the parts without a start point (no km): one line on top of the card and one window for all of them (Noah «1-5a» 01.01.2027, Frage 4a)
+  const missing = $derived(rows.filter((r) => r.state === 'unknown'));
+  // the counter says what the parts say (Frage 3a): without a «service of the whole bike» it names the newest service of a part
+  const lastPart = $derived(rows.filter((r) => r.since?.date).toSorted((a, b) => b.since.date.localeCompare(a.since.date))[0] ?? null);
   const hidden = $derived(bike ? (bike.parts ?? []).filter((p) => bike.life && Object.hasOwn(bike.life, p.key) && bike.life[p.key] === null) : []);
   const addable = $derived(bike ? addableParts(bike).filter((p) => !hidden.some((h) => h.key === p.key)) : []);
 
@@ -85,10 +94,13 @@
     await db.bikes.update(bike.id, lifeChange(bike, key, value));
     offerDone(text, () => db.bikes.update(bike.id, { life: before ?? {} }));
   }
-  function edit(r) {
+  async function edit(r) {
+    flagging = null;
     editing = r.key;
     lifeText = String(r.life.km ?? '');
     msg = '';
+    await tick();
+    document.querySelector('[data-wear-life]')?.focus();
   }
   async function saveLife(e, r) {
     e.preventDefault();
@@ -107,6 +119,7 @@
     if (!(n >= 50 && n <= 200000)) return (msg = t('Type the km as a whole number, e.g. 3000.'));
     const p = bike.parts.find((x) => x.key === addKey);
     await storeLife(addKey, n, t('{part} is on this page now.', { part: partName(p) }));
+    startPoint = { key: addKey }; // Noah «1-5a» 01.01.2027, Frage 4a: a new part asks when it was mounted, so it is not «km unknown»
     addKey = '';
     addLife = '';
     msg = '';
@@ -116,9 +129,32 @@
   let flagWhy = $state('crash');
   let flagNote = $state('');
   function openFlag(r) {
+    editing = null;
     flagging = r.key;
     flagWhy = 'crash';
     flagNote = '';
+    tick().then(() => document.querySelector('[data-wear-flag-note]')?.focus());
+  }
+  // the entries of the ⋯ menu that are not a verb of the app: «Crash or noise?» (not while the part is marked «check») and «Set a start point»
+  const rowExtra = (r) => [
+    ...(r.state === 'unknown' ? [{ name: t('Set a start point'), explain: t('When the part was mounted, so the app can count its km'), icon: MapPin, run: () => (startPoint = { key: r.key }) }] : []),
+    ...(!r.flag ? [{ name: t('Crash or noise?'), explain: t('Mark the part «check» until you have looked at it'), icon: TriangleAlert, run: () => openFlag(r) }] : []),
+  ];
+  // start points: one window for all parts without one (StartRun), one part alone (StartPointDialog, also right after «Follow another part»)
+  let startRun = $state(null); // { keys }
+  let startPoint = $state(null); // { key }
+  async function runSave(key, entry) {
+    const b = await db.bikes.get(bike.id);
+    await db.bikes.update(bike.id, { parts: withStart(b.parts, key, entry) });
+    return b.parts;
+  }
+  const runUndo = (prev) => db.bikes.update(bike.id, { parts: prev });
+  function finishRun({ set, before }) {
+    if (set > 0 && before) offerDone(tn(set, '{n} start point set.', '{n} start points set.'), () => runUndo(before));
+  }
+  async function saveStartPoint(key, entry) {
+    const before = await runSave(key, entry);
+    offerDone(t('Start point saved: {part}, {date} · {km} km.', { part: partName(view.parts.find((p) => p.key === key) ?? { key }), date: dateOf(entry.date), km: num(entry.km) }), () => runUndo(before));
   }
   async function storeFlag(r, flag, text) {
     const b = await db.bikes.get(bike.id);
@@ -162,52 +198,14 @@
       <BikeChips {bikes} current={bike.id} label={t('Choose a bike')} hrefOf={(b) => bikesHash({ tab: 'care', view: 'wear', bike: b.id })} />
     {/if}
 
-    <!-- «Alles finden 2» (new proposal): the pages of «Mehr zum Velo» (4 screens down) as one row on top;
-         Noah 26.10.2026 «1 3 7 8 12a»: chain checker, noises, year in review, winter and spring, calendar too -->
-    <!-- «Velos sichtbar» (332 Use Cases, Noah 24.10.2026 «1a 2b»): chain rotation and «what lasts longest» stand
-         4 screens down; two chips jump there (they show only while that part is on the page) -->
-    <QuickLinks label={t('More for the bike')} links={[...[['photos', 'Wear photos'], ['sell', 'Sale listing'], ['bikepack', 'Pack the bike'], ['stock', 'Spare parts at home'], ['rounds', 'Workshop rounds']].map(([view, title]) => ({ key: view, href: bikesHash({ tab: 'care', view, bike: bike.id }), label: t(title) })), { key: 'rotation', jump: '[id^="rot-h-"]', label: t('Chain rotation') }, { key: 'brand', jump: '#gm-brand', label: t('What lasts longest') }, ...(rows.some((r) => r.key === 'chain') ? [{ key: 'measure', jump: '[data-wear="chain"]', label: t('Chain checker in the forecast') }] : []), { key: 'costs', jump: '[data-wear-costs]', label: t('What the next months cost') }, { key: 'noises', jump: '[data-noises]', label: t('Noise notes') }, ...[['year', 'Year in review'], ['season', 'Winter and spring']].map(([view, title]) => ({ key: view, href: bikesHash({ tab: 'care', view, bike: bike.id }), label: t(title) })), { key: 'cal', href: '#/me/connections', label: t('Part changes in the calendar') }]} />
-    <WetChainHint {bike} />
-    <StandCheck {bike} />
-    <ChainPlan {bike} />
-
-    <details class="wcard how" data-wear-how>
-      <KlappZeile>{t('How it works')}</KlappZeile>
-      <ul>
-        <li>{t('The total km of the bike always stay, like the odometer of a car.')}</li>
-        <li>{t('A workshop visit sets the counters back: a replaced part starts again at 0 km, a serviced part at 0 km since the service. «Service of the whole bike» sets the bike counter to 0.')}</li>
-        <li>{t('How long a part lasts starts with a suggestion and learns from your own changes. You can type your own value.')}</li>
-        <li>{t('The date is a guess from your km of the last {n} weeks.', { n: WEEKS })}</li>
-      </ul>
-    </details>
-
-    <section class="wcard" aria-labelledby="w-count" data-wear-counter>
-      <h2 id="w-count">{t('Counter')}</h2>
-      <p class="big num">{typeof bike.km === 'number' ? t('{km} km in total', { km: num(bike.km) }) : t('km not known yet')}</p>
-      {#if now}
-        <p class="num" data-wear-since>{now.km != null ? t('Since the last service on {date}: {km} km · {days} days', { date: dateOf(now.from), km: num(now.km), days: num(now.days) }) : t('Since the last service on {date}: {days} days', { date: dateOf(now.from), days: num(now.days) })}</p>
-      {:else}
-        <p class="quiet">{t('No service recorded yet. Log a workshop visit or tap «Service done» in Bike care.')}</p>
-      {/if}
-      {#if perWeek}<p class="quiet num">{t('Your pace: about {km} km a week (last {n} weeks).', { km: num(perWeek), n: WEEKS })}</p>{/if}
-      {#if periods.length > 1}
-        <details class="fold">
-          <KlappZeile>{tn(periods.length, '{n} service period', '{n} service periods')}</KlappZeile>
-          <ul class="periods">
-            {#each periods as p (p.from)}
-              <li data-wear-period={p.from}>
-                <span class="num">{dateOf(p.from)} → {p.now ? t('today') : dateOf(p.to)}</span>
-                <span class="num">{p.km != null ? `${num(p.km)} km · ` : ''}{tn(p.days, '{n} day', '{n} days')}</span>
-                {#if p.visitId}<a class="lnk" href={bikesHash({ tab: 'shop', bike: bike.id, visit: p.visitId })}>{t('Visit')}</a>{:else}<button type="button" class="ib" aria-label={t('Remove the service of {date}', { date: dateOf(p.from) })} onclick={() => dropPeriod(p)}><Trash2 size={16} aria-hidden="true" /></button>{/if}
-              </li>
-            {/each}
-          </ul>
-        </details>
-      {/if}
-    </section>
-
     <section class="wcard" aria-labelledby="w-parts" data-wear-parts>
       <h2 id="w-parts"><Gauge size={20} aria-hidden="true" />{t('Parts')}</h2>
+      {#if missing.length >= 2}
+        <p class="quiet miss" data-wear-missing>
+          <span>{t('The start point is missing for {n} parts.', { n: missing.length })}</span>
+          <button type="button" class="btn sm" onclick={() => (startRun = { keys: missing.map((r) => r.key) })} data-wear-start-run>{t('Set start points quickly')}</button>
+        </p>
+      {/if}
       {#if !rows.length}
         <p class="quiet">{t('No wear parts on this bike yet. Add parts in Bike care.')}</p>
       {/if}
@@ -217,6 +215,8 @@
             <div class="top">
               <b>{r.name}</b>{#if r.model}<small class="model">{r.model}</small>{/if}
               <span class="badge {r.state}">{r.why === 'flag' ? t('check|wear') : t(STATE[r.state])}</span>
+              <!-- «Jedes Ding hat ein ⋯» (Noah «1-5a» 01.01.2027, Frage 1a): three loose links per part became one menu -->
+              <ItemMenu name={r.name} verbs={{ rename: { run: () => edit(r), explain: 'How many km the part lasts' }, hide: { run: () => hide(r), explain: 'Off this page, its history stays' } }} extra={rowExtra(r)} />
             </div>
             {#if r.km != null && r.life.km}
               <div class="bar" role="img" aria-label={t('{km} of {life} km', { km: num(r.km), life: num(r.life.km) })}><span style:width="{Math.min(100, Math.round(r.frac * 100))}%"></span></div>
@@ -225,8 +225,9 @@
                 {t('{km} of {life} km', { km: num(r.km), life: num(r.life.km) })} ·
                 {r.left > 0 ? t('{km} km left', { km: num(r.left) }) : t('{km} km over', { km: num(-r.left) })}{#if dueShown(r.due, today) && r.left > 0}{' · '}{t('about in {month}', { month: month(r.due) })}{/if}
               </p>
-            {:else if r.state === 'unknown'}
-              <p class="quiet">{t('The app does not know when this part was mounted.')} <a class="lnk" href={bikesHash({ tab: 'care', bike: bike.id, open: true })}>{t('Set a start point in Bike care')}</a></p>
+            {:else if r.state === 'unknown' && missing.length < 2}
+              <!-- with two or more parts the line on top of the card says it once (Noah «1-5a» 01.01.2027, Frage 4a) -->
+              <p class="quiet">{t('The app does not know when this part was mounted.')} <button type="button" class="lnk" onclick={() => (startPoint = { key: r.key })} data-wear-start={r.key}>{t('Set a start point')}</button></p>
             {/if}
             {#if whyText(r)}<p class="quiet">{whyText(r)}</p>{/if}
             {#if r.flag}
@@ -265,16 +266,10 @@
               <form class="edit" onsubmit={(e) => saveLife(e, r)}>
                 <label><span class="lbl">{t('Lasts how many km?')}</span><input class="inp num" type="text" inputmode="numeric" bind:value={lifeText} data-wear-life /></label>
                 <button type="submit" class="btn sm">{t('Save')}</button>
+                {#if r.life.source === 'own'}<button type="button" class="btn sm quiet" onclick={() => { editing = null; backToStd(r); }} data-wear-std><RotateCcw size={14} aria-hidden="true" />{t('Back to the suggestion')}</button>{/if}
                 <button type="button" class="btn sm quiet" onclick={() => (editing = null)}>{t('Cancel')}</button>
               </form>
               {#if msg}<p class="err" role="alert">{msg}</p>{/if}
-            {:else}
-              <div class="acts">
-                <button type="button" class="lnk" onclick={() => edit(r)} data-wear-edit><Pencil size={14} aria-hidden="true" />{t('Change how long it lasts')}</button>
-                {#if r.life.source === 'own'}<button type="button" class="lnk" onclick={() => backToStd(r)} data-wear-std><RotateCcw size={14} aria-hidden="true" />{t('Back to the suggestion')}</button>{/if}
-                {#if !r.flag}<button type="button" class="lnk" onclick={() => openFlag(r)} data-wear-flag><TriangleAlert size={14} aria-hidden="true" />{t('Crash or noise?')}</button>{/if}
-                <button type="button" class="lnk" onclick={() => hide(r)} data-wear-hide><EyeOff size={14} aria-hidden="true" />{t('Take off this page')}</button>
-              </div>
             {/if}
           </li>
         {/each}
@@ -295,14 +290,69 @@
         <p class="quiet hid">{t('Off this page:')} {#each hidden as p, i (p.key)}<button type="button" class="lnk" onclick={() => show(p)} data-wear-show={p.key}>{partName(p)}</button>{i < hidden.length - 1 ? ', ' : ''}{/each}</p>
       {/if}
     </section>
-    <!-- Paket VG «Das Velo im Griff»: chain rotation (1135), what lasts longest (1133), the pages and the reminders -->
+    <section class="wcard" aria-labelledby="w-count" data-wear-counter>
+      <h2 id="w-count">{t('Counter')}</h2>
+      <p class="big num">{typeof bike.km === 'number' ? t('{km} km in total', { km: num(bike.km) }) : t('km not known yet')}</p>
+      {#if now}
+        <p class="num" data-wear-since>{now.km != null ? t('Since the last service on {date}: {km} km · {days} days', { date: dateOf(now.from), km: num(now.km), days: num(now.days) }) : t('Since the last service on {date}: {days} days', { date: dateOf(now.from), days: num(now.days) })}</p>
+      {:else if lastPart}
+        <p class="num" data-wear-since data-wear-since-part>{lastPart.since.km != null ? t('Last service: {date} ({part}) · {km} km since', { date: dateOf(lastPart.since.date), part: lastPart.name, km: num(lastPart.since.km) }) : t('Last service: {date} ({part})', { date: dateOf(lastPart.since.date), part: lastPart.name })}</p>
+      {:else}
+        <p class="quiet">{t('No service recorded yet. Log a workshop visit or tap «Service done» in Bike care.')}</p>
+      {/if}
+      {#if perWeek}<p class="quiet num">{t('Your pace: about {km} km a week (last {n} weeks).', { km: num(perWeek), n: WEEKS })}</p>{/if}
+      {#if periods.length > 1}
+        <details class="fold">
+          <KlappZeile>{tn(periods.length, '{n} service period', '{n} service periods')}</KlappZeile>
+          <ul class="periods">
+            {#each periods as p (p.from)}
+              <li data-wear-period={p.from}>
+                <span class="num">{dateOf(p.from)} → {p.now ? t('today') : dateOf(p.to)}</span>
+                <span class="num">{p.km != null ? `${num(p.km)} km · ` : ''}{tn(p.days, '{n} day', '{n} days')}</span>
+                {#if p.visitId}<a class="lnk" href={bikesHash({ tab: 'shop', bike: bike.id, visit: p.visitId })}>{t('Visit')}</a>{:else}<button type="button" class="ib" aria-label={t('Remove the service of {date}', { date: dateOf(p.from) })} onclick={() => dropPeriod(p)}><Trash2 size={16} aria-hidden="true" /></button>{/if}
+              </li>
+            {/each}
+          </ul>
+        </details>
+      {/if}
+    </section>
+
+    <!-- «Das Velo im Griff»: costs only while a part runs out; the rest of the small cards behind one closed line (Noah «1-5a» 01.01.2027, Frage 5a) -->
     <div class="gp">
       <WearCosts {rows} bike={view} />
-      <ChainRotation {bike} />
-      <NoiseCard {bike} {view} />
-      <GriffMore {bike} {stats} />
+    </div>
+    <WetChainHint {bike} />
+    <StandCheck {bike} />
+    <ChainPlan {bike} />
+
+    <details class="wcard how" data-wear-how>
+      <KlappZeile>{t('How it works')}</KlappZeile>
+      <ul>
+        <li>{t('The total km of the bike always stay, like the odometer of a car.')}</li>
+        <li>{t('A workshop visit sets the counters back: a replaced part starts again at 0 km, a serviced part at 0 km since the service. «Service of the whole bike» sets the bike counter to 0.')}</li>
+        <li>{t('How long a part lasts starts with a suggestion and learns from your own changes. You can type your own value.')}</li>
+        <li>{t('The date is a guess from your km of the last {n} weeks.', { n: WEEKS })}</li>
+      </ul>
+    </details>
+
+    <div class="gp">
+      <MoreFold id="wear-more" title={t('More for wear')} sub={t('Chain rotation, noises, brands, reminders')}>
+        <ChainRotation {bike} />
+        <NoiseCard {bike} {view} />
+        <GriffMore {bike} {stats} part="brands" />
+        <GriffMore {bike} {stats} part="prefs" />
+      </MoreFold>
+      <GriffMore {bike} {stats} part="pages" />
     </div>
     <p class="quiet"><a class="lnk" href={bikesHash({ tab: 'shop', bike: bike.id })}>{t('Workshop visits and receipts')}<ChevronRight size={14} aria-hidden="true" /></a></p>
+    {#if startRun}
+      <StartRun bike={view} keys={startRun.keys} entries={entries.filter((e) => e.bikeId === bike.id)} {today} onsave={runSave} onundo={runUndo} onfinish={finishRun} onclose={() => (startRun = null)} />
+    {/if}
+    {#if startPoint && view.parts.find((p) => p.key === startPoint.key)}
+      {#key startPoint.key}
+        <StartPointDialog bike={view} part={view.parts.find((p) => p.key === startPoint.key)} {bikes} {entries} missing={[]} onsave={(e) => saveStartPoint(startPoint.key, e)} onclose={() => (startPoint = null)} />
+      {/key}
+    {/if}
   {/if}
 </div>
 
@@ -347,6 +397,13 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
+  .miss {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin: 0 0 10px;
+  }
   .shopline {
     display: flex;
     flex-wrap: wrap;
@@ -384,7 +441,7 @@
   .top {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: 6px 8px;
     margin: 0 0 6px;
   }
