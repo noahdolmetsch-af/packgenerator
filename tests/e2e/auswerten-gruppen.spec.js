@@ -38,8 +38,8 @@ test('AG-1 Auswerten has five tabs (Stand, Wochenblick, Verlauf, Gut tut, Erreic
   await expect(chips.locator('a[data-sub]')).toHaveCount(3); // Wochenblick: Wochenblick, Sportjahr, Fahrten (Noah «3a» 13.12.2026)
   await expect(chips.locator('a[data-sub]')).toHaveText([/./, /Sportjahr/, /./]);
   await page.goto('./#/flow/milestones');
-  await expect(chips.locator('a[data-sub]')).toHaveCount(7); // Erreicht: Meilensteine, Challenges, Gipfelbuch, Neuland, Jahr, Heatmap, Erkenntnisse
-  await expect(chips.locator('a[data-sub]')).toHaveText([/Erreicht/, /Challenges/, /Gipfel/, /Neuland/, /Jahr/, /Heatmap/, /Erkenntnisse/]);
+  await expect(chips.locator('a[data-sub]')).toHaveCount(8); // Erreicht: Meilensteine, Challenges, Gipfelbuch, Neuland, Mein Jahr (Noah «1-5a» 01.01.2027), Jahr, Heatmap, Erkenntnisse
+  await expect(chips.locator('a[data-sub]')).toHaveText([/Erreicht/, /Challenges/, /Gipfel/, /Neuland/, /Mein Jahr/, /^Jahr/, /Heatmap/, /Erkenntnisse/]);
   await page.goto('./#/auswerten/verlauf');
   await expect(chips.locator('a[data-sub]')).toHaveCount(6); // Verlauf: Verlauf, Mein Fortschritt (Noah «1a» 21.12.2026), Form, Körperwerte, Gewicht, Eigenes Diagramm (Noah «2a» 13.12.2026: five instead of ten)
   await expect(chips.locator('a[data-sub="verlauf"]')).toHaveAttribute('aria-current', 'page');

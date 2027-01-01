@@ -22,7 +22,7 @@
    * its debrief («Bewerten»).
    */
   import { liveQuery } from 'dexie';
-  import { Archive, Plus, Backpack, Ellipsis, Tent, BedDouble, Bike, Mountain, Pencil, Copy, Trash2, Route, Undo2, Check, Star } from '@lucide/svelte';
+  import { Archive, Plus, Backpack, Ellipsis, Tent, BedDouble, Bike, Mountain, Pencil, Route, Undo2, Check, Star, Type } from '@lucide/svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import PathHead from '../lib/ui/PathHead.svelte';
   import HintCard from '../lib/pageinfo/HintCard.svelte';
@@ -30,7 +30,7 @@
   import Section from '../lib/ui/Section.svelte';
   import '../lib/ui/daumen.css'; // FE1
   import Btn from '../lib/ui/Btn.svelte';
-  import MoreActions from '../lib/ui/MoreActions.svelte';
+  import ItemMenu from '../lib/ui/ItemMenu.svelte';
   import TripState from '../lib/ui/TripState.svelte';
   import TemplateDialog from '../lib/pack/TemplateDialog.svelte';
   import { tripStates } from '../lib/tripstate.js';
@@ -45,12 +45,15 @@
   import Toast from '../lib/tpl/Toast.svelte';
   import { newTrip } from '../lib/nav.js';
   import { localDay } from '../lib/localday.js';
-  import { lineOf, blocksShort, tripSources, tplOneHref, tplNewHref } from '../lib/tpl/view.js';
+  import { lineOf, blocksShort, tripSources, tplOneHref, tplNewHref, softParts } from '../lib/tpl/view.js';
+  import { isTechName, humanize } from '../lib/tpl/aufraeumen.js';
   import { tplByBike } from '../lib/templates.js';
   import TemplateEdit from './TemplateEdit.svelte';
   import TemplateNew from './TemplateNew.svelte';
   import Aufraeumen from '../lib/tpl/Aufraeumen.svelte';
   import Abschnitte from '../lib/ui/Abschnitte.svelte';
+  import Vorschau from '../lib/tpl/Vorschau.svelte';
+  import { GitCompare } from '@lucide/svelte';
   import { t, tn } from '../lib/i18n.svelte.js';
 
   // #/pack/templates/<id> opens one template; #/pack/templates/new?area=… a new one.
@@ -116,6 +119,8 @@
       })
       .sort((a, b) => (b.use.last ?? '').localeCompare(a.use.last ?? '') || (b.tp.createdAt ?? '').localeCompare(a.tp.createdAt ?? '') || a.tp.name.localeCompare(b.tp.name)),
   );
+  // «12 templates» while the list shows 10 (the kind of trip chosen) was wrong: «10 of 12 templates» says what is shown
+  const countText = $derived(!active.length ? '' : rows.length === active.length ? tn(active.length, '{n} template', '{n} templates') : t('{a} of {b} templates', { a: rows.length, b: active.length }));
   const weight = (w) => (w.n ? knownWeight(w.g, w.missing) : '–');
   // the trip Pack opens (the one chosen last on this device, else the next one): «save it as a template»
   const current = $derived.by(() => {
@@ -150,18 +155,29 @@
   }
   const start = (tp) => newTrip(tp.id, null, location.hash); // «Discard» in the window comes back here
   const open = (tp) => (location.hash = tplOneHref(tp.id, hash));
-  // SN3: «…» of a row (ui/MoreActions): edit, duplicate, keep (a long unused one), archive or bring back, delete.
-  const actionsOf = (r) => {
-    const tp = r.tp ?? r;
-    return [
-      ...(tp.archivedAt ? [{ name: t('Bring back'), icon: Undo2, run: () => restore(tp) }] : [{ name: t('New trip'), icon: Route, run: () => start(tp) }]),
-      { name: t('Edit|template'), explain: t('Blocks, single items, bike and days'), icon: Pencil, run: () => open(tp) },
-      { name: t('Duplicate'), icon: Copy, run: () => duplicate(tp) },
-      ...(r.stale ? [{ name: t('Keep'), explain: t('No hint for 12 months'), icon: Check, run: () => keep(tp) }] : []),
-      ...(tp.archivedAt ? [] : [{ name: t('Archive'), explain: t('Not offered for new trips any more; nothing is deleted'), icon: Archive, run: () => archive(tp) }]),
-      { name: t('Delete'), icon: Trash2, run: () => remove(tp) },
-    ];
+  // «Vorschau statt Editor» (Noah «alles verbessern» 01.01.2027): a tap on a template shows what is in it first; «Change» is the second step
+  // (a click with Ctrl, Cmd or Shift, or the middle button, still opens the editor as a link does)
+  let peek = $state(null); // { tp, compare }
+  const peekClick = (e, tp) => {
+    if (e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    peek = { tp, compare: false };
   };
+  // «Jedes Ding hat ein ⋯» (Noah «alles verbessern» 01.01.2027): the row has the one menu of the app (ui/ItemMenu): Change, Copy, Hide (= archive), Delete, always in this order;
+  // a right click on a computer and a long press on a phone open the same list. What only a template has (new trip, keep, bring back, a readable name) stands before «Delete».
+  const verbsOf = (tp) => ({
+    rename: { run: () => open(tp), explain: 'Blocks, single items, bike and days' },
+    copy: () => duplicate(tp),
+    ...(tp.archivedAt ? {} : { hide: { run: () => archive(tp), explain: 'Not offered for new trips any more, it stays under «Archived», nothing is deleted' } }),
+    remove: () => remove(tp),
+  });
+  const extraOf = (tp, stale = false) => [
+    ...(tp.archivedAt ? [{ name: t('Bring back'), explain: t('Offered for new trips again'), icon: Undo2, run: () => restore(tp) }] : [{ name: t('New trip'), explain: t('New trip from it'), icon: Route, run: () => start(tp) }]),
+    ...(stale ? [{ name: t('Keep'), explain: t('No hint for 12 months'), icon: Check, run: () => keep(tp) }] : []),
+    ...(active.filter((x) => x.id !== tp.id).length ? [{ name: t('Compare|templates'), explain: t('What only one of two templates holds'), icon: GitCompare, run: () => (peek = { tp, compare: true }) }] : []),
+    ...(isTechName(tp.name) ? [{ name: t('Readable name'), explain: t('Take «{name}» as the name', { name: humanize(tp.name) }), icon: Type, run: () => readable(tp) }] : []),
+  ];
+  const readable = (tp) => change(setOne(tp.id, { name: freeName(humanize(tp.name), all.filter((x) => x.id !== tp.id)) }), t('Name changed'));
   // SN3: the icon of a template: the night it brings, else the bike or the backpack of its area.
   const iconOf = (tp) => (tp.overnight === 'outdoor' ? Tent : tp.overnight === 'lodging' ? BedDouble : tplByBike(tp) ? Bike : Backpack);
   const monthsSince = (iso) => (iso ? Math.max(12, Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${iso.slice(0, 10)}T12:00:00Z`)) / (30.44 * 864e5))) : 12);
@@ -183,13 +199,14 @@
   }
 </script>
 
+{#snippet nm(name)}{#each softParts(name) as p, i (i)}{#if i}<wbr />{/if}{p}{/each}{/snippet}
 {#if isNew}
   <TemplateNew area={newArea} />
 {:else if editId}
   <TemplateEdit id={editId} />
 {:else}
   <div class="tpls">
-    <PathHead title={t('Templates')} sub={[active.length ? tn(active.length, '{n} template', '{n} templates') : '', t('Building blocks plus single items, so the next trip starts packed')].filter(Boolean).join(' · ')}>
+    <PathHead title={t('Templates')} sub={[countText, t('Building blocks plus single items, so the next trip starts packed')].filter(Boolean).join(' · ')}>
       <!-- SN3: one main button; with no template yet the empty card below carries it -->
       <!-- FE1: on a phone «New template» sits at the bottom, in reach of the thumb -->
       <span class="daumen"><Btn kind={rows.length || archived.length ? 'hi' : 'normal'} icon={Plus} label={t('New template')} href={newHref} /></span>
@@ -223,20 +240,22 @@
                 {@const Icon = iconOf(r.tp)}
                 <li class="srow row" data-tpl={r.tp.id}>
                   <span class="sib" class:ok={!r.stale} class:warn={r.stale} aria-hidden="true"><Icon size={18} /></span>
-                  <a class="sm main" href={tplOneHref(r.tp.id, hash)}>
-                    <b>{r.tp.name}</b>
-                    <small>{[tn(r.w.n ?? 0, '{n} item', '{n} items'), weight(r.w), r.stale ? `${t('long not used')} (${tn(monthsSince(r.use.last ?? r.tp.createdAt), '{n} month', '{n} months')})` : ''].filter(Boolean).join(' · ')}</small>
-                    {#if r.blocks}<small class="blk" data-tpl-blocks>{r.blocks}</small>{/if}
-                    {#if r.hints}<span class="spill"><i class="pill">{tn(r.hints, '{n} suggestion', '{n} suggestions')}</i></span>{/if}
-                  </a>
+                  <ItemMenu name={r.tp.name} button={false} verbs={verbsOf(r.tp)} extra={extraOf(r.tp, r.stale)}>
+                    <a class="sm main" href={tplOneHref(r.tp.id, hash)} onclick={(e) => peekClick(e, r.tp)}>
+                      <b>{@render nm(r.tp.name)}</b>
+                      <small>{[tn(r.w.n ?? 0, '{n} item', '{n} items'), weight(r.w), r.stale ? `${t('long not used')} (${tn(monthsSince(r.use.last ?? r.tp.createdAt), '{n} month', '{n} months')})` : ''].filter(Boolean).join(' · ')}</small>
+                      {#if r.blocks}<small class="blk" data-tpl-blocks>{r.blocks}</small>{/if}
+                      {#if r.hints}<span class="spill"><i class="pill">{tn(r.hints, '{n} suggestion', '{n} suggestions')}</i></span>{/if}
+                    </a>
+                  </ItemMenu>
                   <span class="rowacts">
                     <Btn label={t('New trip')} explain={t('New trip from it')} onclick={() => start(r.tp)} />
-                    <MoreActions title={r.tp.name} label={t('More for {name}', { name: r.tp.name })} actions={actionsOf(r)} />
+                    <ItemMenu name={r.tp.name} verbs={verbsOf(r.tp)} extra={extraOf(r.tp, r.stale)} />
                   </span>
                 </li>
               {/each}
             </ul>
-            <p class="shint"><Ellipsis size={16} aria-hidden="true" /><span>{t('Under «…»: edit, duplicate, archive. Trips made from a template stay, also when it is gone.')}</span></p>
+            <p class="shint"><Ellipsis size={16} aria-hidden="true" /><span>{t('Under «…»: change, copy, hide. Trips made from a template stay, also when it is gone.')}</span></p>
           </Section>
         {:else if !archived.length}
           <!-- v0.127.0 A-U2: the one empty building block -->
@@ -273,12 +292,14 @@
           <Section title={t('Archived')} sub={`${tn(archived.length, '{n} template', '{n} templates')} · ${t('not offered in «New trip»')}`} id="tpl-arch-h">
             <ul class="card slist">
               {#each archived as tp (tp.id)}
-                <li class="srow row arch">
+                <li class="srow row arch" data-tpl-arch={tp.id}>
                   <span class="sib" aria-hidden="true"><Archive size={20} /></span>
-                  <a class="sm main" href={tplOneHref(tp.id, hash)}><b>{tp.name}</b><small>{lineOf(tp, setsValue)}</small></a>
+                  <ItemMenu name={tp.name} button={false} verbs={verbsOf(tp)} extra={extraOf(tp)}>
+                    <a class="sm main" href={tplOneHref(tp.id, hash)} onclick={(e) => peekClick(e, tp)}><b>{@render nm(tp.name)}</b><small>{lineOf(tp, setsValue)}</small></a>
+                  </ItemMenu>
                   <span class="rowacts">
-                    <Btn kind="quiet" label={t('Bring back')} onclick={() => restore(tp)} />
-                    <MoreActions title={tp.name} label={t('More for {name}', { name: tp.name })} actions={actionsOf(tp)} />
+                    <Btn label={t('Bring back')} onclick={() => restore(tp)} />
+                    <ItemMenu name={tp.name} verbs={verbsOf(tp)} extra={extraOf(tp)} />
                   </span>
                 </li>
               {/each}
@@ -293,8 +314,11 @@
     <Recipes />
   </div>
 {/if}
+{#if peek}
+  <Vorschau tpl={peek.tp} {items} {setsValue} compare={peek.compare} others={active.filter((x) => x.id !== peek.tp.id)} {hash} onclose={() => (peek = null)} onnew={start} />
+{/if}
 {#if saving}
-  <TemplateDialog trip={saving} templates={all} onclose={() => (saving = null)} onsaved={(name) => offer(t('Saved as template "{name}".', { name }))} />
+  <TemplateDialog trip={saving} templates={all} onclose={() => (saving = null)} onsaved={(name, id) => offer(t('Saved as template "{name}".', { name }), null, { label: t('New trip with it'), run: () => start({ id }) })} />
 {/if}
 <Toast />
 
@@ -359,9 +383,19 @@
   }
   .main {
     display: block;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: var(--tap);
     color: var(--ink);
     text-decoration: none;
+  }
+  /* long names: break after «/» and between written-together words (<wbr>), mid-word only when nothing else helps */
+  .main b {
+    overflow-wrap: break-word;
+  }
+  .srow > :global(.im) {
+    flex: 1 1 0;
+    min-width: 0;
   }
   .arch .main small {
     color: var(--ink-3);

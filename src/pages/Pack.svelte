@@ -57,6 +57,7 @@
   import NotPacked from '../lib/pack/NotPacked.svelte';
   import BlockPreview from '../lib/folgen/BlockPreview.svelte'; // Paket B «Folgen vorher sehen»
   import TemplateDialog from '../lib/pack/TemplateDialog.svelte';
+  import NaechstesMal from '../lib/tpl/NaechstesMal.svelte';
   import PackDay from '../lib/pack/PackDay.svelte';
   import PackenLernt from '../lib/pack/PackenLernt.svelte';
   import ShopList from '../lib/pack/ShopList.svelte';
@@ -1401,7 +1402,9 @@
   {#if packedNote && packedNote === trip?.id}
     <div class="onion-toast packed-toast" role="status"><span>{t('All packed. Have a good trip!')}</span><a class="btn sm" href="#/">{t('To Today')}</a><AlsNaechstes moment="packed" ontap={() => (packedNote = null)} /></div>
   {/if}
-  {#if tplNote}<p role="status">{tplNote}</p>{/if}{#if shareNote}<p role="status">{shareNote}</p>{/if}
+  <!-- «Für nächstes Mal merken» (Noah «alles verbessern» 01.01.2027): an item added to a running trip that is not in its template -->
+  <NaechstesMal {trip} {templates} {items} setsValue={$setsQ?.value ?? []} />
+  {#if tplNote}<p role="status">{tplNote}{' '}<a href="#/pack/templates" data-tpl-next>{t('To the templates')}</a></p>{/if}{#if shareNote}<p role="status">{shareNote}</p>{/if}
   {#if tascheOpen}<TascheSheet rows={tasche} onapply={learnApply} onoff={learnOff} onclose={() => (tascheOpen = false)} />{/if}
   {#if dazuOpen}<DazuSheet rows={dazu} {itemsById} onadd={helperAdd} onskip={(id) => change((c) => skipPatch(c, id))} onclose={() => (dazuOpen = false)} />{/if}
   {#if griffOpen}<GriffSheet rows={griff} {itemsById} {bags} onapply={applyRows} onskip={(id) => change((c) => skipGriff(c, id))} onclose={() => (griffOpen = false)} />{/if}
@@ -1429,7 +1432,7 @@
   <TripDialog trip={dialog.trip} {trips} {bikes} {items} {bags} {templates} startFrom={dialog.startFrom ?? 'standard'} domain={dialog.domain ?? null} defaultBikeId={trip?.bikeId} onchange={dialog.trip ? (fn) => change(fn, { ctx: true }) : null} onclose={() => closeTripDialog()} oncreated={(id, opts) => { madeNew = true; dayMade = { id, before: chosen, day: false }; focusNew = id; choose(id); if (opts?.suggest) location.hash = '#/pack/vorschlag'; }} />
 {/if}
 {#if saveTpl && trip}
-  <TemplateDialog {trip} {templates} onclose={() => (saveTpl = false)} onsaved={(name) => ((tplNote = t('Saved as template "{name}".', { name })), setTimeout(() => (tplNote = ''), 4000))} />
+  <TemplateDialog {trip} {templates} onclose={() => (saveTpl = false)} onsaved={(name) => ((tplNote = t('Saved as template "{name}".', { name })), setTimeout(() => (tplNote = ''), 8000))} />
 {/if}
 
 <style>

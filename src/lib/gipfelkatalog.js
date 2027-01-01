@@ -81,6 +81,26 @@ export function placeFor(book, it, km = 1.5) {
   );
 }
 
+/**
+ * Where a place without a position may be: the catalogue items with the same name (or the name without «Pass»/«Col»), the height
+ * within 400 m, best first. → [{ it, exact }], at most `max`. Only an offer: nothing is written before a tap (Noah 01.01.2027).
+ */
+export function positionOffers(place, catalog = [], max = 3) {
+  const key = norm(place?.name);
+  if (key.length < 3) return [];
+  const bare = key.replace(/\b(pass|passo|col|colle|hochwacht)\b/g, '').trim();
+  const rows = [];
+  for (const it of catalog) {
+    if (it.lat == null || it.lon == null) continue;
+    if (place.ele != null && it.m != null && Math.abs(place.ele - it.m) >= 400) continue;
+    const n = norm(it.name);
+    const nb = n.replace(/\b(pass|passo|col|colle|hochwacht)\b/g, '').trim();
+    const exact = n === key || nb === bare;
+    if (exact || (bare.length >= 4 && (nb.includes(bare) || bare.includes(nb)) && nb.length >= 4)) rows.push({ it, exact });
+  }
+  return rows.sort((a, b) => Number(b.exact) - Number(a.exact) || Math.abs((a.it.m ?? 0) - (place.ele ?? 0)) - Math.abs((b.it.m ?? 0) - (place.ele ?? 0))).slice(0, max);
+}
+
 /** The name of the catalogue place nearest to the highest point of a ride (within `km`), or ''. A top without position has none. */
 export function nearName(top, catalog = [], km = 3) {
   if (top?.lat == null || top?.lon == null) return '';

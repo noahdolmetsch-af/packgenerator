@@ -8,21 +8,24 @@
    * active zone minutes is not counted yet, their week is on Aktiv.
    */
   import { liveQuery } from 'dexie';
-  import { Bike, Mountain, Timer, Leaf, Pencil } from '@lucide/svelte';
+  import { Bike, Mountain, Timer, Leaf, Pencil, Sun } from '@lucide/svelte';
   import Sec from './kit/Sec.svelte';
   import { db } from '../db.js';
   import { withStravaRides, bikeActs, waitingSince } from '../kmbook.js';
-  import { GOALS, YEAR_GOALS_KEY, CO2_PER_KM, goalsOf, yearSums, goalRow, co2Saved, typedGoal } from './yeargoals.js';
+  import { GOALS, YEAR_GOALS_KEY, CO2_PER_KM, goalsOf, yearSums, monthKm, summerStand, goalRow, co2Saved, typedGoal } from './yeargoals.js';
   import { t, tn, num } from '../i18n.svelte.js';
 
   let { today } = $props();
-  const ICON = { km: Bike, hm: Mountain, azm: Timer };
+  const ICON = { km: Bike, hm: Mountain, azm: Timer, min: Sun };
   const ridesQ = liveQuery(() => db.rides.toArray());
   const kmQ = liveQuery(() => db.kmBook.toArray());
   const goalsQ = liveQuery(() => db.settings.get(YEAR_GOALS_KEY));
   const goals = $derived(goalsOf($goalsQ?.value));
   const actQ = liveQuery(() => bikeActs(db));
-  const sums = $derived(yearSums(withStravaRides($ridesQ ?? [], $kmQ ?? [], $actQ ?? []), today));
+  const counted = $derived(withStravaRides($ridesQ ?? [], $kmQ ?? [], $actQ ?? []));
+  const sums = $derived(yearSums(counted, today));
+  // «Mein Jahr» (Noah «1-5a» 01.01.2027, 2a): the goal «at least … km in every summer month» reads the months of the same rides
+  const stand = $derived(goals.min.of == null ? null : summerStand(monthKm(counted, today), goals.min.of, today));
   const year = $derived(today.slice(0, 4));
   // UI-Test T5: the Strava rides of this year that still wait in «Zum Prüfen» are named, not quietly left out
   const waiting = $derived(waitingSince($kmQ ?? [], `${year}-01-01`, today));
@@ -37,7 +40,7 @@
     save(key, { of: null });
     editing = null;
   }
-  const unitText = (g, n) => (g.key === 'km' ? `${num(n)} km` : g.key === 'hm' ? t('{n} m climbed', { n: num(n) }) : t('{n} min', { n: num(n) }));
+  const unitText = (g, n) => (g.key === 'km' || g.key === 'min' ? `${num(n)} km` : g.key === 'hm' ? t('{n} m climbed', { n: num(n) }) : t('{n} min', { n: num(n) }));
 </script>
 
 <Sec id="yg-h" title={t('Year goals {year}', { year })} sub={t('tick = plan until today')}>
@@ -45,7 +48,7 @@
     {#each GOALS as g (g.key)}
       {@const I = ICON[g.key]}
       {@const s = goals[g.key]}
-      {@const r = g.fitbit || s.of == null ? null : goalRow(sums[g.key], s.of, today)}
+      {@const r = g.fitbit || g.summer || s.of == null ? null : goalRow(sums[g.key], s.of, today)}
       <li class:off={!s.on} data-goal={g.key}>
         <div class="r">
           <span class="ib" aria-hidden="true"><I size={18} /></span>
@@ -70,6 +73,8 @@
             <small class="num">{r.ahead >= 0 ? t('{n} ahead of the plan', { n: unitText(g, r.ahead) }) : t('{n} behind the plan', { n: unitText(g, -r.ahead) })}</small>
             {#if g.key === 'km'}<small class="src" data-goal-source>{t('Counted: every bike ride from Strava, uploaded rides and your recordings, as on Today.')}</small>
               {#if waiting}<a class="wt" href="#/bikes?tab=care&view=strava-check" data-goal-waiting>{tn(waiting, '+ {n} Strava ride to check', '+ {n} Strava rides to check')}</a>{/if}{/if}
+          {:else if g.summer}
+            <small class="num" data-goal-summer>{stand.passed ? t('{n} of {m} summer months reached so far', { n: stand.reached, m: stand.passed }) : t('The summer months April to October have not begun.')}{stand.open ? ` ${t('This month: {have} of {of} km.', { have: num(stand.open.km), of: num(s.of) })}` : ''}</small>
           {:else}
             <small class="soon">{t('Not counted for the year yet. Your minutes of this week are on Aktiv.')}</small>
           {/if}
@@ -77,7 +82,7 @@
       </li>
     {/each}
   </ul>
-  <p class="hint">{t('Tap a goal to change it. Empty the field (or tap «Empty») for no goal.')}</p>
+  <p class="hint">{t('Tap a goal to change it. Empty the field (or tap «Empty») for no goal.')} <a href="#/flow/jahr" data-goal-jahr>{t('Not sure what fits? Look back at your year.|jahr')}</a></p>
 </Sec>
 
 <Sec id="fp-h" title={t('Footprint {year}', { year })} sub={t('all rides')}>
