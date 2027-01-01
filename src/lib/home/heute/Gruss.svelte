@@ -121,6 +121,10 @@
     .greet.solo > :global(.hktop) {
       order: 3;
     }
+    /* «Ruhige Karten» (Noah «1-5a» 01.01.2027, 4a): the calm card of the first days stands on top, in the full width */
+    .greet.solo > :global([data-first-card]) {
+      order: 0;
+    }
     :global(.greet.solo:not(:has(> .fh)) > .fm),
     :global(.greet.solo:not(:has(> .fm)) > .fh) {
       grid-column: 1 / -1;
