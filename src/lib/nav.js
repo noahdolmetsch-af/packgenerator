@@ -522,6 +522,8 @@ const ANALYSIS_PAGES = {
   // «Auswerten aufräumen» (Noah 07.11.2026 «4a»): the summit book is a tab here; the six link cards of the start are gone
   gipfel: { label: 'Summit book', href: '#/flow/gipfelbuch', match: (h) => /^#\/flow\/gipfelbuch(\/|\?|$)/.test(h) },
   learned: { label: 'Learned|review', href: '#/gelernt', match: (h) => h.startsWith('#/gelernt') },
+  // «Mein Jahr» (Noah «1-5a» 01.01.2027): the bike year looked back on with offers for the goals of the next year; «Year» next to it is the picture story
+  myyear: { label: 'My year|jahr', href: '#/flow/jahr', match: (h) => /^#\/flow\/jahr(\/|\?|$)/.test(h) },
   year: { label: 'Year|tab', href: '#/jahr', match: (h) => /^#\/jahr(\/|\?|$)/.test(h) },
 };
 
@@ -677,12 +679,12 @@ export const PLACE_TABS = {
     // «Gut tut» (Noah «2a» 13.12.2026): what does you good, the links in your data, what the app knows, the ideas, «Wi gaht's?» and the answers evaluated stand together
     { key: 'good', label: 'Good for you|tab', subs: ['wohl', 'idealwoche', 'insights', 'weiss', 'ideen', 'history', 'ticks'] },
     // «Erkenntnisse» (what the app learned from your tours) moved here from the Wochenblick (3a)
-    { key: 'reached', label: 'Reached|tab', subs: ['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap', 'learned'] },
+    { key: 'reached', label: 'Reached|tab', subs: ['milestones', 'challenges', 'gipfel', 'neuland', 'myyear', 'year', 'heatmap', 'learned'] },
   ].map((x) => tabWithSubs(x, ANALYSIS_PAGES)),
 };
 
 /** «Aktiv neu»: the addresses of #/flow that belong to Auswerten. */
-const LOOK_FLOW = /^#\/flow\/(form|stats|auswertung|milestones|trophies|challenges|ideen|gipfelbuch|review)(\/|\?|$)/; // «review»: Beobachtung and Wochen-Detail sit under Auswerten › Wochenblick (Noah «3a» 09.12.2026)
+const LOOK_FLOW = /^#\/flow\/(form|stats|auswertung|milestones|trophies|challenges|ideen|gipfelbuch|review|jahr)(\/|\?|$)/; // «jahr»: Mein Jahr (Noah «1-5a» 01.01.2027) is a chip of Erreicht; «review»: Beobachtung and Wochen-Detail sit under Auswerten › Wochenblick (Noah «3a» 09.12.2026)
 
 
 /**
