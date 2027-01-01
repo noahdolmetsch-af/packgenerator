@@ -11,6 +11,9 @@
   import '../bikes/velo-dlg.css';
   import CostLimit from '../werkstatt/CostLimit.svelte'; // Paket B part 3: cost limit and «call first»
   import { withLimit, limitLines } from '../werkstatt/werkstatt.js';
+  import { liveQuery } from 'dexie';
+  import { db } from '../db.js';
+  import { SHOPS_KEY, shopByName, telHref, mailHref } from '../werkstatt/shops.js'; // «Meine Werkstatt» (Noah «1a» 01.01.2027)
 
   let { order, bike, trip = null, bikeNames = {}, onclose } = $props();
   let dialog;
@@ -37,7 +40,17 @@
   const byPrice = (rows) => [...rows].sort((a, b) => (a.chf == null) - (b.chf == null)); // the jobs with a price first
   const from = (r) => (r.from ? `${t('like on {date}', { date: day(r.from.date) })}${r.from.bikeId !== bike.id ? ` (${bikeNames[r.from.bikeId] ?? t('other bike')})` : ''}` : t('no price on your receipts'));
 
+  // the details of the shop of this order (phone, mail) from «My bike shops»: the order goes by mail at one tap, «Call» is a link
+  const shopsQ = liveQuery(() => db.settings.get(SHOPS_KEY));
+  const shop = $derived(shopByName($shopsQ?.value ?? [], order.shop));
+  const subject = $derived(t('Service {bike}', { bike: bike.name }));
+  const mailTo = $derived(shop ? mailHref(shop.email, subject, text) : '');
+
   async function send() {
+    if (mailTo) {
+      location.href = mailTo;
+      return;
+    }
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: t('Service {bike}', { bike: bike.name }), text });
       else {
@@ -88,6 +101,9 @@
     <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
   </div>
   <p class="facts num"><b>{t('about CHF {chf}', { chf: sum.total })}</b>{#if sum.unknown}{` · ${t('{n} without a price', { n: sum.unknown })}`}{/if}{#if order.shop}{` · ${order.shop}`}{/if}</p>
+  {#if shop && (telHref(shop.phone) || mailTo)}
+    <p class="shop-go" data-order-shop>{#if telHref(shop.phone)}<a class="btn btn-link" href={telHref(shop.phone)} data-order-call>{t('Call {shop}', { shop: shop.name })}</a>{/if}{#if mailTo}<span class="hint">{t('«Send» opens a mail to {mail}.', { mail: shop.email })}</span>{/if}</p>
+  {/if}
 
   <!-- v0.24.0 (Noah, "select all"): every job on or off in one tap. -->
   {#if order.rows.length > 1}
@@ -133,6 +149,16 @@
   .facts {
     margin: 0 0 10px;
     font-size: var(--fs-body);
+  }
+  .shop-go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 14px;
+    margin: -4px 0 8px;
+  }
+  .shop-go .hint {
+    margin: 0;
   }
   .hint {
     font-size: var(--fs-small);
