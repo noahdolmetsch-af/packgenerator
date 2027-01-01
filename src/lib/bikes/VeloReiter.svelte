@@ -39,4 +39,9 @@
     min-width: 0;
     max-width: 100%;
   }
+  @media print {
+    .vr {
+      display: none;
+    }
+  }
 </style>

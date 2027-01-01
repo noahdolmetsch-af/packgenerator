@@ -12,7 +12,8 @@
   import { db } from '../db.js';
   import { localDay } from '../localday.js';
   import { bikesHash } from '../bikes.js';
-  import { SHEETS, sheetsOf, shownSheets, isShown, chooseSheet, sheetData, folderState, NEW_KM } from '../sheets.js';
+  import { SHEETS, sheetsOf, shownSheets, sheetData, folderState, NEW_KM } from '../sheets.js';
+  import SheetPick from './SheetPick.svelte';
   import { moreData, moreState } from '../sheets2.js';
   import { bikePhotos } from '../photo.js';
   import { seenSheets } from './seen.js';
@@ -41,12 +42,6 @@
   // Gesamttest 20.10.2026 Design 5: at most one «neu» per page, on the first new one
   const firstNew = $derived(shown.find((s) => s.since && !seen.includes(s.key))?.key ?? null);
   const href = (key) => bikesHash({ tab: 'setup', bike: bike.id, sheet: key, from });
-
-
-  async function toggle(key, on) {
-    const s = sheetsOf(bike);
-    await db.bikes.update(bike.id, { sheets: { ...$state.snapshot(s), ...chooseSheet(bike, key, on, ctx) } });
-  }
 </script>
 
 {#if compact}
@@ -71,14 +66,7 @@
         </div>
       {/if}
     </div>
-    {#if choosing}
-      <fieldset class="pick" id="folder-pick-{bike.id}">
-        <legend>{t('Which sheets the folder shows')}</legend>
-        {#each SHEETS as s (s.key)}
-          <label class="pk"><input type="checkbox" checked={isShown(bike, s.key, ctx)} onchange={(e) => toggle(s.key, e.currentTarget.checked)} />{t(s.name)}</label>
-        {/each}
-      </fieldset>
-    {/if}
+    {#if choosing && acts}<SheetPick {bike} {ctx} id="folder-pick-{bike.id}" />{/if}
     {#if shown.length}
       <ul class="card grid">
         {#each shown as s (s.key)}
@@ -140,33 +128,6 @@
   .acts .btn {
     min-height: var(--tap);
     text-decoration: none;
-  }
-  .pick {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    margin: 0 0 12px;
-    padding: 8px 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-ctl);
-    background: var(--paper);
-  }
-  .pick legend {
-    padding: 0 4px;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
-  .pk {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: var(--tap);
-    font-size: var(--fs-body);
-  }
-  .pk input {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--hi);
   }
   .grid {
     list-style: none;

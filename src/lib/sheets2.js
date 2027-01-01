@@ -274,7 +274,7 @@ export const KIT = [
     key: 'fit',
     name: 'Matching this bike',
     rows: [
-      { key: 'tube', label: 'Spare tube', for: ALL, words: /schlauch|\btube\b/, not: /tubeless|reifen|rohr/, size: 'tube' },
+      { key: 'tube', label: 'Spare tube', for: ALL, words: /schlauch|\btube\b/, not: /tubeless|reifen|rohr|neck|hals|buff|schal|tuch|scarf/, size: 'tube' },
       { key: 'plugs', label: 'Tubeless plugs', for: ALL, when: 'tubeless', words: /würst|wurst|salami|plug|bacon|tubeless.?(repair|rep)/, hint: 'The tyres are tubeless' },
       { key: 'link', label: 'Chain quick link', for: ALL, words: /kettenschloss|chain ?link|quick ?link|power ?link|missing ?link/, size: 'chain' },
       { key: 'hanger', label: 'Spare derailleur hanger', for: LONG, words: /schaltauge|hanger|\budh\b/, size: 'hanger' },
@@ -287,7 +287,7 @@ export const KIT = [
     name: 'Tools',
     rows: [
       { key: 'multitool', label: 'Multitool', for: ALL, words: /multi.?tool|minitool|werkzeug multi/, hint: 'with 4, 5, 6 mm and T25' },
-      { key: 'pump', label: 'Mini pump', for: ALL, words: /pumpe|\bpump\b|co2/, not: /dämpfer|shock|stand/ },
+      { key: 'pump', label: 'Mini pump', for: ALL, words: /pumpe|\bpump\b|co2/, not: /dämpfer|shock|stand|sack|isomatte|matte|\bmat\b|schlafsack/ },
       { key: 'levers', label: 'Tyre levers (2)', for: ALL, words: /reifenheber|tyre ?lever|tire ?lever/ },
       { key: 'chaintool', label: 'Chain tool', for: LONG, words: /kettennieter|chain ?tool|kettenwerkzeug/, hint: 'leave it at home when the multitool has one' },
       { key: 'shockpump', label: 'Shock pump', for: ['multi'], when: 'full', words: /dämpferpumpe|shock ?pump/ },
@@ -655,7 +655,8 @@ export function theftSheet(bike, { photos = [], gallery = [], visits = [] } = {}
 export function moreState({ breakin, kit, warranty: w, theft }) {
   const out = {};
   if (breakin) {
-    if (breakin.done || !breakin.next) out.breakin = { text: t('done'), tone: 'ok' };
+    // a workshop visit alone (a set-up after the purchase) does not make the plan «done» while a step is due
+    if (!breakin.next || (breakin.done && !breakin.due)) out.breakin = { text: t('done'), tone: 'ok' };
     else if (breakin.due) out.breakin = { text: t('Step {n} due', { n: breakin.due.n }), tone: 'warn' };
     else out.breakin = { text: t('Step {n}: {when}', { n: breakin.next.n, when: breakin.next.badge.text }), tone: 'n' };
   }
