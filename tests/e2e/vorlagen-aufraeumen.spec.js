@@ -51,6 +51,8 @@ test('Aufraeumen: benennen, rueckgaengig, umbenennen, keine Teile weg', async ({
   const errors = await start(page, context);
   const before = (await table(page, 'items')).length;
   await page.goto('./#/pack/templates');
+  // Noah «1a» 01.01.2027: the page has one closed line, the steps are in its window
+  await page.locator('[data-tidy-open]').click();
   const tidy = page.locator('[data-tidy]');
   await expect(tidy).toBeVisible();
   await expect(tidy.locator('[data-tidy-row]')).toHaveCount(2);
@@ -61,7 +63,7 @@ test('Aufraeumen: benennen, rueckgaengig, umbenennen, keine Teile weg', async ({
   await row.getByRole('button', { name: T('Name|tidy') }).click();
   await expect(row).toHaveCount(0);
   await expect.poll(async () => (await setting(page, 'sets')).find((s) => s.key === 'u-kit-handschuhe')?.name).toBe('test_data_gtp_ Handschuhe');
-  await page.getByRole('button', { name: T('Undo') }).click();
+  await page.locator('[data-tidy-last]').getByRole('button', { name: T('Undo') }).click(); // the window shows its own Undo (the page's toast lies behind it)
   await expect(tidy.locator('[data-tidy-row="name:u-kit-handschuhe"]')).toBeVisible();
   await expect.poll(async () => (await setting(page, 'sets')).some((s) => s.key === 'u-kit-handschuhe')).toBe(false);
 

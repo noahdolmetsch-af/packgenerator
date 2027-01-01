@@ -180,7 +180,6 @@ export default {
   '{part} from {bike}: {km} km brought along': '{part} von {bike}: {km} km mitgebracht',
   'No part came from another bike.': 'Kein Teil kam von einem anderen Velo.',
   'Report {month}:': 'Bericht {month}:',
-  'no Strava value': 'kein Strava-Stand',
   '{km} km difference to Strava': '{km} km Abweichung zu Strava',
   'last source {source}, {date}': 'letzte Quelle {source}, {date}',
   'Hide for this bike': 'Für dieses Velo ausblenden',

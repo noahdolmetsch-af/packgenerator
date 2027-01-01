@@ -227,7 +227,7 @@ export const INTROS = {
     things: [
       { icon: 'wrench', title: 'For the workshop', text: 'Note what the bike shop should look at, so nothing is forgotten at the counter.' },
       { icon: 'copy', title: 'Visits and receipts', text: 'Every visit with its date, price and receipt.' },
-      { icon: 'chart', title: 'Costs per year', text: 'What each bike cost in care this year, at a glance.' },
+      { icon: 'chart', title: 'Costs of the year', text: 'The head of the page adds up what the visits cost this year, and last year while the new one is still empty.' },
     ],
     expect: 'Over time you see what each bike costs to keep, and the receipts are at hand for the warranty.',
   },

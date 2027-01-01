@@ -2,7 +2,7 @@
 // zones and heart rate per beat (api/strava.js), and the fetch keeping every activity. Fictional only.
 import 'fake-indexeddb/auto';
 import { describe, it, expect } from 'vitest';
-import { DETAIL_V, ftpEstimate, powerBounds, powerZoneSecs, powerLoad, wkg, activitiesForTrip, isoWeek, mondayOf, weekOf, cleanSession, planOf, goalOf, weeksTo, doneBy, copyWeek, prunePlan, weekNumbers, kindOf, actRecord, zonesOf, zoneSecs, mainZone, hmm, speed, sameRoute, kindCounts, monthsOf, needDetail, boundsOfStrava, validBounds, DEFAULT_BOUNDS, zoneRange, typeKey } from '../src/lib/training.js';
+import { DETAIL_V, zonesTooLong, hasDetail, ftpEstimate, powerBounds, powerZoneSecs, powerLoad, wkg, activitiesForTrip, isoWeek, mondayOf, weekOf, cleanSession, planOf, goalOf, weeksTo, doneBy, copyWeek, prunePlan, weekNumbers, kindOf, actRecord, zonesOf, zoneSecs, mainZone, hmm, speed, sameRoute, kindCounts, monthsOf, needDetail, boundsOfStrava, validBounds, DEFAULT_BOUNDS, zoneRange, typeKey } from '../src/lib/training.js';
 import { trimZones, trimStreams, best20, trimActivity, trimPower, pausesOf, trimEfforts } from '../api/strava.js';
 import { createDb } from '../src/lib/db.js';
 import { keepActivities, fetchTraining, loadDetail } from '../src/lib/strava/client.svelte.js';
@@ -88,6 +88,29 @@ describe('the server', () => {
     expect(curve[0]).toEqual([0, 120]);
     expect(curve.at(-1)[1]).toBe(150);
     expect(trimStreams(null)).toEqual({ hist: null, curve: [], w20: null, pHist: null, p25: null, pCurve: null, np: null, cadMax: null, pauses: null, hCurve: null });
+  });
+  it('heart rate: a stop the device kept recording through (moving false) is not counted in the zones', () => {
+    // 10 minutes riding at 140, a 20-minute break at 90 with a sample every 10 s, 10 minutes riding at 150
+    const time = Array.from({ length: 60 + 120 + 60 + 1 }, (_, i) => i * 10);
+    const heartrate = time.map((_, i) => (i < 60 ? 140 : i < 180 ? 90 : 150));
+    const moving = time.map((_, i) => !(i >= 60 && i < 180));
+    const { hist } = trimStreams({ time: { data: time }, heartrate: { data: heartrate }, moving: { data: moving } });
+    expect(hist).toEqual({ 140: 600, 150: 600 });
+    expect(Object.values(hist).reduce((a, b) => a + b, 0)).toBe(1200);
+    // without the moving stream the break stays in (the old behaviour for a device that sends none)
+    expect(trimStreams({ time: { data: time }, heartrate: { data: heartrate } }).hist).toEqual({ 140: 600, 90: 1200, 150: 600 });
+  });
+  it('detail: only a ride whose zones are longer than its moving time is fetched again for kind 7', () => {
+    const base = { detail: '2026-10-10T10:00:00Z', dv: 6, movingS: 3600 };
+    expect(DETAIL_V).toBe(7);
+    expect(zonesTooLong({ ...base, hist: { 140: 3600 } })).toBe(false);
+    expect(zonesTooLong({ ...base, hist: { 140: 3900 } })).toBe(false); // a little more is the beats
+    expect(zonesTooLong({ ...base, hist: { 140: 3600, 90: 4000 } })).toBe(true);
+    expect(zonesTooLong({ ...base, hist: null })).toBe(false);
+    expect(hasDetail({ ...base, hist: { 140: 3600 } })).toBe(true); // kind 6 stays
+    expect(hasDetail({ ...base, hist: { 140: 3600, 90: 4000 } })).toBe(false); // fetched again
+    expect(hasDetail({ ...base, dv: 7, hist: { 140: 3600, 90: 4000 } })).toBe(true); // kind 7 is done
+    expect(hasDetail({ ...base, dv: 5, hist: { 140: 3600 } })).toBe(false);
   });
   it('power: Ø and max from Strava, the best 20 minutes from a power meter', () => {
     expect(trimActivity({ id: 1, average_watts: 187.6, max_watts: 612, device_watts: true })).toMatchObject({ wAvg: 188, wMax: 612, wDevice: true });

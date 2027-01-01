@@ -142,13 +142,15 @@ test('workshop visit: a part replaced starts at 0 km, the whole bike counter to 
   // removing the visit takes its counter point away (the service before is the last again)
   const visit = (await table(page, 'visits')).find((v) => v.shop === 'Test shop');
   await page.goto(`./#/bikes?tab=shop&bike=${BIKE.id}&visit=${visit.id}`);
-  await page.getByRole('button', { name: T('Remove visit') }).click();
-  await page.getByRole('dialog', { name: T('Remove the visit of {date}?', { date: visit.date }) }).getByRole('button', { name: T('Remove'), exact: true }).click();
+  // Werkstatt-Seite 01.01.2027: «Remove visit» is the ⋯ menu of the visit window (verb «Delete»)
+  await page.getByRole('dialog').locator('[data-item-menu] button[aria-haspopup="menu"]').click();
+  await page.getByRole('menuitem', { name: T('Delete|item') }).click();
+  await page.getByRole('dialog', { name: /Werkstattbesuch vom .* entfernen\?/ }).getByRole('button', { name: T('Remove'), exact: true }).click();
   await expect.poll(async () => (await bikeNow(page)).service?.last?.km).toBe(1800);
   // the note «… removed · Undo» comes a moment after the rows are gone (the trash is written first); until then the newest
   // note is still «Workshop visit saved», whose Undo is the wrong one. Wait for the note of the removal, take its Undo.
   const note = page.locator('.rtoast');
-  await expect(note).toContainText(T('"{name}" removed.', { name: `Test shop, ${visit.date}` }));
+  await expect(note).toContainText(/«Test shop, .*» entfernt\./); // the date reads «20. Jan. 2027» since 01.01.2027
   await note.getByRole('button', { name: /Rückgängig|Undo/ }).click();
   await expect.poll(async () => (await bikeNow(page)).service?.last?.km).toBe(2600);
 });

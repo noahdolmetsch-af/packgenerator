@@ -39,7 +39,6 @@
   "src/lib/care/StockPage.svelte",
   "src/lib/care/TemplatePage.svelte",
   "src/lib/care/VeloCard.svelte",
-  "src/lib/care/VisitDialog.svelte",
   "src/lib/care/WearCosts.svelte",
   "src/lib/care/WearPhotos.svelte",
   "src/lib/clear/ComebackWindow.svelte",

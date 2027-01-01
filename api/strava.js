@@ -511,8 +511,8 @@ export function pausesOf(time, moving, min = 60, dist = null, startLocal = null)
   return { n: long.length, secs: long.reduce((a, [b]) => a + b, 0), list };
 }
 
-/** The kind of detail this server sends (the app's DETAIL_V): 4 = with 2/10 min power and the heart rate curve; 5 = with the NP from the watts stream; 6 = pauses, segments and climbs with their place, and the photos. */
-export const DETAIL_KIND = 6;
+/** The kind of detail this server sends (the app's DETAIL_V): 4 = with 2/10 min power and the heart rate curve; 5 = with the NP from the watts stream; 6 = pauses, segments and climbs with their place, and the photos; 7 = the zones (hist) count only the moving seconds. */
+export const DETAIL_KIND = 7;
 
 const SEG_MAX = 40;
 /**
@@ -589,10 +589,12 @@ export function trimStreams(streams, startLocal = null) {
   const more = { ...trimPower(time, streams?.watts?.data), np: npOf(time, streams?.watts?.data, streams?.moving?.data), cadMax: maxOf(streams?.cadence?.data), pauses: pausesOf(time, streams?.moving?.data, 60, streams?.distance?.data, startLocal), hCurve: trimHrCurve(time, hr) };
   if (!Array.isArray(time) || !Array.isArray(hr) || hr.length < 2) return { hist: null, curve: [], w20, ...more };
   const hist = {};
+  const moving = streams?.moving?.data;
   for (let i = 0; i < hr.length - 1; i++) {
     const dt = Number(time[i + 1]) - Number(time[i]);
     const b = Math.round(Number(hr[i]));
     if (!(dt > 0 && dt <= 30) || !(b > 0)) continue; // a pause: not counted
+    if (Array.isArray(moving) && moving[i] === false) continue; // a stop the device kept recording through (a ski tour's break): not counted, so the zones add up to the moving time
     hist[b] = (hist[b] ?? 0) + dt;
   }
   const n = Math.min(CURVE_POINTS, hr.length);

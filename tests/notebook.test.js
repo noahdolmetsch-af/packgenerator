@@ -1,6 +1,6 @@
 // v0.48.0 «Notizen»: kept notes, topics, tags, pinning, checklists, Markdown, the line on Today.
 import { describe, it, expect } from 'vitest';
-import { tagsOf, linkFrom, checklistFrom, newKeptNote, togglePin, noteList, filterCounts, todayNotes, notesMarkdown, noteTitle, addLink, MAX_PINNED, continueList, topicLabel } from '../src/lib/notebook.js';
+import { tagsOf, linkFrom, checklistFrom, newKeptNote, togglePin, noteList, filterCounts, todayNotes, notesMarkdown, noteTitle, addLink, MAX_PINNED, continueList, topicLabel, cleanTitle, notePreview } from '../src/lib/notebook.js';
 
 const P = 'test_data_gtp_';
 const kept = (id, extra = {}) => ({ id, kind: 'note', status: 'kept', at: '2026-10-01T08:00:00.000Z', title: `${P} ${id}`, text: '', topic: 'general', ...extra });
@@ -94,5 +94,29 @@ describe('the topic under a note (Impeccable Notizen F7)', () => {
   it('says nothing for «General», a real topic is named', () => {
     expect(topicLabel('general', tr)).toBe('');
     expect(topicLabel('bike', tr)).toBe('Topic Bike|topic');
+  });
+});
+
+describe('name and preview of a note (Impeccable Notizen, Noah «alle» 01.01.2027)', () => {
+  it('cleans the marks and #tags from the name, a line of only a tag keeps the word', () => {
+    expect(cleanTitle('-. Eins sollte sein')).toBe('Eins sollte sein');
+    expect(cleanTitle('- Regenjacke')).toBe('Regenjacke');
+    expect(cleanTitle('#velo Kette ölen')).toBe('Kette ölen');
+    expect(cleanTitle('#velo')).toBe('velo');
+    expect(cleanTitle('10. Mai Tour')).toBe('10. Mai Tour');
+    expect(noteTitle({ text: '-. Eins\nzwei' })).toBe('Eins');
+    expect(noteTitle({ title: '#mein Titel', text: 'x' })).toBe('#mein Titel');
+  });
+  it('a new note takes the cleaned first line as its title', () => {
+    const n = newKeptNote({ text: '#velo Kette ölen\nnach dem Regen' }, { id: 'n1' });
+    expect(n.title).toBe('Kette ölen');
+    expect(n.text).toBe('nach dem Regen');
+  });
+  it('the preview is the next line, else the first open point, else nothing', () => {
+    expect(notePreview({ text: 'Titelzeile\nDie zweite Zeile' })).toBe('Die zweite Zeile');
+    expect(notePreview({ title: 'Mein Titel', text: 'Erste Zeile' })).toBe('Erste Zeile');
+    expect(notePreview({ title: 'Liste', text: '', checklist: [{ text: 'Eins', done: true }, { text: 'Zwei', done: false }] })).toBe('Zwei');
+    expect(notePreview({ text: 'Nur eine Zeile' })).toBe('');
+    expect(notePreview({ title: 'T', text: 'x'.repeat(200) }).length).toBe(110);
   });
 });
