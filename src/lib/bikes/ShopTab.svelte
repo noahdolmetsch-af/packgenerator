@@ -22,6 +22,7 @@
   import { t, tn, locale } from '../i18n.svelte.js';
   import { ReceiptText, Wrench, ChevronRight, Plus, Lightbulb } from '@lucide/svelte';
   import VeloHead from './VeloHead.svelte';
+  import Shops from '../werkstatt/Shops.svelte'; // «Meine Werkstatt» (Noah «1a» 01.01.2027)
   import GearWork from '../gear/GearWork.svelte'; // Material einfacher (Noah «1-5a» 20.12.2026, Schritt 3): work on shoes and cleats, from Material
   import VeloReiter from './VeloReiter.svelte'; // «Eine Velo-Seite pro Velo»
   import OrderDialog from '../care/OrderDialog.svelte';
@@ -173,6 +174,7 @@
       </section>
       <!-- «Werkstatt-Seite» (Noah «3a» 01.01.2027): work on shoes and cleats is no work of the shop, so it stands under the visits, one closed line -->
       <GearWork fold />
+      <Shops visits={$visitsQ ?? []} />
     </div>
 
     <aside class="sside">
