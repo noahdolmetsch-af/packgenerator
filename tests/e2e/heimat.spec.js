@@ -134,6 +134,14 @@ test('every function is visible on its home page', async ({ page, context }, inf
         const part = await look();
         all = all.map((f, k) => f || part[k]);
       }
+      // the tools to add something to a note (Sketch, File, Photo …) sit behind one button «Add to the note» on a phone (Noah «alle» 01.01.2027):
+      // one tap opens them, like the folds above
+      const addFold = page.locator('dialog[open] [data-note-addfold][aria-expanded="false"]');
+      if (await addFold.count()) {
+        await addFold.first().click();
+        const part = await look();
+        all = all.map((f, k) => f || part[k]);
+      }
       return all;
     };
     let found = await lookAll();
