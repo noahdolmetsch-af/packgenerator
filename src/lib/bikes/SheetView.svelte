@@ -17,7 +17,7 @@
   import { bikesHash, withBack } from '../bikes.js';
   import { kmOn } from '../kmbook.js';
   import { PART } from '../care.js';
-  import { SHEET, sheetsOf, shownSheets, sheetData, keepValues, sheetText, bikeLine, tickPickup, pickupEntries } from '../sheets.js';
+  import { SHEET, sheetsOf, shownSheets, sheetData, keepValues, sheetText, bikeLine, tickPickup, pickupEntries, FIRST_SERVICE_KEY } from '../sheets.js';
   import { moreData, breakinText, kitText, warrantyText, theftText } from '../sheets2.js';
   import { bikePhotos } from '../photo.js';
   import { markSeen } from './seen.js';
@@ -27,6 +27,7 @@
   import VeloHead from './VeloHead.svelte';
   import VeloReiter from './VeloReiter.svelte'; // «Eine Velo-Seite pro Velo»
   import SheetFolder from './SheetFolder.svelte';
+  import SheetPick from './SheetPick.svelte';
   import ValueCard from './ValueCard.svelte';
   import { FIT_KEY, fitValue, setFit, readValue } from '../bikespecs.js';
   import { pickupChecked, againValues, lastReplacement } from '../abholwerte.js';
@@ -322,7 +323,11 @@
     const prev = { parts: stored.parts ?? null, sheets: stored.sheets ?? null };
     const prevTasks = [];
     await db.transaction('rw', db.bikes, db.maintenance, async () => {
-      await db.bikes.update(bikeId, { parts, sheets: { ...sheetsOf(stored), pickup: { ...pickup, applied: today } } });
+      // the first inspection taken into care also ticks step 4 of the Break-in plan
+      const first = pickup.ticks?.[`job:${FIRST_SERVICE_KEY}`] && (pickup.jobs ?? []).some((j) => j.key === FIRST_SERVICE_KEY);
+      const base = sheetsOf(stored);
+      const breakin = first ? { ...(base.breakin ?? {}), ticks: { ...(base.breakin?.ticks ?? {}), 's4:inspect': base.breakin?.ticks?.['s4:inspect'] ?? { date: today, km: kmNow ?? null } } } : base.breakin;
+      await db.bikes.update(bikeId, { parts, sheets: { ...base, ...(breakin ? { breakin } : {}), pickup: { ...pickup, applied: today } } });
       for (const id of taskIds) {
         const task = await db.maintenance.get(id);
         if (!task) continue;
@@ -608,6 +613,7 @@
       <button type="button" class="btn" aria-expanded={choosing} onclick={() => (choosing = !choosing)}>{t('Choose sheets')}</button>
     </VeloHead>
     <VeloReiter view="mappe" bikeId={bikeId} />
+    {#if choosing}<div class="noprint"><SheetPick {bike} ctx={{ today, visits: $visitsQ ?? [] }} id="sheetview-pick" /></div>{/if}
     {#if said}<p class="said noprint" role="status">{said}</p>{/if}
     <div class="svcols">
       <div class="svmain">
@@ -1081,7 +1087,11 @@
   @media print {
     :global(.bikes > .head),
     .noprint,
-    .notice {
+    .notice,
+    /* Mappe-Test 01.01.2027 R6: the tabs of the area, the help line and the stars never print with a sheet */
+    :global(main:has(.sheetview) .ptwrap),
+    :global(main:has(.sheetview) .si-row),
+    :global(body:has(.sheetview) [data-pinmarks]) {
       display: none !important;
     }
     .svcols {

@@ -13,6 +13,7 @@
   import { sortBikes } from '../bikes.js';
   import { localDay } from '../localday.js';
   import { withVisits } from '../workshop.js';
+  import { isRetired } from '../bikeretire.js';
   import { yearsWith, bikeYear, allYear } from '../veloyear.js';
   import GriffHead from './GriffHead.svelte';
   import './griff.css';
@@ -23,9 +24,12 @@
     const [bikes, visits, entries] = await Promise.all([db.bikes.toArray(), db.visits.toArray(), db.kmBook.toArray()]);
     return { bikes, visits, entries };
   });
-  const bikes = $derived(sortBikes(($dataQ?.bikes ?? []).filter((b) => !b.archived)));
+  // A retired bike stays in the year it rode in (Noah «F6 a» 01.01.2027): its km and costs are part of that year, shown as «out of service»
+  const allBikes = $derived(sortBikes($dataQ?.bikes ?? []));
+  const bikes = $derived(allBikes.filter((b) => !isRetired(b)));
+  const retiredIds = $derived(new Set(allBikes.filter(isRetired).map((b) => b.id)));
   const bike = $derived(bikes.find((b) => b.id === bikeId) ?? bikes[0] ?? null);
-  const views = $derived(bikes.map((b) => withVisits(b, $dataQ?.visits ?? [])));
+  const views = $derived(allBikes.map((b) => withVisits(b, $dataQ?.visits ?? [])));
   const years = $derived.by(() => {
     const ys = yearsWith(views, $dataQ?.entries ?? [], $dataQ?.visits ?? []);
     return ys.includes(today.slice(0, 4)) ? ys : [today.slice(0, 4), ...ys];
@@ -41,7 +45,9 @@
   const list = $derived(views.map((v) => ({ id: v.id, name: v.name, year: bikeYear(v, { entries: $dataQ?.entries ?? [], visits: $dataQ?.visits ?? [], year }) })));
   const sum = $derived(allYear(list));
   // the chosen bike first, then the others with km in that year
-  const shown = $derived([...list].sort((a, b) => (a.id === bike?.id ? -1 : b.id === bike?.id ? 1 : b.year.km - a.year.km)).filter((x) => x.id === bike?.id || x.year.km > 0 || x.year.changed.length || x.year.visits));
+  const shown = $derived([...list].sort((a, b) => (a.id === bike?.id ? -1 : b.id === bike?.id ? 1 : b.year.km - a.year.km)).filter((x) => (x.id === bike?.id || x.year.km > 0 || x.year.changed.length || x.year.visits) && (!retiredIds.has(x.id) || x.year.km > 0 || x.year.changed.length || x.year.visits || x.year.chf)));
+  const retiredKm = $derived(Math.round(list.filter((x) => retiredIds.has(x.id)).reduce((n, x) => n + x.year.km, 0) * 10) / 10);
+  const retiredNames = $derived(list.filter((x) => retiredIds.has(x.id) && x.year.km > 0).map((x) => x.name).join(', '));
   const chf = (n) => chfText(n); // one way to write an amount (money.js): «CHF 2'969» or «CHF 2'968.50», never «CHF 2'968.5»
 </script>
 
@@ -53,17 +59,18 @@
     <div class="chips" role="tablist" aria-label={t('Choose a year')}>
       {#each years as y (y)}<button type="button" class="chip" role="tab" aria-selected={y === year} onclick={() => (chosen = y)} data-year-pick={y}>{y}</button>{/each}
     </div>
-    {#if bikes.length > 1}
+    {#if list.length > 1}
       <section class="gcard" aria-labelledby="yr-all" data-year-all>
         <h2 id="yr-all"><CalendarRange size={20} aria-hidden="true" />{t('All bikes in {year}', { year })}</h2>
         <p class="num">{t('{km} km', { km: num(sum.km) })} · {tn(sum.rides, '{n} ride', '{n} rides')} · {tn(sum.changed, '{n} part changed', '{n} parts changed')} · {chf(sum.chf)}</p>
         {#if sum.top}<p class="quiet">{t('Most km: {bike}', { bike: sum.top })}</p>{/if}
+        {#if retiredKm > 0}<p class="quiet" data-year-retired>{t('of it {km} km on {bike} (out of service)', { km: num(retiredKm), bike: retiredNames })}</p>{/if}
       </section>
     {/if}
     {#each shown as x (x.id)}
       {@const y = x.year}
       <section class="gcard" aria-labelledby="yr-{x.id}" data-year-bike={x.id}>
-        <h2 id="yr-{x.id}">{x.name}</h2>
+        <h2 id="yr-{x.id}">{x.name}{#if retiredIds.has(x.id)}{' '}<small class="quiet">{t('out of service')}</small>{/if}</h2>
         <dl class="facts">
           <div><dt>{t('km')}</dt><dd class="num" data-year-km>{num(y.km)}</dd></div>
           <div><dt>{t('Rides')}</dt><dd class="num">{num(y.rides)}</dd></div>
