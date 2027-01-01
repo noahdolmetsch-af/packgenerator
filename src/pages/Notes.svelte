@@ -27,7 +27,7 @@
   import { savedView, saveView } from '../lib/listtable.js';
   import { TOPICS } from '../lib/notebook.js';
   import { phone, cols } from '../lib/media.svelte.js';
-  import { guessTopic, noteTopic, topicText, FILTERS, noteList, filterCounts, newKeptNote, noteTitle, progress, notesMarkdown, linkFrom, tagsOf, MAX_PINNED, noteStats, continueList, checklistFrom } from '../lib/notebook.js';
+  import { guessTopic, noteTopic, topicText, FILTERS, noteList, filterCounts, newKeptNote, noteTitle, progress, notesMarkdown, linkFrom, tagsOf, MAX_PINNED, noteStats, continueList, topicLabel, checklistFrom } from '../lib/notebook.js';
   import { sortBikes } from '../lib/bikes.js';
   import { shrinkImage } from '../lib/photo.js';
   import { localDay } from '../lib/localday.js';
@@ -251,6 +251,8 @@
   }
   // Impeccable Notizen F1: Enter in a «- » line starts the next point; on an empty «- » the list ends
   async function onCapKey(e) {
+    // Impeccable Notizen F8: Ctrl/Cmd+Enter saves, like the button
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) return (e.preventDefault(), save());
     if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     const el = e.currentTarget;
     const r = continueList(text, el.selectionStart, el.selectionEnd);
@@ -293,7 +295,7 @@
     linkUrl = '';
     checkMode = false;
     dictated = false;
-    saved = t('Saved under {topic}.', { topic: topicText(noteTopic(n), t) });
+    saved = noteTopic(n) === 'general' ? t('Saved.') : t('Saved under {topic}.', { topic: topicText(noteTopic(n), t) });
     setTimeout(() => (saved = ''), 4000);
   }
 
@@ -364,7 +366,7 @@
         <p class="tpls" data-templates><span class="hint">{t('Start from')}</span>{#each tpls as x (x.key)}<button type="button" class="fchip" onclick={() => useTpl(x)}><ClipboardList size={16} aria-hidden="true" />{tplName(x, t)}</button>{/each}{#each forms as x (x.key)}<button type="button" class="fchip" onclick={() => (fillForm = x)} data-form-chip={x.key}><ClipboardList size={16} aria-hidden="true" />{formName(x, t)}</button>{/each}<button type="button" class="fchip more" onclick={() => (galleryOpen = true)} data-form-choose><SlidersHorizontal size={16} aria-hidden="true" />{t('Choose templates')}</button></p>
       {/if}
     {/if}
-    <p class="tools hintrow"><span class="hint">{checkMode ? t('Every line that starts with «- » becomes a point.') : text.trim() ? t('Topic: {topic}', { topic: topicText(topicNow ?? '', t) }) : t('The topic follows the text')}</span></p>
+    <p class="tools hintrow"><span class="hint">{checkMode ? t('Every line that starts with «- » becomes a point.') : text.trim() && topicNow !== 'general' ? t('Topic: {topic}', { topic: topicText(topicNow ?? '', t) }) : t('The topic follows the text')}</span></p>
   </form>
 
   <!-- Impeccable Notizen F3 (Noah «1-5a» 01.01.2027): in one column (phone, narrow window) the search stands right under the writing field,
@@ -388,7 +390,7 @@
         <span class="ich-ib"><Kind size={18} aria-hidden="true" /></span>
         <span class="ich-m">
           <b>{noteTitle(n) || t('Note')}</b>
-          <small>{[dayShort(n.editedAt ?? n.at), p.total ? `${t('Checklist')} · ${t('{done} of {total} done', p)}` : n.link?.url ? t('Link') : n.photo ? t('Photo') : '', `${t('Topic')} ${topicText(noteTopic(n), t)}`, n.bikeId && names[n.bikeId] ? names[n.bikeId] : '', ...tagsOf(n.text).map((tg) => `#${tg}`)].filter(Boolean).join(' · ')}</small>
+          <small>{[dayShort(n.editedAt ?? n.at), p.total ? `${t('Checklist')} · ${t('{done} of {total} done', p)}` : n.link?.url ? t('Link') : n.photo ? t('Photo') : '', topicLabel(noteTopic(n), t), n.bikeId && names[n.bikeId] ? names[n.bikeId] : '', ...tagsOf(n.text).map((tg) => `#${tg}`)].filter(Boolean).join(' · ')}</small>
         </span>
         <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
       </button>
@@ -492,7 +494,7 @@
         <section class="ich-sec" aria-labelledby="nstat-h" data-note-stats>
           <div class="ich-h"><div><h2 id="nstat-h"><ChartColumn size={16} aria-hidden="true" /> {t('At a glance|notes')}</h2><p class="ich-hs">{t('A tap on a #tag searches for it')}</p></div></div>
           <div class="card ich-body nst">
-            <p>{tn(stats.month, '{n} note this month', '{n} notes this month')} · {tn(stats.total, '{n} in total', '{n} in total')}</p>
+            <p>{stats.month ? `${tn(stats.month, '{n} note this month', '{n} notes this month')} · ` : ''}{tn(stats.total, '{n} in total', '{n} in total')}</p>
             {#if stats.openLists}<p>{t('{points} open points in {lists} checklists', { points: stats.openPoints, lists: stats.openLists })}{#if stats.oldestOpen}{' '}· <button type="button" class="btn btn-link" onclick={() => (open = stats.oldestOpen.id)}>{t('oldest: {name}', { name: stats.oldestOpen.title || t('Note') })}</button>{/if}</p>{/if}
             {#if stats.linked}<p>{tn(stats.linked, '{n} note linked with others', '{n} notes linked with others')}</p>{/if}
             {#if stats.topTags.length}
@@ -505,7 +507,7 @@
       <section class="ich-sec" aria-labelledby="nmore-h">
         <div class="ich-h"><div><h2 id="nmore-h">{t('More')}</h2></div></div>
         <ul class="card ich-list">
-          <li><a class="ich-row" href="#/inbox"><span class="ich-ib"><Inbox size={20} aria-hidden="true" /></span><span class="ich-m"><b>{t('Inbox')}</b><small>{tn(inboxN, '{n} to file', '{n} to file')}</small></span><ChevronRight class="ich-chev" size={20} aria-hidden="true" /></a></li>
+          {#if inboxN}<li><a class="ich-row" href="#/inbox"><span class="ich-ib"><Inbox size={20} aria-hidden="true" /></span><span class="ich-m"><b>{t('Inbox')}</b><small>{tn(inboxN, '{n} to file', '{n} to file')}</small></span><ChevronRight class="ich-chev" size={20} aria-hidden="true" /></a></li>{/if}
           <li><a class="ich-row" href="#/notes/zusammenhang" data-notes-context><span class="ich-ib"><Network size={18} aria-hidden="true" /></span><span class="ich-m"><b>{t('Notes in context')}</b><small>{t('Links with a meaning, reminders after an event, memory cards')}</small></span><ChevronRight class="ich-chev" size={20} aria-hidden="true" /></a></li>
           <li>
             <label class="ich-row keepin" data-keep-import>
