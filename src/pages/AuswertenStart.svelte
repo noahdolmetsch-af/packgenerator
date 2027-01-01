@@ -23,7 +23,6 @@
   import { rangeOf, labelOf } from '../lib/flow/zeitraum.js';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
-  import PageTiles from '../lib/sk/PageTiles.svelte';
   import { localDay } from '../lib/localday.js';
   import { t, tn, lang, locale } from '../lib/i18n.svelte.js';
   import { cols } from '../lib/media.svelte.js';
@@ -109,7 +108,6 @@
   </div>
   <TipLine page="aktiv" name={t('Analysis|place')} />
   <PageMore page="aktiv" name={t('Analysis|place')} />
-  <PageTiles page="flow" />
 </div>
 
 <style>

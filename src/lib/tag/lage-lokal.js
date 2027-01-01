@@ -47,6 +47,8 @@ export function addOk(day) {
   return addPasst(day, 'ok');
 }
 export const clearPasst = () => write(PASST_KEY, '[]');
+/** Puts a list back as it was (the Undo of a note). */
+export const setPasst = (list) => write(PASST_KEY, JSON.stringify((Array.isArray(list) ? list : []).slice(-KEEP)));
 
 let memo = { day: null, p: null };
 /** The level of the day before the slider (readiness), once per day. */

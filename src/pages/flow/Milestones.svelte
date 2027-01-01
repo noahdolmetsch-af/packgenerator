@@ -188,6 +188,9 @@
   </header>
 
   {#if data}
+    <!-- the next star stands first, the filter after it (Content first; Impeccable Auswerten 01.01.2027, Feinschliff) -->
+    {#if hero}<HeroNext {hero} label={label(hero.r)} title={titleOf} />{/if}
+
     <div class="tools">
       <nav class="chips" aria-label={t('Filter by activity')}>
         <a class="chip" href="#/flow/milestones" aria-current={filter === 'all' ? 'page' : undefined}>{t('All')}</a>
@@ -202,8 +205,6 @@
         {/if}
       </nav>
     </div>
-
-    {#if hero}<HeroNext {hero} label={label(hero.r)} title={titleOf} />{/if}
 
     <!-- «Belohnung nach oben» (Noah 21.11.2026 «5a»): the reward sits right under the next star, not at the side -->
     <Sec id="reward-h" title={t('Reward')}>

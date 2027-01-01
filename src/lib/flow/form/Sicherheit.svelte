@@ -5,8 +5,9 @@
    */
   import { t } from '../../i18n.svelte.js';
 
-  let { level = 'few' } = $props();
-  const NAME = { sure: 'Sure', trend: 'Tendency', few: 'Too little data' };
+  // data: the proof line of a finding says how much stands behind it («Lots of data», «Little data»), not how sure the statement is (Impeccable Auswerten 01.01.2027, Frage 4a)
+  let { level = 'few', data = false } = $props();
+  const NAME = $derived(data ? { sure: 'Lots of data', trend: 'Little data', few: 'Too little data' } : { sure: 'Sure', trend: 'Tendency', few: 'Too little data' });
 </script>
 
 <span class="sg {level}" data-sure={level}><i aria-hidden="true"></i>{t(NAME[level] ?? NAME.few)}</span>
