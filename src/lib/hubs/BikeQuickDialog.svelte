@@ -1,6 +1,7 @@
 <script>
   import { backClose } from '../ui/backclose.js'; // Regeln der App (14.10.2026): back closes this window first
   import { chosenBike, chooseBike } from '../lastchoice.js';
+  import { isRetired } from '../bikeretire.js';
   /**
    * v0.25.1 (Noah 2b, 3a): the small dialogs behind the Bikes tile on Today.
    * - 'problem': what is wrong with a bike (+ photo) → an open repair in Bike care, written exactly as
@@ -36,7 +37,9 @@
   import '../ui/daumen.css'; // FE1: Save stays at the bottom edge of the window on a phone
   import { weiter } from '../daumen.js'; // FE16: «Weiter» to the next field, the number keyboard
 
-  let { kind, bikes = [], bikeId = null, tripId = null, cameraFirst = false, onclose, onsaved } = $props();
+  let { kind, bikes: allBikes = [], bikeId = null, tripId = null, cameraFirst = false, onclose, onsaved } = $props();
+  // «Werkstatt-Seite» (Noah «1a» 01.01.2027): a retired bike is not offered for a new visit, problem or idea
+  const bikes = $derived(allBikes.filter((b) => !isRetired(b)));
 
   let dialog;
   // svelte-ignore state_referenced_locally
@@ -364,7 +367,7 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); /* the date «Fr., 1. Jan. 2027» needs 176 px: on a phone the two fields stand one under the other */
     gap: 0 12px;
   }
   .grid .inp {
