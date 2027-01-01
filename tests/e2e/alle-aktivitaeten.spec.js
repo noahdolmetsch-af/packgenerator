@@ -107,7 +107,10 @@ test('Alle Aktivitaeten: die alte Adresse der Liste fuehrt hierher', async ({ pa
 test('Alle Aktivitaeten: die Suche findet auch Ruhiges, ohne den Chip', async ({ page, context }) => {
   const errors = await open(page, context);
   const rows = page.locator('[data-section="activities"] a[data-activity]');
+  // the list is drawn a moment after the page (the count of an empty list made «total» 0 and the last line wait for 0 rows)
+  await expect(rows.first()).toBeVisible();
   const total = await rows.count();
+  expect(total).toBeGreaterThanOrEqual(8);
   await expect(page.locator('[data-chip-ruhe]')).toHaveAttribute('aria-pressed', 'false');
   await page.locator('[data-find]').fill('ruhig');
   await expect(rows).toHaveCount(1);
