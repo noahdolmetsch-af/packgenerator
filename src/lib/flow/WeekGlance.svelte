@@ -43,7 +43,7 @@
 
 <a class="card wg" href="#/flow/week" data-week-glance onclick={openDay}>
   <span class="top">
-    <span class="wgl">{share == null ? '' : share.of || share.extra ? t('This week: {share} (Mon to Sun)', { share: shareLine(share) }) : t('No units ticked or planned this week')}</span>
+    <span class="wgl">{share == null ? '' : share.of || share.extra ? t('{share} (Mon to Sun)', { share: shareLine(share) }) : t('No units ticked or planned this week')}</span>
     <span class="go">{t('Plan the week')}<ChevronRight size={16} aria-hidden="true" /></span>
   </span>
   <ol class="days">
@@ -54,8 +54,8 @@
         <b>{wd(d.day)}</b>
         {#if dn.length}
           <span class="ticks" aria-hidden="true"><Check size={14} strokeWidth={2.5} /></span>
-          <!-- Impeccable Aktiv (Noah «1-5a» 29.12.2026, F2): «Freunde + 1», not «✓ 2 Freunde» (that read as two times Freunde) -->
-          <small class="nm">{dn.length > 1 ? t('{name} + {n}', { name: name(dn[0].actId), n: dn.length - 1 }) : name(dn[0].actId)}</small>
+          <!-- Impeccable Aktiv (Noah «1-5a» 29.12.2026, F2): not «✓ 2 Freunde» (that read as two times Freunde); «Freunde + 1» read as one more friend, so «Freunde and 1 more» (Noah «2a» 01.01.2027) -->
+          <small class="nm">{dn.length > 1 ? t('{name} and {n} more', { name: name(dn[0].actId), n: dn.length - 1 }) : name(dn[0].actId)}</small>
         {:else if ah.length}
           <span class="fix" aria-hidden="true"><Clock size={14} /></span>
           <small class="nm">{ah[0].time ?? name(ah[0].actId)}</small>
