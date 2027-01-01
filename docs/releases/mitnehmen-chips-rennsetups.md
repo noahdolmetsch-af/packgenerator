@@ -1,6 +1,6 @@
 # Reparatur: Test «Mitnehmen» kennt die zwei neuen Chips unter Vorlagen
 
-PR (nach dem Öffnen eintragen) · 01.01.2027 · Auftrag: Koordinator, Reparatur mit Vorrang (main rot bei `tests/e2e/mitnehmen.spec.js`, Handy)
+PR 2887 · 01.01.2027 · Auftrag: Koordinator, Reparatur mit Vorrang (main rot bei `tests/e2e/mitnehmen.spec.js`, Handy)
 
 ## Was ist neu
 - Nichts in der App. Der Test `tests/e2e/mitnehmen.spec.js` erwartet unter Vorlagen jetzt sechs Chips in der Reihenfolge der App: Vorlagen, Rennsetups, Bausteine, Bestes Material, Automatik, Taschen. Vorher standen dort vier; die zwei neuen kamen mit «Rennsetups und Bestes Material unter Vorlagen».
