@@ -1,6 +1,6 @@
 // v0.48.0 «Notizen»: kept notes, topics, tags, pinning, checklists, Markdown, the line on Today.
 import { describe, it, expect } from 'vitest';
-import { tagsOf, linkFrom, checklistFrom, newKeptNote, togglePin, noteList, filterCounts, todayNotes, notesMarkdown, noteTitle, addLink, MAX_PINNED } from '../src/lib/notebook.js';
+import { tagsOf, linkFrom, checklistFrom, newKeptNote, togglePin, noteList, filterCounts, todayNotes, notesMarkdown, noteTitle, addLink, MAX_PINNED, continueList } from '../src/lib/notebook.js';
 
 const P = 'test_data_gtp_';
 const kept = (id, extra = {}) => ({ id, kind: 'note', status: 'kept', at: '2026-10-01T08:00:00.000Z', title: `${P} ${id}`, text: '', topic: 'general', ...extra });
@@ -61,5 +61,30 @@ describe('pinning, lists and Today', () => {
     const n = addLink(kept('e'), { kind: 'wish', ref: 'LX01', label: 'Wishlist' }, 'now');
     expect(n.links).toEqual([{ kind: 'wish', ref: 'LX01', label: 'Wishlist' }]);
     expect(noteTitle({ text: 'first\nsecond' })).toBe('first');
+  });
+});
+
+describe('checklist in the capture field (Impeccable Notizen F1, Noah «1-5a» 01.01.2027)', () => {
+  it('Enter on a «- » line starts the next point, on an empty «- » the list ends', () => {
+    const t1 = '- Regenjacke';
+    expect(continueList(t1, t1.length)).toEqual({ text: '- Regenjacke\n- ', caret: 15 });
+    expect(continueList('- [ ] Gas', 9)).toEqual({ text: '- [ ] Gas\n- [ ] ', caret: 16 });
+    // in the middle of the text: the rest of the line moves to the new point
+    expect(continueList('- Akku laden', 6)).toEqual({ text: '- Akku\n-  laden', caret: 9 });
+    // an empty point ends the list: the dash goes, the line stays empty
+    expect(continueList('- Regenjacke\n- ', 15)).toEqual({ text: '- Regenjacke\n', caret: 13 });
+    // other lines, a range of selected text and the start of a line: Enter does its normal work
+    expect(continueList('Regenjacke', 10)).toBeNull();
+    expect(continueList('- Regenjacke', 3, 8)).toBeNull();
+    expect(continueList('- Regenjacke', 0)).toBeNull();
+    expect(continueList('Kopf\n- a\nSchluss', 17)).toBeNull();
+  });
+  it('an empty «- » left by the checklist button is no text and no point', () => {
+    expect(checklistFrom('Regenjacke\n- ')).toEqual({ items: [], text: 'Regenjacke' });
+    expect(checklistFrom('- ')).toEqual({ items: [], text: '' });
+    expect(checklistFrom('Packliste\n- Regenjacke\n- \n- Akku')).toEqual({ items: [{ text: 'Regenjacke', done: false }, { text: 'Akku', done: false }], text: 'Packliste' });
+    const n = newKeptNote({ text: 'Regenjacke\nAkku laden\n- ' }, { id: 'n1' });
+    expect(n.text).toBe('Akku laden');
+    expect(n.checklist).toBeUndefined();
   });
 });
