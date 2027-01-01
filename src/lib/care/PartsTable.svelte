@@ -74,15 +74,39 @@
   // What is due or soon always shows; the rest fills up in the order of the list.
   let allRows = $state(false);
   const order = $derived(sort === 'area' ? groups.main.flatMap((g) => g.parts.map((p) => byKey[p.key])) : flat);
-  const shortList = $derived(phone.matches && !q1 && !allRows && order.length > PHONE_ROWS);
+
+  // Impeccable Velopflege 01.01.2027 (Noah «4a»): parts that show exactly the same (same work, same day, same km) and are
+  // nothing to act on stand as ONE row «24 parts alike»; a tap shows them all. What is due, soon, without start point or
+  // different stays a row of its own.
+  const PACK_MIN = 4;
+  const BADGED = ['soon', 'due', 'overdue', 'work'];
+  const sigOf = (r) => {
+    if (BADGED.includes(r.st.state)) return '';
+    if (q1) return r.start ? `q|${r.start.date}|${r.start.km}|${r.onPart}` : '';
+    return r.last ? `l|${workWords(r.part.key, r.last.main)}|${r.last.main.date}|${r.since ?? r.days}` : '';
+  };
+  const packed = $derived.by(() => {
+    const by = new Map();
+    for (const r of order) {
+      const sig = sigOf(r);
+      if (sig) by.set(sig, [...(by.get(sig) ?? []), r]);
+    }
+    const rowsP = [...by.values()].filter((l) => l.length >= PACK_MIN).sort((a, b) => b.length - a.length)[0] ?? [];
+    return rowsP;
+  });
+  const packedKeys = $derived(new Set(packed.map((r) => r.part.key)));
+  let packOpen = $state(false);
+  const lean = $derived(order.filter((r) => !packedKeys.has(r.part.key)));
+  const shortList = $derived(phone.matches && !q1 && !allRows && lean.length > PHONE_ROWS);
   const shownKeys = $derived.by(() => {
     if (!shortList) return null;
-    const keys = new Set(order.filter((r) => isDueState(r.st.state) || r.st.state === 'soon').map((r) => r.part.key));
-    for (const r of order) if (keys.size < PHONE_ROWS) keys.add(r.part.key);
+    const keys = new Set(lean.filter((r) => isDueState(r.st.state) || r.st.state === 'soon').map((r) => r.part.key));
+    for (const r of lean) if (keys.size < PHONE_ROWS) keys.add(r.part.key);
     return keys;
   });
-  const hiddenN = $derived(shownKeys ? order.length - shownKeys.size : 0);
-  const showRow = (key) => !shownKeys || shownKeys.has(key);
+  const hiddenN = $derived(shownKeys ? lean.length - shownKeys.size : 0);
+  const showRow = (key) => !packedKeys.has(key) && (!shownKeys || shownKeys.has(key));
+  const packHead = $derived(packed[0] ?? null);
   let moreOpen = $state(false);
   const moreCount = $derived(groups.more.reduce((s, g) => s + g.parts.length, 0));
 
@@ -149,6 +173,23 @@
     {/each}
   {:else}
     <ul class="plist">{#each flat.filter((r) => showRow(r.part.key)) as r (r.part.key)}{@render row(r)}{/each}</ul>
+  {/if}
+  {#if packed.length}
+    {@const h = packHead}
+    <button type="button" class="prow packrow" aria-expanded={packOpen} onclick={() => (packOpen = !packOpen)} data-parts-pack>
+      <span class="pn"><span class="nm">{t('{n} parts, all alike', { n: packed.length })}</span><small>{packed.slice(0, 3).map((r) => partName(r.part)).join(', ')}{packed.length > 3 ? ' …' : ''}</small></span>
+      {#if q1}
+        <span class="lw sp"><span class="spd num">{t('{date} · at {km} km', { date: dateOf(h.start.date), km: num(h.start.km) })}</span></span>
+        <span class="sn num">{num(h.onPart)} km</span>
+      {:else}
+        <span class="lw"><span>{workWords(h.part.key, h.last.main)} {dateOf(h.last.main.date)}</span></span>
+        <span class="sn num">{sinceText(h)}</span>
+      {/if}
+      <span class="wb"></span>
+      <span class="nx">{packOpen ? t('Close') : t('Show all')}</span>
+      {#if packOpen}<ChevronDown size={20} aria-hidden="true" />{:else}<ChevronRight class="chev" size={20} aria-hidden="true" />{/if}
+    </button>
+    {#if packOpen}<ul class="plist">{#each packed as r (r.part.key)}{@render row(r)}{/each}</ul>{/if}
   {/if}
   {#if hiddenN > 0}
     <button type="button" class="morebtn" onclick={() => (allRows = true)} data-parts-more><ChevronDown size={20} aria-hidden="true" /><span>{t('Show {n} more|list', { n: hiddenN })}</span></button>
@@ -238,6 +279,10 @@
     color: var(--ink);
     text-align: left;
     cursor: pointer;
+  }
+  .packrow {
+    border-top: 1px solid var(--line);
+    background: var(--paper-2);
   }
   .prow:hover {
     background: var(--paper-2);

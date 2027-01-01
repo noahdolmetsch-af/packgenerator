@@ -66,7 +66,7 @@ export default {
   'Opens claude.ai with your own subscription. The answer comes there.': 'Öffnet claude.ai mit deinem eigenen Abo. Die Antwort kommt dort.',
   'This is my packing list for «{trip}» ({days} days). What is missing, what is too much?': 'Das ist meine Packliste für «{trip}» ({days} Tage). Was fehlt, was ist zu viel?',
   'This is the care state of my bike «{bike}». What should I do next, and what can wait?': 'Das ist der Pflegestand meines Velos «{bike}». Was soll ich als Nächstes machen, und was kann warten?',
-  'last at {km} km': 'zuletzt bei {km} km',
+  'last at {km} km': 'zuletzt bei {km} km',
   'These are my notes from the trip «{trip}». Help me with a short look back and learnings for next time.': 'Das sind meine Notizen von der Tour «{trip}». Hilf mir mit einem kurzen Rückblick und Erkenntnissen fürs nächste Mal.',
   // my AI projects
   'My AI projects': 'Meine KI-Projekte',

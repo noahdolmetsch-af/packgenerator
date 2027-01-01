@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import { makeEntry, rematchOpen } from '../src/lib/kmbook.js';
 import { createDb } from '../src/lib/db.js';
-import { autoAssign, undoAutoAssign, autoText, checkRide, PREFS_KEY } from '../src/lib/strava/client.svelte.js';
+import { autoAssign, autoAssignAtStart, undoAutoAssign, autoText, checkRide, PREFS_KEY } from '../src/lib/strava/client.svelte.js';
 import { RULES_KEY } from '../src/lib/kmbookdb.js';
 
 // Gesamttest 20.10.2026 B1 (Noah «1a»): rides waiting with a Strava bike the app did not know at
@@ -167,5 +167,29 @@ describe('autoAssign: one batch, Undo, idempotent', () => {
     const e = await db.kmBook.get(old.id);
     expect([e.state, e.bikeId, e.reason]).toEqual(['removed', GRAVEL, { code: 'start', bike: GRAVEL }]);
     expect((await db.bikes.get(GRAVEL)).km ?? 500).toBe(500);
+  });
+});
+
+describe('autoAssignAtStart: the same assignment when the app opens (Noah «3a» 01.01.2027)', () => {
+  it('assigns what fits, offers the line with Undo, and is quiet when nothing fits', async () => {
+    const db = createDb(`rm-start-${Math.random()}`);
+    await db.bikes.bulkPut(BIKES.map((b) => ({ ...b, km: null })));
+    await db.settings.put({ key: RULES_KEY, value: [] });
+    const a = open({ km: 10 });
+    await db.kmBook.bulkPut([a]);
+    const offers = [];
+    const r = await autoAssignAtStart({ db, offer: (text, undo) => offers.push({ text, undo }) });
+    expect(r.n).toBe(1);
+    expect(offers).toHaveLength(1);
+    expect(offers[0].text).toContain('assigned automatically');
+    expect((await db.kmBook.get(a.id)).state).toBe('counted');
+    await offers[0].undo();
+    expect((await db.kmBook.get(a.id)).state).toBe('open');
+    const quiet = [];
+    expect((await autoAssignAtStart({ db, offer: (t1) => quiet.push(t1) })).n).toBe(0);
+    expect(quiet).toEqual([]);
+  });
+  it('never throws: a broken database gives null', async () => {
+    expect(await autoAssignAtStart({ db: { settings: null } })).toBeNull();
   });
 });

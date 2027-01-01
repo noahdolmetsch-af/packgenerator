@@ -23,6 +23,7 @@
   import InspectCard from './InspectCard.svelte';
   import InspectRun from './InspectRun.svelte';
   import EditList from './EditList.svelte';
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import ShowMore from '../ui/ShowMore.svelte';
   import { phone } from '../media.svelte.js';
   import { PHONE_ROWS, capKeep } from '../touren/kurz.js';
@@ -178,7 +179,11 @@
       </label>
     </section>
 
-    <EditList />
+    <!-- Impeccable Velopflege 01.01.2027 (Noah «5a»): the checklist editor is a set-up task of about 3 000 px; it stays closed until you want it -->
+    <details class="efold" data-inspect-edit-fold>
+      <KlappZeile>{t('Edit checklist')}</KlappZeile>
+      <EditList />
+    </details>
   </div>
 {/if}
 
@@ -191,6 +196,18 @@
     flex-wrap: wrap;
     gap: 8px;
     margin: 0 0 6px;
+  }
+  .efold {
+    margin: 0 0 14px;
+  }
+  .efold > summary {
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .efold[open] > summary {
+    margin-bottom: 8px;
   }
   .box {
     margin: 0 0 14px;

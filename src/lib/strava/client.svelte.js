@@ -488,6 +488,22 @@ export function autoAssign(db = appDb) {
   return matching;
 }
 
+/**
+ * Once when the app opens (Impeccable Velopflege 01.01.2027, Noah «3a»): what the app can assign without asking (a Strava bike
+ * with the same name, a rule, a ride from before the start values) no longer waits until «To check» is opened, so the chain
+ * forecast and «N rides wait» are right from the first look. `offer(text, undo)` shows the line with «Undo».
+ * Quiet when nothing fits; never throws.
+ */
+export async function autoAssignAtStart({ db = appDb, offer = null } = {}) {
+  try {
+    const r = await autoAssign(db);
+    if (r?.n && offer) offer(autoText(r), () => undoAutoAssign(db, r.put, r.bikes));
+    return r;
+  } catch {
+    return null;
+  }
+}
+
 /** The line after autoAssign: how many count now, how many were already in (start value or twin). */
 export function autoText(r) {
   const parts = [];

@@ -120,7 +120,7 @@
     </ul>
     {#each again as a (a.topic)}<p class="again" role="note"><b>{t('{n}× in 30 days.', { n: a.count })}</b> {t(a.text)}</p>{/each}
     <p class="small">{t('They are open repairs in Bike care now. The app sorted them; one tap changes it.')}</p>
-    <div class="foot">
+    <div class="foot vd-foot">
       <button type="button" class="btn hi" onclick={ondone}>{t('Done')}</button>
       <button type="button" class="btn" onclick={() => (saved = null)}>{t('One more')}</button>
       <a class="link" href="#/bikes?tab=care" onclick={ondone}>{t('Open Bike care')}</a>
@@ -179,7 +179,7 @@
 
     {#if msg}<p class="err" role="alert">{msg}</p>{/if}
     <p class="small" id="pf-need">{t('Each problem becomes its own open repair in Bike care.')}</p>
-    <div class="foot end">
+    <div class="foot end vd-foot">
       <button type="button" class="btn" onclick={ondone}>{t('Cancel')}</button>
       <button type="submit" class="btn hi" disabled={busy || !bike}>
         {lines.length > 1 ? t('Save {n} problems', { n: lines.length }) : t('Save problem')}

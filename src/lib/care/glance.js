@@ -8,6 +8,7 @@ import { wearRows } from '../wear.js';
 import { serviceState } from '../bikeservice.js';
 import { visitTotal, visitsOf } from '../workshop.js';
 import { yearSummary } from './last.js';
+import { yearToShow } from './jahr.js';
 import { partName } from '../care.js';
 import { localDay } from '../localday.js';
 
@@ -106,4 +107,11 @@ export function costGlance(bike, visits = [], year = localDay().slice(0, 4)) {
     .sort((a, b) => b.chf - a.chf)
     .slice(0, 2);
   return { year, total: round(y.chf + parts), work: y.chf, parts, top, unknown: y.unknown };
+}
+
+/** The costs block of the bike page: the new year, and in January while it is still empty the year before (jahr.js). */
+export function costGlanceNow(bike, visits = [], today = localDay()) {
+  const cur = costGlance(bike, visits, today.slice(0, 4));
+  const empty = !cur.total && !cur.unknown;
+  return empty ? costGlance(bike, visits, yearToShow(today, true)) : cur;
 }

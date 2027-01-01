@@ -7,7 +7,7 @@
  * The year sum adds up the same prices as «Costs» in «Auf einen Blick» (glance.js costGlance), so both agree.
  * Pure functions, tested in tests/verlauf.test.js.
  */
-import { partName, taskBike } from '../care.js';
+import { partName, taskBike, PART } from '../care.js';
 import { visitsOf, visitTotal } from '../workshop.js';
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -94,6 +94,7 @@ export function verlaufRows(bike, visits = [], inspections = [], tasks = []) {
       action: h.action,
       worn: h.action === 'check' && h.result === 'needed',
       product: h.product || '',
+      waxed: p.key === 'chain' && /wax/i.test(p.service ?? PART[p.key]?.service ?? ''), // the part says «wax the chain»: the row says so too (Impeccable Velopflege 01.01.2027)
       by: h.by ?? null,
       chf: typeof h.chf === 'number' && h.chf > 0 ? h.chf : null,
     }),
