@@ -1,6 +1,6 @@
 # Rennsetups: einfügen, vergleichen, dein Rennen
 
-PR (nach dem Öffnen eintragen) · 01.01.2027 · Auftrag: Noah «1a 2a 3a 4a» (Thread «Bikepacking-Setups und beste Ausrüstung sammeln», Paket 2)
+PR 2885 · 01.01.2027 · Auftrag: Noah «1a 2a 3a 4a» (Thread «Bikepacking-Setups und beste Ausrüstung sammeln», Paket 2)
 
 ## Was ist neu
 - **Liste einfügen:** auf einer Rennsetup-Karte eine ganze Liste einfügen, ein Teil pro Zeile. Eine Zeile mit «:» am Ende ist die Tasche der Zeilen darunter, das Gewicht steht als «240 g» oder «1,2 kg» in der Zeile. Das Fenster zeigt vorher, was es erkannt hat, und nimmt alles in einem Schritt (ein Rückgängig).
