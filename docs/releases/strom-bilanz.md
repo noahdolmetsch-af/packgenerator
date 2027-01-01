@@ -19,7 +19,7 @@ Auftrag: Noah «1-5a» 01.01.2027 (Idee B «Strom-Bilanz», Thread «Neue Ideen 
 - Die Zeile steht an den vier Orten, an denen die alte Stromzeile stand (Karte «Reicht es für die Tour?», Tagesansicht, Vorabend-Laden, Fenster «Laden»), und heisst überall gleich.
 - Der Handy-Verbrauch wird pro Fahrstunde gemessen (ohne Pausen), weil die Rechnung des Geräts mit Fahrstunden rechnet; eine Fahrt unter 1 Fahrstunde oder unter 3 % Akku zählt nicht (zu ungenau, Laden unterwegs).
 - Die Zahlen stehen in mAh gerundet auf 100 (so steht die Grösse auf den Geräten), gerechnet wird in Wh wie bisher.
-- Namensliste: Die Zeile für die Strom-Zeile in `docs/namen.md` («Strom für 3 Tage» / «Strom») steht am Tabellenende (ohne Nummer); sie kam erst nach dem «go» des Bündlers dazu, weil der PR sonst bei jedem Merge auf `main` in Konflikt geriet.
+- Namensliste: Die Zeile für die Strom-Zeile («Strom für 3 Tage» / «Strom») steht nach der neuen Regel vom 01.01.2027 in der eigenen Datei `docs/namen/strom-bilanz.md` (ohne Nummer), nicht in `docs/namen.md`.
 - Fertig-Regel: Seite und Stelle gibt es schon (Packen, Material › Strom); Absprung, «Gut zu wissen» und Leerzustand bestehen; «Als Nächstes» ist der Weg zu «Strom».
 
 ## Entscheide (eigene Datei `docs/decisions/strom-bilanz.md`)
