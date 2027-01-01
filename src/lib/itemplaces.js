@@ -10,6 +10,10 @@
  * fails the pull request: give it the menu and add it here, or (rarely, say why) add it to the basis file by hand.
  */
 export const ITEM_PLACES = [
+  // Rennsetups (Noah «1a» 01.01.2027): every setup card and every part of it has the menu (change, copy, move to another bag, delete with Undo; a setup with parts asks first)
+  { name: 'Race setups and their parts', file: 'src/pages/Rennsetups.svelte', marker: 'ItemMenu', verbs: ['rename', 'copy', 'move', 'remove'] },
+  // Bestes Material (Noah «2a» 01.01.2027): every card of a best piece has the menu (change, copy, move to another area, delete with Undo; the piece in Material stays)
+  { name: 'Best gear (the cards of the eight areas)', file: 'src/pages/BestesMaterial.svelte', marker: 'ItemMenu', verbs: ['rename', 'copy', 'move', 'remove'] },
   // «Immer so?» (UX mutiger, Probe 5): every rule you made with «Ja» has the menu; «Löschen» puts the thing back as it was (with Undo)
   { name: 'Rules «Always like this?» (What the app learned)', file: 'src/lib/immerso/ImmerSoListe.svelte', marker: 'ItemMenu', verbs: ['remove'] },
   // Kursblick Leitsatz (Noah «1a» 19.12.2026): the own reason of a title and every wish fund have the menu (change, delete with Undo)
