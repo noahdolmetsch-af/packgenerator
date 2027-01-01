@@ -1,6 +1,6 @@
 # Die Werkstatt-Seite ist ruhiger
 
-PR #<Nummer> · 01.01.2027 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»; gemeint ist die Seite Werkstatt, `#/bikes?tab=shop`)
+PR #2841 · 01.01.2027 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»; gemeint ist die Seite Werkstatt, `#/bikes?tab=shop`)
 
 ## Was ist neu
 - **F1 (1a):** Ein ausgemustertes Velo macht keinen Auftrag mehr (auch nicht auf der Pflege-Seite) und steht nicht zur Wahl für einen neuen Besuch. Im Filter bleibt es nur, solange es alte Besuche hat (die Belege bleiben).
