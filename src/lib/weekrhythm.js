@@ -9,7 +9,7 @@
  *   answerLines    «Wi gaht's?» of the week: one line per area from 3 answers, every scale question on its own, and on how many days
  */
 import { shiftDay } from './training.js';
-import { weekCalc } from './weekcalc.js';
+import { weekCalcAll } from './weekcalc.js';
 
 /** The weeks before that make the «usual week»: up to 12 months (52 weeks), like «üblich» everywhere (Noah «a» 16.12.2026 on «12 Monate statt 26 Wochen»;
  *  13.12.2026 «3a»: half a year; before: the mean of the 4 weeks before), the same weeks as the band under the five numbers. */
@@ -50,7 +50,7 @@ export function dayDots(calc, monday, today) {
 
 /**
  * The weeks before that count for «usual»: up to USUAL weeks back (the same days, Monday to `upto`, when the week is still running); weeks marked as a break
- * (data.pauses, Schritt I) and weeks with nothing at all are left out. → the weekCalc rows, newest first.
+ * (data.pauses, Schritt I) and weeks with nothing at all are left out. → the weekCalcAll rows, newest first.
  */
 export function usualWeeks(data, monday, upto = shiftDay(monday, 6)) {
   const off = (m) => shiftDay(upto, -(Date.parse(`${monday}T12:00:00Z`) - Date.parse(`${m}T12:00:00Z`)) / 864e5);
@@ -59,7 +59,7 @@ export function usualWeeks(data, monday, upto = shiftDay(monday, 6)) {
   for (let i = 1; i <= USUAL; i++) {
     const m = shiftDay(monday, -7 * i);
     if (paused.has(m)) continue;
-    const w = weekCalc(data, m, off(m));
+    const w = weekCalcAll(data, m, off(m));
     if (!nothing(w)) weeks.push(w);
   }
   return weeks;
@@ -84,7 +84,7 @@ export function usualWeek(data, monday, upto = shiftDay(monday, 6)) {
 
 /** The same week one year before (52 weeks back, so Monday stays Monday), or null when it holds nothing (Noah 22.11.2026 «H»). */
 export function lastYearWeek(data, monday, upto = shiftDay(monday, 6)) {
-  const w = weekCalc(data, shiftDay(monday, -364), shiftDay(upto, -364));
+  const w = weekCalcAll(data, shiftDay(monday, -364), shiftDay(upto, -364));
   return nothing(w) ? null : { monday: shiftDay(monday, -364), secs: w.secs, km: w.km, hm: w.hm, n: w.n, days: w.days.length };
 }
 

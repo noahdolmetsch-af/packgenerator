@@ -1,0 +1,8 @@
+# Meditation und Dehnen zählen überall in den Wochenstunden
+
+01.01.2027 · Auftrag: Noah «Ja» (01.01.2027 07:57 UTC) auf die Frage «Sollen Heute, Wochenrückblick und Auswerten Meditation in den Stunden ebenfalls mitzählen, damit überall dieselbe Zahl steht?», Thread «Training-Seite mit impeccable testen». Folge von `docs/decisions/training-klarer-zwei.md` (Noah «a»).
+
+- **Eine Zahl überall.** Die Stunden einer Woche sind auf Training, Heute («Diese Woche»), im Wochenrückblick (Auswerten › Woche, oben), in «Deine Woche als Geschichte», im Vergleich mit «üblich» und im Gedächtnis der App dieselben: Bewegung plus abgehakte Meditation und Dehnen. Ersetzt die Regel «D5» vom 10.12.2026 (`docs/decisions/uhr-laenger-nicht-gezaehlt.md`): Meditation steht nicht mehr «neben» den Stunden, sondern drin.
+- **Eine Stelle.** `quietDone` und `weekCalcAll` stehen in `src/lib/weekcalc.js`; `weekSums` (Heute, Rückblick, Auswerten), `usualWeek` und `lastYearWeek` (üblich, vor einem Jahr) und `doneWeek` (Training, Ziele) rechnen damit. Die Wochenplan-Haken kommen über `weekSources` (`weeklog`) zu den Seiten, die keinen vollen Wochenplan laden.
+- **Was bleibt Bewegung.** Die Zahl der Einheiten, die Trainingstage, die Kilometer und «Zeit in Bewegung» im Bericht von Auswerten › Woche und im Sportjahr zählen weiter nur Bewegung; der Bericht nennt es schon in seinem Namen. Eine Woche mit nur Meditation bleibt eine Woche «ohne Training» für «üblich».
+- **Woher?** Das Fenster «Woher die Zahlen kommen» hat den Abschnitt «Meditation und Dehnen (in den Stunden)» mit jedem Posten; «Erholung (nicht in den Stunden)» nennt nur noch den Rest (Sauna, Kälte).

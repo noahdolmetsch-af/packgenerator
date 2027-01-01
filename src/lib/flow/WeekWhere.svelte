@@ -25,6 +25,7 @@
   const timeOf = (s) => (s.min ? `${s.minQuelle === 'ca.' ? t('ca.') + ' ' : ''}${dauerSek(s.min * 60)}` : '–');
   const dropped = $derived(calc?.dropped ?? []);
   const rest = $derived(calc?.rest ?? null);
+  const quiet = $derived(calc?.quiet ?? []);
   const dur = (m) => dauerSek(Math.round(m) * 60);
   const why = (d) =>
     d.why === 'walk' ? t('a walk of the watch: everyday, not training')
@@ -63,6 +64,14 @@
     </ul>
   {:else}
     <p class="cap">{t('No ride in this week.')}</p>
+  {/if}
+  {#if quiet.length}
+    <h3>{t('Meditation and stretching (in the hours)')}</h3>
+    <ul data-where="quiet">
+      {#each quiet as q, i (i)}
+        <li><span class="d">{day(q.day)}</span><span class="n">{q.name || (q.kind === 'med' ? t('Meditation|where') : t('Stretching'))}</span><span class="v num">{dur(q.min)}</span><small>{q.plan ? t('ticked in the weekly plan') : t('ticked or typed')}</small></li>
+      {/each}
+    </ul>
   {/if}
   {#if dropped.length}
     <details class="nz" data-where="dropped">

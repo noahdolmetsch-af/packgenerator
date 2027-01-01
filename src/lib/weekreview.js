@@ -16,7 +16,7 @@ import { dauerSek } from './dauer.js';
 import { flowStates } from './flow.js';
 import { weekGoals } from './flowweek.js';
 import { loadsOf } from './training/week/weeks.js';
-import { weekCalc, moveLog } from './weekcalc.js';
+import { weekCalcAll, moveLog } from './weekcalc.js';
 import { usualWeek } from './weekrhythm.js'; // the one «usual» (Noah «3a» 13.12.2026)
 import { pulsZahlen, sumSecs } from './flow/pulszahlen.js';
 
@@ -68,7 +68,7 @@ const ringsOf = (flowActs = []) => new Map(flowActs.map((a) => [a.id, a.ring ?? 
  * and caSecs; km and Hm of the rides (each Strava ride once; rides in «Zum Prüfen» count and are named in `waiting`);
  * `other` = running, hiking …; `watch` = the watch's workouts nobody ticked (only a hint, never counted).
  */
-export const weekSums = (data, monday, upto = shiftDay(monday, 6)) => weekCalc(data, monday, upto);
+export const weekSums = (data, monday, upto = shiftDay(monday, 6)) => weekCalcAll(data, monday, upto);
 
 /** The goals of the Aktiv page reached at the end of the week (rolling, as on Aktiv › Woche): { met, of } or null without goals. */
 export function weekGoalsMet({ flowActs = [], log = [], tripDays = [] }, monday, today) {

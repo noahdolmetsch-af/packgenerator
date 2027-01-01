@@ -10,16 +10,17 @@ import { HEALTH_FEEL_KEY } from './flow/healthfeel.js';
 import { TICKS_KEY, prefsOf } from './stravaticks.js';
 import { shiftDay } from './training.js';
 import { PAUSE_KEY, pausesOf } from './weekrhythm.js';
+import { WEEKLOG_KEY } from './training/wochenlog.js';
 
 /** The Strava prefs key (strava/client.svelte.js PREFS_KEY, as in kmbook.js). */
 const STRAVA_PREFS = 'strava';
 /** The Fitbit days read: the watch's workouts count in the weeks (weekcalc.js) and the comparison with the same week a year ago reaches 364 days back. */
 const HEALTH_DAYS = 400;
 
-/** → { rides, book, usual, map, ignore, health, handled, pauses, feel } for weekCalc / weekSums. */
+/** → { rides, book, usual, map, ignore, health, handled, pauses, feel, weeklog } for weekCalc / weekSums. */
 export async function weekSources(db, today) {
   const from = shiftDay(today, -HEALTH_DAYS);
-  const [rides, book, usual, ticks, prefs, health, handled, pauses, feel] = await Promise.all([
+  const [rides, book, usual, ticks, prefs, health, handled, pauses, feel, weeklog] = await Promise.all([
     db.rides.toArray(),
     db.kmBook.toArray(),
     db.settings.get(USUAL_KEY),
@@ -29,6 +30,7 @@ export async function weekSources(db, today) {
     db.settings.get(HANDLED_KEY),
     db.settings.get(PAUSE_KEY),
     db.settings.get(HEALTH_FEEL_KEY),
+    db.settings.get(WEEKLOG_KEY), // the ticked units of the weekly plan: meditation and stretching count in the hours (weekcalc.js quietDone)
   ]);
   return {
     rides,
@@ -40,5 +42,6 @@ export async function weekSources(db, today) {
     handled: Array.isArray(handled?.value) ? handled.value : [],
     pauses: pausesOf(pauses?.value),
     feel: feel?.value ?? null,
+    weeklog: weeklog?.value ?? null,
   };
 }
