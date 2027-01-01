@@ -31,9 +31,29 @@
   }
   const done = (d) => d.items.filter((x) => x.kind === 'done');
   const ahead = (d) => d.items.filter((x) => x.kind === 'fix' || x.kind === 'plan');
+  const empty = (d) => !d.past && !done(d).length && !ahead(d).length;
+  // Impeccable Aktiv (Noah «alles umsetzen» 01.01.2027, Idee «Leere Tage»): on a phone, two or more empty days in a row (today or later) are ONE row
+  // «Fr to Su: nothing planned yet» instead of a framed row each. The first day of the run keeps its tap target (`data-week-day`, `data-week-run` = the last day);
+  // the others are hidden on a phone only (the seven columns of a computer show every day).
+  const runs = $derived.by(() => {
+    const first = new Map();
+    const skip = new Set();
+    for (let i = 0; i < week.length; i++) {
+      if (!empty(week[i])) continue;
+      let j = i;
+      while (j + 1 < week.length && empty(week[j + 1])) j++;
+      if (j > i) {
+        first.set(week[i].day, week[j].day);
+        for (let k = i + 1; k <= j; k++) skip.add(week[k].day);
+      }
+      i = j;
+    }
+    return { first, skip };
+  });
   const dayLabel = (d) =>
     [
       new Date(`${d.day}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'long', timeZone: 'UTC' }),
+      runs.first.has(d.day) ? t('to {day}: nothing planned yet', { day: new Date(`${runs.first.get(d.day)}T12:00:00Z`).toLocaleDateString(locale(), { weekday: 'long', timeZone: 'UTC' }) }) : '',
       done(d).length ? tn(done(d).length, '{n} ticked', '{n} ticked') : '',
       ...ahead(d).map((x) => (x.time ? `${name(x.actId)} ${x.time}` : name(x.actId))),
     ]
@@ -50,7 +70,8 @@
     {#each week as d (d.day)}
       {@const dn = done(d)}
       {@const ah = ahead(d)}
-      <li class:now={d.today} class:past={d.past} aria-label={dayLabel(d)} data-week-day={d.day}>
+      {@const run = runs.first.get(d.day)}
+      <li class:now={d.today} class:past={d.past} class:run={!!run} class:skip={runs.skip.has(d.day)} aria-label={dayLabel(d)} data-week-day={d.day} data-week-run={run}>
         <b>{wd(d.day)}</b>
         {#if dn.length}
           <span class="ticks" aria-hidden="true"><Check size={14} strokeWidth={2.5} /></span>
@@ -62,6 +83,7 @@
         {:else}
           <span class="none" aria-hidden="true"></span>
         {/if}
+        {#if run}<small class="runtxt">{t('{from} to {to}: nothing planned yet', { from: wd(d.day), to: wd(run) })}</small>{/if}
       </li>
     {/each}
   </ol>
@@ -155,8 +177,26 @@
     -webkit-line-clamp: 2;
     line-clamp: 2;
   }
+  .runtxt {
+    display: none;
+  }
   /* on a narrow card (phone) seven columns are too thin for a name: one row per day, day · tick · name */
   @container (max-width: 520px) {
+    li.skip {
+      display: none;
+    }
+    li.run {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    li.run > b,
+    li.run > .none {
+      display: none;
+    }
+    .runtxt {
+      display: block;
+      color: var(--ink-2);
+      font-size: var(--fs-small);
+    }
     .days {
       grid-template-columns: minmax(0, 1fr);
       gap: 4px;
