@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
  * darum stehen die genauen Muster vor den groben. Geprüft wird der Dateiname ohne Endung.
  */
 export const AREAS = [
-  ['Tests, Regeln und Doku', /^(regeln|appstand|wackel|ci-|version-at-merge|release-notes|test-summary|behind|projektablage|nacht-|nacht$|rundgang|probe|spick|inspect|landkarte|testdata|unitdone|clock-fixture|funktion-vollstaendig|featreg|style-lint|size-guard|namen-de)/],
+  ['Tests, Regeln und Doku', /^(regeln|appstand|wackel|ci-|version-at-merge|release-notes|test-summary|behind|projektablage|nacht-|nacht$|rundgang|probe|spick|inspect|landkarte|testdata|unitdone|clock-fixture|funktion-vollstaendig|featreg|style-lint|size-guard|namen-)/],
   ['Sprache, Wissen und Neuigkeiten', /^(i18n|de-luecken|namesde|wissen|gutzuwissen|gut-zu-wissen|whatsnew|wasneu|news|ausprobieren|pagetexts|pageinfo|quickstart|schnellstart|firststart|erststart|start-neustart|inhalt|hinweis|hinweise|tipp|tips|titel|waittitle|umbruch|lange-woerter|schreibweise|neu-seit|neusei|neuekm|neue-kilometer|neueste|updates|swupdate|versionline|help|handbook|anleitungen|intro|erklaer|explain|slide|tabinfo)/],
   ['Assistent und KI', /^(assistent|gemini|localai|ask-|au$|auffaellt|denkt-mit|helfer-code|frag-merkt|warumregeln|so-siehts-aus|sosieht)/],
   ['Erinnerungen und Push', /^(push|remind|reminder|erinnerung|erinnerungen|erinnerungszeit|nacht-push|nebel-push|alertseen|nudge)/],

@@ -43,13 +43,3 @@ export function setPeriod(next) {
     /* not saved: the choice still counts until the page is left */
   }
 }
-
-/** Another page sets the remembered choice of one page of Auswerten before it opens it (the January chip «Your sports year» → Sportjahr). */
-export function rememberFor(name, next) {
-  const p = normalize(next);
-  try {
-    localStorage.setItem(`${KEY}.${name}`, JSON.stringify({ mode: p.mode, from: p.from, to: p.to }));
-  } catch {
-    /* not saved: the page opens on its own period */
-  }
-}

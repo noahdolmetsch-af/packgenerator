@@ -6,13 +6,24 @@
  *
  * An entry: { id, kind (the key of the switch in KINDS), rec (settings key of its record { at, no }), std ('HH:MM' when none is set),
  * label, hint (English for t()), title, body, url, doneKey (the field of the push data that says «done today») }.
- * Optional: bodyOn(day, data) (another body for that day, English for t(), or null), weekday (0 = Sunday … 6 = Saturday: only that day of the week gets the message, «Wöchentlich» of Noah 13.12.2026 «1-5a», Teil 2c),
+ * Optional: bodyOn(day, data) (another body for that day, English for t() or { key, params }, or null), weekday (0 = Sunday … 6 = Saturday: only that day of the week gets the message, «Wöchentlich» of Noah 13.12.2026 «1-5a», Teil 2c),
  * skip(day, data) (true: that day gets none, e.g. the next week is planned already), urlOn(day, data) (another address for that day, or null). An entry without doneKey is never «done today».
  * Another daily reminder (the meditation) adds one entry to DAILY, its kind to KINDS and its done-field to push/client.js.
  */
 import { remindDays, remindOf } from '../abfragen/erinnerung.js';
 import { addDays } from '../flow.js';
 import { asksOnMorning } from '../trip/fixed.js';
+
+/** The sentences of the rhythm message, one for each weekday (Monday first); {name} is the activity as you named it. */
+export const RHYTHM_BODY = [
+  'On Mondays you usually do «{name}». Today it is still open.',
+  'On Tuesdays you usually do «{name}». Today it is still open.',
+  'On Wednesdays you usually do «{name}». Today it is still open.',
+  'On Thursdays you usually do «{name}». Today it is still open.',
+  'On Fridays you usually do «{name}». Today it is still open.',
+  'On Saturdays you usually do «{name}». Today it is still open.',
+  'On Sundays you usually do «{name}». Today it is still open.',
+];
 
 export const DAILY = [
   {
@@ -131,6 +142,25 @@ export const DAILY = [
     url: '#/me/weight',
     skip: (day, data) => typeof data?.lastWeigh === 'string' && data.lastWeigh >= addDays(day, -6),
   },
+  // «Rhythmus-Erinnerung» (Noah «alles umsetzen» 01.01.2027): on a weekday on which you usually do one activity, a quiet message that it is still open.
+  // Worked out on this device (push/rhythmus.js, data.rhythm); off until switched on; no value of the body in the text
+  {
+    id: 'rhythm',
+    kind: 'rhythm',
+    rec: 'rhythmRemind',
+    std: '17:00',
+    label: 'Your rhythm|daily',
+    hint: 'On a weekday when you usually do the same thing and it is still open: one quiet message at the time you set (17:00 at the start). Needs 4 of the last 8 weeks.',
+    title: 'Your rhythm|reminder',
+    body: 'An activity you usually do today is still open.',
+    bodyOn: (day, data) => {
+      const r = data?.rhythm?.[day];
+      return r ? { key: RHYTHM_BODY[r.wd] ?? RHYTHM_BODY[0], params: { name: r.name } } : null;
+    },
+    url: '#/flow',
+    doneKey: 'rhythmDone',
+    skip: (day, data) => !data?.rhythm?.[day],
+  },
 ];
 /**
  * «Nachfassen» (Noah «4a» 20.12.2026, Thread «Wi gaht's + Datenanalyse»): one quiet second message FOLLOW_MIN minutes after the message of a round
@@ -176,7 +206,12 @@ export function dailyItems({ on, data, today, nowHm, ahead, tr, entries = DAILY 
       day,
       hm,
       title: tr(g[0].e.title),
-      body: g.map((r) => tr(r.e.bodyOn?.(r.day, data) ?? r.e.body)).join(' · '),
+      body: g
+        .map((r) => {
+          const b = r.e.bodyOn?.(r.day, data) ?? r.e.body;
+          return typeof b === 'object' ? tr(b.key, b.params) : tr(b);
+        })
+        .join(' · '),
       url: (one && g[0].e.urlOn?.(day, data)) || g[0].e.url,
     };
   });

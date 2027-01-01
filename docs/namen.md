@@ -2,7 +2,7 @@
 
 Verbindlich seit 08.11.2026 (Noah «namen ok»; Zeile 1 mit «b»). Quelle: UX-Test vom 08.11.2026 (Befunde 1-13, 2a-02, 2a-05, 3-02, 4-04, 6-15, 7a-02, 7a-16, 7a-27).
 
-**Regel:** Jede Sache heisst in der ganzen App gleich: in `t()`, in `src/lib/i18n/de/*.js`, in der Suche, im Handbuch, im Funktionskatalog und in den Docs. Wer einen neuen Text schreibt, nimmt das Wort aus dieser Liste. Eine neue Sache bekommt hier ihre Zeile. Namen, die Noah selbst tippt, sind nie betroffen.
+**Regel:** Jede Sache heisst in der ganzen App gleich: in `t()`, in `src/lib/i18n/de/*.js`, in der Suche, im Handbuch, im Funktionskatalog und in den Docs. Wer einen neuen Text schreibt, nimmt das Wort aus dieser Liste. Eine neue Sache bekommt hier ihre Zeile: ein PR schreibt sie in eine eigene Datei `docs/namen/<name>.md` (Aufbau: `docs/namen/README.md`), sie wird beim Aufräumen (`node scripts/namen-aufraeumen.mjs`) mit der nächsten Nummer in diese Tabelle übernommen; bis dahin gilt sie aus der Datei genauso. Namen, die Noah selbst tippt, sind nie betroffen.
 
 | Nr | Sache | Früher | Gilt |
 | --- | --- | --- | --- |
@@ -261,3 +261,4 @@ Umgesetzt wird die Umbenennung in eigenen kleinen PRs (nach Bereich). Die Zeilen
 | | Das Fenster, das ein Tipp auf eine Vorlage öffnet, mit Bausteinen und schwersten Teilen, und der Vergleich zweier Vorlagen darin | Vorschau-Karte, Detailansicht, Diff | **«Vorlage ansehen»** als Fenster mit **«Vergleichen mit …»** (Noah «alles verbessern» 01.01.2027; der Knopf darin heisst «Ändern», wie im Menü) |
 | | Die Zeile und das Fenster nach dem Rückblick einer Tour aus einer Vorlage, die nicht Gebrauchtes herausnimmt und Gebrauchtes aufnimmt | Vorlage lernen, Auto-Anpassen, Vorlage verbessern | **«Vorlage anpassen»** (Noah «alles verbessern» 01.01.2027; «Vorlage verbessern» bleibt der Hinweis-Link auf die Vorlagen-Seite) |
 | | Die Frage auf einer laufenden Tour, ob ein dazugenommenes Teil in die Vorlage soll | In Vorlage übernehmen, Merken | **«Für nächstes Mal merken»** (Noah «alles verbessern» 01.01.2027) |
+| | Die leise Nachricht am Handy an einem Wochentag, an dem du meistens dieselbe Aktivität machst und sie heute noch offen ist | Gewohnheits-Erinnerung, Rhythmus-Wecker, Erinnerung an das Übliche | **«Dein Rhythmus»** (der Schalter in «Täglich») und **«Rhythmus-Erinnerung»** (die Funktion) (Noah «alles umsetzen» 01.01.2027); «Rhythmus» ist sonst der Wochenrhythmus in Auswerten, hier ist es das Übliche eines Wochentags |
