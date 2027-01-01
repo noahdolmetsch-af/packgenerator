@@ -139,6 +139,7 @@
           <LinkRow class="sheets" pills>
             <a class="btn btn-link" href={bikesHash({ tab: 'setup', bike: pick, sheet: 'order', from: 'shop' })}>{t('Order as a sheet')}</a>
             <a class="btn btn-link" href={bikesHash({ tab: 'setup', bike: pick, sheet: 'pickup', from: 'shop' })}>{t('Pick-up check')}</a>
+            <a class="btn btn-link" href={bikesHash({ tab: 'setup', bike: pick, sheet: 'warranty', from: 'shop' })} data-service-book-link>{t('Service book')}</a>
           </LinkRow>
         {/if}
       </section>
