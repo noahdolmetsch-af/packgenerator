@@ -1,7 +1,7 @@
 // «Meine Werkstatt» (Noah «1 a b c» 01.01.2027)
 export default {
   'My bike shops': 'Meine Werkstätten',
-  'Add a bike shop': 'Werkstatt hinzufügen',
+  'Add a bike shop': 'Neue Werkstatt',
   'Name of the bike shop': 'Name der Werkstatt',
   'Phone number': 'Telefonnummer',
   'Address': 'Adresse',
