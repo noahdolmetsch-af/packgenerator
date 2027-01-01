@@ -213,18 +213,19 @@ test('Ziel erreicht: the hours goal of the week and a challenge that is through 
   await page.goto('./#/flow');
   await page.reload();
   await ready(page);
-  const ziel = page.locator('[data-outdoor-card] [data-outdoor-ziel]');
+  // «Vorbei» is one line since 01.01.2027 (Noah «1a»): the word says «Ziel erreicht» when every day counted; the look back offers the next goal
+  const ziel = page.locator('[data-outdoor-over-line]');
   await expect(ziel).toBeVisible({ timeout: 20000 });
   await expect(ziel).toContainText('Ziel erreicht');
-  await expect(ziel).toContainText('Jeder Tag von «Draussen» hat gezählt'); // the stored name «Outdoors» is the app's own name: it shows in the language of the app (OutdoorCard, since the Zeitsprung repair)
+  await expect(ziel).toContainText('Draussen'); // the stored name «Outdoors» is the app's own name: it shows in the language of the app (OutdoorCard, since the Zeitsprung repair)
   await expect(ziel).not.toContainText('verpasst');
   await shot(page, info, 'AK7-ziel-erreicht-draussen');
-  await expect(ziel.getByRole('button', { name: 'Nächstes Ziel wählen' })).toBeVisible();
+  await expect(ziel.getByRole('button', { name: 'Dein Draussen-Jahr' })).toBeVisible();
   // one day short: no verdict, the same quiet card
   await put(page, [['activities', { id: 'test_data_ak_walk52', day: '2026-11-24', kind: 'hike', type: 'Walk', name: 'Test walk', movingS: 600, km: 1, hm: 0, hist: null }]]);
   await page.reload();
   await ready(page);
-  await expect(ziel).toContainText('Die Challenge ist durch', { timeout: 20000 });
-  await expect(ziel).toContainText('Das Erreichte bleibt');
+  await expect(ziel).toContainText('vorbei', { timeout: 20000 });
+  await expect(ziel).not.toContainText('Ziel erreicht');
   expect(errors).toEqual([]);
 });
