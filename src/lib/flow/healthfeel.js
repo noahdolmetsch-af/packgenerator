@@ -23,7 +23,7 @@ export const exKey = (date, e) => `${date}|${e?.start ?? ''}|${e?.type ?? ''}`;
 /** The answers map of the stored setting value (anything else reads as none). */
 export function mapOf(value) {
   const m = value && typeof value === 'object' && value.map && typeof value.map === 'object' ? value.map : {};
-  return Object.fromEntries(Object.entries(m).filter(([, v]) => v && typeof v === 'object' && (v.w in WORD_FEEL || v.skip === true || v.fix > 0 || joyWhole(v.joy) || cleanNote(v.n))));
+  return Object.fromEntries(Object.entries(m).filter(([, v]) => v && typeof v === 'object' && (v.w in WORD_FEEL || v.skip === true || v.fix > 0 || cutOk(v.cut) || v.nocut === true || joyWhole(v.joy) || cleanNote(v.n))));
 }
 
 /**
@@ -43,14 +43,136 @@ export function withFix(value, key, min) {
   }
   return { v: 1, map };
 }
-/** One day's workouts with the corrections applied: a recording that was too long counts with the minutes the person gave. */
+/** One day's workouts with the corrections applied: a recording that was too long counts with the minutes the person gave, a shortened one (`cut`) with its own part. */
 export function saneExercises(date, exercises = [], value = null) {
   const map = mapOf(value);
-  return (exercises ?? []).map((e) => {
+  const fixed = (exercises ?? []).map((e) => {
     const fix = e && tooLong(e) ? map[exKey(date, e)]?.fix : null;
     return fix > 0 ? { ...e, min: fix, end: null, fixed: true, km: undefined } : e;
   });
+  return applyCuts(date, fixed, value);
 }
+
+/**
+ * «Kürzen» (Noah 01.01.2027, «Läufe und Aktivitäten manuell kürzen, vergessen die Aktivität anzuhalten»): the person marks the part of a workout of the watch that
+ * really was the workout, as minutes from its recorded start: { a: from, b: to, hr?: Ø pulse, mx?: max pulse of that part }. Kept in the same setting under
+ * { cut }, next to the answers and the note; the recording itself is never changed, taking the cut back brings everything as it was.
+ * A workout with a cut counts with b − a minutes everywhere (saneExercises). `start` stays what the watch wrote (it is the key of the workout, of its
+ * pulse curve and of its tick); `off` says how many minutes later the part begins. Numbers the watch wrote for the whole recording and that cannot be
+ * cut out exactly (calories, steps, km, climb) are cut by the share of time and marked `approx` (shown with «ca.»); the zone minutes, splits and laps of the
+ * watch are left out, they belong to the whole recording.
+ */
+export const CUT_MAX = 1440;
+export function cutOk(c) {
+  return !!c && typeof c === 'object' && Number.isFinite(c.a) && Number.isFinite(c.b) && c.a >= 0 && c.b > c.a && c.b <= CUT_MAX;
+}
+/** A cut from whatever was typed or stored: whole minutes, optional pulse numbers; null when it is no cut. */
+export function cleanCut(c) {
+  if (!c || typeof c !== 'object') return null;
+  const a = Math.round(Number(c.a));
+  const b = Math.round(Number(c.b));
+  if (!(Number.isFinite(a) && Number.isFinite(b) && a >= 0 && b > a && b <= CUT_MAX)) return null;
+  const pulse = (x) => (Number.isFinite(Number(x)) && Number(x) >= 30 && Number(x) <= 250 ? Math.round(Number(x)) : null);
+  const hr = pulse(c.hr);
+  const mx = pulse(c.mx);
+  return { a, b, ...(hr ? { hr } : {}), ...(mx ? { mx } : {}) };
+}
+/** The cut kept for a workout, or null. */
+export const cutOf = (value, date, e) => mapOf(value)[exKey(date, e)]?.cut ?? null;
+/** The new setting value with the cut of a workout (null takes it back). The answers, the note and the fun stay. */
+export function withCut(value, key, cut) {
+  const map = mapOf(value);
+  const c = cleanCut(cut);
+  if (!key) return { v: 1, map };
+  if (c) map[key] = { ...(map[key] ?? {}), cut: c };
+  else if (map[key]) {
+    const { cut: had, ...rest } = map[key]; // eslint-disable-line no-unused-vars
+    if (Object.keys(rest).length) map[key] = rest;
+    else delete map[key];
+  }
+  return { v: 1, map };
+}
+
+/** «Nein danke» to the suggestion «Auf … kürzen?» of a workout: the app does not suggest it again. */
+export const noCutOf = (value, date, e) => mapOf(value)[exKey(date, e)]?.nocut === true;
+export function withNoCut(value, key, on = true) {
+  const map = mapOf(value);
+  if (!key) return { v: 1, map };
+  if (on) map[key] = { ...(map[key] ?? {}), nocut: true };
+  else if (map[key]) {
+    const { nocut, ...rest } = map[key]; // eslint-disable-line no-unused-vars
+    if (Object.keys(rest).length) map[key] = rest;
+    else delete map[key];
+  }
+  return { v: 1, map };
+}
+
+const clockMin = (hhmm) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? ''));
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+};
+/** The share of a recording's number that belongs to the shortened part (rounded as the watch rounds it). */
+const share = (v, ratio, dec = 0) => (Number.isFinite(v) ? Math.round(v * ratio * 10 ** dec) / 10 ** dec : undefined);
+
+/** One joined workout with its cut applied (a cut that does not fit the recording any more, for instance after a new sync, leaves it as it is). */
+export function cutWorkout(j, cut) {
+  const c = cleanCut(cut);
+  const min0 = Number(j?.min);
+  if (!c || !(min0 > 0)) return j;
+  const b = Math.min(c.b, Math.round(min0));
+  if (!(b > c.a) || (c.a === 0 && b >= Math.round(min0))) return j;
+  const ratio = (b - c.a) / min0;
+  const { azm, zoneMin, splits, laps, pieces, ...rest } = j; // eslint-disable-line no-unused-vars
+  const out = { ...rest, min: b - c.a, end: null, off: c.a, fixed: true, approx: true, cut: { a: c.a, b, min0: Math.round(min0), end0: j.end ?? null } };
+  for (const [k, dec] of [['km', 2], ['hm', 0], ['kcal', 0], ['steps', 0]]) {
+    const v = share(j[k], ratio, dec);
+    if (v !== undefined) out[k] = v;
+  }
+  if (c.hr) out.hr = c.hr;
+  return out;
+}
+
+/** The workouts of a day with the cuts of the person applied: a cut belongs to the workout as the app joins its pieces (the key of the first piece). */
+export function applyCuts(date, exercises = [], value = null) {
+  const map = mapOf(value);
+  const cuts = Object.keys(map).filter((k) => k.startsWith(`${date}|`) && map[k].cut);
+  if (!cuts.length) return exercises;
+  const hit = new Map();
+  for (const j of joinPieces(exercises)) {
+    const k = exKey(date, j);
+    if (map[k]?.cut) hit.set(k, j);
+  }
+  if (!hit.size) return exercises;
+  const inside = (e) =>
+    [...hit.values()].some((j) => {
+      if (String(e.type ?? '') !== String(j.type ?? '')) return false;
+      const s = clockMin(e.start);
+      const js = clockMin(j.start);
+      if (s == null || js == null) return false;
+      let je = clockMin(j.end);
+      if (je != null && je < js) je += 1440;
+      const es = s < js ? s + 1440 : s;
+      return je == null ? s === js : es >= js && es <= je;
+    });
+  const rest = exercises.filter((e) => !inside(e));
+  const cutOnes = [...hit.entries()].map(([k, j]) => cutWorkout(j, map[k].cut));
+  return [...rest, ...cutOnes];
+}
+
+/** A workout as the watch recorded it, before the cut (for the window of its pulse curve and the cache of it). */
+export function uncut(e) {
+  if (!e?.cut) return e;
+  const { cut, off, approx, fixed, ...rest } = e; // eslint-disable-line no-unused-vars
+  return { ...rest, min: cut.min0, end: cut.end0 ?? null };
+}
+/** The clock time (HH:MM) at which the shown part of a workout begins: its start plus `off`. */
+export function shownStart(e) {
+  const s = clockMin(e?.start);
+  if (s == null || !(e?.off > 0)) return e?.start ?? '';
+  const m = (s + e.off) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
 /**
  * The recordings of the watch that are too long to be real, and the ones the person corrected, newest first (the card «Uhr-Aufzeichnung»
  * on Auswerten › Woche): [{ key, date, name, min (as recorded), fix (minutes given or null) }].
@@ -109,14 +231,16 @@ export const healthToAsk = (rows, acts, value, today, shift) => healthAllToAsk(r
 export function withAnswer(value, key, answer) {
   const map = mapOf(value);
   // the minutes given to a too long recording and the answer «And the fun?» stay
-  const keep = { ...(map[key]?.fix > 0 ? { fix: map[key].fix } : {}), ...(joyWhole(map[key]?.joy) ? { joy: map[key].joy } : {}), ...(cleanNote(map[key]?.n) ? { n: map[key].n } : {}) };
+  const keep = { ...(map[key]?.fix > 0 ? { fix: map[key].fix } : {}), ...(cutOk(map[key]?.cut) ? { cut: map[key].cut } : {}), ...(map[key]?.nocut === true ? { nocut: true } : {}), ...(joyWhole(map[key]?.joy) ? { joy: map[key].joy } : {}), ...(cleanNote(map[key]?.n) ? { n: map[key].n } : {}) };
   const fix = Object.keys(keep).length ? keep : null;
   const put = (v) => (v || fix ? (map[key] = { ...(fix ?? {}), ...(v ?? {}) }) : delete map[key]);
   if (answer === 'later') put({ skip: true });
   else if (answer in WORD_FEEL) put(map[key]?.w === answer ? null : { w: answer });
   else put(null);
   const keys = Object.keys(map).sort();
-  for (const k of keys.slice(0, Math.max(0, keys.length - MAX))) delete map[k];
+  // the oldest answers go, never a cut or minutes the person gave (they change numbers, an answer only says a word)
+  const old = keys.filter((k) => !map[k].cut && !(map[k].fix > 0));
+  for (const k of old.slice(0, Math.max(0, keys.length - MAX))) delete map[k];
   return { v: 1, map };
 }
 
