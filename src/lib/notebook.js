@@ -61,12 +61,34 @@ export function checklistFrom(text = '') {
   const items = [];
   const rest = [];
   for (const l of lines) {
+    if (/^\s*[-*•]\s*$/.test(l)) continue; // an empty «- » (the checklist button left it) is no text and no point
     // «- [ ] Gas» (Markdown) is a tick too, not a point «[ ] Gas»
     const m = l.match(/^\s*(?:[-*•]\s+)?\[( |x|X)?\]\s+(.+)$/) ?? l.match(/^\s*[-*•]()\s+(.+)$/);
     if (m) items.push({ text: m[2].trim(), done: /x/i.test(m[1] ?? '') });
     else rest.push(l);
   }
   return { items, text: rest.join('\n').trim() };
+}
+
+/**
+ * Enter in the capture field while a checklist is written (Noah «1-5a» 01.01.2027, Impeccable Notizen F1): on a line «- Gas» the new
+ * line starts with «- » too; on an empty «- » the list ends (the dash goes, the line stays empty). Returns { text, caret } or null
+ * when Enter should do its normal work (no selection range, the caret is not in a «- » line).
+ */
+export function continueList(text = '', start = 0, end = start) {
+  if (start !== end) return null;
+  const from = text.lastIndexOf('\n', start - 1) + 1;
+  const to = text.indexOf('\n', start);
+  const line = text.slice(from, to < 0 ? text.length : to);
+  const m = line.match(/^(\s*)([-*•]) (\[[ xX]?\] )?(.*)$/);
+  if (!m || start < from + (m[1].length + 2)) return null;
+  const body = m[4];
+  if (!body.trim()) {
+    const next = text.slice(0, from) + text.slice(to < 0 ? text.length : to);
+    return { text: next, caret: from };
+  }
+  const add = `\n${m[1]}${m[2]} ${m[3] ? '[ ] ' : ''}`;
+  return { text: text.slice(0, start) + add + text.slice(start), caret: start + add.length };
 }
 
 /**
@@ -125,7 +147,7 @@ const buildFilters = () => [
   { key: 'photo', name: 'Photo', has: true, test: (n) => !!n.photo },
   { key: 'file', name: 'File|attach', has: true, test: (n) => (n.atts ?? []).length > 0 || (n.files ?? []).some((f) => f?.data) }, // Paket NE 1148
   { key: 'place', name: 'Place|location', has: true, test: (n) => !!n.place }, // Paket N N2
-  { key: 'linked', name: 'Linked', has: true, test: (n) => !!n.bikeId || (n.links ?? []).length > 0 },
+  { key: 'linked', name: 'With trip or bike', has: true, test: (n) => !!n.bikeId || (n.links ?? []).length > 0 },
 ];
 FILTERS.push(...buildFilters());
 

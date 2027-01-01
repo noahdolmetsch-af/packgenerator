@@ -98,7 +98,6 @@ export const NOTE_TPL_KEY = 'noteTemplates';
 /** The Standard templates: name and text are English keys for t() (the text is translated when used). */
 export const STD_TEMPLATES = [
   { key: 'shopping', name: 'Shopping list|tpl', text: 'Shopping\n- \n- \n- ' },
-  { key: 'diary', name: 'Diary|tpl', text: 'Today\nWhat was good:\nWhat I learned:\nTomorrow:' },
   { key: 'bikecheck', name: 'Bike check|tpl', text: 'Bike check\n- [ ] Tyre pressure\n- [ ] Chain oiled\n- [ ] Brakes\n- [ ] Lights\n- [ ] Bolts' },
 ];
 
