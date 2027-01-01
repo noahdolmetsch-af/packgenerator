@@ -22,6 +22,7 @@
   import { t, tn, locale } from '../i18n.svelte.js';
   import { ReceiptText, Wrench, ChevronRight, Plus, Lightbulb } from '@lucide/svelte';
   import VeloHead from './VeloHead.svelte';
+  import Vorschau from '../werkstatt/Vorschau.svelte'; // «Was kommt als Nächstes» (Noah «1 a b c» 01.01.2027)
   import Shops from '../werkstatt/Shops.svelte'; // «Meine Werkstatt» (Noah «1a» 01.01.2027)
   import GearWork from '../gear/GearWork.svelte'; // Material einfacher (Noah «1-5a» 20.12.2026, Schritt 3): work on shoes and cleats, from Material
   import VeloReiter from './VeloReiter.svelte'; // «Eine Velo-Seite pro Velo»
@@ -141,6 +142,7 @@
           </LinkRow>
         {/if}
       </section>
+      <Vorschau bikes={bikes} visits={$visitsQ ?? []} {pick} />
       <!-- Gesamttest 20.10.2026 Design 2: the tip of the day under the first part of the page, not above it -->
       <TipLine page="workshop" name={t('Workshop & receipts')} />
 
