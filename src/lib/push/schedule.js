@@ -115,6 +115,7 @@ export const KINDS = [
   { key: 'medpuls', label: 'Meditation pulse reminder', hint: 'The morning after a meditation whose pulse is not in the app yet (7:30 at the start): the pulse of the watch can be looked at now. Only then, and never with a value in the message.' },
   { key: 'tourfrage', label: 'Trip question', hint: 'The morning after the last day of a planned trip (at the time you set, 8:00 at the start): did you ride? One tap on Today. Only when you have not answered yet.' },
   { key: 'weekplan', label: 'Weekly plan reminder', hint: 'Every Sunday at the time you set (18:00 at the start): plan the next week. Not when it is planned already.' },
+  { key: 'rhythm', label: 'Your rhythm reminder', hint: 'On a weekday when you usually do the same thing and it is still open: one quiet message at the time you set (17:00 at the start). Needs 4 of the last 8 weeks.' },
   { key: 'weigh', label: 'Weigh-in reminder', hint: 'Every Sunday at the time you set (8:00 at the start): step on the scale. Not when the last 7 days have a weight.' },
   { key: 'moment', label: 'Evening question', hint: 'Every day at the time you set (the app suggests it after 3 evenings): one tap, how was your day? Not on a day you already answered. The message has two buttons: «Good day» and «Hard day».' },
   // «Challenges» PR 4 (Noah 22.11.2026 «c»): the question every 10 days, off until switched on
@@ -149,7 +150,7 @@ export const PUSH_GROUPS = [
   { key: 'tour', label: 'Around the tour', keys: ['eve', 'shop', 'race', 'atlaswake', 'eat', 'tourfrage'] },
   { key: 'weather', label: 'Weather and light', keys: ['weather', 'ice', 'wxwatch', 'dark', 'rainsoon', 'air', 'fog', 'night'] },
   { key: 'bike', label: 'Bikes and gear', keys: ['wetchain', 'wear', 'workshop', 'supply', 'lend'] },
-  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'qmorning', 'qmidday', 'meditation', 'medpuls', 'moment', 'weekplan', 'weigh', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv', 'best', 'bestweek'] },
+  { key: 'day', label: 'Everyday life', keys: ['birthday', 'plant', 'outdoor', 'qmorning', 'qmidday', 'meditation', 'medpuls', 'moment', 'weekplan', 'weigh', 'rhythm', 'challengeask', 'ziele', 'own', 'note', 'backup', 'hfv', 'best', 'bestweek'] },
 ];
 /** Paket H (#90): the shopping and charging reminder comes this many days before the trip. */
 export const SHOP_BEFORE = 2;
