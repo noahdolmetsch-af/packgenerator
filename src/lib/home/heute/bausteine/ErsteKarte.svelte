@@ -10,12 +10,13 @@
 
 <script>
   import { liveQuery } from 'dexie';
-  import { BellRing, Bike, DatabaseBackup } from '@lucide/svelte';
+  import { BellRing, Bike, DatabaseBackup, Sparkles } from '@lucide/svelte';
   import { db } from '../../../db.js';
-  import { t } from '../../../i18n.svelte.js';
+  import { t, tn, locale } from '../../../i18n.svelte.js';
   import { localDay } from '../../../localday.js';
   import { FIRST_KEY } from '../../../firststart.js';
-  import { KARTEN_KEY, nextCard, restUntil, isExample } from '../../../firststart/karten.js';
+  import { KARTEN_KEY, nextCard, restUntil, restDaysOf, isExample } from '../../../firststart/karten.js';
+  import { finishedOwn, learned } from '../../../firststart/gelernt.js';
   import { strava, STRAVA_HASH } from '../../../strava/client.svelte.js';
   import { PUSH_KEY } from '../../../push/schedule.js';
   import { LAST_BACKUP } from '../../../backup.js';
@@ -42,17 +43,29 @@
   const canPush = () => !!(globalThis.navigator?.serviceWorker && globalThis.PushManager && globalThis.Notification) && globalThis.Notification.permission !== 'denied';
 
   const today = $derived(localDay());
-  const card = $derived($dataQ ? nextCard({ today, firstAt: $dataQ.firstAt, rest: $dataQ.rest, trips: $dataQ.trips, pushOn: $dataQ.pushOn || !canPush(), stravaOn: strava.key, rides: $dataQ.rides, lastBackup: $dataQ.lastBackup, hasData: $dataQ.hasData }) : null);
+  const card = $derived($dataQ ? nextCard({ today, firstAt: $dataQ.firstAt, rest: $dataQ.rest, trips: $dataQ.trips, doneTrips: finishedOwn($dataQ.trips, today).length, pushOn: $dataQ.pushOn || !canPush(), stravaOn: strava.key, rides: $dataQ.rides, lastBackup: $dataQ.lastBackup, hasData: $dataQ.hasData }) : null);
 
   const CARDS = {
     backup: { icon: DatabaseBackup, title: () => t('Save a first backup'), text: () => t('Everything you enter lives only on this device. One backup file takes a moment and keeps it safe.'), go: () => t('Save a backup'), href: '#/me/data' },
     reminder: { icon: BellRing, title: () => t('Remind you the evening before?'), text: () => t('The evening before a tour you get one message: the rain, the chain, what still needs charging.'), go: () => t('Set up the reminder'), href: '#/me/push' },
+    learned: { icon: Sparkles, title: () => t('What the app noticed about you'), text: () => '', go: () => t('See your trips'), href: '#/trips' },
     strava: { icon: Bike, title: () => t('Bring your rides in'), text: () => t('With Strava every ride lands on the right bike by itself, and the chain knows when it wants oil.'), go: () => t('Connect Strava'), href: STRAVA_HASH },
   };
+  // «What the app noticed about you» (Noah «3a» 01.01.2027): only what is counted from your own finished trips, in two or three sentences
+  const weekdayName = (wd) => new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 7 + wd)));
+  const lines = $derived.by(() => {
+    if (card !== 'learned' || !$dataQ) return [];
+    const l = learned($dataQ.trips, today);
+    const out = [tn(l.n, '{n} finished trip so far. Everything stays on this device.', '{n} finished trips so far. Everything stays on this device.')];
+    if (l.weekday != null) out.push(t('Most of your trips start on a {day}.', { day: weekdayName(l.weekday) }));
+    if (l.days != null) out.push(tn(l.days, 'A typical trip of yours lasts {n} day.', 'A typical trip of yours lasts {n} days.'));
+    return out;
+  });
   const c = $derived(card ? CARDS[card] : null);
+  // «Not now» rests the card (30 days; the learned card a year, it is asked once); the learned card also rests when its button is tapped
   async function later() {
     const rec = (await db.settings.get(KARTEN_KEY))?.value ?? {};
-    await db.settings.put({ key: KARTEN_KEY, value: { ...rec, [card]: restUntil(localDay()) } });
+    await db.settings.put({ key: KARTEN_KEY, value: { ...rec, [card]: restUntil(localDay(), restDaysOf(card)) } });
   }
 </script>
 
@@ -62,10 +75,14 @@
     <span class="ic" aria-hidden="true"><Icon size={20} /></span>
     <div class="m">
       <h2 id="ek-h">{c.title()}</h2>
-      <p>{c.text()}</p>
+      {#if card === 'learned'}
+        <ul class="ln" data-first-card-lines>
+          {#each lines as l (l)}<li>{l}</li>{/each}
+        </ul>
+      {:else}<p>{c.text()}</p>{/if}
     </div>
     <ActionRow class="ar">
-      <a class="btn hi" href={c.href} data-first-card-go>{c.go()}</a>
+      <a class="btn hi" href={c.href} data-first-card-go onclick={card === 'learned' ? later : null}>{c.go()}</a>
       <button type="button" class="btn btn-link" onclick={later} data-first-card-later>{t('Not now')}</button>
     </ActionRow>
   </section>
@@ -99,6 +116,16 @@
   }
   .m p {
     margin: 2px 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    line-height: 1.4;
+  }
+  .ln {
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 3px;
     color: var(--ink-2);
     font-size: var(--fs-small);
     line-height: 1.4;
