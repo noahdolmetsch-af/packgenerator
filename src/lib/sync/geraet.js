@@ -34,6 +34,7 @@ export const GERAET_DATEIEN = {
   'App.svelte': 'laufend',
   'booking/Book.svelte': 'privat',
   'lib/DataPanel.svelte': 'laufend',
+  'lib/fenster/FensterKarte.svelte': 'gemerkt', // «Not this week»: the Monday of the week that is put away; a tap away on this device, like «Not now»
   'lib/skivorschlaege/SkiVorschlaege.svelte': 'ansicht',
   'lib/skivorschlaege/SkiRouten.svelte': 'ansicht', // reads the filter of the suggestions page («Neue Tour» bei Skitouren), writes nothing
   'lib/skivorschlaege/blatt/Tourenblatt.svelte': 'ansicht', // the warning region of the avalanche bulletin, chosen once; a place on this device, not a setting of the person

@@ -27,7 +27,13 @@ test('Today shows the week, the chain after rain and the ride window; Not today 
   await expect(cards).toBeVisible({ timeout: 20_000 });
 
   // the best day to ride: a day, hours, a temperature and a word
+  // while the line «Fenster der Woche» names a day, the small card rests (nothing twice, never two best days); «Not this week» gives it back
   const week = cards.locator('[data-heute-woche]');
+  await expect(page.locator('[data-fenster-zeile]')).toContainText('Fenster der Woche');
+  await expect(week).toHaveCount(0);
+  await page.locator('[data-fenster-zeile]').click();
+  await page.locator('[data-fenster-nicht]').click();
+  await expect(page.locator('[data-fenster]')).toHaveCount(0);
   await expect(week).toContainText('Bester Tag zum Fahren');
   await expect(week).toContainText('°C');
 
