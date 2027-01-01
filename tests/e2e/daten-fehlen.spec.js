@@ -78,7 +78,7 @@ test('daten fehlen: «Später» rests for the day, «Stattdessen neu beginnen» 
   await expect(win(page).locator('[data-lost]')).toBeVisible();
   await win(page).locator('[data-choice="new"]').click();
   await expect(win(page).getByRole('heading', { name: T('Welcome to the Pack Generator') })).toBeVisible();
-  await expect(win(page).locator('[data-choice="examples"]')).toBeVisible();
+  await expect(win(page).locator('[data-step-next="2"]')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('pg.hadData'))).toBeNull();
   expect(errors).toEqual([]);
 });

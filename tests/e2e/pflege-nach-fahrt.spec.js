@@ -117,6 +117,8 @@ test('c) an old tour shows no line; the limit «lang» can be changed', async ({
   await expect(page.locator('main')).toContainText('150');
   await expect(page.locator('[data-after-ride]')).toHaveCount(0);
   await page.goto(`./#/bikes?tab=care&view=wear&bike=${encodeURIComponent(bikeId)}`);
+  // «Verschleiss ruhiger» (01.01.2027): the reminder settings sit in the closed line «Mehr zum Verschleiss»
+  await page.locator('[data-morefold="wear-more"] summary').click();
   const pref = page.locator('[data-pref-long]');
   await expect(pref).toBeVisible();
   await pref.locator('input').first().fill('200');
