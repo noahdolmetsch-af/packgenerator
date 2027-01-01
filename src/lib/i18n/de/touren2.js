@@ -24,7 +24,7 @@ export default {
   'Last used: {name}': 'Zuletzt benutzt: {name}',
   'From the current trip': 'Aus der aktuellen Tour',
   'Save {name} as a template': '{name} als Vorlage speichern',
-  '{n} · not offered in «New trip»': '{n} · nicht unter «Neue Tour»',
+  'not offered in «New trip»': 'nicht unter «Neue Tour»',
   'In the menu of every template: duplicate, archive, delete. Trips made from a template stay, also when it is deleted.': 'Im Menü jeder Vorlage: Duplizieren, Archivieren, Löschen. Touren aus einer Vorlage bleiben, auch wenn sie gelöscht wird.',
   '«{name}» long not used: keep or archive. Nothing is deleted.': '«{name}» lange nicht benutzt: Behalten oder Archivieren. Nichts wird gelöscht.',
   // T3 «Tour planen»: Strecke, Velo und Taschen, Gewicht, Etappen

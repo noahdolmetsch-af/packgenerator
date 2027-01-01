@@ -123,17 +123,48 @@ export function planTicks(data, monday, today) {
 const ONLY_TICK = ['plan', 'hand'];
 
 /**
+ * Meditation and stretching of a week that count in Erledigt (Noah «a» 01.01.2027, Thread «Training-Seite mit impeccable testen»: «Erledigt» and
+ * «Geplant» must agree, Geplant holds them). Two sources, each minute once:
+ *   - a meditation in the history (ring «mind»: ticked, timed or typed), by its minutes;
+ *   - a unit of the weekly plan ticked «only in the plan» (weekly log `done`, its snapshot `snap`), by its planned minutes. It stays out on a day
+ *     that already has the same in the history (meditation) or in the movement units (stretching), so a habit ticked twice is not counted twice.
+ * Stretching ticked on Heute is a movement unit (ring «move») and is in the hours of weekcalc.js already.
+ * → { secs, n }.
+ */
+function quietDone(data, c, monday) {
+  const rest = c.items?.rest ?? [];
+  const mind = rest.filter((u) => u.ring === 'mind' && u.min > 0);
+  const medDays = new Set(mind.map((u) => u.day));
+  const stretchDays = new Set(c.items.sessions.filter((s) => s.actId === 'stretch').map((s) => s.day));
+  let secs = mind.reduce((a, u) => a + u.min * 60, 0);
+  let n = mind.length;
+  const w = weekLog(logOf(data.planner?.weeklog), monday);
+  const released = new Set(w.released ?? []);
+  for (const u of w.snap?.units ?? []) {
+    if (!QUIET.includes(u.type) || !w.done?.[u.id] || released.has(u.id)) continue;
+    const day = shiftDay(monday, u.d);
+    if (u.type === 'med' ? medDays.has(day) : stretchDays.has(day)) continue;
+    secs += u.mins * 60;
+    n += 1;
+  }
+  return { secs, n };
+}
+
+/**
  * Erledigt of the week starting `monday` (the whole week, Monday to Sunday; days to come are empty anyway).
- * → { secs, mins, n, tickedSecs, tickedN, noTime } — `secs` and `n` are the numbers of weekcalc.js; `tickedSecs` / `tickedN` the part that
- * stands only on a tick («davon nur abgehakt»), `noTime` the ticks that have no duration to count.
+ * → { secs, mins, n, moveSecs, quietSecs, quietN, tickedSecs, tickedN, noTime } — `n` is the number of movement units of weekcalc.js; `moveSecs` their hours
+ * (Bewegung), `quietSecs` / `quietN` the ticked meditation and stretching (quietDone), `secs` both together; `tickedSecs` / `tickedN` the part that
+ * stands only on a tick («davon nur abgehakt», movement only), `noTime` the ticks that have no duration to count.
  */
 export function doneWeek(data, monday) {
   if (!data) return null;
   const c = weekCalc(data, monday, shiftDay(monday, 6));
   const only = c.items.sessions.filter((s) => ONLY_TICK.includes(s.quelle) && !s.stravaId && !s.viaUhr && Number(s.min) > 0); // a recording of the same session (stravaId) takes the tick's place; a tick the watch wrote itself (viaUhr) is measured, not only ticked
   const tickedSecs = only.reduce((a, s) => a + Number(s.min) * 60, 0);
+  const quiet = quietDone(data, c, monday);
+  const secs = c.secs + quiet.secs;
   // the sessions of the plan ticked by hand count by the tick as well (weekcalc.js `hand`)
-  return { secs: c.secs, mins: Math.round(c.secs / 60), n: c.n, tickedSecs: tickedSecs + c.hand.secs, tickedN: only.length + c.hand.n, noTime: c.noTime };
+  return { secs, mins: Math.round(secs / 60), n: c.n, moveSecs: c.secs, quietSecs: quiet.secs, quietN: quiet.n, tickedSecs: tickedSecs + c.hand.secs, tickedN: only.length + c.hand.n, noTime: c.noTime };
 }
 
 /**
