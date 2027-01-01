@@ -1,5 +1,4 @@
 <script module>
-  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   // A note that is open when the page is drawn again stays open: App.svelte draws a page again when the changed lists
   // arrive (listsReady) or another trip is chosen. The address «?open=» is cleared at the first drawing, so the new one
   // takes the note from here.
@@ -27,8 +26,8 @@
   import ListTable from '../lib/ui/ListTable.svelte';
   import { savedView, saveView } from '../lib/listtable.js';
   import { TOPICS } from '../lib/notebook.js';
-  import { phone } from '../lib/media.svelte.js';
-  import { guessTopic, noteTopic, topicText, FILTERS, noteList, filterCounts, newKeptNote, noteTitle, progress, notesMarkdown, linkFrom, tagsOf, MAX_PINNED, noteStats } from '../lib/notebook.js';
+  import { phone, cols } from '../lib/media.svelte.js';
+  import { guessTopic, noteTopic, topicText, FILTERS, noteList, filterCounts, newKeptNote, noteTitle, progress, notesMarkdown, linkFrom, tagsOf, MAX_PINNED, noteStats, continueList, checklistFrom } from '../lib/notebook.js';
   import { sortBikes } from '../lib/bikes.js';
   import { shrinkImage } from '../lib/photo.js';
   import { localDay } from '../lib/localday.js';
@@ -42,16 +41,15 @@
   import { flushDictation } from '../lib/dictation.svelte.js';
   import { Camera, Link2, ListChecks, Search, Inbox, ChevronRight, Download, Check, Star, Image as ImageIcon, NotebookPen, Pencil, ChartColumn, BookHeart } from '@lucide/svelte';
   import Empty from '../lib/ui/Empty.svelte';
-  import { NOTE_TPL_KEY, templatesOf, tplName, tplText, renameTemplate, removeTemplate, qrToNote, isKeepNote, keepImport } from '../lib/noteformats.js';
+  import { NOTE_TPL_KEY, templatesOf, tplName, tplText, qrToNote, isKeepNote, keepImport } from '../lib/noteformats.js';
   import { zipEntries } from '../lib/zipread.js';
-  import { deleteWithUndo } from '../lib/ui/ask.js';
-  import { QrCode, FileInput, LayoutTemplate, Trash2, ClipboardList, SlidersHorizontal } from '@lucide/svelte';
+    import { QrCode, FileInput, Trash2, ClipboardList, SlidersHorizontal, ChevronDown } from '@lucide/svelte';
   import FormSheet from '../lib/notes/FormSheet.svelte'; // Vorlagen mit Feldern (Noah 27.10.2026 «3b»)
   import FormGallery from '../lib/notes/FormGallery.svelte';
   import { FORMS_KEY, chosenForms, formsOf, formName } from '../lib/notes/forms.js';
   import OwnSpark from '../lib/clear/OwnSpark.svelte';
   import '../lib/ich/ich.css';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import NoteTrash from '../lib/notes/NoteTrash.svelte';
   import { TRASH, TRASH_DAYS, purgeTrash, trashNotes, untrash } from '../lib/notes/trash.js';
   import { noteRemind } from '../lib/push/schedule.js';
@@ -97,7 +95,6 @@
   // Paket N N10 templates, N7 QR code, N13 Google Keep (Noah 19.10.2026 «4a», «5b und a»)
   const tplQ = liveQuery(() => db.settings.get(NOTE_TPL_KEY));
   const tpls = $derived(templatesOf($tplQ?.value));
-  const saveTpls = (list) => db.settings.put({ key: NOTE_TPL_KEY, value: $state.snapshot(list) });
   function useTpl(x) {
     text = tplText(x, t);
     checkMode = /(^|\n)- /.test(text);
@@ -109,13 +106,8 @@
   let fillForm = $state(null);
   let pendingForm = $state(null);
   let galleryOpen = $state(false);
-  let renaming = $state(null);
-  let renameTo = $state('');
-  async function dropTpl(x) {
-    const before = $state.snapshot(tpls);
-    const name = tplName(x, t);
-    await deleteWithUndo({ run: async () => (await saveTpls(removeTemplate(before, x.key)), before), undo: (snap) => saveTpls(snap), text: t('"{name}" deleted.', { name }), name });
-  }
+  // Impeccable Notizen F2 (Noah «1-5a» 01.01.2027): on a phone the templates are one closed line, so the note list starts higher
+  let tplOpen = $state(false);
   async function scanQr(e) {
     const f = e.currentTarget.files[0];
     e.currentTarget.value = '';
@@ -257,6 +249,18 @@
     checkMode = true;
     if (!/(^|\n)- /.test(text)) text = `${text}${text ? '\n' : ''}- `;
   }
+  // Impeccable Notizen F1: Enter in a «- » line starts the next point; on an empty «- » the list ends
+  async function onCapKey(e) {
+    if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    const el = e.currentTarget;
+    const r = continueList(text, el.selectionStart, el.selectionEnd);
+    if (!r) return;
+    e.preventDefault();
+    text = r.text;
+    checkMode = /(^|\n)- /.test(r.text);
+    await tick();
+    el.setSelectionRange(r.caret, r.caret);
+  }
   let saving = false; // the save waits for the database: a second tap meanwhile must not add the note again
   async function save() {
     if (saving) return;
@@ -276,7 +280,8 @@
       if (!link) return (msg = t('This is not a web address.'));
       link = { title: linkTitle.trim() || link.title, url: link.url };
     }
-    if (!text.trim() && !photo && !link) return (msg = t('Write a few words, add a photo or a link.'));
+    const parsed = checklistFrom(text); // an empty «- » left by the checklist button is no text
+    if (!parsed.text && !parsed.items.length && !photo && !link) return (msg = t('Write a few words, add a photo or a link.'));
     const n = newKeptNote({ text, photo, link, dictated }, { id: `note-${Date.now().toString(36)}` });
     if (pendingForm) n.form = $state.snapshot(pendingForm);
     await db.notes.put(n);
@@ -330,7 +335,7 @@
   <HintCard page="notes" />
   <form class="cap card" onsubmit={(e) => (e.preventDefault(), save())} use:keepTyped={'notes:new'}>
     <div class="caprow">
-      <label class="capt"><span class="sr">{t('New note')}</span><textarea class="inp" rows={checkMode ? 4 : 1} bind:value={text} placeholder={t('Thought, link, photo …')}></textarea></label>
+      <label class="capt"><span class="sr">{t('New note')}</span><textarea class="inp" rows={checkMode ? 4 : 1} bind:value={text} placeholder={t('Thought, link, photo …')} onkeydown={onCapKey} oninput={() => (saved = '')}></textarea></label>
       <div class="tools">
         <CameraButton onchange={addPhoto} icon />
         <label class="tb" aria-label={t('Add a photo')}><ImageIcon size={20} aria-hidden="true" /><input type="file" accept="image/*" hidden onchange={addPhoto} /></label>
@@ -342,6 +347,9 @@
       </div>
     </div>
     <div class="dictbar" bind:this={dictBar}></div>
+    <!-- Impeccable Notizen F2: the answer to «Save» stands right under the tools, not under the templates -->
+    {#if msg}<p class="err" role="alert">{msg}</p>{/if}
+    {#if saved}<p class="ok" role="status"><Check size={16} aria-hidden="true" />{saved}</p>{/if}
     {#if linkOpen}
       <div class="two">
         <input class="inp" type="url" bind:value={linkUrl} placeholder="https://…" aria-label={t('Web address')} />
@@ -350,12 +358,26 @@
     {/if}
     {#if photo}<p class="phrow"><img src={photo} alt={t('Photo of the note')} /><button type="button" class="btn btn-link" onclick={() => (photo = null)}>{t('Remove photo')}</button></p>{/if}
     {#if !text.trim()}
-      <p class="tpls" data-templates><span class="hint">{t('Start from')}</span>{#each tpls as x (x.key)}<button type="button" class="fchip" onclick={() => useTpl(x)}>{tplName(x, t)}</button>{/each}{#each forms as x (x.key)}<button type="button" class="fchip" onclick={() => (fillForm = x)} data-form-chip={x.key}><ClipboardList size={16} aria-hidden="true" />{formName(x, t)}</button>{/each}<button type="button" class="fchip more" onclick={() => (galleryOpen = true)} data-form-choose><SlidersHorizontal size={16} aria-hidden="true" />{t('Choose templates')}</button></p>
+      {#if phone.matches && !tplOpen}
+        <p class="tpls" data-templates><button type="button" class="fchip more" aria-expanded="false" onclick={() => (tplOpen = true)} data-templates-open><ClipboardList size={16} aria-hidden="true" />{t('Start from a template')}<ChevronDown size={16} aria-hidden="true" /></button></p>
+      {:else}
+        <p class="tpls" data-templates><span class="hint">{t('Start from')}</span>{#each tpls as x (x.key)}<button type="button" class="fchip" onclick={() => useTpl(x)}><ClipboardList size={16} aria-hidden="true" />{tplName(x, t)}</button>{/each}{#each forms as x (x.key)}<button type="button" class="fchip" onclick={() => (fillForm = x)} data-form-chip={x.key}><ClipboardList size={16} aria-hidden="true" />{formName(x, t)}</button>{/each}<button type="button" class="fchip more" onclick={() => (galleryOpen = true)} data-form-choose><SlidersHorizontal size={16} aria-hidden="true" />{t('Choose templates')}</button></p>
+      {/if}
     {/if}
-    <p class="tools hintrow"><span class="hint">{text.trim() ? t('Topic: {topic}', { topic: topicText(topicNow ?? '', t) }) : t('The topic follows the text')}</span></p>
-    {#if msg}<p class="err" role="alert">{msg}</p>{/if}
-    {#if saved}<p class="ok" role="status"><Check size={16} aria-hidden="true" />{saved}</p>{/if}
+    <p class="tools hintrow"><span class="hint">{checkMode ? t('Every line that starts with «- » becomes a point.') : text.trim() ? t('Topic: {topic}', { topic: topicText(topicNow ?? '', t) }) : t('The topic follows the text')}</span></p>
   </form>
+
+  <!-- Impeccable Notizen F3 (Noah «1-5a» 01.01.2027): in one column (phone, narrow window) the search stands right under the writing field,
+       so the hits show where you type; from 1000 px it stays the first card of the right column -->
+  {#snippet searchBox()}
+    <div class="card ich-body srch">
+      <label class="search">
+        <Search size={20} aria-hidden="true" />
+        <span class="sr">{t('Search the notes')}</span>
+        <input class="inp" type="search" bind:value={query} placeholder={t('Search: text, link, checklist')} />
+      </label>
+    </div>
+  {/snippet}
 
   {#snippet row(n)}
     {@const p = progress(n)}
@@ -388,6 +410,7 @@
           <p class="tblrow"><button type="button" class="btn btn-link" onclick={() => (trashOpen = true)} data-notes-trash-empty><Trash2 size={16} aria-hidden="true" />{$trashQ ? tn($trashQ, '{n} note in the trash', '{n} notes in the trash') : t('Trash · empty')}</button></p>
         </div>
       {/if}
+      {#if counts.all && !cols.matches}{@render searchBox()}{/if}
       <!-- Paket H «3a und b»: the notes as an editable table; tick several to change the topic or delete them -->
       {#if counts.all}<p class="tblrow"><button type="button" class="btn btn-link" aria-pressed={tableOn} onclick={() => setTable(!tableOn)} data-note-table>{tableOn ? t('Done') : phone.matches ? t('Change several') : t('Edit as a table')}</button></p>{/if}
       {#if tableOn && counts.all}
@@ -449,13 +472,7 @@
 
     {#if counts.all}
     <div class="ich-side">
-      <div class="card ich-body srch">
-        <label class="search">
-          <Search size={20} aria-hidden="true" />
-          <span class="sr">{t('Search the notes')}</span>
-          <input class="inp" type="search" bind:value={query} placeholder={t('Search: text, link, checklist')} />
-        </label>
-      </div>
+      {#if cols.matches}{@render searchBox()}{/if}
 
       <section class="ich-sec" aria-labelledby="topics-h">
         <div class="ich-h"><div><h2 id="topics-h">{t('Topics')}</h2><p class="ich-hs">{t('The topic follows the text')}</p></div><a class="ich-edit" href="#/me/lists?noteTopics"><Pencil size={14} aria-hidden="true" />{t('Edit topics')}</a></div>
@@ -484,28 +501,6 @@
           </div>
         </section>
       {/if}
-
-      <details class="ich-sec tplman" data-template-list>
-        <KlappZeile><LayoutTemplate size={16} aria-hidden="true" /> {t('Templates')} <small class="n num">{tpls.length}</small></KlappZeile>
-        <ul class="card ich-list">
-          {#each tpls as x (x.key)}
-            <li class="tplrow">
-              {#if renaming === x.key}
-                <form class="tplrn" onsubmit={(e) => (e.preventDefault(), saveTpls(renameTemplate(tpls, x.key, renameTo, t)), (renaming = null))}>
-                  <input class="inp" type="text" maxlength="40" bind:value={renameTo} aria-label={t('New name of the template')} />
-                  <button type="submit" class="btn sm hi">{t('Save')}</button>
-                </form>
-              {:else}
-                <span class="tpln">{tplName(x, t)}</span>
-                <button type="button" class="tb" aria-label={t('Rename {name}', { name: tplName(x, t) })} onclick={() => ((renaming = x.key), (renameTo = tplName(x, t)))}><Pencil size={16} aria-hidden="true" /></button>
-                <button type="button" class="tb" aria-label={t('Remove {name}', { name: tplName(x, t) })} onclick={() => dropTpl(x)}><Trash2 size={16} aria-hidden="true" /></button>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-        <p class="ich-help">{t('Your own: open a note and tap «Save as a template».')}</p>
-        <button type="button" class="btn sm" onclick={() => (galleryOpen = true)} data-form-choose-list><SlidersHorizontal size={16} aria-hidden="true" />{t('Templates with fields: choose ({n})', { n: formsAll })}</button>
-      </details>
 
       <section class="ich-sec" aria-labelledby="nmore-h">
         <div class="ich-h"><div><h2 id="nmore-h">{t('More')}</h2></div></div>
@@ -662,26 +657,6 @@
     align-items: center;
     gap: 6px;
     margin: 6px 0 0;
-  }
-  .tplrow {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0 8px;
-  }
-  .tpln {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  .tplrn {
-    display: flex;
-    gap: 6px;
-    flex: 1 1 auto;
-    padding: 6px 0;
-  }
-  .tplrn .inp {
-    flex: 1 1 auto;
-    min-width: 0;
   }
   .keepin {
     cursor: pointer;

@@ -31,7 +31,7 @@
   import { photosOf, linksOf, addPhoto, removePhoto, setPhotos, addLinkTo, removeLinkAt, placeFrom, placeLinks, placeText, mdToHtml, hasFormat, wrapSel, shareText, NOTE_TPL_KEY, templatesOf, addTemplate } from '../noteformats.js';
   import { linkFrom } from '../notebook.js';
   import { shrinkImage } from '../photo.js';
-  import CameraButton from '../ui/CameraButton.svelte';
+  import LinkRow from '../ui/LinkRow.svelte'; // Impeccable Notizen F6 (Noah «1-5a» 01.01.2027): the quiet links in one row of chips
   import DrawOn from '../draw/DrawOn.svelte';
   import RichText from './RichText.svelte';
   import NoteFiles from './NoteFiles.svelte';
@@ -352,7 +352,7 @@
       </form>
     {/if}
     <div class="adds" role="group" aria-label={t('Add to the note')} data-note-adds>
-      <CameraButton onchange={morePhoto} icon />
+      <!-- one «Photo» button: on a phone the file chooser offers the camera too (Impeccable Notizen F6) -->
       <label class="btn sm"><ImageIcon size={16} aria-hidden="true" />{t('Photo')}<input type="file" accept="image/*" hidden onchange={morePhoto} /></label>
       <button type="button" class="btn sm" aria-pressed={linkForm} onclick={() => (linkForm = !linkForm)}><Link2 size={16} aria-hidden="true" />{t('Link')}</button>
       <button type="button" class="btn sm" disabled={locating} onclick={locate} data-add-place><MapPin size={16} aria-hidden="true" />{locating ? t('Finding the place …') : draft.place ? t('Place again') : t('Place|location')}</button>
@@ -433,14 +433,16 @@
     </details>
     {#if msg}<p class="err" role="alert">{msg}</p>{/if}
     {#if info}<p class="ok" role="status">{info}</p>{/if}
-    <div class="more2">
-      <button type="button" class="btn btn-link" onclick={() => (readingAll = true)} data-note-read><BookOpen size={16} aria-hidden="true" />{t('Read as an article')}</button>
-      <button type="button" class="btn btn-link" onclick={share} data-note-share><Share2 size={16} aria-hidden="true" />{t('Share|note')}</button>
-      <button type="button" class="btn btn-link" onclick={asTemplate} data-note-astpl><FilePlus2 size={16} aria-hidden="true" />{t('Save as a template')}</button>
-      <button type="button" class="btn btn-link" aria-expanded={remindOpen} onclick={() => (remindOpen = !remindOpen)} data-note-remind-open><Bell size={16} aria-hidden="true" />{draft.remind?.at && !draft.remind.done ? t('Reminder {when}', { when: remindText(draft) }) : afterLabel(draft.after) || (draft.at2?.tripId && !draft.at2.done ? t('At km {km} of a tour', { km: Math.round(draft.at2.km ?? 0) }) : t('Remind me'))}</button>
-      <button type="button" class="btn btn-link" aria-expanded={remindOpen && remindKind === 'place'} onclick={() => ((remindOpen = true), (remindKind = 'place'))} data-note-place-open><MapPin size={16} aria-hidden="true" />{t('Remind at a point of the route')}</button>
-      <button type="button" class="btn btn-link" onclick={() => (cardOpen = true)} data-note-card-open><Sparkles size={16} aria-hidden="true" />{draft.card ? t('Memory card') : t('Make a memory card')}</button>
-      <button type="button" class="btn btn-link" aria-expanded={versionsOpen} onclick={() => (versionsOpen = !versionsOpen)} data-note-versions-open><History size={16} aria-hidden="true" />{t('Earlier versions')}</button>
+    <div class="more2" data-note-more>
+      <LinkRow pills>
+        <button type="button" class="btn btn-link" onclick={() => (readingAll = true)} data-note-read><BookOpen size={16} aria-hidden="true" />{t('Read as an article')}</button>
+        <button type="button" class="btn btn-link" onclick={share} data-note-share><Share2 size={16} aria-hidden="true" />{t('Share|note')}</button>
+        <button type="button" class="btn btn-link" onclick={asTemplate} data-note-astpl><FilePlus2 size={16} aria-hidden="true" />{t('Save as a template')}</button>
+        <button type="button" class="btn btn-link" aria-expanded={remindOpen} onclick={() => (remindOpen = !remindOpen)} data-note-remind-open><Bell size={16} aria-hidden="true" />{draft.remind?.at && !draft.remind.done ? t('Reminder {when}', { when: remindText(draft) }) : afterLabel(draft.after) || (draft.at2?.tripId && !draft.at2.done ? t('At km {km} of a tour', { km: Math.round(draft.at2.km ?? 0) }) : t('Remind me'))}</button>
+        <button type="button" class="btn btn-link" aria-expanded={remindOpen && remindKind === 'place'} onclick={() => ((remindOpen = true), (remindKind = 'place'))} data-note-place-open><MapPin size={16} aria-hidden="true" />{t('Remind at a point of the route')}</button>
+        <button type="button" class="btn btn-link" onclick={() => (cardOpen = true)} data-note-card-open><Sparkles size={16} aria-hidden="true" />{draft.card ? t('Memory card') : t('Make a memory card')}</button>
+        <button type="button" class="btn btn-link" aria-expanded={versionsOpen} onclick={() => (versionsOpen = !versionsOpen)} data-note-versions-open><History size={16} aria-hidden="true" />{t('Earlier versions')}</button>
+      </LinkRow>
     </div>
     {#if remindOpen}<Seg full={false} small label={t('Remind me')} value={remindKind} options={[{ key: 'time', name: t('At a time') }, { key: 'place', name: t('At a point of the route') }]} onchange={(k) => (remindKind = k)} />{#if remindKind === 'place'}<NotePlace bind:value={draft.at2} />{:else}<NoteRemind bind:value={draft.remind} /><NoteAfter bind:value={draft.after} />{/if}{/if}
     {#if cardOpen}<MemoryCard note={draft} edit onsave={(card) => (draft.card = card)} onclose={() => (cardOpen = false)} />{/if}
@@ -591,6 +593,9 @@
     flex-wrap: wrap;
     gap: 6px;
     margin: 0 0 12px;
+  }
+  .more2 > :global(.linkrow) {
+    flex: 1 1 100%;
   }
   .lform {
     display: grid;

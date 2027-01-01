@@ -16,6 +16,7 @@
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import { t } from '../i18n.svelte.js';
+  import { NOTE_TPL_KEY, templatesOf, tplName, renameTemplate, removeTemplate } from '../noteformats.js';
   import { FORMS_KEY, FORM_GROUPS, FIELD_TYPES, TYPE_NAME, formsOf, onOf, setOn, changeForm, renameForm, removeForm, addForm, moveInGroup, backToStandard, formName, fieldLabel, optionName, addField, renameField, removeField, moveField, setOptions } from './forms.js';
 
   let { onclose } = $props();
@@ -29,6 +30,18 @@
   const on = $derived(new Set(onOf(stored)));
   const save = (value) => db.settings.put({ key: FORMS_KEY, value: JSON.parse(JSON.stringify(value)) });
   const nm = (x) => formName(x, t);
+  // Impeccable Notizen F4 (Noah «1-5a» 01.01.2027): the templates without fields (Shopping list, Bike check, your own) are managed here too,
+  // so there is one place for all templates
+  const tplQ = liveQuery(() => db.settings.get(NOTE_TPL_KEY));
+  const tpls = $derived(templatesOf($tplQ?.value));
+  const saveTpls = (list) => db.settings.put({ key: NOTE_TPL_KEY, value: JSON.parse(JSON.stringify(list)) });
+  let renaming = $state(null);
+  let renameTo = $state('');
+  async function dropTpl(x) {
+    const before = $state.snapshot(tpls);
+    const name = tplName(x, t);
+    await deleteWithUndo({ run: async () => (await saveTpls(removeTemplate(before, x.key)), before), undo: (snap) => saveTpls(snap), text: t('"{name}" deleted.', { name }), name });
+  }
 
   let editKey = $state(null);
   const editing = $derived(forms.find((x) => x.key === editKey) ?? null);
@@ -126,6 +139,24 @@
         </ul>
       {/if}
     {/each}
+    <h3 class="fg-g">{t('Templates without fields')}</h3>
+    <ul class="fg-list" data-template-list>
+      {#each tpls as x (x.key)}
+        <li data-tpl-row={x.key}>
+          {#if renaming === x.key}
+            <form class="fg-rn" onsubmit={(e) => (e.preventDefault(), saveTpls(renameTemplate(tpls, x.key, renameTo, t)), (renaming = null))}>
+              <input class="inp" type="text" maxlength="40" bind:value={renameTo} aria-label={t('New name of the template')} />
+              <button type="submit" class="btn sm hi">{t('Save')}</button>
+            </form>
+          {:else}
+            <span class="fg-grow"><b>{tplName(x, t)}</b></span>
+            <button type="button" class="fg-x" aria-label={t('Rename {name}', { name: tplName(x, t) })} onclick={() => ((renaming = x.key), (renameTo = tplName(x, t)))}><Pencil size={16} aria-hidden="true" /></button>
+            <button type="button" class="fg-x" aria-label={t('Remove {name}', { name: tplName(x, t) })} onclick={() => dropTpl(x)}><Trash2 size={16} aria-hidden="true" /></button>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+    <p class="fg-sub">{t('Your own: open a note and tap «Save as a template».')}</p>
     <div class="fg-add">
       <input class="inp" maxlength="40" bind:value={newName} placeholder={t('Own template, e.g. Packing for the gym')} aria-label={t('Name of the new template')} onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), create())} data-form-newname />
       <button type="button" class="btn sm" disabled={!newName.trim()} onclick={create} data-form-new><Plus size={16} aria-hidden="true" />{t('New template')}</button>
@@ -241,6 +272,15 @@
   }
   .fg-add select.inp {
     flex: 0 1 auto;
+  }
+  .fg-rn {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 6px;
+  }
+  .fg-rn .inp {
+    flex: 1 1 auto;
+    min-width: 0;
   }
   .fg-row {
     display: flex;
