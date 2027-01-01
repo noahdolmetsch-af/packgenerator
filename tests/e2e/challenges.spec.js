@@ -93,11 +93,10 @@ test('the page Challenges: a new goal from the window, an idea to take over, cha
   await card.locator('[data-ziel-tick]').click();
   await expect(card.locator('[data-ziel-now]')).toContainText(T('Done today: {have} of {goal}', { have: T('{n} steps', { n: 8000 }), goal: T('{n} steps', { n: 8000 }) }));
   await shot(page, info, 'challenges-seite-mit-karte', page.locator('[data-challenges-page]'));
-  // an idea opens the window first, nothing starts by itself
-  await page.locator('[data-ziel-idea]').first().getByRole('button').click();
-  await expect(sheet).toBeVisible();
-  await expect(sheet.locator('[data-ziel-name]')).not.toHaveValue('');
-  await sheet.getByRole('button', { name: T('Cancel') }).click();
+  // an idea starts at once (Noah «4a» 01.01.2027): today is day 1, a message says so, Undo takes it back
+  await page.locator('[data-ziel-idea]').first().click();
+  await expect(page.locator('[data-ziel-card]')).toHaveCount(2);
+  await page.getByRole('button', { name: T('Undo') }).first().click();
   await expect(page.locator('[data-ziel-card]')).toHaveCount(1);
   // end by hand: it moves to «Over» with its days
   await card.locator('[data-ziel-edit]').click();

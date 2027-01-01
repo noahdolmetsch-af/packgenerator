@@ -40,7 +40,7 @@ export async function removeOne(id) {
 /** «End the challenge»: ended by hand, the days stay saved (Undo in the message). */
 export async function stopOne(c) {
   await saveOne({ ...c, stopped: true });
-  toast(t('Challenge ended. The days stay saved.'), () => saveOne(c));
+  toast(t('Challenge ended. You find it under Challenges › Over.'), () => saveOne(c));
 }
 /** Delete asks first in the app's own window and offers Undo. */
 export async function removeWithUndo(c) {

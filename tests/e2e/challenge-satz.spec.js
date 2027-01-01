@@ -38,6 +38,7 @@ test('A sentence like «5 × Gym im Dezember» shows what the app understood and
   await start(page, context);
   const box = page.locator('[data-satz]');
   await expect(box).toBeVisible({ timeout: 30000 });
+  await box.locator('[data-mehr-wege-toggle]').evaluate((s) => { if (!s.closest('details').open) s.click(); }); // the sentence stands behind «Mehr Wege» (Noah «3a» 01.01.2027)
   await box.locator('[data-satz-input]').fill('5 × Gym im Dezember');
   const pv = box.locator('[data-satz-preview]');
   await expect(pv).toContainText('5 × Gym');
@@ -51,7 +52,7 @@ test('A sentence like «5 × Gym im Dezember» shows what the app understood and
     await page.screenshot({ path: `${SHOTS}/MZ3-satz-vorschau-${info.project.name === 'phone' ? 390 : 1440}.png` });
   }
   await pv.locator('[data-satz-create]').click();
-  const row = box.locator('[data-satz-running]');
+  const row = page.locator('[data-satz-running]'); // it runs under «Läuft jetzt», outside the card
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('5 × Gym');
   await expect(row).toContainText('0 von 5 bis 31. Dezember');
@@ -60,7 +61,7 @@ test('A sentence like «5 × Gym im Dezember» shows what the app understood and
   expect(list[0]).toMatchObject({ actId: 'gym', times: 5, from: '2026-12-09', until: '2026-12-31' });
   await expect(box.locator('[data-satz-input]')).toHaveValue('');
   await row.getByRole('button', { name: 'Beenden' }).click();
-  await expect(box.locator('[data-satz-running]')).toHaveCount(0);
+  await expect(page.locator('[data-satz-running]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -68,6 +69,7 @@ test('An unknown sport asks which one; a sentence without a number says what is 
   await start(page, context);
   const box = page.locator('[data-satz]');
   await expect(box).toBeVisible({ timeout: 30000 });
+  await box.locator('[data-mehr-wege-toggle]').evaluate((s) => { if (!s.closest('details').open) s.click(); });
   await box.locator('[data-satz-input]').fill('3 × Tauchen im Januar');
   await expect(box.locator('[data-satz-preview]')).toContainText('Ich kenne keine Sportart «tauchen»');
   await expect(box.locator('[data-satz-create]')).toBeDisabled();

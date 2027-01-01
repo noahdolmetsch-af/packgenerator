@@ -39,19 +39,22 @@ export const dayShort = (day) => (day ? new Date(`${day}T00:00:00Z`).toLocaleDat
 export const wd = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString(locale(), { weekday: 'short', timeZone: 'UTC' }).replace('.', '').slice(0, 2);
 export const dnum = (day) => Number(day.slice(8, 10));
 
-/** The quiet line under a button: «daily · open», «10 · open», «At home open», «in 4 days», «on track», «1× to go». */
+/**
+ * The quiet line under a button: «open», «open · 10», «open · At home», «in 4 days», «on track», «1× to go».
+ * Few fixed words (Noah «alles umsetzen» 01.01.2027, Impeccable Aktiv «Unterzeilen»): «open» (a daily goal, or the place that is still open), «n× to go», «on track»;
+ * before it said «daily · open», «10 · open», «At home open» and «0 of 3» for the same kind of thing.
+ */
 export function tileSub(s) {
   if (s.resting) return t('rests until {date}', { date: dayShort(s.restUntil) });
   if (s.commuteToday) return t('Commute ✓');
   if (s.todayDone) return t('today ✓');
-  if (s.open) return s.act.perTap > 1 ? t('{n} · open', { n: s.goals[0].goal.count }) : t('daily · open');
-  if (s.goals.length > 1 && !s.met) return t('{place} open', { place: goalName(s.goals.find((r) => !r.met).goal) });
+  if (s.open) return s.act.perTap > 1 ? t('open · {n}', { n: s.goals[0].goal.count }) : t('open|tile');
+  if (s.goals.length > 1 && !s.met) return t('open · {place}', { place: goalName(s.goals.find((r) => !r.met).goal) });
   if (s.met) {
     const r = s.goals[0];
     return r.dueIn != null && r.dueIn <= 7 && r.goal.days > 7 ? tn(r.dueIn, 'in {n} day', 'in {n} days') : t('on track');
   }
   const r = s.goals[0];
-  if (!r.done && r.goal.count > 1) return t('0 of {n}', { n: r.goal.count });
   return t('{n}× to go', { n: r.goal.count - r.done });
 }
 
