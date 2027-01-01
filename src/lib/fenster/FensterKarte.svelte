@@ -106,7 +106,7 @@
     const rain = (l.rainMm ?? 0) < 0.1 ? t('dry|fenster') : t('up to {mm} mm rain', { mm: num(Math.round(l.rainMm * 10) / 10) });
     const temp = l.tmin === l.tmax ? t('{a} °C', { a: num(Math.round(l.tmax)) }) : t('{a} to {b} °C', { a: num(Math.round(l.tmin)), b: num(Math.round(l.tmax)) });
     const wind = Number.isFinite(l.windMax) ? t('wind up to {n} km/h', { n: num(Math.round(l.windMax)) }) : '';
-    return [t('{from} to {to}', { from: hm(best.start), to: hm(best.end) }), rain, temp, wind].filter(Boolean).join(', ');
+    return [t('{from} to {to}|fenster', { from: hm(best.start), to: hm(best.end) }), rain, temp, wind].filter(Boolean).join(', ');
   });
   const du = $derived(best && data ? duLine({ day: best.day, today, level: data.ein?.level ?? null, need: data.ein?.need ?? null, ridden: data.ein?.ridden ?? [] }) : null);
   const duText = $derived(!du ? '' : du.key === 'tired' ? t('You are rather tired today by your numbers. Tomorrow is another day.') : du.key === 'ready' ? t('Rested: your numbers of today are in your usual range.') : t('After your last long ride there is time until then.'));
