@@ -36,6 +36,8 @@ test('from Vorlagen: one template and «Neue Vorlage» stay in Velos und Materia
 
   // one template: the address carries the place, the tab «Vorlagen» stays lit
   await page.locator('[data-tpl="tpl-jura"] a.main').click();
+  // a tap shows the preview first (Noah «alles verbessern» 01.01.2027); «Ändern» is the second step
+  await page.locator('dialog[data-tpl-preview]').getByRole('link', { name: T('Change|item') }).click();
   await expect(page).toHaveURL(/#\/pack\/templates\/tpl-jura\?von=mitnehmen$/);
   await expect(page.getByRole('heading', { level: 1 }).first()).toHaveText('test_data_gtp_ Jura-Wochenende');
   expect(await place(page)).toBe('bikes');
@@ -60,6 +62,8 @@ test('from Touren: one template stays in Touren (no wish carried)', async ({ pag
   await start(page, context);
   await page.goto('./#/pack/templates');
   await page.locator('[data-tpl="tpl-jura"] a.main').click();
+  // a tap shows the preview first (Noah «alles verbessern» 01.01.2027); «Ändern» is the second step
+  await page.locator('dialog[data-tpl-preview]').getByRole('link', { name: T('Change|item') }).click();
   await expect(page).toHaveURL(/#\/pack\/templates\/tpl-jura$/);
   expect(await place(page)).toBe('trips');
 });
