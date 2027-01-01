@@ -158,7 +158,7 @@
             <Btn kind="normal" icon={Plus} label={t('Add part')} onclick={() => (teilDialog = { link: s, part: null, bag: '' })} data-rs-add-part />
           </ActionRow>
           {#if teile.length}
-            <p class="rs-have" data-rs-have>{t('You have {have} of {n} parts in Material.', { have: match.have.length, n: teile.length })}{#if match.wish.length} {tn(match.wish.length, '{n} is on your wishlist.', '{n} are on your wishlist.')}{/if}</p>
+            <p class="rs-have" data-rs-have>{t('You have {have} of {n} parts in Material.', { have: match.have.length, n: teile.length })}{#if match.wish.length}{' '}{tn(match.wish.length, '{n} is on your wishlist.', '{n} are on your wishlist.')}{/if}</p>
             <ActionRow class="rs-acts">
               <Btn kind="hi" label={t('Make a template')} onclick={() => toTemplate(s)} data-rs-template />
               {#if match.missing.length}<Btn kind="normal" label={t('Missing to wishlist')} explain={t('Puts the {n} parts you do not have on the wishlist', { n: match.missing.length })} onclick={() => toWishlist(s)} data-rs-wish />{/if}
