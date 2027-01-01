@@ -1,8 +1,9 @@
 // «Eine gemeinsame Rechnung» (Noah 22.11.2026 «1a 2a 3a 4a 5a»): one week calculated one way for the Heute card,
 // the review and the comparisons. Fictional data only (test_data_gtp_); calendar days, never «now + n × 24 h».
 import { describe, it, expect } from 'vitest';
-import { weekCalc } from '../src/lib/weekcalc.js';
+import { weekCalc, weekCalcAll } from '../src/lib/weekcalc.js';
 import { weekSums, weekFive } from '../src/lib/weekreview.js';
+import { usualWeek } from '../src/lib/weekrhythm.js';
 import { onePerStravaId, withStravaRides } from '../src/lib/kmbook.js';
 import { normAct } from '../src/lib/flow.js';
 
@@ -129,11 +130,53 @@ describe('F1: the same week gives the same numbers on every page', () => {
     const calc = weekCalc(data, MON);
     const sums = weekSums(data, MON);
     const five = weekFive(data, MON, '2026-10-18');
-    expect(sums).toEqual(calc);
+    expect(sums).toEqual(weekCalcAll(data, MON));
+    expect(sums.secs).toBe(calc.secs); // no meditation in this week: the hours are the movement alone
+    expect(sums.km).toBe(calc.km);
     expect(five.find((f) => f.key === 'km').value).toBe(calc.km);
     expect(five.find((f) => f.key === 'hours').value).toBe(calc.secs);
     expect(five.find((f) => f.key === 'n').value).toBe(calc.n);
     expect(calc.km).toBe(60);
     expect(calc.waiting).toBe(1);
+  });
+});
+
+describe('Meditation and stretching count in the hours of every page (Noah «Ja» 01.01.2027)', () => {
+  const snap = { hours: 6, units: [{ id: 'u-med', type: 'med', d: 3, t: '07:00', mins: 20 }] };
+  const weeklog = { weeks: { [MON]: { done: { 'u-med': '2026-10-15' }, no: [], pins: {}, mode: {}, released: [], snap } } };
+  const base = { acts: [act('a', '2026-10-13')], flowActs: FLOW, log: [tick('yoga', '2026-10-14'), tick('meditation', '2026-10-13', { min: 15 })] };
+
+  it('the review sums, the five numbers and the calculation say the same hours: movement plus meditation', () => {
+    const data = { ...base, weeklog };
+    const move = weekCalc(data, MON).secs;
+    const sums = weekSums(data, MON);
+    expect(sums.moveSecs).toBe(move);
+    expect(sums.quietSecs).toBe((15 + 20) * 60);
+    expect(sums.secs).toBe(move + 35 * 60);
+    expect(weekFive(data, MON, '2026-10-18').find((f) => f.key === 'hours').value).toBe(sums.secs);
+    expect(sums.quiet.map((q) => [q.day, q.min, !!q.plan])).toEqual([['2026-10-13', 15, false], ['2026-10-15', 20, true]]);
+  });
+  it('the sessions stay movement: meditation is no session and no «nothing» week', () => {
+    const only = weekSums({ acts: [], flowActs: FLOW, log: [tick('meditation', '2026-10-13', { min: 15 })] }, MON);
+    expect(only.n).toBe(0);
+    expect(only.secs).toBe(15 * 60);
+  });
+  it('a running week counts only the days up to today', () => {
+    const data = { ...base, weeklog };
+    expect(weekSums(data, MON, '2026-10-14').quietSecs).toBe(15 * 60);
+    expect(weekSums(data, MON, '2026-10-15').quietSecs).toBe(35 * 60);
+  });
+  it('«Woher?»: the meditation is not told twice (the rest of recovery, like the sauna, stays next to the hours)', () => {
+    const data = { ...base, log: [...base.log, tick('sauna', '2026-10-16', { min: 30 })] };
+    const sums = weekSums(data, MON);
+    expect(sums.rest).toMatchObject({ min: 30, n: 1 });
+    expect(sums.rest.names).toEqual(['Sauna']);
+  });
+  it('the «usual» week holds the meditation of the weeks before, so the comparison is like with like', () => {
+    const wk = (m, min) => [tick('meditation', m, { min }), tick('yoga', m)];
+    const data = { acts: [], flowActs: FLOW, log: [...wk('2026-10-05', 30), ...wk('2026-09-28', 30)] };
+    const u = usualWeek(data, MON);
+    expect(u.secs).toBe(weekSums(data, '2026-10-05').secs);
+    expect(u.secs).toBeGreaterThanOrEqual(30 * 60);
   });
 });
