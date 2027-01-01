@@ -29,6 +29,8 @@
   const items = $derived($rq?.routine.items ?? []);
   const allRefs = $derived($fq && $rq ? habitsOf(cfg, states.map((s) => s.act), items, isMedAct) : []);
   const inBlock = $derived(haken ? new Set(hakenPick(states).shown.map((s) => s.act.id)) : new Set());
+  // the tile «Meditation» of the block «Tick off today» is on this page: it carries the meditation challenge («Day n of m»), so its card is left out here
+  const medInBlock = $derived(haken && states.some((s) => isMedAct(s.act) && !s.act.paused && inBlock.has(s.act.id)));
   const refs = $derived(allRefs.filter((r) => !(skipMed && r.kind === 'act' && isMedAct(stOf(r.id)?.act)) && !(r.kind === 'act' && inBlock.has(r.id))));
   const stOf = (id) => states.find((s) => s.act.id === id) ?? null;
   const itemOf = (id) => items.find((x) => x.id === id) ?? null;
@@ -38,7 +40,7 @@
 
 <div class="hw">
 <OutdoorCard {today} />
-<ZielCards {today} />
+<ZielCards {today} skipMed={medInBlock} />
 {#if refs.length}
   <div class="hcs" data-habits>
     {#each refs as r (refKey(r))}

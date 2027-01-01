@@ -24,9 +24,11 @@
   import { zones } from '../../lib/strava/zones.svelte.js';
   import { STRAVA_HASH } from '../../lib/strava/client.svelte.js';
   import { FITBIT_HASH } from '../../lib/health/client.svelte.js';
-  import { HEALTH_FEEL_KEY, exKey, noteOfEx, withNoteEx, uncut, shownStart, noCutOf, withNoCut } from '../../lib/flow/healthfeel.js';
+  import { HEALTH_FEEL_KEY, exKey, noteOfEx, withNoteEx, uncut, shownStart, noCutOf, withNoCut, noTempoOf, segsOf } from '../../lib/flow/healthfeel.js';
   import KuerzenSheet from '../../lib/flow/KuerzenSheet.svelte';
   import { setCut } from '../../lib/flow/kuerzen.js';
+  import TempoSheet from '../../lib/flow/TempoSheet.svelte';
+  import { isTreadmill, tempoFromNote, paceOf, setTempo, declineTempo } from '../../lib/flow/tempo.js';
   import { MAX_NOTE } from '../../lib/flow/notiztext.js';
   import { offerDone } from '../../lib/ui/rename.svelte.js';
   import { typeOf } from '../../lib/flow/fitbittraining.js';
@@ -97,6 +99,29 @@
     const was = (await db.settings.get(HEALTH_FEEL_KEY))?.value ?? null;
     await db.settings.put({ key: HEALTH_FEEL_KEY, value: withNoCut(was, key, true) });
     offerDone(t('Understood, I will not suggest it again.'), () => db.settings.put({ key: HEALTH_FEEL_KEY, value: was }));
+  }
+
+  // «Tempo» (Noah 01.01.2027 «1c»): a treadmill workout has the speed of the display; distance = speed × time. The question «Mit welchem Tempo?» stands once under the numbers.
+  let tempoOpen = $state(false);
+  let askV = $state('');
+  const treadmill = $derived(!!w && isTreadmill(w));
+  const fromNote = $derived(tempoFromNote(note || savedNote));
+  const storedSegs = $derived(w && p ? segsOf($rowQ?.[1] ?? null, p.date, w) : null);
+  const askTempo = $derived(treadmill && !w.tempo && !noTempoOf($rowQ?.[1] ?? null, p?.date, w));
+  async function tempoTo(segs) {
+    const undo = await setTempo(db, p.date, w, segs);
+    if (!undo) return;
+    offerDone(segs ? t('Speed kept. The distance is now speed times time.') : t('The distance of the watch counts again.'), undo);
+  }
+  async function askSave() {
+    const v = Number(String(askV || fromNote || '').replace(',', '.'));
+    if (!(v >= 1 && v <= 40)) return;
+    await tempoTo([{ v }]);
+    askV = '';
+  }
+  async function askNo() {
+    const undo = await declineTempo(db, p.date, w);
+    offerDone(t('Understood, I will not ask again.'), undo);
   }
 
   // the same session on Strava (the Strava page is the better one, the watch's curve stays here to compare)
@@ -203,7 +228,7 @@
       <div class="col">
         <div class="card vals num" data-section="values">
           <span data-val="min"><b>{rideTimeS(Math.round(w.min * 60))}</b><small>{w.cut ? t('Shortened (the watch: {t})', { t: hoursMin(watchLen) }) : t('Time|duration')}</small></span>
-          {#if showKm}<span data-val="km"><b>{w.approx ? `${t('ca.')} ` : ''}{num(w.km)} km</b><small>{t('Distance')}</small></span>{:else if zahl}<span data-val="z2"><b>{t('{n} min', { n: zahl.z2.min })} · {zahl.z2.pct} %</b><small>{t('Zone 2 Endurance')}</small></span>{/if}
+          {#if showKm}<span data-val="km"><b>{w.approx && !w.tempo ? `${t('ca.')} ` : ''}{num(w.km)} km</b><small>{w.tempo ? t('Distance (speed × time)') : t('Distance')}</small></span>{#if w.tempo}<span data-val="tempo"><b>{num(w.kmh)} km/h</b><small>{w.seg?.length > 1 ? t('Ø speed') : t('Speed|treadmill')} · {paceOf(w.kmh)}</small></span>{/if}{:else if zahl}<span data-val="z2"><b>{t('{n} min', { n: zahl.z2.min })} · {zahl.z2.pct} %</b><small>{t('Zone 2 Endurance')}</small></span>{/if}
           {#if w.hm}<span data-val="hm"><b>{w.approx ? `${t('ca.')} ` : ''}{num(w.hm)} {t('Hm|short')}</b><small>{t('Metres climbed')}</small></span>{/if}
           {#if avg != null}<span data-val="hr"><b>{avg}{cur.state === 'ok' && cur.max ? ` / ${cur.max}` : ''}</b><small>{cur.state === 'ok' && cur.max ? t('Ø / max heart rate') : t('Ø heart rate')}</small></span>{/if}
           {#if w.kcal}<span data-val="kcal"><b>{w.approx ? `${t('ca.')} ` : ''}{num(w.kcal)}</b><small>kcal</small></span>{/if}
@@ -213,7 +238,18 @@
         <p class="cutrow" data-kuerzen-row>
           <button type="button" class="btn sm" onclick={() => (cutOpen = true)} data-kuerzen-open>{w.cut ? t('Change the cut …') : t('Shorten …')}</button>
           {#if w.cut}<button type="button" class="btn sm" onclick={() => cutTo(null)} data-kuerzen-back>{t('Use the whole recording')}</button>{/if}
+          {#if treadmill}<button type="button" class="btn sm" onclick={() => (tempoOpen = true)} data-tempo-open>{w.tempo ? t('Change the speed …') : t('Speed …')}</button>{/if}
+          {#if w.tempo}<button type="button" class="btn sm" onclick={() => tempoTo(null)} data-tempo-back>{t('Use the distance of the watch')}</button>{/if}
         </p>
+        {#if askTempo}
+          <form class="sugg" data-tempo-ask onsubmit={(e) => (e.preventDefault(), askSave())}>
+            <span>{t('At what speed did you run on the treadmill?')}</span>
+            <input class="inp askv" type="text" inputmode="decimal" autocomplete="off" aria-label={t('Speed (km/h)')} placeholder={fromNote ? String(fromNote) : '10.9'} bind:value={askV} data-tempo-ask-v />
+            <span class="unit">km/h</span>
+            <button type="submit" class="btn sm hi" data-tempo-ask-yes>{t('Save')}</button>
+            <button type="button" class="btn sm" onclick={askNo} data-tempo-ask-no>{t('No, thanks')}</button>
+          </form>
+        {/if}
 
         <Fakten vorher={vorherOf(row)} fitness={fitness} />
         {#if edgeHint}<p class="hint" data-edge-hint>{t('With a chest strap? Start the Edge next time.')}</p>{/if}
@@ -271,6 +307,9 @@
         </Sec>
       </div>
     </div>
+  {/if}
+  {#if tempoOpen && w}
+    <TempoSheet name={title} min={w.min} segs={w.tempo ? storedSegs : null} first={fromNote} curve={cur.state === 'ok' ? cur.curve : []} onsave={tempoTo} onreset={() => tempoTo(null)} onclose={() => (tempoOpen = false)} />
   {/if}
   {#if cutOpen && w}
     <KuerzenSheet name={title} min0={watchLen} curve={rawCur.state === 'ok' ? rawCur.curve : []} cut={w.cut ? { a: w.cut.a, b: w.cut.b } : null} suggested={suggested} onsave={cutTo} onreset={() => cutTo(null)} onclose={() => (cutOpen = false)} />
@@ -358,6 +397,13 @@
   .sugg span {
     flex: 1 1 100%;
     min-width: 0;
+  }
+  .sugg span.unit {
+    flex: 0 0 auto;
+    margin-left: -4px;
+  }
+  .askv {
+    width: 6.5rem;
   }
   .nt {
     padding: 14px 20px;

@@ -10,15 +10,15 @@
   import ZielCard from './ZielCard.svelte';
   import ZielSheet from './ZielSheet.svelte';
   import { zieleQuery, saveOne, stopOne, removeWithUndo } from './zieldb.js';
-  import { running, SUGGESTIONS } from '../tagesziel.js';
-  import { isMedGoal } from './medchallenge.js';
+  import { SUGGESTIONS } from '../tagesziel.js';
+  import { medGoalOf } from './medchallenge.js';
   import { t } from '../i18n.svelte.js';
 
   let { today } = $props();
 
   const q = zieleQuery();
   const list = $derived($q);
-  const mine = $derived(list ? (running(list, today).find((c) => isMedGoal(c, t)) ?? null) : null);
+  const mine = $derived(list ? medGoalOf(list, today, t) : null);
   const idea = SUGGESTIONS[0];
   let open = $state(false);
   let edit = $state(null);
