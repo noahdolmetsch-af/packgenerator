@@ -14,6 +14,7 @@
    *                      …/a/<id> one activity (TR3, TrainingAct.svelte); …/w/<day|start|type> one workout of the Fitbit watch (TrainingWatch.svelte)
    *   #/flow/plans       «Trainingspläne»: sample plans for ultracycling, …/<id> one plan (pages/flow/TrainingPlans.svelte, lazy)
    *   #/flow/geschafft   «Geschafft» (Noah 19.11.2026 «1-5a»): the page after a tick, ?e=<entry id> (pages/flow/Geschafft.svelte, lazy)
+   *   #/flow/jahr        «Mein Jahr» (Noah «1-5a» 01.01.2027): the bike year looked back on, offers for the goals of the next year (pages/flow/Jahr.svelte, lazy)
    *   #/flow/ziele       «Ziele im Blick» (Noah 05.12.2026 «1c 2c»): where you are on course, where a little gas fits (pages/flow/Ziele.svelte, lazy)
    *   #/flow/trainingsplan  «Mein Trainingsplan» (Noah 21.11.2026 «ich möchte alle entwürfe 1-3 umsetzen», S6): plan and what you did on one page, only to look at (pages/flow/Meinplan.svelte, lazy)
    *   #/flow/wochenplan  «Wochenplan» (Noah 09.11.2026): hours per week → units with times, +/− per unit (pages/flow/Wochenplan.svelte, lazy)
@@ -164,6 +165,9 @@
 {:else if route[0] === 'geschafft'}
   <!-- «Geschafft» (Noah 19.11.2026 «1-5a», T1): the page after a tick; loaded only when opened -->
   {#await import('./flow/Geschafft.svelte') then m}<m.default {params} />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
+{:else if route[0] === 'jahr'}
+  <!-- «Mein Jahr» (Noah «1-5a» 01.01.2027): the year looked back on and offers for the next goals; loaded only when opened -->
+  {#await import('./flow/Jahr.svelte') then m}<m.default />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
 {:else if route[0] === 'ziele'}
   <!-- «Ziele im Blick» (Noah 05.12.2026 «1c 2c»): where you are on course and where a little gas fits; loaded only when opened -->
   {#await import('./flow/Ziele.svelte') then m}<m.default />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
