@@ -34,6 +34,9 @@
   import SurpriseLines from '../wohl/SurpriseLines.svelte'; // Paket P #256: surprises of the week (carried here from the Sunday window, Schritt F)
   import { t, tn, num } from '../i18n.svelte.js';
   import { readLite } from '../actlite.js';
+  import { templateHealth } from '../tpl/gesundheit.js';
+  import { TEMPLATES_KEY } from '../templates.js';
+  import { SETS_KEY } from '../sets.js';
 
   let { now } = $props();
   const today = $derived(dayOf(now));
@@ -48,7 +51,7 @@
   const dataQ = $derived(
     week
       ? liveQuery(async () => {
-          const [acts, flowActs, log, checks, answers, plan, trips, outdoor] = await Promise.all([
+          const [acts, flowActs, log, checks, answers, plan, trips, outdoor, tplRec, setsRec, gearItems] = await Promise.all([
             readLite(db, (T) => T.toArray()),
             db.flowActs.toArray(),
             db.flowLog.toArray(),
@@ -57,10 +60,13 @@
             db.settings.get(PLAN_KEY),
             db.trips.toArray(),
             db.settings.get(OUTDOOR_KEY),
+            db.settings.get(TEMPLATES_KEY),
+            db.settings.get(SETS_KEY),
+            db.items.toArray(),
           ]);
           const hfvRows = db.healthDays ? await db.healthDays.where('date').between(addDays(today, -HFV_LOOK_DAYS - 7), today, true, true).toArray() : [];
           const more = await weekSources(db, today); // rides, usual durations and Fitbit days of the shared week calculation (weekcalc.js)
-          return { ...more, hfvRows, acts, flowActs: flowActs.map(normAct), log, checks, answers, sessions: planOf(plan?.value), outdoor: outdoorOf(outdoor?.value), tripDays: tripDays(homeTrips(trips), today) };
+          return { ...more, templates: tplRec?.value ?? [], setsValue: setsRec?.value ?? [], gearItems, tripsAll: trips, hfvRows, acts, flowActs: flowActs.map(normAct), log, checks, answers, sessions: planOf(plan?.value), outdoor: outdoorOf(outdoor?.value), tripDays: tripDays(homeTrips(trips), today) };
         })
       : null,
   );
@@ -81,6 +87,8 @@
   let whereOpen = $state(false);
   const open = $derived(src && week?.isSunday ? cardOpen(weekClose(buildWeek({ ...src, forecast: null, monday: week.monday, today }).days, week.monday, today)) : { n: 0, titles: [] });
   const news = $derived(week ? cardNews(NEWS_INDEX_ALL, week) : 0);
+  // «Vorlagen-Gesundheit» (Noah «alles verbessern» 01.01.2027): one quiet line when a template is long unused or holds items you let go
+  const health = $derived(data && week ? templateHealth(data.templates, data.tripsAll ?? [], data.gearItems, data.setsValue, today) : null);
   const any = $derived(!!data && !!week && hasAnything(data, week.monday));
   const show = $derived(!!week && !!data && (any || open.n > 0));
 
@@ -143,6 +151,9 @@
     {/if}
     {#if any && calc}<p class="ln"><button type="button" class="where" onclick={() => (whereOpen = true)} data-wk-where-open>{t('Where from?')}</button></p>{/if}
     {#if any}<SurpriseLines {today} />{/if}
+    {#if health?.n}
+      <p class="ln" data-wk-tpl>{[health.stale.length ? tn(health.stale.length, '{n} template not used for a year', '{n} templates not used for a year') : '', health.gone.length ? tn(health.gone.length, '{n} template holds items you let go', '{n} templates hold items you let go') : ''].filter(Boolean).join(' · ')} · <a href="#/pack/templates">{t('Templates')}</a></p>
+    {/if}
     {#if open.n > 0}
       <p class="ln" data-wk-open><b>{t('Slides to Monday:')}</b> {open.n === 1 ? t('1 open task') : t('{n} open tasks', { n: open.n })}{#if open.titles.length}{' '}({open.titles.join(', ')}){/if}</p>
     {/if}

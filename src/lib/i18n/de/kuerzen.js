@@ -17,4 +17,10 @@ export default {
   'Change the cut …': 'Kürzung ändern …',
   'Shorten …': 'Kürzen …',
   'The heart rate falls after minute {m} and stays low. Shorten to {t}?': 'Der Puls fällt nach Minute {m} und bleibt tief. Auf {t} kürzen?',
+  // Strava-Aktivitäten (Noah 01.01.2027 «2a», «4a»)
+  'Choose the part that really was the activity. Strava keeps the recording as it is, and you can take the cut back at any time.': 'Lege fest, welcher Teil wirklich die Aktivität war. Strava behält die Aufzeichnung, wie sie ist, und du kannst das Kürzen jederzeit zurücknehmen.',
+  '(Strava: {t})': '(Strava: {t})',
+  'Distance, climbing and energy are cut by the share of time and marked «ca.». Heart rate and time in zones are made new from the measuring points of the curve.': 'Strecke, Höhenmeter und Energie werden nach dem Zeitanteil gekürzt und mit «ca.» markiert. Puls und Zeit in den Zonen werden aus den Messpunkten der Kurve neu berechnet.',
+  'Shortened (Strava: {t})': 'Gekürzt (Strava: {t})',
+  'The heart rate falls after minute {m} and stays low. Shorten this activity to {t}?': 'Der Puls fällt nach Minute {m} und bleibt tief. Diese Aktivität auf {t} kürzen?',
 };

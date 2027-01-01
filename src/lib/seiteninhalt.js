@@ -23,7 +23,7 @@ export const ON_PAGES = [
   '#/me/reminders', '#/calendar/pflanzen', '#/inbox/vorgaenge', '#/me/album', '#/me/freunde',
   '#/me/ki-projekte', '#/me/mini', '#/me/mini/abfahrt', '#/me/mini/los', '#/me/next', '#/me/frei/abend', '#/notes/zusammenhang',
   // PR 16, area «Packen»
-  '#/pack', '#/pack/templates', '#/blocks', '#/blocks/aufraeumen', '#/blocks/check', '#/ski/check', '#/me/tools/labels', '#/me/checks',
+  '#/pack', '#/pack/templates', '#/rennsetups', '#/bestes-material', '#/blocks', '#/blocks/aufraeumen', '#/blocks/check', '#/ski/check', '#/me/tools/labels', '#/me/checks',
   // PR 13, area «Planen»: Woche, Merken, Termine, Notizen, Tagebuch, Eingang, Mail, Alltag
   '#/week', '#/calendar', '#/me/agenda', '#/notes', '#/tagebuch', '#/inbox', '#/me/mail', '#/me/alltag',
   // PR 19, area Velo: Velos with their tabs, Material, Wardrobe, Ski care, bike shops
@@ -58,7 +58,7 @@ export const ON_PAGES = [
   '#/race', '#/assistent/gemini', '#/trips/compare', '#/me/ruhig/teilen', '#/trips/gemeinden', '#/wardrobe/tryon', '#/wardrobe/setup',
   '#/pack/vorschlag', '#/trips/vorschlaege', '#/trips/weg', '#/debrief/technik', '#/debrief/freude', '#/debrief/paesse',
   '#/debrief/sammlung', '#/debrief/tourenpass', '#/gear/wertliste', '#/flow/challenges', '#/flow/gipfelbuch', '#/me', '#/flow/impulse',
-  '#/me/ruhig/versuche', '#/flow/geschafft', '#/flow/trainingsplan', '#/flow/ziele', '#/day', '#/day/todos', '#/me/tennis/flyer', '#/me/tennis/gifts',
+  '#/me/ruhig/versuche', '#/flow/geschafft', '#/flow/trainingsplan', '#/flow/ziele', '#/flow/jahr', '#/day', '#/day/todos', '#/me/tennis/flyer', '#/me/tennis/gifts',
   '#/hoeren', '#/me/karte', '#/me/handbook', '#/me/news', '#/quick', '#/auswerten/fragen', '#/auswerten/quellen', '#/auswerten/sportjahr', '#/me/trash',
   // Verbesserungs-Logbuch (Noah 22.11.2026 «so lassen, immer zugeklappt»): the line «What you can do here», closed
   '#/me/logbuch',

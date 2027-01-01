@@ -49,6 +49,8 @@ export default {
   "blocks": "A block is a small group of things that belong together, like Rain or Repair. Small blocks combine better than big ones: «rain» and «cold» together cover a wet April day without a third block.",
   "f.ruleuntil": "Give a rule an end when you test something new. After the date the app asks, so trial items do not stay forever.",
   "f.ownrules": "Good rules name the situation, not the item: «by train» brings the bike bag, «below 5 °C» the gloves.",
+  "f.racesetups": "Write down what you see while you watch: a part you noted the same day is right, one you try to remember a week later is not. The weight of a part is often in the video description.",
+  "f.bestgear": "One best piece per area is enough. A list of ten tents helps less than the one you would buy again, with the reason next to it.",
   "f.packcleanup": "Fewer automatic things means fewer things to tick. What always comes along can stay out of the list and in the bag.",
   "f.blockcheck": "Check the blocks once a season: what you added for a single trip in spring is still in the list in autumn.",
   "f.skicheck": "Avalanche gear is checked at home, not at the car park: transceiver battery above 50 %, probe and shovel in the pack.",

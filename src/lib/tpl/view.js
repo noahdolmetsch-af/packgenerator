@@ -242,3 +242,6 @@ export const tplNewHref = (area = '', hash = location.hash) => {
   const q = [area ? `area=${encodeURIComponent(area)}` : '', ctx(hash)].filter(Boolean).join('&');
   return `#/pack/templates/new${q ? `?${q}` : ''}`;
 };
+
+/** A name in pieces where a line may break: after «/» and between words written together («WinterRideWithRain/Snow»); the text stays the same (<wbr> adds no text). */
+export const softParts = (name) => String(name ?? '').split(/(?<=\/)|(?<=[a-zäöü])(?=[A-ZÄÖÜ])/);

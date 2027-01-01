@@ -4,7 +4,7 @@
 // 1. Material › Strom: the 20'000 power bank is enough, the 10'000 not; «Auf die Packliste» adds it.
 // 2. With a socket every night: no power bank needed, and the charger with 3 sockets.
 // 3. A device without values says «geschätzt»; its window has «Akku (mAh)».
-// 4. Packen › «Am Vorabend laden» shows the same answer in one line.
+// 4. Packen › «Strom-Bilanz» (Noah «1-5a» 01.01.2027): the same answer in one closed line, the table behind it.
 import { test, expect } from './clock.js';
 import { openHome, homeFixture } from './home0460-fixture.js';
 
@@ -61,7 +61,15 @@ test('Strombudget: power bank, charger, estimated values, line in Pack', async (
   // 4. the same answer in Pack
   await page.evaluate((id) => localStorage.setItem('pack.currentTrip', id), ID); // Pack opens this trip
   await page.goto('./#/pack?charge');
-  await expect(page.locator('[data-power-line]').first()).toContainText(T('Power: take {names}.', { names: 'test_data_sb_ Powerbank 20000' }));
+  // «pack?charge» opens the sheet «Am Vorabend laden»: its line stands in front of the one of the card behind it
+  const line = page.locator('dialog [data-power-line]').first();
+  await expect(line).toBeVisible();
+  await expect(line.locator('summary')).toContainText(T('Power for {n} days', { n: 4 }));
+  await expect(line).not.toHaveAttribute('open', '');
+  await line.locator('summary').click();
+  await expect(line.locator('table')).toBeVisible();
+  await expect(line).toContainText('test_data_sb_ Powerbank 20000');
+  await expect(line.locator('tbody tr', { hasText: 'test_data_sb_ Handy' })).toBeVisible();
 
   expect(errors).toEqual([]);
 });

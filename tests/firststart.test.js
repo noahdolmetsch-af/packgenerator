@@ -70,6 +70,17 @@ describe('first start: with examples or empty', () => {
     expect(await isFresh(db)).toBe(false);
   });
 
+  it('the sports named in the welcome window stay in the record, known ones only, also when the examples are adjusted later', async () => {
+    const db = await fresh('fs-sport');
+    await chooseStart(db, 'empty', TODAY, undefined, ['ski', 'nonsense', 'ski', 'hiking']);
+    expect((await db.settings.get(FIRST_KEY)).value.sports).toEqual(['ski', 'hiking']);
+    await addExamples(db, TODAY); // adjusting later keeps them
+    expect((await db.settings.get(FIRST_KEY)).value.sports).toEqual(['ski', 'hiking']);
+    const db2 = await fresh('fs-nosport');
+    await chooseStart(db2, 'examples', TODAY);
+    expect((await db2.settings.get(FIRST_KEY)).value.sports).toBeUndefined(); // none picked: the record stays as it was
+  });
+
   it('«Remove the examples» keeps own things and ticked activities, Undo puts them back', async () => {
     const db = await fresh('fs-7');
     await chooseStart(db, 'examples', TODAY);

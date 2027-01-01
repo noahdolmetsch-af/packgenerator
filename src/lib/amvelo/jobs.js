@@ -20,6 +20,8 @@ export const JOBS = [
   { key: 'other', kind: 'other', name: 'Something else|job' },
 ];
 export const JOB = Object.fromEntries(JOBS.map((j) => [j.key, j]));
+/** The jobs that can carry a value («2 bar», «30 ml», «1 cm lower»): tyres pumped and something else. Their window asks for it, so a tap does not enter them at once. */
+export const READING_JOBS = ['pressure', 'other'];
 
 const DAY = 864e5;
 const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -53,7 +55,30 @@ export const safeDay = (day, today) => (isDay(day) && day <= today ? day : today
  * job: a key of JOBS; day: the day it was done; km: the bike's km on that day (null: unknown);
  * text: «something else» (required for it); product: what the chain got (oil or wax; optional, chain only).
  */
-export function writeJob(stored, job, { day, km = null, text = '', product = '' } = {}) {
+export function writeJob(stored, job, { day, km = null, text = '', product = '', reading = '' } = {}) {
+  const res = writeJobPlain(stored, job, { day, km, text, product });
+  return res && withReading(res, job, reading);
+}
+
+/** The value typed with a job («2 bar», «1 cm lower»), made safe; '' when there is none (Noah «4a» 01.01.2027). */
+export const readingText = (s) => clean(s, 24);
+
+/** The value goes on the entry just written (the last entry of the job's own list); nothing changes without one. */
+function withReading(res, job, reading) {
+  const rd = readingText(reading);
+  if (!rd) return res;
+  const last = (list) => list.map((x, i) => (i === list.length - 1 ? { ...x, reading: rd } : x));
+  const changes = { ...res.changes };
+  if (job === 'wash') changes.washes = last(changes.washes);
+  else if (job === 'other') changes.jobs = last(changes.jobs);
+  else {
+    const key = job === 'chain' ? 'chain' : 'tyres';
+    changes.parts = changes.parts.map((p) => (p.key === key ? { ...p, history: last(p.history) } : p));
+  }
+  return { ...res, entry: { ...res.entry, reading: rd }, changes };
+}
+
+function writeJobPlain(stored, job, { day, km = null, text = '', product = '' } = {}) {
   const def = JOB[job];
   if (!stored || !def || !isDay(day)) return null;
   const withKm = { ...stored, km: typeof km === 'number' ? km : typeof stored.km === 'number' ? stored.km : null };
