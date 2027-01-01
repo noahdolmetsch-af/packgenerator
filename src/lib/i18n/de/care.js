@@ -22,6 +22,8 @@ export default {
   // the page
   'Show parts': 'Teile zeigen',
   'Show:|filter': 'Anzeigen:',
+  'of it {km} km on {bike} (out of service)': 'davon {km} km auf {bike} (ausser Dienst)',
+  'out of service': 'ausser Dienst',
   '{n} parts, all alike': '{n} Teile, alle gleich',
   'Ride ledger, bike sheets, care rules': 'Fahrtenbuch, Velo-Blätter, Pflegeregeln',
   'The main parts, looked at every {km} km': 'Die wichtigsten Teile, alle {km} km angeschaut',
