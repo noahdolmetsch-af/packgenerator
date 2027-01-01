@@ -106,6 +106,9 @@ export const REGELN = {
   'repeated-container-text': ['stil', 'Gleicher Text in vielen Kästen'],
 };
 const EIGENE = (r) => REGELN[r] ?? ['stil', null];
+// Rules for advertising pages that hit nearly every page of this app and say nothing new (Noah «1a» 01.01.2027): one line «Gilt überall», not in the table.
+export const UEBERALL = ['overused-font', 'cream-palette'];
+export const UEBERALL_AB = 0.9; // share of the checked addresses
 
 /** Short German block from the detector parts ({ sizes: [{ size, routes, pages: [{ hash, error?, findings: [{ regel, name, stelle }] }] }] }). */
 export function detektorBericht(parts, { maxZeilen = 25 } = {}) {
@@ -129,9 +132,14 @@ export function detektorBericht(parts, { maxZeilen = 25 } = {}) {
   lines.push('');
   if (!byRule.size) return [...lines, '**Funde:** keine. Alles in Ordnung.', ''].join('\n');
   const alle = new Set(sizes.flatMap((s) => (s.pages ?? []).filter((p) => !p.error).map((p) => p.hash))).size || 1;
+  const ueberall = [...byRule.values()].filter((e) => UEBERALL.includes(e.regel) && e.pages.size / alle >= UEBERALL_AB);
+  for (const e of ueberall) byRule.delete(e.regel);
   const rows = [...byRule.values()].map((e) => ({ ...e, art: EIGENE(e.regel)[0], text: EIGENE(e.regel)[1] ?? e.name, n: e.pages.size })).sort((a, b) => (a.art === b.art ? b.n - a.n : a.art === 'messbar' ? -1 : 1));
+  if (!rows.length) return [...lines, `**Funde:** sonst keine. **Gilt überall:** ${ueberall.map((e) => `${EIGENE(e.regel)[1] ?? e.name} (\`${e.regel}\`)`).join(', ')}.`, ''].join('\n');
   const mess = rows.filter((r) => r.art === 'messbar').length;
-  lines.push(`**Funde:** ${rows.length} Regeln schlagen an, davon ${mess} messbar und ${rows.length - mess} Stil.`, '', '| Art | Regel | Was sie meint | Seiten (von ' + alle + ') | Grössen | Häufigste Stelle |', '|---|---|---|---|---|---|');
+  lines.push(`**Funde:** ${rows.length} Regeln schlagen an, davon ${mess} messbar und ${rows.length - mess} Stil.`);
+  if (ueberall.length) lines.push(`**Gilt überall (fast jede Seite, nicht in der Tabelle):** ${ueberall.map((e) => `${EIGENE(e.regel)[1] ?? e.name} (\`${e.regel}\`)`).join(', ')}.`);
+  lines.push('', '| Art | Regel | Was sie meint | Seiten (von ' + alle + ') | Grössen | Häufigste Stelle |', '|---|---|---|---|---|---|');
   for (const r of rows.slice(0, maxZeilen)) {
     const top = [...r.stellen.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
     lines.push(`| ${r.art} | \`${r.regel}\` | ${r.text} | ${r.n} | ${[...r.sizes].map((x) => x.split(' ')[0]).join(', ')} | \`${String(top).replace(/\|/g, '/').replace(/\n/g, ' ').slice(0, 80)}\` |`);
