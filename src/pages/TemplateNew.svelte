@@ -15,6 +15,7 @@
   import { DOMAIN, BIKEPACKING, lastDomain } from '../lib/domains.js';
   import { sportForArea } from '../lib/sports.js';
   import { kindChoices, kindLabel } from '../lib/tpl/kinds.js';
+  import { tplListHref, tplOneHref } from '../lib/tpl/view.js';
   import { t } from '../lib/i18n.svelte.js';
 
   let { area = null } = $props();
@@ -22,6 +23,7 @@
   const tplQ = liveQuery(() => db.settings.get(TEMPLATES_KEY));
   const tripsQ = liveQuery(() => db.trips.toArray());
   const list = $derived($tplQ?.value ?? []);
+  const hashNow = location.hash; // opened from «Mitnehmen» (`?von=mitnehmen`): the next page stays in Velos und Material
   const choices = $derived(kindChoices($tripsQ ?? []));
 
   // svelte-ignore state_referenced_locally
@@ -46,12 +48,12 @@
     const id = `tpl-${Date.now().toString(36)}`;
     const rec = await db.settings.get(TEMPLATES_KEY);
     await saveTemplates(db, upsert(rec?.value ?? [], { ...blankTemplate({ id, name: clean, domain: choice.area, sport: choice.sport }), updatedAt: new Date().toISOString() }));
-    location.hash = `#/pack/templates/${encodeURIComponent(id)}`;
+    location.hash = tplOneHref(id, hashNow);
   }
 </script>
 
 <div class="tn">
-  <Crumbs crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Templates'), href: '#/pack/templates' }]} here={t('New template')} />
+  <Crumbs crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Templates'), href: tplListHref(hashNow) }]} here={t('New template')} />
   <h1 class="title big">{t('New template')}</h1>
   <form class="form" onsubmit={create}>
     <label class="field"><span class="tnlbl">{t('Name')}</span><input class="inp" bind:this={nameInput} bind:value={name} oninput={() => (error = '')} placeholder={t('e.g. Autumn overnighter')} /></label>
@@ -96,7 +98,25 @@
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
+  }
+  /* Impeccable Vorlagen 01.01.2027: the same round chip as «Tourart» on the list (it was a 21 px flat box) */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 500 var(--fs-small) var(--font-body);
+    cursor: pointer;
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--hi);
+    background: var(--hi);
+    color: var(--hi-ink);
   }
   .err {
     margin: 0;

@@ -472,7 +472,14 @@
 
   let zoneKey = $state('frame'); // the bag that is open
   let reading = $state(false); // Paket H: «Read aloud» open
-  let dialog = $state(null); // { trip } or { trip: null, startFrom? }
+  let dialog = $state(null); // { trip } or { trip: null, startFrom?, back? }
+  let madeNew = false; // the window made a trip: then it stays on the trip, otherwise «Discard» goes back to where the window was asked from
+  function closeTripDialog() {
+    const back = dialog?.back;
+    dialog = null;
+    if (back && !madeNew) location.hash = back;
+    madeNew = false;
+  }
   // "New trip from it" on the Templates page opens the new-trip dialog with that template.
   // v0.19.6: also "New → Packing list" from any page (nav.js newTrip), even when Pack is open.
   $effect(() => {
@@ -484,7 +491,8 @@
     const startNew = () => {
       const id = take('pack.startFrom');
       const area = take('pack.domain'); // v0.21.0: the area chosen in "New → Packing list"
-      if (id) dialog = { trip: null, startFrom: id, domain: area };
+      const back = take('pack.newBack'); // Impeccable Vorlagen 01.01.2027: «Discard» returns to the page the window was asked from (the templates)
+      if (id) dialog = { trip: null, startFrom: id, domain: area, back: back || null };
     };
     startNew();
     window.addEventListener('pg:newtrip', startNew);
@@ -1418,7 +1426,7 @@
 {#if endAsk && trip}<EndTripSheet {trip} day={Math.max(1, Math.min(trip.days || 1, Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${trip.startDate}T12:00:00Z`)) / 864e5) + 1))} days={Math.max(1, Number(trip.days) || 1)} onclose={() => (endAsk = false)} />{/if}
 {#if slimOpen}<RepairSlim {items} onapply={slimApply} onclose={() => (slimOpen = false)} />{/if}
 {#if dialog}
-  <TripDialog trip={dialog.trip} {trips} {bikes} {items} {bags} {templates} startFrom={dialog.startFrom ?? 'standard'} domain={dialog.domain ?? null} defaultBikeId={trip?.bikeId} onchange={dialog.trip ? (fn) => change(fn, { ctx: true }) : null} onclose={() => (dialog = null)} oncreated={(id, opts) => { dayMade = { id, before: chosen, day: false }; focusNew = id; choose(id); if (opts?.suggest) location.hash = '#/pack/vorschlag'; }} />
+  <TripDialog trip={dialog.trip} {trips} {bikes} {items} {bags} {templates} startFrom={dialog.startFrom ?? 'standard'} domain={dialog.domain ?? null} defaultBikeId={trip?.bikeId} onchange={dialog.trip ? (fn) => change(fn, { ctx: true }) : null} onclose={() => closeTripDialog()} oncreated={(id, opts) => { madeNew = true; dayMade = { id, before: chosen, day: false }; focusNew = id; choose(id); if (opts?.suggest) location.hash = '#/pack/vorschlag'; }} />
 {/if}
 {#if saveTpl && trip}
   <TemplateDialog {trip} {templates} onclose={() => (saveTpl = false)} onsaved={(name) => ((tplNote = t('Saved as template "{name}".', { name })), setTimeout(() => (tplNote = ''), 4000))} />

@@ -189,7 +189,7 @@ export default {
   "In Switzerland and most of Europe the week starts on Monday, as the international standard says.": "In der Schweiz und fast ganz Europa beginnt die Woche am Montag, so steht es in der internationalen Norm.",
   "ISO 8601": "ISO 8601",
   "The next trip starts packed": "Die nächste Tour startet gepackt",
-  "With two or three templates most trips start with the right list in one tap.": "Mit zwei, drei Vorlagen starten die meisten Touren mit einem Tipp mit der richtigen Liste.",
+  "With two or three templates most trips start with the right list in one tap.": "Mit zwei, drei Vorlagen starten die meisten Touren mit einem Tipp und der richtigen Liste.",
   "From a good trip": "Aus einer guten Tour",
   "Save a trip that worked as a template, with its blocks and items.": "Speichere eine Tour, die gepasst hat, als Vorlage, mit ihren Bausteinen und Teilen.",
   "Building blocks inside": "Bausteine darin",
