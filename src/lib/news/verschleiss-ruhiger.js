@@ -4,7 +4,7 @@ export default {
   lead: 'The page Wear starts with the parts, every part has one ⋯ menu, and the small cards stand behind one closed line.',
   points: [
     { text: 'Every part has a ⋯ menu: change how long it lasts, crash or noise, take it off the page', go: { href: '#/bikes?tab=care&view=wear', where: 'Bike care › Wear › a part › ⋯.' } },
-    { text: 'The parts stand right under the bike chips; the chain card and the help come after them', go: { href: '#/bikes?tab=care&view=wear' } },
+    { text: 'The parts stand right under the bike chips; the chain card and the help come after them', go: { href: '#/bikes?tab=care&view=wear', where: 'Bike care › Wear › Parts.' } },
     { text: 'One line «The start point is missing for 6 parts» with one window for all of them', go: { href: '#/bikes?tab=care&view=wear', where: 'Bike care › Wear › Parts (when start points are missing).' } },
   ],
   small: [
@@ -25,6 +25,7 @@ export default {
     'Every part has a ⋯ menu: change how long it lasts, crash or noise, take it off the page': 'Jedes Teil hat ein ⋯-Menü: Lebensdauer ändern, Sturz oder Geräusch, von der Seite nehmen',
     'Bike care › Wear › a part › ⋯.': 'Velopflege › Verschleiss › ein Teil › ⋯.',
     'The parts stand right under the bike chips; the chain card and the help come after them': 'Die Teile stehen gleich unter den Velo-Chips; die Kettenkarte und die Hilfe kommen danach',
+    'Bike care › Wear › Parts.': 'Velopflege › Verschleiss › Teile.',
     'One line «The start point is missing for 6 parts» with one window for all of them': 'Eine Zeile «Bei 6 Teilen fehlt der Startpunkt» mit einem Fenster für alle',
     'Bike care › Wear › Parts (when start points are missing).': 'Velopflege › Verschleiss › Teile (wenn Startpunkte fehlen).',
     'The buttons «3 months · 6 months · 12 months» look like the other chips': 'Die Knöpfe «3 Monate · 6 Monate · 12 Monate» sehen aus wie die anderen Chips',

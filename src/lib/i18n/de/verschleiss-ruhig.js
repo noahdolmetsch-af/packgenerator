@@ -11,4 +11,5 @@ export default {
   'Last service: {date} ({part}) · {km} km since': 'Letzte Wartung: {date} ({part}) · seither {km} km',
   'Last service: {date} ({part})': 'Letzte Wartung: {date} ({part})',
   'Your own routines for the work at home': 'Deine eigenen Abläufe für die Arbeit zu Hause',
+  'More for the chain:': 'Mehr zur Kette:',
 };

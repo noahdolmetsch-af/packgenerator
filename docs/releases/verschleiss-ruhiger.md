@@ -21,6 +21,7 @@ PR 2842 · 01.01.2027 · Auftrag: Noah «1-5a» (Thread «Verschleiss-Ansicht mi
 - Die Startpunkt-Zeile erscheint ab zwei Teilen ohne Startpunkt; bei einem steht der Satz mit Knopf im Teil selbst.
 - «Zurück zum Vorschlag» steht im Formular «Lebensdauer ändern» (nur bei eigenem Wert), damit das Menü kurz bleibt.
 - Seite erklärt sich selbst: die Seite beginnt mit dem, wofür man kommt; nichts Neues über dem Inhalt; die Seite wird kürzer (Handy 6309 → 3913 px, Laptop 4309 → 3178 px, Canyon Lux mit Noahs Backup).
+- In der Kette-Zeile stehen zwei kleine Sprünge «Ketten-Rotation · Was hält am längsten», die die zugeklappte Zeile öffnen (die Sprung-Chips oben sind ja weg; so bleiben beide Funktionen dort auffindbar, Fertig-Regel 2; der Heimat-Test verlangte es). «Ersatzteile zu Hause» hat seine Heimat auf der eigenen Seite (`view=stock`).
 - Nichts angefasst: «1 321 Fahrten warten» (Kettenkarte) gehört dem Thread «Velopflege-Seite verbessern» (`velopflege-ruhiger`).
 
 ## Entscheide

@@ -142,6 +142,13 @@
   ];
   // start points: one window for all parts without one (StartRun), one part alone (StartPointDialog, also right after «Follow another part»)
   let startRun = $state(null); // { keys }
+  // «Mehr zum Verschleiss» (closed): the chain row points at the two cards for the chain that sit inside (jump-off from where the need arises, Fertig-Regel 2)
+  let moreOpen = $state(false);
+  async function openMore() {
+    moreOpen = true;
+    await tick();
+    document.querySelector('[data-morefold="wear-more"]')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
   let startPoint = $state(null); // { key }
   async function runSave(key, entry) {
     const b = await db.bikes.get(bike.id);
@@ -242,6 +249,9 @@
             {:else if r.key === 'chain' && r.km != null}
               <p class="quiet" data-wear-meas="none">{t('Measure the chain with a chain checker: the forecast gets more exact.')}</p>
             {/if}
+            {#if r.key === 'chain'}
+              <p class="quiet" data-wear-chain-more>{t('More for the chain:')} <button type="button" class="lnk" onclick={openMore} data-wear-more-rotation>{t('Chain rotation')}</button>{' · '}<button type="button" class="lnk" onclick={openMore} data-wear-more-brands>{t('What lasts longest')}</button></p>
+            {/if}
             {#if r.state === 'soon' || r.state === 'due'}<p class="quiet shopline"><button type="button" class="btn sm" onclick={() => toShop(r)} data-wear-shop={r.key}>{t('On the shopping list')}</button> <a href="#/me/alltag/einkauf" data-wear-shop-open>{t('Open the shopping list')}</a></p>{/if}
             {#if (r.state === 'soon' || r.state === 'due') && bestFor(stats, r.key)}<p class="quiet" data-wear-best>{t('Lasted longest for you: {brand}, about {km} km', { brand: bestFor(stats, r.key).brand, km: num(bestFor(stats, r.key).km) })}</p>{/if}
             {#if r.since}<p class="quiet num">{t('Since the last service on {date}: {km} km', { date: dateOf(r.since.date), km: num(r.since.km) })}</p>{/if}
@@ -336,7 +346,7 @@
     </details>
 
     <div class="gp">
-      <MoreFold id="wear-more" title={t('More for wear')} sub={t('Chain rotation, noises, brands, reminders')}>
+      <MoreFold id="wear-more" bind:open={moreOpen} title={t('More for wear')} sub={t('Chain rotation, noises, brands, reminders')}>
         <ChainRotation {bike} />
         <NoiseCard {bike} {view} />
         <GriffMore {bike} {stats} part="brands" />

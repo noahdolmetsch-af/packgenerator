@@ -76,6 +76,15 @@ test('the fold «More for wear» is closed and holds chain rotation, noises, bra
   await expect(page.locator('[data-brands]')).toBeVisible();
 });
 
+test('the chain row points at chain rotation and «what lasts longest» and opens the closed line', async ({ page }) => {
+  await page.goto(`./#/bikes?tab=care&view=wear&bike=${BIKE.id}`);
+  const fold = page.locator('[data-morefold="wear-more"]');
+  await expect(fold).not.toHaveAttribute('open', '');
+  await page.locator('[data-wear="chain"] [data-wear-more-rotation]').click();
+  await expect(fold).toHaveAttribute('open', '');
+  await expect(page.locator('[data-brands]')).toBeVisible();
+});
+
 test('the cost card stays away while nothing runs out and shows styled buttons when a part is due', async ({ page }) => {
   await page.goto(`./#/bikes?tab=care&view=wear&bike=${BIKE.id}`);
   await expect(page.locator('[data-wear-parts]')).toBeVisible();
