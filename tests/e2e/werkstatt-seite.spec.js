@@ -134,7 +134,7 @@ test('Werkstatt-Seite: one order with the sheet and the pick-up check as small l
   const main = page.locator('main');
   // one order card; «Auftrag als Blatt» and «Pick-up check» are small links under it, not two more cards
   await expect(main.locator('[aria-labelledby="forshop-h"] .lrow')).toHaveCount(1);
-  await expect(main.locator('.linkrow.sheets a')).toHaveCount(2);
+  await expect(main.locator('.linkrow.sheets a')).toHaveCount(3); // the sheet, the pick-up check and the service book
   await expect(main.locator('.linkrow.sheets')).toContainText(T('Order as a sheet'));
   // the open refund is said on its visit (phone and computer)
   await expect(main.locator('[data-visit-id="test_data_gtp_b"]')).toContainText(T('refund open'));
