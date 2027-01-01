@@ -63,6 +63,8 @@
   import PullRefresh from '../lib/home/PullRefresh.svelte'; // pull down: sync phone and computer (Noah 10.11.2026 «ja»)
   import SyncLine from '../lib/flow/SyncLine.svelte'; // «Abgeglichen vor 12 s» (Noah 10.11.2026)
   import WeekGlance from '../lib/flow/WeekGlance.svelte';
+  import RestWoche from '../lib/flow/RestWoche.svelte';
+  import JahresZeile from '../lib/flow/JahresZeile.svelte';
   import Sec from '../lib/flow/kit/Sec.svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import HintCard from '../lib/pageinfo/HintCard.svelte';
@@ -302,7 +304,7 @@
             <!-- «Challenges» (Noah 22.11.2026): running challenges (Outdoors, own daily goals) with «Tick off», only when one runs -->
             <div class="chal" data-aktiv-challenges>
               <OutdoorCard {today} offerLine={false} fold />
-              <ZielCards {today} />
+              <ZielCards {today} skipMed={hasMed} />
             </div>
             <!-- package G #156: Strava activities waiting for «Count» (only when ticking is set to «suggest first») -->
             <TickSuggest />
@@ -320,6 +322,8 @@
         <div class="col">
           <Sec id="week-h" title={t('This week')} sub={t('your ticks and fixed dates · a tap plans the week')}>
             <WeekGlance acts={data.acts} {states} log={data.log} {today} share={$weekShare ?? null} />
+            <!-- Impeccable Aktiv 3 (Noah «alles umsetzen» 01.01.2027): from Thursday one quiet line offers to plan the open goals on the days left (a tap, Undo) -->
+            <RestWoche acts={data.acts} {states} log={data.log} {today} />
             <!-- «Aktiv und Auswerten» 3a (Noah 03.11.2026): the way to the Wochenrückblick starts here; «Planen und Rückschau vereinen» 4a (Noah 27.11.2026):
                  two links, «Meine Woche» (Training › Woche with the tabs Mein Trainingsplan and Trainingspläne) and the Wochenrückblick;
                  from Friday evening to Monday the Sunday thread says the week is nearly over -->
@@ -331,6 +335,7 @@
             </LinkRow>
           </Sec>
           <WeekGoals acts={data.acts} log={data.log} tripDays={data.tripDays} {today} />
+          <JahresZeile {today} />
           {#if !cols.matches}{@render ringeSec()}{/if}
         </div>
       </div>
