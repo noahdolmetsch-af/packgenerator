@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { verlaufRows, yearsOf, filterRows, sumRows, KINDS } from '../src/lib/care/verlauf.js';
+import { verlaufRows, verlaufRowsAll, partOptions, yearsOf, filterRows, sumRows, KINDS } from '../src/lib/care/verlauf.js';
 import { partName } from '../src/lib/care.js';
 import { costGlance } from '../src/lib/care/glance.js';
 import { withVisits } from '../src/lib/workshop.js';
@@ -115,5 +115,43 @@ describe('care and repairs in the same list', () => {
     expect(filterRows(rows, 'care')).toHaveLength(7);
     expect(filterRows(rows, 'repair')).toHaveLength(1);
     expect(sumRows(rows)).toEqual({ chf: 0, unknown: 0 });
+  });
+});
+
+// «Alle Velos», Teile-Filter und Werte (Noah «1a 2a 3a 4a» 01.01.2027)
+describe('all bikes, the filter by part, the reading', () => {
+  const b1 = withVisits(bike([
+    { key: 'chain', history: [{ date: '2026-10-01', km: 6300, action: 'service', result: 'done', by: 'self', reading: '' }] },
+    { key: 'tyres', history: [{ date: '2026-10-05', km: 6320, action: 'check', result: 'ok', by: 'self', reading: '2 bar' }] },
+  ]), visits);
+  const b2 = { id: 'b2', name: 'Zweites Velo', km: 100, parts: [{ key: 'chain', history: [{ date: '2026-10-09', km: 90, action: 'service', result: 'done', by: 'self' }] }], washes: [{ date: '2026-10-08', km: 95, by: 'self' }], jobs: [{ date: '2026-10-07', km: 92, text: 'Sattel 1 cm tiefer', reading: '1 cm', by: 'self' }] };
+  const vs = [...visits, { id: 'v9', bikeId: 'b2', date: '2026-10-10', km: 100, shop: 'Test-Werkstatt', totalChf: 80, parts: [{ part: 'chain', action: 'replace', chf: 50 }] }];
+  const all = verlaufRowsAll([b1, withVisits(b2, vs)], vs, inspections, []);
+
+  it('puts the bikes in one list, newest first, every row with its bike', () => {
+    expect(all.find((r) => r.day === '2026-10-10')).toMatchObject({ bikeId: 'b2', bikeName: 'Zweites Velo', kind: 'service' });
+    expect(new Set(all.map((r) => r.id)).size).toBe(all.length);
+    expect(all.filter((r) => r.bikeId === 'b1').length).toBeGreaterThan(3);
+    const days = all.map((r) => r.day);
+    expect([...days].sort().reverse()).toEqual(days);
+  });
+  it('keeps what was typed as a reading on the row', () => {
+    expect(all.find((r) => r.job === 'pressure' || (r.partKey === 'tyres' && r.kind === 'care' && r.action === 'check' && r.reading))?.reading).toBe('2 bar');
+    expect(all.find((r) => r.job === 'other')).toMatchObject({ text: 'Sattel 1 cm tiefer', reading: '1 cm' });
+  });
+  it('lists the parts and filters by one: a visit splits into its jobs, the chain jobs of the shop come with the price of the line', () => {
+    const parts = partOptions(all);
+    expect(parts.find((p) => p.key === 'chain').n).toBeGreaterThanOrEqual(3);
+    const chain = filterRows(all, 'all', '', 'chain');
+    expect(chain.every((r) => r.partKeys.includes('chain'))).toBe(true);
+    const shop = chain.find((r) => r.kind === 'service' && r.bikeId === 'b2');
+    expect(shop).toMatchObject({ line: true, chf: 50, km: 100, jobs: [partName({ key: 'chain' })] });
+    expect(sumRows(chain.filter((r) => r.bikeId === 'b2')).chf).toBe(50);
+  });
+  it('a wash has its own word in the filter', () => {
+    expect(filterRows(all, 'all', '', 'wash').map((r) => r.job)).toEqual(['wash']);
+  });
+  it('without a part the visit stays one row', () => {
+    expect(filterRows(all, 'service').filter((r) => r.bikeId === 'b2')).toHaveLength(1);
   });
 });
