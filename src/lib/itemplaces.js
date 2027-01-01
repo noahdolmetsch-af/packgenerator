@@ -10,6 +10,8 @@
  * fails the pull request: give it the menu and add it here, or (rarely, say why) add it to the basis file by hand.
  */
 export const ITEM_PLACES = [
+  // Verschleiss (Noah «1-5a» 01.01.2027, Impeccable-Test): every part on the page Wear has the menu (change how long it lasts, take it off the page with Undo; crash or noise and start point as extra entries)
+  { name: 'Parts of the page Wear (Bike care › Wear)', file: 'src/lib/care/WearPage.svelte', marker: 'ItemMenu', verbs: ['rename', 'hide'] },
   // «Meine Werkstatt» (Noah «1a» 01.01.2027): every bike shop of the page Workshop has the menu (change opens its window, delete only for saved details, with the question and Undo)
   { name: 'My bike shops (Workshop)', file: 'src/lib/werkstatt/Shops.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   // «Immer so?» (UX mutiger, Probe 5): every rule you made with «Ja» has the menu; «Löschen» puts the thing back as it was (with Undo)
