@@ -1,6 +1,6 @@
 # Serviceheft
 
-PR #2851 · 01.01.2027 · Auftrag: Noah «1 a b c 2a 3a 4c 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»), Idee c. Baut auf den PRs 2844, 2845 und 2847 auf.
+PR #2867 (ersetzt 2851) · 01.01.2027 · Auftrag: Noah «1 a b c 2a 3a 4c 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»), Idee c. Baut auf den PRs 2844, 2845 und 2847 auf.
 
 ## Was ist neu
 - Das Blatt «Garantie und Belege» (Velo-Mappe) führt jetzt als Teil «Serviceheft» jeden Werkstattbesuch des Velos nach Jahr auf: Datum, Werkstatt, Kilometer, Arbeit, Betrag, das kleine Belegfoto, «Rückerstattung offen», ein Link «Foto», wenn es fehlt. Über jedem Jahr stehen die Zahl der Besuche und die Kosten des Jahres.
