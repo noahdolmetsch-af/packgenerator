@@ -1,6 +1,6 @@
 # Mein Jahr
 
-PR (Nummer folgt beim Öffnen) · 01.01.2027 · Auftrag: Noah «1-5a» (Thread «Mein Jahr 2026 bauen», Idee a aus «Neue Ideen für die App gemeinsam entwickeln»)
+PR 2876 · 01.01.2027 · Auftrag: Noah «1-5a» (Thread «Mein Jahr 2026 bauen», Idee a aus «Neue Ideen für die App gemeinsam entwickeln»)
 
 ## Was ist neu
 - Neue Seite «Mein Jahr» (`#/flow/jahr`, Auswerten › Erreicht, vor «Jahr»): Kilometer, Höhenmeter, Fahrzeit (Strava) und Fahrten des Velo-Jahres, darunter das Vorjahr mit einem ruhigen Satz. Im Januar und Februar öffnet sie auf dem Vorjahr, sonst auf dem laufenden Jahr; Chips wechseln das Jahr.
