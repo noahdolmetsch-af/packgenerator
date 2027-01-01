@@ -1,6 +1,6 @@
 import './setup/de.js'; // this test needs the German texts
 import { describe, it, expect, afterEach } from 'vitest';
-import { SHEETS, shownSheets, isShown, chooseSheet, breakinAuto, firstServiceDone, NEW_KM } from '../src/lib/sheets.js';
+import { SHEETS, shownSheets, isShown, chooseSheet, breakinAuto, firstServiceDone, NEW_KM, sheetData, withFirstService, FIRST_SERVICE_KEY } from '../src/lib/sheets.js';
 import {
   BREAKIN, BREAKIN_MARKS, KIT, KIT_ROW, RIDE_TYPES, WARRANTY_PARTS, THEFT_FIELDS, THEFT_PHOTOS, THEFT_STEPS, addYears, addDays, breakIn, tickBreakin, breakinEntries,
   kitMatch, kitType, repairKit, tickKit, kitItem, kitToTrip, warranty, warrantyIcs, theftSheet, moreState, sheetReminders, laterChanges, breakinText, kitText,
@@ -336,5 +336,54 @@ describe('the folder lines and the reminders of the Break-in plan (W3 a)', () =>
     expect(sheetReminders([xc({ sheets: { hidden: ['breakin'] } })], { today: TODAY })).toEqual([]);
     expect(sheetReminders([xc({ sheets: { breakin: { remind: false } } })], { today: TODAY })).toEqual([]);
     expect(sheetReminders([{ ...xc(), sheets: laterChanges(xc(), 'breakin:s1', TODAY) }], { today: TODAY })).toEqual([]);
+  });
+});
+
+// Mappe-Test 01.01.2027 (Thread «Velo-Seite Canyon mit impeccable testen»), fictional data only.
+describe('the Repair kit takes no neck tube for a spare tube and no pump sack for a pump (R1)', () => {
+  const items = [
+    item('N1', 'Neck tube', { name: `${P}Neck tube`, nameDe: 'Halstuch', ownership: 'unclear' }),
+    item('N2', 'Schlauchschal', { nameDe: 'Schlauchschal Merino' }),
+    item('N3', 'Pump sack', { nameDe: 'Pumpsack Isomatte', weightG: 48 }),
+    item('N4', 'Ersatzschlauch', { nameDe: 'Ersatzschlauch 29 x 2.4' }),
+    item('N5', 'Minipumpe', { weightG: 95 }),
+  ];
+  it('the scarf and the sleeping-mat sack do not match, the real things do', () => {
+    expect(kitMatch(KIT_ROW.tube, items).own.map((i) => i.id)).toEqual(['N4']);
+    expect(kitMatch(KIT_ROW.pump, items).own.map((i) => i.id)).toEqual(['N5']);
+    expect(kitMatch(KIT_ROW.tube, items.slice(0, 3)).own).toEqual([]);
+    expect(kitMatch(KIT_ROW.pump, items.slice(0, 3)).own).toEqual([]);
+  });
+});
+
+describe('the Break-in plan is not «done» while a step is due (R2) and the first inspection is in the order (R3)', () => {
+  const visit = { id: 'v1', bikeId: 'test_data_gtp_xc', date: '2026-10-20', shop: 'Demo Shop', parts: [] };
+  const big = () => xc({ km: 310, sheets: { shown: ['breakin'], hidden: [], orderOff: [] } });
+  it('a set-up visit after the purchase ends the plan only when no step is due', () => {
+    lang.v = 'de';
+    const due = breakIn(big(), { today: '2026-12-01', visits: [visit] });
+    expect(due.done).toBe(true); // the visit still counts for «the plan goes away by itself»
+    expect(due.due).toBeTruthy();
+    expect(moreState({ breakin: due }).breakin.tone).toBe('warn');
+    expect(moreState({ breakin: due }).breakin.text).toMatch(/^Schritt \d fällig$/);
+    const ticked = breakIn(xc({ km: 310, sheets: { breakin: { ticks: { 's4:inspect': { date: '2026-12-01', km: 310 } } } } }), { today: '2026-12-01', visits: [visit] });
+    expect(ticked.done).toBe(true);
+  });
+  it('from 300 km the Workshop order carries the first inspection until it is ticked', () => {
+    const d = sheetData(big(), { visits: [visit], tasks: [], trips: [], today: '2026-12-01' });
+    expect(d.order.rows.map((r) => r.key)).toContain(FIRST_SERVICE_KEY);
+    expect(d.picked.map((r) => r.key)).toContain(FIRST_SERVICE_KEY);
+    expect(d.order.rows.find((r) => r.key === FIRST_SERVICE_KEY).de).toBe('Erstinspektion (300-km-Service)');
+    expect(d.order.unknown).toBeGreaterThan(0);
+    // under 300 km, ticked, or without the Break-in plan: not there
+    expect(sheetData(xc({ km: 250, sheets: { shown: ['breakin'] } }), { visits: [], tasks: [], trips: [], today: '2026-12-01' }).order.rows.map((r) => r.key)).not.toContain(FIRST_SERVICE_KEY);
+    const done = xc({ km: 310, sheets: { breakin: { ticks: { 's4:inspect': { date: '2026-12-01', km: 310 } } } } });
+    expect(sheetData(done, { visits: [], tasks: [], trips: [], today: '2026-12-01' }).order.rows.map((r) => r.key)).not.toContain(FIRST_SERVICE_KEY);
+    expect(sheetData(old({ km: 3100 }), { visits: [], tasks: [], trips: [], today: '2026-12-01' }).order.rows.map((r) => r.key)).not.toContain(FIRST_SERVICE_KEY);
+    expect(withFirstService(null, null)).toBe(null);
+  });
+  it('the German texts are there', () => {
+    expect(DE['First inspection (300 km service)']).toBeTruthy();
+    expect(DE['New bike: often a condition of the warranty']).toBeTruthy();
   });
 });
