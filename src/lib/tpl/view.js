@@ -9,6 +9,7 @@ import { STANDARD, blockOrder } from '../blocks2026.js';
 import { SLOTS, FIXED_ZONES } from '../bikes.js';
 import { templateItems, templateParts, templateWeight, blockMembers, tplDomain } from '../templates.js';
 import { t, tn, nameOf, bagName } from '../i18n.svelte.js';
+import { FROM_MITNEHMEN } from '../nav.js';
 
 /** The name of a block: Standard by its word, a built-in night block without "Night: ". */
 export function blockName(key, setsValue = []) {
@@ -210,3 +211,18 @@ export function blockHints(tpl, used = [], active = () => []) {
   for (const trip of used) for (const key of new Set(active(trip))) if (!tpl.blocks?.includes(key)) n[key] = (n[key] ?? 0) + 1;
   return Object.fromEntries(Object.entries(n).filter(([, c]) => c >= 2 && c * 2 >= of).map(([key, c]) => [key, { n: c, of }]));
 }
+
+/**
+ * Impeccable Vorlagen 01.01.2027: the template pages keep the place they were opened from. Opened from «Mitnehmen»
+ * (`?von=mitnehmen`, Velos und Material), one template, «New template» and the way back stay there; opened from Touren they stay in Touren.
+ */
+const ctx = (hash) => (FROM_MITNEHMEN.test(hash ?? '') ? 'von=mitnehmen' : '');
+/** The list of templates, in the same place as `hash`. */
+export const tplListHref = (hash = location.hash) => `#/pack/templates${ctx(hash) ? `?${ctx(hash)}` : ''}`;
+/** One template, in the same place as `hash`. */
+export const tplOneHref = (id, hash = location.hash) => `#/pack/templates/${encodeURIComponent(id)}${ctx(hash) ? `?${ctx(hash)}` : ''}`;
+/** «New template» (optionally with its area), in the same place as `hash`. */
+export const tplNewHref = (area = '', hash = location.hash) => {
+  const q = [area ? `area=${encodeURIComponent(area)}` : '', ctx(hash)].filter(Boolean).join('&');
+  return `#/pack/templates/new${q ? `?${q}` : ''}`;
+};

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { emptyBook, bookOf, addPlace, addVisit, editPlace, removePlace, dismiss, suggestions, sportOfType, topOfRide, topOfAct, placeRows, yearGroups, coreOf, sportCounts, gbStars, nextPassStar, starsOfPlace } from '../src/lib/gipfelbuch.js';
+import { emptyBook, bookOf, addPlace, addVisit, editPlace, removePlace, dismiss, suggestions, sportOfType, topOfRide, topOfAct, placeRows, yearGroups, coreOf, sportCounts, gbStars, nextPassStar, starsOfPlace, placeWord } from '../src/lib/gipfelbuch.js';
 
 const place = (b, name, sport, ele, day, extra = {}) => addPlace(b, { name, sport, ele, ...extra }, { day, ref: extra.ref ?? 'hand', hm: extra.hm ?? null });
 const idOf = (b, name) => b.places.find((p) => p.name === name).id;
@@ -141,5 +141,24 @@ describe('the own photos of the visits', async () => {
     const m = { v: ['data:image/jpeg;base64,1'], w: ['data:image/jpeg;base64,2'] };
     expect(f.removeFoto(m, 'v', 0)).toEqual({ w: ['data:image/jpeg;base64,2'] });
     expect(f.pruneFotos(m, { visits: [{ id: 'w' }] })).toEqual({ w: ['data:image/jpeg;base64,2'] });
+  });
+});
+
+describe('A pass stays a pass (Noah «4a» 01.01.2027)', () => {
+  const w = (name, sport) => placeWord({ name, sport });
+  it('calls a mountain bike place with a pass name «Pass»', () => {
+    expect(w('Albispass', 'xc')).toBe('Pass');
+    expect(w('Col du Galibier', 'xc')).toBe('Pass');
+    expect(w('Passo dello Stelvio', 'xc')).toBe('Pass');
+    expect(w('Smugglers Pass from Sur En', 'dh')).toBe('Pass');
+    expect(w('Wildhauser Sattel', 'xc')).toBe('Pass');
+  });
+  it('keeps the word of the sport when the name says nothing', () => {
+    expect(w('Uetliberg Flowtrail', 'xc')).toBe('Trail');
+    expect(w('Pragel from Muotathal', 'xc')).toBe('Trail');
+    expect(w('Passugg Höhe', 'xc')).toBe('Trail');
+    expect(w('Piz Beverin', 'ski')).toBe('Summit');
+    expect(w('Lukmanierpass', 'bike')).toBe('Pass');
+    expect(w('Testhalle', 'other')).toBe('Place|gb');
   });
 });

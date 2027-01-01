@@ -12,6 +12,7 @@
   import { db } from './db.js';
   import { newNote, guessBike, PAGE_NAMES, rideContext, sortNote, nextNumber } from './notes.js';
   import { localDay } from './localday.js';
+  import { isErrorReport } from './errorreport.js';
   import { autoKeep, leaveWindow } from './drafts.js';
   import { bareLabel } from './barelabel.js';
   import { nextTrip } from './debrief.js';
@@ -127,7 +128,7 @@
     clearTimeout(autoTimer);
     const r = record();
     ended = true;
-    if (kind === 'broken' && bike) {
+    if (kind === 'broken' && bike && !isErrorReport(r.text)) {
       // the note is sorted as a repair of that bike at once (it stays in "All notes")
       await autoBusy;
       const bikeName = bikes.find((b) => b.id === bike)?.name ?? '';

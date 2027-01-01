@@ -524,6 +524,11 @@ test('Training › Verpasst: a missed session gets a suggestion, another day or 
   const card = page.locator('[data-section="missed"]');
   // yesterday is only «missed» when it is still in this week (Monday: no card)
   if (!(await card.count())) test.skip(true, 'Monday: nothing earlier in this week');
+  // on a phone the card is one closed line (Impeccable Training 01.01.2027 N4): open it, also after every Undo (the card is drawn again, closed)
+  const openCard = async () => {
+    if ((await card.locator('[data-missed-fold]').count()) && !(await card.locator('details[open]').count())) await card.locator('[data-missed-sum]').click();
+  };
+  await openCard();
   await expect(card).toContainText('Verpasste Runde');
   await expect(card.locator('[data-missed="vp1"] .why')).not.toBeEmpty(); // it says why that day
   // the suggestion: the session moves (with a time), Undo brings the card back
@@ -531,12 +536,14 @@ test('Training › Verpasst: a missed session gets a suggestion, another day or 
   await expect(card).toHaveCount(0);
   await page.getByRole('button', { name: 'Rückgängig' }).click();
   await expect(card).toBeVisible();
+  await openCard();
   // another day: today
   await card.locator('[data-missed-other]').click();
   await card.locator(`[data-missed-move="${today}"]`).click();
   await expect(card).toHaveCount(0);
   await page.getByRole('button', { name: 'Rückgängig' }).click();
   await expect(card).toBeVisible();
+  await openCard();
   // let it go: it asks why, a reason is optional
   await card.locator('[data-missed-skip]').click();
   await expect(card.locator('[data-missed-reason="sick"]')).toBeVisible();
@@ -544,6 +551,7 @@ test('Training › Verpasst: a missed session gets a suggestion, another day or 
   await expect(card).toHaveCount(0);
   await page.getByRole('button', { name: 'Rückgängig' }).click();
   await expect(card).toBeVisible();
+  await openCard();
   await card.locator('[data-missed-skip]').click();
   await card.locator('[data-missed-reason="none"]').click();
   await expect(card).toHaveCount(0);
@@ -565,6 +573,7 @@ test('Training › Verpasst: one button spreads all missed sessions, Undo takes 
   await ready(page);
   const card = page.locator('[data-section="missed"]');
   if (!(await card.count())) test.skip(true, 'Monday: nothing earlier in this week');
+  if (await card.locator('[data-missed-fold]').count()) await card.locator('[data-missed-sum]').click(); // on a phone the card is one closed line (Impeccable Training 01.01.2027 N4)
   await card.locator('[data-missed-all]').click();
   await expect(card).toHaveCount(0);
   await page.getByRole('button', { name: 'Rückgängig' }).click();
@@ -710,12 +719,14 @@ test('Training › Nächste Woche: the look back offers hours for next week and 
       return stable;
     }, { intervals: [250] })
     .toBe(true);
-  const hoursOnButton = (prevText.match(/· ([\d.,]+) h/) ?? [])[1];
-  expect(hoursOnButton).toBeTruthy();
+  // the button says «10 h» or «10 h 30» (like the rest of the page, Impeccable Training 01.01.2027 N2); the suggestion below says the same hours as a decimal number
+  const onButton = prevText.match(/· (\d+) h(?: (\d\d))?/);
+  expect(onButton).toBeTruthy();
+  const hoursOnButton = Number(onButton[1]) + Number(onButton[2] ?? 0) / 60;
   await card.locator('[data-next-pick="more"]').click();
   const sug = page.locator('[data-suggest]');
   await expect(sug).toBeVisible();
-  await expect(sug.locator('[data-sug-hours] b.num')).toHaveText(hoursOnButton);
+  await expect.poll(async () => Number((await sug.locator('[data-sug-hours] b.num').innerText()).replace(',', '.'))).toBeCloseTo(hoursOnButton, 1);
   // the shown week is next week: its Monday is the first day of the plan
   await expect(page.locator(`[data-add="${nextMon}"]`)).toHaveCount(1);
   expect(errors).toEqual([]);

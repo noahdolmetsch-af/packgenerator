@@ -13,7 +13,7 @@
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import PlaceSheet from '../../lib/flow/PlaceSheet.svelte';
   import { db } from '../../lib/db.js';
-  import { GB_KEY, bookOf, placeRows, placeById, addVisit, editPlace, editVisit, removeVisit, removePlace, visitFacts, fastestUp, clock, starsOfPlace, sportOf, PLACE_WORD } from '../../lib/gipfelbuch.js';
+  import { GB_KEY, bookOf, placeRows, placeById, addVisit, editPlace, editVisit, removeVisit, removePlace, visitFacts, fastestUp, clock, starsOfPlace, sportOf, placeWord } from '../../lib/gipfelbuch.js';
   import { FOTO_KEY, fotosOf, addFoto, removeFoto, pruneFotos } from '../../lib/gipfelfotos.js';
   import { shrinkImage } from '../../lib/photo.js';
   import { WX_KEY, wxMapOf, visitWxUrl, visitWxOf, needsVisitWx, mergeWx, withVisitWx } from '../../lib/gipfelwetter.js';
@@ -67,11 +67,18 @@
   const where = (f) => (f.source === 'strava' ? t('Strava ride') : f.source === 'gpx' ? t('Ride from a file') : f.source === 'rec' ? t('Recording of the app') : f.source === 'trip' ? t('Route of your tour') : t('Entered by hand'));
   const temp = (v, f) => {
     const w = wxOf(v);
-    const lo = f.tmin ?? w?.tmin;
-    const hi = f.tmax ?? w?.tmax;
+    // the weather of the place first (Noah «1a» 01.01.2027); the device's range over the whole ride stands beside it only when it
+    // is clearly different, and alone (named) when the weather of the day is not known yet
+    const range = (a, b) => (a === b ? `${a} °C` : `${a} – ${b} °C`);
     const mm = w?.mm;
     const parts = [];
-    if (lo != null && hi != null) parts.push(lo === hi ? `${lo} °C` : `${lo} – ${hi} °C`);
+    const placeT = w?.tmin != null && w?.tmax != null;
+    const devT = f.tmin != null && f.tmax != null;
+    const dev = devT ? t('Device: {range}', { range: range(f.tmin, f.tmax) }) : '';
+    if (placeT) parts.push(range(w.tmin, w.tmax));
+    else if (devT) parts.push(dev);
+    else if ((w?.tmin ?? f.tmin) != null && (w?.tmax ?? f.tmax) != null) parts.push(range(w?.tmin ?? f.tmin, w?.tmax ?? f.tmax));
+    if (placeT && devT && Math.abs(f.tmax - w.tmax) >= 3) parts.push(dev);
     if (mm != null) parts.push(mm > 0 ? t('{mm} mm rain', { mm: num(mm) }) : t('dry'));
     // the sky and the wind of the day (gipfelwetter.js)
     const sky = skyOf(w?.code ?? null);
@@ -148,7 +155,7 @@
           <path class="far" d="M0 120V70l50-24 45 28 60-52 70 62 45-30 60 40 60-32V120Z" />
           <path class="near" d="M0 120V92l70-30 55 34 65-50 70 56 60-34 70 28V120Z" />
         </svg>
-        <small>{[sportName(place), t(PLACE_WORD[place.sport] ?? 'Place|gb')].join(' · ')}</small>
+        <small>{[sportName(place), t(placeWord(place))].join(' · ')}</small>
         <h1>{place.name}</h1>
         {#if place.ele != null}<span class="ele num">{m(place.ele)}</span>{/if}
       </div>

@@ -63,7 +63,7 @@ import './lib/unterwegs/handschuh.css';
 import { installExplain } from './lib/ui/explain.js';
 import { installBackdropClose } from './lib/ui/backdrop.js';
 import { installAlertSeen } from './lib/nav/alertseen.js';
-import { takeReturn, watchAutoFetch } from './lib/strava/client.svelte.js';
+import { takeReturn, watchAutoFetch, autoAssignAtStart } from './lib/strava/client.svelte.js';
 import { noteAppOpen } from './lib/know/wasneuStore.js';
 import { takeReturn as takeGoogleReturn, watchAutoFetch as watchHealthFetch } from './lib/health/client.svelte.js';
 import { takeReturn as takeDriveReturn } from './lib/docs/client.svelte.js';
@@ -214,6 +214,8 @@ settling(async () => {
   // BF7 «Wartungs-Check»: once a month the links, the keys and the Strava connection (quiet when offline).
   .finally(() => {
     watchAutoFetch();
+    // Noah «3a» 01.01.2027: rides the app can assign by itself are assigned at the start (with «Undo»), not only when «To check» opens
+    if (!TEST_MODE) setTimeout(async () => autoAssignAtStart({ db, offer: async (text, undo) => (await import('./lib/ui/rename.svelte.js')).offerDone(text, undo) }), 4000);
     watchHealthFetch(); // Fitbit: the new daily values when the app opens or comes back (answer 2a)
     watchAgendaFetch(); // Google Kalender und Aufgaben: the same, at most every 15 minutes
     watchSpielerplus(); // Spielerplus-Kalender (Noah 06.11.2026): the team dates, at most every 30 minutes

@@ -60,14 +60,15 @@
   {/if}
   {#if part !== 'nav'}
   <div class="row" data-week-modes>
-    {#if canChange}
-      {#if hasPlan}
+    {#if hasPlan}
+      {#if canChange}
         <button type="button" class="btn sm kind" aria-haspopup="dialog" onclick={() => (shown = true)} data-wm-open>{#if mode.hours != null && !on.length}{t('Hours: {name}', { name: label })}{:else}{t('Kind: {name}', { name: label })}{/if}<ChevronDown size={16} aria-hidden="true" /></button>
-      {:else}
-        <a class="btn sm kind plan" href="#/flow/wochenplan" data-wm-plan>{t('Set up a weekly plan')} ›</a>
       {/if}
+      <a class="btn hi sm adj" href="#/flow/wochenplan" data-wm-adjust><SlidersHorizontal size={16} aria-hidden="true" />{t('Adjust the plan')}</a>
+    {:else}
+      <!-- Impeccable Training 01.01.2027 N5 (Noah «alle Funde N1-N7 lösen»): without a weekly plan ONE button, not «Set up» and «Adjust» side by side for the same page -->
+      <a class="btn hi sm adj" href="#/flow/wochenplan" data-wm-plan data-wm-adjust><SlidersHorizontal size={16} aria-hidden="true" />{t('Set up a weekly plan')}</a>
     {/if}
-    <a class="btn hi sm adj" href="#/flow/wochenplan" data-wm-adjust><SlidersHorizontal size={16} aria-hidden="true" />{t('Adjust the plan')}</a>
   </div>
   {/if}
 </div>
@@ -123,6 +124,10 @@
     margin: 0;
     font-size: var(--fs-sub);
   }
+  /* Impeccable Training 01.01.2027: the dates of the week never break in the middle («28. Dez.–3.» / «Jan.»): they move to the next line as one piece */
+  .rg .num {
+    white-space: nowrap;
+  }
   .row {
     display: flex;
     flex-wrap: wrap;
@@ -139,14 +144,6 @@
       flex: 0 1 auto;
       min-width: 0;
       padding-inline: 12px;
-      white-space: nowrap;
-    }
-    /* without a plan the first button is a quiet link, so both fit in one row */
-    .row .kind.plan {
-      padding-inline: 4px;
-      border-color: transparent;
-      background: transparent;
-      text-decoration: underline;
       white-space: nowrap;
     }
   }

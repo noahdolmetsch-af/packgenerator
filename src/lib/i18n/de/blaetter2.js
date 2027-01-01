@@ -69,7 +69,7 @@ export default {
   'Fork {n} %': 'Gabel {n} %',
   'Shock {n} %': 'Dämpfer {n} %',
   'Sag about 20–30 %, as the maker suggests': 'Sag etwa 20–30 %, wie der Hersteller vorschlägt',
-  'at {km} km': 'bei {km} km',
+  'at {km} km': 'bei {km} km',
   'done {date}': 'erledigt {date}',
   'due now': 'jetzt fällig',
   '{from}–{to} km or by {date}': '{from}–{to} km oder bis {date}',

@@ -1,6 +1,8 @@
 // «Verpasst? Ich verteile neu» (Noah 03.11.2026, neu gebaut 29.11.2026 «1a 2a 3a 4a 5a»)
 export default {
   'Missed one? I will spread it again': 'Verpasst? Ich verteile neu',
+  '1 session left over · spread it again': '1 Einheit liegen geblieben · neu verteilen',
+  '{n} sessions left over · spread them again': '{n} Einheiten liegen geblieben · neu verteilen',
   'Left over: {a} h.': 'Liegen geblieben: {a}.',
   'You still miss {a} of {b} h.': 'Dir fehlen noch {a} von {b}.',
   'Nothing fits in the next two weeks. Pick a day yourself or let it go.': 'In den nächsten zwei Wochen passt nichts. Wähle selbst einen Tag oder lass sie los.',

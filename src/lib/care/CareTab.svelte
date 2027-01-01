@@ -446,7 +446,7 @@ import { ringScore } from './overview.js';
       crumbs={[{ label: t('Care|tab'), href: bikesHash({ tab: 'care' }) }]}
       title={openC.bike.name}
       bike={openC.bike}
-      sub={[t('Bike care'), typeof openC.bike.km === 'number' ? `${num(openC.bike.km)} km` : '', t('as of today')].filter(Boolean).join(' · ')}
+      sub={[t('Bike care'), typeof openC.bike.km === 'number' ? `${num(openC.bike.km)} km` : '', openC.bike.kmDate && openC.bike.kmDate < today ? t('as of {date}', { date: dateOf(openC.bike.kmDate) }) : t('as of today')].filter(Boolean).join(' · ')}
     />
     <VeloReiter view="care" bikeId={openC.bike.id} />
   {:else}
@@ -553,6 +553,7 @@ import { ringScore } from './overview.js';
       <!-- Design-Refresh P7 (V7): the open bike is the page; «Show parts» above it, the other bikes
            one row each below it (a tap opens that bike's page). -->
       <div class="chips pgchips" role="group" aria-label={t('Show parts')}>
+        <span class="fltitle">{t('Show:|filter')}</span>
         {#each FILTERS as [k, label] (k)}
           <button type="button" class="chip" aria-pressed={filter === k} onclick={() => setFilter(k)}>{t(label)}</button>
         {/each}
@@ -745,6 +746,12 @@ import { ringScore } from './overview.js';
     justify-content: flex-end;
   }
   /* Design-Refresh P7 (V7): «Show parts» as the light pill chips of the bike pages; the chosen one dark. */
+  .fltitle {
+    align-self: center;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+    margin-right: 2px;
+  }
   .chips {
     display: flex;
     flex-wrap: wrap;

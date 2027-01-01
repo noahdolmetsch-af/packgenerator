@@ -48,7 +48,7 @@
   import { changeTemplates } from '../lib/tpl/toast.svelte.js';
   import { newTrip } from '../lib/nav.js';
   import { localDay } from '../lib/localday.js';
-  import { blockRows, extraRows, blockChoices, sportFit, summary, blockHints, FOLD_FROM, extraGroups } from '../lib/tpl/view.js';
+  import { blockRows, extraRows, blockChoices, sportFit, summary, blockHints, FOLD_FROM, extraGroups, tplListHref, tplOneHref } from '../lib/tpl/view.js';
   import { catIcon } from '../lib/gear/caticon.js';
   import ItemPicker from '../lib/tpl/ItemPicker.svelte';
   import BagSplit from '../lib/tpl/BagSplit.svelte';
@@ -127,11 +127,12 @@
     await changeTemplates(fn, text);
     after?.();
   }
+  const hashNow = location.hash; // the place this page was opened from (`?von=mitnehmen`): the links out keep it
   const now = () => new Date().toISOString();
   function pickMenu(key) {
     if (key === 'dup') {
       const nid = `tpl-${Date.now().toString(36)}`;
-      change((l) => [...l, duplicateTemplate(tpl, { id: nid, name: freeName(t('{name} copy', { name: tpl.name }), l), now: now() })], t('Copy made'), () => (location.hash = `#/pack/templates/${encodeURIComponent(nid)}`));
+      change((l) => [...l, duplicateTemplate(tpl, { id: nid, name: freeName(t('{name} copy', { name: tpl.name }), l), now: now() })], t('Copy made'), () => (location.hash = tplOneHref(nid, hashNow)));
     }
     if (key === 'archive') change((l) => l.map((x) => (x.id === id ? { ...x, archivedAt: now() } : x)), t('{name} archived', { name: tpl.name }));
     if (key === 'restore') change((l) => l.map((x) => (x.id === id ? { ...x, archivedAt: null, keptAt: now() } : x)), t('{name} is back', { name: tpl.name }));
@@ -139,7 +140,7 @@
       const name = tpl.name;
       askDelete({ title: t('Delete the template "{name}"?', { name }), text: t('Trips made from it stay. You can bring it back for 8 seconds afterwards.'), archive: tpl.archivedAt ? '' : t('Archive') }).then((a) => {
         if (a === 'archive') pickMenu('archive');
-        if (a === 'delete') change((l) => l.filter((x) => x.id !== id), t('{name} deleted', { name }), () => (location.hash = '#/pack/templates'));
+        if (a === 'delete') change((l) => l.filter((x) => x.id !== id), t('{name} deleted', { name }), () => (location.hash = tplListHref(hashNow)));
       });
     }
   }
@@ -251,11 +252,11 @@
 
 <div class="te">
   {#if !tpl}
-    <Crumbs crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Templates'), href: '#/pack/templates' }]} here={t('Template')} />
+    <Crumbs crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Templates'), href: tplListHref(hashNow) }]} here={t('Template')} />
     <p class="empty">{list.length || $tplQ ? t('This template no longer exists.') : ''}</p>
   {:else}
-    <PathHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Templates'), href: '#/pack/templates' }]} here={tpl.name} title={tpl.name} heading={renaming ? renameField : null} extra={headExtra}>
-      <Btn kind="hi" icon={Route} label={t('New trip')} explain={t('New trip from it')} onclick={() => newTrip(tpl.id)} />
+    <PathHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Templates'), href: tplListHref(hashNow) }]} here={tpl.name} title={tpl.name} heading={renaming ? renameField : null} extra={headExtra}>
+      <Btn kind="hi" icon={Route} label={t('New trip')} explain={t('New trip from it')} onclick={() => newTrip(tpl.id, null, location.hash)} />
       <MoreActions title={tpl.name} label={t('More for {name}', { name: tpl.name })} actions={menu} />
     </PathHead>
 

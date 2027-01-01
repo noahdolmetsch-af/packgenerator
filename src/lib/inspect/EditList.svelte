@@ -110,7 +110,7 @@
 </script>
 
 <section class="edit" aria-labelledby="el-h" data-inspect-edit>
-  <h2 id="el-h">{t('Edit checklist')}</h2>
+  <h2 id="el-h" class="sr">{t('Edit checklist')}</h2>
   <p class="hint">{t('One list for all bikes: each bike shows only the points that fit it. Rename, delete, move with the arrows or drag, add your own.')}</p>
 
   <h3>{t('Areas')}</h3>
@@ -253,7 +253,8 @@
     font-size: var(--fs-small);
   }
   .asel {
-    max-width: 11rem;
+    flex: 0 1 13.5rem; /* «Rahmen und Gabel», «Laufräder und Reifen» whole (Impeccable Velopflege 01.01.2027) */
+    max-width: 100%;
     min-height: var(--tap);
   }
   .ib {

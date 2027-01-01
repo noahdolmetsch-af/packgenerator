@@ -36,6 +36,16 @@
       return c.parts.filter((p) => p.v > 0).map((p) => ({ a: b, b: (b += p.v), color: p.color, dashed: !!c.dashed }));
     }),
   );
+  // Impeccable Training 01.01.2027 N3: the text of the goal line stands above the line at the right end; when a bar there reaches the line, its number would lie on the
+  // text. Then the text moves to the left end, and when the left bars reach the line too, it becomes a line of its own under the chart.
+  const goalSide = $derived.by(() => {
+    if (!goal?.text || !Number.isFinite(goal.v) || n < 2) return 'right';
+    const g = fracOf(goal.v, scale);
+    const near = (from, to) => totals.slice(from, to).some((v) => { const f = fracOf(v, scale); return f >= g - 0.04 && f <= g + 0.2; });
+    const k = Math.min(3, Math.floor(n / 2));
+    if (!near(n - k, n)) return 'right';
+    return !near(0, k) ? 'left' : 'under';
+  });
   // the svg is 10 units per column wide and 100 high; the top 14 stay free for the numbers on the bars
   const y = (v) => 100 - fracOf(v, scale) * 86;
   const W = $derived(Math.max(1, n) * 10);
@@ -112,7 +122,7 @@
           {#if line}<path d={linePath} class="ln" style:stroke={lineColor} />{/if}
           {#if goal}<line class="goal" x1="0" x2={W} y1={y(goal.v)} y2={y(goal.v)} data-goal />{/if}
         </svg>
-        {#if goal?.text}<b class="gt" style:bottom="calc({fracOf(goal.v, scale) * 86}% + 3px)" data-goal-text>{goal.text}</b>{/if}
+        {#if goal?.text && goalSide !== 'under'}<b class="gt" class:left={goalSide === 'left'} style:bottom={`calc(${fracOf(goal.v, scale) * 86}% + 3px)`} data-goal-text data-goal-side={goalSide}>{goal.text}</b>{/if}
         {#if n <= maxTop}
           {#each cols as c, i (c.key)}{#if c.top}<b class="top num" style:left="{((i + 0.5) / n) * 100}%" style:bottom="{fracOf(totals[i], scale) * 86}%">{c.top}</b>{/if}{/each}
         {/if}
@@ -122,6 +132,7 @@
         {#each cols as c, i (c.key)}{#if c.x}<span style:left="{((i + 0.5) / n) * 100}%" class:first={i === 0} class:last={i === n - 1}>{c.x}</span>{/if}{/each}
       </div>
     </div>
+    {#if goal?.text && goalSide === 'under'}<p class="gcap" data-goal-text data-goal-side="under"><i aria-hidden="true"></i>{goal.text}</p>{/if}
     {#if hint}<p class="hint">{hint}</p>{/if}
   {/if}
 </div>
@@ -207,6 +218,22 @@
     font-weight: 600;
     line-height: 1.3;
     pointer-events: none;
+  }
+  .gcap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .gcap i {
+    width: 18px;
+    border-top: 2px dashed var(--ink-2);
+  }
+  .gt.left {
+    right: auto;
+    left: 0;
   }
   .top {
     position: absolute;

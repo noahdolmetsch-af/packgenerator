@@ -26,7 +26,7 @@
   import { KEY as FOG_KEY, daysOf as fogDaysOf } from '../../lib/sammlung/nebelmeer.js';
   import { askDelete, deleteWithUndo } from '../../lib/ui/ask.js';
   import { db } from '../../lib/db.js';
-  import { GB_KEY, bookOf, suggestions, addPlace, addVisit, editPlace, removePlace, dismiss, yearGroups, coreOf, sportCounts, sportOf, isVelo, gbStars, starsOfPlace, nextPassStar, placeRows, PLACE_WORD, GB_SPORTS } from '../../lib/gipfelbuch.js';
+  import { GB_KEY, bookOf, suggestions, addPlace, addVisit, editPlace, removePlace, dismiss, yearGroups, coreOf, sportCounts, sportOf, isVelo, gbStars, starsOfPlace, nextPassStar, placeRows, placeWord, GB_SPORTS } from '../../lib/gipfelbuch.js';
   import { loadCatalog, catalogSuggestions, pathSources, mergeSuggestions, groupFound, hitRef, nearName, collectionOf, ownCollection, COLLECTIONS, LISTS_KEY, listsOf, saveList, removeList, setHidden } from '../../lib/gipfelkatalog.js';
   import { localDay } from '../../lib/localday.js';
   import { WX_KEY, wxMapOf, bookWithWx, visitsToFill, fetchVisitWx, withVisitWx, autoWxOn } from '../../lib/gipfelwetter.js';
@@ -88,7 +88,10 @@
   // invisible filter that turns the tiles to «0 places» while the chips say «All · 13» (Noah 08.12.2026).
   const shown = $derived(sport && counts.some((c) => c.key === sport) ? sport : null);
   const groups = $derived(yearGroups(book, shown));
-  const core = $derived(coreOf(book, year, shown));
+  // the three numbers above are of this year; until the first visit of the new year the year before stands there, named
+  // (Noah «2a» 01.01.2027: on 1 January two of three tiles were empty)
+  const statYear = $derived(book.visits.some((v) => v.day.startsWith(year)) ? year : String(Number(year) - 1));
+  const core = $derived(coreOf(book, statYear, shown));
   // the places of the catalogue (own chunk) are found on the rides once it has loaded
   let catalog = $state([]);
   $effect(() => {
@@ -99,7 +102,14 @@
   const found = $derived(data && catalog.length ? catalogSuggestions(book, catalog, { acts: data.acts, rides: [...data.rides, ...data.more] }) : []);
   const sugg = $derived(groupFound(mergeSuggestions(generic, found)));
   const lowOnes = $derived(sugg.filter((s) => !s.match && s.ele != null && s.ele < limit));
-  const colls = $derived([...COLLECTIONS.filter((c) => !lists.hidden.includes(c.id)).map((c) => collectionOf(c, catalog, book)).filter((c) => c.total), ...lists.own.map((l) => ownCollection(l, book))]);
+  // the lists with places you have come first, the fullest first; lists without a place of yours stand last in their own order (Noah «5a» 01.01.2027)
+  const share = (c) => (c.total ? c.have / c.total : 0);
+  const colls = $derived(
+    [...COLLECTIONS.filter((c) => !lists.hidden.includes(c.id)).map((c) => collectionOf(c, catalog, book)).filter((c) => c.total), ...lists.own.map((l) => ownCollection(l, book))]
+      .map((c, i) => ({ c, i }))
+      .sort((a, b) => (b.c.have > 0) - (a.c.have > 0) || (a.c.have > 0 ? share(b.c) - share(a.c) : 0) || a.i - b.i)
+      .map((x) => x.c),
+  );
   const hiddenColls = $derived(COLLECTIONS.filter((c) => lists.hidden.includes(c.id)));
   let listSheet = $state(null); // { list: the own list to change | null }
   const next = $derived(nextPassStar(book));
@@ -113,6 +123,8 @@
   const wxBook = $derived(bookWithWx(book, data?.wx ?? {}));
   const years = $derived(albumYears(wxBook, { ...albumCtx, sport: shown }));
   const cards = $derived(cardsById(wxBook, albumCtx));
+  // the two newest years of the album stand open, every older year is one line to open (Noah «3a» 01.01.2027, like the list)
+  const ALBUM_OPEN = 2;
   const cardWord = (n) => tn(n, '{n} card', '{n} cards');
   // the «…» of a card: Change, and Delete with the question (a place has its visits) and Undo
   const verbsFor = (c) => ({
@@ -252,8 +264,8 @@
   {#if data && rows.length}
     <div class="tiles" data-core-line>
       <div><b class="num">{core.places}</b><small>{tn(core.places, 'place', 'places')}, {t('{n} new', { n: core.fresh })}</small></div>
-      <div><b class="num">{core.top ? m(core.top.ele) : '–'}</b><small>{t('highest point {year}', { year })}</small></div>
-      <div><b class="num">{core.hm ? num(core.hm) : '–'}</b><small>{t('Hm climbed in {year}', { year })}</small></div>
+      <div><b class="num">{core.top ? m(core.top.ele) : '–'}</b><small>{t('highest point {year}', { year: statYear })}</small></div>
+      <div><b class="num">{core.hm ? num(core.hm) : '–'}</b><small>{t('Hm climbed in {year}', { year: statYear })}</small></div>
     </div>
   {/if}
   {#if data && rows.length}<div class="vw" data-gb-views><Seg label={t('View')} value={view} onchange={setView} options={views} /></div>{/if}
@@ -295,6 +307,7 @@
         {/if}
         {#if sugg.length >= 6}
           <div class="low" data-gb-low>
+            <p class="sub">{t('Put away all that lie lower than:')}</p>
             <nav class="chips" aria-label={t('Height limit')}>
               {#each LIMITS as l (l)}<button type="button" class="chip" aria-pressed={limit === l} onclick={() => (limit = l)} data-gb-limit={l}>{t('under {m} m', { m: num(l) })}</button>{/each}
             </nav>
@@ -307,13 +320,20 @@
 
     {#if !rows.length}
       <section data-gb-empty>
-        <Empty icon={Mountain} level={2} title={t('Your summit book is still empty')} text={t('Passes and summits come from your rides by themselves. You can also enter a place by hand, for every sport.')} action={{ label: t('Add place'), onclick: () => (sheet = { mode: 'new' }) }} />
+        <Empty icon={Mountain} level={2} title={t('Your summit book is still empty')} text={t('Passes and summits come from your rides by themselves. You can also enter a place by hand, for every sport.')} action={{ label: t('Enter a place by hand'), onclick: () => (sheet = { mode: 'new' }) }} />
       </section>
     {:else if view === 'album'}
       <section class="alb" aria-label={t('Album|gb')} data-gb-album>
-        {#each years as g (g.year)}
-          <h2 class="yh" data-gb-album-year={g.year}>{g.year} <span class="sub num">· {cardWord(g.cards.length)}</span></h2>
-          <Cols min={168} gap="var(--sp-3)" rowGap="var(--sp-3)">{#each g.cards as c (c.place.id)}<AlbumKarte card={c} verbs={verbsFor(c)} />{/each}</Cols>
+        {#each years as g, i (g.year)}
+          {#if i < ALBUM_OPEN}
+            <h2 class="yh" data-gb-album-year={g.year}>{g.year} <span class="sub num">· {cardWord(g.cards.length)}</span></h2>
+            <Cols class="ac" min={168} gap="var(--sp-3)" rowGap="var(--sp-3)">{#each g.cards as c (c.place.id)}<AlbumKarte card={c} verbs={verbsFor(c)} />{/each}</Cols>
+          {:else}
+            <details class="yf" data-gb-album-fold={g.year}>
+              <summary><h2 class="yh" data-gb-album-year={g.year}>{g.year} <span class="sub num">· {cardWord(g.cards.length)}</span></h2><ChevronRight class="chev" size={20} aria-hidden="true" /></summary>
+              <Cols class="ac" min={168} gap="var(--sp-3)" rowGap="var(--sp-3)">{#each g.cards as c (c.place.id)}<AlbumKarte card={c} verbs={verbsFor(c)} />{/each}</Cols>
+            </details>
+          {/if}
         {/each}
       </section>
     {:else if view === 'list'}
@@ -335,7 +355,7 @@
                         <small>{[sportName(r.place), r.n > 1 ? t('{n}×', { n: r.n }) : '', r.n > 1 ? t('last on {day}', { day: dayWord(r.visit.day) }) : dayWord(r.visit.day)].filter(Boolean).join(' · ')}</small>
                         {#if r.place.ele != null}<span class="hb" aria-hidden="true"><i style:width="{Math.min(100, (r.place.ele / 4000) * 100)}%"></i></span>{/if}
                       </span>
-                      <span class="h"><b class="num">{m(r.place.ele)}</b><small>{t(PLACE_WORD[r.place.sport] ?? 'Place|gb')}</small></span>
+                      <span class="h"><b class="num">{m(r.place.ele)}</b><small>{t(placeWord(r.place))}</small></span>
                     </button>
                   </li>
                 {/each}
@@ -346,7 +366,7 @@
         {#if picked}
           <aside class="gbc det" id="gb-det" aria-labelledby="gb-det-h" data-gb-detail>
             <h2 id="gb-det-h">{picked.place.name}</h2>
-            <p class="sub">{[sportName(picked.place), t(PLACE_WORD[picked.place.sport] ?? 'Place|gb'), picked.place.ele != null ? m(picked.place.ele) : ''].filter(Boolean).join(' · ')}</p>
+            <p class="sub">{[sportName(picked.place), t(placeWord(picked.place)), picked.place.ele != null ? m(picked.place.ele) : ''].filter(Boolean).join(' · ')}</p>
             <dl class="kv">
               <div><dt>{t('visits')}</dt><dd class="num">{picked.n}×</dd></div>
               <div><dt>{t('first time')}</dt><dd>{dayLong(picked.first)}</dd></div>
@@ -384,7 +404,7 @@
   {/if}
 </div>
 
-<MainBar main={{ label: t('Enter a place by hand'), onclick: () => (sheet = { mode: 'new' }), arrow: false }} />
+{#if !data || rows.length}<MainBar main={{ label: t('Enter a place by hand'), onclick: () => (sheet = { mode: 'new' }), arrow: false }} />{/if}
 
 {#if listSheet}
   {#key listSheet}
@@ -410,6 +430,40 @@
   }
   .yh .sub {
     font-weight: 400;
+  }
+  /* an older year of the album: one line to open, like a year of the list */
+  .yf {
+    border-top: 1px solid var(--line);
+  }
+  .yf summary {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: var(--row-m);
+    list-style: none;
+    cursor: pointer;
+  }
+  .yf summary::-webkit-details-marker {
+    display: none;
+  }
+  .yf summary .yh {
+    margin: 0;
+  }
+  .yf summary :global(.chev) {
+    flex: none;
+    margin-left: auto;
+    color: var(--ink-3);
+    transition: transform 0.15s;
+  }
+  .yf[open] summary :global(.chev) {
+    transform: rotate(90deg);
+  }
+  .yf[open] > :global(.ac) {
+    margin-bottom: var(--sp-3);
+  }
+  /* the cards of a row are as tall as the tallest one, so the lower edges are even (a stamp makes a card taller) */
+  .alb :global(.ac) {
+    align-items: stretch;
   }
   .hob {
     display: flex;
@@ -488,6 +542,29 @@
     color: var(--ink-3);
     font-size: var(--fs-tiny);
     line-height: 1.3;
+  }
+  /* a phone: the three numbers are one quiet line, so the album is on the first screen (Noah «2a» 01.01.2027) */
+  @media (max-width: 640px) {
+    .tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px var(--sp-4);
+      padding: 0 var(--sp-1);
+    }
+    .tiles div {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+    .tiles b,
+    .tiles small {
+      display: inline;
+      margin: 0;
+    }
   }
   .vw {
     min-width: 0;
@@ -574,6 +651,10 @@
     background: var(--paper);
   }
   .more,
+  .low .sub {
+    flex: 1 0 100%;
+    margin: 0;
+  }
   .low {
     display: flex;
     flex-wrap: wrap;

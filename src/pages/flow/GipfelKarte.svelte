@@ -35,6 +35,9 @@
   });
   const data = $derived($q);
   const book = $derived(data?.book ?? bookOf(null));
+  // places of the book without a position are not on the map; the head says how many (Noah «1a» 01.01.2027: 50 in the book, 46 on the map)
+  const noPos = $derived(book.places.filter((p) => p.lat == null || p.lon == null).length);
+  const noPosText = $derived(noPos ? ` · ${tn(noPos, '{n} place without a position', '{n} places without a position')}` : '');
   const home = $derived(data?.home ?? null);
   const lists = $derived(data?.lists ?? listsOf(null));
 
@@ -192,7 +195,7 @@
 <div class="hob gk">
   <header class="ph">
     <Crumb path={[{ href: '#/auswerten', label: t('Analysis|place') }, { href: '#/flow/gipfelbuch', label: t('Summit book') }]} here={t('Map')} />
-    <PageHead title={t('Summit map')} text={!catalog.length ? '' : home ? t('{have} you have · {open} open near you', { have: map.have, open: openNear }) : t('{have} you have', { have: map.have })} />
+    <PageHead title={t('Summit map')} text={!catalog.length ? '' : (home ? t('{have} you have · {open} open near you', { have: map.have, open: openNear }) : t('{have} you have', { have: map.have })) + noPosText} />
   </header>
 
   {#if data}

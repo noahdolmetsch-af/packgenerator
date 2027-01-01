@@ -41,6 +41,7 @@ export default {
   'Ask the AI on this device': 'KI im Gerät fragen',
   'Without internet the AI on this device answers.': 'Ohne Internet antwortet die KI im Gerät.',
   '{model}, works without internet; nothing leaves the device.': '{model}, geht ohne Internet; nichts verlässt das Gerät.',
+  'Without internet: load the small AI once': 'Ohne Internet: die kleine KI einmal laden (Ich › Darstellung › Bedienung)',
   'AI without internet: load it once (Me › Appearance › Handling)': 'KI ohne Internet: einmal laden (Ich › Darstellung › Bedienung)',
   'Loading the AI: {p} %': 'KI wird geladen: {p} %',
   'The AI is thinking …': 'Die KI denkt nach …',

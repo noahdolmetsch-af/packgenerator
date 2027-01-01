@@ -7,7 +7,7 @@
   import { t } from '../../i18n.svelte.js';
 
   // last: hours trained last week (or the plan if nothing was done)
-  let { last = 0, reason = '', goals = [], onpick, onlater, hours = (h) => `${h} h` } = $props();
+  let { last = 0, reason = '', goals = [], onpick, onlater, hours = (h) => `${Math.round(h * 10) / 10} h` } = $props(); // the page hands in its own way to say hours (dauer.js: «5 h 30»)
   const half = (h) => Math.max(1, Math.round(h * 2) / 2);
   const opts = $derived([
     { key: 'same', label: t('Keep on like this'), h: half(last) },
@@ -19,7 +19,7 @@
 {#if last >= 1}
   <div class="nw" data-section="next-week">
     <p class="nh"><CalendarArrowUp size={16} aria-hidden="true" />{t('Next week|look back')}</p>
-    <p class="np">{t('Last week {h}. What do you want for next week?', { h: hours(Math.round(last * 10) / 10) })}</p>
+    <p class="np">{t('Last week {h}. What do you want for next week?', { h: hours(last) })}</p>
     {#if reason}<p class="nr" data-next-reason>{reason}</p>{/if}
     {#if goals.length}<p class="ng" data-next-goals>{t('Your goals per sport:')} {#each goals as g (g.id)}<span class="chip">{g.name} {g.n}×</span>{/each}</p>{/if}
     <div class="nb">

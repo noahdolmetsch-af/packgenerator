@@ -42,6 +42,8 @@ const w = (info) => (info.project.name === 'phone' ? 390 : 1440);
 test('Notizen: choose a template, fill it in, the note keeps the values; change its fields', async ({ page, context }, info) => {
   const errors = await open(page, context, './#/notes');
   const chips = page.locator('[data-templates]');
+  // phone: the templates are one closed line first (Impeccable Notizen F2)
+  if (await chips.locator('[data-templates-open]').count()) await chips.locator('[data-templates-open]').click();
   for (const k of DEFAULT_ON) await expect(chips.locator(`[data-form-chip="${k}"]`)).toBeVisible();
   await expect(chips.locator('[data-form-chip="vision"]')).toHaveCount(0);
   if (shots) await page.screenshot({ path: `${shots}/notizen-chips-${w(info)}.png` });

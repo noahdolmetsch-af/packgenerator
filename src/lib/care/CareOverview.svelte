@@ -11,6 +11,7 @@
   import { Trophy, Droplet, Wrench, Check, ChevronRight, BookOpen, ArrowLeftRight, Ruler, Tag, Bike, Package, TriangleAlert, RefreshCw, Gauge, Image as ImageIcon, MessageCircleQuestion } from '@lucide/svelte';
   import MessenDialog from '../bikes/MessenDialog.svelte'; // «Werte messen» W5 + W6
   import { ringScore, ringTone, dueCards, kmSinceService, calmWeeks, diary, costYear } from './overview.js';
+  import { yearToShow } from './jahr.js';
   import { whoYear } from '../bikes/who.js';
   import ProblemList from './ProblemList.svelte';
   import SeasonNow from './SeasonNow.svelte'; // «Velos-Pflege einbauen» 2a
@@ -57,7 +58,10 @@
   const dueProblems = $derived(due.cards.filter((d) => d.row.kind === 'repair' && d.row.task).map((d) => d.row.task.id));
   const calm = $derived(calmWeeks(tasks, bikes, today));
   const log = $derived(diary(bikes, tasks, 5));
-  const year = $derived(today.slice(0, 4));
+  // January, nothing yet in the new year (no cost, no job): the year before, so the block does not open on «CHF 0» (jahr.js, Noah «2a» 01.01.2027)
+  const thisYear = $derived(today.slice(0, 4));
+  const newEmpty = $derived(!costYear(bikes, visits, thisYear).total && !checks.some((c) => { const y = whoYear(c.bike, visits, tasks, thisYear); return y.self || y.shop; }));
+  const year = $derived(yearToShow(today, newEmpty));
   const cost = $derived(costYear(bikes, visits, year));
   const orders = $derived(checks.filter((c) => c.order?.rows.length));
   // V6 «Kosten»: jobs of the year by the bike shop and by me, over all bikes.

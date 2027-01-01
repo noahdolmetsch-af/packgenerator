@@ -45,7 +45,7 @@
   import Toast from '../lib/tpl/Toast.svelte';
   import { newTrip } from '../lib/nav.js';
   import { localDay } from '../lib/localday.js';
-  import { lineOf, tripSources } from '../lib/tpl/view.js';
+  import { lineOf, tripSources, tplOneHref, tplNewHref } from '../lib/tpl/view.js';
   import { tplByBike } from '../lib/templates.js';
   import TemplateEdit from './TemplateEdit.svelte';
   import TemplateNew from './TemplateNew.svelte';
@@ -60,8 +60,10 @@
     return () => window.removeEventListener('hashchange', update);
   });
   const sub = $derived(decodeURIComponent(hash.split('/')[3] ?? ''));
-  const editId = $derived(sub.startsWith('new') ? '' : sub);
-  const isNew = $derived(sub === 'new' || sub.startsWith('new?'));
+  // one template: `<id>?von=mitnehmen` (the place stays Velos und Material), new: `new?area=…&von=mitnehmen`
+  const subId = $derived(sub.split('?')[0]);
+  const editId = $derived(subId === 'new' ? '' : subId);
+  const isNew = $derived(subId === 'new');
   const newArea = $derived(new URLSearchParams(sub.split('?')[1] ?? '').get('area'));
 
   const tplQ = liveQuery(() => db.settings.get(TEMPLATES_KEY));
@@ -127,7 +129,7 @@
     const live = trips.filter((x) => !x.skipped && x.entries?.length);
     return live.find((x) => x.id === id) ?? live.filter((x) => (x.startDate ?? '') >= today).sort((a, b) => a.startDate.localeCompare(b.startDate))[0] ?? null;
   });
-  const newHref = $derived(`#/pack/templates/new${showSwitch && area !== 'all' ? `?area=${area}` : areas.length === 1 ? `?area=${areas[0].key}` : ''}`);
+  const newHref = $derived(tplNewHref(showSwitch && area !== 'all' ? area : areas.length === 1 ? areas[0].key : '', hash));
 
   /* ---------- actions, each with Undo for a few seconds (tpl/toast.svelte.js) ---------- */
   const change = (fn, text) => changeTemplates(fn, text);
@@ -145,10 +147,10 @@
   async function duplicate(tp) {
     const id = `tpl-${Date.now().toString(36)}`;
     await change((list) => [...list, duplicateTemplate(tp, { id, name: freeName(t('{name} copy', { name: tp.name }), list), now: now() })], t('Copy made'));
-    location.hash = `#/pack/templates/${encodeURIComponent(id)}`;
+    location.hash = tplOneHref(id, hash);
   }
-  const start = (tp) => newTrip(tp.id);
-  const open = (tp) => (location.hash = `#/pack/templates/${encodeURIComponent(tp.id)}`);
+  const start = (tp) => newTrip(tp.id, null, location.hash); // «Discard» in the window comes back here
+  const open = (tp) => (location.hash = tplOneHref(tp.id, hash));
   // SN3: «…» of a row (ui/MoreActions): edit, duplicate, keep (a long unused one), archive or bring back, delete.
   const actionsOf = (r) => {
     const tp = r.tp ?? r;
@@ -214,7 +216,7 @@
                 {@const Icon = iconOf(r.tp)}
                 <li class="srow row" data-tpl={r.tp.id}>
                   <span class="sib" class:ok={!r.stale} class:warn={r.stale} aria-hidden="true"><Icon size={18} /></span>
-                  <a class="sm main" href="#/pack/templates/{encodeURIComponent(r.tp.id)}">
+                  <a class="sm main" href={tplOneHref(r.tp.id, hash)}>
                     <b>{r.tp.name}</b>
                     <small>{[r.line, r.w.n && !r.loose ? tn(r.w.n, '{n} item', '{n} items') : '', weight(r.w), r.stale ? `${t('long not used')} (${tn(monthsSince(r.use.last ?? r.tp.createdAt), '{n} month', '{n} months')})` : ''].filter(Boolean).join(' · ')}</small>
                     {#if r.hints}<span class="spill"><i class="pill">{tn(r.hints, '{n} suggestion', '{n} suggestions')}</i></span>{/if}
@@ -260,12 +262,12 @@
           </Section>
         {/if}
         {#if archived.length}
-          <Section title={t('Archived')} sub={t('{n} · not offered in «New trip»', { n: archived.length })} id="tpl-arch-h">
+          <Section title={t('Archived')} sub={`${tn(archived.length, '{n} template', '{n} templates')} · ${t('not offered in «New trip»')}`} id="tpl-arch-h">
             <ul class="card slist">
               {#each archived as tp (tp.id)}
                 <li class="srow row arch">
                   <span class="sib" aria-hidden="true"><Archive size={20} /></span>
-                  <a class="sm main" href="#/pack/templates/{encodeURIComponent(tp.id)}"><b>{tp.name}</b><small>{lineOf(tp, setsValue)}</small></a>
+                  <a class="sm main" href={tplOneHref(tp.id, hash)}><b>{tp.name}</b><small>{lineOf(tp, setsValue)}</small></a>
                   <span class="rowacts">
                     <Btn kind="quiet" label={t('Bring back')} onclick={() => restore(tp)} />
                     <MoreActions title={tp.name} label={t('More for {name}', { name: tp.name })} actions={actionsOf(tp)} />

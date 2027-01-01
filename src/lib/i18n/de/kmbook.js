@@ -205,7 +205,7 @@ export default {
   'Save and next': 'Speichern und weiter',
   'from {bike}, brought {km} km': 'von {bike}, brachte {km} km mit',
   'from the factory': 'ab Werk',
-  '{date} · at {km} km': '{date} · bei {km} km',
+  '{date} · at {km} km': '{date} · bei {km} km',
   'without start point': 'ohne Startpunkt',
   'set|start': 'setzen',
   'Start point = date and bike km at mounting. From it the app counts the km of every part, also across several bikes. To change: tap the part.':

@@ -11,7 +11,7 @@
   import { askModel } from './engine.js';
   import { local, refreshLocal } from './localai.svelte.js';
 
-  let { q = '', lines = [], name = '' } = $props();
+  let { q = '', lines = [], name = '', hideSetup = false } = $props(); // hideSetup: the caller shows the «load it once» link itself (one line, Impeccable Velopflege 01.01.2027)
   const able = canRunLocal();
   if (able && !local.checked) refreshLocal();
 
@@ -56,7 +56,7 @@
         <Cpu size={16} aria-hidden="true" />{t('Ask the AI on this device')}
       </button>
       <span class="lk-note">{t('{model}, works without internet; nothing leaves the device.', { model: modelOf(local.model).name })}</span>
-    {:else if local.checked}
+    {:else if local.checked && !hideSetup}
       <a class="lk-set" href="#/me/look" data-local-setup><Cpu size={14} aria-hidden="true" />{t('AI without internet: load it once (Me › Appearance › Handling)')}</a>
     {/if}
     {#if asked === q && (busy || text || fail)}

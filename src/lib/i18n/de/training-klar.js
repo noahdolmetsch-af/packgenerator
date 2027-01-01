@@ -6,7 +6,7 @@ export default {
   'The plan spreads {n} hours over this week. What TrainingPeaks and dates add stands on the card above under «Planned». Your goal of every other week stays.':
     'Der Plan verteilt {n} auf diese Woche. Was TrainingPeaks und Termine dazutun, steht oben in der Karte unter «Geplant». Dein Ziel für jede andere Woche bleibt.',
   // F2: the days that are over, in one row on a phone
-  '{days}: {a} of {b} done': '{days}: {a} von {b} gemacht',
+  '{days}: {a} of {b} units done': '{days}: {a} von {b} Einheiten gemacht',
   '{days}: {n} activity': '{days}: {n} Aktivität',
   '{days}: {n} activities': '{days}: {n} Aktivitäten',
   '{days}: nothing planned': '{days}: nichts geplant',

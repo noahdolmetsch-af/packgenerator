@@ -149,6 +149,8 @@ test('notes: start from a template, read the format, add a sketch and a link', a
   await page.goto('./#/notes');
   await ready(page);
   const tpls = page.locator('[data-templates]');
+  // phone: the templates are one closed line first (Impeccable Notizen F2)
+  if (await tpls.locator('[data-templates-open]').count()) await tpls.locator('[data-templates-open]').click();
   // the text templates (the templates with fields have their own test: vorlagen-felder.spec.js)
   const plain = tpls.locator('button:not([data-form-chip]):not([data-form-choose])');
   // (noteformats.js is not imported here: it pulls in modules with runes)

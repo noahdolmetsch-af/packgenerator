@@ -54,8 +54,10 @@ export default {
   // «Abgehakt zählt mit» (Noah 05.12.2026 «1a 2b 3a»): under «Erledigt» in Training › Woche
   'of which {n} h only ticked off': 'davon {n} nur abgehakt',
   'plan, TrainingPeaks and dates, with stretching and meditation': 'Plan, TrainingPeaks und Termine, mit Dehnen und Meditation',
-  '{n} movement unit with a tick, watch or Strava, without everyday and meditation': '{n} Bewegungs-Einheit mit Haken, Uhr oder Strava, ohne Alltag und Meditation',
-  '{n} movement units with a tick, watch or Strava, without everyday and meditation': '{n} Bewegungs-Einheiten mit Haken, Uhr oder Strava, ohne Alltag und Meditation',
+  '{n} movement unit with a tick, watch or Strava, without everyday': '{n} Bewegungs-Einheit mit Haken, Uhr oder Strava, ohne Alltag',
+  '{n} movement units with a tick, watch or Strava, without everyday': '{n} Bewegungs-Einheiten mit Haken, Uhr oder Strava, ohne Alltag',
+  'plus meditation and stretching {n}': 'dazu Meditation und Dehnen {n}',
+  'meditation and stretching {n}': 'Meditation und Dehnen {n}',
   'Weekly plan for your training': 'Wochenplan für dein Training',
   'Above about 20 hours it only fits with overload, so only what still fits is suggested.': 'Über etwa 20 h passt es nur noch mit Überlastung, darum wird nur vorgeschlagen, was noch geht.',
   'You changed units by hand. The plan now has {h} hours.': 'Du hast Einheiten von Hand geändert. Der Plan hat jetzt {h}.',
