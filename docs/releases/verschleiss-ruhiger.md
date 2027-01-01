@@ -1,6 +1,6 @@
 # Verschleiss-Ansicht: zuerst die Teile, ein Menü pro Teil
 
-PR 2842 · 01.01.2027 · Auftrag: Noah «1-5a» (Thread «Verschleiss-Ansicht mit impeccable testen», Impeccable-Test der Seite `#/bikes?tab=care&view=wear` mit seinem Backup vom 01.01.2027)
+PR 2842 · 01.01.2027 · Auftrag: Noah «1-5a» (Thread «Verschleiss-Ansicht mit impeccable testen», Impeccable-Test der Seite Velopflege › Verschleiss mit seinem Backup vom 01.01.2027)
 
 ## Was ist neu
 - **⋯-Menü je Teil (1a):** «Lebensdauer ändern», «Von dieser Seite nehmen» und «Sturz oder Geräusch?» sind ein Menü (`ItemMenu`), bei Teilen ohne Startpunkt dazu «Startpunkt setzen». Am Handy ist eine Teile-Zeile statt 254–329 px noch etwa 130 px hoch.
