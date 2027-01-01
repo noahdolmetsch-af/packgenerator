@@ -4,7 +4,7 @@
   import Crumbs from '../lib/ui/Crumbs.svelte'; // P3b I2a: the full path back
   /**
    * One template (Noah, 4.10.2026, templates answer 7b), v0.39.0 (AP28, "Vorlagen neu"):
-   *   - the name with a pencil to rename, ••• with Duplicate, Archive and Delete;
+   *   - the name with a pencil to rename, ••• (ui/ItemMenu) with Change, Copy, Hide and Delete;
    *   - one line "Standard + Sleep + Rain + 1 extra · 21 items · 3.53 kg" and ONE orange "New trip from it";
    *   - Building blocks, linked (3a): a block's items come from the block as it is now; an item can
    *     be left out ("without", 1a); "+ Building block";
@@ -19,12 +19,12 @@
    * debriefs suggest, then a quiet line how often it was used.
    */
   import { liveQuery } from 'dexie';
-  import { Pencil, Link2, Plus, Minus, X, ChevronRight, Compass, Route, Copy, Archive, Undo2, Trash2, Bike, Backpack, CalendarDays, ListChecks, Star, History } from '@lucide/svelte';
+  import { Pencil, Link2, Plus, Minus, X, ChevronRight, Compass, Route, Undo2, Bike, Backpack, CalendarDays, ListChecks, Star, History } from '@lucide/svelte';
   import PathHead from '../lib/ui/PathHead.svelte';
   import Section from '../lib/ui/Section.svelte';
   import Btn from '../lib/ui/Btn.svelte';
   import OptionButton from '../lib/ui/OptionButton.svelte';
-  import MoreActions from '../lib/ui/MoreActions.svelte';
+  import ItemMenu from '../lib/ui/ItemMenu.svelte';
   import Fold from '../lib/ui/Fold.svelte';
   import TripState from '../lib/ui/TripState.svelte';
   import { blockIcon, blockTone } from '../lib/blockicons.js';
@@ -144,17 +144,18 @@
       });
     }
   }
-  // SN3: «…» of the page (ui/MoreActions): rename, duplicate, archive or bring back, delete.
-  const menu = $derived(
+  // «Jedes Ding hat ein ⋯» (Noah «alles verbessern» 01.01.2027): the same menu as in the list (ui/ItemMenu): Change (= the name), Copy, Hide (= archive), Delete; bringing it back stands before «Delete»
+  const menuVerbs = $derived(
     tpl
-      ? [
-          { name: t('Rename'), icon: Pencil, run: startRename },
-          { name: t('Duplicate'), icon: Copy, run: () => pickMenu('dup') },
-          tpl.archivedAt ? { name: t('Bring back'), icon: Undo2, run: () => pickMenu('restore') } : { name: t('Archive'), explain: t('Not offered for new trips any more; nothing is deleted'), icon: Archive, run: () => pickMenu('archive') },
-          { name: t('Delete'), icon: Trash2, run: () => pickMenu('delete') },
-        ]
-      : [],
+      ? {
+          rename: { run: startRename, explain: 'Change the name of the template' },
+          copy: () => pickMenu('dup'),
+          ...(tpl.archivedAt ? {} : { hide: { run: () => pickMenu('archive'), explain: 'Not offered for new trips any more, it stays under «Archived», nothing is deleted' } }),
+          remove: () => pickMenu('delete'),
+        }
+      : {},
   );
+  const menuExtra = $derived(tpl?.archivedAt ? [{ name: t('Bring back'), explain: t('Offered for new trips again'), icon: Undo2, run: () => pickMenu('restore') }] : []);
 
   /* ---------- building blocks ---------- */
   // SN3: one tap adds or leaves out a whole block; Standard stays (it is in every template).
@@ -257,7 +258,7 @@
   {:else}
     <PathHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Templates'), href: tplListHref(hashNow) }]} here={tpl.name} title={tpl.name} heading={renaming ? renameField : null} extra={headExtra}>
       <Btn kind="hi" icon={Route} label={t('New trip')} explain={t('New trip from it')} onclick={() => newTrip(tpl.id, null, location.hash)} />
-      <MoreActions title={tpl.name} label={t('More for {name}', { name: tpl.name })} actions={menu} />
+      <ItemMenu name={tpl.name} verbs={menuVerbs} extra={menuExtra} small={false} />
     </PathHead>
 
     <div class="dgrid">
