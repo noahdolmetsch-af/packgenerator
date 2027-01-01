@@ -1,6 +1,6 @@
 # Die Werkstatt-Seite, zweite Runde
 
-PR #<Nummer> · 01.01.2027 · Auftrag: Noah «1 a b c 2a 3a 4c 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»); dieses Paket: 2 bis 5. Die drei Ideen von Frage 1 («Meine Werkstatt», «Was kommt als Nächstes», «Serviceheft») folgen als eigene PRs.
+PR #2844 · 01.01.2027 · Auftrag: Noah «1 a b c 2a 3a 4c 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»); dieses Paket: 2 bis 5. Die drei Ideen von Frage 1 («Meine Werkstatt», «Was kommt als Nächstes», «Serviceheft») folgen als eigene PRs.
 
 ## Was ist neu
 - **2a:** Mit gewähltem Velo gibt es eine Auftragskarte; «Auftrag als Blatt» (das Velo-Blatt) und «Abhol-Check» stehen als kleine Links darunter (`LinkRow`), nicht mehr als zwei weitere Karten.
