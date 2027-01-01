@@ -12,10 +12,21 @@ let timer;
 // The snapshot stays outside the reactive state: IndexedDB cannot store a reactive proxy.
 let held = null;
 
-export function offer(text, snap = null) {
+// action: { label, run } = what usually comes next («New trip with it» after «Saved as template»), shown as one more word beside «Undo»
+let next = null;
+export const nextStep = () => {
+  const f = next;
+  clearTimeout(timer);
+  toast.v = null;
+  held = null;
+  next = null;
+  f?.();
+};
+export function offer(text, snap = null, action = null) {
   clearTimeout(timer);
   held = snap;
-  toast.v = { text, undo: !!snap };
+  next = action?.run ?? null;
+  toast.v = { text, undo: !!snap, next: action?.label ?? '' };
   timer = setTimeout(() => ((toast.v = null), (held = null)), 8000);
 }
 
