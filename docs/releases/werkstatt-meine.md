@@ -1,6 +1,6 @@
 # Meine Werkstatt
 
-PR folgt · 01.01.2027 · Auftrag: Noah «1 a b c 2a 3a 4c 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»), Idee a. Baut auf dem PR «Werkstatt-Seite, zweite Runde» (2844) auf.
+PR #2845 · 01.01.2027 · Auftrag: Noah «1 a b c 2a 3a 4c 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»), Idee a. Baut auf dem PR «Werkstatt-Seite, zweite Runde» (2844) auf.
 
 ## Was ist neu
 - Am Ende der Seite Werkstatt steht die geschlossene Zeile «Meine Werkstätten» mit der Zahl. Offen: eine Zeile je Werkstatt (Namen aus den Besuchen, gleiche Schreibweise ohne Gross/Klein und Leerzeichen zusammengefasst) mit Besuchen, Kosten, letztem Besuch, Telefon und Mail.
