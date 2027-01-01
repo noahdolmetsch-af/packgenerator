@@ -1,6 +1,6 @@
 # Gipfelbuch: Zeiten hoch in einer Linie
 
-PR 2858 · 01.01.2027 · Auftrag: Noah «alles umsetzen» und «1-5a» (Thread «Gipfelbuch mit impeccable testen», Idee b)
+PR 2866 · 01.01.2027 · Auftrag: Noah «alles umsetzen» und «1-5a» (Thread «Gipfelbuch mit impeccable testen», Idee b)
 
 ## Was ist neu
 - Auf der Seite eines Ortes, den du mehr als einmal hochgefahren bist, steht unter «Besuche» eine Linie mit jeder Zeit hoch (Jahr und Zeit, die schnellste grün) und ein Satz, ob die letzte Zeit schneller oder langsamer war.
