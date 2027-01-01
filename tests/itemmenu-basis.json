@@ -40,7 +40,6 @@
   "src/lib/care/TemplatePage.svelte",
   "src/lib/care/VeloCard.svelte",
   "src/lib/care/WearCosts.svelte",
-  "src/lib/care/WearPage.svelte",
   "src/lib/care/WearPhotos.svelte",
   "src/lib/clear/ComebackWindow.svelte",
   "src/lib/clear/NamesDe.svelte",

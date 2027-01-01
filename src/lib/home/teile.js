@@ -17,6 +17,7 @@ export const BLOCK_INFO = {
   AbschnitteZeile: { label: 'Sections line|teil', pitch: 'The calm line that jumps to the parts of this page.' },
   DasBrauchstDu: { label: 'What you need today|teil', pitch: 'Up to three chips for today: rain, a drink, a bike job, a charge.' },
   FrageDesMoments: { label: 'Question of the moment|teil', pitch: 'One question of «Wi gaht\'s?» at a time, right here.' },
+  FensterZeile: { label: 'Window of the week|teil', pitch: 'One closed line: the best day of the week for a longer ride, with a tour and a packing list on one tap.' },
   FuerHeute: { label: 'For today|teil', pitch: 'The one recommendation of the day, with meditation and outdoors.' },
   GemeindenBlock: { label: 'Municipalities|teil', pitch: 'One line: how many municipalities you have ridden.' },
   GesternBlock: { label: 'Yesterday|teil', pitch: 'The review of yesterday: sleep, resting pulse and what you did.' },

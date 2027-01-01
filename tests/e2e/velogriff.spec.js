@@ -71,6 +71,7 @@ test.beforeEach(async ({ page, context }, info) => {
 test('the wear page: brands, chain rotation, the four pages and the reminders', async ({ page }) => {
   await page.goto(`./#/bikes?tab=care&view=wear&bike=${BIKE.id}`);
   await expect(page.getByRole('heading', { level: 1, name: T('Wear|page') })).toBeVisible();
+  await page.locator('[data-morefold="wear-more"] summary').click(); // Noah «1-5a» 01.01.2027: the small cards stand behind the line «More for wear»
   await expect(page.locator('[data-brands]')).toContainText('Altmarke');
   await expect(page.locator('[data-brands]')).toContainText(`${N(1800)} km`);
 
