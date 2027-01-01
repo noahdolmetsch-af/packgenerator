@@ -1363,6 +1363,9 @@ test('Kursblick Depot: als Liste exportieren, auf das Startkapital zurücksetzen
 });
 
 test('Kursblick: neue Titel entdecken, Wunschliste als eigener Reiter gegen Index, Kosten bei deiner Bank', async ({ page, context }, info) => {
+  // the invented series end on Friday 20.11.2026 («today» of the tests' world is Saturday 21.11.2026, kursblick-data.js); the example wish list is bought 60 days back and
+  // needs prices from that day on. With the shifted clock «today» runs on (Jan 2027: the day 60 days back is after the last price, no curve, red), so this test keeps the world's day.
+  await page.clock.setFixedTime(new Date('2026-11-21T12:00:00+01:00'));
   const errors = await start(page, context);
   if (SHOTS) await page.setViewportSize({ width: info.project.name === 'desktop' ? 1440 : 390, height: info.project.name === 'desktop' ? 3000 : 5600 });
 

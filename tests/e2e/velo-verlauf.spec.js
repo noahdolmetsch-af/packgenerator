@@ -8,16 +8,24 @@ import { test, expect } from './clock.js';
 import { q1Data, RENN, GRAVEL, P, day } from './q1km-fixture.js';
 import { openData, settle } from './settle.js';
 
+// the year's sum («Kosten» in «Auf einen Blick») counts what lies in THIS year: in January «60 days ago» is last year and the tile has no number (Jan 2027: red).
+// So the priced entries of the current bike never go back past 1 January.
+const inYear = (n) => {
+  const t = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+  const back = Math.round((Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10)) - Date.UTC(+t.slice(0, 4), 0, 1)) / 864e5);
+  return day(Math.max(n, -back));
+};
+
 function file(info) {
   const { fix } = q1Data();
   const T = fix.tables;
   const g = T.bikes.find((b) => b.id === GRAVEL);
   const e = (n, km, over) => ({ date: day(n), km, value: null, action: 'check', result: 'ok', by: 'self', model: null, note: '', ...over });
   g.parts = [
-    { key: 'chain', model: 'Demo Kette', history: [e(-400, 3100, { action: 'replace', result: 'done', chf: 48 }), e(-60, 5700, { action: 'replace', result: 'done', chf: 54 }), e(-12, 6700, { value: 0.35 })] },
+    { key: 'chain', model: 'Demo Kette', history: [e(-400, 3100, { action: 'replace', result: 'done', chf: 48 }), { ...e(-60, 5700, { action: 'replace', result: 'done', chf: 54 }), date: inYear(-60) }, e(-12, 6700, { value: 0.35 })] },
     { key: 'tyres', model: 'Demo Reifen', history: [e(-150, 5200, { action: 'replace', result: 'done', chf: 96 })] },
   ];
-  T.visits = [{ id: `${P}vg1`, bikeId: GRAVEL, date: day(-30), km: 6000, shop: 'Demo Velo shop', totalChf: 189, parts: [{ part: 'padsF', action: 'replace', chf: 28, what: 'Bremsbeläge' }] }];
+  T.visits = [{ id: `${P}vg1`, bikeId: GRAVEL, date: inYear(-30), km: 6000, shop: 'Demo Velo shop', totalChf: 189, parts: [{ part: 'padsF', action: 'replace', chf: 28, what: 'Bremsbeläge' }] }];
   T.inspections = [{ id: `${P}in1`, bikeId: GRAVEL, level: 'monthly', date: day(-12), km: 6700, done: true, doneAt: `${day(-12)}T10:00:00.000Z`, results: [{ id: 'pressure', state: 'ok' }, { id: 'brakefeel', state: 'watch' }] }];
   // «Demo Rennvelo» has nothing recorded at all
   T.bikes.find((b) => b.id === RENN).parts = [];

@@ -59,7 +59,10 @@ test('Neuland: found on the route, bingo, ticks by hand, own collection with Und
   await expect(main).toContainText(T('Nothing found yet. Upload a ride or give a trip a GPX route: the app then colours in where you were. You can also tick by hand.'));
 
   // 2. a fictional day trip over the Klausenpass
-  const start = dayBefore(20);
+  // the bingo card and «dieses Jahr» are of the current year: in January «20 days ago» is last year (red on 1 Jan 2027), so the trip never goes back past 1 January
+  const now = today();
+  const sinceJan1 = Math.round((Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1, +now.slice(8, 10)) - Date.UTC(+now.slice(0, 4), 0, 1)) / 864e5);
+  const start = dayBefore(Math.min(20, sinceJan1));
   await seed(page, [{ id: `${P}klausen`, title: `${P}Klausen-Runde`, domain: 'bikepacking', startDate: start, days: 1, status: 'done', entries: [], route: { name: `${P}Klausen`, km: 120, line: KLAUSEN } }]);
   await page.reload();
   await ready(page);
