@@ -8,7 +8,7 @@
    */
   import { Check, Thermometer, Sun, CloudSun, Cloud, CloudFog, CloudDrizzle, CloudRain, CloudSnow, CloudLightning } from '@lucide/svelte';
   import ItemMenu from '../ui/ItemMenu.svelte';
-  import { PLACE_WORD } from '../gipfelbuch.js';
+  import { placeWord } from '../gipfelbuch.js';
   import { skyOf } from '../touren/ridewx.js';
   import { t, num, locale } from '../i18n.svelte.js';
 
@@ -46,7 +46,7 @@
       <div class="nm">
         <ItemMenu name={card.place.name} {verbs}><a class="name" {href} data-gb-card-link>{card.place.name}</a></ItemMenu>
       </div>
-      <span class="m">{card.place.ele != null ? `${num(card.place.ele)} m · ` : ''}{t(PLACE_WORD[card.place.sport] ?? 'Place|gb')}</span>
+      <span class="m">{card.place.ele != null ? `${num(card.place.ele)} m · ` : ''}{t(placeWord(card.place))}</span>
       <small>{card.n > 1 ? t('first on {day}', { day: day(card.first) }) : day(card.first)}</small>
       {#if card.stamps.length}<span class="st" data-gb-stamps>{#each card.stamps as s (s.kind)}<i data-gb-stamp={s.kind}>{stampText(s)}</i>{/each}</span>{/if}
     </div>

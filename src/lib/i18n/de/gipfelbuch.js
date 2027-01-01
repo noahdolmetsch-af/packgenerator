@@ -42,7 +42,7 @@ export default {
   Collections: 'Sammlungen',
   'Lists to collect. The book only counts how many you have, there is no goal.': 'Listen zum Sammeln. Das Buch zählt nur, wie viele du hast; es gibt kein Ziel.',
   'All four-thousanders': 'Alle Viertausender',
-  'The 48 summits over 4000 m in Switzerland.': 'Die 48 Gipfel über 4000 m in der Schweiz.',
+  'The summits over 4000 m in Switzerland, with their lower tops.': 'Die Gipfel über 4000 m in der Schweiz, mit ihren Nebengipfeln.',
   'Passes over 2000 m': 'Pässe über 2000 m',
   'Passes of the Alps from 2000 m up.': 'Pässe der Alpen ab 2000 m.',
   'Zürich house mountains': 'Zürcher Hausberge',
