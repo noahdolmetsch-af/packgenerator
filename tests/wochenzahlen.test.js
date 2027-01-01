@@ -21,10 +21,11 @@ const planTick = (id, actId, day, min) => tick(id, actId, day, { via: 'plan', un
 const strava = (id, day, f = {}) => ({ id: `${P}${id}`, day, time: '18:00', name: `${P}Runde`, type: 'Tennis', kind: 'other', movingS: 3600, ...f });
 
 describe('Erledigt: one number from the shared week calculation', () => {
-  it('is the number of weekCalc (the same as Heute, the Rückblick and Auswerten), in hours and units', () => {
+  it('is the number of weekCalc (the same as Heute, the Rückblick and Auswerten) plus the ticked meditation and stretching, in hours and units', () => {
     const data = { acts: [strava('a', '2026-11-12', { type: 'Yoga' })], flowActs: FLOW, log: [planTick('t1', 'tennis', '2026-11-10', 90)] };
     const d = doneWeek(data, MON);
     const c = weekCalc(data, MON);
+    expect(d.moveSecs).toBe(c.secs); // no meditation in this week: nothing is added
     expect(d.secs).toBe(c.secs);
     expect(d.n).toBe(c.n);
     expect(d.mins).toBe(Math.round(c.secs / 60));
@@ -46,10 +47,28 @@ describe('Erledigt: one number from the shared week calculation', () => {
     expect(d.n).toBe(3);
     expect(d.tickedSecs).toBe(90 * 60);
   });
-  it('a tick of another week and meditation do not count in this week', () => {
+  it('a tick of another week does not count in this week; a ticked meditation does (Noah «a» 01.01.2027), the units stay movement units', () => {
     const d = doneWeek({ acts: [], flowActs: FLOW, log: [planTick('t0', 'tennis', '2026-11-03', 60), tick('m', 'meditation', '2026-11-10', { min: 20 })] }, MON);
     expect(d.n).toBe(0);
-    expect(d.secs).toBe(0);
+    expect(d.moveSecs).toBe(0);
+    expect(d.quietSecs).toBe(20 * 60);
+    expect(d.quietN).toBe(1);
+    expect(d.secs).toBe(20 * 60);
+    expect(d.mins).toBe(20);
+  });
+  it('a unit of the weekly plan ticked only in the plan counts its planned minutes, once; the same day in the history takes its place', () => {
+    const snap = { hours: 6, units: [{ id: 'u-med', type: 'med', d: 1, t: '07:00', mins: 20 }, { id: 'u-str', type: 'stretch', d: 2, t: '07:10', mins: 10 }, { id: 'u-med2', type: 'med', d: 3, t: '07:00', mins: 20 }] };
+    const weeklog = { weeks: { [MON]: { done: { 'u-med': '2026-11-10', 'u-str': '2026-11-11', 'u-med2': '2026-11-12' }, no: [], pins: {}, mode: {}, released: [], snap } } };
+    const data = { acts: [], flowActs: FLOW, log: [tick('m', 'meditation', '2026-11-10', { min: 15 })], planner: { weeklog } };
+    const d = doneWeek(data, MON);
+    expect(d.quietSecs).toBe((15 + 10 + 20) * 60); // Tuesday: the history (15), Wednesday: the plan's stretching (10), Thursday: the plan's meditation (20)
+    expect(d.quietN).toBe(3);
+    expect(d.secs).toBe(d.quietSecs);
+  });
+  it('a unit that was let go does not count', () => {
+    const snap = { hours: 6, units: [{ id: 'u-med', type: 'med', d: 1, t: '07:00', mins: 20 }] };
+    const weeklog = { weeks: { [MON]: { done: { 'u-med': '2026-11-10' }, no: [], pins: {}, mode: {}, released: ['u-med'], snap } } };
+    expect(doneWeek({ acts: [], flowActs: FLOW, log: [], planner: { weeklog } }, MON).quietSecs).toBe(0);
   });
   it('a planned session ticked by hand counts its planned minutes, minus what a recording of its day counted already (nothing twice)', () => {
     const sessions = [

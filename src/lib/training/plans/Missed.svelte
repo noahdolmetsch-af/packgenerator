@@ -4,9 +4,13 @@
    * was not done gets one calm row with a suggestion (day and time, and why), «Another day», a shorter version when only that
    * fits, «Does that count?» when an activity already covers it, and «Let it go» with a reason. One button spreads them all.
    * No red alarm, no guilt; everything has Undo. The suggestions come from `planMissed` (lib/training/verpasst.js).
+   * Impeccable Training 01.01.2027 N4 (Noah «alle Funde N1-N7 lösen»): on a phone the card is ONE closed line («2 sessions left over · spread them again ›»)
+   * like the days that passed, so «My week» starts above the fold; a tap opens the card. On a computer it stays open.
    */
   import { CalendarClock, Sparkles } from '@lucide/svelte';
-  import { t } from '../../i18n.svelte.js';
+  import { t, tn } from '../../i18n.svelte.js';
+  import { phone } from '../../media.svelte.js';
+  import KlappZeile from '../../ui/KlappZeile.svelte';
 
   // items: [{ s, pick, short, counts, reason, dry }]; targets: [{ day, label, next }] for «Another day»
   let { items = [], missing = 0, goalMins = 0, name = (s) => s.name, hours = (m) => `${m} min`, dayLabel = (d) => d, whenLabel = (p) => p.day, targets = [], onpick, oncount, onall, onother, onletgo } = $props();
@@ -29,10 +33,9 @@
   };
 </script>
 
-{#if items.length}
-  <section class="card ms" aria-labelledby="ms-h" data-section="missed">
-    <span class="mi" aria-hidden="true"><CalendarClock size={20} /></span>
-    <div class="mc">
+{#snippet card()}
+  <span class="mi" aria-hidden="true"><CalendarClock size={20} /></span>
+  <div class="mc">
       <h2 id="ms-h" class="mh">{t('Missed one? I will spread it again')}</h2>
       <p class="mp">
         {t('Left over: {a} h.', { a: hours(left) })}
@@ -75,8 +78,22 @@
       {#if all.length > 1}
         <button type="button" class="btn ink all" onclick={() => onall(all)} data-missed-all><Sparkles size={16} aria-hidden="true" /> {t('Spread all {n} sensibly', { n: all.length })}</button>
       {/if}
-    </div>
-  </section>
+  </div>
+{/snippet}
+
+{#if items.length}
+  {#if phone.matches}
+    <section class="card ms fold" aria-label={t('Missed one? I will spread it again')} data-section="missed">
+      <details data-missed-fold>
+        <KlappZeile data-missed-sum>{tn(items.length, '1 session left over · spread it again', '{n} sessions left over · spread them again')}</KlappZeile>
+        <div class="open">{@render card()}</div>
+      </details>
+    </section>
+  {:else}
+    <section class="card ms" aria-labelledby="ms-h" data-section="missed">
+      {@render card()}
+    </section>
+  {/if}
 {/if}
 
 <style>
@@ -91,4 +108,6 @@
   .mb { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
   .q { font-size: var(--fs-small); font-weight: 600; }
   .all { width: 100%; justify-content: center; }
+  .fold details { width: 100%; }
+  .fold .open { display: flex; gap: 12px; padding-top: 6px; }
 </style>

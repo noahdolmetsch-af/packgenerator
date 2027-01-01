@@ -24,6 +24,7 @@ test('Training: without a weekly plan the bar offers the way to the plan and the
   await expect(row.locator('[data-wm-open]')).toHaveCount(0);
   await expect(row.locator('[data-wm-plan]')).toHaveAttribute('href', '#/flow/wochenplan');
   await expect(row.locator('[data-wm-adjust]')).toHaveAttribute('href', '#/flow/wochenplan');
+  await expect(row.locator('a.btn')).toHaveCount(1); // one button, not «Set up» and «Adjust» side by side (Impeccable Training 01.01.2027 N5)
   await expect(page.locator('[data-suggest-open]')).toBeVisible();
   expect(errors).toEqual([]);
 });
