@@ -162,6 +162,30 @@
   const kindOf = (v) => (v.video && v.list ? t('Video in a playlist') : v.video ? t('YouTube video') : t('YouTube playlist'));
 </script>
 
+{#snippet myVideos()}
+  <div data-videos-mine-sec>
+    <Section title={t('My videos')} sub={mine.length ? tn(mine.length, '{n} video', '{n} videos') : ''}>
+      {#if mine.length}
+        <ul class="card slist" data-videos-mine>
+          {#each mine as v (v.id)}
+            <VideoRow
+              {v}
+              yt
+              show={kindOf(v)}
+              on={stage?.id === v.id}
+              onwatch={() => watch(ytStage(v))}
+              next={v.video ? fromVideo(v) : null}
+              verbs={{ rename: () => (renaming = v), remove: () => change(withoutVideo(st, v.id), t('«{what}» is no longer under My videos.', { what: v.title })) }}
+            />
+          {/each}
+        </ul>
+      {:else}
+        <Empty size="klein" text={t('Tap ☆ at a video above: it stays here and in the tab «Favourites».')} action={{ label: t('Search videos'), onclick: toField }} />
+      {/if}
+    </Section>
+  </div>
+{/snippet}
+
 <div class="videos" data-hoeren-videos>
   {#if stage}
     <section class="card stage" aria-label={t('Video')} data-video-stage={stage.kind}>
@@ -193,11 +217,14 @@
   {:else}
   <form class="find" role="search" onsubmit={submit}>
     <div class="row">
-      <input type="search" bind:this={field} bind:value={q} placeholder={t('Search videos, e.g. oil the chain')} aria-label={t('Search videos or paste a YouTube link')} enterkeyhint="search" maxlength="300" data-videos-q />
-      <Btn kind="hi" icon={isLink ? Plus : Search} label={isLink ? t('Add') : t('Search')} explain={isLink ? t('Keeps the video under «My videos» and shows it') : t('Searches YouTube here in the app; only the word goes out')} onclick={submit} disabled={isLink ? !linkOk : q.trim().length < 2} data-videos-go />
+      <input type="search" bind:this={field} bind:value={q} placeholder={t('Search videos or link')} aria-label={t('Search videos or paste a YouTube link')} enterkeyhint="search" maxlength="300" data-videos-q />
+      <Btn kind={isLink ? 'hi' : 'normal'} icon={isLink ? Plus : Search} label={isLink ? t('Add') : t('Search')} explain={isLink ? t('Keeps the video under «My videos» and shows it') : t('Searches YouTube here in the app; only the word goes out')} onclick={submit} disabled={isLink ? !linkOk : q.trim().length < 2} data-videos-go />
     </div>
     {#if (isLink && !linkOk) || wrongLink}<p class="quiet" role="alert" data-videos-wrong>{t('This YouTube address cannot be shown here. Copy the link of a video or playlist (Share › Copy link).')}</p>{/if}
   </form>
+
+  <!-- impeccable 29.12.2026 F9 (Noah «5a»): what you kept stands on top as soon as there is something; empty, it stays at the end -->
+  {#if mine.length && !asked}{@render myVideos()}{/if}
 
   <div class="secs" data-videos-results>
     {#if off}
@@ -212,27 +239,7 @@
     {/if}
   </div>
 
-  <div data-videos-mine-sec>
-    <Section title={t('My videos')} sub={mine.length ? tn(mine.length, '{n} video', '{n} videos') : ''}>
-      {#if mine.length}
-        <ul class="card slist" data-videos-mine>
-          {#each mine as v (v.id)}
-            <VideoRow
-              {v}
-              yt
-              show={kindOf(v)}
-              on={stage?.id === v.id}
-              onwatch={() => watch(ytStage(v))}
-              next={v.video ? fromVideo(v) : null}
-              verbs={{ rename: () => (renaming = v), remove: () => change(withoutVideo(st, v.id), t('«{what}» is no longer under My videos.', { what: v.title })) }}
-            />
-          {/each}
-        </ul>
-      {:else}
-        <Empty size="klein" text={t('Tap ☆ at a video above: it stays here and in the tab «Favourites».')} action={{ label: t('Search videos'), onclick: toField }} />
-      {/if}
-    </Section>
-  </div>
+  {#if !mine.length || asked}{@render myVideos()}{/if}
 
   <p class="quiet">{t('The pictures come straight from YouTube, so YouTube sees when this tab is open. A video plays only after your tap.')}</p>
   {/if}
@@ -255,6 +262,14 @@
 {/if}
 
 <style>
+  /* three parts in one line at 390 px: «Video-Podcasts» no longer breaks in two lines (impeccable 29.12.2026 F5) */
+  @media (max-width: 719px) {
+    [data-videos-parts] :global(.seg button) {
+      padding-inline: 4px;
+      font-size: var(--fs-small);
+      white-space: nowrap;
+    }
+  }
   .videos {
     display: grid;
     gap: var(--sp-4);

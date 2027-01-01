@@ -6,9 +6,9 @@
    * Used by the route card (its own kind chips, chips=false) and Verpflegung; points: [{ lat, lon, name, kind, km?, note? }].
    */
   import { Download } from '@lucide/svelte';
-  import { routeGpx, stopsOf, kindsIn, STOP_KINDS_STD } from '../gpxstops.js';
+  import { routeGpx, stopsOf, kindsIn, starName, STOP_KINDS_STD } from '../gpxstops.js';
   import { saveGpx, saveFit } from '../gpxout.js';
-  import { toFit, pointsOf } from '../unterwegs/umwandeln.js';
+  import { toFit, pointsOf, COURSE_POINTS_MAX } from '../unterwegs/umwandeln.js';
   import { lineKm } from '../race/race.js';
   import { turnsOf } from '../live/turns.js';
   import { turnPlaces, withTurns, COURSE_ALL_MAX } from '../live/garminturns.js';
@@ -27,7 +27,9 @@
   // Abbiegepunkte (Noah 23.11.2026 «3a»): the turns of the Live-Karte as course points; on by default, a chip turns them off
   let turnsOn = $state(true);
   const allTurns = $derived(route?.line?.length > 1 ? turnPlaces(turnsOf(lineKm(route)), (k, v) => t(k, v)) : []);
-  const placesFit = $derived(stopsOf(points, { kinds }).map((p) => ({ ...p, name: p.name || kindName(p.kind) })));
+  // the course takes at most COURSE_POINTS_MAX places: a place with a star stays first (Noah «7d» 29.12.2026), the name starts with its mark
+  const placesFit = $derived(stopsOf(points, { kinds, max: COURSE_POINTS_MAX }).map((p) => ({ ...p, name: starName(p, kindName(p.kind)) })));
+  const starred = $derived(stopsOf(points, { kinds, max: COURSE_POINTS_MAX }).filter((p) => p.star).length);
   const course = $derived(withTurns(placesFit, turnsOn ? allTurns : []));
   const cpCount = $derived(Math.min(placesFit.length, 100) + course.turns);
   let msg = $state('');
@@ -53,6 +55,7 @@
         {#each present as k (k)}<button type="button" class="gs-chip" aria-pressed={kinds.includes(k)} onclick={() => flip(k)} data-gpx-kind={k}>{kindName(k)}</button>{/each}
       </div>
     {/if}
+    {#if starred}<p class="gs-note" data-gpx-star-note>{tn(starred, '{n} place with a star goes in first, its name starts with a mark (! for «Must»).', '{n} places with a star go in first, their names start with a mark (! for «Must»).', { n: starred })}</p>{/if}
     <button type="button" class="btn sm" onclick={save} data-gpx-stops-save><Download size={16} aria-hidden="true" />{n ? tn(n, 'GPX with {n} stop', 'GPX with {n} stops', { n }) : t('GPX of the route')}</button>
     {#if n || allTurns.length}
       <!-- P1 «Kurspunkte für den Garmin» (Noah 23.11.2026): the same stops as named course points in a FIT course; the Edge says «Water in 12 km» -->

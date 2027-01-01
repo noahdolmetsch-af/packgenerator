@@ -158,7 +158,7 @@ test('c) Planen: planned stops and fountains in the profile and on the map, the 
   await expect(map.locator('[data-map-stop="pl-gasthof-1"]')).toHaveAttribute('data-hot', '');
 
   // the fountain search: the fountain stands as a dot in the profile and on the map; its sign in the list jumps there
-  await rc.locator('[data-route-pois]').getByRole('button', { name: 'Brunnen und Werkstätten suchen' }).click();
+  await rc.locator('[data-route-pois]').getByRole('button', { name: 'Versorgung entlang der Strecke suchen' }).click();
   await expect(rc.locator('[data-route-climbs] [data-profile-poi="poi-node/9101"]')).toHaveCount(1);
   await expect(map.locator('[data-map-stop="poi-node/9101"]')).toHaveCount(1);
   const jump = rc.locator('[data-rp-jump="node/9101"]');

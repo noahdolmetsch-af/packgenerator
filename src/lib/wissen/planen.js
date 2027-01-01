@@ -36,7 +36,7 @@ export default {
   'f.komoot': 'A shared komoot tour comes with its route; check where the last shop before the climb is before you fall in love with the line.',
   'f.abroad': 'Save the emergency number of the country before you leave; in a valley without signal you will not want to search for it.',
   'f.fuel': 'Sunday afternoon closes more shops than any pass. Check the long gaps first, then the grams per hour.',
-  'f.weather': 'Wind decides more than rain: start against the wind while your legs are fresh and let it push you home.',
+  'f.weather': 'Wind decides more than rain: start against the wind while your legs are fresh. «Weather: good … bad» counts rain first, then thunder, storm, ice, wind, cold, heat and dark.',
   'f.energy': 'Eat before you are hungry: a bite every 30 to 45 minutes beats one big stop when the legs are already empty.',
   'f.gpxstops': 'Stops as waypoints show on the bike computer even without signal; a fountain on the screen is worth more than one in the app.',
   'f.snow': 'Fresh snow on a warm day after a cold night: wait for the second sunny day, the slopes settle overnight.',

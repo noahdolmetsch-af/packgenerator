@@ -21,7 +21,7 @@
   import Sicherheit from '../flow/form/Sicherheit.svelte';
   import { keepDayWeather, loadDayData } from '../daydata.js';
   import { configOf } from '../abfragen.js';
-  import { sentenceOf, xText, leverLine, tipOf, cap, SHORT, rangeText, valOf, askOfLever } from './words.js';
+  import { sentenceOf, xText, leverLine, tipOf, cap, SHORT, rangeText, valOf, askOfLever, lagAfter } from './words.js';
   import { bestBand, newThisWeek } from './muster.js';
   import Muster from './Muster.svelte';
   import { counterDays } from '../ruhig/herkunft.js';
@@ -108,7 +108,7 @@
   /** The text of an own question or an activity as the user typed it (never through t()). */
   const ownName = (key) => (key.startsWith('act:') ? actName(($actsQ?.acts ?? []).find((a) => a.id === key.slice(4))) : (ownAll.find((q) => `own:${q.id}` === key)?.text ?? ''));
   const nameOf = (key) => (key.startsWith('own:') || key.startsWith('act:') ? ownName(key) : t(NAME[key]));
-  const NAME = { hrv: 'HRV', sleepH: 'Sleep (Fitbit)', sleepFelt: 'Sleep felt', battery: 'Battery', mood: 'Mood', sat: 'Satisfaction', km: 'Bike km', med: 'Meditation', steps: 'Steps', rhr: 'Resting pulse', azm: 'Active zone minutes', tmax: 'Daily high', sunH: 'Sunshine', lightH: 'Daylight', rainMm: 'Rain', evts: 'Appointments', work: 'Work|act', strain: 'Demanding day', eat: 'Eating|insight', late: 'Late meal|insight', pulsdrop: 'Pulse drop in meditation', recov: 'Recovery note' };
+  const NAME = { hrv: 'HRV', sleepH: 'Sleep (Fitbit)', sleepFelt: 'Sleep felt', battery: 'Battery', mood: 'Mood', sat: 'Satisfaction', km: 'Bike km', med: 'Meditation', steps: 'Steps', rhr: 'Resting pulse', azm: 'Active zone minutes', tmax: 'Daily high', sunH: 'Sunshine', lightH: 'Daylight', rainMm: 'Rain', evts: 'Appointments', work: 'Work|act', strain: 'Demanding day', eat: 'Eating|insight', late: 'Late meal|insight', pulsdrop: 'Pulse drop in meditation', recov: 'Recovery note', 'combo:rest': 'Night and outdoors', 'combo:hard': 'Hard day, short night' };
   const sentence = (x) => sentenceOf(t, v, ownName, x);
   const list = $derived(compact ? shown.slice(0, 3) : shown);
   const leverText = (x) => leverLine(t, v, ownName, x);
@@ -239,7 +239,7 @@
       <details class="wd" data-waiting-all>
         <KlappZeile>{t('Everything that is still collecting days')}</KlappZeile>
         <ul class="wl">
-          {#each waiting as x (x.id)}<li data-waiting={x.id}><span>{nameOf(x.x)} → {nameOf(x.y)}{#if x.lag}{' '}· {t('the day after')}{/if}</span><small class="num">{t('{n} of {m} days', { n: x.n, m: MIN_DAYS })}</small></li>{/each}
+          {#each waiting as x (x.id)}<li data-waiting={x.id}><span>{nameOf(x.x)} → {nameOf(x.y)}{#if x.lag}{' '}· {lagAfter(t, x.lag)}{/if}</span><small class="num">{t('{n} of {m} days', { n: x.n, m: MIN_DAYS })}</small></li>{/each}
         </ul>
       </details>
     </div>
@@ -252,6 +252,7 @@
       <p class="ich-hs">{t('The weather and daylight of each day at your home place, and how many appointments your Google calendar had. Both are kept quietly on this device.')}</p>
       <p class="ich-hs">{t('The minutes outdoors of your outdoor challenge (Strava, watch and by hand, the same as on Today) are compared with your mood, satisfaction and battery of the same day.')}</p>
       <p class="ich-hs" data-recov-note>{t('The recovery note: one value from 0 to 100 for each day, made from your resting pulse, your HRV and the night\'s sleep against your own last 12 months (60 means resting pulse and HRV as usual for you and 7 h 30 of sleep). Every lever above is compared with it on the day after, and it is compared with how you feel. It exists on almost every day the watch delivered, also where you gave no answer.')}{#if lastNote}{' '}{t('Latest note: {n} on {d}.', { n: v(lastNote.n), d: dmy(lastNote.d) })}{/if}</p>
+      <p class="ich-hs" data-guard-note>{t('Two days or three days later, and two things together (a long night and an hour outdoors, a demanding day and a short night): these are compared too, but they show only with a strict check: at least 30 days, a clear link, the same direction in the first and in the second half of the period, and for two things together better than each of them alone and than neither.')}</p>
       <p class="ich-hs">{t('Every activity you tick in Aktiv (training, sauna, cold water, friends, meditation, habits) is compared with your sleep, resting pulse, HRV, battery and mood, on the day and the day after. An activity needs 6 ticked days first.')}</p>
       <ArbeitQuelle />
       {#if $placeQ === false}<p class="ich-hs" data-insights-noplace>{t('No home place yet: set it under Me › Settings › Home place, then the weather is compared too.')}</p>{/if}

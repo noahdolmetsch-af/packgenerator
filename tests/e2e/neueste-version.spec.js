@@ -8,8 +8,9 @@ import DE from '../../src/lib/i18n/de/index.js';
 const T = (en) => DE[en] ?? en.replace(/\|[a-z]+$/, '');
 const phone = (info) => info.project.name === 'phone';
 
-async function openMe(page, context, live, waiting = 0, { auto = false } = {}) {
+async function openMe(page, context, live, waiting = 0, { auto = false, held = false } = {}) {
   // the row now loads a newer version by itself (29.12.2026); the other tests keep the page still
+  if (held) await context.addInitScript(() => { window.__PG_HELD__ = true; });
   if (!auto) await context.addInitScript(() => { window.__PG_NO_AUTOLOAD__ = true; });
   await context.route(/^https?:\/\/(?!localhost[:/]|127\.0\.0\.1[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
@@ -51,6 +52,16 @@ test('Neueste Version: a newer version online is loaded by itself, once, and a s
   const after = starts;
   await expect(page.locator('[data-version-row]')).toContainText(T('Loading did not work. Close the app completely (swipe it away in the app overview) and open it again. Your data stays on this device.'));
   expect(starts, 'no second loading for the same version').toBe(after);
+});
+
+// 31.12.2026: loading held back on purpose (something plays, a ride is recorded) is said, not «loading …» for ever
+test('Neueste Version: a new version that waits for a ride or for playing says so', async ({ page, context }, info) => {
+  const row = await openMe(page, context, '9.0.0', 0, { auto: true, held: true });
+  await expect(row.locator('[data-fresh-held]')).toHaveText(T('The new version comes as soon as the playing or the ride has stopped. Or tap «Load newest».'), { timeout: 15_000 });
+  await expect(row).toContainText(T('Online: {v} · a new version is ready').replace('{v}', '9.0.0'));
+  await expect(row).not.toContainText(T('Online: {v} · the new version is loading …').replace('{v}', '9.0.0'));
+  await expect(row.locator('[data-fresh-stuck]')).toHaveCount(0);
+  await shot(page, info, 'NV3-wartet-auf-fahrt');
 });
 
 test('Neueste Version: the same version online says up to date', async ({ page, context }, info) => {

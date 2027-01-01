@@ -53,9 +53,9 @@
       <CloudFog size={20} aria-hidden="true" />
       <span>
         {#if s.now.top != null}
-          <b data-fogline-now>{s.above === 'sun' ? t('Fog line about {m} m above sea level, sun above', { m: num(s.now.top) }) : s.above === 'cloud' ? t('Fog line about {m} m above sea level, clouds above', { m: num(s.now.top) }) : t('Fog line about {m} m above sea level', { m: num(s.now.top) })}</b>
+          <b data-fogline-now>{s.above === 'sun' ? t('Fog line about {m} m above sea level, sun above', { m: num(s.now.top) }) : s.above === 'cloud' ? t('Fog line about {m} m above sea level, clouds above', { m: num(s.now.top) }) : t('Fog line about {m} m above sea level', { m: num(s.now.top) })}{s.tomorrow ? ` · ${t('now')}` : ''}</b>
         {:else}
-          <b data-fogline-now>{t('No fog line: no low cloud expected')}</b>
+          <b data-fogline-now>{t('No fog line: no low cloud expected')}{s.tomorrow ? ` · ${t('now')}` : ''}</b>
         {/if}
       </span>
     </p>
@@ -69,7 +69,8 @@
     {/if}
     <!-- Wetterseite aufräumen: six dashes say nothing; the list shows only when at least one time has a fog line -->
     {#if s.slots.some((x) => x.top != null)}
-      <ul class="nb-slots" aria-label={t('Fog line through the day')} data-fogline-slots>
+      {#if s.tomorrow}<small class="nb-cap" data-fogline-tomorrow>{t('Tomorrow')}</small>{/if}
+      <ul class="nb-slots" style="--n:{s.slots.length}" aria-label={s.tomorrow ? t('Fog line tomorrow') : t('Fog line through the day')} data-fogline-slots>
         {#each s.slots as x (x.hour)}<li><span>{t('{h} h', { h: x.hour })}</span>{#if x.top != null}<b>{num(x.top)}</b><small>m</small>{:else}<b aria-label={t('no fog line')}>–</b><small>&nbsp;</small>{/if}</li>{/each}
       </ul>
     {/if}
@@ -105,12 +106,16 @@
   .nb-row {
     font-size: var(--fs-small);
   }
+  .nb-cap {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
   .nb-slots {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr));
     gap: 4px;
     text-align: center;
   }

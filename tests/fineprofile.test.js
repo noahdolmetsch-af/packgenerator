@@ -192,3 +192,34 @@ describe('the sample race', () => {
     expect(withSampleFine(null)).toBeNull();
   });
 });
+
+describe('smoothed climbing of a planned route (Noah «a» 29.12.2026)', () => {
+  // a rugged made-up island: big climbs plus ±6 m of wobble on every point of an old height model
+  const fn = (k) => 800 + 400 * Math.sin(k / 6) + 30 * Math.sin(k * 3);
+  it('the wobble does not add climbing: the count stays near the real one, the raw count does not', () => {
+    const pts = track(60, fn, 6);
+    const real = trueGain(60, (k) => 800 + 400 * Math.sin(k / 6) + 30 * Math.sin(k * 3));
+    const raw = climb(pts).gain;
+    const smooth = F.gainOfTrack(pts).gain;
+    expect(raw).toBeGreaterThan(real * 1.5);
+    expect(smooth).toBeGreaterThan(real * 0.75);
+    expect(smooth).toBeLessThan(real * 1.15);
+  });
+  it('a clean climb is counted whole, a flat track with noise counts nothing, no heights gives null', () => {
+    const up = F.gainOfTrack(track(10, (k) => 500 + k * 60));
+    expect(up.gain).toBeGreaterThan(560);
+    expect(up.gain).toBeLessThanOrEqual(600);
+    expect(up.loss).toBe(0);
+    expect(F.gainOfTrack(track(10, () => 500, 2)).gain).toBe(0);
+    expect(F.gainOfTrack([{ lat: 1, lon: 1, ele: null }, { lat: 1, lon: 1.1, ele: null }])).toBeNull();
+  });
+  it('the route import and the sectors of a race use it', () => {
+    const pts = track(30, fn, 6);
+    const smooth = F.gainOfTrack(pts).gain;
+    expect(routeStats({ name: 'x', points: pts }).gainM).toBe(smooth);
+    const half = Math.floor(pts.length / 2);
+    const { route } = joinSectors([{ name: 'A', points: pts.slice(0, half + 1) }, { name: 'B', points: pts.slice(half) }]);
+    expect(route.gainM).toBe(smooth);
+    expect(route.gainM).toBeLessThan(climb(pts).gain);
+  });
+});

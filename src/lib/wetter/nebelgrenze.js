@@ -18,7 +18,7 @@
  */
 import { localDate, localHour, atLocal } from './kern.js';
 import { profile, tempAt } from './profil.js';
-import { ownHeight, SLOTS } from './schneegrenze.js';
+import { ownHeight, slotDay } from './schneegrenze.js';
 
 export const HOME_KEY = 'fogHome';
 export const STEP_M = 100;
@@ -73,12 +73,12 @@ function restOfDay(fog, now) {
   return (fog?.hours ?? []).filter((h) => h.ms >= from - 1 && h.ms < atLocal(d, 22, off));
 }
 
-/** The fog at 6, 9, 12, 15, 18 and 21 h today → [{ hour, top }] (top null: no deck; an hour without data is left out). */
+/** The fog at 6, 9, 12, 15, 18 and 21 h today (from 18 h: at 6, 9, 12 and 15 h tomorrow) → [{ hour, top }] (top null: no deck; an hour without data is left out). */
 export function slots(fog, now = Date.now()) {
   const off = fog?.offset ?? 0;
-  const d = localDate(now, off);
+  const day = slotDay(now, off);
   return (fog?.hours ?? [])
-    .filter((h) => h.ms >= atLocal(d, 6, off) - 1 && h.ms < atLocal(d, 22, off) && SLOTS.includes(localHour(h.ms, off)))
+    .filter((h) => h.ms >= atLocal(day.date, 6, off) - 1 && h.ms < atLocal(day.date, 22, off) && day.slots.includes(localHour(h.ms, off)))
     .map((h) => ({ hour: localHour(h.ms, off), f: fogOf(h, fog.elev) }))
     .filter((s) => s.f)
     .map((s) => ({ hour: s.hour, top: s.f.top }));
@@ -138,7 +138,7 @@ export function summary(fog, now = Date.now(), ownSet = null) {
   const tUp = fin(fog.elev) && upM > fog.elev + STEP_M ? tempAt(pts, upM) : null;
   const diff = tUp != null && fin(h.t) ? Math.round(tUp - h.t) : null;
   const up = diff != null && Math.abs(diff) >= UP_MIN ? { h: upM, diff } : null;
-  return { now: f, above, own, up, clearing: clearing(fog, now), slots: slots(fog, now), sight: sightParts(sightNow(fog, now)) };
+  return { now: f, above, own, up, clearing: clearing(fog, now), slots: slots(fog, now), tomorrow: slotDay(now, fog?.offset ?? 0).tomorrow, sight: sightParts(sightNow(fog, now)) };
 }
 
 /** The fog at a time (ms): { top, ground } (a deck), { top: null } (none) or null (no data for that hour). */

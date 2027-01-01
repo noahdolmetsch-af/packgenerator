@@ -10,6 +10,7 @@
   import { t } from '../i18n.svelte.js';
   import { pl, play } from './player.svelte.js';
   import { asItem } from './radio.js';
+  import './rows.css';
 
   let { s, show = '', mine = false, onstar, verbs = null } = $props();
   const item = $derived(asItem(s, show));
@@ -17,11 +18,11 @@
   const playing = $derived(on && pl.playing);
 </script>
 
-<li class="srow st" class:on data-station={s.id} data-on={on ? '' : undefined}>
+<li class="srow st hrow" class:on data-station={s.id} data-on={on ? '' : undefined}>
   <span class="sib info" aria-hidden="true"><Radio size={20} /></span>
   <span class="sm"><b>{s.name}</b>{#if show}<small>{show}</small>{/if}</span>
   <span class="rowacts">
-    <Btn kind="hi" icon={playing ? Pause : Play} label={playing ? t('Pause') : on ? t('Go on') : t('Listen live')} explain={t('Plays the station here; it goes on in the background')} onclick={() => play(item)} data-station-play />
+    <Btn kind="hi" class="rnd" icon={playing ? Pause : Play} label={playing ? t('Pause') : on ? t('Go on') : t('Listen live')} explain={t('Plays the station here; it goes on in the background')} onclick={() => play(item)} data-station-play />
     <button type="button" class="favstar" class:is={mine} onclick={() => onstar(s, !mine)} aria-pressed={mine} aria-label={mine ? t('«{what}» is one of your stations. Tap to remove.', { what: s.name }) : t('Keep «{what}» under My stations', { what: s.name })} data-explain={mine ? t('One of your stations. Tap to remove.') : t('Keeps the station under «My stations»')} data-station-star><Star size={20} fill={mine ? 'currentColor' : 'none'} aria-hidden="true" /></button>
     {#if verbs}<ItemMenu name={s.name} {verbs} />{/if}
   </span>

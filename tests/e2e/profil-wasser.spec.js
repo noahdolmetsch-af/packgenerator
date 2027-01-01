@@ -32,11 +32,12 @@ test('the profile names the next fountain, the longest stretch without one and t
   await openHome(page, context, info, { data: d, hour: 9 });
   await page.goto('./#/pack');
   const rc = page.locator('section.rc');
-  await rc.locator('[data-route-pois]').getByRole('button', { name: 'Brunnen und Werkstätten suchen' }).click();
+  await rc.locator('[data-route-pois]').getByRole('button', { name: 'Versorgung entlang der Strecke suchen' }).click();
   await expect(rc.locator('[data-route-climbs] [data-profile-poi]')).toHaveCount(2);
 
   // 2a: the card and the profile name the same stretch
-  await expect(rc.locator('[data-rp-dry]')).toHaveText(/^Längste Strecke ohne bekannten Brunnen: km 2\d bis 62 \(4\d km\)\.$/);
+  // (Noah «4d» 29.12.2026: the card counts shops and petrol stations too and says whether the bottles last; the band in the profile is the same stretch)
+  await expect(rc.locator('[data-rp-gap]')).toContainText(/^Längste Strecke ohne Wasser, Laden oder Tankstelle: km 2\d bis 62 \(4\d km, etwa /);
   await expect(rc.locator('[data-route-climbs] [data-profile-dry]')).toHaveCount(1);
 
   // 1a: the cursor near the start: the next fountain at about km 10, with the riding time (the tour's pace); metres up only when it climbs

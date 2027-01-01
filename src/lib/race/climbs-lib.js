@@ -161,7 +161,7 @@ export function suppliesNear(pois = [], km, near = NEAR_KM) {
   const close = (pois ?? []).filter((p) => Number.isFinite(Number(p.km)) && Math.abs(Number(p.km) - km) <= near).sort((a, b) => Math.abs(a.km - km) - Math.abs(b.km - km));
   return {
     water: close.filter((p) => p.kind === 'water').slice(0, 2),
-    shop: close.filter((p) => p.kind === 'shop' || p.kind === 'food').slice(0, 2),
+    shop: close.filter((p) => p.kind === 'shop' || p.kind === 'food' || p.kind === 'store' || p.kind === 'fuel').slice(0, 2),
   };
 }
 

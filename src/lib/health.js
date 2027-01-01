@@ -10,7 +10,7 @@
  * The server keeps no health values; they live only in this app (and its backups).
  */
 import { localDay } from './localday.js';
-import { normalOf as usualMedian, NORMAL_DAYS as USUAL_DAYS, MIN as USUAL_MIN } from './auswerten/normal.js';
+import { normalOf as usualMedian, NORMAL_DAYS as USUAL_DAYS, MIN as USUAL_MIN, yearAgo } from './auswerten/normal.js';
 import { healthNormal } from './healthnormal.js';
 import { readKey } from './strava/client.svelte.js';
 import { FETCH_LIMIT_MS } from './ui/connstatus.js';
@@ -277,6 +277,14 @@ export function spanOf(rows, k, today, table = null) {
   const tab = table ?? new Map((rows ?? []).filter((r) => r?.date).map((r) => [r.date, { [k]: k === 'sleep' ? r.sleep?.asleepMin : r[k] }]));
   const n = usualMedian(tab, k, today, NORMAL_DAYS, USUAL_MIN);
   return n ? { lo: n.q1, hi: n.q3, median: n.median, n: n.n } : null;
+}
+
+/**
+ * «Vor einem Jahr war es so» on Heute (Noah «alle Ideen 1-9» 29.12.2026, Idee 1): the middle of the last 4 weeks next to the same 4 weeks a year ago,
+ * the one calculation of auswerten/normal.js (yearAgo). table: a day table { day → row }, k its key. → { now, then, nNow, nThen, from, to } or null.
+ */
+export function yearOf(table, k, today) {
+  return yearAgo(table, k, today);
 }
 
 /** Active zone minutes of the week (Monday to «today»). */

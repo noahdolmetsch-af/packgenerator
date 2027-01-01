@@ -156,7 +156,7 @@
 
     <p class="zlabel when" data-when="park">{t('At the car park|skiplan')}</p>
     <a class="surf sk-pad park" href={`#/ski/start/${trip.id}`} data-plan-start><span>{t('Start check')}</span><ChevronRight size={16} aria-hidden="true" /></a>
-    <a class="btn hi sk-go" href="#/ski" data-plan-done>{t('Done')}</a>
+    <a class="btn hi sk-go" href="#/ski" data-plan-done>{t('To the ski tours')}</a>
   {/if}
 </div>
 

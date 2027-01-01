@@ -94,6 +94,58 @@ export function fineFromSeries(ks, es, total = ks.at(-1), opts = {}) {
   return encode(m, step, len);
 }
 
+/**
+ * «Höhenmeter glätten» (Noah «a» 29.12.2026, La Gloria: 13 685 Hm aus dem Track gegen 7 000 Hm des Roadbooks): the climbing of a PLANNED route,
+ * counted from heights that were first smoothed over about 200 m (every 10 m, a moving median over GAIN_MEDIAN points), then with the 3 m
+ * threshold of route.js. The raw count adds every wobble of the GPS or elevation model; this one stays close to what Garmin and the
+ * organisers print. Recorded rides keep the numbers of the device. ks: km of every height, es: the heights, total: the length.
+ * → { gain, loss } (whole metres), or null with fewer than two heights.
+ */
+export const GAIN_MEDIAN = 21;
+export function gainOfSeries(ks, es, total = ks?.at(-1), threshold = 3) {
+  if (!ks?.length || ks.length !== es.length || es.length < 2) return null;
+  const len = Math.max(0, Number(total) || 0);
+  const n = Math.max(2, Math.floor(len / GRID) + 1);
+  const g = new Float64Array(n);
+  let j = 0;
+  for (let i = 0; i < n; i++) {
+    const k = i * GRID;
+    while (j < ks.length - 2 && ks[j + 1] < k) j++;
+    const [a, b] = [ks[j], ks[Math.min(j + 1, ks.length - 1)]];
+    const [ha, hb] = [es[j], es[Math.min(j + 1, ks.length - 1)]];
+    g[i] = k <= a ? ha : k >= b ? hb : ha + ((hb - ha) * (k - a)) / (b - a || 1);
+  }
+  const half = Math.floor(GAIN_MEDIAN / 2);
+  const win = [];
+  let gain = 0;
+  let loss = 0;
+  let ref = null;
+  for (let i = 0; i < n; i++) {
+    win.length = 0;
+    for (let w = Math.max(0, i - half); w <= Math.min(n - 1, i + half); w++) win.push(g[w]);
+    win.sort((x, y) => x - y);
+    const h = win[Math.floor(win.length / 2)];
+    if (ref == null) ref = h;
+    const d = h - ref;
+    if (d >= threshold) (gain += d), (ref = h);
+    else if (d <= -threshold) (loss -= d), (ref = h);
+  }
+  return { gain: Math.round(gain), loss: Math.round(loss) };
+}
+
+/** The same for raw track points ([{ lat, lon, ele }], ele may be null). */
+export function gainOfTrack(points = []) {
+  const ks = [];
+  const es = [];
+  let km = 0;
+  for (let i = 0; i < points.length; i++) {
+    if (i) km += distKm(points[i - 1], points[i]);
+    const e = points[i]?.ele;
+    if (e != null && Number.isFinite(Number(e))) ks.push(km), es.push(Number(e));
+  }
+  return gainOfSeries(ks, es, km);
+}
+
 /** Heights every step km → the stored form { v: 1, step, km, d } (d: first height, then differences). */
 export function encode(heights = [], step = 0.1, km = (heights.length - 1) * step) {
   const d = new Array(heights.length);

@@ -11,11 +11,11 @@
    * - folded rows: parts without data, the 1000 km check, the log, "Bike shop & 2026".
    */
   import AskClaude from '../assistent/AskClaude.svelte';
-  import { Check, ChevronDown, ChevronRight, ChevronUp, Store, Info, ListChecks, BookOpen, Eye, PenLine, Heart, MoreHorizontal } from '@lucide/svelte';
+  import { Check, ChevronDown, ChevronRight, ChevronUp, Store, Info, ListChecks, Eye, PenLine, Heart, MoreHorizontal } from '@lucide/svelte';
   import Btn from '../ui/Btn.svelte';
   import MoreActions from '../ui/MoreActions.svelte';
   import { explain } from '../ui/explain.js';
-  import { CHECK_KM, bikeLog, EXTRA, needsWork, PART } from '../care.js';
+  import { CHECK_KM, EXTRA, needsWork, PART } from '../care.js';
   import YtVorschlag from '../hoeren/YtVorschlag.svelte';
   import { careDue, careTerm } from '../hoeren/ytthemen.js';
   import { visitTotal, costByYear, costByPart } from '../workshop.js';
@@ -131,15 +131,10 @@
   });
   let blindOpen = $state(false);
   let checkOpen = $state(false);
-  let logOpen = $state(false);
   let shopOpen = $state(false);
   let visitsOpen = $state(false);
-  const log = $derived(logOpen ? bikeLog(bike, tasks) : []);
-  const logCount = $derived(open ? bikeLog(bike, tasks).length : 0);
-  // Gesamttest 21.10.2026 C7: on a phone the log and the visits show PHONE_ROWS rows first, then «Show n more».
-  let logAll = $state(false);
+  // Gesamttest 21.10.2026 C7: on a phone the visits show PHONE_ROWS rows first, then «Show n more».
   let visitsAll = $state(false);
-  const logShown = $derived(phone.matches && !logAll ? log.slice(0, PHONE_ROWS) : log);
   const visitsShown = $derived(phone.matches && !visitsAll ? c.mine.slice(0, PHONE_ROWS) : c.mine);
   function showCheck() {
     checkOpen = true;
@@ -378,7 +373,7 @@
         </ul>
 
       {/if}
-      {#if filter === 'all'}<VerlaufCard {bike} {visits} bind:open={verlaufOpen} />{/if}
+      {#if filter === 'all'}<VerlaufCard {bike} {visits} {tasks} bind:open={verlaufOpen} />{/if}
       <div class="folds">
         <details class="fold" id="more-{bike.id}" bind:open={moreOpen} data-care-more>
           <summary><MoreHorizontal size={20} aria-hidden="true" /><span class="fl">{t('More')}</span><span class="r">{#if ledgerOpen}<span class="badge warn">{tn(ledgerOpen, '{n} unclear ride', '{n} unclear rides')}</span>{/if}{#if doubleN}<span class="badge warn" data-km-doubles-badge>{tn(doubleN, '{n} double ride', '{n} double rides')}</span>{/if}<ChevronRight size={20} aria-hidden="true" /></span></summary>
@@ -411,24 +406,6 @@
             </ul>
             <Btn label={t('All OK|check')} explain={explain('All OK|check')} class="sm" onclick={() => oncheck(c.check.rows.map((r) => r.key), 'check', t('{km} km check', { km: c.check.every ?? CHECK_KM }))} />
             <p class="hint">{t('Something not OK? Open the part and tap "Replace or work needed".')}</p>
-          {/if}
-        </details>
-        <details class="fold" bind:open={logOpen}>
-          <summary><BookOpen size={20} aria-hidden="true" /><span class="fl">{t('Log: everything that was done')}</span><span class="r num">{logCount}<ChevronRight size={20} aria-hidden="true" /></span></summary>
-          {#if logOpen}
-            {#if log.length}
-              <ol class="log">
-                {#each logShown as h, n (n)}
-                  <li>
-                    <span class="num when">{dateOf(h.date)}{h.km != null ? ` · ${num(h.km)} km` : ''}</span>
-                    <span><b>{h.what}</b>{#if h.action !== 'wash'}: {h.action === 'repair' ? t('done') : h.action === 'replace' ? (h.unit ? t('replaced') : t('done')) : h.action === 'service' ? t('serviced') : h.result === 'needed' ? t('work needed') : t('checked, OK')}{/if}{h.value != null ? ` · ${h.value} ${h.unit}` : ''}{#each Object.keys(EXTRA).filter((k) => h[k] != null) as k (k)}{` · ${t(EXTRA[k].name.toLowerCase())} ${h[k]} ${EXTRA[k].unit}`}{/each}{h.note ? ` · ${h.note}` : ''}{typeof h.chf === 'number' && h.chf > 0 ? ` · CHF ${num(h.chf)}` : ''} {#if h.by === 'shop'}{@render shop()}{/if}</span>
-                  </li>
-                {/each}
-              </ol>
-              {#if logShown.length < log.length}<ShowMore n={log.length - logShown.length} onclick={() => (logAll = true)} data-log-more />{/if}
-            {:else}
-              <p class="hint">{t('Nothing recorded yet. The service photos will be the first entries.')}</p>
-            {/if}
           {/if}
         </details>
         <details class="fold" bind:open={shopOpen}>
@@ -739,8 +716,7 @@
   .parts,
   .plain,
   .checks,
-  .totals,
-  .log {
+  .totals {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1037,20 +1013,6 @@
   .late {
     font-weight: 700;
   }
-  .log li {
-    display: grid;
-    grid-template-columns: 190px 1fr;
-    gap: 2px 12px;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-small);
-  }
-  .log li:last-child {
-    border-bottom: 0;
-  }
-  .when {
-    color: var(--ink-3);
-  }
   .sub-sec {
     padding: 4px 0 12px;
   }
@@ -1122,11 +1084,6 @@
     padding: 4px 0;
     border-top: 1px solid var(--line);
     font-size: var(--fs-body);
-  }
-  @media (max-width: 640px) {
-    .log li {
-      grid-template-columns: 1fr;
-    }
   }
 
   /* ---------- computer: a table, the column heads once ---------- */

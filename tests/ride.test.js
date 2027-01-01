@@ -105,8 +105,9 @@ describe('elevation profile', () => {
     expect(profileOf([{ lat: 1, lon: 1, ele: null }, { lat: 1, lon: 2, ele: null }])).toEqual([]);
   });
   it('gives each day its own climbing', () => {
-    expect(route.gainM).toBe(300);
-    expect(dayGain(route, 0, 3)).toBe(300); // all the climbing is on the first third
+    expect(route.gainM).toBeGreaterThan(290); // smoothed over about 200 m (Noah «a» 29.12.2026): a few metres round off at the turns
+    expect(route.gainM).toBeLessThanOrEqual(300);
+    expect(dayGain(route, 0, 3)).toBe(route.gainM); // all the climbing is on the first third
     expect(dayGain(route, 1, 3)).toBe(0);
     expect(dayGain({ gainM: 900 }, 1, 3)).toBe(300); // no profile: even share
     const p = dayProfile(route, 1, 3);

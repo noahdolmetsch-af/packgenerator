@@ -102,6 +102,21 @@ export function importantOf({ warnings = [], avalanche = null, prefs = ALERTS_DE
   return out;
 }
 
+/**
+ * The quiet line on Weather › Now (Noah «5a» 29.12.2026): the strongest weather warning of your region from level 2 (yellow;
+ * only once a region is set, as on Today) and in winter the avalanche level (any level). Parts: [{ text, vars }]; nothing when there is
+ * nothing. The weather page is about weather, so it names a yellow warning too; Today (importantOf) stays at orange.
+ */
+export function weatherLineOf({ warnings = [], avalanche = null, prefs = ALERTS_DEFAULT, now = new Date() }) {
+  const out = [];
+  if (prefs.weather && prefs.region?.trim()) {
+    const w = warningsFor(warnings, prefs.region, now).find((x) => x.level >= 2);
+    if (w) out.push({ text: 'Weather warning: {event} ({area})', vars: { event: w.event, area: w.area } });
+  }
+  if (prefs.avalanche && avalancheSeason(now.getMonth() + 1) && avalanche?.level >= 1) out.push({ text: 'Avalanche danger up to level {n} in Switzerland', vars: { n: avalanche.level } });
+  return out;
+}
+
 /** Is a cached answer fresh enough (3 hours)? */
 export const fresh = (at, now = Date.now(), hours = 3) => !!at && now - new Date(at).getTime() < hours * 36e5;
 

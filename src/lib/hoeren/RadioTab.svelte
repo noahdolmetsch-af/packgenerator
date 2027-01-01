@@ -26,7 +26,7 @@
   import RenameSheet from '../ui/RenameSheet.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
   import StationRow from './StationRow.svelte';
-  import { START_STATIONS, isMine, withStation, withStationRenamed, NAME_MAX, startStation } from './radio.js';
+  import { START_STATIONS, uniqueStations, isMine, withStation, withStationRenamed, NAME_MAX, startStation } from './radio.js';
   import { loadMore, streamFor } from './radio-api.js';
   import RadioFilter from './RadioFilter.svelte';
   import RadioSendungen from './RadioSendungen.svelte';
@@ -106,6 +106,8 @@
     });
   });
 
+  // nothing twice (impeccable 29.12.2026 F2): the start list above is not repeated in «All stations», and a station in two sound formats stands once
+  const stations = $derived(uniqueStations(list.stations, f.q ? [] : START_STATIONS.map((s) => s.name)));
   const showOf = (s) => (s.note ? t(s.note) : s.info || t('Radio live'));
 </script>
 
@@ -129,9 +131,9 @@
             <Btn label={t('Try again')} explain={t('Asks the station directory again')} onclick={() => more(true)} />
           {:else if first}
             <Skeleton kind="list" rows={5} />
-          {:else if list.stations.length}
+          {:else if stations.length}
             <ul class="card slist" data-radio-list>
-              {#each list.stations as s (s.id)}<StationRow {s} show={showOf(s)} mine={isMine(st, s.id)} onstar={star} />{/each}
+              {#each stations as s (s.id)}<StationRow {s} show={showOf(s)} mine={isMine(st, s.id)} onstar={star} />{/each}
             </ul>
             {#if !list.done}
               <div class="more">
@@ -150,7 +152,7 @@
 
 <div class="radio" data-hoeren-radio>
   <form class="find" role="search" onsubmit={search}>
-    <input type="search" bind:this={field} bind:value={kept.typed} placeholder={t('Search stations, e.g. Jazz or Radio 24')} aria-label={t('Search stations')} enterkeyhint="search" maxlength="60" data-radio-q />
+    <input type="search" bind:this={field} bind:value={kept.typed} placeholder={t('Search stations')} aria-label={t('Search stations')} enterkeyhint="search" maxlength="60" data-radio-q />
     <Btn icon={Search} label={t('Search')} explain={t('Searches the open station directory; only the word goes out')} onclick={search} disabled={cleanWord(kept.typed).length < 2 && !f.q} data-radio-search />
   </form>
   {#if f.q}{@render catalog()}{/if}

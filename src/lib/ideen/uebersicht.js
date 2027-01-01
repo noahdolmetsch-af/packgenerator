@@ -14,8 +14,9 @@ import { IDEAS_ID } from '../ownlists.js';
 export const IDEEN_HASH = '#/me/ideen';
 /** The three words in the order of the page (Vorschlag 3: also the filter chips «Alle · Träume · Wunschliste · Ideen»). */
 export const WORD_KEYS = ['dreams', 'wishes', 'ideas'];
-/** The page with one word chosen: #/me/ideen?zeige=dreams. An unknown word shows all. */
-export const ideenHref = (word) => (WORD_KEYS.includes(word) ? `${IDEEN_HASH}?zeige=${word}` : IDEEN_HASH);
+/** The page with one word chosen: #/me/ideen?zeige=wishes. «Träume» is the page of the dream tours under the same row (Noah «1a» 30.12.2026). An unknown word shows all. */
+export const DREAMS_HASH = '#/trips/dreams';
+export const ideenHref = (word) => (word === 'dreams' ? DREAMS_HASH : WORD_KEYS.includes(word) ? `${IDEEN_HASH}?zeige=${word}` : IDEEN_HASH);
 /** The word of an address (?zeige=…), '' for all. */
 export const wordOf = (hash = '') => { const w = new URLSearchParams(String(hash).split('?')[1] ?? '').get('zeige') ?? ''; return WORD_KEYS.includes(w) ? w : ''; };
 /** How many rows a word shows before «All …» takes over. */
