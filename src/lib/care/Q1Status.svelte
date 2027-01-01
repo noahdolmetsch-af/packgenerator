@@ -7,6 +7,7 @@
    */
   import { Check, CircleAlert } from '@lucide/svelte';
   import { q1Status, monthReport, prevMonth, SOURCE_NAME } from '../kmbook.js';
+  import { reportBits } from './reportline.js';
   import { partName } from '../care.js';
   import { t, tn, num, dateOf, locale } from '../i18n.svelte.js';
 
@@ -57,7 +58,7 @@
   </ul>
   <p class="rep">
     {t('Report {month}:', { month: monthName })}
-    {report.rides ? tn(report.rides, '{n} ride', '{n} rides') + ` · ${num(Math.round(report.km))} km · ` : ''}{report.diff == null ? t('no Strava value') : t('{km} km difference to Strava', { km: num(Math.round(report.diff)) })} · {tn(report.missing, '{n} part without a start point', '{n} parts without a start point')}{#if report.last}{' · '}{t('last source {source}, {date}', { source: t(SOURCE_NAME[report.last.source] ?? report.last.source), date: dateOf(report.last.date) })}{/if}
+    {reportBits(report, { t, tn, num, dateOf, sourceName: SOURCE_NAME, skipRides: true }).join(' · ')}
     <button type="button" class="lnk" onclick={onhide}>{t('Hide for this bike')}</button>
   </p>
 </section>

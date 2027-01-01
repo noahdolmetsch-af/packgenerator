@@ -9,6 +9,7 @@ import { createDb } from '../src/lib/db.js';
 import { ensureKmBook, setReading, addEntries, updateEntry, applyImport, undoImport, deleteEntries, restoreEntries } from '../src/lib/kmbookdb.js';
 import { buildBackup, restoreBackup } from '../src/lib/backup.js';
 import { fitRide } from './fixtures/fit.js';
+import { reportBits } from '../src/lib/care/reportline.js';
 
 // v0.68.0 «Q1 Jeder km zählt»: the ride ledger. Fictional bikes only.
 const BIKES = [
@@ -409,6 +410,30 @@ describe('control: weekly reconcile, Q1 status, monthly report', () => {
     expect(isoWeek('2026-10-10')).toBe('2026-W41');
     expect(isoWeek('2026-10-12')).toBe('2026-W42');
     expect(isoWeek('2027-01-01')).toBe('2026-W53');
+  });
+});
+
+// Noah 01.01.2027: the monthly report names only what it has to say (no «kein Strava-Stand», no «0 Teile»)
+describe('monthly report line: pieces that say nothing stay out', () => {
+  const f = {
+    t: (k, v = {}) => k.replace(/\{(\w+)\}/g, (_, n) => v[n]),
+    tn: (n, one, many) => (n === 1 ? one : many).replace('{n}', n),
+    num: (n) => String(n),
+    dateOf: (d) => d,
+    sourceName: { strava: 'Strava' },
+  };
+  const row = { rides: 5, km: 66.4, diff: null, missing: 0, last: { source: 'strava', date: '2026-12-31' } };
+  it('no Strava value and no missing start points: rides, km and last source only', () => {
+    expect(reportBits(row, f)).toEqual(['5 rides · 66 km', 'last source Strava, 2026-12-31']);
+  });
+  it('with a Strava value and missing parts they show', () => {
+    expect(reportBits({ ...row, diff: 14, missing: 2 }, f)).toEqual(['5 rides · 66 km', '14 km difference to Strava', '2 parts without a start point', 'last source Strava, 2026-12-31']);
+  });
+  it('one difference of 0 km is a value (it matches), not «none»', () => {
+    expect(reportBits({ ...row, diff: 0 }, f)).toContain('0 km difference to Strava');
+  });
+  it('the Q1 status leaves out the rides piece when there was no ride', () => {
+    expect(reportBits({ ...row, rides: 0, km: 0 }, { ...f, skipRides: true })).toEqual(['last source Strava, 2026-12-31']);
   });
 });
 

@@ -15,6 +15,7 @@
   import { reconcile, matches, isoWeek, reasonText, makeEntry, monthReport, prevMonth, SOURCE_NAME, entryDetail, entryTitle, waitsInStrava } from '../kmbook.js';
   import { addEntries, updateEntry, restoreEntries, KM_WEEK, KM_MONTH } from '../kmbookdb.js';
   import KmChips from '../care/KmChips.svelte';
+  import { reportBits } from '../care/reportline.js';
   import { t, tn, num, dateOf, locale } from '../i18n.svelte.js';
   import { readAll } from '../sharedread.js';
   import { weiter } from '../daumen.js'; // FE16: «Weiter» to the next field, the number keyboard
@@ -147,7 +148,7 @@
             {#if main || stale || open.length}<p class="lbl">{t('Report {month}', { month: monthName })}</p>{/if}
             <ul>
               {#each report as m (m.bike.id)}
-                <li><b>{m.bike.name}</b>: {tn(m.rides, '{n} ride', '{n} rides')} · {num(Math.round(m.km))} km · {m.diff == null ? t('no Strava value') : t('{km} km difference to Strava', { km: num(Math.round(m.diff)) })} · {tn(m.missing, '{n} part without a start point', '{n} parts without a start point')}{#if m.last}{' · '}{t('last source {source}, {date}', { source: t(SOURCE_NAME[m.last.source] ?? m.last.source), date: dateOf(m.last.date) })}{/if}</li>
+                <li><b>{m.bike.name}</b>: {reportBits(m, { t, tn, num, dateOf, sourceName: SOURCE_NAME }).join(' · ')}</li>
               {/each}
             </ul>
             <button type="button" class="lnk" onclick={readMonth}>{t('Read')}</button>
