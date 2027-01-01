@@ -71,3 +71,13 @@ describe('German texts of this change', () => {
     expect(de('Show:|filter')).toBe('Anzeigen:');
   });
 });
+
+describe('R3 «Kette geölt» stays, unless the chain part itself says wax', () => {
+  const bike = (service) => ({ id: 'b1', parts: [{ key: 'chain', ...(service ? { service } : {}), history: [{ date: '2026-12-01', km: 100, action: 'service', result: 'done', by: 'self' }] }] });
+  it('the default chain service does not turn an oil row into a wax row', () => {
+    expect(verlaufRows(bike(), [], [], []).find((r) => r.kind === 'care')?.waxed).toBe(false);
+  });
+  it('a chain part with its own wax service does', () => {
+    expect(verlaufRows(bike('Waxed'), [], [], []).find((r) => r.kind === 'care')?.waxed).toBe(true);
+  });
+});
