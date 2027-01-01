@@ -10,4 +10,5 @@ export function hold(key) {
   return () => holds.delete(key);
 }
 /** Is a reload held right now? */
-export const held = () => holds.size > 0;
+// window.__PG_HELD__ is only for the browser tests (like __PG_QUIET_MS__ in swupdate.js)
+export const held = () => holds.size > 0 || !!globalThis.__PG_HELD__;

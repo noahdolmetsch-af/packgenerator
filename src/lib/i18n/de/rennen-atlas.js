@@ -164,4 +164,5 @@ export default {
   'To «After the race»': 'Zu «Danach»',
   '{n} more learning': 'noch {n} Erkenntnis',
   '{n} more learnings': 'noch {n} Erkenntnisse',
+  'from your route': 'aus deiner Route',
 };

@@ -219,7 +219,25 @@
       else more(true);
     });
   });
-  const shown = $derived(list.books.filter((b) => fitsLength(b, f.len)));
+  // «Nothing twice on one page» (impeccable 29.12.2026 F2, Noah «2a»): a book that stands in «Fits your tour» or in a shelf above
+  // does not come again in the next shelf or in «All audiobooks» (only without search and filters: there the list is the answer)
+  const plain = $derived(!filtered && f.src === 'librivox');
+  const aboveTour = $derived(new Set(plain ? tourBooks.map((b) => b.id) : []));
+  const shelfBooks = $derived.by(() => {
+    const seen = new Set(aboveTour);
+    const out = {};
+    for (const id of PAGE_SHELVES) {
+      out[id] = (shelves?.[id] ?? []).filter((b) => !seen.has(b.id));
+      for (const b of out[id]) seen.add(b.id);
+    }
+    return out;
+  });
+  const aboveAll = $derived(plain && shelves ? new Set([...aboveTour, ...Object.values(shelfBooks).flat().map((b) => b.id)]) : new Set());
+  const shown = $derived(list.books.filter((b) => fitsLength(b, f.len) && !aboveAll.has(b.id)));
+  // everything of this page stands above already: the next page is fetched by itself, not an empty list with a button
+  $effect(() => {
+    if (plain && list.page && list.books.length && !shown.length && !list.done && !busy) untrack(() => more());
+  });
   const fitPlays = $derived(plays.eps.filter((e) => fitsLength(e, f.len)));
 
   let field = $state(null);
@@ -334,7 +352,7 @@
         {:else}
           {#if stale}<p class="quiet" data-books-stale><WifiOff size={14} aria-hidden="true" /> {t('No connection. These are the audiobooks from the last time.')}</p>{/if}
           {#each PAGE_SHELVES as id (id)}
-            {@const books = shelves[id] ?? []}
+            {@const books = shelfBooks[id] ?? []}
             {#if books.length}
               <div data-books-shelf={id}>
                 <Section title={t(artOf(id).name)} sub={t('Popular {lang}', { lang: langName })}>
@@ -405,6 +423,18 @@
 </div>
 
 <style>
+  /* chips in one line, swiped sideways: no lonely chip in a second row (impeccable 29.12.2026 F5) */
+  @media (max-width: 719px) {
+    .src :global(.chipc) {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .src :global(.chipc-c) {
+      flex: none;
+      padding-inline: 10px;
+    }
+  }
   .books {
     display: grid;
     gap: var(--sp-4);

@@ -28,7 +28,7 @@ export function careDueOf(bike, { tasks = [], visits = [], trip = null, today } 
   return c.status === 'due' ? c.rows.length : c.status === 'nodata' ? null : 0;
 }
 
-export function tourExtra({ trip, today, rides = [], bike = null, tasks = [], visits = [], ready = null }) {
+export function tourExtra({ trip, today, rides = [], bike = null, tasks = [], visits = [], ready = null, erholung = null }) {
   const mine = (rides ?? []).filter((r) => r?.tripId === trip?.id);
   const km = (rides ?? []).map((r) => Number(r?.km) || 0);
   return {
@@ -37,12 +37,30 @@ export function tourExtra({ trip, today, rides = [], bike = null, tasks = [], vi
     careDue: careDueOf(bike, { tasks, visits, trip, today }),
     fuelPlan: tripOwnOf(trip) ? true : null,
     ridden: mine.length > 0 ? true : null,
+    erholung,
   };
+}
+
+/**
+ * «Erholungszeit nach langen Tagen» for the tour's path (Noah «1c» 30.12.2026): the nights and the mornings after your long days, and for each kind
+ * of load (a long day, a big stretch) whether there is something to say and whether it asks for easy days. null without the day table. Never throws.
+ */
+export async function erholungOf(form, today) {
+  try {
+    if (!form?.table) return null;
+    const [{ erholungszeit }, { gefuehlNach }, { erholungText, easyDays }] = await Promise.all([import('../erholung/zeit.js'), import('../erholung/gefuehl.js'), import('../erholung/zeile.js')]);
+    const zeit = erholungszeit(form.table, today);
+    const felt = gefuehlNach(form.table, form.feltBy, today);
+    const of = (days) => ({ has: erholungText({ zeit, felt, days }) != null, easy: easyDays({ zeit, felt, days }) });
+    return { zeit, felt, long: of(1), big: of(2) };
+  } catch {
+    return null;
+  }
 }
 
 /** Reads the database once. Never throws: on any trouble the facts stay unknown (null), the path works as before. */
 export async function loadTourExtra(trip, today) {
-  const none = { form: null, longestKm: null, careDue: null, fuelPlan: null, ridden: null };
+  const none = { form: null, longestKm: null, careDue: null, fuelPlan: null, ridden: null, erholung: null };
   if (!trip) return none;
   try {
     const { db } = await import('../db.js');
@@ -53,7 +71,7 @@ export async function loadTourExtra(trip, today) {
       readAll(db, 'visits'),
       import('../form-data.js').then((m) => m.loadForm(today)).catch(() => null),
     ]);
-    return tourExtra({ trip, today, rides, bike, tasks, visits, ready: form?.ready ?? null });
+    return tourExtra({ trip, today, rides, bike, tasks, visits, ready: form?.ready ?? null, erholung: await erholungOf(form, today) });
   } catch {
     return none;
   }

@@ -238,7 +238,8 @@ export function bestWindows(core, { durH = 4, earliest = 7, latest = 20, days = 
 
 /** A cost as a word: 'good' | 'ok' | 'poor' | 'bad' (English keys in COST_WORD). */
 export const costWord = (c) => (c < 1.5 ? 'good' : c < 3.5 ? 'ok' : c < 6 ? 'poor' : 'bad');
-export const COST_WORD = { good: 'Good', ok: 'Fair', poor: 'Poor', bad: 'Bad' };
+/** «Wetter: gut / mittel / mässig / schlecht» (Noah «4a» 29.12.2026): the word says WHAT is rated; the tip of «What you can do here» says how. */
+export const COST_WORD = { good: 'Weather: good', ok: 'Weather: fair', poor: 'Weather: poor', bad: 'Weather: bad' };
 
 /**
  * What to wear and take for these riding hours. → [{ key, why }] in packing order. The cold morning: when

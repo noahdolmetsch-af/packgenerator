@@ -50,7 +50,7 @@
 
 <div class="ps" data-pod-search>
   <form class="find" role="search" onsubmit={search}>
-    <input type="search" bind:this={field} bind:value={typed} placeholder={t('Search all podcasts')} aria-label={t('Search all podcasts')} enterkeyhint="search" maxlength="60" data-pod-q />
+    <input type="search" bind:this={field} bind:value={typed} placeholder={t('Search podcasts')} aria-label={t('Search all podcasts')} enterkeyhint="search" maxlength="60" data-pod-q />
     <Btn icon={Search} label={t('Search')} explain={t('Searches Apple Podcasts and the German directory fyyd; only the word goes out')} onclick={search} disabled={typed.trim().length < 2} data-pod-go />
   </form>
 

@@ -64,8 +64,10 @@ test.describe('Hoeren eingeschlafen und Lesezeichen', () => {
 
   const playBook = async () => {
     await page.goto('./#/hoeren?tab=buecher');
-    const row = page.locator(`[data-books-all] [data-book="${ID}"]`);
-    await row.locator('[data-book-play]').click();
+    // the book stands on its shelf, so not again in the list below (impeccable 29.12.2026): the window of the book plays it
+    await page.locator(`[data-shelf-book="${ID}"] button`).first().click();
+    await page.locator(`[data-book-info="${ID}"] [data-book-info-play]`).click();
+    await page.locator(`[data-book-info="${ID}"] .vd-x`).click();
     const card = page.locator('[data-podcast-player]');
     await expect(card).toContainText('Kapitel Nummer 1');
     await expect(card.locator('[data-podcast-toggle]')).toHaveAttribute('aria-label', 'Pause');
@@ -102,7 +104,7 @@ test.describe('Hoeren eingeschlafen und Lesezeichen', () => {
     await expect(page.locator('.rstack')).toContainText('Lesezeichen bei 2:0');
     await card.locator('[data-podcast-toggle]').click();
     // the window of the book lists it above the chapters
-    await page.locator(`[data-books-shelf="abenteuer"] [data-shelf-book="${ID}"] button`).click();
+    await page.locator(`[data-shelf-book="${ID}"] button`).first().click();
     const info = page.locator(`[data-book-info="${ID}"]`);
     const mark = info.locator('[data-book-marks] [data-book-mark]');
     await expect(mark).toHaveCount(1);

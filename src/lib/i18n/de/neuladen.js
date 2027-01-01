@@ -11,5 +11,7 @@ export default {
   // «Jetzt laden» sagt ehrlich, wenn es nicht geklappt hat (07.11.2026)
   'Try again|update': 'Nochmal versuchen',
   'Version {v} could not be loaded on this device. Close the app completely (swipe it away in the app overview) and open it again. Your data stays on this device.': 'Version {v} konnte auf diesem Gerät nicht geladen werden. Schliesse die App ganz (in der Übersicht nach oben wegwischen) und öffne sie neu. Deine Daten bleiben auf diesem Gerät.',
+  'Online: {v} · a new version is ready': 'Online: {v} · eine neue Version ist bereit',
+  'The new version comes as soon as the playing or the ride has stopped. Or tap «Load newest».': 'Die neue Version kommt, sobald das Abspielen oder die Fahrt beendet ist. Oder tippe auf «Neueste laden».',
   'Loading did not work. Close the app completely (swipe it away in the app overview) and open it again. Your data stays on this device.': 'Das Laden hat nicht geklappt. Schliesse die App ganz (in der Übersicht nach oben wegwischen) und öffne sie neu. Deine Daten bleiben auf diesem Gerät.',
 };

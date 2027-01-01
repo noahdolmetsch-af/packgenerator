@@ -39,6 +39,16 @@ export const hmApprox = (row) => !!row?.hm && /^ca\./i.test(row.hmNote ?? '');
 /** What the estimate rests on («Vorjahr (2024, 671 km)»), as the file says it; '' if it is exact. */
 export const hmBasis = (row) => (hmApprox(row) ? row.hmNote.replace(/^ca\.,?\s*/i, '').trim() : '');
 
+/**
+ * The race list says «300 km, 7000 m» from the organiser; once the race of the app has its own route, the numbers come from that route
+ * (Noah «a) Aus der Strecke rechnen» 31.12.2026, La Gloria). Only for showing: the file and its marks stay as they are (`fromRoute` tells the window).
+ */
+export function withRoute(row, route) {
+  if (!row || !route?.km) return row;
+  const gain = route.gainM ? Math.round(route.gainM) : 0;
+  return { ...row, km: Math.round(route.km), hm: gain || row.hm, hmNote: gain ? '' : row.hmNote, fromRoute: true };
+}
+
 /** One row of the file → a clean row, or null without a name. */
 export function rowOf(x) {
   if (!x || typeof x !== 'object') return null;

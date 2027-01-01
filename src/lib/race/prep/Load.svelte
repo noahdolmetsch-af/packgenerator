@@ -94,6 +94,7 @@
     </div>
     <LineChart id="race-weight" cols={wchart.cols} series={wchart.series} readout={wchart.read} table={wchart.table} unit="kg" height={110} label={t('Heaviest at km {km}: {kg} kg', { km: num(along.max.km), kg: num(along.max.kg) })} onopen={(i) => (sel = i)} hint={t('Point at a stretch for the weight, tap it for the km.')} />
     <p class="rc-text"><b>{t('Heaviest at km {km}: {kg} kg', { km: num(along.max.km), kg: num(along.max.kg) })}</b> · {t('lightest {kg} kg', { kg: num(along.min.kg) })}</p>
+    <p class="rc-note" data-race-weight-what>{t('The line starts with the bike and the packed things; food and water come on top along the route and go again.')}</p>
     {#if !bikeG}<p class="rc-note">{t('The bike has no weight yet: add it under Bikes.')}</p>{/if}
     {#if rig.missing}<p class="rc-note">{t('{n} things without a weight count as 0 g.', { n: rig.missing })}</p>{/if}
   {:else}

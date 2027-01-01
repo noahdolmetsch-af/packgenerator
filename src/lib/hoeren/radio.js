@@ -31,6 +31,28 @@ export const START_STATIONS = [
   { id: 'nova', name: 'Deutschlandfunk Nova', note: 'Science and everyday life, young', q: 'Deutschlandfunk Nova', url: 'https://st03.sslstream.dlf.de/dlf/03/high/aac/stream.aac', home: 'https://www.deutschlandfunknova.de' },
 ];
 
+/** The name of a station without the sound format and «Radio»: «Radio SRF 3 (AAC 192)» and «SRF 3» are the same station (impeccable 29.12.2026 F2). */
+export const stationKey = (name) =>
+  String(name ?? '')
+    .toLowerCase()
+    .replace(/\s*\((?:aac|mp3|ogg|hd|hq)[^)]*\)/g, '')
+    .replace(/^radio\s+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** A list of the directory without what stands above already (`known`: names) and without a second entry of the same station in another format. */
+export function uniqueStations(list, known = []) {
+  const seen = new Set(known.map(stationKey));
+  const out = [];
+  for (const s of Array.isArray(list) ? list : []) {
+    const k = stationKey(s?.name);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(s);
+  }
+  return out;
+}
+
 /** A stream or web address we may use: https only (http becomes https for a homepage, a stream stays out), not too long. */
 export function httpsUrl(raw, { upgrade = false } = {}) {
   let s = String(raw ?? '').trim();

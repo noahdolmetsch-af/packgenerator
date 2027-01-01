@@ -81,6 +81,7 @@ import { watchSync } from './lib/sync/auto.svelte.js';
 import { watchUpdates } from './lib/swupdate.js';
 import FirstStart from './lib/firststart/FirstStart.svelte';
 import { mayAsk } from './lib/firststart.js';
+import { reloadForMissingPart } from './lib/nav/lazy.js';
 
 // «Testkopie» (?test, testmodus.js): the made-up data goes in on the first start, before anything reads the tables
 if (TEST_MODE) await (await import('./lib/testdaten.js')).ensureTestData(db).catch((err) => console.warn('testdaten', err));
@@ -118,6 +119,15 @@ if (location.pathname.startsWith('/api/') && 'serviceWorker' in navigator) {
   // 20.10.2026: a new version also reaches an app that stays open for days (src/lib/swupdate.js)
   watchUpdates();
 }
+
+// 31.12.2026 (Noah's phone: «Failed to fetch dynamically imported module assets/PlanSheet-….js» on Heute): after a new version went live an open
+// page may ask for a part whose old name is gone. The page then loads fresh once instead of showing the error page (nav/lazy.js).
+window.addEventListener('vite:preloadError', (ev) => {
+  if (reloadForMissingPart(ev.payload ?? ev)) ev.preventDefault();
+});
+window.addEventListener('unhandledrejection', (ev) => {
+  if (reloadForMissingPart(ev.reason)) ev.preventDefault();
+});
 
 // A pull-request preview (Vercel) says so on every page: it has its own, separate data.
 if (__PREVIEW__) {

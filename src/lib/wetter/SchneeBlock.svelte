@@ -9,7 +9,7 @@
   import { liveQuery } from 'dexie';
   import { Snowflake, TriangleAlert } from '@lucide/svelte';
   import { db } from '../db.js';
-  import { lineNow, lineRange, lineSlots, allApprox, ownHeight, lowHint, OWN_KEY, HOME_KEY, BELOW_FREEZING_M } from './schneegrenze.js';
+  import { lineNow, lineRange, lineSlots, slotDay, allApprox, ownHeight, lowHint, OWN_KEY, HOME_KEY, BELOW_FREEZING_M } from './schneegrenze.js';
   import { t, num } from '../i18n.svelte.js';
 
   let { core, now = Date.now() } = $props();
@@ -19,6 +19,7 @@
   const cur = $derived(lineNow(core, now));
   const range = $derived(lineRange(core, now));
   const slots = $derived(lineSlots(core, now));
+  const tomorrow = $derived(slotDay(now, core?.offset ?? 0).tomorrow); // from 18 h the tiles show tomorrow (Noah «2a» 29.12.2026)
   const own = $derived(ownHeight(core, $ownQ?.value));
   const hint = $derived(lowHint(core, now, own));
   const approx = $derived(allApprox([cur, ...slots].filter(Boolean)));
@@ -53,7 +54,8 @@
       <p class="sg-hint" role="status" data-snowline-hint><TriangleAlert size={16} aria-hidden="true" />{hint.running ? t('Snow possible at your place: precipitation is expected, it is cold enough and the line goes down to {m} m. Your place is at {own} m.', { m: num(hint.m), own: num(hint.ownM) }) : t('Snow possible at your place from {h} h: precipitation is expected, it is cold enough and the line goes down to {m} m. Your place is at {own} m.', { h: hint.hour, m: num(hint.m), own: num(hint.ownM) })}</p>
     {/if}
     {#if slots.length}
-      <ul class="sg-slots" aria-label={t('Snow line through the day')} data-snowline-slots>
+      {#if tomorrow}<small class="sg-cap" data-snowline-tomorrow>{t('Tomorrow')}</small>{/if}
+      <ul class="sg-slots" style="--n:{slots.length}" aria-label={tomorrow ? t('Snow line tomorrow') : t('Snow line through the day')} data-snowline-slots>
         {#each slots as s (s.hour)}<li><span>{t('{h} h', { h: s.hour })}</span><b>{num(s.m)}</b><small>m</small></li>{/each}
       </ul>
     {/if}
@@ -94,12 +96,16 @@
     color: var(--bad);
     font-size: var(--fs-small);
   }
+  .sg-cap {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
   .sg-slots {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr));
     gap: 4px;
     text-align: center;
   }

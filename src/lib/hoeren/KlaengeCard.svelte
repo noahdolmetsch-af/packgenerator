@@ -64,6 +64,18 @@
 </div>
 
 <style>
+  /* chips in one line, swiped sideways: no lonely chip in a second row (impeccable 29.12.2026 F5) */
+  @media (max-width: 719px) {
+    .len :global(.chipc) {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .len :global(.chipc-c) {
+      flex: none;
+      padding-inline: 10px;
+    }
+  }
   .kl {
     min-width: 0;
   }

@@ -41,6 +41,15 @@
   import { goalRows, stepForWeek, stepAlways } from '../lib/training/ziele-woche.js';
   import { actNameOr } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
+  import { formQuery } from '../lib/form-data.js';
+  import { tageEingang } from '../lib/erholung/eingang.js';
+  import { tageVorschlaege, neverKey } from '../lib/erholung/tage.js';
+  import { NEVER_KEY, neverOf, withNever, withoutNever } from '../lib/erholung/lernen.js';
+  import { kindName, whyText, whyShort, neverText, weekdayWord } from '../lib/erholung/words.js';
+  import { erholungText } from '../lib/erholung/zeile.js';
+  import { shiftDays as addDays } from '../lib/daymath.js';
+  import { LONG_H } from '../lib/erholung/zeit.js';
   import { t, tn } from '../lib/i18n.svelte.js';
 
   const today = localDay();
@@ -137,6 +146,42 @@
   const zCfg = $derived(wdata?.planner?.weekplan != null ? (zSummer ? weekplanOf(wdata.planner.weekplan).summer : weekplanOf(wdata.planner.weekplan).winter) : null);
   const zMode = $derived(weekLog(logOf(wdata?.planner?.weeklog ?? null), monday).mode);
   const zRows = $derived(zCfg ? goalRows(zCfg, zMode) : []);
+  /* «Der Wochenplan lernt mit» (Noah «1c 2c 3b 4a 5b» 30.12.2026): a hard or an easy unit for a day, from today's answer, your ideal week, the weather and the
+     recovery after long days. Never written by itself: a tap opens the window; «Never suggest …» in it is the only thing the app remembers (erholung/). */
+  const fq = formQuery(today);
+  const neverq = liveQuery(() => db.settings.get(NEVER_KEY).then((r) => r?.value ?? null));
+  const neverList = $derived(neverOf($neverq ?? null));
+  const ein = $derived($fq && week ? tageEingang({ table: $fq.table, ready: $fq.ready, feltBy: $fq.feltBy, today, monday, cfg: zCfg }) : null);
+  const tagP = $derived.by(() => {
+    if (!ein || !week) return [];
+    const units = [...sessions, ...week.days.flatMap((d) => d.entries.filter((e) => e.kind === 'sport' && !e.sid).map((e) => ({ day: d.day, mins: e.mins ?? 0, zone: e.zone })))];
+    const wet = Object.fromEntries(week.days.filter((d) => d.wx).map((d) => [d.day, !!d.wx.wet]));
+    return tageVorschlaege({ week7, today, level: ein.level, ideal: ein.ideal, wet, sessions: units, ridden: ein.ridden, free: week7.filter(pausedOn), need: ein.need, never: neverList })
+      .filter((p) => !gone.includes(p.key))
+      .map((p) => proposalOf('tag', { ...p, name: kindName(p.kind) }));
+  });
+  /* «Erholungszeit nach langen Tagen» (Noah «1c 2c» 30.12.2026): on the day after a long day (ridden, or planned with LONG_H hours or more) one calm line of your own
+     numbers: how many days your body needed, or that no recovery time shows, plus how your mornings felt. Observation only; nothing is changed by it. */
+  const erhText = $derived(ein ? erholungText({ zeit: ein.zeit, felt: ein.felt, days: 1 }) : null);
+  const erhDays = $derived.by(() => {
+    if (!erhText || !week) return new Set();
+    const mins = {};
+    for (const s of sessions) mins[s.day] = (mins[s.day] ?? 0) + (s.mins ?? 0);
+    const long = new Set([...(ein?.ridden ?? []), ...Object.keys(mins).filter((d) => mins[d] >= LONG_H * 60)]);
+    return new Set(week7.filter((d) => long.has(addDays(d, -1))));
+  });
+  async function neverSuggest(p) {
+    const rec = (await db.settings.get(NEVER_KEY))?.value ?? null;
+    const key = neverKey(p.day, p.kind);
+    await db.settings.put({ key: NEVER_KEY, value: withNever(rec, key) });
+    offerDone(t('«{name}» is not suggested on {day} any more.', { name: p.name, day: weekdayWord(p.day) }), () => (rec == null ? db.settings.delete(NEVER_KEY) : db.settings.put({ key: NEVER_KEY, value: rec })));
+  }
+  async function bringBack(key) {
+    const rec = (await db.settings.get(NEVER_KEY))?.value ?? null;
+    const next = withoutNever(rec, key);
+    await (next.never.length ? db.settings.put({ key: NEVER_KEY, value: next }) : db.settings.delete(NEVER_KEY));
+  }
+
   async function stepGoal(type, dir, always) {
     const stored = (await db.settings.get(WEEKPLAN_KEY))?.value ?? null;
     if (stored == null) return;
@@ -401,6 +446,19 @@
                 </span>
               </div>
             {/each}
+            {#each tagP.filter((p) => p.day === d.day) as p (p.key)}
+              <div class="ses prop" data-tag-proposal={p.key} data-tag-kind={p.kind}>
+                <button type="button" class="tx k-sport" onclick={() => (sheet = { p })} aria-label={t('Change {name}', { name: p.name })}>
+                  <b>{p.name}</b>
+                  <small>{hours(p.mins)}{' · '}{whyShort(p.why)}</small>
+                </button>
+                <span class="acts">
+                  <button type="button" class="ib" aria-label={t('Leave out {name}', { name: p.name })} onclick={() => (gone = [...gone, p.key])}><X size={20} aria-hidden="true" /></button>
+                  <button type="button" class="ib ok" aria-label={t('Plan {name}', { name: p.name })} onclick={() => (sheet = { p })}><Check size={20} aria-hidden="true" /></button>
+                </span>
+              </div>
+            {/each}
+            {#if erhDays.has(d.day)}<p class="erh" data-erholung-zeile>{erhText}</p>{/if}
             {#if tform?.day === d.day}
               <form class="fx" onsubmit={addSession} data-plan-training>
                 <label>{t('Kind|training')}<select bind:value={tform.kind}>{#each Object.entries(TRAIN_KINDS) as [k, n] (k)}<option value={k}>{t(n)}</option>{/each}</select></label>
@@ -504,6 +562,16 @@
 
     {#each week.hints as h (h.key + (h.day ?? ''))}<p class="why hint" data-load-hint={h.key}><Info size={16} aria-hidden="true" /><span>{hintText(h)}</span></p>{/each}
     {#if lastLine}<p class="why sm" data-review>{lastLine}</p>{/if}
+    {#if neverList.length}
+      <details class="nv" data-never-list>
+        <KlappZeile>{t('Not suggested any more ({n})', { n: neverList.length })}</KlappZeile>
+        <ul>
+          {#each neverList as k (k)}
+            <li><span>{neverText(k)}</span><button type="button" class="more" data-never-back={k} onclick={() => bringBack(k)}>{t('Suggest again')}</button></li>
+          {/each}
+        </ul>
+      </details>
+    {/if}
 
     <div class="nav">
       {#if proposals.length || tpOn.length}<button type="button" class="btn hi" onclick={takeAll} data-take-all>{t('Take all')}</button>{/if}
@@ -523,7 +591,9 @@
     day={o ? o.day : a ? sheet.day : p ? p.day : s.day}
     time={o ? o.time : a ? a.time : p ? p.time : (s.time ?? '')}
     mins={o ? o.mins : a ? a.mins : p ? p.mins : s.mins}
-    why={o ? t('TrainingPeaks says {day}, {hours}.', { day: dayName(o.o.day), hours: hours(o.o.mins) }) : p?.src === 'usual' ? tn(p.weeks, 'You did this on this weekday in {n} of the last 4 weeks.', 'You did this on this weekday in {n} of the last 4 weeks.') : ''}
+    why={o ? t('TrainingPeaks says {day}, {hours}.', { day: dayName(o.o.day), hours: hours(o.o.mins) }) : p?.src === 'usual' ? tn(p.weeks, 'You did this on this weekday in {n} of the last 4 weeks.', 'You did this on this weekday in {n} of the last 4 weeks.') : p?.src === 'tag' ? whyText(p.why) : ''}
+    never={p?.src === 'tag' ? { label: neverText(neverKey(p.day, p.kind)) } : null}
+    onnever={p?.src === 'tag' ? () => neverSuggest(p) : undefined}
     saveLabel={o ? t('Use this') : p || a ? t('Plan it') : t('Save')}
     fit={o || p || a ? fit : () => null}
     swaps={o ? palette.slice(0, 8).map((x) => ({ id: x.actId, name: x.name, a: x })) : []}
@@ -678,6 +748,24 @@
   }
   .ses.prop .tx {
     border-left-style: dashed;
+  }
+  .erh {
+    margin: var(--sp-1) 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .nv ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nv li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: var(--tap);
+    font-size: var(--fs-small);
   }
   .tp .tx {
     text-align: left;

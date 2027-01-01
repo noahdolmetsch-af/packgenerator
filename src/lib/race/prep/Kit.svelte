@@ -133,6 +133,7 @@
         </tbody>
       </table>
     </div>
+    <p class="rc-note" data-race-rig-what>{t('Total: the packed things of the trip, without the bike, food and water.')}</p>
     {#if rigA.missing || rigB.missing}<p class="rc-note">{t('Things without a weight count as 0 g: add their weights under Gear.')}</p>{/if}
   {:else}
     <p class="rc-empty">{t('No other trip with a packing list yet.')}</p>

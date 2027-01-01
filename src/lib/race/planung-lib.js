@@ -414,6 +414,16 @@ export function sumPatch(stored = {}, points) {
   return { planung: { ...(stored.planung ?? {}), sum: { done: c.done, of: c.of } } };
 }
 
+/**
+ * The days the time plan needs, kept with the race (stored.planDays), so the tour page can say «Plan braucht 4» next to the goal
+ * «Ziel: 2 Tage» without computing the whole plan (La-Gloria-Klicktest, Noah «1b» 31.12.2026). null when nothing changed.
+ */
+export function planDaysPatch(stored = {}, plan) {
+  const n = plan?.days?.length;
+  if (!Number.isFinite(n) || n < 1 || stored.planDays === n) return null;
+  return { planDays: n };
+}
+
 /** What the race row may say: { done, of } from stored.planung.sum, or null. */
 export function sumOf(stored) {
   const s = stored?.planung?.sum;

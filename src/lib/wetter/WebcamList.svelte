@@ -92,7 +92,9 @@
   const openPlace = (c) => ((placing = placing === c.id ? null : c.id), (pq = ''), (pfound = []), (pmsg = ''));
 </script>
 
-<p class="rc-note">{t('Add any webcam with its address. A picture address (ending in .jpg or .png) shows the live picture here; other pages open with a tap. Your list stays on this device only.')}</p>
+{#if cams.length}
+  <p class="rc-note">{t('Add any webcam with its address. A picture address (ending in .jpg or .png) shows the live picture here; other pages open with a tap. Your list stays on this device only.')}</p>
+{/if}
 {#if stale.length}
   <details class="wc-stale" data-webcam-stale>
     <KlappZeile>{t('Not opened for a long time ({n})', { n: stale.length })}</KlappZeile>
@@ -143,7 +145,7 @@
     {/each}
   </ul>
 {:else}
-  <p class="rc-empty" data-webcam-empty>{t('No webcams yet.')}</p>
+  <p class="rc-empty" data-webcam-empty>{t('No webcams yet')}</p>
 {/if}
 
 <form class="wc-add" onsubmit={add} data-webcam-add>
@@ -153,6 +155,11 @@
   <button type="submit" class="btn" disabled={!url.trim()}><Plus size={20} aria-hidden="true" />{t('Add webcam')}</button>
   {#if msg}<p class="rc-warn" role="alert">{msg}</p>{/if}
 </form>
+{#if !cams.length}
+  <p class="rc-note">{t('Add any webcam with its address. A picture address (ending in .jpg or .png) shows the live picture here; other pages open with a tap. Your list stays on this device only.')}</p>
+{/if}
+<!-- «332 Use Cases» (Noah 26.10.2026 «webcams und live-karte» sichtbar); Noah «5a» 29.12.2026: unter der Liste und dem Knopf, nicht davor -->
+<p class="cam-map" data-webcam-map><b>{t('Webcams on the live map')}</b>: {t('give a webcam a place, and it shows as a point on the live map under «My points».')}</p>
 <p class="rc-note">{t('A webcam behind a login opens in the browser, where you sign in yourself; the app never keeps a password.')}</p>
 <LinkRow pills fill>
   <a class="btn btn-link" href={BERGFEX} target="_blank" rel="noopener noreferrer">{t('Webcams on bergfex')}<ExternalLink size={14} aria-hidden="true" /></a>
@@ -169,6 +176,11 @@
 {/if}
 
 <style>
+  .cam-map {
+    margin: var(--sp-2) 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
   .wc-list {
     list-style: none;
     margin: 0;

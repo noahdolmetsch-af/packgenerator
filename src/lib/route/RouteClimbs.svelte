@@ -31,7 +31,7 @@
   // moves with the profile (Noah 20.12.2026 «Höhenprofil und Karte gemeinsam bewegen»)
   // stops (map/profilkarte.js stopsOf) and onstop(stop | null): the fountains, shops and planned stops in the profile; jump { km, at }: a
   // stop chosen in a list puts the cursor there (whole route again when it lies outside the zoomed stretch)
-  let { trip, pick = null, onclimbs = null, oncursor = null, onstretch = null, stops = [], onstop = null, jump = null, peek = null, pace = null, ground = null } = $props();
+  let { trip, pick = null, onclimbs = null, oncursor = null, onstretch = null, stops = [], onstop = null, jump = null, peek = null, pace = null, ground = null, gaps = null } = $props();
 
   const route = $derived(trip.route ?? null);
   const f = $derived(route ? fineOf(route.profileFine ?? null, route.profile ?? []) : null);
@@ -248,7 +248,7 @@
           {/each}
         </div>
       {/if}
-      <ProfileStrip profile={route.profile ?? []} fine={route.profileFine ?? null} bind:view bind:cursorKm withMap={!!oncursor} fog={fogBand} marks={climbs.map((c) => ({ km: c.fromKm }))} {stops} {onstop} {peek} {pace} {dry} {ground} />
+      <ProfileStrip profile={route.profile ?? []} fine={route.profileFine ?? null} bind:view bind:cursorKm withMap={!!oncursor} fog={fogBand} marks={climbs.map((c) => ({ km: c.fromKm }))} {stops} {onstop} {peek} {pace} {dry} {gaps} {ground} />
     </div>
 
     <section class="rcl-list" aria-labelledby="rcl-h-{trip.id}">
@@ -339,7 +339,7 @@
                         </p>
                       {/each}
                     {:else}
-                      <p class="rcl-note">{t('Fountains and bike shops at the foot and at the top show here once «Water and bike workshops on the way» (under the climbs) has been loaded.')}</p>
+                      <p class="rcl-note">{t('Fountains and bike shops at the foot and at the top show here once «Supplies along the route» (under the climbs) has been loaded.')}</p>
                     {/if}
                   </div>
 

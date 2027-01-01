@@ -8,6 +8,7 @@ export default {
   'Snow possible at your place: precipitation is expected, it is cold enough and the line goes down to {m} m. Your place is at {own} m.': 'Schnee bei dir möglich: Es ist Niederschlag zu erwarten, es ist kalt genug und die Grenze sinkt auf {m} m. Dein Ort liegt auf {own} m.',
   'Snow possible at your place from {h} h: precipitation is expected, it is cold enough and the line goes down to {m} m. Your place is at {own} m.': 'Schnee bei dir möglich ab {h} Uhr: Es ist Niederschlag zu erwarten, es ist kalt genug und die Grenze sinkt auf {m} m. Dein Ort liegt auf {own} m.',
   'Snow line through the day': 'Schneefallgrenze im Tagesverlauf',
+  'Snow line tomorrow': 'Schneefallgrenze morgen',
   'A guess: about {m} m below the freezing level. The same rule as on the map and for ski tours.': 'Eine Schätzung: etwa {m} m unter der Nullgradgrenze. Dieselbe Regel wie auf der Karte und bei Skitouren.',
   'From Open-Meteo, where the weather model has it; otherwise about {m} m below the freezing level.': 'Von Open-Meteo, wo das Wettermodell den Wert hat; sonst etwa {m} m unter der Nullgradgrenze.',
   'Set snow line': 'Schneefallgrenze einstellen',
