@@ -42,7 +42,7 @@ const round1 = (x) => Math.round(x * 10) / 10;
  *         map (strava.ticks map), ignore (Strava bikes set to «Ignorieren»), health (healthDays), handled (fitbit.ticked), feel (training.healthfeel) };
  *         everything but acts, log and flowActs is optional.
  * → { secs, measuredSecs, caSecs, nCa, noTime, n, hand: { n, secs }, km, hm, waiting, other: { km, n }, watch: { n, min }, days }
- *   items: what the numbers are made of, for «Woher?»: { sessions: [{ day, id, name, nameDe?, min, minQuelle, quelle, uhr?, viaUhr?, km?, stravaId? }], rides: [{ day, km, hm, source }] } (rides that wait in «Zum Prüfen» have source 'wait')
+ *   items: what the numbers are made of, for «Woher?»: { rest: [{ day, actId, ring, min }] (ticks of recovery and mind), sessions: [{ day, id, name, nameDe?, min, minQuelle, quelle, uhr?, viaUhr?, km?, stravaId? }], rides: [{ day, km, hm, source }] } (rides that wait in «Zum Prüfen» have source 'wait')
  *   days: the days of the week (YYYY-MM-DD, oldest first) with a session or a ride (the dots of «an 4 von 7 Tagen in Bewegung»)
  */
 /**
@@ -140,6 +140,8 @@ export function weekCalc(data, monday, upto = shiftDay(monday, 6)) {
   const deOf = new Map(flowActs.filter((a) => a.nameDe).map((a) => [a.id, a.nameDe])); // the German name of a built-in sport, for «Woher?»
   const items = {
     sessions: units.map((u) => ({ day: u.day, id: u.id, ...(u.actId ? { actId: u.actId } : {}), name: u.name || nameOf.get(u.actId) || String(u.sport ?? ''), min: u.min ?? null, minQuelle: u.minQuelle ?? null, quelle: u.quelle, at: u.at ?? null, ...(!u.name && deOf.has(u.actId) ? { nameDe: deOf.get(u.actId) } : {}), ...(u.uhr ? { uhr: true } : {}), ...(u.viaUhr ? { viaUhr: true } : {}), ...(u.km ? { km: u.km } : {}), ...(u.stravaId ? { stravaId: String(u.stravaId) } : {}) })),
+    // the ticks of recovery and mind (meditation …) with their minutes: training/wochenzahlen.js doneWeek adds the meditation to Erledigt (Noah «a» 01.01.2027)
+    rest: restUnits.map((u) => ({ day: u.day, actId: u.actId, ring: u.ring, min: Number(u.min) })),
     rides: [...list.map((r) => ({ day: r.date, km: Number(r.km) || 0, hm: Number.isFinite(r.gainM) ? r.gainM : 0, source: r.source ?? 'file' })), ...waiting.map((e) => ({ day: e.date, km: Number(e.km) || 0, hm: Number.isFinite(e.hm) ? e.hm : 0, source: 'wait' }))].sort((a, b) => a.day.localeCompare(b.day)),
   };
   const days = [...new Set([...units.map((u) => u.day), ...list.map((r) => r.date), ...waiting.map((e) => e.date)])].sort();

@@ -343,6 +343,9 @@
     const outside = (wk.tp ?? []).reduce((a, x) => a + x.mins, 0) + p.team;
     return { ...p, goalMins: (outside > 0 ? cfg.tpHours || cfg.hours : cfg.hours) * 60 };
   });
+  // Impeccable Training 01.01.2027 N1 (Noah «alle Funde N1-N7 lösen»): ONE goal on the page. The card says «von x h Ziel» with the goal of the shown week
+  // (`weekAll.goalMins`: in a week with TrainingPeaks or team dates its own one), so the chart line and the line under the chart say the same number.
+  const goalShown = $derived(weekAll.goalMins ? weekAll.goalMins / 60 : goalHours);
   // «Auf Kurs?» (Noah 29.11.2026 «1a»): the hours goal of this week, in its goal card: what you did + what the plan still holds from today on, against the goal.
   // «geplant a von b» above counts the suggestions of days that passed, too; this line counts only what can still happen.
   // Noah «3a» 28.12.2026: meditation and stretching count here like in «geplant» and in the goal (only the free rest day holds no hours).
@@ -620,7 +623,7 @@
     const first = fmt(pastDays[0], { weekday: 'short' });
     const last = fmt(pastDays[pastDays.length - 1], { weekday: 'short' });
     const name = pastDays.length > 1 ? `${first}–${last}` : first;
-    return { name, text: b ? t('{days}: {a} of {b} done', { days: name, a, b }) : acts ? tn(acts, '{days}: {n} activity', '{days}: {n} activities', { days: name }) : t('{days}: nothing planned', { days: name }) };
+    return { name, text: b ? t('{days}: {a} of {b} units done', { days: name, a, b }) : acts ? tn(acts, '{days}: {n} activity', '{days}: {n} activities', { days: name }) : t('{days}: nothing planned', { days: name }) };
   });
   const shownDays = $derived(pastSummary && !pastOpen ? days.filter((d) => d >= today) : days);
   const sessions = $derived(plan.filter((s) => s.day >= monday && s.day < shiftDay(monday, 7)));
@@ -697,7 +700,7 @@
   // zone, the plan as the line; a tap opens the week with the hours of every zone, «As table» lists the weeks.
   const ZONE_COLOR = ['var(--z1)', 'var(--z2)', 'var(--z3)', 'var(--z4)', 'var(--z5)'];
   const h2 = (secs) => Math.round((secs / 3600) * 100) / 100;
-  const weekName = (w) => t('Week {kw}', { kw: w.kw });
+  const weekName = (w) => t('Wk {n}', { n: w.kw }); // «KW 53» like the axis of the chart (Impeccable Training 01.01.2027 N2)
   const weekTitle = $derived(monday === realMonday ? t('This week|plan') : monday === shiftDay(realMonday, 7) ? t('Next week') : t('Week {n}', { n: isoWeek(monday) }));
   const rangeText = (m) => t('{from} to {to}', { from: fmt(m, { day: 'numeric', month: 'short' }), to: fmt(shiftDay(m, 6), { day: 'numeric', month: 'short' }) });
   const wCols = $derived(
@@ -730,7 +733,7 @@
     pct={weekAll.goalMins ? Math.min(100, Math.round((weekAll.mins / weekAll.goalMins) * 100)) : 0}
     donePct={weekAll.goalMins ? Math.min(100, Math.round((nums.secs / 60 / weekAll.goalMins) * 100)) : 0}
     done={live || monday < realMonday ? t('{n} h|plan', { n: dauerSek(nums.secs) }) : ''}
-    doneNote={sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} movement unit with a tick, watch or Strava, without everyday and meditation', '{n} movement units with a tick, watch or Strava, without everyday and meditation') : ''}
+    doneNote={[sharedDone(monday)?.n > 0 ? tn(sharedDone(monday).n, '{n} movement unit with a tick, watch or Strava, without everyday', '{n} movement units with a tick, watch or Strava, without everyday') : '', sharedDone(monday)?.quietSecs > 0 ? (sharedDone(monday).n > 0 ? t('plus meditation and stretching {n}', { n: hmOf(sharedDone(monday).quietSecs / 60) }) : t('meditation and stretching {n}', { n: hmOf(sharedDone(monday).quietSecs / 60) })) : ''].filter(Boolean).join(', ')}
     handNote={sharedDone(monday)?.tickedSecs > 0 ? t('of which {n} h only ticked off', { n: hmOf(sharedDone(monday).tickedSecs / 60) }) : ''}
     ticked={prog && prog.total > 0 ? { a: prog.done, b: prog.total } : null}
     {share}
@@ -948,12 +951,13 @@
           <p class="none" data-back-empty>{t('No training time in the last 6 weeks yet. As soon as Strava brings an activity with heart rate, a bar per week stands here.')}</p>
           <a class="btn sm" href={STRAVA_HASH} data-back-strava>{strava.key ? t('To Strava') : t('Connect Strava')}</a>
         {:else}
-        <BarChart id="lookback" cols={wCols} line={wLine} lineColor="var(--ink)" goal={goalHours ? { v: goalHours, text: t('Goal a week: {n} h', { n: hmOf(goalHours * 60) }) } : null} readout={wRead} table={wTable} unit="h" label={t('Hours per week, last six weeks')} onopen={(i) => (wSel = i)} hint={t('Point at a week for its hours, tap it for the zones.')} />
+        <BarChart id="lookback" cols={wCols} line={wLine} lineColor="var(--ink)" goal={goalShown ? { v: goalShown, text: t('Goal a week: {n} h', { n: hmOf(goalShown * 60) }) } : null} readout={wRead} table={wTable} unit="h" label={t('Hours per week, last six weeks')} onopen={(i) => (wSel = i)} hint={t('Point at a week for its hours, tap it for the zones.')} />
         <ZoneBar bar={false} legend plan={!!wLine} />
-        <p class="tw num" data-this-week>{goalHours ? t('This week {a} of {b} h', { a: dauerSek(nums.secs), b: hours(goalHours * 60) }) : t('This week {a} h', { a: dauerSek(nums.secs) })}{#if baseShare != null}{' · '}{goal?.base != null ? t('Z1–Z2 {n} % (goal {g} %)', { n: baseShare, g: goal.base }) : t('Z1–Z2 {n} %', { n: baseShare })}{/if}</p>
-        {#if showNext && !hasWeekPlan}<NextWeek last={lastWeekHours} reason={nextReason} goals={nextGoals} hours={(h) => `${num(h)} h`} onpick={pickNext} onlater={laterNext} />{/if}
+        <!-- Impeccable Training 01.01.2027 N6: the readout above the bars already says «Done» and «Planned» of this week; this line stays only when it adds the goal or the share in Z1–Z2 -->
+        {#if goalShown || baseShare != null}<p class="tw num" data-this-week>{goalShown ? t('This week {a} of {b} h', { a: dauerSek(nums.secs), b: hours(goalShown * 60) }) : t('This week {a} h', { a: dauerSek(nums.secs) })}{#if baseShare != null}{' · '}{goal?.base != null ? t('Z1–Z2 {n} % (goal {g} %)', { n: baseShare, g: goal.base }) : t('Z1–Z2 {n} %', { n: baseShare })}{/if}</p>{/if}
+        {#if showNext && !hasWeekPlan}<NextWeek last={lastWeekHours} reason={nextReason} goals={nextGoals} hours={(h) => dauerSek(h * 3600)} onpick={pickNext} onlater={laterNext} />{/if}
         {/if}
-        <p class="fb"><span><Timer size={16} aria-hidden="true" />{t('Active zone minutes')} <i class="pill">{t('with Fitbit')}</i></span><span><Heart size={16} aria-hidden="true" />{t('Resting heart rate')} <i class="pill">{t('with Fitbit')}</i></span></p>
+        <p class="fb"><span><Timer size={16} aria-hidden="true" /><Heart size={16} aria-hidden="true" />{t('Active zone minutes and resting heart rate come with Fitbit.')}</span></p>
       </div>
     </Sec>
     </div>
@@ -1319,9 +1323,6 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-  }
-  .fb .pill {
-    font-style: normal;
   }
 
   /* «Eine Wochenansicht»: a unit of the weekly plan is a row with a tick (this week), the time, the name and «⋯» */

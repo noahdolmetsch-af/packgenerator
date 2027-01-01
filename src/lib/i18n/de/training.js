@@ -128,6 +128,7 @@ export default {
   'Hours per week, last six weeks': 'Stunden pro Woche, letzte sechs Wochen',
   'Week {kw}: {a} h done, {b} h planned': 'KW {kw}: {a} h gemacht, {b} h geplant',
   'Wk {n}': 'KW {n}',
+  'Active zone minutes and resting heart rate come with Fitbit.': 'Aktivzonenminuten und Ruhepuls kommen mit Fitbit.',
   'This week {a} h': 'Diese Woche {a}',
   'This week {a} of {b} h': 'Diese Woche {a} von {b}',
   'Z1–Z2 {n} %': 'Z1–Z2 {n} %',
