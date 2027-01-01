@@ -42,8 +42,8 @@
   import { call } from '../../lib/health.js';
   import { loadCurve, curveZones, suggestEnd, trimCurve } from '../../lib/flow/uhrkurve.js';
   import KuerzenSheet from '../../lib/flow/KuerzenSheet.svelte'; // «Kürzen» (Noah 01.01.2027 «2a»): also for an activity of Strava
-  import { setActCut, isCut, cutOfRow, wholeMin } from '../../lib/strava/kuerzen.js';
-  import { offerDone } from '../../lib/ui/rename.svelte.js';
+  import { isCut, cutOfRow, wholeMin } from '../../lib/strava/kuerzen.js';
+  import { cutTo as cutAct, noThanks as noCut } from '../../lib/strava/kuerzen-ui.js';
   import { hoursMin } from '../../lib/charts/exact.js';
   import { checkCurve, checkHist, ceilingOf, chooseSource, pairedWatch, pauseMinOf, endsWithRide } from '../../lib/flow/pulsquelle.js';
   import { pulsZahlen } from '../../lib/flow/pulszahlen.js';
@@ -121,15 +121,8 @@
     return m && m >= 10 ? m : null;
   });
   const cutCurve = $derived(act && isCut(act) ? trimCurve({ curve: wholeCurve, endMin: null }, cutOfRow(act)) : null);
-  async function cutTo(c) {
-    const undo = await setActCut(db, act.id, c);
-    if (!undo) return;
-    offerDone(c ? t('Shortened to {t}.', { t: hoursMin(c.b - c.a) }) : t('The whole recording counts again.'), undo);
-  }
-  const noThanks = async () => {
-    await db.activities.update(act.id, { noCut: true });
-    offerDone(t('Understood, I will not suggest it again.'), () => db.activities.update(act.id, { noCut: false }));
-  };
+  const cutTo = (c) => cutAct(db, act.id, c);
+  const noThanks = () => noCut(db, act.id);
 
   let note = $state('');
   $effect(() => {
