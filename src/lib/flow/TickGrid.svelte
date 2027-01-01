@@ -29,11 +29,21 @@
   import { ui, tapAct, actName, closeToast } from './ui.svelte.js';
   import { tileSub } from './words.js';
   import { isMedAct } from './hobby/medstart.js';
+  import { zieleQuery } from '../challenges/zieldb.js';
+  import { medGoalOf } from '../challenges/medchallenge.js';
+  import { standing } from '../tagesziel.js';
   import { t } from '../i18n.svelte.js';
   import { tickPop, tickFlash } from '../ui/rowout.js'; // «Bewegung» 4a: the tick of a tile that was just ticked pops once
   import { buzz } from '../bedienung.svelte.js'; // «Rückmeldung beim Tippen» (Noah 25.11.2026 «1a», «2a»): a short buzz and a soft ring when something gets ticked
   let { states = [], today, cols = 2, onmed = null, big = false, compact = false, dense = false, help = false, medHelp = false, jump = false, extra = null } = $props();
   const extras = $derived([extra].flat().filter(Boolean));
+  // «Eine Sache nur einmal» (Noah «2a» 01.01.2027): the meditation challenge that runs says «Day n of m» on the tile «Meditation»; its own card is not shown next to this grid
+  const zq = zieleQuery();
+  const medMark = $derived.by(() => {
+    const c = medGoalOf($zq ?? [], today, t);
+    const st = c ? standing(c, today) : null;
+    return st ? t('Day {n} of {total}', { n: st.dayNo, total: st.total }) : '';
+  });
   const tap = async (s, el) => {
     if (onmed && isMedAct(s.act)) return onmed(s);
     const ticking = !s.todayDone;
@@ -66,7 +76,7 @@
         use:press={{ tap: (ev) => tap(s, ev?.currentTarget), long: () => (ui.tick = s.act.id) }}
       >
         <span class="ic" aria-hidden="true">{#if s.todayDone}<Check size={big ? 18 : 20} strokeWidth={2.5} />{:else}<ActIcon icon={s.act.icon} ring={s.act.ring} box={false} size={18} />{/if}</span>
-        <span class="tx"><b>{actName(s.act)}</b>{#if compact}<small class="sr">{tileSub(s)}</small>{:else}<small>{tileSub(s)}</small>{/if}</span>
+        <span class="tx"><b>{actName(s.act)}</b>{#if compact}<small class="sr">{tileSub(s)}</small>{:else}<small>{tileSub(s)}</small>{/if}{#if medMark && isMedAct(s.act)}<small class="mk" data-tile-challenge>{medMark}</small>{/if}</span>
       </button>
       <!-- KT (2a): the long press as a button, for everyone who does not know it -->
       {#if !dense}<button type="button" class="more" data-more={s.act.id} aria-label={t('More for {name}: duration, place or stopwatch', { name: actName(s.act) })} onclick={() => (ui.tick = s.act.id)}><Ellipsis size={16} strokeWidth={2.5} aria-hidden="true" /></button>{/if}
@@ -219,6 +229,11 @@
     display: block;
     color: var(--ink-2);
     font-size: var(--fs-small);
+  }
+  .tx small.mk {
+    color: var(--ink-3);
+    font-size: var(--fs-tiny);
+    line-height: 1.15;
   }
   .tile.done {
     border-color: transparent;

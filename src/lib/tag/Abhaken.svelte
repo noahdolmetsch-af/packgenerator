@@ -13,6 +13,7 @@
   import Empty from '../ui/Empty.svelte';
   import { flowQuery, seedIfNeeded } from '../flow/data.svelte.js';
   import { flowStates } from '../flow.js';
+  import { isMedAct } from '../flow/hobby/medstart.js';
   import { phone } from '../media.svelte.js';
   import { t } from '../i18n.svelte.js';
 
@@ -34,7 +35,7 @@
     <SyncLine />
     <div class="chal">
       <OutdoorCard {today} offerLine={false} />
-      <ZielCards {today} />
+      <ZielCards {today} skipMed={live.some((s) => isMedAct(s.act))} />
     </div>
     <TickSuggest />
     <p class="more"><a href="#/flow">{t('All sports, goals and the week in Aktiv')}</a></p>

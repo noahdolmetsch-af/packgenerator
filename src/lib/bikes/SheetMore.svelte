@@ -339,18 +339,21 @@
       </li>
     </ul>
   </section>
-  <section class="psec" aria-labelledby="w-rec">
-    <h3 id="w-rec">{t('Receipts')} <span class="bdg n">{t('from Workshop & receipts')}</span></h3>
+  <section class="psec" aria-labelledby="w-rec" data-service-book>
+    <h3 id="w-rec">{t('Service book')} <span class="bdg n">{t('all visits and receipts of this bike')}</span></h3>
     {#if w.receipts.length}
-      <ul class="recs">
-        {#each w.receipts as r (r.id)}
-          <li>
-            <ReceiptText size={20} aria-hidden="true" />
-            <span class="cl"><b>{r.label}</b><small>{[dateOf(r.date), r.shop, r.photo ? t('with photo') : t('no photo yet')].filter(Boolean).join(' · ')}</small></span>
-            <span class="cv">{#if !r.photo}<a class="inl noprint" href={r.href}>{t('Photo')}</a>{:else if r.chf != null}{chf(r.chf)}{/if}</span>
-          </li>
-        {/each}
-      </ul>
+      {#each w.book as y (y.year)}
+        <h4 class="byear"><span>{y.year}</span><span class="num">{tn(y.visits.length, '{n} visit', '{n} visits')}{y.chf ? ` · ${chf(y.chf)}` : ''}</span></h4>
+        <ul class="recs">
+          {#each y.visits as r (r.id)}
+            <li>
+              {#if r.src}<img class="rcimg" src={r.src} alt={t('Receipt')} loading="lazy" />{:else}<ReceiptText size={20} aria-hidden="true" />{/if}
+              <span class="cl"><b>{r.label}</b><small>{[dateOf(r.date), r.shop, r.km != null ? `${num(r.km)} km` : '', r.photo ? t('with photo') : t('no photo yet')].filter(Boolean).join(' · ')}{#if r.refundOpen}{" · "}<em class="ro">{t('refund open')}</em>{/if}</small></span>
+              <span class="cv">{#if !r.photo}<a class="inl noprint" href={r.href}>{t('Photo')}</a>{/if}{#if r.chf != null}{chf(r.chf)}{/if}</span>
+            </li>
+          {/each}
+        </ul>
+      {/each}
     {:else}
       <p class="quiet">{t('No receipt for this bike yet.')}</p>
     {/if}
@@ -825,7 +828,29 @@
     flex: 1;
   }
   .recs .cv {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
     padding: 0;
+  }
+  .rcimg {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+  .byear {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 14px 0 2px;
+    font: 600 var(--fs-small) / 1.3 var(--font-body);
+    color: var(--ink-3);
+  }
+  .ro {
+    font-style: normal;
+    color: var(--warn);
   }
   .lnk {
     display: inline-flex;
@@ -955,7 +980,7 @@
     min-height: var(--tap);
     padding: 0 12px;
     border: 1px solid var(--paper);
-    border-radius: 6px;
+    border-radius: var(--r-2);
     background: none;
     color: var(--paper);
     font: 600 var(--fs-small) var(--font-body);

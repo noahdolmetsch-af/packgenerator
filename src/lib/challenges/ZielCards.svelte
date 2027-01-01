@@ -8,11 +8,16 @@
   import ZielSheet from './ZielSheet.svelte';
   import { zieleQuery, saveOne, stopOne, removeWithUndo } from './zieldb.js';
   import { running } from '../tagesziel.js';
+  import { medGoalOf } from './medchallenge.js';
+  import { t } from '../i18n.svelte.js';
 
-  let { today } = $props();
+  // `skipMed` (Noah «2a» 01.01.2027): the tile «Meditation» of «Heute abhaken» on this page already says «Day n of m»; the meditation challenge has no card here
+  // (it keeps its card on the pages Meditation and Challenges). Without that tile the card stays, so nothing drops from the page.
+  let { today, skipMed = false } = $props();
 
   const q = zieleQuery();
-  const now = $derived(running($q ?? [], today));
+  const medId = $derived(skipMed ? (medGoalOf($q ?? [], today, t)?.id ?? null) : null);
+  const now = $derived(running($q ?? [], today).filter((c) => c.id !== medId));
   let open = $state(false);
   let edit = $state(null);
 </script>
