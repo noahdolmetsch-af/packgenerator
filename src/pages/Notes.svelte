@@ -27,7 +27,7 @@
   import { savedView, saveView } from '../lib/listtable.js';
   import { TOPICS } from '../lib/notebook.js';
   import { phone, cols } from '../lib/media.svelte.js';
-  import { guessTopic, noteTopic, topicText, FILTERS, noteList, filterCounts, newKeptNote, noteTitle, progress, notesMarkdown, linkFrom, tagsOf, MAX_PINNED, noteStats, continueList, topicLabel, checklistFrom } from '../lib/notebook.js';
+  import { guessTopic, noteTopic, topicText, FILTERS, noteList, filterCounts, newKeptNote, noteTitle, notePreview, progress, notesMarkdown, linkFrom, tagsOf, MAX_PINNED, noteStats, continueList, topicLabel, checklistFrom } from '../lib/notebook.js';
   import { sortBikes } from '../lib/bikes.js';
   import { shrinkImage } from '../lib/photo.js';
   import { localDay } from '../lib/localday.js';
@@ -371,6 +371,16 @@
 
   <!-- Impeccable Notizen F3 (Noah «1-5a» 01.01.2027): in one column (phone, narrow window) the search stands right under the writing field,
        so the hits show where you type; from 1000 px it stays the first card of the right column -->
+  <!-- Impeccable Notizen (Noah «alle» 01.01.2027): on a phone the topics are one row of chips right above the list, not a section under it -->
+  {#snippet topicStrip()}
+    <div class="tstrip" role="group" aria-label={t('Filter')} data-topic-strip>
+      {#each FILTERS.filter((f) => (f.has ? true : !f.none || counts[f.key]) && shows(f)) as f (f.key)}
+        <button type="button" class="fchip" aria-pressed={filter === f.key} onclick={() => (filter = f.key)}>{#if f.topic}<i class="dot t-{f.topic}" aria-hidden="true"></i>{/if}{f.raw ? f.name : t(f.name)} · <span class="num">{counts[f.key]}</span></button>
+      {/each}
+      <a class="fchip edit" href="#/me/lists?noteTopics"><Pencil size={14} aria-hidden="true" />{t('Edit topics')}</a>
+    </div>
+  {/snippet}
+
   {#snippet searchBox()}
     <div class="card ich-body srch">
       <label class="search">
@@ -390,6 +400,7 @@
         <span class="ich-ib"><Kind size={18} aria-hidden="true" /></span>
         <span class="ich-m">
           <b>{noteTitle(n) || t('Note')}</b>
+          {#if notePreview(n)}<span class="pv">{notePreview(n)}</span>{/if}
           <small>{[dayShort(n.editedAt ?? n.at), p.total ? `${t('Checklist')} · ${t('{done} of {total} done', p)}` : n.link?.url ? t('Link') : n.photo ? t('Photo') : '', topicLabel(noteTopic(n), t), n.bikeId && names[n.bikeId] ? names[n.bikeId] : '', ...tagsOf(n.text).map((tg) => `#${tg}`)].filter(Boolean).join(' · ')}</small>
         </span>
         <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
@@ -412,7 +423,7 @@
           <p class="tblrow"><button type="button" class="btn btn-link" onclick={() => (trashOpen = true)} data-notes-trash-empty><Trash2 size={16} aria-hidden="true" />{$trashQ ? tn($trashQ, '{n} note in the trash', '{n} notes in the trash') : t('Trash · empty')}</button></p>
         </div>
       {/if}
-      {#if counts.all && !cols.matches}{@render searchBox()}{/if}
+      {#if counts.all && !cols.matches}{@render searchBox()}{@render topicStrip()}{/if}
       <!-- Paket H «3a und b»: the notes as an editable table; tick several to change the topic or delete them -->
       {#if counts.all}<p class="tblrow"><button type="button" class="btn btn-link" aria-pressed={tableOn} onclick={() => setTable(!tableOn)} data-note-table>{tableOn ? t('Done') : phone.matches ? t('Change several') : t('Edit as a table')}</button></p>{/if}
       {#if tableOn && counts.all}
@@ -476,6 +487,7 @@
     <div class="ich-side">
       {#if cols.matches}{@render searchBox()}{/if}
 
+      {#if cols.matches}
       <section class="ich-sec" aria-labelledby="topics-h">
         <div class="ich-h"><div><h2 id="topics-h">{t('Topics')}</h2><p class="ich-hs">{t('The topic follows the text')}</p></div><a class="ich-edit" href="#/me/lists?noteTopics"><Pencil size={14} aria-hidden="true" />{t('Edit topics')}</a></div>
         <div class="card ich-body fl" role="group" aria-label={t('Filter')}>
@@ -488,6 +500,7 @@
           {/each}
         </div>
       </section>
+      {/if}
 
       {#if counts.all}
         <!-- Paket N #10 (19.10.2026): what the notes hold, at a glance; a #tag searches for it -->
@@ -697,9 +710,34 @@
     font: 500 var(--fs-small) / 1.25 var(--font-body);
     cursor: pointer;
   }
-  .fchip.more {
+  .fchip.more,
+  .fchip.edit {
     border-style: dashed;
     color: var(--ink-2);
+    text-decoration: none;
+  }
+  /* Noah «alle» 01.01.2027: the topics on a phone, one row above the list, swipe sideways */
+  .tstrip {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0 calc(var(--page-pad, 16px) * -1);
+    padding: 2px var(--page-pad, 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tstrip .fchip {
+    flex: none;
+    white-space: nowrap;
+  }
+  /* the next line of text under the name of a note (Noah «alle» 01.01.2027) */
+  .pv {
+    display: block;
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .fchip[aria-pressed='true'] {
     border-color: var(--hi);
