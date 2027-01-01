@@ -131,7 +131,7 @@
     font-size: var(--fs-small);
     font-weight: 700;
     color: var(--ink-3);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .hint {
     margin: 0 0 10px;
@@ -184,7 +184,7 @@
     font-weight: 600;
     color: var(--ink-2);
   }
-  .inp {
+  .fld input:not([type='range']) {
     width: 100%;
     box-sizing: border-box;
   }
