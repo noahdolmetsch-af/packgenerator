@@ -47,9 +47,10 @@
   const ALT = { portfolio: 'depot', wunschliste: 'wunschliste', bestand: 'zahlen' };
   const view = $derived(sub === 'titel' ? 'titel' : sub === 'gold' || sub === 'entscheidung' ? 'gold' : sub === 'quellen' ? 'quellen' : sub === 'ideen' ? 'ideen' : sub === 'maerkte' ? 'maerkte' : sub === 'anlagen' || Object.hasOwn(ALT, sub) ? 'anlagen' : 'heute');
   const teil = $derived(Object.hasOwn(ALT, sub) ? ALT[sub] : Object.hasOwn(TEILE, arg) ? arg : 'depot');
-  // the tab that is lit: a title, the markets and the sources belong to Start. Four tabs (Kursblick aufräumen, Noah «1a» 19.12.2026): the sources have
-  // no tab of their own any more, the line «Fetched … · Sources» at the end of every view leads there, and #/kurse/quellen stays valid
-  const tab = $derived(view === 'titel' || view === 'maerkte' || view === 'quellen' ? 'heute' : view);
+  // the tab that is lit: only the one you are on. A title, the markets and the sources lie behind Start but are not a tab of their own, so no tab is lit
+  // there (Noah «a» 01.01.2027, Impeccable-Test Kursblick F10; before: Tageskurse stayed lit). The line «Fetched … · Sources» at the end of every view
+  // leads to the sources, #/kurse/quellen stays valid, a tap on «Tageskurse» goes back to Start.
+  const tab = $derived(view === 'titel' || view === 'maerkte' || view === 'quellen' ? '' : view);
   // the big title: the view's name, on a title's page the title itself («Gold», «Nestlé»); «Kursblick» stays in the path
   const titel = $derived(view === 'heute' ? t('Kursblick') : view === 'titel' && titelName ? titelName : t(VIEW_NAME[view]));
   // every view says what it is for in its own words (Impeccable-Test Kursblick 01.01.2027, F10); the start keeps the sentence of the app
