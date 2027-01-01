@@ -132,7 +132,7 @@
       <p class="sub" data-tidy-empty>{t('Everything is tidy.')}</p>
     {/if}
     {#if last && toast.v}
-      <p class="last" role="status" data-tidy-last>{last}{#if toast.v.undo} <button type="button" class="lk" onclick={undo}>{t('Undo')}</button>{/if}</p>
+      <p class="last" role="status" data-tidy-last>{last}{#if toast.v.undo}<button type="button" class="lk" onclick={undo}>{t('Undo')}</button>{/if}</p>
     {/if}
     <div class="vd-foot">
       <button type="button" class="btn hi" onclick={closeWindow} data-tidy-done>{t('Done')}</button>
@@ -209,6 +209,7 @@
     font-size: var(--fs-small);
   }
   .lk {
+    margin-left: var(--sp-2);
     border: 0;
     background: none;
     color: var(--hi);
