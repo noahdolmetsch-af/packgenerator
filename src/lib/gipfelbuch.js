@@ -35,6 +35,9 @@ export const isVelo = (key) => !!SPORT[key]?.velo;
 
 /** What a place is called in each sport (the word of the row «Pass», «Gipfel», «Trail», «Ort»). */
 export const PLACE_WORD = { bike: 'Pass', gravel: 'Pass', xc: 'Trail', dh: 'Trail', ski: 'Summit', hike: 'Summit', other: 'Place|gb' };
+/** A pass stays a pass in every sport (Noah «4a» 01.01.2027, docs/decisions/gipfelbuch-ruhiger.md): a name with «Pass», «Col», «Passo», «Joch» or «Sattel» in it is called «Pass» even on a mountain bike, else the word of the sport. */
+const PASS_NAME = /(pass|joch|sattel)(?![a-zäöüéè])|\bcol\b|\bpasso\b/i;
+export const placeWord = (place) => (place && (place.sport === 'xc' || place.sport === 'dh') && PASS_NAME.test(String(place.name ?? '')) ? 'Pass' : PLACE_WORD[place?.sport] ?? 'Place|gb');
 
 /** «Aktiv neu» (Noah 22.10.2026 «1a», proposal «Gipfelbuch auf der Seite der Sportart»): the sport of the book
  * that belongs to a sport page (sportsbase.js ids), or null. Own activities keep their places as «other» with
