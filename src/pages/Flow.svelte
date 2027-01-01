@@ -99,7 +99,8 @@
   import { sportHref } from '../lib/flow/mysports.js';
   import { localDay } from '../lib/localday.js';
   import { sonntagsFaden } from '../lib/sonntag.js';
-  import { phone } from '../lib/media.svelte.js';
+  import { phone, cols } from '../lib/media.svelte.js';
+  import LinkRow from '../lib/ui/LinkRow.svelte';
   import { t, tn, locale } from '../lib/i18n.svelte.js';
 
   let { sub = '' } = $props();
@@ -262,6 +263,31 @@
            tiles moved to Auswerten; the lake and the air to the weather page. -->
       <RuhetagHint {today} />
       <NachtragHint {today} log={data.log} acts={live.map((s) => s.act)} />
+      {#snippet ringeSec()}
+        <Sec id="ring-h" title={t('Rings')} sub={t('this week against your goals')} more={{ href: '#/flow/form', label: t('See your form') }}>
+          <div class="card ringc">
+            <Rings {rings} size={phone.matches ? 112 : 140} quiet hrefs={ringLinks} parts={ringSports} nameOf={actName} allHref={TICKS_HREF} />
+            <!-- WS6 (Noah 3a): what counts for «Erholung», with «zuletzt am» -->
+            {#if rest.length}
+              <details class="restf" data-rest>
+                <KlappZeile><span>{t('What counts for recovery')}</span><small class="num">{t('this week')}</small></KlappZeile>
+                <ul>
+                  {#each rest as r (r.act.id)}
+                    <li><span>{actName(r.act)}</span><small class="num">{lastLine(r)}</small></li>
+                  {/each}
+                </ul>
+                <a class="link" href="#/flow/sports">{t('Change in My sports')}</a>
+              </details>
+            {/if}
+            <!-- «Was zählt wofür?» (spec «Ringe»): what each ring counts -->
+            <details class="restf" data-ring-help>
+              <KlappZeile><span>{t('What counts for what?')}</span></KlappZeile>
+              <p class="rhelp">{t('Each ring shows this week, Monday to Sunday, against your goals: Move (sport and training), Mindful (meditation) and Recovery (sauna, walks, sleep). A full ring means every goal of that ring is on track.')}</p>
+              <a class="link" href="#/flow/sports">{t('Change in My sports')}</a>
+            </details>
+          </div>
+        </Sec>
+      {/snippet}
       <div class="lay">
         <div class="col">
           <!-- the stopwatch sits in the head of this part (was Aktiv › Mehr › Stoppuhr) -->
@@ -284,6 +310,8 @@
           <FitbitZaehlen />
           <DoppeltZeile />
           <HintCard page="aktiv" intro="aktiv" />
+          <!-- Impeccable Aktiv 2 (Noah «1b 2a 3a 4a 5a» 01.01.2027, F4): on a computer «Rings» stands at the end of the left column so both columns end alike; on a phone it stays after «My week goals» -->
+          {#if cols.matches}{@render ringeSec()}{/if}
         </div>
         <div class="col">
           <Sec id="week-h" title={t('This week')} sub={t('your ticks and fixed dates · a tap plans the week')}>
@@ -292,36 +320,14 @@
                  two links, «Meine Woche» (Training › Woche with the tabs Mein Trainingsplan and Trainingspläne) and the Wochenrückblick;
                  from Friday evening to Monday the Sunday thread says the week is nearly over -->
             {#if faden}<a class="faden" href="#/auswerten/woche" data-week-faden>{t(faden.text)}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
-            <div class="wklinks">
+            <LinkRow class="wklinks" fill style="margin-top: var(--sp-1)">
               <a class="btn btn-link sm" href="#/flow/geschafft" data-to-geschafft>{t('Done|page')}<ChevronRight size={16} aria-hidden="true" /></a>
               <a class="btn btn-link sm" href="#/flow/training" data-to-planen>{t('My week|plan')}<ChevronRight size={16} aria-hidden="true" /></a>
               <a class="btn btn-link sm" href="#/auswerten/woche" data-to-review>{t('Week in review')}<ChevronRight size={16} aria-hidden="true" /></a>
-            </div>
+            </LinkRow>
           </Sec>
           <WeekGoals acts={data.acts} log={data.log} tripDays={data.tripDays} {today} />
-          <Sec id="ring-h" title={t('Rings')} sub={t('this week against your goals')} more={{ href: '#/flow/form', label: t('See your form') }}>
-            <div class="card ringc">
-              <Rings {rings} size={phone.matches ? 112 : 140} quiet hrefs={ringLinks} parts={ringSports} nameOf={actName} allHref={TICKS_HREF} />
-              <!-- WS6 (Noah 3a): what counts for «Erholung», with «zuletzt am» -->
-              {#if rest.length}
-                <details class="restf" data-rest>
-                  <KlappZeile><span>{t('What counts for recovery')}</span><small class="num">{t('this week')}</small></KlappZeile>
-                  <ul>
-                    {#each rest as r (r.act.id)}
-                      <li><span>{actName(r.act)}</span><small class="num">{lastLine(r)}</small></li>
-                    {/each}
-                  </ul>
-                  <a class="link" href="#/flow/sports">{t('Change in My sports')}</a>
-                </details>
-              {/if}
-              <!-- «Was zählt wofür?» (spec «Ringe»): what each ring counts -->
-              <details class="restf" data-ring-help>
-                <KlappZeile><span>{t('What counts for what?')}</span></KlappZeile>
-                <p class="rhelp">{t('Each ring shows this week, Monday to Sunday, against your goals: Move (sport and training), Mindful (meditation) and Recovery (sauna, walks, sleep). A full ring means every goal of that ring is on track.')}</p>
-                <a class="link" href="#/flow/sports">{t('Change in My sports')}</a>
-              </details>
-            </div>
-          </Sec>
+          {#if !cols.matches}{@render ringeSec()}{/if}
         </div>
       </div>
     {/if}
@@ -386,12 +392,12 @@
     color: var(--ink-3);
     font-size: var(--fs-small);
   }
-  /* «Aktiv und Auswerten» 3a: links under the week card */
-  .wklinks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--sp-4);
-    margin-top: var(--sp-1);
+  /* «Aktiv und Auswerten» 3a: links under the week card (one row of chips on a phone, `LinkRow`, Noah «3a» 01.01.2027) */
+  /* On a phone the three chips share one row only without the chevrons (they would need 385 of 358 px). */
+  @media (max-width: 700px) {
+    :global(.wklinks .btn svg) {
+      display: none;
+    }
   }
   .faden {
     display: flex;

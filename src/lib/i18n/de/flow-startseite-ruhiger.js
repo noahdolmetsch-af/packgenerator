@@ -1,6 +1,6 @@
 // Heute abhaken ruhiger (Noah «1-5a» 29.12.2026, Thread «Flow-Startseite mit impeccable testen»)
 export default {
-  '{name} + {n}': '{name} + {n}',
+  '{name} and {n} more': '{name} und {n} weitere',
   '{n} older activity: {names} ›': '{n} ältere Aktivität: {names} ›',
   '{n} older activities: {names} ›': '{n} ältere Aktivitäten: {names} ›',
   'Plan a ski tour': 'Skitour planen',

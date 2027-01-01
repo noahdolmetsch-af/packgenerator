@@ -18,7 +18,7 @@ test('one number for the week on Aktiv, and the week page leads to Woche', async
   await ready(page);
   const main = page.locator('main');
   // the card is drawn first and filled when the week's rows are read: wait for its sentence, then compare (read once, it was sometimes still the empty card)
-  const WEEK_RE = /^Diese Woche: (\d+ von \d+ geplanten Einheiten(?: \+ \d+ weitere)?|\d+ Einheiten? erledigt) \(Mo bis So\)$/; // «x von y geplanten Einheiten» (Noah «a» 14.12.2026)
+  const WEEK_RE = /^(\d+ von \d+ geplanten Einheiten(?: \+ \d+ weitere)?|\d+ Einheiten? erledigt) \(Mo bis So\)$/; // «x von y geplanten Einheiten» (Noah «a» 14.12.2026)
   const readCard = async () => (await main.locator('[data-week-glance] .wgl').innerText()).trim();
   await expect.poll(readCard).toMatch(WEEK_RE);
   const card = await readCard();
