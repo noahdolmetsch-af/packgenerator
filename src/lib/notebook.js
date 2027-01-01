@@ -105,7 +105,7 @@ export function newKeptNote({ text = '', photo = null, topic = null, checklist =
   const lines = body.split('\n');
   let title = '';
   if ((lines.length > 1 || items.length) && lines[0] && lines[0].length <= 80) {
-    title = lines[0].trim();
+    title = cleanTitle(lines[0]);
     body = lines.slice(1).join('\n').trim();
   } else if (!body && lk) title = lk.title;
   return {
@@ -117,7 +117,30 @@ export function newKeptNote({ text = '', photo = null, topic = null, checklist =
 }
 
 /** The name of a note: its title, else its first line. */
-export const noteTitle = (n) => (n.title || (n.text ?? '').split('\n')[0] || n.link?.title || '').trim();
+/**
+ * A name from a line of text (Impeccable Notizen F7, Noah «alle» 01.01.2027): the list marks in front («- », «-. »)
+ * and the #tags are no part of it; a line that is only a tag keeps the word.
+ */
+export function cleanTitle(line = '') {
+  let x = String(line).trim();
+  x = x.replace(/^(?:[-*•][.\s]*)+/, '').replace(/^[.,;:\s]+/, '');
+  const without = x.replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  return without || x.replace(/^#/, '').trim();
+}
+
+export const noteTitle = (n) => (n.title || cleanTitle((n.text ?? '').split('\n')[0]) || n.link?.title || '').trim();
+
+/**
+ * One quiet line under the name in the list (Noah «alle» 01.01.2027): the next line of text (the first one is the name
+ * while the note has no title of its own), else the first open point of a checklist. Empty when there is nothing more.
+ */
+export function notePreview(n, max = 110) {
+  const lines = String(n.text ?? '').split('\n').map((l) => cleanTitle(l)).filter(Boolean);
+  const rest = n.title ? lines : lines.slice(1);
+  let x = rest[0] ?? '';
+  if (!x) x = (n.checklist ?? []).find((c) => !c.done)?.text?.trim() ?? '';
+  return x.length > max ? `${x.slice(0, max - 1).trimEnd()}…` : x;
+}
 
 /** How far a checklist is: { done, total } (total 0: no checklist). */
 export function progress(n) {
