@@ -80,6 +80,26 @@ export function itemFromCard(card, own, items, now = new Date().toISOString()) {
 /** «Hab ich» / «Will ich» for an existing piece: the ownership changes, nothing else. */
 export const withOwnership = (item, own, now = new Date().toISOString()) => ({ ...item, ownership: own ? 'owned' : 'wishlist', updatedAt: now });
 
+/**
+ * «Was kostet mir das Fehlende?» (Noah «4a» 01.01.2027, Paket 2): the sum of the pieces on the wishlist (state 'wish'), by area and in all.
+ * The price is the one of the card, else the one of the piece in Material. A piece without a price is counted in `open`, not guessed.
+ * → { areas: [{ area, n, chf, open }], n, chf, open }
+ */
+export function wunschSumme(cards, items) {
+  const areas = BEREICHE.map((b) => ({ area: b.key, n: 0, chf: 0, open: 0 }));
+  for (const c of cardsOf(cards)) {
+    const { state, item } = stateOf(c, items);
+    if (state !== 'wish') continue;
+    const row = areas.find((a) => a.area === c.area);
+    const price = Number(c.priceChf ?? item?.priceChf) || 0;
+    row.n += 1;
+    if (price > 0) row.chf += price;
+    else row.open += 1;
+  }
+  const shown = areas.filter((a) => a.n).map((a) => ({ ...a, chf: Math.round(a.chf * 100) / 100 }));
+  return { areas: shown, n: shown.reduce((s, a) => s + a.n, 0), chf: Math.round(shown.reduce((s, a) => s + a.chf, 0) * 100) / 100, open: shown.reduce((s, a) => s + a.open, 0) };
+}
+
 /** A made-up card for the empty page (never stored; «Example» says so). */
 export const exampleCard = () => ({
   id: 'beispiel', area: 'sleep', name: 'Example: light tent for two nights', url: '', g: 850, priceChf: null, note: 'A made-up card. Yours look the same, with the link to the shop.', itemId: null, addedAt: '',

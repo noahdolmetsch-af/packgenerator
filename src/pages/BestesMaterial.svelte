@@ -21,10 +21,10 @@
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { domainOf } from '../lib/rig.js';
   import { BEREICHE, BEREICH } from '../lib/bestes/bereiche.js';
-  import { BESTES_KEY, BEISPIEL_KEY, cardsOf, inArea, newCard, upsertCard, dropCard, moveCard, copyCard, stateOf, exampleCard } from '../lib/bestes/karten.js';
+  import { BESTES_KEY, BEISPIEL_KEY, cardsOf, inArea, newCard, upsertCard, dropCard, moveCard, copyCard, stateOf, exampleCard, wunschSumme } from '../lib/bestes/karten.js';
   import { changeSetting, ownCard, uid } from '../lib/rennsetup/speichern.js';
   import { gearHref } from '../lib/ideen/uebersicht.js';
-  import { t } from '../lib/i18n.svelte.js';
+  import { t, tn, locale } from '../lib/i18n.svelte.js';
 
   const cardsQ = liveQuery(() => db.settings.get(BESTES_KEY));
   const itemsQ = liveQuery(() => db.items.toArray());
@@ -35,6 +35,10 @@
   const showExample = $derived($exQ?.value !== 'weg' && !cards.length);
   const filled = $derived(BEREICHE.filter((b) => inArea(cards, b.key).length));
   const empty = $derived(BEREICHE.filter((b) => !inArea(cards, b.key).length));
+
+  // «What does the missing cost?» (Noah «4a» 01.01.2027): the sum of what is on the wishlist, by area and in all
+  const sum = $derived(wunschSumme(cards, items));
+  const chf = (n) => `CHF ${n.toLocaleString(locale(), { maximumFractionDigits: 2 })}`;
 
   let dialog = $state(null); // { card, area }
   let moving = $state(null); // the card to move
@@ -137,6 +141,12 @@
     {:else}
       <Empty text={t('Write down the best piece for every area: sleeping, cooking, clothes, bags, electronics, hygiene, repair and riding gear. Each with the link to the page you trust.')} action={{ label: t('Add piece'), onclick: () => (dialog = { card: null, area: 'sleep' }) }} />
     {/if}
+    {#if sum.n}
+      <p class="bk-sum" data-bestes-sum>
+        <b>{t('On your wishlist')}:</b> {tn(sum.n, '{n} piece', '{n} pieces')}, {chf(sum.chf)}{#if sum.open}{' '}({tn(sum.open, '{n} without a price', '{n} without a price')}){/if}.
+        {#if sum.areas.length > 1}<span class="bk-sumareas">{sum.areas.map((a) => `${t(BEREICH[a.area].name)} ${chf(a.chf)}`).join(' · ')}</span>{/if}
+      </p>
+    {/if}
     <LinkRow class="bk-next" data-bestes-next>
       <span class="bk-help">{t('As next')}</span>
       <a class="btn btn-link" href="#/rennsetups">{t('Race setups')}</a>
@@ -217,6 +227,16 @@
   .bk-card :global(.actrow.bk-acts > *) {
     flex: none;
     min-width: 0;
+  }
+  .bk-sum {
+    margin: var(--sp-3) 0 0;
+    color: var(--ink-2);
+    overflow-wrap: break-word;
+  }
+  .bk-sumareas {
+    display: block;
+    color: var(--ink-3);
+    font-size: var(--fs-small);
   }
   .bk-own,
   .bk-wish {

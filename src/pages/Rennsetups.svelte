@@ -20,12 +20,19 @@
   import Cols from '../lib/ui/Cols.svelte';
   import RigLinkDialog from '../lib/bikes/RigLinkDialog.svelte';
   import TeilDialog from '../lib/rennsetup/TeilDialog.svelte';
+  import ListeDialog from '../lib/rennsetup/ListeDialog.svelte';
+  import VergleichDialog from '../lib/rennsetup/VergleichDialog.svelte';
   import { askDelete } from '../lib/ui/ask.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
   import { rigLinks, domainOf, newLink } from '../lib/rig.js';
   import { BEREICH } from '../lib/bestes/bereiche.js';
+  import { comparable } from '../lib/rennsetup/vergleich.js';
+  import { racesQuery } from '../lib/race/store.js';
+  import { raceTrips } from '../lib/race/race.js';
+  import { homeTrips } from '../lib/home/heute.js';
+  import { localDay } from '../lib/localday.js';
   import { teileOf, newTeil, withTeil, withoutTeil, moveTeil, copyTeil, byBag, byArea, bagsOf, gramsOf, matchGear, exampleSetup } from '../lib/rennsetup/teile.js';
-  import { saveSetup, removeSetup, changeSetupParts, makeTemplate, wishMissing, changeSetting, uid, RIG_KEY } from '../lib/rennsetup/speichern.js';
+  import { saveSetup, removeSetup, changeSetupParts, addTeile, setRace, makeTemplate, wishMissing, changeSetting, uid, RIG_KEY } from '../lib/rennsetup/speichern.js';
   import { tplOneHref } from '../lib/tpl/view.js';
   import { t, tn } from '../lib/i18n.svelte.js';
 
@@ -34,6 +41,11 @@
   const linksQ = liveQuery(() => db.settings.get(RIG_KEY));
   const itemsQ = liveQuery(() => db.items.toArray());
   const exQ = liveQuery(() => db.settings.get('rennsetupBeispiel'));
+  const tripsQ = liveQuery(() => db.trips.toArray());
+  const racesQ = racesQuery();
+  // your coming races, for «For my race» (Noah «3a» 01.01.2027)
+  const races = $derived(raceTrips(homeTrips($tripsQ ?? []), $racesQ ?? {}, localDay()).coming);
+  const canCompare = $derived(comparable(setups).length >= 2);
   const setups = $derived(rigLinks($linksQ?.value));
   const items = $derived($itemsQ ?? []);
   const loaded = $derived($linksQ !== undefined || $itemsQ !== undefined);
@@ -45,6 +57,8 @@
   let setupDialog = $state(null); // { link } (null link = new)
   let teilDialog = $state(null); // { link, part, bag }
   let bagSheet = $state(null); // { link, part }
+  let listeDialog = $state(null); // { link } «Paste a list»
+  let vergleich = $state(false); // the window «Compare setups»
   let made = $state(null); // { id, title, tpl, n } after «Make a template»
 
   const kg = (g) => (g / 1000).toFixed(1).replace('.', ',');
@@ -74,6 +88,14 @@
   async function saveTeil(link, f) {
     const teil = newTeil(f, { id: f.id ?? uid('teil') });
     const undo = await changeSetupParts(link.id, (l) => withTeil(l, teil));
+    offerDone(t('Saved.'), undo);
+  }
+  async function saveListe(link, rows) {
+    const undo = await addTeile(link.id, rows);
+    offerDone(tn(rows.length, '{n} part added.', '{n} parts added.'), undo);
+  }
+  async function saveRace(s, tripId) {
+    const undo = await setRace(s.id, tripId);
     offerDone(t('Saved.'), undo);
   }
   async function removeT(link, part) {
@@ -156,7 +178,17 @@
         {#if !ex}
           <ActionRow class="rs-acts">
             <Btn kind="normal" icon={Plus} label={t('Add part')} onclick={() => (teilDialog = { link: s, part: null, bag: '' })} data-rs-add-part />
+            <Btn kind="normal" label={t('Paste a list')} onclick={() => (listeDialog = { link: s })} data-rs-liste />
           </ActionRow>
+          {#if races.length || s.tripId}
+            <label class="rs-race">
+              <span class="rs-help">{t('For my race')}</span>
+              <select class="sel" value={s.tripId ?? ''} onchange={(e) => saveRace(s, e.currentTarget.value)} data-rs-race>
+                <option value="">{t('None')}</option>
+                {#each races as r (r.id)}<option value={r.id}>{r.title}</option>{/each}
+              </select>
+            </label>
+          {/if}
           {#if teile.length}
             <p class="rs-have" data-rs-have>{t('You have {have} of {n} parts in Material.', { have: match.have.length, n: teile.length })}{#if match.wish.length}{' '}{tn(match.wish.length, '{n} is on your wishlist.', '{n} are on your wishlist.')}{/if}</p>
             <ActionRow class="rs-acts">
@@ -176,6 +208,7 @@
 <div class="rs-page" data-page="rennsetups">
   <PathHead title={t('Race setups')} sub={headSub}>
     <Btn kind={setups.length ? 'normal' : 'hi'} icon={Plus} label={t('Add setup')} onclick={() => (setupDialog = { link: null })} data-rs-add />
+    {#if canCompare}<Btn kind="normal" label={t('Compare')} onclick={() => (vergleich = true)} data-rs-compare />{/if}
   </PathHead>
   {#if loaded}
     {#if setups.length || showExample}
@@ -200,6 +233,12 @@
 {/if}
 {#if teilDialog}
   <TeilDialog part={teilDialog.part} bag={teilDialog.bag ?? ''} bags={bagsOf(teileOf(teilDialog.link))} onsave={(f) => saveTeil(teilDialog.link, f)} onclose={() => (teilDialog = null)} />
+{/if}
+{#if listeDialog}
+  <ListeDialog items={items} free={120 - teileOf(listeDialog.link).length} onsave={(rows) => saveListe(listeDialog.link, rows)} onclose={() => (listeDialog = null)} />
+{/if}
+{#if vergleich}
+  <VergleichDialog setups={comparable(setups)} onclose={() => (vergleich = false)} />
 {/if}
 {#if bagSheet}
   <RenameSheet kicker={t('Bag|part')} title={t('Move «{name}» to a bag', { name: bagSheet.part.name })} value={bagSheet.part.bag} empty={t('Without a bag')} hint={t('Type a new bag or one from this setup. Empty: no bag.')} max={40} onsave={(name) => moveT(bagSheet.link, bagSheet.part, name)} onclose={() => (bagSheet = null)} />
@@ -319,6 +358,16 @@
   .rs-pt > small {
     flex: none;
     color: var(--ink-3);
+  }
+  .rs-race {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .rs-race select {
+    flex: 1 1 12em;
+    min-width: 0;
   }
   .rs-made {
     margin: 0;
