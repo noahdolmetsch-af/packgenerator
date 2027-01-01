@@ -27,6 +27,7 @@
   import { backClose } from '../ui/backclose.js';
   import { offerDone } from '../ui/rename.svelte.js';
   import PlaceHits from './PlaceHits.svelte';
+  import SportPick from './SportPick.svelte';
   import { isFresh, chooseStart, interestsOfPicks, isSnoozed, laterGet, laterSet } from '../firststart.js';
   import { hadDataGet, hadDataSet, hadDataForget, dataLost } from '../hadData.js';
   import { holdBackupFile } from '../backupHandoff.js';
@@ -41,6 +42,8 @@
   let busy = $state(false);
   // «Wofür kommst du?» (Noah «4a» 07.12.2026): the three lines are picks, all on at first; at least one stays on
   let picks = $state({ tours: true, tick: true, care: true });
+  // «Welche Sportart zuerst?» (Noah «1a» 01.01.2027, Paket 3): optional, none at first
+  let sports = $state([]);
   // the three steps of a new start (the window «Your data is missing» has none)
   let step = $state(1);
   const STEPS = 3;
@@ -132,7 +135,7 @@
     let done = null;
     try {
       await settling(async () => {
-        done = await chooseStart(db, choice, localDay(), interestsOfPicks(picks));
+        done = await chooseStart(db, choice, localDay(), interestsOfPicks(picks), sports);
         if (choice === 'examples') await tidyData(db);
       });
       hadDataSet(localDay());
@@ -242,6 +245,7 @@
           <li><button type="button" class="pick" aria-pressed={picks.care} onclick={() => flip('care')} data-pick="care"><span class="box" aria-hidden="true">{#if picks.care}<Check size={14} />{/if}</span><Wrench size={16} aria-hidden="true" />{t('Look after bike and gear')}</button></li>
         </ul>
       </div>
+      <SportPick bind:picked={sports} />
       <button type="button" class="btn hi big" disabled={busy} onclick={() => (step = 2)} data-step-next="2">{t('Next|start')}</button>
       <div class="fs-foot">
         <button type="button" class="lnk" disabled={busy} onclick={() => dialog?.close()} data-choice="later">{t('Later|start')}</button>

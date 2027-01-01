@@ -52,9 +52,6 @@ export default {
   'No power bank or charger yet. Add them in Gear; the app knows them by the name (Power bank, Charger, Plug).': 'Noch keine Powerbank und kein Ladegerät. Erfasse sie in Material, die App erkennt sie am Namen (Powerbank, Ladegerät, Stecker).',
   'How it counts: battery × hours in use ÷ hours one charge lasts. A night with a socket fills everything up. A power bank gives about {pct} % of what is printed on it.': 'So rechnet die App: Akku × Stunden in Gebrauch ÷ Stunden, die eine Ladung hält. Eine Nacht mit Steckdose füllt alles wieder auf. Eine Powerbank gibt etwa {pct} % von dem, was auf ihr steht.',
   // Packen › «Am Vorabend laden»
-  'Power: no power bank needed.': 'Strom: Keine Powerbank nötig.',
-  'Power: take {names}.': 'Strom: Nimm {names} mit.',
-  'Power: your power banks are not enough.': 'Strom: Deine Powerbanks reichen nicht.',
   'Power budget ›': 'Strom ›',
   // Teil-Fenster
   'Battery (mAh)': 'Akku (mAh)',

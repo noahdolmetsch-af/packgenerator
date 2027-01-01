@@ -17,6 +17,9 @@
   const day = (d) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
   const stampText = (s) =>
     s.kind === 'pass2000' ? t('first 2000 m') : s.kind === 'top' ? t('Highest {year}|gb', { year: s.year }) : s.kind === 'passes' ? t('{n}. pass', { n: s.n }) : s.kind === 'new5' ? t('5 new') : s.kind === 'fog' ? t('Above the fog') : s.kind === 'sunrise' ? t('At sunrise') : t('In winter|gb');
+  // the longest word of a name decides how it is set (Noah «1a» 01.01.2027): up to 10 letters as usual, 11 to 13 a size smaller so the whole word stays on one line
+  // next to the «…», from 14 letters on a size smaller and only then at a syllable («Glauben-bielen-pass») because no size would fit
+  const longest = (name) => Math.max(0, ...String(name ?? '').split(/[\s\-–/]+/).map((w) => [...w].length));
   const href = $derived(card ? `#/flow/gipfelbuch/${encodeURIComponent(card.place.id)}` : '');
   let broken = $state(false);
   // the symbol of the day's weather (visit.wx.code, gipfelwetter.js) as on the Strava page; without one the thermometer
@@ -44,7 +47,7 @@
     </a>
     <div class="txt">
       <div class="nm">
-        <ItemMenu name={card.place.name} {verbs}><a class="name" {href} data-gb-card-link>{card.place.name}</a></ItemMenu>
+        <ItemMenu name={card.place.name} {verbs}><a class="name" class:long={longest(card.place.name) >= 11} class:xl={longest(card.place.name) >= 14} {href} data-gb-card-link>{card.place.name}</a></ItemMenu>
       </div>
       <span class="m">{card.place.ele != null ? `${num(card.place.ele)} m · ` : ''}{t(placeWord(card.place))}</span>
       <small>{card.n > 1 ? t('first on {day}', { day: day(card.first) }) : day(card.first)}</small>
@@ -55,7 +58,7 @@
   <article class="ak slot" data-gb-slot={slot.name}>
     <div class="pic sky-grey" aria-hidden="true">{@render mountain()}<span class="q">?</span></div>
     <div class="txt">
-      <b class="name">{slot.name}</b>
+      <b class="name" class:long={longest(slot.name) >= 11} class:xl={longest(slot.name) >= 14}>{slot.name}</b>
       {#if slot.m}<span class="m num">{num(slot.m)} m</span>{/if}
       {#if onthere}<button type="button" class="btn sm there" onclick={() => onthere(slot)} data-gb-there><Check size={16} aria-hidden="true" />{t('I was there')}</button>{/if}
     </div>
@@ -184,12 +187,18 @@
   }
   .name {
     min-width: 0;
-    /* a long name breaks at a syllable («Klausen-pass»), not after any letter */
-    hyphens: auto;
+    /* a name breaks only at a space or at its own hyphen, never in the middle of a word (Noah «1a» 01.01.2027); break-word is only the last resort for one word wider than the card */
+    hyphens: manual;
     overflow-wrap: break-word;
     color: var(--ink);
     font: 600 var(--fs-body) / 1.25 var(--font-body);
     text-decoration: none;
+  }
+  .name.long {
+    font-size: var(--fs-small);
+  }
+  .name.xl {
+    hyphens: auto;
   }
   a.name:hover {
     text-decoration: underline;
