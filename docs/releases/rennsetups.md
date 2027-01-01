@@ -15,6 +15,7 @@ PR (nach dem Öffnen eintragen) · 01.01.2027 · Auftrag: Noah «1a 2a 3a 4a 5a�
 - Setups sind die «Vorbilder» von Mein Setup mit einem Feld für die Teile (kein zweiter Speicher).
 - Das Fenster «Setup hinzufügen» ist das von Mein Setup; das Teil-Fenster und das Karten-Fenster sind neu.
 - Selbsterklärend: jede Seite beginnt mit ihrem Inhalt; die Hilfe steht in der geschlossenen Zeile «Was du hier tun kannst»; nichts Neues über dem Inhalt.
+- Die beiden Adressen stehen im Handy-Dichte-Wächter (`ADRESSEN`), die Basis-Zahlen folgen beim nächsten `HANDY_DICHTE_UPDATE` (ohne Basis prüft er sie noch nicht).
 - Die App kann Videos nicht ansehen; darum kopiert sie weder Text noch Bild, sie speichert den Link, und die Teile schreibt Noah auf.
 
 ## Entscheide (eigene Datei `docs/decisions/rennsetups-bestes-material.md`)
