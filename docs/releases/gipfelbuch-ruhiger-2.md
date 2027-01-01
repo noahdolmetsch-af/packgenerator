@@ -1,6 +1,6 @@
 # Gipfelbuch: Position setzen, klarere Zahlen
 
-PR (Nummer folgt) · 01.01.2027 · Auftrag: Noah «alles umsetzen» und «1-5a» (Thread «Gipfelbuch mit impeccable testen», Fragen 1 bis 4, alles ★)
+PR 2849 · 01.01.2027 · Auftrag: Noah «alles umsetzen» und «1-5a» (Thread «Gipfelbuch mit impeccable testen», Fragen 1 bis 4, alles ★)
 
 ## Was ist neu
 - Ein Ort ohne Position zeigt auf seiner Seite, wo er liegen kann: der Katalogort gleichen Namens oder der höchste Punkt einer seiner Fahrten («Position übernehmen»), oder er nimmt zwei Zahlen, die du aus einer Karten-App einfügst («46.5312, 8.4123»).
