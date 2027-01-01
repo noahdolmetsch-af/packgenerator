@@ -162,7 +162,7 @@ Am Computer mit Maus (Fenster ab 900 px) gilt der **Mausmodus** (Noah «1-5a» 0
 | Verschleissfotos | `#/bikes?tab=care&view=photos` | Zustand mit Datum und Kilometerstand fotografieren und vorher/nachher vergleichen. |
 | Saisoncheck | `#/bikes?tab=care&view=season` | Velo einwintern oder für den Frühling vorbereiten. |
 | Fahrten-Buch | `#/bikes?tab=care&view=km` | Das Fahrten-Buch «Jeder km zählt» eines Velos auf einer eigenen Seite: jede Fahrt mit Datum, km und Quelle, unklare Fahrten, Einträge von Hand, Rückgängig. Derselbe Block wie in Pflege › Mehr (`src/lib/care/KmBook.svelte`), nur ohne dass man «Mehr» öffnet (`src/lib/care/KmBookPage.svelte`). |
-| Jahresbilanz pro Velo | `#/bikes?tab=care&view=year` | Kilometer, Fahrten, Service, Teilewechsel und Kosten eines Jahres ansehen. |
+| Jahresbilanz pro Velo | `#/bikes?tab=care&view=year` | Kilometer, Fahrten, Service, Teilewechsel und Kosten eines Jahres ansehen. Ein ausser Dienst gestelltes Velo steht in den Jahren, in denen es gefahren ist, mit dem Zusatz «ausser Dienst» dabei und seine km zählen zur Summe «Alle Velos» (Noah «F6 a» 01.01.2027, `docs/decisions/velo-ausser-dienst.md`); «Verschleiss-Fotos» (`#/bikes?tab=care&view=photos`) bietet es nicht an. |
 | Velo verkaufen | `#/bikes?tab=care&view=sell` | Aus den vorhandenen Daten einen Inseratstext und eine Übergabeliste vorbereiten. |
 | Velo transportieren | `#/bikes?tab=care&view=bikepack` | Verpackungscheckliste für Zug oder Flug mit eigenen Punkten und Fotos nutzen. |
 | Velo-FAQ | `#/bikes?tab=care&view=faq` | Fragen zu Pflege, Geräuschen, Pannen und Verschleiss nachschlagen. |

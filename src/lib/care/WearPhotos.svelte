@@ -10,6 +10,7 @@
   import { db } from '../db.js';
   import { t, num, dateOf } from '../i18n.svelte.js';
   import { sortBikes } from '../bikes.js';
+  import { activeBikes } from '../bikeretire.js';
   import { localDay } from '../localday.js';
   import { partName } from '../care.js';
   import { SHOT_PARTS, shotsOf, shotDue, prefsOf, PREFS_KEY } from '../griff.js';
@@ -27,7 +28,7 @@
   const bikesQ = liveQuery(() => db.bikes.toArray());
   const photosQ = liveQuery(() => db.photos.filter((p) => !!p.wear).toArray());
   const prefsQ = liveQuery(() => db.settings.get(PREFS_KEY));
-  const bikes = $derived(sortBikes($bikesQ ?? []));
+  const bikes = $derived(sortBikes(activeBikes($bikesQ ?? []))); // a retired bike has no wear to photograph (Noah «F6 a» 01.01.2027)
   const bike = $derived(bikes.find((b) => b.id === bikeId) ?? bikes[0] ?? null);
   const photos = $derived($photosQ ?? []);
   const every = $derived(prefsOf($prefsQ?.value).shotEveryKm);

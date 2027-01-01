@@ -87,7 +87,11 @@ test('quick start points: one line, one tap per part, answers saved, Undo takes 
 
   // one part is left without a start point: the line is gone (it only shows for two or more); the part shows its start
   await expect(card.locator('[data-start-run-line]')).toHaveCount(0);
+  // since 01.01.2027 (Velopflege ruhiger, «4a») parts that show the same stand in ONE row «n parts, all alike»: open it, then the row is there
+  const pack = card.locator('[data-parts-pack]');
   const padsRow = card.locator('button.prow').filter({ has: page.locator('.nm').getByText('Bremsbeläge hinten', { exact: true }) });
+  await expect(padsRow.or(pack).first()).toBeVisible();
+  if (await pack.count()) await pack.click();
   await expect(padsRow).not.toContainText('ohne Startpunkt');
 
   // after the window is shut, one Undo takes the whole run back (the toast of the app works again once the window is gone)
