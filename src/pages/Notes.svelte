@@ -43,7 +43,7 @@
   import Empty from '../lib/ui/Empty.svelte';
   import { NOTE_TPL_KEY, templatesOf, tplName, tplText, qrToNote, isKeepNote, keepImport } from '../lib/noteformats.js';
   import { zipEntries } from '../lib/zipread.js';
-    import { QrCode, FileInput, Trash2, ClipboardList, SlidersHorizontal, ChevronDown } from '@lucide/svelte';
+    import { QrCode, FileInput, Trash2, ClipboardList, SlidersHorizontal, ChevronDown, Sparkles } from '@lucide/svelte';
   import FormSheet from '../lib/notes/FormSheet.svelte'; // Vorlagen mit Feldern (Noah 27.10.2026 «3b»)
   import FormGallery from '../lib/notes/FormGallery.svelte';
   import { FORMS_KEY, chosenForms, formsOf, formName } from '../lib/notes/forms.js';
@@ -51,6 +51,8 @@
   import '../lib/ich/ich.css';
   import { onMount, tick } from 'svelte';
   import NoteTrash from '../lib/notes/NoteTrash.svelte';
+  import NoteCleanup from '../lib/notes/NoteCleanup.svelte'; // Aufräumhilfe (Noah «alle drei» 01.01.2027)
+  import { cleanupCount } from '../lib/notes/cleanup.js';
   import { TRASH, TRASH_DAYS, purgeTrash, trashNotes, untrash } from '../lib/notes/trash.js';
   import { noteRemind } from '../lib/push/schedule.js';
   import { Bell } from '@lucide/svelte';
@@ -80,7 +82,7 @@
   onMount(() => {
     purgeTrash(db).catch(() => {});
     const timer = setInterval(() => (nowMs = Date.now()), 60_000);
-    const onHash = () => /[?&]trash=1/.test(location.hash) && (trashOpen = true);
+    const onHash = () => (/[?&]trash=1/.test(location.hash) && (trashOpen = true), /[?&]cleanup=1/.test(location.hash) && (cleanOpen = true));
     addEventListener('hashchange', onHash);
     return () => (clearInterval(timer), removeEventListener('hashchange', onHash));
   });
@@ -91,6 +93,9 @@
   const counts = $derived(filterCounts(notes));
   const stats = $derived(noteStats(notes, localDay())); // Paket N #10: the small evaluation
   const inboxN = $derived(notes.filter((n) => n.status === 'open').length);
+  // Aufräumhilfe: the line under «More» shows from three notes without a topic; #/notes?cleanup=1 opens it (a link from the handbook)
+  const cleanN = $derived(cleanupCount(notes));
+  let cleanOpen = $state(typeof location !== 'undefined' && /[?&]cleanup=1/.test(location.hash));
 
   // Paket N N10 templates, N7 QR code, N13 Google Keep (Noah 19.10.2026 «4a», «5b und a»)
   const tplQ = liveQuery(() => db.settings.get(NOTE_TPL_KEY));
@@ -530,6 +535,7 @@
             </label>
             {#if keepMsg}<p class="ich-help" role="status">{keepMsg}</p>{/if}
           </li>
+          {#if cleanN}<li><button type="button" class="ich-row" onclick={() => (cleanOpen = true)} data-notes-cleanup><span class="ich-ib"><Sparkles size={18} aria-hidden="true" /></span><span class="ich-m"><b>{t('Tidy up notes')}</b><small>{tn(cleanN, '{n} note without a topic', '{n} notes without a topic')}</small></span><ChevronRight class="ich-chev" size={20} aria-hidden="true" /></button></li>{/if}
           <li><button type="button" class="ich-row" onclick={() => (trashOpen = true)} data-notes-trash><span class="ich-ib"><Trash2 size={18} aria-hidden="true" /></span><span class="ich-m"><b>{t('Trash')}</b><small>{$trashQ ? tn($trashQ, '{n} note · {days} days, then it goes', '{n} notes · {days} days, then they go', { days: TRASH_DAYS }) : t('Deleted notes wait here {n} days.', { n: TRASH_DAYS })}</small></span><ChevronRight class="ich-chev" size={20} aria-hidden="true" /></button></li>
           {#if counts.all}<li><button type="button" class="ich-row" onclick={exportMd}><span class="ich-ib"><Download size={20} aria-hidden="true" /></span><span class="ich-m"><b>{t('Export as Markdown')}</b><small>{t('The notes are also in the normal backup.')}</small></span><ChevronRight class="ich-chev" size={20} aria-hidden="true" /></button></li>{/if}
         </ul>
@@ -543,6 +549,7 @@
   {#key open}<NoteSheet note={openNote} {bikes} {notes} pinnedCount={counts.pinned} onopen={(id) => (open = id)} onclose={() => (open = null)} onmade={() => ((made = t('Made from the note; the note links to it.')), setTimeout(() => (made = ''), 5000))} />{/key}
 {/if}
 {#if trashOpen}<NoteTrash onclose={() => (trashOpen = false)} />{/if}
+{#if cleanOpen}<NoteCleanup onclose={() => (cleanOpen = false)} />{/if}
 {#if made}<div class="toast" role="status"><Check size={20} aria-hidden="true" /><span>{made}</span></div>{/if}
 
 

@@ -1535,6 +1535,11 @@ const LISTED = {
     steps: ['A deleted note goes to Notes › More › Trash and waits there 30 days.', '«Put back» brings it back with its photos, files and links; each row says what comes with it.', 'In a note «Earlier versions» shows the text from before; «Put this version back» takes it.'],
     example: 'Example: the packing list was shortened by mistake → «Earlier versions» → yesterday evening → put back.',
   },
+  'f.notecleanup': {
+    on: null,
+    steps: ['Open Notes › More › Tidy up notes (the line shows from three notes without a topic).', 'Each note has a suggested topic and says why; change it in the list or choose «Leave as it is».', 'Tap «Apply»; «Undo» in the message puts everything back.'],
+    example: 'Example: 13 old notes without a topic → the bike notes go to «Bike», the packing ideas to «Trip ideas», the rest stays.',
+  },
   'f.noteformats': {
     on: null,
     steps: ['Open a note: Photo, Link, Place and Sketch add to it; «Share» sends it to Keep or a chat.', 'New note: «Start from» a template, or the QR button reads a code.', 'Notes › More › Take over from Google Keep: choose the .zip from Google Takeout.'],
