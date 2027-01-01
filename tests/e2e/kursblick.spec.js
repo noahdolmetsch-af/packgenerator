@@ -1469,6 +1469,11 @@ test('Kursblick Meine Anlagen: Reiter, die alten Adressen zeigen dasselbe, Teile
   await lit(T('Gold'));
   await expect(page.locator('[data-entscheidung] [data-regel]')).toBeAttached();
   await page.goto('./#/kurse/maerkte');
+  // the markets lie behind Start but are no tab: no tab is lit, a tap on «Today» leads back (Noah «a» 01.01.2027)
+  const reiterGruppe = page.getByRole('group', { name: T('View') });
+  await expect(reiterGruppe.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await reiterGruppe.getByRole('button', { name: T('Today|kurs'), exact: true }).click();
+  await expect(page).toHaveURL(/#\/kurse$/);
   await lit(T('Today|kurs'));
   expect(errors).toEqual([]);
 });
