@@ -34,6 +34,9 @@
   import TempBar from '../lib/ui/TempBar.svelte';
   import { tripRange, tripRain, unfitDuplicates } from '../lib/swap.js';
   import ItemDialog from '../lib/gear/ItemDialog.svelte';
+  import { materialStats, usageOf, alongOf } from '../lib/gear/material.js';
+  import { dates } from '../lib/review/fmt.js';
+  import { localDay } from '../lib/localday.js';
   import { wearItems, areaItems, undoBulk } from '../lib/gear/bulk.js';
   import { mergeItems } from '../lib/gear/mergeitems.js';
   import { noRange, everydayGuess, duplicateGroups, oddWeight } from '../lib/wardrobe-tidy.js';
@@ -53,6 +56,9 @@
   const placeQ = liveQuery(async () => (await db.settings.get(HOME_PLACE))?.value ?? null);
   const fcQ = liveQuery(async () => (await db.meta.get(HOME_FORECAST)) ?? null);
   const tripsQ = liveQuery(() => db.trips.toArray());
+  // «Was hattest du an?» (Noah «1-5a» 01.01.2027): a piece says on how many trips it was along («5× dabei», the same count as in Material) and when last
+  const debriefsQ = liveQuery(() => db.debriefs.toArray());
+  const mstats = $derived(materialStats(items, $tripsQ ?? [], $debriefsQ ?? [], localDay()));
 
   const KEY = 'wardrobe.use';
   const read = () => {
@@ -606,7 +612,7 @@
                           {#if i.photo}<img class="thumb" src={i.photo} alt="" />{:else}<span class="zi" aria-hidden="true">{@render zoneIcon(z.key)}</span>{/if}
                           <span class="mid">
                             <span class="nm">{nameOf(i)}{#if i.ownership === 'wishlist' || i.ownership === 'to-buy'}<i class="badge">{t('Wishlist')}</i>{/if}{#if oddWeight(i)}<i class="badge warn" title={t('The weight looks unusual: check it.')}>{t('check?')}</i>{/if}{#if onTripIds.has(i.id)}<i class="badge on">{t('on the trip')}</i>{/if}</span>
-                            <span class="tl">{#if trip}<TempBar item={i} mark={tripR} width={64} />{:else if bar}<span class="tbar"><i style={bar}></i></span>{/if}<span class="tc num">{tshort(i)}</span><span class="w num">{weight(i)}</span></span>
+                            <span class="tl">{#if trip}<TempBar item={i} mark={tripR} width={64} />{:else if bar}<span class="tbar"><i style={bar}></i></span>{/if}<span class="tc num">{tshort(i)}</span><span class="w num">{weight(i)}</span></span>{#if alongOf(usageOf(mstats, i.id))}{@const u = usageOf(mstats, i.id)}<span class="tc num along" data-wardrobe-along={i.id} title={t('Along on {a} of {b} trips in the last 12 months', { a: alongOf(u), b: u.dots.length })}>{t('{n}× along', { n: alongOf(u) })}{#if u.last?.date}{' · '}{t('last on {day}', { day: dates(u.last.date) })}{/if}</span>{/if}
                           </span>
                           <button type="button" class="dots" aria-expanded={open} aria-label={t('Layer, zone or edit: {name}', { name: nameOf(i) })} onclick={() => flip(i.id)}><MoreHorizontal size={20} aria-hidden="true" /></button>
                         </div>
@@ -1776,6 +1782,11 @@
   }
   .tl .w {
     margin-left: auto;
+  }
+  .along {
+    display: block;
+    margin-top: 1px;
+    white-space: normal;
   }
   .w {
     min-width: 3.6em;

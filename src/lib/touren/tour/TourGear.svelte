@@ -12,6 +12,9 @@
   import { t, tn, num, nameOf } from '../../i18n.svelte.js';
   import { loadTemplates } from '../../templates.js';
   import { gearGroups, sourcesOf, packTour, setTripGear, restoreGear, setMark, setItemText, addMissing, dropMissing, putMissingBack, newMaterialItem, MARKS, MARK_NAMES, FOOD } from '../tourgear.js';
+  import { isClothing } from '../../wardrobe.js';
+  import { missedChoices, pieceNamed, wishMissing } from '../kleider.js';
+  import KleiderWahl from './KleiderWahl.svelte';
   import { tourHref } from '../tour.js';
   import { gearWeight, tripBefore } from '../tourextra.js';
   import { openNew, openTrip } from '../../nav.js';
@@ -23,7 +26,9 @@
   let { d, name, wxLine = '' } = $props();
 
   const trip = $derived(d.kind === 't' ? d.trip : null);
-  const groups = $derived(gearGroups(trip?.entries ?? [], d.debrief, d.items ?? [], nameOf));
+  // «Was hattest du an?» (Noah «1-5a» 01.01.2027): the clothes have their own card (TourKleider.svelte), here only the rest of the gear
+  const byId = $derived(Object.fromEntries((d.items ?? []).map((i) => [i.id, i])));
+  const groups = $derived(gearGroups((trip?.entries ?? []).filter((e) => !(byId[e.itemId] && isClothing(byId[e.itemId]))), d.debrief, d.items ?? [], nameOf));
   const flat = (side) => [...side.used, ...side.unused, ...side.broken, ...side.open].sort((a, b) => a.name.localeCompare(b.name));
   const gearList = $derived(flat(groups.gear));
   const foodList = $derived(flat(groups.food));
@@ -102,9 +107,24 @@
   async function addMiss(food) {
     const v = food ? missF : miss;
     if (!v.trim()) return;
-    await addMissing(db, trip, v, { food });
+    // a name that is a piece of your wardrobe is linked to it (then «Packing learns» can offer it next time)
+    const piece = food ? null : pieceNamed(v, d.items ?? []);
+    await addMissing(db, trip, piece ? piece.name : v, { food, itemId: piece?.id ?? null });
     if (food) missF = '';
     else miss = '';
+  }
+  // «What did you miss?» (Noah «4a» 01.01.2027): pieces of the wardrobe that were not along, one tap says «missed»
+  const askChips = $derived(trip ? missedChoices(trip, d.items ?? [], d.debrief?.missing ?? []).slice(0, 5) : []);
+  let choosing = $state(false);
+  const allChoices = $derived(choosing && trip ? missedChoices(trip, d.items ?? [], d.debrief?.missing ?? []) : []);
+  async function missPiece(id) {
+    const item = byId[id];
+    if (!item) return;
+    await addMissing(db, trip, item.name, { food: false, itemId: item.id });
+  }
+  async function wish(m) {
+    const res = await wishMissing(db, trip, m.id);
+    if (res) offerDone(t('«{name}» is on the wishlist.', { name: res.item.name }), res.undo);
   }
   async function dropMiss(m) {
     const gone = await dropMissing(db, trip, m.id);
@@ -137,7 +157,13 @@
   <div class="miss" data-missing={food ? 'food' : 'gear'}>
     <h4 class="h4">{t('What was missing?')}</h4>
     {#if list.length}
-      <ul class="ml-list">{#each list as m (m.id)}<li><span>{m.name}</span><button type="button" class="px" aria-label={t('Remove «{name}»', { name: m.name })} onclick={() => dropMiss(m)}><X size={14} aria-hidden="true" /></button></li>{/each}</ul>
+      <ul class="ml-list">{#each list as m (m.id)}<li data-missing-row={m.id}><span>{m.name}</span>{#if !food && !m.itemId && !m.wishId}<button type="button" class="btn btn-link wsh" onclick={() => wish(m)} data-missing-wish={m.id}>{t('To the wishlist')}</button>{:else if m.wishId}<small class="tp-muted">{t('On the wishlist')}</small>{/if}<button type="button" class="px" aria-label={t('Remove «{name}»', { name: m.name })} onclick={() => dropMiss(m)}><X size={14} aria-hidden="true" /></button></li>{/each}</ul>
+    {/if}
+    {#if !food && askChips.length}
+      <div class="mchips" data-missing-chips role="group" aria-label={t('From your wardrobe, not along')}>
+        {#each askChips as r (r.item.id)}<button type="button" class="mchip" onclick={() => missPiece(r.item.id)} data-missing-piece={r.item.id}>{nameOf(r.item)}</button>{/each}
+        <button type="button" class="mchip more" onclick={() => (choosing = true)} data-missing-more>{t('More …|wardrobe')}</button>
+      </div>
     {/if}
     <form class="madd" onsubmit={(e) => (e.preventDefault(), addMiss(food))}>
       {#if food}
@@ -212,6 +238,10 @@
       </div>
     </div>
   </div>
+{/if}
+
+{#if choosing}
+  <KleiderWahl rows={allChoices} title={t('What did you miss?')} text={t('From your wardrobe, not along. Something you do not have: type it below.')} onpick={missPiece} onclose={() => (choosing = false)} />
 {/if}
 
 {#if picking}
@@ -302,6 +332,31 @@
   .wxl {
     margin: 0 0 10px;
     color: var(--ink-2);
+  }
+  .mchips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin: 8px 0;
+  }
+  .mchip {
+    min-height: var(--tap);
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--fs-small);
+    cursor: pointer;
+  }
+  .mchip.more {
+    color: var(--ink-2);
+  }
+  .wsh {
+    min-height: var(--tap);
+    margin: 0;
+    padding: 0 6px;
   }
   .glist2 {
     margin: 10px 0 0;

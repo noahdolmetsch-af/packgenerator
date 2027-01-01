@@ -12,7 +12,8 @@
   import { liveQuery } from 'dexie';
   import FeelPick from '../../lib/training/plans/FeelPick.svelte';
   import GefuehlMass from '../../lib/antworten/GefuehlMass.svelte'; // «Gefühl gegen Messwert»: your word next to the pulse or power (Noah «2a» 23.12.2026)
-  import { ExternalLink } from '@lucide/svelte';
+  import { ExternalLink, Shirt, ChevronRight } from '@lucide/svelte';
+  import { tourHref } from '../../lib/touren/tour.js';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
@@ -204,6 +205,8 @@
           </div>
         </Sec>
 
+        <!-- «Was hattest du an?» (Noah «1-5a» 01.01.2027): one quiet line at the end, it leads to the card on the page of this ride -->
+        {#if act.kind === 'bike'}<a class="btn ext" href="{tourHref(`a:${act.id}`)}?kleider=1" data-kleider-link><Shirt size={16} aria-hidden="true" />{t('What did you wear?')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
         <a class="btn ext" href="https://www.strava.com/activities/{encodeURIComponent(act.id)}" target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t('Open in Strava')}</a>
         <p class="kd"><KindIcon kind={act.kind} size={14} /> {t(typeKey(act.type))}</p>
       </div>
