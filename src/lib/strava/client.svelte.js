@@ -24,6 +24,7 @@ import { callWithTimeout, FETCH_LIMIT_MS } from '../ui/connstatus.js';
 import { planSync, suggestBike, mergeChanges, recheckFrom, FETCH_MODES, NO_BIKE_MODES, AUTO_EVERY_MS, RECHECK_DAYS } from '../stravasync.js';
 import { WALL_KEY, wallOf, wallRecord } from '../home/tiles.js';
 import { actRecord, KEEP, needDetail, ZONES_KEY, DETAIL_V } from '../training.js';
+import { wholeOf, recutRow } from './kuerzen.js'; // «Kürzen» (Noah 01.01.2027 «4a»): a fetch cuts the fresh numbers again instead of losing the cut
 import { STRAVA_GONE_KEY } from '../touren/tour.js';
 import { localDay } from '../localday.js';
 import { saveRate } from '../maintenance/rate.js';
@@ -371,7 +372,13 @@ export async function keepActivities(db, list) {
   const old = await db.activities.bulkGet(recs.map((r) => r.id));
   // Paket S «Reise-Spur»: a line fetched before (also the finer one of step=line) stays when the list sends none
   // the NP from the watts stream (npS) stays the NP when the list sends Strava's weighted average again
-  await db.activities.bulkPut(recs.map((r, i) => ({ ...r, ...Object.fromEntries(KEEP.filter((k) => old[i] && k in old[i]).map((k) => [k, old[i][k]])), ...(old[i]?.npS > 0 ? { wNorm: old[i].npS, wStrava: r.wNorm ?? old[i].wStrava ?? null } : {}), line: (old[i]?.lineFine && old[i]?.line) || r.line || old[i]?.line || null, ...(old[i]?.lineFine ? { lineFine: true } : {}) })));
+  await db.activities.bulkPut(
+    recs.map((r, i) => {
+      const was = old[i] ? wholeOf(old[i]) : old[i]; // a shortened activity: what Strava recorded, not the cut numbers
+      const row = { ...r, ...Object.fromEntries(KEEP.filter((k) => was && k in was).map((k) => [k, was[k]])), ...(was?.npS > 0 ? { wNorm: was.npS, wStrava: r.wNorm ?? was.wStrava ?? null } : {}), line: (was?.lineFine && was?.line) || r.line || was?.line || null, ...(was?.lineFine ? { lineFine: true } : {}) };
+      return old[i]?.cut ? recutRow(row, old[i].cut) : row;
+    }),
+  );
 }
 
 /** TR5b–TR7f: the further parts of a detail (cadence, 5 km rows, course, heart rate by power, halves, climbs). */
@@ -388,7 +395,12 @@ export async function loadDetail(db, id, { call: c = call, now = new Date() } = 
   const d = await c('detail', { params: { id: String(id) } });
   // Strava's own weighted average stays as wStrava (shown as «Gewichtete Leistung (Strava)»)
   const before = Number(d.np) > 0 ? await db.activities.get(String(id)) : null;
+  const shortened = (before ?? (await db.activities.get(String(id))))?.cut ?? null; // «Kürzen»: the fresh detail is cut again below
   await db.activities.update(String(id), { kcal: d.kcal ?? null, hist: d.hist ?? null, curve: Array.isArray(d.curve) ? d.curve : [], w20: Number.isFinite(d.w20) ? d.w20 : null, pHist: d.pHist ?? null, pCurve: Array.isArray(d.pCurve) ? d.pCurve : null, pauses: d.pauses ?? null, segs: Array.isArray(d.segs) ? d.segs : [], best: Array.isArray(d.best) ? d.best : [], desc: typeof d.desc === 'string' ? d.desc : '', hCurve: Array.isArray(d.hCurve) ? d.hCurve : null, dprof: obj(d.dprof) && Array.isArray(d.dprof.d) ? d.dprof : null, sprof: Array.isArray(d.sprof) ? d.sprof : null, ser: obj(d.ser) && Array.isArray(d.ser.t) ? d.ser : null, p25: obj(d.p25), ...moreOf(d), ...extraOf(d), ...(Number(d.np) > 0 ? { npS: Math.round(d.np), wNorm: Math.round(d.np), wStrava: before?.wStrava ?? (before?.npS ? null : before?.wNorm) ?? null } : {}), cadMax: Number(d.cadMax) > 0 ? Math.round(d.cadMax) : null, photos: photosOf(d), detail: now.toISOString(), dv: Number.isFinite(d.dv) ? Math.min(d.dv, DETAIL_V) : 3 });
+  if (shortened) {
+    const cur = await db.activities.get(String(id));
+    if (cur) await db.activities.put(recutRow({ ...wholeOf(cur), kcal: d.kcal ?? null, hist: d.hist ?? null }, shortened));
+  }
   return d;
 }
 
