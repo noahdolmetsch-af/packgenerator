@@ -1540,6 +1540,11 @@ const LISTED = {
     steps: ['Open Notes › More › Tidy up notes (the line shows from three notes without a topic).', 'Each note has a suggested topic and says why; change it in the list or choose «Leave as it is».', 'Tap «Apply»; «Undo» in the message puts everything back.'],
     example: 'Example: 13 old notes without a topic → the bike notes go to «Bike», the packing ideas to «Trip ideas», the rest stays.',
   },
+  'f.notefind': {
+    on: null,
+    steps: ['Open Notes: above the list stand the topics, what a note holds and «This week» / «This month».', 'Tap several chips: they work together; each number is what is left with that chip.', 'With a filter or a search set, tap «Keep this search», give it a name; it stays as a chip and its ⋯ renames or deletes it.'],
+    example: 'Example: «Bike» + «Photo» + «This month» → the bike notes with a photo from this month, kept as «Bike photos».',
+  },
   'f.noteformats': {
     on: null,
     steps: ['Open a note: Photo, Link, Place and Sketch add to it; «Share» sends it to Keep or a chat.', 'New note: «Start from» a template, or the QR button reads a code.', 'Notes › More › Take over from Google Keep: choose the .zip from Google Takeout.'],

@@ -437,6 +437,7 @@ const LISTED_HOME = {
   'f.noteremind': '#/notes?open=:note',
   'f.notetrash': '#/notes',
   'f.notecleanup': '#/notes',
+  'f.notefind': '#/notes',
   'note': '#/notes', // after the «?open=:note» entries: the robot visits pages in this order, and from #/notes the open note did not show
   'f.noteformats': '#/notes',
   'f.next': '#/me/next',
