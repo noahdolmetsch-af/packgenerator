@@ -82,6 +82,15 @@ export default {
   '{n} starter activities of Active': '{n} Start-Aktivitäten von «Heute abhaken»',
   'Examples removed.': 'Beispiele entfernt.',
   Examples: 'Beispiele',
+  // «Ruhige Karten» (Noah «1-5a» 01.01.2027, 4a)
+  'Save a first backup': 'Speichere ein erstes Backup',
+  'Everything you enter lives only on this device. One backup file takes a moment and keeps it safe.': 'Alles, was du eingibst, liegt nur auf diesem Gerät. Eine Backup-Datei dauert einen Moment und hält es sicher.',
+  'Save a backup': 'Backup speichern',
+  'Remind you the evening before?': 'Soll ich dich am Vorabend erinnern?',
+  'The evening before a tour you get one message: the rain, the chain, what still needs charging.': 'Am Abend vor einer Tour bekommst du eine Meldung: der Regen, die Kette, was noch geladen werden muss.',
+  'Set up the reminder': 'Erinnerung einrichten',
+  'Bring your rides in': 'Hol deine Fahrten herein',
+  'With Strava every ride lands on the right bike by itself, and the chain knows when it wants oil.': 'Mit Strava landet jede Fahrt von selbst beim richtigen Velo, und die Kette weiss, wann sie Öl will.',
   // Was die App kann, Handbuch, So geht's
   'A new app asks once, in one window: with made-up trips, bike and gear, or empty. Me › Data and backup gets, adjusts or removes the examples later.': 'Eine neue App fragt einmal: mit erfundenen Touren, Velo und Ausrüstung oder leer; danach bietet sie den kurzen Rundgang an. Ich › Daten und Backup holt oder entfernt die Beispiele später.',
   'Open the app for the first time.': 'Öffne die App zum ersten Mal.',
