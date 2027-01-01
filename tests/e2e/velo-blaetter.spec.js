@@ -149,7 +149,7 @@ test('the Service plan lists the parts with interval, last work and the next tim
 test('Workshop order from Workshop & receipts: a job taken off and the wishes stay; the text for the shop', async ({ page, context }, info) => {
   const errors = await start(page, context, info);
   await page.goto(`./#/bikes?tab=shop&bike=${TRAIL}`);
-  await page.getByRole('link', { name: 'Werkstatt-Auftrag' }).click();
+  await page.getByRole('link', { name: 'Auftrag als Blatt' }).click();
   const paper = page.locator('article.paper[data-sheet="order"]');
   await expect(paper.getByRole('heading', { name: 'Werkstatt-Auftrag' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Werkstatt & Belege' })).toBeVisible(); // back to where it was opened
