@@ -1,6 +1,6 @@
 # Verlauf für alle Velos
 
-PR folgt · 01.01.2027 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»), Wunsch «alle gemachten Dinge am Velo chronologisch für alle Velos».
+PR 2857 · 01.01.2027 · Auftrag: Noah «1a 2a 3a 4a 5a» (Thread «Velo-Einkaufsseite mit impeccable testen»), Wunsch «alle gemachten Dinge am Velo chronologisch für alle Velos».
 
 ## Was ist neu
 - Im offenen Verlauf eines Velos (Velos › Pflege) steht oben der Umschalter «Dieses Velo | Alle Velos». «Alle Velos» führt die Arbeiten aller Velos in eine Liste, das Neueste zuerst; jede Zeile nennt ihr Velo, das Datum, den Kilometerstand und was gemacht wurde.
