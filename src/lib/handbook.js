@@ -1545,6 +1545,11 @@ const LISTED = {
     steps: ['Open Notes: above the list stand the topics, what a note holds and «This week» / «This month».', 'Tap several chips: they work together; each number is what is left with that chip.', 'With a filter or a search set, tap «Keep this search», give it a name; it stays as a chip and its ⋯ renames or deletes it.'],
     example: 'Example: «Bike» + «Photo» + «This month» → the bike notes with a photo from this month, kept as «Bike photos».',
   },
+  'f.notenext': {
+    on: null,
+    steps: ['Open a note, tap «Keep for next time» and choose the bike or the tour it is for.', 'When you pack a tour of the same kind, or open the care of that bike, the note shows as a card «For next time».', 'Tap «Done for now» when it has served; «Undo» brings it back. The note stays in Notes.'],
+    example: 'Example: «Tyre pressure 0.3 bar lower on the gravel» kept for the tours on the gravel bike: it comes back when you pack the next one.',
+  },
   'f.noteformats': {
     on: null,
     steps: ['Open a note: Photo, Link, Place and Sketch add to it; «Share» sends it to Keep or a chat.', 'New note: «Start from» a template, or the QR button reads a code.', 'Notes › More › Take over from Google Keep: choose the .zip from Google Takeout.'],

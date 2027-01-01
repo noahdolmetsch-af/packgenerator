@@ -12,6 +12,7 @@ export default {
   'f.noteocr': 'Photograph the receipt the same day; thermal paper fades within months. The search then finds «chain» even in a picture.',
   'f.notecleanup': 'Sort a topic only when the suggestion is right; a note you leave alone costs nothing and the search finds it anyway.',
   'f.notefind': 'Keep the searches you repeat: «Bike photos this month» is one tap instead of four.',
+  'f.notenext': 'A note for next time needs one sentence of its own: write what you would do differently, not what happened.',
   'f.notetrash': 'Delete without fear: 30 days is enough time to notice you needed that note after all.',
   'f.noteformats': 'A place in the note helps later more than a long text: «good water tap behind the church» with a pin finds you again.',
   'note': 'Note what broke right when it happens: «left cleat squeaks» is gone from your head by the evening.',
