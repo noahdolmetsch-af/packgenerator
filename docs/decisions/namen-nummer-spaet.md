@@ -1,5 +1,7 @@
 # Nummern in docs/namen.md erst spät vergeben
 
+> Ersetzt am 01.01.2027 durch `docs/decisions/namen-je-pr-datei.md` (eine eigene Datei je PR; die Nummern vergibt das Aufräum-Skript).
+
 06.12.2026 · Quelle: Vorschlag des Bündlers (Thread «Mein Überblick») nach zwei Kollisionen am 06.12.2026 (zwei PRs nahmen dieselbe nächste Nummer), vom Thread «Regeln und Anweisungen auf neuen Stand bringen» als Kleinigkeit entschieden (Block 2: Kleinigkeiten entscheidet der Thread selbst, «Ändern» von Noah stoppt es).
 
 ## Regel
