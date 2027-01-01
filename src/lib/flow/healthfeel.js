@@ -23,7 +23,7 @@ export const exKey = (date, e) => `${date}|${e?.start ?? ''}|${e?.type ?? ''}`;
 /** The answers map of the stored setting value (anything else reads as none). */
 export function mapOf(value) {
   const m = value && typeof value === 'object' && value.map && typeof value.map === 'object' ? value.map : {};
-  return Object.fromEntries(Object.entries(m).filter(([, v]) => v && typeof v === 'object' && (v.w in WORD_FEEL || v.skip === true || v.fix > 0 || cutOk(v.cut) || v.nocut === true || joyWhole(v.joy) || cleanNote(v.n))));
+  return Object.fromEntries(Object.entries(m).filter(([, v]) => v && typeof v === 'object' && (v.w in WORD_FEEL || v.skip === true || v.fix > 0 || cutOk(v.cut) || v.nocut === true || cleanSegs(v.seg) || v.notempo === true || joyWhole(v.joy) || cleanNote(v.n))));
 }
 
 /**
@@ -107,6 +107,87 @@ export function withNoCut(value, key, on = true) {
   return { v: 1, map };
 }
 
+/**
+ * «Tempo» (Noah 01.01.2027 «1c», «Läufe auf dem Laufband», «a und b und c»): the speed a treadmill workout ran at. The watch writes the distance
+ * from its own guess and is often wrong on a treadmill; the person knows the speed on the display. Kept next to the answer and the cut under
+ * { seg: [{ m?: minutes, v: km/h }] }: one section without `m` is the whole counted time («10.9 km/h the whole hour»), several sections each give their
+ * minutes and their speed (intervals, zone 2, over-under). The distance of the workout is then the sum of speed × time (`tempoWorkout`), it replaces
+ * the guess of the watch and «Rückgängig» brings that back. A cut comes first, the sections are clipped to the minutes that count.
+ */
+export const SEG_MAX = 24;
+const kmhOk = (v) => (Number.isFinite(Number(v)) && Number(v) >= 1 && Number(v) <= 40 ? Math.round(Number(v) * 10) / 10 : null);
+/** Sections from whatever was typed or stored: { v } (whole time) or [{ m, v }, …]; null when there is no usable one. */
+export function cleanSegs(list) {
+  if (!Array.isArray(list) || !list.length) return null;
+  const out = [];
+  for (const x of list.slice(0, SEG_MAX)) {
+    const v = kmhOk(x?.v);
+    if (!v) continue;
+    const m = Math.round(Number(x?.m));
+    if (Number.isFinite(m) && m > 0 && m <= CUT_MAX) out.push({ m, v });
+    else if (list.length === 1) out.push({ v });
+  }
+  if (!out.length) return null;
+  return out.length === 1 ? out : out.filter((x) => x.m > 0);
+}
+/** The sections kept for a workout, or null. */
+export const segsOf = (value, date, e) => cleanSegs(mapOf(value)[exKey(date, e)]?.seg);
+/** The new setting value with the sections of a workout (null takes them back). The answers, the cut and the note stay. */
+export function withSegs(value, key, segs) {
+  const map = mapOf(value);
+  const c = cleanSegs(segs);
+  if (!key) return { v: 1, map };
+  if (c) map[key] = { ...(map[key] ?? {}), seg: c };
+  else if (map[key]) {
+    const { seg, ...rest } = map[key]; // eslint-disable-line no-unused-vars
+    if (Object.keys(rest).length) map[key] = rest;
+    else delete map[key];
+  }
+  return { v: 1, map };
+}
+/** «Nein danke» to «Mit welchem Tempo?»: the app does not ask again for this workout. */
+export const noTempoOf = (value, date, e) => mapOf(value)[exKey(date, e)]?.notempo === true;
+export function withNoTempo(value, key, on = true) {
+  const map = mapOf(value);
+  if (!key) return { v: 1, map };
+  if (on) map[key] = { ...(map[key] ?? {}), notempo: true };
+  else if (map[key]) {
+    const { notempo, ...rest } = map[key]; // eslint-disable-line no-unused-vars
+    if (Object.keys(rest).length) map[key] = rest;
+    else delete map[key];
+  }
+  return { v: 1, map };
+}
+/**
+ * The sections clipped to the minutes that count: [{ m, v }] with a whole-time section turned into its minutes; a section that begins after the end goes,
+ * one that reaches over it is shortened. Returns { parts, covered } (covered: the minutes the sections give a speed for).
+ */
+export function clipSegs(segs, min) {
+  const s = cleanSegs(segs);
+  const total = Math.round(Number(min));
+  if (!s || !(total > 0)) return { parts: [], covered: 0 };
+  if (s.length === 1 && !(s[0].m > 0)) return { parts: [{ m: total, v: s[0].v }], covered: total };
+  let left = total;
+  const parts = [];
+  for (const x of s) {
+    const m = Math.min(x.m, left);
+    if (m > 0) parts.push({ m, v: x.v });
+    left -= m;
+    if (left <= 0) break;
+  }
+  return { parts, covered: total - Math.max(0, left) };
+}
+/** The distance of sections in km (two decimals): the sum of speed × time. */
+export const kmOfSegs = (parts) => Math.round(parts.reduce((a, x) => a + (x.v * x.m) / 60, 0) * 100) / 100;
+
+/** One workout with its speed applied: the distance is speed × time (not a guess of the watch), `kmh` the average speed over the minutes that have one. */
+export function tempoWorkout(w, segs) {
+  const { parts, covered } = clipSegs(segs, w?.min);
+  if (!parts.length) return w;
+  const km = kmOfSegs(parts);
+  return { ...w, km, kmh: Math.round((km / (covered / 60)) * 10) / 10, seg: parts, tempo: true, km0: Number.isFinite(Number(w.km)) ? w.km : null };
+}
+
 const clockMin = (hhmm) => {
   const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm ?? ''));
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
@@ -132,15 +213,15 @@ export function cutWorkout(j, cut) {
   return out;
 }
 
-/** The workouts of a day with the cuts of the person applied: a cut belongs to the workout as the app joins its pieces (the key of the first piece). */
+/** The workouts of a day with the cuts and the speeds of the person applied: both belong to the workout as the app joins its pieces (the key of the first piece). */
 export function applyCuts(date, exercises = [], value = null) {
   const map = mapOf(value);
-  const cuts = Object.keys(map).filter((k) => k.startsWith(`${date}|`) && map[k].cut);
-  if (!cuts.length) return exercises;
+  const keys = Object.keys(map).filter((k) => k.startsWith(`${date}|`) && (map[k].cut || map[k].seg));
+  if (!keys.length) return exercises;
   const hit = new Map();
   for (const j of joinPieces(exercises)) {
     const k = exKey(date, j);
-    if (map[k]?.cut) hit.set(k, j);
+    if (map[k]?.cut || map[k]?.seg) hit.set(k, j);
   }
   if (!hit.size) return exercises;
   const inside = (e) =>
@@ -155,8 +236,11 @@ export function applyCuts(date, exercises = [], value = null) {
       return je == null ? s === js : es >= js && es <= je;
     });
   const rest = exercises.filter((e) => !inside(e));
-  const cutOnes = [...hit.entries()].map(([k, j]) => cutWorkout(j, map[k].cut));
-  return [...rest, ...cutOnes];
+  const done = [...hit.entries()].map(([k, j]) => {
+    const cut = map[k].cut ? cutWorkout(j, map[k].cut) : j;
+    return map[k].seg ? tempoWorkout(cut, map[k].seg) : cut;
+  });
+  return [...rest, ...done];
 }
 
 /** A workout as the watch recorded it, before the cut (for the window of its pulse curve and the cache of it). */
@@ -231,7 +315,7 @@ export const healthToAsk = (rows, acts, value, today, shift) => healthAllToAsk(r
 export function withAnswer(value, key, answer) {
   const map = mapOf(value);
   // the minutes given to a too long recording and the answer «And the fun?» stay
-  const keep = { ...(map[key]?.fix > 0 ? { fix: map[key].fix } : {}), ...(cutOk(map[key]?.cut) ? { cut: map[key].cut } : {}), ...(map[key]?.nocut === true ? { nocut: true } : {}), ...(joyWhole(map[key]?.joy) ? { joy: map[key].joy } : {}), ...(cleanNote(map[key]?.n) ? { n: map[key].n } : {}) };
+  const keep = { ...(map[key]?.fix > 0 ? { fix: map[key].fix } : {}), ...(cutOk(map[key]?.cut) ? { cut: map[key].cut } : {}), ...(map[key]?.nocut === true ? { nocut: true } : {}), ...(cleanSegs(map[key]?.seg) ? { seg: cleanSegs(map[key].seg) } : {}), ...(map[key]?.notempo === true ? { notempo: true } : {}), ...(joyWhole(map[key]?.joy) ? { joy: map[key].joy } : {}), ...(cleanNote(map[key]?.n) ? { n: map[key].n } : {}) };
   const fix = Object.keys(keep).length ? keep : null;
   const put = (v) => (v || fix ? (map[key] = { ...(fix ?? {}), ...(v ?? {}) }) : delete map[key]);
   if (answer === 'later') put({ skip: true });
@@ -239,7 +323,7 @@ export function withAnswer(value, key, answer) {
   else put(null);
   const keys = Object.keys(map).sort();
   // the oldest answers go, never a cut or minutes the person gave (they change numbers, an answer only says a word)
-  const old = keys.filter((k) => !map[k].cut && !(map[k].fix > 0));
+  const old = keys.filter((k) => !map[k].cut && !map[k].seg && !(map[k].fix > 0));
   for (const k of old.slice(0, Math.max(0, keys.length - MAX))) delete map[k];
   return { v: 1, map };
 }
