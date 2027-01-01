@@ -15,7 +15,7 @@
   import { FEATURE } from '../features.js';
   import { deviceKind, isPinned, addPin, isViewPinned, addView, removeView } from './quicklinks.js';
   import { readQuick, saveQuick, shareQuick } from './store.js';
-  import { MARK_KEYS, placePin, titleRowPin } from './pinmarks.js';
+  import { MARK_KEYS, placePin, titleRowPin, rowPin } from './pinmarks.js';
   import { findCards } from './findcard.js';
   import { USAGE_KEYS, cleanUsage, recordVisit, usePin, pinsAt } from './usage.js';
   import { localDay } from '../localday.js';
@@ -45,7 +45,7 @@
     return () => sub.unsubscribe();
   });
 
-  const TAP = 'button, a, input, select, textarea, summary, label, [role=button], [role=tab], [role=switch], [tabindex]';
+  const TAP = 'button, a, input, select, textarea, summary, label, [role=button], [role=tab], [role=switch], [tabindex]:not([tabindex="-1"])'; // a title that only takes the focus by script (tabindex -1) is nothing to tap
 
   // step 4 (Noah «6a», «20»): this device remembers the pages it opened and when a pin's page was open
   let counted = null;
@@ -174,7 +174,9 @@
       // the path line above the title («‹ Ort › Seite») keeps its words free too (they are links to tap)
       if (f.card === f.title) for (const w1 of document.querySelectorAll('main nav[data-pfadzeile] a > span, main nav[data-pfadzeile] .here')) (range.selectNodeContents(w1), rects.push(...range.getClientRects()));
       const lines = rects.filter((q) => q.width > 1).map((q) => ({ left: q.left + scrollX, right: q.right + scrollX, top: q.top + scrollY, bottom: q.bottom + scrollY }));
-      let at = placePin(doc(r), doc(tr), w, free, 44 * z, lines); // the 44 px pin is 44 * z screen pixels wide while zoomed
+      // Noah «1a» 01.01.2027: on a phone the star of a page stands ON the title row (right behind the words, else at the right end), never in the line under the title
+      let at = (f.view || found1.head) && matchMedia('(max-width: 640px)').matches ? rowPin(doc(tr), w, 44 * z, lines, (b) => dotFree({ ...b, w: 44 * z, h: 44 * z }), (b) => dotFree({ ...b, w: 44 * z, h: 44 * z }, (26 - 4) * z)) : null;
+      at ??= placePin(doc(r), doc(tr), w, free, 44 * z, lines); // the 44 px pin is 44 * z screen pixels wide while zoomed
       // Test «App aus einem Guss» F11: the star of a page always has its place, at the right end of the title row
       if (!at && (f.view || found1.head)) at = titleRowPin(
           doc(tr),

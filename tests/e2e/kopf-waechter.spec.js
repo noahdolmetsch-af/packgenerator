@@ -54,6 +54,8 @@ export const HOEHE_OFFEN = [
   '#/ride', // Unterwegs: Zustandszeile und die Knöpfe «Tour beenden» und «Notfall» stehen bewusst über dem Tournamen (Tour-Seite, Paket 3 «Bausteine»)
 ];
 export const STERN_OFFEN = [
+  '#/debrief/technik', // Handy: der Titel ist so lang, dass er die ganze Zeile füllt (Text bis 369 von 374 px); der Stern hat dort keinen Platz ohne Buchstaben zu decken und sitzt darüber (Noah «1a» 01.01.2027)
+  '#/trips/compare', // Handy: dasselbe, der Titel füllt die Zeile
   '#/ride', // Unterwegs: dasselbe Tour-Kopf-Bauteil (je nach Zustand der Tour sitzt der Stern schon richtig, darum nur ein Hinweis, wenn er behoben scheint)
 ];
 
@@ -137,6 +139,8 @@ test('Kopf-Waechter: Pfad, Titel, Hoehe und Stern auf jeder Adresse', async ({ p
       if (!m.stern) stern.push(`${hash}: kein Stern`);
       else if (m.titel && (m.stern.y < m.titel.t - 30 || m.stern.y > m.titel.b + 30)) stern.push(`${hash}: Stern nicht in der Titelzeile (Stern ${m.stern.y}, Titel ${m.titel.t} bis ${m.titel.b})`);
       else if (m.titel && m.stern.x < m.titel.l + 24) stern.push(`${hash}: Stern links vom Titel (${m.stern.x})`);
+      // Noah «1a» 01.01.2027 (Impeccable-Test Vorlagen): am Handy steht der Stern auf der Titelzeile, nie in der Zeile darunter (vorher bis 30 px daneben erlaubt)
+      else if (phone && m.titel && (m.stern.y < m.titel.t - 6 || m.stern.y > m.titel.b + 6)) stern.push(`${hash}: Stern am Handy nicht auf der Titelzeile (Stern ${m.stern.y}, Titel ${m.titel.t} bis ${m.titel.b})`);
     }
   }
 
