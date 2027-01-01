@@ -63,6 +63,7 @@ test('the chain checker counts in the forecast; a noise note with a tip, gone, d
   await expect(chain.locator('[data-wear-meas]')).toContainText(T('the forecast follows your measurement'));
   await expect(chain).toHaveAttribute('data-wear-state', 'soon');
 
+  await page.locator('[data-morefold="wear-more"] summary').click(); // the small cards stand behind the line «More for wear»
   const card = page.locator('[data-noises]');
   await card.locator('[data-noise-new]').fill('Knackt beim Antritt');
   await card.locator('[data-noise-add]').click();

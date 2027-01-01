@@ -236,6 +236,12 @@ export function lightLine(place, day, left, now = new Date()) {
   return { set: clock(sun.set), latest: latest > now.getTime() ? clock(latest) : null };
 }
 
+/**
+ * «Vorbei» (Noah «1a» 01.01.2027, `docs/decisions/challenges-einfacher.md`): a challenge that is over stays as ONE line on Heute and Aktiv for this many days,
+ * then only under Challenges › Over. Nobody has to close it; the record stays as it is.
+ */
+export const OVER_LINE_DAYS = 7;
+
 /** «Not now» on the start offer: asked again after OFFER_AGAIN_DAYS. */
 export const offerOpen = (rec, today) => !rec || (!rec.from && (!rec.no || daysBetween(rec.no, today) >= OFFER_AGAIN_DAYS));
 

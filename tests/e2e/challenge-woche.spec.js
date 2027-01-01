@@ -44,9 +44,10 @@ test('Early riser and Zone 2 week count this week from the start times and the p
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await start(page, context, EASY);
+  await page.locator('[data-mehr-wege-toggle]').evaluate((s) => { if (!s.closest('details').open) s.click(); }); // the ideas stand behind «Mehr Wege» (Noah «3a» 01.01.2027)
   const box = page.locator('[data-woche]');
   await expect(box).toBeVisible({ timeout: 30000 });
-  await expect(box.locator('[data-woche-card]')).toHaveCount(0); // nothing starts by itself
+  await expect(page.locator('[data-woche-card]')).toHaveCount(0); // nothing starts by itself
   if (SHOTS) {
     mkdirSync(SHOTS, { recursive: true });
     await box.evaluate((e) => (e.style.cssText += 'outline:3px solid #e8590c;outline-offset:3px'));
@@ -57,12 +58,12 @@ test('Early riser and Zone 2 week count this week from the start times and the p
   }
   await box.locator('[data-woche-idea="early"] input').fill('2');
   await box.locator('[data-woche-start="early"]').click();
-  const early = box.locator('[data-woche-card="early"]');
+  const early = page.locator('[data-woche-card="early"]'); // the running ones stand under «Läuft jetzt»
   await expect(early.locator('[data-woche-now]')).toContainText('2 von 2 Trainings vor 8 Uhr diese Woche', { timeout: 30000 });
   await expect(early).toContainText('Diese Woche ist geschafft.');
   await box.locator('[data-woche-idea="zone2"] input').fill('90');
   await box.locator('[data-woche-start="zone2"]').click();
-  const zone = box.locator('[data-woche-card="zone2"]');
+  const zone = page.locator('[data-woche-card="zone2"]');
   await expect(zone.locator('[data-woche-now]')).toContainText('100 von 90 min in Zone 2 diese Woche', { timeout: 30000 });
   await expect(zone).toContainText('Diese Woche ist geschafft.');
   await expect(zone.locator('[data-woche-weeks]')).toContainText('Geschaffte Wochen: 1 von 1');
@@ -74,18 +75,19 @@ test('Early riser and Zone 2 week count this week from the start times and the p
     await page.screenshot({ path: `${SHOTS}/MZ4-wochen-${info.project.name === 'phone' ? 390 : 1440}.png` });
   }
   await early.getByRole('button', { name: 'Beenden' }).click();
-  await expect(box.locator('[data-woche-card="early"]')).toHaveCount(0);
+  await expect(page.locator('[data-woche-card="early"]')).toHaveCount(0);
   await expect(box.locator('[data-woche-idea="early"]')).toHaveCount(1); // back as an idea
   expect(errors).toEqual([]);
 });
 
 test('Zone 2 week does not count a week with too many hard minutes and says why', async ({ page, context }) => {
   await start(page, context, [...EASY, ...HARD]);
+  await page.locator('[data-mehr-wege-toggle]').evaluate((s) => { if (!s.closest('details').open) s.click(); });
   const box = page.locator('[data-woche]');
   await expect(box).toBeVisible({ timeout: 30000 });
   await box.locator('[data-woche-idea="zone2"] input').fill('90');
   await box.locator('[data-woche-start="zone2"]').click();
-  const zone = box.locator('[data-woche-card="zone2"]');
+  const zone = page.locator('[data-woche-card="zone2"]');
   await expect(zone.locator('[data-woche-blocked]')).toContainText('25 harte Minuten liegen über der Grenze von 20', { timeout: 30000 });
   await expect(zone).not.toContainText('Diese Woche ist geschafft.');
 });

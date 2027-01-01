@@ -31,11 +31,14 @@ test('the ways to start sit in one card: window, sentence and Draussen; Läuft j
   await open(page, context);
   const card = page.locator('[data-satz]');
   await expect(card.locator('[data-ziel-new]')).toBeVisible();
+  // the sentence and Draussen stand behind «More ways» (Noah «3a» 01.01.2027)
+  // (the line is open while the question «Zeit für einen Blick» is due, as it is here; otherwise it is closed)
+  await card.locator('[data-mehr-wege-toggle]').evaluate((s) => { if (!s.closest('details').open) s.click(); });
   await expect(card.locator('[data-satz-input]')).toBeVisible();
   await expect(card.locator('[data-outdoor-offer] [data-outdoor-start]')).toBeVisible();
   await expect(page.locator('[data-challenges-empty]')).toBeVisible();
   // while nothing runs there is no part «Running now» at all (the first line of the card says so); the offer of Draussen stands once
-  await expect(page.locator('#ch-now')).toHaveCount(0);
+  await expect(page.locator('#ch-now')).toBeHidden();
   await expect(page.locator('[data-outdoor-offer]')).toHaveCount(1);
   if (SHOTS) {
     await card.evaluate((el) => (el.style.outline = '3px solid #f08a24')); // the new part, framed for the pictures
@@ -59,6 +62,7 @@ test('the ways to start sit in one card: window, sentence and Draussen; Läuft j
 test('the sentence still works inside the shared card', async ({ page, context }) => {
   await open(page, context);
   const card = page.locator('[data-satz]');
+  await card.locator('[data-mehr-wege-toggle]').evaluate((s) => { if (!s.closest('details').open) s.click(); });
   await card.locator('[data-satz-input]').fill('5 × Gym im Dezember');
   await expect(card.locator('[data-satz-preview]')).toContainText('5 × Gym');
   await expect(card.locator('[data-satz-create]')).toBeVisible();

@@ -283,7 +283,7 @@
       "radius": 1
     },
     "src/lib/care/WearPage.svelte": {
-      "dichte": 5,
+      "dichte": 4,
       "radius": 1
     },
     "src/lib/care/WearPhotos.svelte": {

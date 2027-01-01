@@ -23,6 +23,11 @@ async function open(page, context, extra = {}) {
   return errors;
 }
 const win = (page) => page.getByTestId('first-start');
+const toStart = async (page) => {
+  // Runde 2 (Noah «1-5a» 01.01.2027): the window has three steps; the two starts are on the last one
+  await win(page).locator('[data-step-next="2"]').click();
+  await win(page).locator('[data-step-next="3"]').click();
+};
 const backDone = (page) => page.waitForFunction(() => !history.state?.pgDialog);
 
 test('«Später» ruht drei Tage: der Neustart fragt nicht, am dritten Tag danach wieder', async ({ page, context }) => {
@@ -52,6 +57,7 @@ test('«Wofür kommst du?»: nur «Täglich abhaken» gewählt, leerer Start: «
   await win(page).locator('[data-pick="care"]').click();
   await win(page).locator('[data-pick="tick"]').click();
   await expect(win(page).locator('[data-pick="tick"]')).toHaveAttribute('aria-pressed', 'true');
+  await toStart(page);
   await win(page).locator('[data-choice="empty"]').click();
   await expect(win(page)).toBeHidden();
   await backDone(page);
@@ -67,6 +73,7 @@ test('«Wofür kommst du?»: nur «Täglich abhaken» gewählt, leerer Start: «
 
 test('«Starte hier» steht für Touren und Material unter dem Gruss, Idee und Ziele warten, bis die erste Tour da ist', async ({ page, context }) => {
   const errors = await open(page, context);
+  await toStart(page);
   await win(page).locator('[data-choice="empty"]').click();
   await expect(win(page)).toBeHidden();
   await backDone(page);
@@ -83,6 +90,7 @@ test('«Starte hier» steht für Touren und Material unter dem Gruss, Idee und Z
 
 test('mit Beispielen: die Meldung hat den Knopf «Beispiel-Tour ansehen» und er öffnet die Tour', async ({ page, context }) => {
   const errors = await open(page, context);
+  await toStart(page);
   await win(page).locator('[data-choice="examples"]').click();
   await expect(win(page)).toBeHidden();
   const action = page.locator('[data-toast-action]');
@@ -95,6 +103,7 @@ test('mit Beispielen: die Meldung hat den Knopf «Beispiel-Tour ansehen» und er
 
 test('«Erst ansehen? Mit Beispielen füllen» in «Starte hier» legt die Beispiele später an', async ({ page, context }) => {
   const errors = await open(page, context);
+  await toStart(page);
   await win(page).locator('[data-choice="empty"]').click();
   await expect(win(page)).toBeHidden();
   await backDone(page);
@@ -109,6 +118,7 @@ test('«Erst ansehen? Mit Beispielen füllen» in «Starte hier» legt die Beisp
 
 test('«Weiter zu Schritt 2» öffnet gleich das Material, «Weiter zu Schritt 3» gleich die neue Tour', async ({ page, context }) => {
   const errors = await open(page, context);
+  await toStart(page);
   await win(page).locator('[data-choice="empty"]').click();
   await expect(win(page)).toBeHidden();
   await backDone(page);
