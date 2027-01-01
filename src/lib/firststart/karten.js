@@ -39,7 +39,7 @@ export const isExample = (id) => String(id ?? '').startsWith('ex-');
 
 /**
  * Which card stands now (or null).
- * today: 'YYYY-MM-DD'; firstAt: the time of the first start or null; rest: the setting KARTEN_KEY (or null);
+ * today: 'YYYY-MM-DD'; firstAt: the time of the first start or null (without it no card stands); rest: the setting KARTEN_KEY (or null);
  * trips: the trips; pushOn: the evening-before message is on (or the phone cannot / must not ask: pass true then);
  * stravaOn: Strava is connected; rides: how many rides of your own are in the app; lastBackup: ISO time or null; hasData: something of your own is there.
  */
@@ -48,8 +48,10 @@ export function nextCard({ today, firstAt = null, rest = null, trips = [], pushO
   const age = ageDays(firstAt, today);
   const ok = {
     backup: hasData && !lastBackup && age != null && age >= BACKUP_FROM_DAY,
-    reminder: !pushOn && trips.some((x) => !isExample(x.id) && x.status !== 'cancelled' && x.startDate && x.startDate >= today),
-    strava: !stravaOn && rides > 0,
+    // Reparatur 01.01.2027 (main rot bei «Frage des Moments»): die Karten gelten Menschen, deren ersten Start die App kennt (Eintrag `firstStart`).
+    // Wer ohne diesen Eintrag ankommt (eine App von vorher, ein Backup, ein Test mit Daten) bekommt nie eine ruhige Karte, sie schöbe «Heute abhaken» nach unten.
+    reminder: age != null && !pushOn && trips.some((x) => !isExample(x.id) && x.status !== 'cancelled' && x.startDate && x.startDate >= today),
+    strava: age != null && !stravaOn && rides > 0,
   };
   return ORDER.find((k) => ok[k] && !resting(k)) ?? null;
 }
