@@ -2,6 +2,7 @@
 import { expect } from '@playwright/test';
 import { deflateSync } from 'node:zlib';
 import { ready } from './settle.js';
+import { openAdds } from './notiz-anfuegen.js';
 
 /** A fictional picture: a grey PNG of w × h pixels. */
 export function png(w, h) {
@@ -66,6 +67,7 @@ export async function newNote(page, text) {
   await page.locator('li.ncard', { hasText: text.split('\n')[0].replace('test_data_gtp_ ', '') }).locator('button').first().click();
   const sheet = page.locator('dialog.nsheet');
   await expect(sheet).toBeVisible();
+  await openAdds(sheet); // on a phone the tools to add something are behind one button
   return sheet;
 }
 

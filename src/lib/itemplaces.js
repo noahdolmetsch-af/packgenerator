@@ -10,6 +10,8 @@
  * fails the pull request: give it the menu and add it here, or (rarely, say why) add it to the basis file by hand.
  */
 export const ITEM_PLACES = [
+  // «Meine Werkstatt» (Noah «1a» 01.01.2027): every bike shop of the page Workshop has the menu (change opens its window, delete only for saved details, with the question and Undo)
+  { name: 'My bike shops (Workshop)', file: 'src/lib/werkstatt/Shops.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   // «Immer so?» (UX mutiger, Probe 5): every rule you made with «Ja» has the menu; «Löschen» puts the thing back as it was (with Undo)
   { name: 'Rules «Always like this?» (What the app learned)', file: 'src/lib/immerso/ImmerSoListe.svelte', marker: 'ItemMenu', verbs: ['remove'] },
   // Kursblick Leitsatz (Noah «1a» 19.12.2026): the own reason of a title and every wish fund have the menu (change, delete with Undo)
