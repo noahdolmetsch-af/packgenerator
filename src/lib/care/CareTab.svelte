@@ -4,6 +4,7 @@
   import AreaIntro from '../intro/AreaIntro.svelte'; // «Einstieg» on top (Noah «4a»)
   import { offerCare } from '../remind/ask.svelte.js';
   import HintCard from '../pageinfo/HintCard.svelte';
+  import PasstHier from '../ui/PasstHier.svelte';
   import PageMore from '../pageinfo/PageMore.svelte';
   import TipLine from '../pageinfo/TipLine.svelte';
   import { localDay } from '../localday.js';
@@ -595,6 +596,8 @@ import { ringScore } from './overview.js';
     {/if}
   {/if}
   {#if !openC && bikes.length}<PageMore page="care" name={t('Bike care')} />{/if}
+  <!-- «Menü-Lücken» (Noah «3a» 01.01.2027): the mechanic or guide and the list of values where the need comes up -->
+  <PasstHier place="care" />
 </div>
 
 {#if notice}

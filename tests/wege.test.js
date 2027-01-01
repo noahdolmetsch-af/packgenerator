@@ -11,7 +11,10 @@ describe('trailOf: the place and the tab, as the sidebar lights them', () => {
     expect(keys('#/flow/training')).toEqual(['week', 'week/training']); // the first chip is the tab itself
     expect(keys('#/flow/alle')).toEqual(['week', 'week/training']); // «Aktivitäten» is a view of Training: the tab stays lit (Noah 01.01.2027 «diese seite hat keinen ort im menü»)
     expect(keys('#/flow/training?view=ana')).toEqual(keys('#/flow/alle')); // like the view «Analysen»
-    expect(keys('#/flow/geschafft?e=x')).toEqual(['week', 'week/training']); // the page of one done entry is no stray page either
+    expect(keys('#/flow/geschafft?e=x')).toEqual(['week', 'week/training']);
+    // «Menü-Lücken» (Noah «5b» 01.01.2027): Kursblick and Hören are places of their own
+    expect(keys('#/kurse/titel')).toEqual(['kurse']);
+    expect(keys('#/hoeren')).toEqual(['hoeren']); // the page of one done entry is no stray page either
   });
   it('the insights of «Ich › Daten» start under Auswerten, where the sidebar lights them', () => {
     expect(placeKeyOf('#/me/insights')).toBe('analysis');

@@ -54,9 +54,17 @@ export const PASST_HIER = {
   // Auswerten › Gut tut › Meine ideale Woche (Noah «1-5a» 19.12.2026): the week plan it goes into, and where the patterns are
   idealwoche: ['f.weekplan', 'f.insights', 'f.wohl'],
   // Ich › Was die App weiss: where the lines come from, and what feels good to you
-  weiss: ['f.wohl', 'f.counterdays'],
+  weiss: ['f.wohl', 'f.counterdays', 'f.decides'],
   // Ich › Wi gaht's?: what an answer meant, a talk prepared from your own values (PR 7)
   abfragen: ['f.scalemeaning', 'f.bodytalk'],
+  // «Menü-Lücken» (Noah «1a 2b 3a 4b 5b» 01.01.2027): the tools of a tour had no tab of their own; they stand at the end of Touren › Übersicht
+  tripstools: ['f.tripcompare', 'f.weg', 'f.quiz', 'f.stopsnear'],
+  // Velos › Pflege (end of the page): the mechanic or guide you ask, and the list of values for the insurance
+  care: ['f.pros', 'f.wertliste'],
+  // Velos › Material (in the fold «Tools»): the list of values, the import of a gear list, the power budget
+  material: ['f.wertliste', 'f.gearimport', 'f.power'],
+  // Touren › Fahrten (end of the page): what your rides taught you about technique and what made them good
+  fahrten: ['f.technik', 'f.joy'],
   // Aktiv › Meine Sportarten: the tennis page, a ride with two roles, rewards without buying (PR 7)
   sports: ['f.tennistop', 'f.tworoles', 'f.freerewards', 'f.ziele'],
 };
@@ -65,7 +73,7 @@ export const PASST_HIER = {
  * «Werkzeuge hier»: the places whose row holds only tools of the Toolbox. The row is headed «Tools here» instead of «Fits here»
  * (docs/decisions/werkzeuge-im-zusammenhang.md). The Toolbox stays the one home (Touren › Werkzeugkasten); this is a second way in.
  */
-export const TOOL_PLACES = new Set(['rig', 'tourtools', 'materialtools', 'inbox']);
+export const TOOL_PLACES = new Set(['rig', 'tourtools', 'materialtools', 'inbox', 'tripstools']);
 
 /** The tools of a trip page: costs for every trip, time zones, phrases and currency for a trip outside Switzerland (country other than CH). */
 export function toolsOfTrip(trip) {
