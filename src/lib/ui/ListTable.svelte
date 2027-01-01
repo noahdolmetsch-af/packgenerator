@@ -128,7 +128,7 @@
 
   {#if phone.matches}
     <ul class="lt-rows">
-      <li class="lall"><label><input type="checkbox" checked={allOn} onchange={flipAll} /> {t('Select all')}</label></li>
+      {#if shown.length}<li class="lall"><label><input type="checkbox" checked={allOn} onchange={flipAll} /> {t('Select all')}</label></li>{/if}
       {#each shown as r (idOf(r))}
         <li class="lt-row" class:on={picked.has(idOf(r))}>
           <label class="lt-cb"><input type="checkbox" checked={picked.has(idOf(r))} onchange={() => flip(idOf(r))} aria-label={nameOf(r)} /></label>
@@ -356,6 +356,10 @@
   .op {
     width: 1%;
     white-space: nowrap;
+    /* Impeccable Notizen F8: «Open» stays in view when the table scrolls sideways (note docked beside the list) */
+    position: sticky;
+    right: 0;
+    background: var(--paper);
   }
   .lt-sr {
     position: absolute;
