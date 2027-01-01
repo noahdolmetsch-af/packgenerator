@@ -10,6 +10,7 @@ export default {
   'f.spielerplus': 'Name each team after the team, not the sport: with two teams the week then shows at a glance which training is which.',
   'f.agenda': 'Put the train back home in the calendar as soon as you book it. A forgotten return is the most expensive bikepacking ticket.',
   'f.noteocr': 'Photograph the receipt the same day; thermal paper fades within months. The search then finds «chain» even in a picture.',
+  'f.notenext': 'A note for next time needs one sentence of its own: write what you would do differently, not what happened.',
   'f.notetrash': 'Delete without fear: 30 days is enough time to notice you needed that note after all.',
   'f.noteformats': 'A place in the note helps later more than a long text: «good water tap behind the church» with a pin finds you again.',
   'note': 'Note what broke right when it happens: «left cleat squeaks» is gone from your head by the evening.',

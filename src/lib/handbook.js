@@ -1535,6 +1535,11 @@ const LISTED = {
     steps: ['A deleted note goes to Notes › More › Trash and waits there 30 days.', '«Put back» brings it back with its photos, files and links; each row says what comes with it.', 'In a note «Earlier versions» shows the text from before; «Put this version back» takes it.'],
     example: 'Example: the packing list was shortened by mistake → «Earlier versions» → yesterday evening → put back.',
   },
+  'f.notenext': {
+    on: null,
+    steps: ['Open a note, tap «Keep for next time» and choose the bike or the tour it is for.', 'When you pack a tour of the same kind, or open the care of that bike, the note shows as a card «For next time».', 'Tap «Done for now» when it has served; «Undo» brings it back. The note stays in Notes.'],
+    example: 'Example: «Tyre pressure 0.3 bar lower on the gravel» kept for the tours on the gravel bike: it comes back when you pack the next one.',
+  },
   'f.noteformats': {
     on: null,
     steps: ['Open a note: Photo, Link, Place and Sketch add to it; «Share» sends it to Keep or a chat.', 'New note: «Start from» a template, or the QR button reads a code.', 'Notes › More › Take over from Google Keep: choose the .zip from Google Takeout.'],

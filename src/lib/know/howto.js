@@ -133,6 +133,7 @@ const LISTED = {
   'f.doubleinbox': ['Inbox › Matters.', '«Merge» puts a pair into one matter.', '«Not the same» hides the pair for good.'],
   'f.mailcase': ['Inbox › Matters › Mail as a matter.', 'Take the suggestion or start a «New matter».', 'Rename or delete a matter below.'],
   'f.memorycard': ['Open a note › Make a memory card.', 'Choose the picture, record a sound (1 min).', 'All cards: Notes › Notes in context.'],
+  'f.notenext': ['Open a note, tap «Keep for next time», choose the bike or the tour.', 'It shows when you pack a similar tour and in the care of the bike; «Done for now» takes it off.'],
   'f.notetrash': ['Open Notes › More › Trash.', 'Each row says what comes back with it; tap «Put back».', 'In a note «Earlier versions» brings back an older text.'],
   'f.noteformats': ['In a note tap Photo, Link, Place or Sketch.', 'Start a new note from a template, or scan a QR code.', 'Share sends it to Keep, a chat or a mail.'],
   'f.next': ['Open Me › Project shelf.', 'Read «For you now» and «The way».', 'Open «Ideas» under «Look up» and tap a goal.'],

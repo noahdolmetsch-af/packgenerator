@@ -173,6 +173,7 @@ const buildFilters = () => [
   { key: 'file', name: 'File|attach', has: true, test: (n) => (n.atts ?? []).length > 0 || (n.files ?? []).some((f) => f?.data) }, // Paket NE 1148
   { key: 'place', name: 'Place|location', has: true, test: (n) => !!n.place }, // Paket N N2
   { key: 'linked', name: 'With trip or bike', has: true, test: (n) => !!n.bikeId || (n.links ?? []).length > 0 },
+  { key: 'next', name: 'For next time', has: true, test: (n) => n.next === true && !n.nextDone }, // Idee A (Noah «alle drei» 01.01.2027)
 ];
 FILTERS.push(...buildFilters());
 
