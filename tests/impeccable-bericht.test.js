@@ -98,11 +98,11 @@ describe('Impeccable-Detektor (Noah «ja einbauen» 01.01.2027): report and set-
     const t = detektorBericht([
       teil('phone', [
         { hash: '#/', findings: [f('cream-palette'), f('low-contrast', 'p.sub')] },
-        { hash: '#/touren', findings: [f('cream-palette'), f('low-contrast', 'p.sub')] },
+        { hash: '#/touren', findings: [f('low-contrast', 'p.sub')] },
         { hash: '#/x', error: 'lädt nicht', findings: [] },
       ]),
     ]);
-    expect(t).toContain('2 Adressen geprüft, 4 Funde, 1 nicht geladen');
+    expect(t).toContain('2 Adressen geprüft, 3 Funde, 1 nicht geladen');
     expect(t).toContain('2 Regeln schlagen an, davon 1 messbar und 1 Stil');
     expect(t.indexOf('`low-contrast`')).toBeLessThan(t.indexOf('`cream-palette`'));
     expect(t).toContain('| messbar | `low-contrast` | Text hebt sich zu schwach vom Hintergrund ab | 2 |');
