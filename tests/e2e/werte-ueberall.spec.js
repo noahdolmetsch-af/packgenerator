@@ -54,21 +54,18 @@ test('metres climbed on Today, Aktiv, the year goals and per part; Strava card u
   await start(page, context, info);
   const hm = /\d[\d'’ .]*\sHm/;
 
-  // SV1: the card «Strava verbinden»; «Später» hides it for good. «Heute neu» A 5b (0.165.0, changed on purpose): on
-  // top of Ich, no longer on Today
+  // SV1: «Connect Strava» — «Heute neu» A 5b (0.165.0): the card stood on top of Ich; Impeccable Ich 01.01.2027 (F3, Noah «3a», changed on purpose):
+  // no card any more, the row «Connections» on Ich says that Strava is not connected, and the page Connections leads to Strava
   await page.goto('./');
   await expect(page.locator('[data-section="week"]')).toBeVisible();
   await expect(page.locator('[data-section="strava-connect"]')).toHaveCount(0);
   await page.goto('./#/me');
-  const card = page.locator('[data-section="strava-connect"]');
-  await expect(card).toBeVisible();
-  await expect(card.getByRole('link', { name: T('Connect') })).toHaveAttribute('href', '#/bikes?tab=care&view=strava');
-  await shot(page, info, 'SV1-strava-karte');
-  await card.getByRole('button', { name: T('Later') }).click();
-  await expect(card).toHaveCount(0);
-  await page.reload();
   await expect(page.locator('.ich-cols')).toBeVisible();
   await expect(page.locator('[data-section="strava-connect"]')).toHaveCount(0);
+  await expect(page.locator('a[data-row="connections"]')).toContainText(T('Strava not connected yet · Fitbit, Google, lake'));
+  await page.locator('a[data-row="connections"]').click();
+  await expect(page.locator('a[href="#/bikes?tab=care&view=strava"]').first()).toBeVisible();
+  await shot(page, info, 'SV1-strava-verbindungen');
 
   // WU1: «This week» with km, metres climbed and heart rate in one line; «Bike this month» with metres
   // («Heute neu» A: the month left Today, its metres are checked on Aktiv below)
