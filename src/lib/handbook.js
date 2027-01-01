@@ -1535,6 +1535,11 @@ const LISTED = {
     steps: ['A deleted note goes to Notes › More › Trash and waits there 30 days.', '«Put back» brings it back with its photos, files and links; each row says what comes with it.', 'In a note «Earlier versions» shows the text from before; «Put this version back» takes it.'],
     example: 'Example: the packing list was shortened by mistake → «Earlier versions» → yesterday evening → put back.',
   },
+  'f.notefind': {
+    on: null,
+    steps: ['Open Notes: above the list stand the topics, what a note holds and «This week» / «This month».', 'Tap several chips: they work together; each number is what is left with that chip.', 'With a filter or a search set, tap «Keep this search», give it a name; it stays as a chip and its ⋯ renames or deletes it.'],
+    example: 'Example: «Bike» + «Photo» + «This month» → the bike notes with a photo from this month, kept as «Bike photos».',
+  },
   'f.noteformats': {
     on: null,
     steps: ['Open a note: Photo, Link, Place and Sketch add to it; «Share» sends it to Keep or a chat.', 'New note: «Start from» a template, or the QR button reads a code.', 'Notes › More › Take over from Google Keep: choose the .zip from Google Takeout.'],

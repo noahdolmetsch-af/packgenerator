@@ -27,7 +27,7 @@
   import { savedView, saveView } from '../lib/listtable.js';
   import { TOPICS } from '../lib/notebook.js';
   import { phone, cols } from '../lib/media.svelte.js';
-  import { guessTopic, noteTopic, topicText, FILTERS, noteList, filterCounts, newKeptNote, noteTitle, notePreview, progress, notesMarkdown, linkFrom, tagsOf, MAX_PINNED, noteStats, continueList, topicLabel, checklistFrom } from '../lib/notebook.js';
+  import { guessTopic, noteTopic, topicText, FILTERS, SINCE, NOTE_SEARCH_KEY, noteList, contextCounts, filterCounts, newKeptNote, noteTitle, notePreview, progress, notesMarkdown, linkFrom, tagsOf, MAX_PINNED, noteStats, continueList, topicLabel, checklistFrom } from '../lib/notebook.js';
   import { sortBikes } from '../lib/bikes.js';
   import { shrinkImage } from '../lib/photo.js';
   import { localDay } from '../lib/localday.js';
@@ -51,6 +51,9 @@
   import '../lib/ich/ich.css';
   import { onMount, tick } from 'svelte';
   import NoteTrash from '../lib/notes/NoteTrash.svelte';
+  // Schneller wiederfinden (Noah «alle drei» 01.01.2027): holds and a time chip together, and searches kept under a name
+  import Suchen from '../lib/vorschlaege/Suchen.svelte';
+  import { searchesOf, activeSearch } from '../lib/vorschlaege/suchen.js';
   import { TRASH, TRASH_DAYS, purgeTrash, trashNotes, untrash } from '../lib/notes/trash.js';
   import { noteRemind } from '../lib/push/schedule.js';
   import { Bell } from '@lucide/svelte';
@@ -180,10 +183,35 @@
   }
   let filter = $state('all');
   let query = $state('');
-  const list = $derived(noteList(notes, { filter, query }));
+  let holds = $state([]); // what a note must hold, all at once: check, link, photo, file, place, linked
+  let since = $state(''); // the time chip: 'week' | 'month' | ''
+  const today = $derived(localDay());
+  const list = $derived(noteList(notes, { filter, query, holds, since, today }));
+  const narrowed = $derived(filter !== 'all' || !!query || holds.length > 0 || !!since);
+  // the number on a chip is what the list shows with that chip added (contextCounts)
+  const ctx = $derived(contextCounts(notes, { filter, holds, since, today }));
   // Impeccable Runde 2: only chips that find something (and the chosen one, so it can be switched back)
-  const shows = (f) => f.key === 'all' || f.key === filter || counts[f.key] > 0;
-  const pinned = $derived(filter === 'all' && !query ? list.filter((n) => n.pinned) : []);
+  const shows = (f) => f.key === 'all' || f.key === filter || holds.includes(f.key) || ctx[f.key] > 0;
+  const showsSince = (x) => since === x.key || ctx[`since:${x.key}`] > 0;
+  const toggleHold = (k) => (holds = holds.includes(k) ? holds.filter((x) => x !== k) : [...holds, k]);
+  const pickFilter = (f) => (f.has ? toggleHold(f.key) : (filter = f.key));
+  const isOn = (f) => (f.has ? holds.includes(f.key) : filter === f.key);
+  const pickSince = (x) => (since = since === x.key ? '' : x.key);
+  // searches kept under a name (the same part as the tour suggestions): topic, holds, time chip and the search text
+  const suchenQ = liveQuery(async () => (await db.settings.get(NOTE_SEARCH_KEY))?.value ?? null);
+  const putSuchen = (value) => db.settings.put({ key: NOTE_SEARCH_KEY, value });
+  const fltNow = () => ({ filter, holds: [...holds], since, query });
+  const normFlt = (f) => ({ filter: f?.filter ?? 'all', holds: [...(f?.holds ?? [])].sort(), since: f?.since ?? '', query: String(f?.query ?? '').trim() });
+  const activeId = $derived(activeSearch($suchenQ, fltNow(), 'default', normFlt));
+  function applySearch(s) {
+    const f = s.flt ?? {};
+    filter = FILTERS.some((x) => x.key === f.filter && !x.has) ? f.filter : 'all';
+    holds = (f.holds ?? []).filter((k) => FILTERS.some((x) => x.key === k && x.has));
+    since = SINCE.some((x) => x.key === f.since) ? f.since : '';
+    query = String(f.query ?? '');
+  }
+  const showSaved = $derived(narrowed || searchesOf($suchenQ).length > 0);
+  const pinned = $derived(!narrowed ? list.filter((n) => n.pinned) : []);
   const due = $derived(
     notes
       .filter((n) => {
@@ -214,7 +242,7 @@
   };
   const trashAct = (n) => ({ key: 'trash', label: t('Delete'), icon: Trash2, tone: 'bad', run: () => swipeTrash(n) });
   const afterShort = (k) => t(AFTER.find((a) => a.key === k)?.short ?? '');
-  const rest = $derived(filter === 'all' && !query ? list.filter((n) => !n.pinned) : list);
+  const rest = $derived(!narrowed ? list.filter((n) => !n.pinned) : list);
 
   // Capture.
   let text = $state('');
@@ -374,11 +402,20 @@
   <!-- Impeccable Notizen (Noah «alle» 01.01.2027): on a phone the topics are one row of chips right above the list, not a section under it -->
   {#snippet topicStrip()}
     <div class="tstrip" role="group" aria-label={t('Filter')} data-topic-strip>
-      {#each FILTERS.filter((f) => (f.has ? true : !f.none || counts[f.key]) && shows(f)) as f (f.key)}
-        <button type="button" class="fchip" aria-pressed={filter === f.key} onclick={() => (filter = f.key)}>{#if f.topic}<i class="dot t-{f.topic}" aria-hidden="true"></i>{/if}{f.raw ? f.name : t(f.name)} · <span class="num">{counts[f.key]}</span></button>
+      {#each FILTERS.filter((f) => (f.has ? true : !f.none || ctx[f.key]) && shows(f)) as f (f.key)}
+        <button type="button" class="fchip" aria-pressed={isOn(f)} onclick={() => pickFilter(f)}>{#if f.topic}<i class="dot t-{f.topic}" aria-hidden="true"></i>{/if}{f.raw ? f.name : t(f.name)} · <span class="num">{ctx[f.key]}</span></button>
+      {/each}
+      {#each SINCE.filter(showsSince) as x (x.key)}
+        <button type="button" class="fchip" aria-pressed={since === x.key} onclick={() => pickSince(x)} data-since={x.key}>{t(x.name)} · <span class="num">{ctx[`since:${x.key}`]}</span></button>
       {/each}
       <a class="fchip edit" href="#/me/lists?noteTopics"><Pencil size={14} aria-hidden="true" />{t('Edit topics')}</a>
     </div>
+  {/snippet}
+
+  {#snippet savedSearches()}
+    {#if showSaved}
+      <div class="saved" data-note-searches><Suchen value={$suchenQ} current={() => ({ flt: $state.snapshot(fltNow()), sort: 'default' })} active={activeId} onapply={applySearch} onput={putSuchen} hint={t('The topic, the filters, the time and the search text that are set now.')} /></div>
+    {/if}
   {/snippet}
 
   {#snippet searchBox()}
@@ -423,7 +460,7 @@
           <p class="tblrow"><button type="button" class="btn btn-link" onclick={() => (trashOpen = true)} data-notes-trash-empty><Trash2 size={16} aria-hidden="true" />{$trashQ ? tn($trashQ, '{n} note in the trash', '{n} notes in the trash') : t('Trash · empty')}</button></p>
         </div>
       {/if}
-      {#if counts.all && !cols.matches}{@render searchBox()}{@render topicStrip()}{/if}
+      {#if counts.all && !cols.matches}{@render searchBox()}{@render topicStrip()}{@render savedSearches()}{/if}
       <!-- Paket H «3a und b»: the notes as an editable table; tick several to change the topic or delete them -->
       {#if counts.all}<p class="tblrow"><button type="button" class="btn btn-link" aria-pressed={tableOn} onclick={() => setTable(!tableOn)} data-note-table>{tableOn ? t('Done') : phone.matches ? t('Change several') : t('Edit as a table')}</button></p>{/if}
       {#if tableOn && counts.all}
@@ -464,7 +501,7 @@
       {/if}
       {#if rest.length}
         <section class="ich-sec" aria-labelledby="all-h">
-          <div class="ich-h"><div><h2 id="all-h">{filter === 'all' && !query ? t('All, newest first') : t('{n} found', { n: rest.length })}</h2></div></div>
+          <div class="ich-h"><div><h2 id="all-h">{!narrowed ? t('All, newest first') : t('{n} found', { n: rest.length })}</h2></div></div>
           <ul class="card ich-list">{#each rest as n (n.id)}{@render row(n)}{/each}</ul>
         </section>
       {:else if counts.all && !pinned.length && !todoHits.length}
@@ -491,13 +528,18 @@
       <section class="ich-sec" aria-labelledby="topics-h">
         <div class="ich-h"><div><h2 id="topics-h">{t('Topics')}</h2><p class="ich-hs">{t('The topic follows the text')}</p></div><a class="ich-edit" href="#/me/lists?noteTopics"><Pencil size={14} aria-hidden="true" />{t('Edit topics')}</a></div>
         <div class="card ich-body fl" role="group" aria-label={t('Filter')}>
-          {#each FILTERS.filter((f) => !f.has && (!f.none || counts[f.key]) && shows(f)) as f (f.key)}
-            <button type="button" class="fchip" aria-pressed={filter === f.key} onclick={() => (filter = f.key)}>{#if f.topic}<i class="dot t-{f.topic}" aria-hidden="true"></i>{/if}{f.raw ? f.name : t(f.name)} · <span class="num">{counts[f.key]}</span></button>
+          {#each FILTERS.filter((f) => !f.has && (!f.none || ctx[f.key]) && shows(f)) as f (f.key)}
+            <button type="button" class="fchip" aria-pressed={isOn(f)} onclick={() => pickFilter(f)}>{#if f.topic}<i class="dot t-{f.topic}" aria-hidden="true"></i>{/if}{f.raw ? f.name : t(f.name)} · <span class="num">{ctx[f.key]}</span></button>
           {/each}
           {#if FILTERS.some((f) => f.has && shows(f))}<p class="fh">{t('Holds')}</p>{/if}
           {#each FILTERS.filter((f) => f.has && shows(f)) as f (f.key)}
-            <button type="button" class="fchip" aria-pressed={filter === f.key} onclick={() => (filter = f.key)}>{t(f.name)} · <span class="num">{counts[f.key]}</span></button>
+            <button type="button" class="fchip" aria-pressed={isOn(f)} onclick={() => pickFilter(f)}>{t(f.name)} · <span class="num">{ctx[f.key]}</span></button>
           {/each}
+          {#if SINCE.some(showsSince)}<p class="fh">{t('When')}</p>{/if}
+          {#each SINCE.filter(showsSince) as x (x.key)}
+            <button type="button" class="fchip" aria-pressed={since === x.key} onclick={() => pickSince(x)} data-since={x.key}>{t(x.name)} · <span class="num">{ctx[`since:${x.key}`]}</span></button>
+          {/each}
+          {@render savedSearches()}
         </div>
       </section>
       {/if}
@@ -717,6 +759,10 @@
     text-decoration: none;
   }
   /* Noah «alle» 01.01.2027: the topics on a phone, one row above the list, swipe sideways */
+  .saved {
+    flex: 1 1 100%;
+    margin: 6px 0 2px;
+  }
   .tstrip {
     display: flex;
     flex-wrap: nowrap;
