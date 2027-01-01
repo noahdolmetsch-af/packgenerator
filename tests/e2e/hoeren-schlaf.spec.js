@@ -110,6 +110,9 @@ test.describe('Hoeren eingeschlafen und Lesezeichen', () => {
     await expect(mark).toHaveCount(1);
     await expect(mark).toContainText('Kapitel 1 · 2:0');
     await info.locator('.vd-x').click();
+    // the closed window gives its history entry back one task later (history.back()): a goto before that is undone by it
+    await expect(info).toBeHidden();
+    await expect.poll(() => page.evaluate(() => !history.state?.pgDialog)).toBe(true);
     // Favourites: all bookmarks; a tap plays from there
     await page.goto('./#/hoeren?tab=favoriten');
     const fav = page.locator('[data-favs-group="bookmarks"] [data-favs-bookmark]');
