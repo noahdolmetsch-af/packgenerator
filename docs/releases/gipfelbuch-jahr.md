@@ -1,6 +1,6 @@
 # Gipfelbuch im Jahresrückblick: der Baustein
 
-PR (Nummer folgt) · 01.01.2027 · Auftrag: Noah «alles umsetzen» und «1-5a» (Thread «Gipfelbuch mit impeccable testen», Idee c)
+PR 2861 · 01.01.2027 · Auftrag: Noah «alles umsetzen» und «1-5a» (Thread «Gipfelbuch mit impeccable testen», Idee c)
 
 ## Was ist neu
 - Ein Baustein «Gipfelbuch 2026» für den Jahresrückblick «Mein Jahr»: Besuche und Orte, neue Orte, höchster Punkt, Höhenmeter, wärmster und kältester Tag, Lieblingsmonat. Er ist noch auf keiner Seite zu sehen: «Mein Jahr 2026» baut ihn ein, sobald die Seite online ist.
