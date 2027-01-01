@@ -26,6 +26,7 @@
   import { tidyData } from '../tidy.js';
   import { backClose } from '../ui/backclose.js';
   import { offerDone } from '../ui/rename.svelte.js';
+  import PlaceHits from './PlaceHits.svelte';
   import { isFresh, chooseStart, interestsOfPicks, isSnoozed, laterGet, laterSet } from '../firststart.js';
   import { hadDataGet, hadDataSet, hadDataForget, dataLost } from '../hadData.js';
   import { holdBackupFile } from '../backupHandoff.js';
@@ -51,7 +52,6 @@
   let msg = $state('');
   let nameIn = $state('');
   let timer = null;
-  const placeKey = (p) => `${p.lat},${p.lon}`;
   const placeName = (p) => (p.detail ? `${p.name}, ${p.detail}` : p.name);
   function typed() {
     picked = null;
@@ -193,7 +193,7 @@
 {/snippet}
 
 {#snippet dots(n)}
-  <span class="dots" data-step={n}><span class="dd" aria-hidden="true">{#each [1, 2, 3] as i (i)}<i class:on={i <= n}></i>{/each}</span><span>{t('Step {n} of {m}', { n, m: STEPS })}</span></span>
+  <span class="dots" data-step={n}><span class="dd" aria-hidden="true"><i class:on={n >= 1}></i><i class:on={n >= 2}></i><i class:on={n >= 3}></i></span><span>{t('Step {n} of {m}', { n, m: STEPS })}</span></span>
 {/snippet}
 
 {#if show}
@@ -229,10 +229,10 @@
       <!-- Leitsatz (Noah «1a 2a» 08.12.2026) and the four promises of it (Noah «1a» 01.01.2027): what the app does, each with its first step later -->
       <p class="lead" data-leitsatz>{t('No more forgotten rain jackets and empty batteries. Here is what the app does for you:')}</p>
       <ul class="prom" data-promises>
-        <li><span class="ic"><CloudSun size={18} aria-hidden="true" /></span><div><b>{t('It knows where you ride')}</b><span class="s">{t('Weather, light and route for your trips')}</span></div></li>
-        <li><span class="ic"><Backpack size={18} aria-hidden="true" /></span><div><b>{t('It packs with you')}</b><span class="s">{t('Packing list from trip and gear, with weight')}</span></div></li>
-        <li><span class="ic"><Wrench size={18} aria-hidden="true" /></span><div><b>{t('It remembers when your chain wants oil')}</b><span class="s">{t('Kilometres and care of every bike')}</span></div></li>
-        <li><span class="ic"><HeartPulse size={18} aria-hidden="true" /></span><div><b>{t('It gets to know you')}</b><span class="s">{t('From rides, sleep and your answers. Everything stays on this device.')}</span></div></li>
+        <li><span class="ic"><CloudSun size={20} aria-hidden="true" /></span><div><b>{t('It knows where you ride')}</b><span class="s">{t('Weather, light and route for your trips')}</span></div></li>
+        <li><span class="ic"><Backpack size={20} aria-hidden="true" /></span><div><b>{t('It packs with you')}</b><span class="s">{t('Packing list from trip and gear, with weight')}</span></div></li>
+        <li><span class="ic"><Wrench size={20} aria-hidden="true" /></span><div><b>{t('It remembers when your chain wants oil')}</b><span class="s">{t('Kilometres and care of every bike')}</span></div></li>
+        <li><span class="ic"><HeartPulse size={20} aria-hidden="true" /></span><div><b>{t('It gets to know you')}</b><span class="s">{t('From rides, sleep and your answers. Everything stays on this device.')}</span></div></li>
       </ul>
       <div class="can" role="group" aria-labelledby="fs-pick">
         <b id="fs-pick">{t('What brings you here? Tap what fits:')}</b>
@@ -255,17 +255,13 @@
       </div>
       <p class="lead">{t('For the weather, the daylight and «What should I wear?». Only the place, no location is read.')}</p>
       <label class="f" for="fs-place"><span>{t('Home place, e.g. Aarau')}</span></label>
-      <div class="fld"><MapPinHouse size={18} aria-hidden="true" /><input id="fs-place" type="text" autocomplete="off" bind:value={q} oninput={typed} data-place-input /></div>
+      <div class="fld"><MapPinHouse size={20} aria-hidden="true" /><input id="fs-place" type="text" autocomplete="off" bind:value={q} oninput={typed} data-place-input /></div>
       {#if found.length}
-        <div class="sug" role="group" aria-label={t('Places found')}>
-          {#each found as p (placeKey(p))}
-            <button type="button" class="chip" aria-pressed={!!picked && placeKey(picked) === placeKey(p)} onclick={() => (picked = p)} data-place-hit>{placeName(p)}</button>
-          {/each}
-        </div>
+        <PlaceHits {found} bind:picked label={placeName} />
       {:else if searching}<p class="hint left" role="status">{t('Searching …')}</p>{/if}
       {#if msg}<p class="hint left" role="alert">{msg}</p>{/if}
       <label class="f" for="fs-name"><span>{t('What should the app call you? (free)')}</span></label>
-      <div class="fld"><User size={18} aria-hidden="true" /><input id="fs-name" type="text" autocomplete="given-name" maxlength="40" bind:value={nameIn} placeholder={t('Your first name')} data-name-input /></div>
+      <div class="fld"><User size={20} aria-hidden="true" /><input id="fs-name" type="text" autocomplete="given-name" maxlength="40" bind:value={nameIn} placeholder={t('Your first name')} data-name-input /></div>
       <button type="button" class="btn hi big" disabled={busy} onclick={savePlace} data-step-next="3">{t('Next|start')}</button>
       <p class="hint">{t('Both stay on this device. You can change them any time under Me.')}</p>
       <div class="fs-foot">
@@ -281,10 +277,10 @@
       </div>
       <p class="lead">{t('The more the app knows about your rides and nights, the better its suggestions fit. All of it is free.')}</p>
       <ul class="conn" data-connections>
-        <li><span class="ic"><Bike size={18} aria-hidden="true" /></span><div class="tx"><b>{t('Strava')}</b><span>{t('Rides and kilometres for bike care')}</span></div><button type="button" class="go" disabled={busy} onclick={() => choose('empty', '#/bikes?tab=care&view=strava')} data-connect="strava">{t('Connect|start')}</button></li>
-        <li><span class="ic"><HeartPulse size={18} aria-hidden="true" /></span><div class="tx"><b>{t('Fitbit')}</b><span>{t('Sleep, resting pulse and active zones')}</span></div><button type="button" class="go" disabled={busy} onclick={() => choose('empty', '#/me/fitbit')} data-connect="fitbit">{t('Connect|start')}</button></li>
-        <li><span class="ic"><Upload size={18} aria-hidden="true" /></span><div class="tx"><b>{t('Ride file')}</b><span>{t('GPX or FIT, from Garmin and others')}</span></div><button type="button" class="go" disabled={busy} onclick={() => choose('empty', '#/debrief/ride')} data-connect="file">{t('Choose')}</button></li>
-        <li><span class="ic"><FolderDown size={18} aria-hidden="true" /></span><div class="tx"><b>{t('Backup|start')}</b><span>{t('Used the app before? Get everything back.')}</span></div><label class="go" data-connect="backup">{t('Load|start')}<input type="file" hidden onchange={pickBackup} /></label></li>
+        <li><span class="ic"><Bike size={20} aria-hidden="true" /></span><div class="tx"><b>{t('Strava')}</b><span>{t('Rides and kilometres for bike care')}</span></div><button type="button" class="go" disabled={busy} onclick={() => choose('empty', '#/bikes?tab=care&view=strava')} data-connect="strava">{t('Connect|start')}</button></li>
+        <li><span class="ic"><HeartPulse size={20} aria-hidden="true" /></span><div class="tx"><b>{t('Fitbit')}</b><span>{t('Sleep, resting pulse and active zones')}</span></div><button type="button" class="go" disabled={busy} onclick={() => choose('empty', '#/me/fitbit')} data-connect="fitbit">{t('Connect|start')}</button></li>
+        <li><span class="ic"><Upload size={20} aria-hidden="true" /></span><div class="tx"><b>{t('Ride file')}</b><span>{t('GPX or FIT, from Garmin and others')}</span></div><button type="button" class="go" disabled={busy} onclick={() => choose('empty', '#/debrief/ride')} data-connect="file">{t('Choose')}</button></li>
+        <li><span class="ic"><FolderDown size={20} aria-hidden="true" /></span><div class="tx"><b>{t('Backup|start')}</b><span>{t('Used the app before? Get everything back.')}</span></div><label class="go" data-connect="backup">{t('Load|start')}<input type="file" hidden onchange={pickBackup} /></label></li>
       </ul>
       <p class="hint left">{t('Connecting starts empty: your own rides fill the app.')}</p>
       <button type="button" class="btn hi big" disabled={busy} onclick={() => choose('examples')} data-choice="examples">{t('Go, start with examples')}</button>
@@ -503,29 +499,6 @@
     background: none;
     font: inherit;
     color: var(--ink);
-  }
-  .sug {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0 0 10px;
-  }
-  .chip {
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    padding: 6px 12px;
-    min-height: var(--tap);
-    background: none;
-    font: inherit;
-    font-size: var(--fs-small);
-    color: var(--ink);
-    text-align: left;
-    cursor: pointer;
-  }
-  .chip[aria-pressed='true'] {
-    background: var(--hi);
-    border-color: var(--hi);
-    color: var(--hi-ink);
   }
   .conn {
     list-style: none;
