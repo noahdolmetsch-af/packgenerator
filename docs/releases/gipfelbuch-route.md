@@ -1,6 +1,6 @@
 # Geplante Tour: offene Orte auf der Route
 
-PR (Nummer folgt) · 01.01.2027 · Auftrag: Noah «alles umsetzen» und «1-5a» (Thread «Gipfelbuch mit impeccable testen», Idee a)
+PR 2860 · 01.01.2027 · Auftrag: Noah «alles umsetzen» und «1-5a» (Thread «Gipfelbuch mit impeccable testen», Idee a)
 
 ## Was ist neu
 - Unter der Karte einer geplanten Tour steht eine ruhige Zeile: «1 Ort auf dieser Route fehlt dir in «Pässe über 2000 m»: Furkapass.» mit dem Link «Sammlungen ansehen». Sie nennt Orte deiner Sammlungen, an denen die Route vorbeiführt und die noch nicht in deinem Gipfelbuch stehen.
