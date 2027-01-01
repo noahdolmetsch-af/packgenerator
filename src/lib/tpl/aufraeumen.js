@@ -213,3 +213,27 @@ export async function applyFinding(db, f, { name = '' } = {}) {
     return { error: 'gone' };
   });
 }
+
+/**
+ * Impeccable Vorlagen 01.01.2027 (Noah «2a»): take over several English descriptions in one step, one Undo for all.
+ * list: [{ tplId, text }] (the suggestion, or what the person typed). Only a template that is still there and still has its English
+ * description is changed; the rest is left alone. → { snap, n } for undoBulk, or { error: 'gone' } when nothing could change.
+ */
+export async function applyDescriptions(db, list = []) {
+  return db.transaction('rw', db.settings, async () => {
+    const rec = await readTpls(db);
+    const all = rec?.value ?? [];
+    const text = new Map(list.map((x) => [x.tplId, String(x.text ?? '').trim()]).filter(([, v]) => v));
+    const now = new Date().toISOString();
+    let n = 0;
+    const next = all.map((x) => {
+      const v = text.get(x.id);
+      if (!v || !looksEnglish(x.note)) return x;
+      n++;
+      return { ...x, note: v, updatedAt: now };
+    });
+    if (!n) return { error: 'gone' };
+    await db.settings.put({ ...(rec ?? {}), key: TEMPLATES_KEY, value: next });
+    return { snap: { templates: rec }, n };
+  });
+}
