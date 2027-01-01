@@ -1,0 +1,13 @@
+# Fenster der Woche
+
+01.01.2027 · Auftrag: Noah «1-5a» (Thread «Neue Ideen für die App gemeinsam entwickeln», Idee C), gebaut im Thread «Fenster der Woche auf Heute bauen».
+
+- **Entscheid:** Auf Heute steht unter den Karten des Tages (nach dem Wochen-Rückblick) eine zugeklappte Zeile «Fenster der Woche». Noah öffnet sie selbst. **Keine Mitteilung**, nichts wird ohne seinen Tipp angelegt (Leitsatz: «alles bleibt bei dir»).
+- **Was sie sagt:** der beste Tag der nächsten sieben Tage für eine längere Fahrt, mit vier Zeilen: **Wetter** (trocken und hell, Zeit, Temperatur, Wind), **Du** (was deine Zahlen sagen: müde, erholt oder genug Zeit nach der letzten langen Fahrt; ohne Zahlen keine Zeile), **Woche** (lange Fahrten bisher, Plan des Tages frei oder belegt), **Runde** (eine Runde ab Zuhause in deiner üblichen Länge, mit Zeit nach deinem Tempo).
+- **Welcher Tag:** nur Tage mit gutem oder mittlerem Wetterfenster (Kosten höchstens 3,5), ohne Tour, ohne geplante Einheit ab 120 Minuten und ohne ruhigen Tag (die Tage nach einer langen Fahrt, so viele, wie deine eigenen Nächte oder Morgen brauchten; heute bei müder Antwort von «Für heute»). Dein langer Wochentag aus «Meine ideale Woche» und ein Tag ohne Plan zählen etwas. Kein Wochenend-Zwang: du entscheidest, welcher Tag frei ist.
+- **Ein Tipp:** «Tour und Packliste anlegen» macht die Tour an diesem Tag (Schnellstart mit dem zuletzt gefahrenen Velo, Wetter des Tages aus der Vorhersage, die Runde als Strecke) und öffnet die Packliste; Rückgängig löscht die Tour. Ohne Router-Antwort entsteht die Tour ohne Strecke und sagt das.
+- **Weitere Knöpfe:** «Anderer Tag» (der nächste passende Tag), «Nicht diese Woche» (die Zeile ist bis Montag weg, auf diesem Gerät, mit Rückgängig).
+- **Wenn kein Tag passt:** nur eine ruhige Zeile «Diese Woche kein gutes Fenster, am ehesten Samstag am Nachmittag», nichts zum Öffnen.
+- **Tempo und Daten:** nichts wird beim Start von Heute gelesen; Wetter und Zahlen kommen kurz nach dem ersten Bild, die Runde erst beim Öffnen (ein Tipp, nie im Hintergrund). Es wird nichts Neues gespeichert ausser dem Merker «Nicht diese Woche» im Gerät (`pg.fensterSkip`). Gesendet wird nur, was «Runde für mich» schon sendet (Zuhause und die Punkte der Runde an die Router, Hinweis dort).
+- **Jede Sache nur einmal:** Solange die Zeile einen Tag nennt (und bis sie die Woche gelesen hat), bleibt die kleine Karte «Bester Tag zum Fahren» (`wetter/HeuteKarten.svelte`, Noah 23.11.2026) weg, damit Heute nie zwei verschiedene beste Tage nennt (`fenster/stand.svelte.js`). Ohne gutes Fenster, ohne Velo und mit «Nicht diese Woche» steht die kleine Karte wie bisher.
+- **Verworfen:** Mitteilung am Mittwochabend (Noah «4a»: nur Karte auf Heute, keine Mitteilung); eigene Seite.
