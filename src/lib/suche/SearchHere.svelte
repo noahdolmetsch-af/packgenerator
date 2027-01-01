@@ -9,7 +9,7 @@
   import { goFeature, openSearch } from '../know/featureRun.js';
   import { afterTitle } from '../ui/nachtitel.js';
   import { parts, markWords } from './mark.js';
-  import { hereKind, featuresOf, placeRows } from './ort.js';
+  import { hereKind, searchCount, placeRows } from './ort.js';
 
   let { hash = '' } = $props();
   const kind = $derived(hereKind(hash));
@@ -26,8 +26,13 @@
   const rows = $derived(kind && word.length >= 2 ? placeRows(word, kind, t).slice(0, 8) : []);
   const placeholder = $derived(kind === 'me' ? t('Find a setting') : t('Find a value or question'));
   function openRow(r) {
-    const feature = FEATURE[r.featureId];
-    if (feature) goFeature(feature, {});
+    if (r.jump) {
+      // a row of this very page (Language): scroll to it and put the focus on its first control
+      const el = document.querySelector(r.jump);
+      el?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      el?.querySelector('button, a, input')?.focus({ preventScroll: true });
+    } else if (r.href) location.hash = r.href;
+    else if (FEATURE[r.featureId]) goFeature(FEATURE[r.featureId], {});
   }
 </script>
 
@@ -50,7 +55,7 @@
         {/if}
         <button type="button" class="sh-all" onclick={() => openSearch(word)} data-suche-ueberall>{t('Search everywhere for «{q}»', { q: word })} ›</button>
       {:else}
-        <p class="sh-hint">{t('Searches {n} functions of {place}', { n: featuresOf(kind).length, place: placeName })}</p>
+        <p class="sh-hint">{t('Searches {n} functions of {place}', { n: searchCount(kind), place: placeName })}</p>
       {/if}
     </section>
   {/if}
