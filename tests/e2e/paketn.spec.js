@@ -3,6 +3,7 @@
 // shows on both, «Auf einen Blick» counts it, a #tag searches; Ich › Projekt-Ablage shows the ideas and the way.
 // No sideways scroll, no page errors. Fictional data only.
 import { test, expect } from './clock.js';
+import { openAdds } from './notiz-anfuegen.js';
 import { viaTab } from './placetab.js'; // UI-Ziele #6: the pages that were rows under Ich are tabs now
 import DE from '../../src/lib/i18n/de/index.js';
 import { ready } from './settle.js';
@@ -173,6 +174,7 @@ test('notes: start from a template, read the format, add a sketch and a link', a
   await expect(ed.locator('strong')).toHaveText('fett');
 
   // Paket NE 1146: «Sketch» opens the drawing pad (it replaced the small sketch field)
+  await openAdds(sheet);
   await sheet.locator('[data-add-sketch]').click();
   const pad = page.locator('dialog[data-draw]');
   const cv = pad.locator('[data-draw-canvas]');

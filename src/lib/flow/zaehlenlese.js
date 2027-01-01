@@ -6,11 +6,12 @@
 import { readLite } from '../actlite.js';
 import { addDays } from '../flow.js';
 import { HANDLED_KEY, AUTO_KEY, AUTO_FROM_KEY, WINDOW_DAYS } from './fitbittraining.js';
+import { HEALTH_FEEL_KEY, applyCuts } from './healthfeel.js';
 
 /** → { health, acts, log, activities, handled, saved, from } of the last WINDOW_DAYS days, to give to suggestions(); saved: the rules of the person, from: the first day counted by itself (or null). */
 export async function readZaehlen(db, today) {
   const from = addDays(today, -WINDOW_DAYS);
-  const [health, acts, log, activities, handled, rules, autoFrom] = await Promise.all([
+  const [healthRaw, acts, log, activities, handled, rules, autoFrom, feel] = await Promise.all([
     db.healthDays.where('date').aboveOrEqual(from).toArray(),
     db.flowActs.toArray(),
     db.flowLog.where('day').aboveOrEqual(from).toArray(),
@@ -18,7 +19,10 @@ export async function readZaehlen(db, today) {
     db.settings.get(HANDLED_KEY),
     db.settings.get(AUTO_KEY),
     db.settings.get(AUTO_FROM_KEY),
+    db.settings.get(HEALTH_FEEL_KEY),
   ]);
+  // a workout the person shortened («Kürzen», 01.01.2027) is suggested and counted with the minutes of the part that counts
+  const health = healthRaw.map((r) => (Array.isArray(r?.exercises) ? { ...r, exercises: applyCuts(r.date, r.exercises, feel?.value ?? null) } : r));
   const saved = rules?.value && typeof rules.value === 'object' && !Array.isArray(rules.value) ? rules.value : {};
   return { health, acts, log, activities, handled: handled?.value ?? [], saved, from: typeof autoFrom?.value === 'string' ? autoFrom.value : null };
 }
