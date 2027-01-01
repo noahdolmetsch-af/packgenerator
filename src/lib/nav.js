@@ -451,8 +451,8 @@ const WEEK_PAGES = {
  * every `match` is unchanged. What you look at (the LOOK_FLOW addresses) stays in Auswerten.
  */
 const FLOW_PAGES = {
-  // «Alle Aktivitäten» (`#/flow/alle`, Noah 01.01.2027 «diese seite hat keinen ort im menü»): the strip «Woche | Aktivitäten | Analysen» of this page is a view of Training, so the tab and the chip «Training» stay lit there, like on `?view=ana`
-  training: { label: 'Training|tab', href: '#/flow/training', match: (h) => /^#\/flow\/(training|trainingsplan|plans|alle)(\/|\?|$)/.test(h) },
+  // «Alle Aktivitäten» (`#/flow/alle`, Noah 01.01.2027 «diese seite hat keinen ort im menü»): the strip «Woche | Aktivitäten | Analysen» of this page is a view of Training, so the tab and the chip «Training» stay lit there, like on `?view=ana`; «Geschafft» (`#/flow/geschafft`, the page of one done entry, like a ride under Training) is the same case
+  training: { label: 'Training|tab', href: '#/flow/training', match: (h) => /^#\/flow\/(training|trainingsplan|plans|alle|geschafft)(\/|\?|$)/.test(h) },
   // the old start of Aktiv: tick off, this week, the rings; the week page and the Wochenrückblick open from it
   flowhome: { label: 'Tick off today', href: '#/flow', match: (h) => /^#\/flow(\/week|\/review)?\/?$/.test(h.split('?')[0]) },
   // «Ziele im Blick» (Noah 05.12.2026 «1c 2c»): the overview over all goals, a chip of the tab «Training» (a fifth tab would push «Alltag» under «Mehr» on the phone)

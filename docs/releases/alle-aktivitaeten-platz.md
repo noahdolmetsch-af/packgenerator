@@ -5,6 +5,7 @@ PR offen · 01.01.2027 · Auftrag: Noah «diese seite hat keinen ort im menü» 
 ## Was ist neu
 - Auf Woche › Training › Aktivitäten (`#/flow/alle`) leuchten jetzt Woche, der Reiter «Training» und (am Computer) sein Eintrag in der Seitenleiste; vorher leuchtete nur «Woche».
 - Der Weg über dem Titel heisst «Woche › Training › Aktivitäten» (vorher «Woche › Aktivitäten»).
+- Dasselbe für «Geschafft» (die Seite einer erledigten Sache): auch sie zeigt Woche › Training.
 
 ## Was fällt weg oder rutscht tiefer
 - nichts
