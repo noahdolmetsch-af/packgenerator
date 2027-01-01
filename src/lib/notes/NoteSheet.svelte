@@ -27,7 +27,8 @@
   import InputBar from '../eingabe/InputBar.svelte';
   import { cleanInputs } from '../eingabe/inputs.js'; // «Eingaben überall» (Noah 26.10.2026): voice note, prompts, AI helper
   import { appendSpoken } from '../speak.js';
-  import { Pin, PinOff, X, Route, Heart, Wrench, Link2, Play, Plus, Trash2, ChevronLeft, NotebookPen, Unlink } from '@lucide/svelte';
+  import { Pin, PinOff, X, Route, Heart, Wrench, Link2, Play, Plus, Trash2, ChevronLeft, ChevronUp, ChevronDown, NotebookPen, Unlink } from '@lucide/svelte';
+  import { phone } from '../media.svelte.js';
   import { photosOf, linksOf, addPhoto, removePhoto, setPhotos, addLinkTo, removeLinkAt, placeFrom, placeLinks, placeText, mdToHtml, hasFormat, wrapSel, shareText, NOTE_TPL_KEY, templatesOf, addTemplate } from '../noteformats.js';
   import { linkFrom } from '../notebook.js';
   import { shrinkImage } from '../photo.js';
@@ -71,6 +72,7 @@
   let remindOpen = $state(!!note.remind?.at && !note.remind.done);
   // Idee 55: «Zu einer Zeit» or «An einem Ort der Strecke»
   // svelte-ignore state_referenced_locally
+  let addOpen = $state(false);
   let remindKind = $state(note.at2?.tripId && !note.remind?.at ? 'place' : 'time');
   let versionsOpen = $state(false);
   function remindText(n) {
@@ -305,7 +307,7 @@
       </div>
       <button type="button" class="vd-x" aria-label={t('Close')} onclick={closeIt}><X size={20} aria-hidden="true" /></button>
     </div>
-    <label class="fld"><span class="lbl">{t('Title')}</span><input class="inp ttl" type="text" bind:value={draft.title} placeholder={t('Title')} /></label>
+    <label class="fld"><span class="lbl">{t('Title')}</span><input class="inp ttl" type="text" bind:value={draft.title} placeholder={noteTitle({ ...draft, title: '' }) || t('Title')} /></label>
     <div class="fld">
       <div class="txh">
         <span class="lbl" id="ntx-l">{t('Text')}</span>
@@ -331,6 +333,9 @@
         <small class="q">{t('**bold**, # heading, - list, | table |')}</small>
       {/if}
     </div>
+    <!-- Noah «alle» 01.01.2027 (Impeccable Notizen F6): on a phone the ten tools to add something are one button first -->
+    <div class="addwrap" class:closed={phone.matches && !addOpen}>
+    {#if phone.matches}<button type="button" class="btn sm addtog" aria-expanded={addOpen} onclick={() => (addOpen = !addOpen)} data-note-addfold><Plus size={16} aria-hidden="true" />{t('Add to the note')}{#if addOpen}<ChevronUp size={16} aria-hidden="true" />{:else}<ChevronDown size={16} aria-hidden="true" />{/if}</button>{/if}
     <!-- FE10 (Noah 13.10.2026): speak instead of type, where the browser can -->
     <div class="spk"><SpeakButton answer onsaid={(w) => (draft.text = appendSpoken(draft.text ?? '', w))} /></div>
     {#each linksOf(draft) as l, i (i)}
@@ -359,6 +364,7 @@
       <DrawOn list={photosOf(draft)} inks={draft.inks} label={t('Sketch')} onsave={drawn} data-add-sketch />
     </div>
     <InputBar place="notes" text={draft.text ?? ''} ontext={(s) => (draft.text = s)} inputs={draft.inputs} oninputs={(x) => (draft.inputs = cleanInputs(x))} />
+    </div>
     {#if draft.place}<label class="fld"><span class="lbl">{t('Name of the place')} <small class="q">· {t('optional')}</small></span><input class="inp" type="text" maxlength="60" value={draft.place.label} oninput={(e) => (draft.place = { ...draft.place, label: e.currentTarget.value })} placeholder={t('e.g. Nice rest stop')} /></label>{/if}
 
     <p class="lbl">{t('Checklist')}{#if cl.length}<span class="q"> · {cl.filter((c) => c.done).length}/{cl.length}</span>{/if}</p>
@@ -507,6 +513,18 @@
     :global(html.note-docked .ich-cols) {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+  .addwrap {
+    display: contents;
+  }
+  .addtog {
+    align-self: flex-start;
+  }
+  .addwrap.closed .spk,
+  .addwrap.closed .adds,
+  .addwrap.closed :global(.fa),
+  .addwrap.closed :global(.in-row) {
+    display: none;
   }
   .txh {
     display: flex;
