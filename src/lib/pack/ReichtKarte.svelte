@@ -10,7 +10,8 @@
   import { foodNeed } from './foodline.js';
   import { lightTip, lightBattery } from '../toursky.js';
   import { tripFacts } from '../situation.js';
-  import { powerInputs, powerBudget, tripDevices } from '../power.js';
+  import { powerBudget, tripDevices } from '../power.js';
+  import { stromInputs, packedGear, DRAIN_KEY } from './bilanz.js';
   import { reichtOf } from './reicht.js';
   import { t, locale } from '../i18n.svelte.js';
   import { Gauge, Check, TriangleAlert } from '@lucide/svelte';
@@ -21,10 +22,11 @@
   let { trip, items = [], place = null, lights = [], power = false, bikeTrip = false, onadd, oncreate = null, onhide = null } = $props();
 
   const fuelQ = liveQuery(() => db.settings.get(FUEL_KEY));
+  const drainQ = liveQuery(() => db.settings.get(DRAIN_KEY));
   const off = $derived(new Set(trip?.skyOff ?? []));
   const light = $derived(trip && !off.has('light') ? lightTip(trip, items, place) : null);
   const battery = $derived(light?.load?.darkH > 0 ? lightBattery(lights, light.load.darkH) : []);
-  const budget = $derived(power ? powerBudget(tripDevices(trip, items), items, powerInputs(trip, tripFacts(trip))) : null);
+  const budget = $derived(power ? powerBudget(tripDevices(trip, items), packedGear(items, new Set((trip?.entries ?? []).map((e) => e.itemId))), stromInputs(trip, tripFacts(trip), trip ? lightTip(trip, items, place) : null, $drainQ?.value ?? null)) : null);
   const byId = $derived(new Map(items.map((i) => [i.id, i])));
   const food = $derived(bikeTrip ? foodNeed(trip, $fuelQ?.value ?? null, (trip?.entries ?? []).map((e) => ({ item: byId.get(e.itemId), qty: e.qty })).filter((r) => r.item)) : null);
   const shows = $derived(!!light || (budget?.devices?.length > 0) || (food && food.carbs > 0));

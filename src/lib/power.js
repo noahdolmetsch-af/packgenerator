@@ -127,10 +127,12 @@ export function hoursInUse(use, { rideH = 6, nightH = 1 } = {}) {
 export function deviceDay(item, qty = 1, opts = {}) {
   const typ = typicalOf(item);
   const bat = batteryOf(item);
-  const runH = pos(item?.runH) ?? typ.runH;
+  // Strom-Bilanz (Noah «1-5a» 01.01.2027): the phone's use comes from the arrival reports of your own rides when there are some
+  const measured = typ.key === 'phone' && pos(item?.runH) == null && pos(opts.phonePerH) != null;
+  const runH = pos(item?.runH) ?? (measured ? Math.round((100 / pos(opts.phonePerH)) * 10) / 10 : typ.runH);
   const hours = hoursInUse(typ.use, opts);
   const daily = Math.round(((bat.wh * hours) / runH) * 10) / 10;
-  return { item, qty: Math.max(1, Number(qty) || 1), wh: bat.wh, runH, use: typ.use, hours, daily, guessed: bat.guessed || pos(item?.runH) == null };
+  return { item, qty: Math.max(1, Number(qty) || 1), wh: bat.wh, runH, use: typ.use, key: typ.key, hours, daily, measured, guessed: bat.guessed || (pos(item?.runH) == null && !measured) };
 }
 
 /** Hours to charge an item: own value, else typical (a bank: 3 h per 10'000 mAh). */
@@ -142,7 +144,7 @@ export function chargeHoursOf(item) {
 }
 
 /**
- * The trip's inputs: { days, socketNights, rideH, nightH, cold }. Saved values (trip.power) win;
+ * The trip's inputs: { days, socketNights, rideH, nightH, phonePerH, cold }. Saved values (trip.power) win;
  * else nights in a lodging count as nights with a socket, the riding time comes from Planen
  * (facts.hours, situation.js tripFacts), and one dark hour a day.
  */
@@ -155,7 +157,10 @@ export function powerInputs(trip, facts = {}) {
     days,
     socketNights: Math.max(0, Math.min(nights, socketNights)),
     rideH: pos(saved.rideH) ?? pos(facts.hours) ?? 6,
-    nightH: num(saved.nightH) ?? 1,
+    // the dark hours of the tour (toursky.js) when you typed none; else one hour a day
+    nightH: num(saved.nightH) ?? pos(facts.darkH) ?? 1,
+    // % of the phone battery per riding hour, measured in your arrival reports (pack/bilanz.js), else null
+    phonePerH: pos(facts.phonePerH),
     cold: facts.minC != null && facts.minC < COLD_C,
   };
 }
