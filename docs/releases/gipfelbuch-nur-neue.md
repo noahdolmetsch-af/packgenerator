@@ -1,6 +1,6 @@
 # Gipfelbuch: Karte des Jahres, Namen ohne Trennung mitten im Wort, schneller als früher
 
-PR (Nummer nach dem Öffnen) · 01.01.2027 · Auftrag: Noah «1a 2a 3a» (01.01.2027 22:08, Thread «Gipfelbuch mit impeccable testen»), Ideen 1, 2 und 3 in einem PR (Idee 2 erst, seit «Mein Jahr 2026» online ist)
+PR 2883 · 01.01.2027 · Auftrag: Noah «1a 2a 3a» (01.01.2027 22:08, Thread «Gipfelbuch mit impeccable testen»), Ideen 1, 2 und 3 in einem PR (Idee 2 erst, seit «Mein Jahr 2026» online ist)
 
 ## Was ist neu
 - **Karte des Jahres (Idee 3):** Unter der Gipfel-Karte wählst du ein Jahr (der Zeitraffer). In der Zeile daneben steht jetzt «Nur neue Orte»: ein Tipp, und nur die Orte, die du in diesem Jahr zum ersten Mal besucht hast, bleiben kräftig, die anderen werden leise. «Alle Orte» holt sie zurück. Die Wahl bleibt beim Wechsel des Jahres stehen; «Heute» beendet den Zeitraffer.
