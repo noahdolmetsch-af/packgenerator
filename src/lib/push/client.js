@@ -20,7 +20,8 @@ import { REMIND_KEY, EVENING_IDS, MORNING_IDS, MIDDAY_IDS } from '../abfragen/er
 import { fetchForecast } from '../weather.js';
 import { savedDay } from './abend.js';
 import { WEIGHT_KEY, entriesOf } from '../weight.js';
-import { addDays } from '../flow.js';
+import { addDays, normAct } from '../flow.js';
+import { rhythmPlan, RHYTHM_WEEKS } from './rhythmus.js';
 
 export const PUSH_URL = 'https://packgen-three.vercel.app/api/push';
 const TOKEN_KEY = 'push.token';
@@ -93,14 +94,20 @@ export async function abendForecasts(trips, { push, homePlace }, now = new Date(
   return out;
 }
 
+/** «Rhythmus-Erinnerung»: the usual activities of the next days from the ticks of the last 8 weeks. */
+async function rhythmData(from) {
+  const [acts, log] = await Promise.all([db.flowActs.toArray(), db.flowLog.where('day').aboveOrEqual(addDays(from, -7 * RHYTHM_WEEKS)).toArray()]);
+  return rhythmPlan({ acts: acts.map(normAct), log, today: from });
+}
+
 /** The data schedule.js needs, read from this device. */
 export async function readData() {
-  const [trips, repairs, bikes, settings, meta, items, visits, kmBook, notes] = await Promise.all([db.trips.toArray(), db.maintenance.toArray(), db.bikes.toArray(), db.settings.bulkGet([PUSH_KEY, 'ownValues', 'merken', 'homePlace', 'air', 'lends', 'eatRemind', 'outdoor', 'challengeask', 'tagesziele', 'rennatlas', BUDGET_KEY, CALM_KEY, REMIND_KEY, 'qmorningRemind', 'meditationRemind', 'weekplanRemind', 'week.planned', 'weighRemind', WEIGHT_KEY, 'qmiddayRemind', 'medpulsRemind', 'tourfrageRemind']), db.table('meta').get(LAST_BACKUP), db.items.toArray(), db.visits.toArray(), db.kmBook.toArray(), db.notes.filter((n) => !!n.remind?.at && !n.remind.done).toArray()]);
+  const [trips, repairs, bikes, settings, meta, items, visits, kmBook, notes] = await Promise.all([db.trips.toArray(), db.maintenance.toArray(), db.bikes.toArray(), db.settings.bulkGet([PUSH_KEY, 'ownValues', 'merken', 'homePlace', 'air', 'lends', 'eatRemind', 'outdoor', 'challengeask', 'tagesziele', 'rennatlas', BUDGET_KEY, CALM_KEY, REMIND_KEY, 'qmorningRemind', 'meditationRemind', 'weekplanRemind', 'week.planned', 'weighRemind', WEIGHT_KEY, 'qmiddayRemind', 'medpulsRemind', 'tourfrageRemind', 'rhythmRemind']), db.table('meta').get(LAST_BACKUP), db.items.toArray(), db.visits.toArray(), db.kmBook.toArray(), db.notes.filter((n) => !!n.remind?.at && !n.remind.done).toArray()]);
   // Paket VG 1128: the rain of the ride cells (inspect/rain.js) and the switch
   // Idee A1: the appointments of the next days (Google, kept on this device) for the morning message
   const from = localDay();
   const [rain, griff, events] = await Promise.all([db.meta.get(INSPECT_RAIN), db.settings.get(GRIFF_PREFS), Promise.resolve().then(() => db.gEvents.where('day').aboveOrEqual(from).limit(400).toArray()).catch(() => [])]);
-  const [push, ownValues, merken, homePlace, air, lends, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind, meditationRemind, weekplanRemind, weekPlanned, weighRemind, weightRec, qmiddayRemind, medpulsRemind, tourfrageRemind] = settings.map((r) => r?.value ?? null);
+  const [push, ownValues, merken, homePlace, air, lends, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind, meditationRemind, weekplanRemind, weekPlanned, weighRemind, weightRec, qmiddayRemind, medpulsRemind, tourfrageRemind, rhythmRemind] = settings.map((r) => r?.value ?? null);
   // «Draussen» PR 2: today's activities (the daily reminder is left out once the day is reached)
   const todayActs = outdoor ? await outdoorActs(db, from, from).catch(() => []) : [];
   // «Draussen» (Noah 03.12.2026 «1-5a»): the home forecast (saved copy) gives the reminder its dry window
@@ -124,11 +131,13 @@ export async function readData() {
   const lastWeigh = [...entriesOf(weightRec).map((e) => e.day), ...watchKg.map((h) => h.date)].sort().at(-1) ?? null;
   // «Meditation merkt, wann Ruhe guttut» (Noah «5b»): the calm days known now, for the sentence of the meditation reminder (loaded only when it is on)
   const ruheDays = push?.on && push?.kinds?.meditation ? await import('../ruhe/push.js').then((m) => m.ruheDaysAhead(db, from)).catch(() => []) : [];
+  // «Rhythmus-Erinnerung» (Noah «alles umsetzen» 01.01.2027): the usual activity of the next days, worked out here from the ticks of the last 8 weeks (push/rhythmus.js)
+  const { days: rhythm, doneToday: rhythmDone } = push?.on && push?.kinds?.rhythm ? await rhythmData(from).catch(() => ({ days: {}, doneToday: false })) : { days: {}, doneToday: false };
   // Paket H: supplies (items with a best-before date) and lent things (settings 'lends')
   const abendForecast = await abendForecasts(trips, { push, homePlace }).catch(() => ({}));
   // «Meditations-Puls» (Noah 21.12.2026 «4b»): the mornings after a meditation of today or yesterday whose pulse is not kept yet (and the page that opens), only for someone whose watch hands over data
   const { pulsDays, pulsLinks, pulsRecords } = push?.on && push?.kinds?.medpuls !== false ? await import('../flow/medpuls.js').then((m) => m.pulsDaysAhead(db, from)).catch(() => ({ pulsDays: [], pulsLinks: {}, pulsRecords: {} })) : { pulsDays: [], pulsLinks: {}, pulsRecords: {} };
-  return { pulsDays, pulsLinks, pulsRecords, abendForecast, gearItems: items, hfvLimit, bestRows, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, outdoorFc, medToday, momentDone: momentDone > 0, qmorningDone: qmorningDone > 0, qmiddayDone: qmiddayDone > 0, meditationDone: meditationDone > 0, ruheDays, weekPlanned: typeof weekPlanned === 'string' ? weekPlanned : null, lastWeigh, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind, meditationRemind, weekplanRemind, weighRemind, qmiddayRemind, medpulsRemind, tourfrageRemind }, lastBackup: meta?.at ?? null, now: new Date() };
+  return { pulsDays, pulsLinks, pulsRecords, abendForecast, gearItems: items, hfvLimit, bestRows, trips, repairs, bikes, notes, events: events ?? [], visits, kmBook, rain: rain ?? null, griff: griff?.value ?? null, items: items.filter((i) => i.expires), lends: Array.isArray(lends) ? lends : [], todayActs, outdoorFc, medToday, momentDone: momentDone > 0, rhythm, rhythmDone, qmorningDone: qmorningDone > 0, qmiddayDone: qmiddayDone > 0, meditationDone: meditationDone > 0, ruheDays, weekPlanned: typeof weekPlanned === 'string' ? weekPlanned : null, lastWeigh, settings: { push, ownValues, merken, homePlace, air, eatRemind, outdoor, challengeask, tagesziele, rennatlas, budget, calm, momentRemind, qmorningRemind, meditationRemind, weekplanRemind, weighRemind, qmiddayRemind, medpulsRemind, tourfrageRemind, rhythmRemind }, lastBackup: meta?.at ?? null, now: new Date() };
 }
 
 /** The subscription of this phone (made when missing). Throws { code } when it cannot. */
