@@ -24,7 +24,7 @@
   import { aufHundert, umschalten, MAX_LINIEN } from './vergleich.js';
   import { ladeReihe } from './laden.js';
   import { verglichenMit } from './rechnen.js';
-  import { zahl, vorzeichen, tagKurz } from './format.js';
+  import { zahl, vorzeichen, tagKurz, ton } from './format.js';
   import {
     MAERKTE_KEY, lies, ansicht, neuerTitel, aendereTitel, loescheTitel, schiebeTitel, neueGruppe, benenneGruppe, loescheGruppe, schiebeGruppe,
     ergaenzeVorschlaege, fehlendeVorschlaege, gruppenName, titelName, reihenId,
@@ -89,7 +89,7 @@
     voll = r.voll;
   }
   const dec = (v) => (v >= 1000 ? 0 : 2);
-  const tone = (v) => (!v || !v.abs ? '' : v.abs > 0 ? 'up' : 'down');
+  const tone = (v) => (v ? ton(v.pct, 1) : '');
 
   async function saveTitel({ name, symbol, art, gruppe }) {
     const e = editing;
@@ -199,6 +199,10 @@
   {/if}
   {#if voll}<p class="muted small" role="status">{t('At most {n} titles can be compared at once.', { n: MAX_LINIEN })}</p>{/if}
 
+  {#if geladen && st.titel.length && !wahl.length}
+    <p class="muted small" data-vergleich-erklaert>{t('Tick two to five titles and Kursblick draws them on one line.')}</p>
+  {/if}
+
   {#if !geladen}
     <p class="muted" role="status">{t('Fetching prices …')}</p>
   {:else if !st.titel.length && !st.gruppen.length}
@@ -221,7 +225,7 @@
               {@const v = a ? verglichenMit(a.points, zeitraum) : null}
               {@const nm = titelName(x, a?.name, t)}
               <li class="m-zeile" data-titel={x.symbol}>
-                <input type="checkbox" class="m-wahl" checked={wahl.includes(x.id)} disabled={!wahl.includes(x.id) && wahl.length >= MAX_LINIEN} onchange={() => waehle(x.id)} aria-label={t('Compare {name}', { name: nm })} data-vergleich-wahl />
+                <label class="m-kaestchen"><input type="checkbox" class="m-wahl" checked={wahl.includes(x.id)} disabled={!wahl.includes(x.id) && wahl.length >= MAX_LINIEN} onchange={() => waehle(x.id)} aria-label={t('Compare {name}', { name: nm })} data-vergleich-wahl /></label>
                 <div class="m-name">
                   <b>{nm}</b>
                   <small class="muted">{x.symbol}{#if a}{' · '}{t('Close of {day}', { day: tagKurz(a.last.day) })}{/if}</small>
@@ -334,10 +338,19 @@
   .m-zeile:first-child {
     border-top: 0;
   }
+  /* the box sits in a tap area of the common size, so a thumb hits it (Impeccable-Test Kursblick 01.01.2027, F9) */
+  .m-kaestchen {
+    display: grid;
+    place-items: center;
+    width: var(--tap-sq);
+    height: var(--tap-sq);
+    margin: calc(-1 * var(--sp-1));
+    cursor: pointer;
+  }
   .m-wahl {
     width: 22px;
     height: 22px;
-    margin: 0 var(--sp-1);
+    margin: 0;
     accent-color: var(--accent);
   }
   .m-vergleich {

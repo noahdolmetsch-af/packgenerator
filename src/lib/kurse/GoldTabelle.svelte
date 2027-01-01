@@ -12,7 +12,7 @@
   import { db } from '../db.js';
   import { t } from '../i18n.svelte.js';
   import { liesZeilen, mitZeile, ohneZeile, lageImZeitraum, verglichenMit, eigenerZeitraum } from './rechnen.js';
-  import { zahl, vorzeichen, tagKurz } from './format.js';
+  import { zahl, vorzeichen, tagKurz, ton } from './format.js';
 
   let { goldChf, value, onchange } = $props();
   const KEY = 'kurse.zeilen';
@@ -54,7 +54,7 @@
       name: label,
     });
   }
-  const tone = (v) => (!v || !v.abs ? '' : v.abs > 0 ? 'up' : 'down');
+  const tone = (v) => (v ? ton(v.pct, 1) : '');
   const LAGE_TEXT = (l) => t('{p} % of the way from the lowest to the highest close of this period', { p: zahl(l.p * 100, 0) });
 </script>
 
@@ -167,6 +167,7 @@
     gap: var(--sp-1);
   }
   .zl {
+    white-space: nowrap;
     min-height: 40px;
     padding: 0 var(--sp-2);
     border: 0;
