@@ -97,6 +97,8 @@ test('a template hint with its source, "Not now" into the History, the Home card
   // v0.39.0 (AP28): the list shows a quiet badge; the suggestions sit on the template's page under "More".
   await expect(page.locator('[data-tpl="tpl-test_data_gtp_"]')).toContainText(T('{n} suggestion', { n: 1 }));
   await page.locator('[data-tpl="tpl-test_data_gtp_"] a.main').click();
+  // a tap shows the preview first (Noah «alles verbessern» 01.01.2027); «Ändern» is the second step
+  await page.locator('dialog[data-tpl-preview]').getByRole('link', { name: T('Change|item') }).click();
   // SN3 «Seiten neu»: the suggestions stand open in their own section «From your debriefs» (was a button under «More»).
   await expect(page.getByRole('heading', { name: T('From your debriefs') })).toBeVisible();
 

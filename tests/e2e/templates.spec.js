@@ -77,7 +77,7 @@ test('the list: last used first, area switch, long not used with Keep, Archive w
 
   // Archive via ••• and Undo: nothing is deleted.
   await page.locator('[data-tpl="tpl-regen"]').getByRole('button', { name: T('More for {name}', { name: 'test_data_gtp_ Regentag Pendeln' }) }).click();
-  await page.getByRole('menuitem', { name: T('Archive') }).click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${T('Hide|item')}`) }).click(); // the one menu of the app: Hide = archive
   await expect(rows).toHaveCount(4);
   await expect.poll(async () => (await templates(page)).find((x) => x.id === 'tpl-regen').archivedAt).toBeTruthy();
   await page.getByRole('status').getByRole('button', { name: T('Undo') }).click();

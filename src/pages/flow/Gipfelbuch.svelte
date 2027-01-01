@@ -125,7 +125,8 @@
   const cards = $derived(cardsById(wxBook, albumCtx));
   // the two newest years of the album stand open, every older year is one line to open (Noah «3a» 01.01.2027, like the list)
   const ALBUM_OPEN = 2;
-  const cardWord = (n) => tn(n, '{n} card', '{n} cards');
+  // «2026 · 4 new places»: the album files a place under the year of its first visit, the list counts «n new» the same way (Noah 01.01.2027)
+  const cardWord = (n) => tn(n, '{n} new place', '{n} new places');
   // the «…» of a card: Change, and Delete with the question (a place has its visits) and Undo
   const verbsFor = (c) => ({
     rename: () => (sheet = { mode: 'edit', place: c.place }),
@@ -282,7 +283,7 @@
 
     {#if sugg.length && (view === 'list' || view === 'album')}
       {#if rows.length}
-        <button type="button" class="line" aria-expanded={foundOpen} onclick={() => (foundOpen = !foundOpen)} data-gb-found-line><i class="dot" aria-hidden="true"></i><span>{tn(sugg.length, '{n} suggestion from your rides', '{n} suggestions from your rides')}</span><em>{foundOpen ? t('Hide') : t('Look')} <ChevronRight size={16} aria-hidden="true" /></em></button>
+        <button type="button" class="line" aria-expanded={foundOpen} onclick={() => (foundOpen = !foundOpen)} data-gb-found-line><i class="dot" aria-hidden="true"></i><span>{tn(sugg.length, '{n} suggestion from rides', '{n} suggestions from rides')}</span><em>{foundOpen ? t('Hide') : t('Look')} <ChevronRight size={16} aria-hidden="true" /></em></button>
       {/if}
       {#if foundOpen || !rows.length}
       <section class="gbc found" aria-labelledby="gb-found-h" data-gb-found>
@@ -543,27 +544,29 @@
     font-size: var(--fs-tiny);
     line-height: 1.3;
   }
-  /* a phone: the three numbers are one quiet line, so the album is on the first screen (Noah «2a» 01.01.2027) */
+  /* a phone: the three numbers are one quiet row of three columns, number above its words, no boxes, so the album is on the
+     first screen and the row reads in order (Noah «2a» 01.01.2027, «Zahlenzeile geordnet» 01.01.2027) */
   @media (max-width: 640px) {
     .tiles {
       display: flex;
-      flex-wrap: wrap;
-      gap: 2px var(--sp-4);
+      justify-content: space-between;
+      gap: 0;
       padding: 0 var(--sp-1);
     }
     .tiles div {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      padding: 0;
+      flex: 0 1 auto;
+      padding: 0 var(--sp-3);
       border: 0;
+      border-left: 1px solid var(--line);
       border-radius: 0;
       background: none;
     }
-    .tiles b,
-    .tiles small {
-      display: inline;
-      margin: 0;
+    .tiles div:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .tiles div:last-child {
+      padding-right: 0;
     }
   }
   .vw {
@@ -574,8 +577,8 @@
     align-items: center;
     gap: var(--sp-3);
     width: 100%;
-    min-height: var(--row-m);
-    padding: var(--sp-2) var(--sp-4);
+    min-height: var(--tap);
+    padding: var(--sp-1) var(--sp-4);
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--paper);
@@ -595,7 +598,9 @@
   .line span {
     flex: 1;
     min-width: 0;
-    overflow-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .line em {
     display: inline-flex;

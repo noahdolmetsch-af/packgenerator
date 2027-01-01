@@ -78,7 +78,7 @@ test('SN3 Vorlagen: path, one main button, rows with «…», «From your trips�
   const jura = page.locator('[data-tpl="tpl-jura"]');
   await expect(jura.getByRole('button', { name: T('New trip') })).toBeVisible();
   await jura.getByRole('button', { name: /^Mehr zu / }).click();
-  for (const name of [T('Edit|template'), T('Duplicate'), T('Archive'), T('Delete')]) await expect(page.getByRole('menuitem', { name: new RegExp(`^${name}`) })).toBeVisible();
+  for (const name of [T('Change|item'), T('Copy|item'), T('Hide|item'), T('Delete|item')]) await expect(page.getByRole('menuitem', { name: new RegExp(`^${name}`) })).toBeVisible();
   await page.keyboard.press('Escape');
   // From your trips: each row offers «as template» or, before its debrief, the debrief.
   const src = page.getByRole('region', { name: T('From your trips') });
