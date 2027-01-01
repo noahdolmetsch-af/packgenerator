@@ -17,6 +17,8 @@ export const ITEM_PLACES = [
   { name: 'Wish funds (Kursblick › My numbers)', file: 'src/lib/kurse/WunschKasse.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   // Parts of Heute (Noah «1-5a» 14.12.2026): a right click or a long press on a part opens up, down, to the very top, hide and the window «Arrange Today»
   { name: 'Parts of Heute', file: 'src/lib/home/heute/TeilMenu.svelte', marker: 'itemActions', verbs: ['move', 'up', 'down', 'top', 'hide'] },
+  // Templates (Noah «alles verbessern» 01.01.2027): every row has the one menu, a right click and a long press open it too; «Hide» = archive
+  { name: 'Rows of the templates (Velos und Material › Vorlagen)', file: 'src/pages/Templates.svelte', marker: 'ItemMenu', verbs: ['rename', 'copy', 'hide', 'remove'] },
   // Race planning (Noah «2a» 10.12.2026): every point of the planning can be hidden for this race; nothing is deleted, «Hidden» brings it back
   { name: 'Points of the race planning', file: 'src/lib/race/Planung.svelte', marker: 'ItemMenu', verbs: ['hide'] },
   // Heute › «Swim or sauna today?» (Heute): the words of the tile; the same tile in Aktiv and Meditation comes with the next places
