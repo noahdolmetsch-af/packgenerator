@@ -3,7 +3,7 @@ export default {
   title: 'Planned tour: places you are still missing on the route',
   lead: 'Under the map of a planned tour one line names the places of your collections that the route passes and that are not in your summit book yet.',
   points: [
-    { text: 'The page of a planned tour names the passes and summits on its route that are still missing in a collection of your summit book, with a link to the collections', go: { href: '#/touren', where: 'Tours › open a planned tour with a route: the line stands under the map.' } },
+    { text: 'The page of a planned tour names the passes and summits on its route that are still missing in a collection of your summit book, with a link to the collections', go: { href: '#/trips', where: 'Tours › open a planned tour with a route: the line stands under the map.' } },
   ],
   small: [],
   test: [
