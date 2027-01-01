@@ -20,7 +20,7 @@
   import { t, tn, num } from '../i18n.svelte.js';
   import { IdCard, CalendarCheck, ClipboardList, ListChecks, FolderOpen, Gauge, Wrench, ReceiptText, ShieldAlert, ChevronRight } from '@lucide/svelte';
 
-  let { bike, compact = false, from = null, current = null, acts = true, choosing = $bindable(false) } = $props();
+  let { bike, compact = false, from = null, current = null, acts = true, wide = false, choosing = $bindable(false) } = $props();
 
   const visitsQ = liveQuery(() => db.visits.toArray());
   const tasksQ = liveQuery(() => db.maintenance.toArray());
@@ -68,7 +68,7 @@
     </div>
     {#if choosing && acts}<SheetPick {bike} {ctx} id="folder-pick-{bike.id}" />{/if}
     {#if shown.length}
-      <ul class="card grid">
+      <ul class="card grid" class:wide>
         {#each shown as s (s.key)}
           {@const Icon = ICON[s.key]}
           <li>
@@ -136,6 +136,17 @@
   }
   .grid li + li {
     border-top: 1px solid var(--line);
+  }
+  /* Mappe-Test F1: as the page's own list, in two columns on a wide screen */
+  @media (min-width: 900px) {
+    .grid.wide {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 40px;
+    }
+    .grid.wide li:nth-child(2) {
+      border-top: 0;
+    }
   }
   .sheet {
     position: relative;
