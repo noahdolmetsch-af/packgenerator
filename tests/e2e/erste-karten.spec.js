@@ -84,10 +84,12 @@ test('nie zwei Karten zugleich: zuerst das Backup, nach «Nicht jetzt» die Erin
 
 test('die rote Backup-Zeile schweigt bei Neuen in den ersten 14 Tagen und kommt danach', async ({ page, context }) => {
   const errors = await start(page, context);
-  const red = page.locator('[data-app-wartet]'); // the one quiet line «Die App wartet auf dich: Backup fällig»
+  // the one quiet line «Die App wartet auf dich: Backup fällig». Other rows (for example «Noch keine Sicherung ausserhalb der App» on a phone)
+  // use the same line and may come later, so the test looks for the words of the red backup row only.
+  const red = page.locator('[data-app-wartet]', { hasText: 'Backup fällig' });
   await seed(page, { firstAgo: 5, trip: TRIP(dayPlus(-1)), item: true });
   await expect(red).toHaveCount(0);
   await seed(page, { firstAgo: 20, trip: TRIP(dayPlus(-1)), item: true });
-  await expect(red).toContainText('Backup');
+  await expect(red).toHaveCount(1);
   expect(errors).toEqual([]);
 });
