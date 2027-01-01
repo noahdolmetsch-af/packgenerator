@@ -67,10 +67,11 @@ test('the start window shows both ways back, and the code file brings the second
   await expect(win.locator('[data-ways] [data-choice="load"]')).toContainText(T('Load backup'));
   await expect(win.locator('[data-lost]')).toHaveCount(0);
   await shot(c.page, `willkommen-${info.project.name}`);
-  const examples = win.locator('[data-choice="examples"]');
-  await expect(examples).toBeVisible();
+  // Runde 2 (Noah «1-5a» 01.01.2027): the way back is one quiet line of links at the top of step 1; the window has three steps, each fits the screen
+  const next = win.locator('[data-step-next="2"]');
+  await expect(next).toBeVisible();
   expect(await c.page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(c.page.viewportSize().width);
-  const box = await examples.boundingBox();
+  const box = await next.boundingBox();
   expect(box.y + box.height).toBeLessThanOrEqual(c.page.viewportSize().height);
 
   await win.locator('[data-ways] [data-choice="connect"]').click();

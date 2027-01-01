@@ -21,6 +21,11 @@ async function open(page, context, hash = '#/', ask = true) {
   return errors;
 }
 const win = (page) => page.getByTestId('first-start');
+const toStart = async (page) => {
+  // Runde 2 (Noah «1-5a» 01.01.2027): the window has three steps; the two starts are on the last one
+  await win(page).locator('[data-step-next="2"]').click();
+  await win(page).locator('[data-step-next="3"]').click();
+};
 // Closing the window goes one step back in the history (src/lib/ui/backclose.js). A reload while that step is
 // still running is aborted (net::ERR_ABORTED, seen in the Playwright image on GitHub), so wait for it first.
 const backDone = (page) => page.waitForFunction(() => !history.state?.pgDialog);
@@ -33,6 +38,7 @@ test('with examples: a made-up trip shows, «Beispiele entfernen» takes it away
   expect(sw).toBeLessThanOrEqual(page.viewportSize().width);
   // Noah 23.11.2026 «1-5a» (V1): one window, no interest step and no tour offer; one tap puts everything in
   await expect(win(page).locator('[data-interest], [data-choice="tour"], [data-choice="notour"]')).toHaveCount(0);
+  await toStart(page);
   await win(page).locator('[data-choice="examples"]').click();
   await expect(win(page)).toBeHidden();
   await expect(page.locator('.tour')).toHaveCount(0);
@@ -78,6 +84,7 @@ test('start empty: no examples, the window never comes back; «Später» rests f
   await page.evaluate(() => localStorage.removeItem('firstStart.later'));
   await page.reload();
   await expect(win(page)).toBeVisible();
+  await toStart(page);
   await win(page).locator('[data-choice="empty"]').click();
   await expect(win(page)).toBeHidden();
   await backDone(page);
@@ -94,6 +101,7 @@ test('the language is chosen in the window and the examples come in it', async (
   await expect(win(page)).toBeVisible();
   await win(page).locator('[data-lang="en"]').click();
   await expect(win(page).getByRole('heading', { name: 'Welcome to the Pack Generator' })).toBeVisible();
+  await toStart(page);
   await win(page).locator('[data-choice="examples"]').click();
   await expect(win(page)).toBeHidden();
   await expect(page.locator('.tour')).toHaveCount(0);
@@ -127,6 +135,7 @@ test('«Ich nutze die App schon auf einem anderen Gerät» (2a): the window clos
 
 test('«Beispiele anpassen» (V1): only the chosen examples come in, what is there stays, «Beispiele entfernen» takes all away', async ({ page, context }) => {
   const errors = await open(page, context);
+  await toStart(page);
   await win(page).locator('[data-choice="empty"]').click();
   await expect(win(page)).toBeHidden();
   // closing goes one step back in the history; a goto before it ends is undone by that step (page back on Heute)
