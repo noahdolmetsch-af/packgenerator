@@ -81,23 +81,31 @@ test('On the last day the card offers the look back, with the numbers, the pictu
   expect(errors).toEqual([]);
 });
 
-test('Without any weather the rainy-day line stays away, and after «Schliessen» the look back stays on Challenges', async ({ page, context }, info) => {
+test('Without any weather the rainy-day line stays away; over, the challenge is one line on Heute and a row under «Vorbei» on Challenges', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await start(page, context, '2027-01-02T10:00:00+01:00', ROWS);
-  await page.goto('./#/flow/challenges');
+  // Aktiv (Heute shows «Starte hier» for this empty fixture): ONE line for 7 days (Noah «1a» 01.01.2027), no big card, nothing to close
+  await page.goto('./#/flow');
   await ready(page);
-  const card = page.locator('[data-outdoor-card]');
-  await expect(card.locator('[data-outdoor-year-open]')).toBeVisible({ timeout: 20000 });
-  await card.locator('[data-outdoor-year-open]').click();
+  const line = page.locator('[data-outdoor-over-line]');
+  await expect(line).toBeVisible({ timeout: 20000 });
+  await expect(line).toContainText('vorbei');
+  await expect(line).toContainText('37 von 40 Tagen geschafft');
+  await expect(page.locator('[data-outdoor-close]')).toHaveCount(0);
+  await line.locator('[data-outdoor-year-open]').click();
   const dlg = page.locator('dialog[data-outdoor-year]');
   await expect(dlg.locator('[data-year-days]')).toContainText('37 von 40 Tagen geschafft', { timeout: 20000 });
   await expect(dlg.locator('[data-year-rain]')).toHaveCount(0);
   await dlg.getByRole('button', { name: 'Schliessen' }).first().click();
   await expect(dlg).toHaveCount(0);
-  // close the challenge: the card goes, the row under «Vorbei» keeps the look back (without the start button)
-  await card.locator('[data-outdoor-close]').click();
-  await expect(card).toHaveCount(0);
+  // Challenges: «Läuft jetzt» has no card for it, «Vorbei (1)» is one closed line, the row keeps the look back (without the start button)
+  await page.goto('./#/flow/challenges');
+  await ready(page);
+  await expect(page.locator('[data-outdoor-card]')).toHaveCount(0);
+  const fold = page.locator('[data-challenges-over]');
+  await expect(fold.locator('[data-challenges-over-toggle]')).toContainText('Vorbei (1)', { timeout: 20000 });
+  await fold.locator('[data-challenges-over-toggle]').click();
   const row = page.locator('[data-outdoor-over-row]');
   await expect(row).toBeVisible();
   await shot(page, info, 'DJ3-vorbei', row);
@@ -106,6 +114,20 @@ test('Without any weather the rainy-day line stays away, and after «Schliessen�
   await expect(page.locator('dialog[data-outdoor-year] [data-year-next]')).toBeVisible();
   await expect(page.locator('dialog[data-outdoor-year] [data-year-next-go]')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('A week after the end the line is gone from Heute and Aktiv; the row under «Vorbei» stays', async ({ page, context }) => {
+  await start(page, context, '2027-01-09T10:00:00+01:00', ROWS);
+  await page.goto('./#/');
+  await ready(page);
+  await expect(page.locator('[data-outdoor-over-line]')).toHaveCount(0);
+  await page.goto('./#/flow');
+  await ready(page);
+  await expect(page.locator('[data-outdoor-card]')).toHaveCount(0);
+  await page.goto('./#/flow/challenges');
+  await ready(page);
+  await page.locator('[data-challenges-over-toggle]').click();
+  await expect(page.locator('[data-outdoor-over-row]')).toBeVisible({ timeout: 20000 });
 });
 
 test('Before the last day there is no look back', async ({ page, context }) => {

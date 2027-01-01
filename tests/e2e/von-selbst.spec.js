@@ -73,6 +73,9 @@ test('a new run asks «Wie war’s?» at the top of Aktiv; a word is kept and th
   await expect(ask).toContainText('Beispiel-Morgenrunde');
   await expect(ask).toContainText('8.2 km');
   await expect(ask).toContainText('46 min');
+  // round 3: two facts first, «Mehr» opens the rest (the pulse)
+  await expect(ask).not.toContainText('Ø Puls 148');
+  await ask.locator('[data-feel-facts]').click();
   await expect(ask).toContainText('Ø Puls 148');
   await expect(ask.locator('[data-feel-word]')).toHaveText([DE['light|feel'], DE['good|feel'], DE['hard|feel']]);
   await expect(ask.locator('[data-feel-skip]')).toHaveText(DE['Later|feel']);
@@ -168,6 +171,8 @@ test('a workout of the watch asks «Wie war’s?» like Strava, with more facts;
   await expect(ask).toContainText('Beispiel-Lauf');
   await expect(ask).toContainText('8.4 km');
   await expect(ask).toContainText('48 min');
+  await expect(ask).not.toContainText('Tempo 5:43 min/km');
+  await ask.locator('[data-feel-facts]').click(); // round 3: two facts first, «Mehr» opens the rest
   await expect(ask).toContainText('Tempo 5:43 min/km');
   await expect(ask).toContainText('55 m hoch');
   await expect(ask).toContainText('Ø Puls 150');
