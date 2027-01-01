@@ -51,6 +51,7 @@ export default {
   'f.ownbody': "Use the same scale every time and answer at the same time of day; otherwise the curve shows the clock, not you.",
   'f.observations': "Three observations are hints to notice, not advice; keep the one that matches what you felt.",
   'f.ridepage': "Write your comment on the ride page while the legs still remember; it is the part you will read again in a year.",
+  'f.uhrkorrigieren': "Type the speed from the treadmill display, not your feeling: the watch guesses the distance there, speed times time is exact.",
   'f.analyse': "Choose two or three sources and a long period; with everything on, every line looks like the Alps.",
   'f.weight': "Weigh at the same time, for example in the morning; day-to-day jumps are mostly water.",
   'f.goodday': "Keep the good day while it is fresh, with one small detail; the detail is what makes it repeatable.",

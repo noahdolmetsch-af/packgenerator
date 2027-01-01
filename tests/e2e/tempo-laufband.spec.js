@@ -33,7 +33,7 @@ const frame = async (page, info, name, sel) => {
   await page.setViewportSize({ width: 1440, height: 900 });
 };
 
-async function open(page, context, { nocut = false } = {}) {
+async function open(page, context, { nocut = false, run = RUN, pulse = curve } = {}) {
   const asked = [];
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
@@ -41,7 +41,7 @@ async function open(page, context, { nocut = false } = {}) {
     const req = route.request();
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     asked.push(new URL(req.url()).searchParams.get('step'));
-    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, curve, stepS: 60, avg: 135, max: 173, n: 101, endMin: 97, tailS: 180 }) });
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, curve: pulse, stepS: 60, avg: 135, max: 173, n: pulse.length, endMin: run.min, tailS: 180 }) });
   });
   await context.addInitScript((key) => {
     localStorage.setItem('lang', 'de');
@@ -55,7 +55,7 @@ async function open(page, context, { nocut = false } = {}) {
   await ready(page);
   await put(page, {
     settings: [{ key: 'training.healthfeel', value: { v: 1, map: { [`${DAY}|12:45|TREADMILL`]: { n: 'Tempo: 10.9 km/h // Hammer. 1h Laufband mit Spengler Cup schauen', ...(nocut ? { nocut: true } : {}) } } } }],
-    healthDays: [{ date: DAY, exercises: [RUN], restingHr: 50, steps: 12000 }],
+    healthDays: [{ date: DAY, exercises: [run], restingHr: 50, steps: 12000 }],
     flowLog: [{ id: TICK_ID, actId: 'run', day: DAY, at: `${DAY}T10:45:00.000Z`, n: 1, min: 97, via: 'fitbit', auto: true }],
   });
   await page.goto(`./#/flow/training/w/${ID}`);
@@ -142,4 +142,62 @@ test('Tempo: «Nein danke» is kept and the button stays', async ({ page, contex
   await ready(page);
   await expect(page.locator('[data-tempo-ask]')).toHaveCount(0);
   await expect(page.locator('[data-tempo-open]')).toBeVisible();
+});
+
+/** Warm-up 10 min easy, 5 x (2 min hard + 2 min easy), 10 min easy: 40 minutes of intervals (the pulse follows with a ramp of one minute). */
+const intervals = (() => {
+  const parts = [[10, 122], ...Array.from({ length: 5 }, () => [[2, 165], [2, 125]]).flat(), [10, 120]];
+  const out = [];
+  let m = 0;
+  let prev = 100;
+  for (const [len, bpm] of parts) {
+    for (let i = 0; i < len; i++) out.push([m++, i === 0 ? Math.round((prev + bpm) / 2) : bpm]);
+    prev = bpm;
+  }
+  return out;
+})();
+
+test('Tempo: a template fills the sections, the pulse suggests them, one speed per level gives the distance', async ({ page, context }, info) => {
+  const run = { ...RUN, min: 40, end: '13:25', km: 5.2, kcal: 380, steps: 4300 };
+  await open(page, context, { nocut: true, run, pulse: intervals });
+  await page.locator('[data-tempo-open]').click();
+  const sheet = page.locator('[data-tempo-sheet]');
+  await expect(sheet.locator('[data-tempo-vorlagen]')).toBeVisible();
+  await sheet.locator('[data-tempo-vorlage="short"]').click();
+  await expect(sheet.locator('[data-tempo-seg]').first()).toBeVisible();
+  await expect(sheet.locator('[data-tempo-level="e"]')).toBeVisible();
+  await expect(sheet.locator('[data-tempo-level="h"]')).toBeVisible();
+  await expect(sheet.locator('[data-tempo-level="m"]')).toHaveCount(0);
+  await sheet.locator('[data-tempo-level="e"]').fill('9');
+  await sheet.locator('[data-tempo-level="h"]').fill('13');
+  // 10 min warm-up + 4 x (2 hard + 2 easy) + easy rest: 40 minutes in all
+  await expect(sheet.locator('[data-tempo-sum]')).toContainText('40 von 40');
+  await expect(sheet.locator('[data-tempo-result]')).toContainText('Strecke:');
+  await frame(page, info, 'tempo-5-vorlage', '[data-tempo-sheet]');
+  // the suggestion from the pulse: the curve shows warm-up, five hard stretches and a cool-down
+  await sheet.locator('[data-tempo-puls]').click();
+  const rows = await sheet.locator('[data-tempo-seg]').count();
+  expect(rows).toBeGreaterThanOrEqual(9);
+  expect(rows).toBeLessThanOrEqual(12);
+  await expect(sheet.locator('[data-tempo-level="e"]')).toHaveValue('9'); // the speeds typed stay
+  await expect(sheet.locator('[data-tempo-sum]')).toContainText('40 von 40');
+  await frame(page, info, 'tempo-6-puls', '[data-tempo-sheet]');
+  const box = await sheet.locator('[data-tempo-save]').boundingBox();
+  const vp = page.viewportSize();
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
+  await sheet.locator('[data-tempo-save]').click();
+  await expect(page.locator('[data-val="tempo"]')).toContainText('Ø Tempo');
+  const km = Number((await page.locator('[data-val="km"] b').innerText()).replace(/[^0-9.]/g, ''));
+  expect(km).toBeGreaterThan(5.5); // 40 min between 9 and 13 km/h: 6 to 8.7 km
+  expect(km).toBeLessThan(8.7);
+});
+
+test('Tempo: a flat pulse gives no suggestion from the pulse', async ({ page, context }) => {
+  await open(page, context, { nocut: true, pulse: Array.from({ length: 97 }, (_, m) => [m, 128 + (m % 3)]) });
+  await page.locator('[data-tempo-open]').click();
+  await expect(page.locator('[data-tempo-vorlagen]')).toBeVisible();
+  await expect(page.locator('[data-tempo-puls]')).toHaveCount(0);
+  await page.locator('[data-tempo-vorlage="zone2"]').click();
+  await expect(page.locator('[data-tempo-v="0"]')).toBeVisible(); // one section: the simple field
 });

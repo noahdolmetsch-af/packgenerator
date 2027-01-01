@@ -5,6 +5,8 @@
    * replaces the guess of the watch; the result line says it at once. Nothing is written here: `onsave(segs)` hands [{ v }] (whole time) or [{ m, v }, …]
    * to the caller (flow/tempo.js `setTempo`), `onreset()` takes the speeds back.
    * name: the workout's name; min: the minutes that count; segs: the sections that stand now (or null); first: a speed to offer (from the note) or null.
+   * Templates and the suggestion from the pulse (Noah «a und b und c», tempoabschnitte.js) fill the minutes of the sections with a level each (easy, steady, hard);
+   * the person types one speed per level. curve: [[minute, bpm], …] of the part that counts (may be empty).
    */
   import { X, Plus, Trash2 } from '@lucide/svelte';
   import { backClose } from '../ui/backclose.js';
@@ -12,9 +14,10 @@
   import { t, num } from '../i18n.svelte.js';
   import { clipSegs, kmOfSegs, cleanSegs } from './healthfeel.js';
   import { rowsFor, paceOf } from './tempo.js';
+  import { VORLAGEN, fromVorlage, fromPuls } from './tempoabschnitte.js';
   import '../bikes/velo-dlg.css';
 
-  let { name = '', min = 0, segs = null, first = null, onsave, onreset, onclose } = $props();
+  let { name = '', min = 0, segs = null, first = null, curve = [], onsave, onreset, onclose } = $props();
   const total = $derived(Math.max(1, Math.round(min)));
   /* svelte-ignore state_referenced_locally */
   let rows = $state(segs ? rowsFor(segs, min) : [{ m: Math.max(1, Math.round(min)), v: first ?? '' }]);
@@ -24,7 +27,20 @@
     dialog.showModal();
   });
 
+  const LV = { e: 'easy|level', m: 'steady|level', h: 'hard|level' };
+  let levels = $state({ e: '', m: '', h: '' });
   const multi = $derived(rows.length > 1);
+  const usedLevels = $derived(['e', 'm', 'h'].filter((l) => rows.some((r) => r.lv === l)));
+  const puls = $derived(fromPuls(curve, Math.round(min)));
+  /** Fills the sections of a template or of the pulse suggestion; the speeds already typed per level stay. */
+  function fill(list) {
+    if (!list?.length) return;
+    rows = list.map((x) => ({ m: x.m, v: levels[x.lv] ?? '', lv: x.lv }));
+  }
+  function setLevel(lv, val) {
+    levels = { ...levels, [lv]: val };
+    rows = rows.map((r) => (r.lv === lv ? { ...r, v: val } : r));
+  }
   const typed = $derived(multi ? rows.map((r) => ({ m: Number(r.m), v: Number(String(r.v).replace(',', '.')) })) : [{ v: Number(String(rows[0]?.v ?? '').replace(',', '.')) }]);
   const okSegs = $derived(cleanSegs(typed));
   const clipped = $derived(okSegs ? clipSegs(okSegs, total) : { parts: [], covered: 0 });
@@ -57,6 +73,21 @@
   }
 </script>
 
+{#snippet result()}
+    <p class="res" data-tempo-result role="status">
+      {#if okSegs && km > 0}
+        <b>{t('Distance: {km} km', { km: num(km) })}</b>
+        <span>{t('Ø {v} km/h, {p} per km', { v: num(avg), p: paceOf(avg) })}</span>
+      {:else}
+        <span>{t('Type the speed to see the distance.')}</span>
+      {/if}
+      {#if multi}
+        <span class:warn={usedMin !== total} data-tempo-sum>{t('{a} of {b} minutes have a speed', { a: Math.min(usedMin, total), b: total })}</span>
+        {#if usedMin > total}<span class="warn">{t('Minutes beyond the end of the workout are left out ({t}).', { t: hoursMin(total) })}</span>{/if}
+      {/if}
+    </p>
+{/snippet}
+
 <dialog class="sheet vdlg from-below ts" bind:this={dialog} use:backClose={() => dialog.close()} onclose={() => onclose?.()} aria-labelledby="ts-h" data-tempo-sheet>
   <form onsubmit={save} novalidate>
     <div class="vd-head">
@@ -68,6 +99,27 @@
     </div>
 
     <p class="hint">{t('The watch only guesses the distance on a treadmill. Type the speed from the display: the distance is then speed times time.')}</p>
+
+    <div class="tpl" data-tempo-vorlagen>
+      <span class="flbl">{t('Template')}</span>
+      {#each VORLAGEN as v (v.key)}
+        <button type="button" class="btn sm" onclick={() => fill(fromVorlage(v.key, total))} data-tempo-vorlage={v.key}>{t(v.name)}</button>
+      {/each}
+      {#if puls}<button type="button" class="btn sm" onclick={() => fill(puls)} data-tempo-puls>{t('Sections from the heart rate')}</button>{/if}
+    </div>
+
+    {#if multi && usedLevels.length}
+      <div class="lvls" data-tempo-levels>
+        {#each usedLevels as l (l)}
+          <div class="fld">
+            <label class="flbl" for={`ts-l${l}`}>{t(LV[l])} (km/h)</label>
+            <input id={`ts-l${l}`} class="inp" type="text" inputmode="decimal" autocomplete="off" value={levels[l]} oninput={(e) => setLevel(l, e.currentTarget.value)} data-tempo-level={l} />
+          </div>
+        {/each}
+      </div>
+    {/if}
+
+    {#if multi}{@render result()}{/if}
 
     {#if !multi}
       <div class="fld">
@@ -83,7 +135,7 @@
               <input id={`ts-m${i}`} class="inp" type="number" inputmode="numeric" min="1" max="1440" step="1" bind:value={r.m} data-tempo-m={i} />
             </div>
             <div class="fld">
-              <label class="flbl" for={`ts-v${i}`}>{t('Speed (km/h)')}</label>
+              <label class="flbl" for={`ts-v${i}`}>{t('Speed (km/h)')}{r.lv ? ` · ${t(LV[r.lv])}` : ''}</label>
               <input id={`ts-v${i}`} class="inp" type="text" inputmode="decimal" autocomplete="off" bind:value={r.v} data-tempo-v={i} />
             </div>
             <button type="button" class="btn sm del" aria-label={t('Remove this section')} onclick={() => removeRow(i)} data-tempo-del={i}><Trash2 size={16} aria-hidden="true" /></button>
@@ -92,20 +144,10 @@
       </ul>
     {/if}
 
+    {#if !multi}{@render result()}{/if}
+
     <p class="addrow"><button type="button" class="btn sm" onclick={addRow} data-tempo-add><Plus size={16} aria-hidden="true" />{t('Add a section')}</button></p>
 
-    <p class="res" data-tempo-result role="status">
-      {#if okSegs && km > 0}
-        <b>{t('Distance: {km} km', { km: num(km) })}</b>
-        <span>{t('Ø {v} km/h, {p} per km', { v: num(avg), p: paceOf(avg) })}</span>
-      {:else}
-        <span>{t('Type the speed to see the distance.')}</span>
-      {/if}
-      {#if multi}
-        <span class:warn={usedMin !== total} data-tempo-sum>{t('{a} of {b} minutes have a speed', { a: Math.min(usedMin, total), b: total })}</span>
-        {#if usedMin > total}<span class="warn">{t('Minutes beyond the end of the workout are left out ({t}).', { t: hoursMin(total) })}</span>{/if}
-      {/if}
-    </p>
     <p class="hint">{t('The distance of the watch is replaced. You can take it back at any time.')}</p>
 
     <div class="vd-foot">
@@ -143,6 +185,19 @@
   .fld input:not([type='range']) {
     width: 100%;
     box-sizing: border-box;
+  }
+  .tpl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 0 0 10px;
+  }
+  .lvls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: 8px;
+    margin: 0 0 10px;
   }
   .segs {
     list-style: none;

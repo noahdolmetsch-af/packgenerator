@@ -309,7 +309,7 @@
     </div>
   {/if}
   {#if tempoOpen && w}
-    <TempoSheet name={title} min={w.min} segs={w.tempo ? storedSegs : null} first={fromNote} onsave={tempoTo} onreset={() => tempoTo(null)} onclose={() => (tempoOpen = false)} />
+    <TempoSheet name={title} min={w.min} segs={w.tempo ? storedSegs : null} first={fromNote} curve={cur.state === 'ok' ? cur.curve : []} onsave={tempoTo} onreset={() => tempoTo(null)} onclose={() => (tempoOpen = false)} />
   {/if}
   {#if cutOpen && w}
     <KuerzenSheet name={title} min0={watchLen} curve={rawCur.state === 'ok' ? rawCur.curve : []} cut={w.cut ? { a: w.cut.a, b: w.cut.b } : null} suggested={suggested} onsave={cutTo} onreset={() => cutTo(null)} onclose={() => (cutOpen = false)} />

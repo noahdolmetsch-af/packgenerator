@@ -5,6 +5,7 @@ export default {
   points: [
     { text: 'After a treadmill workout the page asks once «At what speed did you run on the treadmill?»; a speed from your note («Tempo: 10.9 km/h») is offered', go: { href: '#/flow/alle', where: 'Training › Activities › a treadmill workout › below the numbers.' } },
     { text: '«Speed …» opens a window: one speed for the whole time, or «Add a section» for intervals, zone 2 or over-under, each with its minutes and speed', go: { href: '#/flow/alle', where: 'Training › Activities › a treadmill workout › «Speed …».' } },
+    { text: 'Templates fill the sections for you (Zone 2 run, short and long intervals, over-under, fartlek), and «Sections from the heart rate» reads them from the curve; you only type one speed per level (easy, steady, hard)', go: { href: '#/flow/alle', where: 'Training › Activities › a treadmill workout › «Speed …» › Template.' } },
     { text: 'The distance, the speed and the pace per km stand in the tiles; a cut counts, and «Use the distance of the watch» takes it all back', go: { href: '#/flow/alle', where: 'Training › Activities › a treadmill workout.' } },
   ],
   small: [],
@@ -12,9 +13,10 @@ export default {
     'Open a treadmill workout on Training › Activities.',
     'Type the speed in the question under the numbers and save: the distance reads speed times time, the tile «Speed» appears.',
     'Tap «Speed …», add a section, give both sections minutes and a speed and save.',
+    'Tap «Speed …» › «Short intervals», type a speed for easy and for hard and save.',
     'Tap «Use the distance of the watch»: the guess of the watch is back.',
   ],
-  since: [],
+  since: ['f.uhrkorrigieren'],
   ohneBild: 'The pictures of the pull request show the question, the window and the page.',
   de: {
     'Speed on the treadmill': 'Tempo auf dem Laufband',
@@ -28,6 +30,9 @@ export default {
     'Open a treadmill workout on Training › Activities.': 'Öffne unter Training › Aktivitäten ein Laufband-Training.',
     'Type the speed in the question under the numbers and save: the distance reads speed times time, the tile «Speed» appears.': 'Tipp das Tempo in die Frage unter den Zahlen und speichere: Die Strecke zeigt Tempo mal Zeit, die Kachel «Tempo» erscheint.',
     'Tap «Speed …», add a section, give both sections minutes and a speed and save.': 'Tipp auf «Tempo …», füge einen Abschnitt hinzu, gib beiden Abschnitten Minuten und ein Tempo und speichere.',
+    'Tap «Speed …» › «Short intervals», type a speed for easy and for hard and save.': 'Tipp auf «Tempo …» › «Kurze Intervalle», tipp ein Tempo für locker und für schnell ein und speichere.',
+    'Templates fill the sections for you (Zone 2 run, short and long intervals, over-under, fartlek), and «Sections from the heart rate» reads them from the curve; you only type one speed per level (easy, steady, hard)': 'Vorlagen füllen die Abschnitte für dich (Zone-2-Lauf, kurze und lange Intervalle, Over-Under, Fahrtspiel), und «Abschnitte aus dem Puls» liest sie aus der Kurve; du tippst nur ein Tempo pro Stufe (locker, zügig, schnell)',
+    'Training › Activities › a treadmill workout › «Speed …» › Template.': 'Training › Aktivitäten › ein Laufband-Training › «Tempo …» › Vorlage.',
     'Tap «Use the distance of the watch»: the guess of the watch is back.': 'Tipp auf «Strecke der Uhr nehmen»: Die Schätzung der Uhr ist zurück.',
   },
 };
