@@ -22,7 +22,7 @@
   const autoToday = $derived(c.auto?.[today] ?? 0);
   // a day that the sessions alone have reached has nothing to take back by hand
   const byItself = $derived(doneToday && handOnly(c, today) === 0);
-  const week = $derived(Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((day) => ({ day, on: c.from <= day && day <= c.until && handSum(c, day) >= c.goal })));
+  const week = $derived(Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((day) => ({ day, on: c.from <= day && day <= c.until && handSum(c, day) >= c.goal, pre: day < c.from })));
   const unitText = (n) => (c.unit === 'min' ? t('{n} min', { n }) : c.unit === 'steps' ? tn(n, '{n} step', '{n} steps') : c.word ? `${n} ${c.word}` : t('{n}×', { n }));
   let own = $state('');
   let bad = $state(false);
@@ -54,7 +54,7 @@
 <section class="zc" class:done={doneToday} aria-labelledby="zc-{c.id}" data-ziel-card={c.id}>
   <span class="mi" aria-hidden="true"><Target size={20} /></span>
   <span class="mt">
-    <span id="zc-{c.id}" class="hd">{c.name}{#if running}<span class="no"> · {t('Day {n} of {total}', { n: st.dayNo, total: st.total })}</span>{:else if st.phase === 'soon'}<span class="no"> · {t('starts on {day}', { day: new Date(`${c.from}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }) })}</span>{:else}<span class="no"> · {t('over')}</span>{/if}</span>
+    <span id="zc-{c.id}" class="hd">{c.name}{#if running}{' '}<span class="no">· {t('Day {n} of {total}', { n: st.dayNo, total: st.total })}</span>{:else if st.phase === 'soon'}{' '}<span class="no">· {t('starts on {day}', { day: new Date(`${c.from}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }) })}</span>{:else}{' '}<span class="no">· {t('over')}</span>{/if}</span>
     {#if running}
       <small data-ziel-now>{doneToday ? t('Done today: {have} of {goal}', { have: unitText(st.today.total), goal: unitText(c.goal) }) : t('{have} of {goal} today', { have: unitText(st.today.total), goal: unitText(c.goal) })}{#if autoToday}{` · ${t('{n} min from meditation', { n: autoToday })}`}{/if}</small>
     {:else}
@@ -63,7 +63,7 @@
   </span>
   <button type="button" class="pen" aria-label={t('Change the challenge')} title={t('Change the challenge')} onclick={onedit} data-ziel-edit><Pencil size={16} aria-hidden="true" /></button>
   <span class="dots" role="img" aria-label={t('{n} of 7 days', { n: week.filter((g) => g.on).length })}>
-    {#each week as g (g.day)}<span><i class:ok={g.on} aria-hidden="true">{#if g.on}<Check size={14} strokeWidth={2.5} />{/if}</i>{wd(g.day)}</span>{/each}
+    {#each week as g (g.day)}<span><i class:ok={g.on} class:pre={g.pre} aria-hidden="true">{#if g.on}<Check size={14} strokeWidth={2.5} />{/if}</i>{wd(g.day)}</span>{/each}
   </span>
   {#if st.streak > 1}<span class="ser">{tn(st.streak, '{n} day in a row', '{n} days in a row')}</span>{/if}
   {#if running}
@@ -171,6 +171,12 @@
   .dots i.ok {
     border-color: var(--accent);
     background: var(--accent);
+  }
+  /* a day before the first day of the challenge is no missed day: a short faint dash instead of an empty circle (Noah 01.01.2027, small fix) */
+  .dots i.pre {
+    border-color: transparent;
+    background: linear-gradient(var(--line-strong), var(--line-strong)) center / 9px 2px no-repeat;
+    opacity: 0.6;
   }
   .ser {
     padding: 3px 10px;

@@ -144,9 +144,14 @@ test('Woche: a tap on a day of the week card opens the week page at that day', a
     };
     tick();
   }));
-  await main.locator(`[data-week-glance] [data-week-day="${day}"]`).click();
-  await expect(page).toHaveURL(new RegExp(`#/flow/week\\?day=${day}$`));
-  await expect(main.locator(`[data-day="${day}"]`)).toHaveAttribute('aria-current', 'date');
+  // On a phone, two empty days in a row are one row «Fr to Su: nothing planned yet» (Noah «alles umsetzen» 01.01.2027): the row carries the first day of the run.
+  // So tap the day itself when it is there, else the row of its run.
+  const cell = main.locator(`[data-week-glance] [data-week-day="${day}"]`);
+  const tapped = (await cell.isVisible()) ? day : await page.evaluate((d) => [...document.querySelectorAll('[data-week-glance] [data-week-run]')].find((e) => e.getAttribute('data-week-day') <= d && d <= e.getAttribute('data-week-run'))?.getAttribute('data-week-day'), day);
+  expect(tapped, 'the day is a cell or inside a run of empty days').toBeTruthy();
+  await main.locator(`[data-week-glance] [data-week-day="${tapped}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`#/flow/week\\?day=${tapped}$`));
+  await expect(main.locator(`[data-day="${tapped}"]`)).toHaveAttribute('aria-current', 'date');
   await expect(main.locator('[data-day][aria-current="date"]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
