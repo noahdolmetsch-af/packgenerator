@@ -26,7 +26,7 @@
       {#each rows as n (n.id)}
         <li data-next-row={n.id}>
           <a class="nx-m" href={`#/notes?open=${encodeURIComponent(n.id)}`}><b>{noteTitle(n) || t('Note')}</b>{#if notePreview(n)}<small>{notePreview(n)}</small>{/if}</a>
-          <button type="button" class="btn sm" aria-label={t('Done for now: {name}', { name: noteTitle(n) || t('Note') })} onclick={() => tickOff(n)} data-next-done><Check size={16} aria-hidden="true" />{t('Done for now')}</button>
+          <button type="button" class="btn sm" aria-label={t('Done for now: {name}', { name: noteTitle(n) || t('Note') })} onclick={() => tickOff(n)} title={t('Done for now')} data-next-done><Check size={16} aria-hidden="true" /><span class="dn">{t('Done for now')}</span></button>
         </li>
       {/each}
     </ul>
@@ -73,6 +73,20 @@
     min-width: 0;
     color: inherit;
     text-decoration: none;
+  }
+  @media (max-width: 520px) {
+    .dn {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    li .btn {
+      min-width: var(--tap-sq);
+      padding-inline: 0;
+      justify-content: center;
+    }
   }
   .nx-m b {
     overflow: hidden;
