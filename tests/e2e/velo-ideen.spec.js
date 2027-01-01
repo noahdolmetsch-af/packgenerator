@@ -155,6 +155,7 @@ test('74 a noise marks the chain check until it is checked', async ({ page }) =>
 
 test('71 split the receipt: a suggested part, a split line, saved', async ({ page }) => {
   await page.goto(`./#/bikes?tab=shop&bike=${BIKE.id}&visit=test_data_gtp_v1`);
+  await page.locator('[data-visit-fold="split"]').evaluate((d) => { d.open = true; }); // the line is closed in the visit window (Werkstatt-Seite 01.01.2027)
   await page.locator('[data-visit-split]').click();
   const w = page.locator('[data-receipt-split]');
   await expect(w).toBeVisible();

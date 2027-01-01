@@ -79,8 +79,8 @@
 <dialog use:backClose class="sheet vdlg" bind:this={dialog} onclose={onclose} aria-labelledby="order-h">
   <div class="vd-head">
     <div class="vd-t">
-      <h2 id="order-h" class="title">{trip?.startDate ? t('Before {trip}', { trip: trip.title }) : t('Due now')}</h2>
-      <p class="vd-sub">{bike.name} · {t('Workshop order')}</p>
+      <h2 id="order-h" class="title">{trip?.startDate ? t('Before {trip}', { trip: trip.title }) : t('Workshop order')}</h2>
+      <p class="vd-sub">{bike.name} · {trip?.startDate ? t('Workshop order') : t('Due now')}</p>
     </div>
     <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
   </div>
@@ -100,7 +100,7 @@
           <input type="checkbox" checked={!off.has(r.key)} onchange={() => toggle(r.key)} />
           <span class="j"><b>{r.name}</b><small>{r.when === 'during' ? `${t('due on the trip')} · ` : ''}{r.detail}</small><small>{from(r)}</small></span>
         </label>
-        <span class="num c">{r.chf == null ? '–' : `CHF ${Math.round(r.chf)}`}</span>
+        <span class="num c">{r.chf == null ? '' : `CHF ${Math.round(r.chf)}`}</span>
       </li>
     {/each}
   </ul>

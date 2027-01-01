@@ -12,11 +12,13 @@
   import Empty from '../ui/Empty.svelte';
   import { db } from '../db.js';
   import { sortBikes, bikesHash } from '../bikes.js';
+  import { isRetired, activeBikes } from '../bikeretire.js';
+  import { twinOf } from '../werkstatt/doppelt.js';
   import { visitTotal } from '../workshop.js';
   import VisitDialog from '../care/VisitDialog.svelte';
   import BikeQuickDialog from '../hubs/BikeQuickDialog.svelte';
   import { t, tn, locale } from '../i18n.svelte.js';
-  import { ReceiptText, Wrench, ChevronRight, ClipboardList, ListChecks, Plus, Lightbulb, Image as ImageIcon } from '@lucide/svelte';
+  import { ReceiptText, Wrench, ChevronRight, ClipboardList, ListChecks, Plus, Lightbulb } from '@lucide/svelte';
   import VeloHead from './VeloHead.svelte';
   import GearWork from '../gear/GearWork.svelte'; // Material einfacher (Noah «1-5a» 20.12.2026, Schritt 3): work on shoes and cleats, from Material
   import VeloReiter from './VeloReiter.svelte'; // «Eine Velo-Seite pro Velo»
@@ -42,6 +44,10 @@
   const bikes = $derived(sortBikes($bikesQ ?? []));
   const names = $derived(Object.fromEntries(bikes.map((b) => [b.id, b.name])));
   const pick = $derived(bikeId && names[bikeId] ? bikeId : null);
+  // «Werkstatt-Seite» (Noah «1a» 01.01.2027): a retired bike keeps its visits and receipts, but makes no order and is not offered for a
+  // new visit; it stays among the chips only while it has visits
+  const retiredPick = $derived(!!pick && isRetired(bikes.find((b) => b.id === pick)));
+  const chipBikes = $derived(bikes.filter((b) => !isRetired(b) || ($visitsQ ?? []).some((v) => v.bikeId === b.id)));
   const visits = $derived(($visitsQ ?? []).filter((v) => !pick || v.bikeId === pick).sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')));
   const today = localDay();
   const allOrders = $derived(shopOrders(bikes, $tripsQ ?? [], $tasksQ ?? [], $visitsQ ?? [], today));
@@ -61,7 +67,13 @@
     return [...by].map(([key, rows]) => ({ key, rows }));
   });
   const year = today.slice(0, 4);
-  const yearCost = $derived(visits.filter((v) => (v.date ?? '').startsWith(String(year))).reduce((s, v) => s + (visitTotal(v) ?? 0), 0));
+  const costOf = (y) => visits.filter((v) => (v.date ?? '').startsWith(String(y))).reduce((s, v) => s + (visitTotal(v) ?? 0), 0);
+  // the head line adds up the year; while the new year is still empty (1 January) it is the year before, so the sum never just vanishes
+  const yearCost = $derived(costOf(year));
+  const costYear = $derived(yearCost ? year : costOf(Number(year) - 1) ? String(Number(year) - 1) : year);
+  const shownCost = $derived(costYear === year ? yearCost : costOf(costYear));
+  // a visit that looks like the double of another one («sieht aus wie doppelt»)
+  const twins = $derived(new Map(($visitsQ ?? []).map((v) => [v.id, twinOf($visitsQ ?? [], v)]).filter(([, o]) => o)));
 
   // svelte-ignore state_referenced_locally
   let open = $state(visitId);
@@ -83,7 +95,7 @@
   <VeloHead
     title={t('Workshop|tab')}
     bike={pick ? (bikes.find((b) => b.id === pick) ?? null) : null}
-    sub={`${tn(visits.length, '{n} visit', '{n} visits')}${yearCost ? ` · ${pick ? t('{year}: {chf} for {bike}', { year, chf: chfText(yearCost), bike: names[pick] }) : t('{year}: {chf}|cost', { year, chf: chfText(yearCost) })}` : ''}`}
+    sub={`${tn(visits.length, '{n} visit', '{n} visits')}${shownCost ? ` · ${pick ? t('{year}: {chf} for {bike}', { year: costYear, chf: chfText(shownCost), bike: names[pick] }) : t('{year}: {chf}|cost', { year: costYear, chf: chfText(shownCost) })}` : ''}`}
   />
   <VeloReiter view="shop" bikeId={pick ?? null} />
   <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the card, at the end the fold; the Einstieg carries the tip of
@@ -92,9 +104,7 @@
   <HintCard page="workshop" intro="workshop" />
 
   <!-- Impeccable Runde 2 (Ausstattung 2): the same bike choice as on every Velo page, one row to swipe on a phone -->
-  {#if bikes.length > 1}<BikeChips {bikes} current={pick} all={t('All bikes')} onpick={choose} />{/if}
-  <!-- Material einfacher (Schritt 3): «Work on gear» (shoes and cleats) is here now; Material keeps a chip with the number -->
-  <GearWork />
+  {#if chipBikes.length > 1}<BikeChips bikes={chipBikes} current={pick} all={t('All bikes')} onpick={choose} />{/if}
 
   <div class="scols">
     <div class="smain">
@@ -118,7 +128,7 @@
         {:else}
           <p class="quiet">{t('No order for the bike shop right now. Due work and problems marked «bike shop» come here by themselves.')}</p>
         {/if}
-        {#if pick}
+        {#if pick && !retiredPick}
           <!-- v0.69.0 «Velo-Blätter» (V1 a): the order as a sheet before the visit, the check at the pick-up -->
           <ul class="card srows sheets">
             <li><a class="lrow" href={bikesHash({ tab: 'setup', bike: pick, sheet: 'order', from: 'shop' })}><span class="ic"><ClipboardList size={20} aria-hidden="true" /></span><span class="m"><span class="t">{t('Workshop order|sheet')}</span><span class="s">{names[pick]}</span></span><ChevronRight class="chev" size={20} aria-hidden="true" /></a></li>
@@ -141,8 +151,8 @@
                 <li>
                   <button type="button" class="lrow" data-visit-id={v.id} onclick={() => (open = v.id)}>
                     {#if v.photos?.[0]}<img class="rc" src={v.photos[0]} alt="" loading="lazy" />{:else}<span class="ic"><ReceiptText size={20} aria-hidden="true" /></span>{/if}
-                    <span class="m"><span class="t">{v.shop || t('Workshop')}</span><span class="s">{dayName(v.date)}{pick ? '' : ` · ${names[v.bikeId] ?? ''}`}{v.km != null ? ` · ${v.km.toLocaleString('de-CH')} km` : ''}{(v.parts ?? []).length ? ` · ${tn(v.parts.length, '{n} job', '{n} jobs')}` : ''}</span></span>
-                    <span class="v num">{chfText(visitTotal(v))}</span>
+                    <span class="m"><span class="t">{v.shop || t('Workshop')}</span><span class="s">{dayName(v.date)}{pick ? '' : ` · ${names[v.bikeId] ?? ''}`}{v.km != null ? ` · ${v.km.toLocaleString('de-CH')} km` : ''}{(v.parts ?? []).length ? ` · ${tn(v.parts.length, '{n} job', '{n} jobs')}` : ''}{v.photos?.length ? '' : ` · ${t('no receipt')}`}{twins.has(v.id) ? ` · ${t('looks like a double')}` : ''}</span></span>
+                    {#if visitTotal(v) == null}<span class="v miss">{t('amount missing')}</span>{:else}<span class="v num">{chfText(visitTotal(v))}</span>{/if}
                     <ChevronRight class="chev" size={20} aria-hidden="true" />
                   </button>
                 </li>
@@ -154,19 +164,13 @@
           {/if}
         {/if}
       </section>
+      <!-- «Werkstatt-Seite» (Noah «3a» 01.01.2027): work on shoes and cleats is no work of the shop, so it stands under the visits, one closed line -->
+      <GearWork fold />
     </div>
 
     <aside class="sside">
       <!-- FE1: on a phone «Log a workshop visit» sits at the bottom, in reach of the thumb -->
       <span class="daumen"><button type="button" class="btn hi addv" onclick={() => (adding = true)}><Plus size={16} aria-hidden="true" />{t('Log a workshop visit')}</button></span>
-      {#if visits.length}
-        <section class="ssec" aria-labelledby="rc-h">
-          <h2 id="rc-h" class="sh">{t('Receipts')}</h2>
-          <ul class="card srows">
-            <li><span class="lrow still"><span class="ic"><ImageIcon size={20} aria-hidden="true" /></span><span class="m"><span class="t">{t('Receipts with a photo')}</span></span><span class="v">{t('{n} of {all}', { n: visits.filter((v) => v.photos?.length).length, all: visits.length })}</span></span></li>
-          </ul>
-        </section>
-      {/if}
       <p class="tip"><Lightbulb size={16} aria-hidden="true" />{t('A photo of a receipt in the Inbox becomes a visit with «File as … Receipt».')}</p>
     </aside>
   </div>
@@ -179,7 +183,7 @@
   <OrderDialog order={shownOrder.order} bike={shownOrder.bike} trip={shownOrder.orderTrip} bikeNames={names} onclose={() => (orderOpen = null)} />
 {/if}
 {#if adding}
-  <BikeQuickDialog kind="visit" {bikes} bikeId={pick ?? bikes[0]?.id ?? null} onclose={() => (adding = false)} />
+  <BikeQuickDialog kind="visit" bikes={activeBikes(bikes)} bikeId={pick && !retiredPick ? pick : null} onclose={() => (adding = false)} />
 {/if}
 
 <style>
@@ -259,6 +263,10 @@
   }
   .addv {
     margin: 0 0 20px;
+  }
+  .miss {
+    color: var(--ink-3);
+    font-size: var(--fs-small);
   }
   .quiet {
     margin: 4px 2px 8px;

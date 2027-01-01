@@ -12,7 +12,10 @@
   import { visitTotal } from '../workshop.js';
   import Lightbox from '../ui/Lightbox.svelte';
   import { drawnOn } from '../draw/ink.js';
-  import { t, tn } from '../i18n.svelte.js';
+  import { t, tn, locale } from '../i18n.svelte.js';
+  import ItemMenu from '../ui/ItemMenu.svelte'; // «Jedes Ding hat ein ⋯»: «Remove visit» is the last entry of the menu
+  import KlappZeile from '../ui/KlappZeile.svelte';
+  import { twinOf } from '../werkstatt/doppelt.js';
   import { X } from '@lucide/svelte';
   import '../bikes/velo-dlg.css';
   import RefundBox from '../werkstatt/RefundBox.svelte'; // Paket B part 3: a refund on the visit
@@ -49,6 +52,11 @@
   const kmBook = $derived(visit.km == null && visit.bikeId ? kmOn($kmQ ?? [], visit.bikeId, visit.date) : null);
   const rcheck = $derived(visit.receipt ? sumCheck(visit.receipt) : null);
   const open = $derived((visit.parts ?? []).filter((l) => !assigned(l)).length);
+  // «Werkstatt-Seite» (Noah «1a» 01.01.2027): the date the way the list writes it («28. Aug. 2026»), not 2026-08-28
+  const dayText = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d ?? '') ? new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : (d ?? ''));
+  // «Sieht aus wie doppelt» (Noah «2a» 01.01.2027): another visit of the same bike, the same amount, a few days apart
+  const allQ = liveQuery(() => db.visits.toArray());
+  const twin = $derived(twinOf($allQ ?? [], visit));
 
   $effect(() => {
     dialog.showModal();
@@ -65,13 +73,41 @@
     await db.visits.update(visit.id, { km: n });
   }
   async function remove() {
-    if ((await askDelete({ title: t('Remove the visit of {date}?', { date: visit.date }), text: t('Its jobs leave the part history too. You can bring it back for 8 seconds afterwards.'), label: t('Remove') })) !== 'delete') return;
-    const name = `${visit.shop}, ${visit.date}`;
+    if ((await askDelete({ title: t('Remove the visit of {date}?', { date: dayText(visit.date) }), text: t('Its jobs leave the part history too. You can bring it back for 8 seconds afterwards.'), label: t('Remove') })) !== 'delete') return;
+    const name = `${visit.shop}, ${dayText(visit.date)}`;
     const ok = await deleteWithUndo({
       // «Verschleiss»: the visit's point on the whole-bike counter goes with it (visitdb.js), Undo brings both back
       run: () => removeVisit(visit.id),
       undo: (snap) => restoreVisit(snap),
       text: t('"{name}" removed.', { name }),
+      name,
+    });
+    if (ok) dialog.close();
+  }
+  /** «Ist richtig»: the two visits are two; the notice does not come back. */
+  async function notDouble() {
+    await db.visits.update(visit.id, { notDouble: true });
+  }
+  /** «Zusammenführen»: this visit goes, the fuller one stays (it gets the km and the shop when it lacks them); Undo brings both back. */
+  async function merge() {
+    const keep = twin;
+    if (!keep) return;
+    const patch = {};
+    if (keep.km == null && visit.km != null) patch.km = visit.km;
+    if (!keep.shop && visit.shop) patch.shop = visit.shop;
+    const before = Object.fromEntries(Object.keys(patch).map((k) => [k, keep[k] ?? null]));
+    const name = `${visit.shop}, ${dayText(visit.date)}`;
+    const ok = await deleteWithUndo({
+      run: async () => {
+        const snap = await removeVisit(visit.id);
+        if (Object.keys(patch).length) await db.visits.update(keep.id, patch);
+        return snap;
+      },
+      undo: async (snap) => {
+        await restoreVisit(snap);
+        if (Object.keys(before).length) await db.visits.update(keep.id, before);
+      },
+      text: t('Merged with the visit of {date}.', { date: dayText(keep.date) }),
       name,
     });
     if (ok) dialog.close();
@@ -83,11 +119,17 @@
 <dialog use:backClose class="sheet vdlg" bind:this={dialog} onclose={onclose} aria-labelledby="visit-h">
   <div class="vd-head">
     <div class="vd-t">
-      <h2 id="visit-h" class="title">{visit.shop}, {visit.date}</h2>
+      <h2 id="visit-h" class="title">{visit.shop}, {dayText(visit.date)}</h2>
       <p class="vd-sub">{bike?.name ?? ''} · {t('Workshop')}</p>
     </div>
     <button type="button" class="vd-x" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
   </div>
+  {#if twin}
+    <div class="dbl" data-visit-double>
+      <p>{t('Looks like the visit of {date}: the same bike and the same amount.', { date: dayText(twin.date) })}</p>
+      <p class="dbl-a"><button type="button" class="btn sm hi" onclick={merge} data-visit-merge>{t('Merge')}</button><button type="button" class="btn sm" onclick={notDouble} data-visit-notdouble>{t('It is right|double')}</button></p>
+    </div>
+  {/if}
   <p class="facts num">{visit.invoice ? `${t('Invoice {n}', { n: visit.invoice })} · ` : ''}<b>{visitTotal(visit) == null ? t('Cost unknown') : `CHF ${chf(visitTotal(visit))}`}</b></p>
 
   <label class="km">
@@ -96,7 +138,7 @@
   </label>
   {#if kmMsg}<p class="err" role="alert">{kmMsg}</p>{:else}<p class="hint">{t("From Strava or Garmin: the bike's total km on that day.")}</p>{/if}
   {#if kmBook != null}
-    <p class="hint"><button type="button" class="link" onclick={() => saveKm(String(Math.round(kmBook)))} data-visit-kmbook>{t('Take over {km} km from the km book', { km: Math.round(kmBook).toLocaleString('de-CH') })}</button> · {t('the bike on {date}', { date: visit.date })}</p>
+    <p class="hint"><button type="button" class="link" onclick={() => saveKm(String(Math.round(kmBook)))} data-visit-kmbook>{t('Take over {km} km from the km book', { km: Math.round(kmBook).toLocaleString('de-CH') })}</button> · {t('the bike on {date}', { date: dayText(visit.date) })}</p>
   {/if}
 
   {#if pics.list.length}
@@ -117,38 +159,44 @@
       </li>
     {/each}
   </ul>
-  <p class="splitrow">
-    <button type="button" class="btn sm" onclick={() => (splitting = true)} data-visit-split>{t('Split the receipt')}</button>
-    <small>{open ? tn(open, '{n} line without a part', '{n} lines without a part') : t('Part, job and order per line')}</small>
-  </p>
-
-  <h3>{t('Receipt as text')}</h3>
-  {#if visit.receipt}
-    <p class="rtl" data-visit-receipt>
-      <span>{tn(visit.receipt.rows.length, '{n} line', '{n} lines')}{visit.receipt.invoice ? ` · ${t('Invoice {n}', { n: visit.receipt.invoice })}` : ''}</span>
-      <span class={rcheck.ok ? 'okc' : 'badc'} data-visit-receipt-sum>{rcheck.ok ? t('The lines add up to the total.') : t('The lines do not add up to the total yet.')}</span>
+  <!-- «Werkstatt-Seite» (Noah «5a» 01.01.2027): the same bill stood three times; the lines of the receipt and the split are closed lines -->
+  <details class="fold" data-visit-fold="split">
+    <KlappZeile>{t('Split the receipt')}{#if open}<small>{tn(open, '{n} line without a part', '{n} lines without a part')}</small>{/if}</KlappZeile>
+    <p class="splitrow">
+      <button type="button" class="btn sm" onclick={() => (splitting = true)} data-visit-split>{t('Split the receipt')}</button>
+      <small>{t('Part, job and order per line')}</small>
     </p>
-    <ul class="jobs vd-panel" data-visit-receipt-rows>
-      {#each visit.receipt.rows as r, n (n)}
-        <li>
-          <span class="j"><b>{r.text}</b>{#if r.details?.length}<small>{r.details.join(' · ')}</small>{/if}<small class="num">{r.qty} {r.unit}{r.price != null ? ` × ${chf(r.price)}` : ''}</small></span>
-          <span class="num c">{chf(r.chf)}</span>
-        </li>
-      {/each}
-    </ul>
-    <p class="splitrow"><button type="button" class="btn sm" onclick={() => (texting = true)} data-visit-text>{t('Check and change the text')}</button></p>
-  {:else if visit.receiptDraft}
-    <p class="splitrow"><button type="button" class="btn sm hi" onclick={() => (texting = true)} data-visit-text>{t('Receipt read: check the lines')}</button><small>{tn(visit.receiptDraft.rows.length, '{n} line found', '{n} lines found')}</small></p>
-  {:else}
-    <p class="splitrow"><button type="button" class="btn sm" onclick={() => (texting = true)} data-visit-text>{pics.list.length ? t('Read the receipt') : t('Type the lines')}</button><small>{pics.list.length ? t('Reads the photo on this device. You check the lines first.') : t('Line by line, with quantity and price')}</small></p>
-  {/if}
+  </details>
+
+  <details class="fold" data-visit-fold="text" open={!visit.receipt && !!visit.receiptDraft}>
+    <KlappZeile>{t('Receipt as text')}{#if visit.receipt}<small>{tn(visit.receipt.rows.length, '{n} line', '{n} lines')}</small>{:else if visit.receiptDraft}<small>{t('check the lines')}</small>{/if}</KlappZeile>
+    {#if visit.receipt}
+      <p class="rtl" data-visit-receipt>
+        <span>{tn(visit.receipt.rows.length, '{n} line', '{n} lines')}{visit.receipt.invoice ? ` · ${t('Invoice {n}', { n: visit.receipt.invoice })}` : ''}</span>
+        <span class={rcheck.ok ? 'okc' : 'badc'} data-visit-receipt-sum>{rcheck.ok ? t('The lines add up to the total.') : t('The lines do not add up to the total yet.')}</span>
+      </p>
+      <ul class="jobs vd-panel" data-visit-receipt-rows>
+        {#each visit.receipt.rows as r, n (n)}
+          <li>
+            <span class="j"><b>{r.text}</b>{#if r.details?.length}<small>{r.details.join(' · ')}</small>{/if}<small class="num">{r.qty} {r.unit}{r.price != null ? ` × ${chf(r.price)}` : ''}</small></span>
+            <span class="num c">{chf(r.chf)}</span>
+          </li>
+        {/each}
+      </ul>
+      <p class="splitrow"><button type="button" class="btn sm" onclick={() => (texting = true)} data-visit-text>{t('Check and change the text')}</button></p>
+    {:else if visit.receiptDraft}
+      <p class="splitrow"><button type="button" class="btn sm hi" onclick={() => (texting = true)} data-visit-text>{t('Receipt read: check the lines')}</button><small>{tn(visit.receiptDraft.rows.length, '{n} line found', '{n} lines found')}</small></p>
+    {:else}
+      <p class="splitrow"><button type="button" class="btn sm" onclick={() => (texting = true)} data-visit-text>{pics.list.length ? t('Read the receipt') : t('Type the lines')}</button><small>{pics.list.length ? t('Reads the photo on this device. You check the lines first.') : t('Line by line, with quantity and price')}</small></p>
+    {/if}
+  </details>
   {#if textNote}
     <p class="rtl" role="status" data-visit-receipt-note><span>{textNote.text}</span><button type="button" class="link" onclick={undoText} data-visit-receipt-undo>{t('Undo')}</button></p>
   {/if}
   <RefundBox {visit} total={visitTotal(visit)} />
 
   <div class="foot vd-foot">
-    <button type="button" class="link rm" onclick={remove}>{t('Remove visit')}</button>
+    <span class="rm"><ItemMenu sheet name={visit.shop || t('Workshop')} verbs={{ remove: { run: remove, explain: 'Remove this visit and its jobs from the part history' } }}><span></span></ItemMenu></span>
     <button type="button" class="btn" onclick={() => dialog.close()}>{t('Close')}</button>
   </div>
 </dialog>
@@ -162,10 +210,31 @@
 {/if}
 
 {#if page != null}
-  <Lightbox ondraw={drawOnPage} list={pics.list.map((src, n) => ({ src, inks: pics.inks, name: `${visit.invoice ?? visit.shop} · ${t('page {n}', { n: n + 1 })}`, sub: visit.date }))} start={page} onclose={() => (page = null)} />
+  <Lightbox ondraw={drawOnPage} list={pics.list.map((src, n) => ({ src, inks: pics.inks, name: `${visit.invoice ?? visit.shop} · ${t('page {n}', { n: n + 1 })}`, sub: dayText(visit.date) }))} start={page} onclose={() => (page = null)} />
 {/if}
 
 <style>
+  .fold {
+    margin: 8px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .dbl {
+    margin: 0 0 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-card);
+    background: var(--paper-2);
+    font-size: var(--fs-small);
+  }
+  .dbl p {
+    margin: 0;
+  }
+  .dbl-a {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px !important;
+  }
   .splitrow {
     display: flex;
     flex-wrap: wrap;

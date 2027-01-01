@@ -17,3 +17,30 @@ export function isGearWork(task) {
   const text = String(task.task ?? '');
   return GEAR.test(text) && !BIKE_PART.test(text);
 }
+
+const CLEAT = /\b(cleats?|schuhplatten?)\b/i;
+const SHOE = /\b(radschuhe?|schuhe?|shoes?)\b/i;
+
+/**
+ * «Werkstatt-Seite» (Noah «3a» 01.01.2027): the same job stood three times («Adjust cleats …», «Cleat linker Schuh»,
+ * «Cleat rechter Schuh»). Jobs on the same kind of gear (cleats, shoes) come as one group; any other job stays alone.
+ * → [{ key, kind: 'cleat' | 'shoe' | null, rows }] in the order of the first job of each group.
+ */
+export function gearGroups(rows = []) {
+  const groups = [];
+  const byKind = new Map();
+  for (const x of rows) {
+    const text = `${x.task ?? ''} ${x.subject ?? ''}`;
+    const kind = CLEAT.test(text) ? 'cleat' : SHOE.test(text) ? 'shoe' : null;
+    if (!kind) {
+      groups.push({ key: `job:${x.id}`, kind: null, rows: [x] });
+    } else if (byKind.has(kind)) {
+      byKind.get(kind).rows.push(x);
+    } else {
+      const g = { key: `kind:${kind}`, kind, rows: [x] };
+      byKind.set(kind, g);
+      groups.push(g);
+    }
+  }
+  return groups;
+}

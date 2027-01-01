@@ -68,6 +68,7 @@ test.beforeEach(async ({ page, context }, info) => {
 
 test('beleg-text the receipt is read, checked and taken over; Undo takes it back', async ({ page }) => {
   await page.goto(`./#/bikes?tab=shop&bike=${BIKE.id}&visit=test_data_gtp_v9`);
+  await page.locator('[data-visit-fold="text"]').evaluate((d) => { d.open = true; }); // the line is closed in the visit window (Werkstatt-Seite 01.01.2027)
   await page.locator('[data-visit-text]').click();
   const w = page.locator('[data-receipt-text]');
   await expect(w).toBeVisible();
@@ -113,6 +114,7 @@ test('beleg-text the km of the visit come from the km book with one tap', async 
 test('beleg-text a receipt that cannot be read says so and lets you type the lines', async ({ page }) => {
   await page.evaluate(() => { globalThis.__belegText = async () => ''; });
   await page.goto(`./#/bikes?tab=shop&bike=${BIKE.id}&visit=test_data_gtp_v9`);
+  await page.locator('[data-visit-fold="text"]').evaluate((d) => { d.open = true; }); // the line is closed in the visit window (Werkstatt-Seite 01.01.2027)
   await page.locator('[data-visit-text]').click();
   const w = page.locator('[data-receipt-text]');
   await expect(w.locator('[data-receipt-failed]')).toBeVisible();
