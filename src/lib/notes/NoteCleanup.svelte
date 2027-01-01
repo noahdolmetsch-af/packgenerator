@@ -57,7 +57,7 @@
           <span class="m">
             <b>{noteTitle(r.note) || r.name || t('Note')}</b>
             {#if notePreview(r.note)}<small>{notePreview(r.note)}</small>{/if}
-            <small class="why">{whyText(r)}{#if r.name && !noteTitle(r.note)} {t('Name: {name}', { name: r.name })}{/if}</small>
+            <small class="why">{whyText(r)}{#if r.name && !noteTitle(r.note)}{' '}{t('Name: {name}', { name: r.name })}{/if}</small>
           </span>
           <select class="sel mini" aria-label={t('Topic of {name}', { name: noteTitle(r.note) || t('Note') })} value={pick(r)} onchange={(e) => (chosen[r.id] = e.currentTarget.value)} data-cleanup-pick>
             <option value="">{t('Leave as it is')}</option>

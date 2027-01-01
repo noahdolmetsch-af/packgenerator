@@ -21,6 +21,7 @@ export default {
   'Tap «Done for now» when it has served; «Undo» brings it back. The note stays in Notes.': 'Tippe «Vorerst erledigt», wenn sie gedient hat; «Rückgängig» bringt sie zurück. Die Notiz bleibt in Notizen.',
   'Example: «Tyre pressure 0.3 bar lower on the gravel» kept for the tours on the gravel bike: it comes back when you pack the next one.': 'Beispiel: «Reifendruck 0,3 bar tiefer auf Schotter» für die Touren mit dem Gravelvelo gemerkt: Sie kommt zurück, wenn du die nächste packst.',
   'Open a note, tap «Keep for next time», choose the bike or the tour.': 'Öffne eine Notiz, tippe «Fürs nächste Mal merken», wähle das Velo oder die Tour.',
-  'It shows when you pack a similar tour and in the care of the bike; «Done for now» takes it off.': 'Sie erscheint beim Packen einer ähnlichen Tour und in der Pflege des Velos; «Vorerst erledigt» nimmt sie weg.',
+  'It shows when you pack a similar tour and in the care of the bike.': 'Sie erscheint beim Packen einer ähnlichen Tour und in der Pflege des Velos.',
+  'Tap «Done for now» on the card to take it off; «Undo» brings it back.': 'Tippe auf der Karte «Vorerst erledigt», um sie wegzunehmen; «Rückgängig» holt sie zurück.',
   'A note for next time needs one sentence of its own: write what you would do differently, not what happened.': 'Eine Notiz fürs nächste Mal braucht einen eigenen Satz: schreib, was du anders machen willst, nicht was geschehen ist.',
 };

@@ -1542,7 +1542,7 @@ const LISTED = {
   },
   'f.notefind': {
     on: null,
-    steps: ['Open Notes: above the list stand the topics, what a note holds and «This week» / «This month».', 'Tap several chips: they work together; each number is what is left with that chip.', 'With a filter or a search set, tap «Keep this search», give it a name; it stays as a chip and its ⋯ renames or deletes it.'],
+    steps: ['Open Notes: above the list stand the topics, what a note holds and «This week» / «This month».', 'Tap several chips: they work together; each number is what is left with that chip.', 'Tap «Keep this search» and name it; it stays as a chip, its ⋯ renames or deletes it.'],
     example: 'Example: «Bike» + «Photo» + «This month» → the bike notes with a photo from this month, kept as «Bike photos».',
   },
   'f.notenext': {
