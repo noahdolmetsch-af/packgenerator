@@ -1017,6 +1017,8 @@ test('PF16: ride and debrief note, GPX and weather, print/PDF, photo, share link
   // Ride day: a note; then the debrief shows it, and saving keeps it on this trip.
   await page.goto('./#/pack');
   await page.locator('[data-pack-all]').click(); // changed on purpose (Klicktest Tour-Reise 3.4, 21.12.2026): packing everything is a small link, then the big button leads on
+  // the big button is «Pack bag by bag» until the ticks are stored, then it is the link to the ride: a click before that led to #/pack?day (red once in a while)
+  await expect(page.locator('.trip-band a.go[href^="#/ride"]')).toBeVisible();
   await goBtn(page).click();
   await expect(page).toHaveURL(/#\/ride/);
   const note = page.getByRole('region', { name: T('Note for the debrief') });
