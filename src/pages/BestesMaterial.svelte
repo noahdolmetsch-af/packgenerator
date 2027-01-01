@@ -169,7 +169,7 @@
   }
   .bk-area h2 {
     margin: 0 0 var(--sp-2);
-    font: 600 var(--fs-section) / 1.25 var(--font-body);
+    font: 700 var(--fs-section) / 1.25 var(--font-body);
   }
   .bk-plus {
     gap: 4px;
