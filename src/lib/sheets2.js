@@ -28,6 +28,8 @@ import { fitValue, hasSuspension, specValue } from './bikespecs.js';
 import { bikesHash, editHash, bikeWeightKind, bikeTypeName } from './bikes.js';
 import { itemWeight, nextId } from './gear.js';
 import { slotFor } from './trips.js';
+import { visitTotal, costByYear } from './workshop.js';
+import { openRefunds } from './werkstatt/kosten.js';
 import { sheetsOf, sheetText, bikeLine, isShown, firstServiceDone, NEW_KM } from './sheets.js';
 import { t, tn, num, dateOf, locale, nameOf } from './i18n.svelte.js';
 import { changeLines, newChain } from './abholwerte.js';
@@ -530,6 +532,7 @@ export function warranty(bike, { visits = [], today }) {
     const r = warrantyRow({ key: x.key, label: t('{part} (replaced)', { part: PART[x.part] ? t(PART[x.part].name) : x.what || x.part }), years: 2, from: x.date, today, edit: false });
     if (r.left >= 0) replaced.push({ ...r, name: PART[x.part] ? t(PART[x.part].name) : x.what || x.part });
   }
+  const refundOpenIds = new Set(openRefunds(mine).map((r) => r.visit.id));
   const receipts = mine.map((v) => ({
     id: v.id,
     label: [...new Set((v.parts ?? []).map((l) => l.what || (PART[l.part] ? t(PART[l.part].name) : '')).filter(Boolean))].slice(0, 3).join(', ') || t('Workshop visit'),
@@ -538,7 +541,13 @@ export function warranty(bike, { visits = [], today }) {
     chf: typeof v.totalChf === 'number' ? v.totalChf : null,
     photo: !!v.photos?.length,
     href: bikesHash({ tab: 'shop', bike: bike.id, visit: v.id }),
+    // «Serviceheft» (Noah «1 a b c» 01.01.2027, Idee c): the same list is the service book, so it also says the km, the small receipt photo and an open refund
+    km: typeof v.km === 'number' ? v.km : null,
+    src: v.photos?.[0] ?? null,
+    refundOpen: refundOpenIds.has(v.id),
   }));
+  // the service book: the visits by year, newest first, with what each year cost (workshop.js costByYear, the one place that adds it up)
+  const book = costByYear(mine).map((y) => ({ ...y, visits: receipts.filter((r) => r.date.startsWith(y.year)) }));
   const all = [...rows, ...replaced];
   return {
     bought,
@@ -547,6 +556,8 @@ export function warranty(bike, { visits = [], today }) {
     rows,
     replaced,
     receipts,
+    book,
+    total: Math.round(mine.reduce((n, v) => n + (visitTotal(v) ?? 0), 0)),
     soon: all.filter((r) => r.left >= 0 && r.left <= WARRANTY_REMIND),
     longest: rows.filter((r) => r.left >= 0).sort((a, b) => b.end.localeCompare(a.end))[0] ?? null,
     remind: w.remind !== false,
@@ -766,7 +777,7 @@ export function warrantyText(bike, w, { today }) {
     facts: [STAND(today), w.price != null ? t('Purchase price {chf}', { chf: chf(w.price) }) : ''].filter(Boolean),
     sections: [
       { name: t('Warranty per part'), rows: rows.length ? rows : [{ id: 'none', label: t('Purchase date'), value: null }] },
-      { name: t('Receipts'), rows: w.receipts.map((r) => ({ id: r.id, label: r.label, value: r.chf != null ? chf(r.chf) : '', hint: [dateOf(r.date), r.shop].filter(Boolean).join(' · ') })) },
+      ...w.book.map((y) => ({ name: t('Service book {year}', { year: y.year }), rows: y.visits.map((r) => ({ id: r.id, label: r.label, value: r.chf != null ? chf(r.chf) : '', hint: [dateOf(r.date), r.shop, r.km != null ? `${num(r.km)} km` : '', r.refundOpen ? t('refund open') : ''].filter(Boolean).join(' · ') })) })),
     ],
     foot: t('Pack Generator · the years per part are suggestions and can be changed'),
   });

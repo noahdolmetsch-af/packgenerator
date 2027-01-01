@@ -13,7 +13,7 @@
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import PlaceSheet from '../../lib/flow/PlaceSheet.svelte';
   import { db } from '../../lib/db.js';
-  import { GB_KEY, bookOf, parseLatLon, topOfRide, placeRows, placeById, addVisit, editPlace, editVisit, removeVisit, removePlace, visitFacts, fastestUp, clock, starsOfPlace, sportOf, placeWord } from '../../lib/gipfelbuch.js';
+  import { GB_KEY, bookOf, parseLatLon, topOfRide, placeRows, placeById, addVisit, editPlace, editVisit, removeVisit, removePlace, visitFacts, fastestUp, timeLine, clock, starsOfPlace, sportOf, placeWord } from '../../lib/gipfelbuch.js';
   import { FOTO_KEY, fotosOf, addFoto, removeFoto, pruneFotos } from '../../lib/gipfelfotos.js';
   import { shrinkImage } from '../../lib/photo.js';
   import { WX_KEY, wxMapOf, visitWxUrl, visitWxOf, needsVisitWx, mergeWx, withVisitWx } from '../../lib/gipfelwetter.js';
@@ -35,6 +35,10 @@
   const sources = $derived({ acts: data?.acts ?? [], rides: data?.rides ?? [] });
   const visits = $derived(row ? [...row.visits].reverse().map((v) => ({ v, f: visitFacts(v, row.place, sources) })) : []);
   const fast = $derived(place ? fastestUp(book, id, sources) : null);
+  const line = $derived(place ? timeLine(book, id, sources) : null);
+  // the year names a time when every time is from another year, else the short day
+  const yearsApart = $derived(line ? new Set(line.times.map((x) => String(x.day).slice(0, 4))).size === line.times.length : false);
+  const tag = (x) => (yearsApart ? String(x.day).slice(0, 4) : dayShort(x.day));
   const stars = $derived(place ? starsOfPlace(book, id) : []);
   const fotos = $derived(data?.fotos ?? {});
 
@@ -217,6 +221,12 @@
 
       <section class="gpc" aria-labelledby="gp-vis-h">
         <h2 id="gp-vis-h">{t('Visits')}</h2>
+        {#if line}
+          <p class="times" data-gp-times>
+            {#each line.times as x (x.visitId)}<span class="tm" class:best={x.visitId === line.best.visitId} data-gp-time={x.visitId}>{tag(x)} <b class="num">{clock(x.s)}</b></span>{/each}
+            <small data-gp-times-note>{line.diff === 0 ? t('Your fastest so far: {d} faster than the time before.', { d: clock(line.gain) }) : t('Last time {d} slower than your fastest.', { d: clock(line.diff) })}</small>
+          </p>
+        {/if}
         <ul class="vis">
           {#each visits as { v, f }, i (v.id)}
             {@const own = fotos[v.id] ?? []}
@@ -462,6 +472,29 @@
     padding: 2px 10px;
     border-radius: 8px;
     background: var(--paper-2);
+  }
+  .times {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-1) var(--sp-3);
+    margin: var(--sp-2) 0 var(--sp-4);
+    font-size: var(--fs-small);
+  }
+  .times .tm {
+    white-space: nowrap;
+    color: var(--ink-3);
+  }
+  .times .tm b {
+    color: var(--ink);
+  }
+  .times .tm.best b {
+    color: var(--accent);
+  }
+  .times small {
+    flex-basis: 100%;
+    font-size: inherit;
+    color: var(--ink-3);
   }
   .mark.best {
     background: var(--warn-soft);

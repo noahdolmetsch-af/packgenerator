@@ -7,7 +7,7 @@
  * Pure helpers plus `loadCurve` (the fetch with its cache). tests/uhrkurve.test.js.
  */
 import { joinPieces, coveredBy } from './dieselbe.js';
-import { exKey, saneExercises } from './healthfeel.js';
+import { exKey, saneExercises, uncut } from './healthfeel.js';
 import { zurichAt, typeOf, actFor } from './fitbittraining.js';
 import { zoneSecs } from '../training.js';
 import { untilEnd } from './pulsdiagramm.js';
@@ -120,13 +120,78 @@ const inflight = new Map();
  * One call per workout at a time: the page of a ride and its comparison card ask for the same curve together (29.12.2026).
  */
 export function loadCurve(db, date, e, opts = {}) {
-  const id = CURVE_PREFIX + watchId(date, e);
+  // a workout the person shortened (healthfeel.js `cut`): the curve is asked for, kept and cached for the whole recording, and handed back cut to the part that counts
+  const whole = uncut(e);
+  const id = CURVE_PREFIX + watchId(date, whole);
   if (opts.force || !inflight.has(id)) {
-    const p = loadCurveOnce(db, date, e, opts).finally(() => inflight.delete(id));
-    if (opts.force) return p;
+    const p = loadCurveOnce(db, date, whole, opts).finally(() => inflight.delete(id));
+    if (opts.force) return settleCut(db, date, e, p, opts.now);
     inflight.set(id, p);
   }
-  return inflight.get(id);
+  return settleCut(db, date, e, inflight.get(id), opts.now);
+}
+
+async function settleCut(db, date, e, pending, now = new Date()) {
+  const got = await pending;
+  if (!e?.cut || got?.state !== 'ok') return got;
+  const part = trimCurve(got, e.cut);
+  if (!part) return { state: 'none' };
+  await keepRecovery(db, watchId(date, e), part, now).catch(() => {}); // the drop after the END OF THE PART, not after the forgotten stop
+  return { state: 'ok', ...part, kept: got.kept };
+}
+
+/**
+ * The part of a pulse curve that belongs to a shortened workout (cut: { a, b } minutes from the recorded start): the points from a to b, with the few
+ * minutes after b kept as the recovery, the minutes counted from the new start; Ø and max of the part. null when the curve has no point in it.
+ */
+export function trimCurve(c, cut) {
+  if (!c?.curve?.length || !cut || !(cut.b > cut.a)) return null;
+  const tail = RECOVERY_S / 60; // the same three minutes the server is asked for after a normal end
+  const inside = c.curve.filter((p) => p[0] >= cut.a && p[0] <= cut.b);
+  if (inside.length < MIN_POINTS) return null;
+  const after = c.curve.filter((p) => p[0] > cut.b && p[0] <= cut.b + tail);
+  const bpm = inside.map((p) => p[1]);
+  return {
+    ...c,
+    curve: [...inside, ...after].map((p) => [Math.round((p[0] - cut.a) * 100) / 100, p[1]]),
+    endMin: cut.b - cut.a,
+    avg: Math.round(bpm.reduce((x, y) => x + y, 0) / bpm.length),
+    max: Math.max(...bpm),
+    n: inside.length,
+    tailS: after.length ? Math.round(tail * 60) : 0,
+  };
+}
+
+/**
+ * Where a forgotten stop probably was (Noah 01.01.2027 «d»): the minute after which the pulse stayed far below the level of the workout until the end of the
+ * recording. The level is the typical pulse of the busiest part (the 75th percentile of the points), «far below» is below 70 % of the way from the lowest point to that level,
+ * and the low stretch has to last at least `minLow` minutes and be at least a quarter of the recording; an ordinary pause between intervals is never long enough.
+ * c: a cleaned curve of the whole recording. → the minute to end the workout at (rounded down to whole minutes), or null when nothing looks forgotten.
+ */
+export function suggestEnd(c, { minLow = 10 } = {}) {
+  const pts = (c?.curve ?? []).filter((p) => !(c?.endMin > 0) || p[0] <= c.endMin);
+  if (pts.length < 20) return null;
+  const last = pts.at(-1)[0];
+  if (!(last >= 20)) return null;
+  const sorted = pts.map((p) => p[1]).sort((x, y) => x - y);
+  const level = sorted[Math.floor(sorted.length * 0.75)];
+  const floor = sorted[Math.floor(sorted.length * 0.02)];
+  const limit = floor + (level - floor) * 0.7; // below this the person is no longer working
+  if (!(level - floor >= 25)) return null; // a flat curve has no drop
+  // walk back from the end while the pulse stays below the limit (a single spike does not break the low stretch: a 3-point average)
+  const smooth = pts.map((p, i) => {
+    const w = pts.slice(Math.max(0, i - 1), i + 2);
+    return [p[0], w.reduce((x, y) => x + y[1], 0) / w.length];
+  });
+  let at = null;
+  for (let i = smooth.length - 1; i >= 0; i--) {
+    if (smooth[i][1] <= limit) at = smooth[i][0];
+    else break;
+  }
+  if (at == null) return null;
+  const lowLen = last - at;
+  if (lowLen < minLow || lowLen < last * 0.25) return null;
+  return Math.floor(at);
 }
 
 async function loadCurveOnce(db, date, e, { call, now = new Date(), force = false } = {}) {

@@ -7,7 +7,7 @@
  */
 import { zoneSecs } from '../training.js';
 import { HEALTH_FEEL_KEY } from './healthfeel.js';
-import { parseId, workoutOf, loadCurve, curveZones, cleanCurve, CURVE_PREFIX, watchId } from './uhrkurve.js';
+import { parseId, workoutOf, loadCurve, curveZones, cleanCurve, trimCurve, CURVE_PREFIX, watchId } from './uhrkurve.js';
 import { checkCurve, checkHist, ceilingOf, pairedWatch } from './pulsquelle.js';
 
 /** Does this row still need the watch (no pulse of its own that makes sense)? Synchronous, so the list decides without a read. */
@@ -34,7 +34,8 @@ export async function watchPulse(db, row, bounds, { call = null, ask = false } =
   if (ask && call) cur = await loadCurve(db, date, w, { call });
   else {
     const kept = cleanCurve(await db.meta.get(CURVE_PREFIX + watchId(date, w)).catch(() => null));
-    cur = kept ? { state: 'ok', ...kept } : { state: 'none' };
+    const part = kept && w.cut ? trimCurve(kept, w.cut) : kept; // a shortened workout: only the part that counts
+    cur = part ? { state: 'ok', ...part } : { state: 'none' };
   }
   if (cur.state !== 'ok') return null;
   // a Strava activity only takes the watch when its pulse of the watch makes sense; a workout of the watch has no other source

@@ -30,7 +30,7 @@ function data() {
   t.visits = [
     v('test_data_gtp_old', OLD, day(-80), { parts: [{ part: 'chain', action: 'replace', chf: 240 }] }),
     v('test_data_gtp_a', BIKE, day(-20), { invoice: 'GTP-1', parts: [{ part: 'chain', action: 'replace', chf: 240 }] }),
-    v('test_data_gtp_b', BIKE, day(-16)), // same bike, same amount, four days later, nothing else: a double
+    v('test_data_gtp_b', BIKE, day(-16), { refund: { chf: 90, from: 'test_data_gtp_ Versicherung', got: false } }), // same bike, same amount, four days later, nothing else: a double
     v('test_data_gtp_noamount', BIKE, day(-60), { totalChf: null }),
   ];
   const job = (id, task, extra = {}) => ({ id, area: 'Bike', bikeId: BIKE, subject: 'test_data_gtp_ Scale', task, category: 'Repair', source: 'Problem', logDate: day(-3), priority: 'medium', status: 'open', note: '', fix: 'shop', beforeRide: false, done: false, ...extra });
@@ -61,7 +61,9 @@ test('Werkstatt-Seite: retired bike, double visit, page order, no Belege, closed
   await expect(main.locator('[data-visit-id="test_data_gtp_b"]')).toContainText(T('looks like a double'));
   await expect(main.locator('[data-visit-id="test_data_gtp_noamount"]')).toContainText(T('amount missing'));
   await expect(main.locator('[data-visit-id="test_data_gtp_a"]')).not.toContainText(T('looks like a double'));
-  await expect(main.locator('[data-visit-id="test_data_gtp_a"]')).toContainText(T('no receipt'));
+  // «ohne Beleg» is said once above the list (3a), not on every row
+  await expect(main.locator('[data-visit-id="test_data_gtp_a"]')).not.toContainText(T('no receipt'));
+  await expect(main.locator('[data-receipts-missing]')).toContainText(T('No receipt photo for {n} of {all} visits.', { n: 4, all: 4 }));
 
   // the page starts with the order and the visits; the gear work is one closed line under them; no Belege section, no jump chips
   const order = main.locator('[aria-labelledby="forshop-h"]');
@@ -124,4 +126,24 @@ test('Werkstatt-Seite: a double is merged with one tap', async ({ page, context 
   await tap(dbl.locator('[data-visit-merge]'), info);
   await expect.poll(async () => (await rows(page, 'visits')).some((x) => x.id === 'test_data_gtp_b')).toBe(false);
   expect((await rows(page, 'visits')).some((x) => x.id === 'test_data_gtp_a')).toBe(true);
+});
+
+test('Werkstatt-Seite: one order with the sheet and the pick-up check as small links; costs and open refunds in the right column', async ({ page, context }, info) => {
+  await openHome(page, context, info, { data: data() });
+  await page.goto('./#/bikes?tab=shop&bike=' + BIKE);
+  const main = page.locator('main');
+  // one order card; «Auftrag als Blatt» and «Pick-up check» are small links under it, not two more cards
+  await expect(main.locator('[aria-labelledby="forshop-h"] .lrow')).toHaveCount(1);
+  await expect(main.locator('.linkrow.sheets a')).toHaveCount(3); // the sheet, the pick-up check and the service book
+  await expect(main.locator('.linkrow.sheets')).toContainText(T('Order as a sheet'));
+  // the open refund is said on its visit (phone and computer)
+  await expect(main.locator('[data-visit-id="test_data_gtp_b"]')).toContainText(T('refund open'));
+  if (!phone(info)) {
+    await expect(main.locator('[data-shop-costs]')).toBeVisible();
+    await expect(main.locator('[data-shop-refunds]')).toContainText('test_data_gtp_ Versicherung');
+    await tap(main.locator('[data-shop-refunds] .lrow').first(), info);
+    await expect(page.getByRole('dialog').filter({ has: page.locator('[data-visit-fold]') })).toBeVisible();
+  } else {
+    await expect(main.locator('[data-shop-costs]')).toBeHidden();
+  }
 });

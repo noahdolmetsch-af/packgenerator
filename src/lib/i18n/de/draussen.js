@@ -6,7 +6,6 @@ export default {
   '+{n} min': '+{n} min',
   'Whole minutes from 1 to {n}.': 'Ganze Minuten von 1 bis {n}.',
   'The last day comes after the first day.': 'Der letzte Tag kommt nach dem ersten Tag.',
-  'Challenge ended. The days stay saved.': 'Challenge beendet. Die Tage bleiben gespeichert.',
   'Delete the challenge «{name}»?': 'Die Challenge «{name}» löschen?',
   'All minutes you added by hand are deleted with it. Strava stays as it is.': 'Alle Minuten, die du von Hand dazugezählt hast, werden mit gelöscht. Strava bleibt, wie es ist.',
   'Challenge «{name}» deleted.': 'Challenge «{name}» gelöscht.',

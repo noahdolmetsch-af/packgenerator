@@ -42,6 +42,7 @@
   import KpiSheet from '../lib/touren/tour/KpiSheet.svelte';
   import TourAnalysis from '../lib/touren/tour/TourAnalysis.svelte';
   import TourCourse from '../lib/touren/tour/TourCourse.svelte';
+  import RouteGaps from '../lib/touren/tour/RouteGaps.svelte'; // «Offene Orte auf der Route» (Noah «alles umsetzen» 01.01.2027): one line under the map of a planned tour
   import StravaAnalysis from '../lib/touren/strava/StravaAnalysis.svelte';
   import { weight } from '../lib/weight.svelte.js';
   import { kgOn } from '../lib/weight.js';
@@ -501,6 +502,7 @@
         {/if}
         <!-- Noah 20.10.2026 «1:1 die details aus komoot»: the fine profile by gradient and the speed profile, when Strava sent the course -->
         {#if hasCourse}<TourCourse acts={d.acts} trip={d.trip} moving={row.dauer} elapsed={row.verstr} onkm={(f) => (frac = f)} />{:else if prof.length > 1}<TourProfile points={prof} onpoint={(f) => (frac = f)} />{/if}
+        {#if d.kind === 't' && !over}<RouteGaps line={d.trip?.route?.line ?? []} />{/if}
         <!-- Impeccable Touren (Noah 24.11.2026 «1-5a», Punkt 3): the questions and the guess stand under the numbers and the map, not before them -->
         <!-- 0.174 (#18 Lernschleife): one question after the tour, at most one card a day -->
         {#if d.kind === 't' && steps}<TourAsk {d} {key} {over} />{/if}

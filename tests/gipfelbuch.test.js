@@ -103,6 +103,19 @@ describe('the page of one place', async () => {
     expect(g.fastestUp(b, 'nope', { acts })).toBeNull();
   });
 
+  it('lists every time up oldest first and compares the last one with the fastest and the one before', () => {
+    const b = mk();
+    const id = b.places[0].id;
+    expect(g.timesUp(b, id, { acts }).map((x) => [x.day, x.s])).toEqual([['2026-06-01', 4000], ['2026-07-01', 3800]]);
+    expect(g.timesUp(b, 'nope', { acts })).toEqual([]);
+    expect(g.timeLine(b, id, { acts })).toMatchObject({ diff: 0, gain: 200, best: { s: 3800 }, last: { s: 3800 } });
+    // the last one slower than the best
+    const slow = [{ ...acts[0] }, { ...acts[1], climbs: [{ name: 'Aufstieg Testpass Nord', s: 4300 }] }];
+    expect(g.timeLine(b, id, { acts: slow })).toMatchObject({ diff: 300, gain: -300, best: { s: 4000 } });
+    // one time only: no line
+    expect(g.timeLine(b, id, { acts: [acts[0]] })).toBeNull();
+  });
+
   it('reads the facts of a visit: temperature, secure photos only, source', () => {
     const b = mk();
     const f = g.visitFacts(b.visits[0], b.places[0], { acts });
