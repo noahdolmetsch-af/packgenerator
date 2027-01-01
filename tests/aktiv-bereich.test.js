@@ -117,14 +117,14 @@ describe('Auswerten in five tabs by question', () => {
     const subs = Object.fromEntries(all.map((x) => [x.key, x.subs.map((s) => s.key)]));
     expect(subs.start).toEqual(['heute', 'fragen', 'quellen']); // «Auswerten neu» (Noah 24.11.2026): «Heute» is the first chip; «3a» 13.12.2026: data sources instead of the Overview
     expect(subs.rides).toEqual(['woche', 'sportjahr', 'rides']);
-    expect(subs.verlauf).toEqual(['verlauf', 'fortschritt', 'form', 'body', 'weight', 'analyse']); // «2a» 13.12.2026: five chips instead of ten; + «Mein Fortschritt» (Noah «1a» 21.12.2026)
+    expect(subs.verlauf).toEqual(['verlauf', 'fortschritt', 'form', 'body', 'weight', 'analyse']); // «2a» 13.12.2026: five chips instead of ten; + «Mein Fortschritt» (Noah «1a» 21.12.2026), «Mein Jahr» (Noah «1-5a» 01.01.2027)
     expect(subs.good).toEqual(['wohl', 'idealwoche', 'insights', 'weiss', 'ideen', 'history', 'ticks']); // «Meine ideale Woche» (Noah «1-5a» 19.12.2026)
-    expect(subs.reached).toEqual(['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap', 'learned']); // «Vereinfachen» 2 (Noah 01.12.2026)
+    expect(subs.reached).toEqual(['milestones', 'challenges', 'gipfel', 'neuland', 'myyear', 'year', 'heatmap', 'learned']); // «Vereinfachen» 2 (Noah 01.12.2026); + «Mein Jahr» (Noah «1-5a» 01.01.2027)
   });
   it('no page of the old eighteen tabs is lost or stands twice', () => {
     const shown = all.flatMap((x) => x.subs.map((s) => s.key));
     expect(new Set(shown).size).toBe(shown.length);
-    expect([...shown].sort()).toEqual(['analyse', 'fragen', 'form', 'body', 'rides', 'ticks', 'history', 'wohl', 'weiss', 'ideen', 'insights', 'weight', 'milestones', 'heatmap', 'neuland', 'gipfel', 'learned', 'year', 'quellen', 'sportjahr', 'challenges', 'heute', 'woche', 'verlauf', 'idealwoche', 'fortschritt'].sort()); // + «Meine ideale Woche» (Noah «1-5a» 19.12.2026), «Mein Fortschritt» (Noah «1a» 21.12.2026)
+    expect([...shown].sort()).toEqual(['analyse', 'fragen', 'form', 'body', 'rides', 'ticks', 'history', 'wohl', 'weiss', 'ideen', 'insights', 'weight', 'milestones', 'heatmap', 'neuland', 'gipfel', 'learned', 'year', 'myyear', 'quellen', 'sportjahr', 'challenges', 'heute', 'woche', 'verlauf', 'idealwoche', 'fortschritt'].sort()); // + «Meine ideale Woche» (Noah «1-5a» 19.12.2026), «Mein Fortschritt» (Noah «1a» 21.12.2026)
     // the Overview has no chip any more, but its address still belongs to the tab Stand (it is lit there)
     expect(all[0].match('#/auswerten/uebersicht')).toBe(true);
   });

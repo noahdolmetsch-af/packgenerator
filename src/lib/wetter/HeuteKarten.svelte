@@ -13,6 +13,7 @@
   import { localDay } from '../localday.js';
   import { loadCore, COST_WORD } from './kern.js';
   import { weekBest, afterRain, rideWindow } from './heutekarten.js';
+  import { fensterStand } from '../fenster/stand.svelte.js'; // «Fenster der Woche» names the best day itself: nothing twice
   import { t, num, locale } from '../i18n.svelte.js';
   import { degRange } from './grad.js';
 
@@ -50,7 +51,7 @@
     await db.settings.put({ key: KEY, value: { ...off, [k]: day } });
   }
 
-  const week = $derived(core && shown('week') ? weekBest(core, now) : null);
+  const week = $derived(core && shown('week') && !fensterStand.day && !fensterStand.pending ? weekBest(core, now) : null);
   const rain = $derived(core && shown('chain') && ($bikesQ ?? 0) > 0 ? afterRain(core, now) : null);
   const win = $derived(core && shown('window') ? rideWindow(core, now) : null);
 

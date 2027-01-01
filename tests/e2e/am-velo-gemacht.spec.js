@@ -1,7 +1,7 @@
 // Bereich: Velos und Pflege
 // «Am Velo gemacht» (Noah 29.12.2026 «1a, b und d, 2a, 3a, 4a, 5a b c»): the window in which you say what you did on a bike
 // (chain lubed, bike washed, sealant, tyres pumped, something else), on which bike and when. It opens from the + menu and from the
-// tile «Kette geölt» in «Heute abhaken»; the bike ridden last stands on top; the toast says when it was last; Undo takes it back.
+// three tiles in «Heute abhaken» (one tap writes it at once); the bike ridden last stands on top; the toast says when it was last; Undo takes it back.
 // The search «kette» shows one row per bike. Fictional fixture (home0460-fixture), German UI; the clock stands on 9 October 2026.
 import { test, expect } from './clock.js';
 import { D0, day, openHome } from './home0460-fixture.js';
@@ -23,25 +23,32 @@ test.beforeEach(async ({ page }) => {
   page.on('dialog', (d) => { throw new Error(`browser dialog: ${d.message()}`); });
 });
 
-test('the tile in Heute abhaken opens the window with the chain chosen and the bike ridden last on top', async ({ page, context }, info) => {
+test('the three tiles in Heute abhaken write at once for the bike ridden last, with Undo', async ({ page, context }, info) => {
   await openHome(page, context, info);
-  const tile = page.locator('[data-tile-extra="chain"]');
-  await expect(tile).toBeVisible();
-  await tile.click();
-  const sheet = page.locator('[data-amvelo-sheet]');
-  await expect(sheet).toBeVisible();
-  await expect(sheet.locator('[data-amvelo-job="chain"]')).toHaveAttribute('aria-checked', 'true');
-  const bikes = sheet.locator('[data-amvelo-bike]');
-  await expect(bikes).toHaveCount(4);
-  await expect(bikes.first()).toHaveAttribute('data-amvelo-bike', 'bike-test'); // the trips of the fixture ride this one
-  await expect(bikes.first()).toContainText('zuletzt gefahren');
-  await expect(bikes.first()).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('[data-tile-extra]')).toHaveCount(3);
+  await page.locator('[data-tile-extra="wash"]').click();
+  const toast = page.getByRole('status').filter({ hasText: 'Velo gewaschen' });
+  await expect(toast).toBeVisible();
+  const b = await bikeNow(page, 'bike-test'); // the trips of the fixture ride this one
+  expect(b.washes.at(-1)).toMatchObject({ date: day(0), by: 'self' });
+  await toast.getByRole('button', { name: /Rückgängig/ }).click();
+  await expect.poll(async () => ((await bikeNow(page, 'bike-test')).washes ?? []).some((w) => w.date === day(0))).toBe(false);
+  await page.locator('[data-tile-extra="pressure"]').click();
+  await expect(page.getByRole('status').filter({ hasText: 'Reifen' })).toBeVisible();
+  expect((await bikeNow(page, 'bike-test')).parts.find((p) => p.key === 'tyres').history.at(-1)).toMatchObject({ action: 'check', date: day(0) });
 });
 
 test('chain lubed on another bike, yesterday, with a product: written, toast with last time, Undo', async ({ page, context }, info) => {
   await openHome(page, context, info);
-  await page.locator('[data-tile-extra="chain"]').click();
+  await page.getByRole('button', { name: 'Neu', exact: true }).first().click();
+  await page.locator('[data-new-amvelo]').click();
   const sheet = page.locator('[data-amvelo-sheet]');
+  await sheet.locator('[data-amvelo-job="chain"]').click();
+  const bikes = sheet.locator('[data-amvelo-bike]');
+  await expect(bikes).toHaveCount(4);
+  await expect(bikes.first()).toHaveAttribute('data-amvelo-bike', 'bike-test'); // the bike ridden last stands on top
+  await expect(bikes.first()).toContainText('zuletzt gefahren');
+  await expect(bikes.first()).toHaveAttribute('aria-checked', 'true');
   await sheet.locator('[data-amvelo-bike="test_data_gtp_spark"]').click();
   await sheet.getByRole('radio', { name: 'Gestern' }).click();
   await sheet.locator('[data-amvelo-product]').fill('Testwachs');

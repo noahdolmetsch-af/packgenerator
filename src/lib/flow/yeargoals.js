@@ -14,7 +14,11 @@ export const GOALS = [
   { key: 'km', label: 'Bike km', unit: 'km', of: 5000 },
   { key: 'hm', label: 'Metres climbed', unit: 'm', of: 50000 },
   { key: 'azm', label: 'Active zone minutes', unit: 'min', of: 7800, fitbit: true },
+  // «Mein Jahr» (Noah «1-5a» 01.01.2027, 2a): at least this many km in every summer month (April to October); starts without a goal
+  { key: 'min', label: 'Least km per summer month', unit: 'km', of: null, summer: true },
 ];
+/** The summer months of the bike year, as the weekly plan counts summer (April to October). */
+export const SUMMER_MONTHS = [4, 5, 6, 7, 8, 9, 10];
 /** kg CO₂ a car km would have cost (an estimate, shown with the card). */
 export const CO2_PER_KM = 0.15;
 
@@ -64,3 +68,39 @@ export function goalRow(have, of, today = localDay()) {
 
 /** The footprint: kg CO₂ saved by riding instead of driving (an estimate). */
 export const co2Saved = (km) => Math.round((Number(km) || 0) * CO2_PER_KM);
+
+/** The km of each month (12 numbers, January first) of the year of `today`, up to today; the same rides as `yearSums`. */
+export function monthKm(rides = [], today = localDay()) {
+  const y = today.slice(0, 4);
+  const out = Array(12).fill(0);
+  for (const r of rides ?? []) {
+    if (typeof r?.date !== 'string' || r.date.slice(0, 4) !== y || r.date.slice(0, 10) > today) continue;
+    out[Number(r.date.slice(5, 7)) - 1] += Number(r.km) || 0;
+  }
+  return out.map((v) => Math.round(v));
+}
+
+/**
+ * «At least `of` km in every summer month» (goal key `min`): how the year stands. A month has passed once it is over; the month
+ * of today is `open` until it has reached the goal. → { reached, passed, open: { month, km } | null, missed: [month] }
+ */
+export function summerStand(months = [], of, today = localDay()) {
+  const thisMonth = Number(today.slice(5, 7));
+  let reached = 0;
+  let passed = 0;
+  const missed = [];
+  let open = null;
+  for (const m of SUMMER_MONTHS) {
+    const km = months[m - 1] ?? 0;
+    if (m > thisMonth) break;
+    if (km >= of) {
+      reached += 1;
+      passed += 1;
+    } else if (m === thisMonth) open = { month: m, km };
+    else {
+      passed += 1;
+      missed.push(m);
+    }
+  }
+  return { reached, passed, open, missed };
+}

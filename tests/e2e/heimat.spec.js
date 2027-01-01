@@ -6,7 +6,8 @@ import { test, expect } from './clock.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { HOME, GAPS } from '../../src/lib/know/heimat.js';
-import { start, tr } from './gesamttest/lib.js';
+import { start, tr, day } from './gesamttest/lib.js';
+import { core } from './hoehe-fixture.js';
 import { settle } from './settle.js';
 import { openCards } from './karte-auf.js';
 import { activities, seedActivities } from './leistung-data.js';
@@ -27,8 +28,9 @@ test('every function is visible on its home page', async ({ page, context }, inf
   test.skip(info.project.name !== 'phone', 'measured on the phone, where space is short');
   await start(page, context, info);
   const byPage = {};
-  // «f.lastactivity» is looked for on Today with one finished activity (its card shows only with one), the others on Today as it is
-  for (const id of Object.keys(HOME)) if (!GAPS[id]) (byPage[id === 'f.lastactivity' ? '#/?letzte' : HOME[id]] ??= []).push({ id, name: nameOf(id) });
+  // «f.lastactivity» is looked for on Today with one finished activity (its card shows only with one), «f.fensterwoche» on Today with a home place (its line
+  // needs one), the others on Today as it is
+  for (const id of Object.keys(HOME)) if (!GAPS[id]) (byPage[id === 'f.lastactivity' ? '#/?letzte' : id === 'f.fensterwoche' ? '#/?fenster' : HOME[id]] ??= []).push({ id, name: nameOf(id) });
   const missing = Object.keys(HOME).filter((id) => !GAPS[id] && !TITLE[id]).map((id) => `${id}: title not found in features.js or tips.js`);
   // «:trip»: the trip whose debrief is still open («Rückblick weiterschreiben» under Touren › Rückblick)
   let trip = null;
@@ -88,6 +90,22 @@ test('every function is visible on its home page', async ({ page, context }, inf
       await seedActivities(page, { acts: activities().slice(0, 1) });
       await page.reload(); // the slim copy of the activities is made when the app starts
     }
+    // «#/?fenster»: the line «Window of the week» needs a home place (for the weather) and is put away by «Starte hier» on a new device: the robot gives both
+    if (href === '#/?fenster') {
+      await page.evaluate(() => new Promise((ok, no) => {
+        const r = indexedDB.open('pack-generator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction('settings', 'readwrite');
+          tx.objectStore('settings').put({ key: 'homePlace', value: { name: 'test_data_gtp_ Heimat', lat: 47.37, lon: 8.54 } });
+          tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = no;
+        };
+      }));
+      await page.evaluate(() => localStorage.removeItem('home.firstSteps'));
+      // the weather of the window: dry and mild (the other answer of the test weather lacks the layers the forecast core reads)
+      await page.route(/api\.open-meteo\.com\/v1\/forecast\?.*cape/, (r) => r.fulfill({ json: core(day(-1)) }));
+      await page.reload(); // Today reads the place when it starts
+    }
     await page.goto(`./${href.replace(':trip', encodeURIComponent(trip)).replace(':race', encodeURIComponent(race)).replace(':note', note).replace(':entry', entry)}`);
     await page.locator('main').waitFor();
     // pages load later (lazy): wait for the page's own title before reading it (it sometimes came after settle)
@@ -131,6 +149,14 @@ test('every function is visible on its home page', async ({ page, context }, inf
       const folds = await page.locator('details[data-push-group], details.gmore, details.uw-fold').count();
       for (let g = 0; g < folds; g++) {
         await page.evaluate((i) => document.querySelectorAll('details[data-push-group], details.gmore, details.uw-fold').forEach((d, j) => (d.open = i === j)), g);
+        const part = await look();
+        all = all.map((f, k) => f || part[k]);
+      }
+      // the tools to add something to a note (Sketch, File, Photo …) sit behind one button «Add to the note» on a phone (Noah «alle» 01.01.2027):
+      // one tap opens them, like the folds above
+      const addFold = page.locator('dialog[open] [data-note-addfold][aria-expanded="false"]');
+      if (await addFold.count()) {
+        await addFold.first().click();
         const part = await look();
         all = all.map((f, k) => f || part[k]);
       }

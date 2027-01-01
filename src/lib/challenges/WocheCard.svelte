@@ -15,7 +15,8 @@
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { WOCHE_KEY, KINDS, wocheOf, newWoche, stand } from './woche.js';
   import { t } from '../i18n.svelte.js';
-  let { today } = $props();
+  // `part` (Noah «3a» 01.01.2027): 'running' = only the running ones (page «Running now», no heading); 'ideas' = only the ideas to start; 'all' = both. `onrunning(n)` tells the page.
+  let { today, part = 'all', onrunning = null } = $props();
 
   const q = liveQuery(async () => {
     const list = wocheOf((await db.settings.get(WOCHE_KEY))?.value);
@@ -35,6 +36,9 @@
     };
   });
   const rows = $derived(running.map((c) => ({ c, s: state.data ? stand(c, weekSrc, today) : null })));
+  $effect(() => {
+    onrunning?.(running.length);
+  });
   const idle = $derived(Object.keys(KINDS).filter((k) => !running.some((c) => c.kind === k)));
   let goals = $state({ early: KINDS.early.goal, zone2: KINDS.zone2.goal });
 
@@ -70,8 +74,7 @@
   }
 </script>
 
-<section class="blk" aria-labelledby="ch-woche" data-woche>
-  <h2 id="ch-woche" class="sh"><CalendarClock size={16} aria-hidden="true" />{t('Week challenges')}</h2>
+{#snippet runCards()}
   {#each rows as { c, s } (c.id)}
     <div class="cc wcard" data-woche-card={c.kind}>
       <div class="top">
@@ -89,6 +92,8 @@
       {/if}
     </div>
   {/each}
+{/snippet}
+{#snippet ideaRows()}
   {#each idle as k (k)}
     <div class="cc row" data-woche-idea={k}>
       <span class="nm">{#if k === 'early'}<Sunrise size={16} aria-hidden="true" />{:else}<HeartPulse size={16} aria-hidden="true" />{/if}<span><b>{t(NAME[k])}</b><small>{idea(k)}</small></span></span>
@@ -96,7 +101,17 @@
       <button type="button" class="btn sm hi" onclick={() => start(k)} data-woche-start={k}>{t('Start|week')}</button>
     </div>
   {/each}
-</section>
+{/snippet}
+
+{#if part === 'running'}
+  {@render runCards()}
+{:else if part !== 'ideas' || idle.length}
+  <section class="blk" aria-labelledby="ch-woche" data-woche>
+    <h2 id="ch-woche" class="sh"><CalendarClock size={16} aria-hidden="true" />{t('Week challenges')}</h2>
+    {#if part === 'all'}{@render runCards()}{/if}
+    {@render ideaRows()}
+  </section>
+{/if}
 
 <style>
   .blk {

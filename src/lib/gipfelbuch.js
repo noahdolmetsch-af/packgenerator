@@ -157,6 +157,13 @@ export function addPlace(book, place, visit, now = new Date().toISOString()) {
 export function addVisit(book, placeId, visit) {
   return { ...book, visits: [...book.visits, { id: newId('gbv'), placeId, day: visit.day, ref: visit.ref ?? 'hand', hm: cleanEle(visit.hm) }] };
 }
+/** «46.5312, 8.4123» (copied from a map app, also with «°», «N/E» or a semicolon) → { lat, lon } or null. */
+export function parseLatLon(text) {
+  const nums = String(text ?? '').replace(/[°NEnse]/g, ' ').match(/-?\d+(?:[.,]\d+)?/g)?.map((x) => Number(x.replace(',', '.'))) ?? [];
+  if (nums.length !== 2) return null;
+  const [lat, lon] = nums;
+  return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5 } : null;
+}
 /** Change a place (name, height, sport, label, note). */
 export function editPlace(book, id, patch) {
   return { ...book, places: book.places.map((p) => (p.id === id ? { ...p, ...patch, ...(patch.ele !== undefined ? { ele: cleanEle(patch.ele) } : {}), ...(patch.sport && !SPORT[patch.sport] ? { sport: 'other' } : {}) } : p)) };
@@ -322,14 +329,37 @@ export function visitFacts(visit, place, { acts = [], rides = [] } = {}) {
   return base;
 }
 
-/** The fastest time up over all visits: { s, day, visitId, name } or null. */
-export function fastestUp(book, placeId, sources) {
+/**
+ * Every time up of a place, oldest first: [{ s, day, visitId, name }]. The ONE place that reads the climbs of the visits;
+ * the fastest time, the line on the place page and the year review all come from here.
+ */
+export function timesUp(book, placeId, sources) {
   const place = placeById(book, placeId);
-  if (!place) return null;
-  let best = null;
+  if (!place) return [];
+  const out = [];
   for (const v of book.visits.filter((x) => x.placeId === placeId)) {
     const up = visitFacts(v, place, sources).up;
-    if (up && (!best || up.s < best.s)) best = { s: up.s, day: v.day, visitId: v.id, name: up.name };
+    if (up) out.push({ s: up.s, day: v.day, visitId: v.id, name: up.name });
   }
+  return out.sort((a, b) => String(a.day).localeCompare(String(b.day)));
+}
+
+/** The fastest time up over all visits: { s, day, visitId, name } or null. */
+export function fastestUp(book, placeId, sources) {
+  let best = null;
+  for (const x of timesUp(book, placeId, sources)) if (!best || x.s < best.s) best = x;
   return best;
+}
+
+/**
+ * The line «faster than last time»: the times up of a place with how the last one compares.
+ * → null with fewer than two times, else { times, best, last, diff, gain } where diff = last.s − best.s (0 when the last is the best)
+ * and gain = seconds the last time is faster than the one before (0 or less when it is not faster).
+ */
+export function timeLine(book, placeId, sources) {
+  const times = timesUp(book, placeId, sources);
+  if (times.length < 2) return null;
+  const best = fastestUp(book, placeId, sources);
+  const last = times[times.length - 1];
+  return { times, best, last, diff: last.s - best.s, gain: times[times.length - 2].s - last.s };
 }

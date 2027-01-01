@@ -49,6 +49,8 @@
   import { loadGanz } from './actdata.js';
   import { tripValues, tripEntries, tripActs } from './werte.js';
   import { tripTemplate, inTemplate, dropItem, putBack, unusedBefore } from './fromtemplate.js';
+  import { tripLearn, applyLearn } from './vorlagelernt.js';
+  import VorlageLernt from './VorlageLernt.svelte';
   import HeartPower from './HeartPower.svelte';
   import RideOverviews from '../touren/strava/RideOverviews.svelte';
   import { ftpEstimate, pauseSecs } from '../training.js';
@@ -359,6 +361,28 @@
   const before = $derived(unusedBefore(debriefs, trips, trip));
   // «Packvorlagen auffindbar» (Noah «3a» 18.12.2026): the Rückblick says what to do with the list: keep it as a template, or improve the template it came from
   const tplHints = $derived(tpl ? templateHints(tpl, trips, debriefs, items).length : 0);
+  // «Vorlage lernt aus der Fahrt» (Noah «alles verbessern» 01.01.2027): one line of what this trip says about the template, one window, one Undo
+  const learn = $derived(tpl && w ? tripLearn(tpl, trip, d, items, w.sets) : { out: [], inn: [] });
+  const learnN = $derived(learn.out.length + learn.inn.length);
+  let learnOpen = $state(false);
+  let learned = $state(null); // { tplId, prev, name }: the last adaptation, for Undo
+  let learnTimer;
+  async function applyLearned(pick) {
+    if (!tpl || !(pick.out.length + pick.inn.length)) return;
+    const prev = $state.snapshot(tpl);
+    const next = applyLearn(prev, pick, trip, items, w.sets);
+    await updateTemplate(db, tpl.id, () => next);
+    learned = { tplId: prev.id, prev, name: prev.name };
+    clearTimeout(learnTimer);
+    learnTimer = setTimeout(() => (learned = null), UNDO_MS);
+  }
+  async function undoLearned() {
+    const x = $state.snapshot(learned);
+    if (!x) return;
+    await updateTemplate(db, x.tplId, () => x.prev);
+    clearTimeout(learnTimer);
+    learned = null;
+  }
   const canKeep = $derived(!!w && !trip.templateId && hasBike(trip) && (trip.entries?.length ?? 0) > 0);
   const keepName = $derived(offer ?? templateName(trip, bike, w?.templates ?? []));
   let taken = $state({});
@@ -459,10 +483,11 @@
               {#if tplOpen}<TemplateOffer {trip} name={keepName} />{/if}
               {#if !tplOpen && (canKeep || tpl)}
                 <p class="tplline" data-tpl-line>
-                  {#if tpl}<span>{t('From your template «{name}»', { name: tpl.name })}</span>{#if tplHints}<a class="btn btn-link" href="#/pack/templates/{tpl.id}">{tn(tplHints, 'Improve the template: {n} hint', 'Improve the template: {n} hints')}</a>{/if}
+                  {#if tpl}<span>{t('From your template «{name}»', { name: tpl.name })}</span>{#if tplHints}<a class="btn btn-link" href="#/pack/templates/{tpl.id}">{tn(tplHints, 'Improve the template: {n} hint', 'Improve the template: {n} hints')}</a>{/if}{#if learnN}<span data-tpl-learn-line>{[learn.out.length ? tn(learn.out.length, '{n} item not used', '{n} items not used') : '', learn.inn.length ? tn(learn.inn.length, '{n} extra along', '{n} extras along') : ''].filter(Boolean).join(' · ')}</span><button type="button" class="btn btn-link" data-tpl-learn onclick={() => (learnOpen = true)}>{t('Adapt the template')}</button>{/if}{#if learned}<span role="status" data-tpl-learned>{t('«{name}» adapted.', { name: learned.name })}</span><button type="button" class="btn btn-link" onclick={undoLearned}>{t('Undo')}</button>{/if}
                   {:else}<button type="button" class="btn btn-link" onclick={() => (tplOpen = true)}>{t('Save as template')}</button><span>{t('Your next trip starts with this list.')}</span>{/if}
                 </p>
               {/if}
+              {#if learnOpen && tpl}<VorlageLernt tplName={tpl.name} out={learn.out} inn={learn.inn} {byId} onclose={() => (learnOpen = false)} onapply={applyLearned} />{/if}
               <!-- Impeccable Runde 2 (Rückblick einer Tour 2): the card «Gespeichert» is gone; its line lives here -->
               <p class="savedline" role="status" data-saved>{savedLine}</p>
               <p class="kick">{[trip.title, dates(trip.startDate, tripEnd(trip)), trip.days > 1 ? tn(trip.days, '{n} day', '{n} days') : t('Day ride|art')].join(' · ')}</p>

@@ -10,6 +10,10 @@
  * fails the pull request: give it the menu and add it here, or (rarely, say why) add it to the basis file by hand.
  */
 export const ITEM_PLACES = [
+  // Verschleiss (Noah «1-5a» 01.01.2027, Impeccable-Test): every part on the page Wear has the menu (change how long it lasts, take it off the page with Undo; crash or noise and start point as extra entries)
+  { name: 'Parts of the page Wear (Bike care › Wear)', file: 'src/lib/care/WearPage.svelte', marker: 'ItemMenu', verbs: ['rename', 'hide'] },
+  // «Meine Werkstatt» (Noah «1a» 01.01.2027): every bike shop of the page Workshop has the menu (change opens its window, delete only for saved details, with the question and Undo)
+  { name: 'My bike shops (Workshop)', file: 'src/lib/werkstatt/Shops.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   // «Immer so?» (UX mutiger, Probe 5): every rule you made with «Ja» has the menu; «Löschen» puts the thing back as it was (with Undo)
   { name: 'Rules «Always like this?» (What the app learned)', file: 'src/lib/immerso/ImmerSoListe.svelte', marker: 'ItemMenu', verbs: ['remove'] },
   // Kursblick Leitsatz (Noah «1a» 19.12.2026): the own reason of a title and every wish fund have the menu (change, delete with Undo)
@@ -17,6 +21,8 @@ export const ITEM_PLACES = [
   { name: 'Wish funds (Kursblick › My numbers)', file: 'src/lib/kurse/WunschKasse.svelte', marker: 'ItemMenu', verbs: ['rename', 'remove'] },
   // Parts of Heute (Noah «1-5a» 14.12.2026): a right click or a long press on a part opens up, down, to the very top, hide and the window «Arrange Today»
   { name: 'Parts of Heute', file: 'src/lib/home/heute/TeilMenu.svelte', marker: 'itemActions', verbs: ['move', 'up', 'down', 'top', 'hide'] },
+  // Templates (Noah «alles verbessern» 01.01.2027): every row has the one menu, a right click and a long press open it too; «Hide» = archive
+  { name: 'Rows of the templates (Velos und Material › Vorlagen)', file: 'src/pages/Templates.svelte', marker: 'ItemMenu', verbs: ['rename', 'copy', 'hide', 'remove'] },
   // Race planning (Noah «2a» 10.12.2026): every point of the planning can be hidden for this race; nothing is deleted, «Hidden» brings it back
   { name: 'Points of the race planning', file: 'src/lib/race/Planung.svelte', marker: 'ItemMenu', verbs: ['hide'] },
   // Heute › «Swim or sauna today?» (Heute): the words of the tile; the same tile in Aktiv and Meditation comes with the next places

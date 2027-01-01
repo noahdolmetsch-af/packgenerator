@@ -90,6 +90,7 @@
   import { stepOf, lastEvening, notBegun } from '../lib/phase.js';
   import { quickDebrief, templateOffer, templateName, nextTrip, learningsFor } from '../lib/debrief.js';
   import StartHier from '../lib/home/StartHier.svelte';
+  import { newcomerQuiet } from '../lib/firststart/karten.js';
   import { FIRST_KEY, fillExamples, interestsOf, wantsTours } from '../lib/firststart.js'; // «Starte hier»: what was picked in the welcome window, and «Fill with examples»
   import { sayExamples } from '../lib/firststart/meldung.js';
   import { health } from '../lib/health/client.svelte.js'; // connected Fitbit: the body tile also stands on an empty device (its line says why there is no value)
@@ -568,6 +569,8 @@
   const backup = $derived.by(() => {
     if (!$metaQ || !items.length || $demoQ) return { due: false, days: null };
     const b = backupDue($metaQ.last);
+    // «Ruhige Karten» (Noah «1-5a» 01.01.2027): a new person without any backup is asked by the calm card first, the red line comes after 14 days
+    if (newcomerQuiet(S[FIRST_KEY]?.at, $metaQ.last, localDay())) return { ...b, due: false };
     return backupAfterTrip($metaQ.last, debriefs) ? { ...b, due: true, afterTrip: true } : b;
   });
   // Backup-Ordner (Noah 31.10.2026 «1a»): the browser asks again for the right to write after a restart;

@@ -4,7 +4,7 @@ export default {
   // SN3 Vorlagen
   'Building blocks plus single items, so the next trip starts packed': 'Bausteine plus einzelne Teile, damit die nächste Tour schon gepackt startet',
   'last used first': 'zuletzt gebraucht zuerst',
-  'Under «…»: edit, duplicate, archive. Trips made from a template stay, also when it is gone.': 'Unter «…»: bearbeiten, duplizieren, archivieren. Touren aus einer Vorlage bleiben, auch wenn sie weg ist.',
+  'Under «…»: change, copy, hide. Trips made from a template stay, also when it is gone.': 'Unter «…»: ändern, kopieren, ausblenden. Touren aus einer Vorlage bleiben, auch wenn sie weg ist.',
   'From your trips': 'Aus deinen Touren',
   'only from Planned or Rated': 'nur aus Geplant oder Bewertet',
   'possible after the debrief': 'nach dem Rückblick möglich',

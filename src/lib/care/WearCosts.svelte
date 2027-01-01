@@ -16,6 +16,9 @@
   const today = localDay();
   let months = $state(HORIZONS[0]);
   const plan = $derived(wearCosts(rows, bike, { months, today }));
+  // «Verschleiss ruhiger» (Noah «1-5a» 01.01.2027, Frage 5a): the card shows only while a part runs out within the longest horizon;
+  // with nothing ahead it would be an empty card with three buttons. The shorter horizons stay (they say «no part runs out in this time»).
+  const anyAhead = $derived(HORIZONS.some((m) => wearCosts(rows, bike, { months: m, today }).items.length > 0));
   const month = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString(locale(), { month: 'short', year: 'numeric', timeZone: 'UTC' });
   const when = (x) => (x.state === 'due' ? t('now') : x.due ? month(x.due) : t('soon'));
 
@@ -26,6 +29,7 @@
   }
 </script>
 
+{#if anyAhead}
 <section class="gcard" aria-labelledby="wk-h-{bike.id}" data-wear-costs>
   <h2 id="wk-h-{bike.id}"><Coins size={20} aria-hidden="true" />{t('What the next months cost')}</h2>
   <div class="chips" role="group" aria-label={t('How far ahead')}>
@@ -53,6 +57,7 @@
     <p class="quiet" data-wear-costs-none>{t('No part runs out in this time.')}</p>
   {/if}
 </section>
+{/if}
 
 <style>
   .chips {
@@ -60,6 +65,17 @@
     flex-wrap: wrap;
     gap: 6px;
     margin: 0 0 10px;
+  }
+  /* a chip like every other chip of the app (before: no base style, so a bare grey browser button of 21 px) */
+  .chip {
+    min-height: var(--tap);
+    padding: 6px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 500 var(--fs-body) var(--font-body);
+    cursor: pointer;
   }
   .chip[aria-pressed='true'] {
     border-color: var(--hi);

@@ -48,6 +48,10 @@
   const sq = liveQuery(() => db.settings.get(HEALTH_FEEL_KEY));
   const myActsQ = liveQuery(() => db.flowActs.toArray());
   let all = $state(false);
+  /** Noah «alles umsetzen» 01.01.2027 (Impeccable Aktiv): a row names the two main facts (distance and time, …); the rest (pulse, zone minutes, kcal, steps) opens with «More». */
+  const FACTS_SHOWN = 2;
+  let moreFacts = $state(new Set());
+  const openFacts = (id) => (moreFacts = new Set([...moreFacts, id]));
   /** The rows answered with a word on this visit: each asks «And the fun?» once (newest first). */
   let joyRows = $state([]);
   const joyIds = $derived(new Set(joyRows.map((r) => r.id)));
@@ -154,7 +158,7 @@
         {#each rows as it (it.id)}
           <li class="fr" data-feel-row>
             <p class="fn">{it.watch ? t('New from Fitbit|feel') : t('New from Strava|feel')} · {when(it)}</p>
-            <p class="fs"><b>{#if it.watch}<a class="fl-go" href={watchHref(it.a.date, it.a)} data-feel-detail>{title(it)}</a>{#if named(it).sub}<span class="fl-w">{' · '}{named(it).sub}</span>{/if}{:else}{title(it)}{/if}</b>{#if facts(it).length}{' '}· {facts(it).join(' · ')}{/if}</p>
+            <p class="fs"><b>{#if it.watch}<a class="fl-go" href={watchHref(it.a.date, it.a)} data-feel-detail>{title(it)}</a>{#if named(it).sub}<span class="fl-w">{' · '}{named(it).sub}</span>{/if}{:else}{title(it)}{/if}</b>{#if facts(it).length}{' '}· {(moreFacts.has(it.id) ? facts(it) : facts(it).slice(0, FACTS_SHOWN)).join(' · ')}{/if}{#if facts(it).length > FACTS_SHOWN && !moreFacts.has(it.id)}{' · '}<button type="button" class="btn btn-link sm fmore2" onclick={() => openFacts(it.id)} data-feel-facts>{t('More|facts')}</button>{/if}</p>
             <div class="fw" role="group" aria-label={`${t('How was it?')} ${title(it)}`}>
               {#each FEEL_WORDS as w (w)}
                 <button type="button" class="fb" onclick={() => answer(it, w)} data-feel-word={w}>{t(FEEL_KEY[w])}</button>
@@ -189,8 +193,11 @@
   .fnote a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .back { margin: 0 0 2px; }
   .fmore { margin-top: 6px; }
+  .fmore2.btn.sm { position: relative; display: inline; min-height: 0; padding: 0 2px; vertical-align: baseline; font-size: inherit; line-height: inherit; } /* .btn.sm asks for 44 px on touch: that would lay the button over the name link above */
   .fw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .jq { flex-basis: 100%; color: var(--ink); font: 600 var(--fs-small) var(--font-body); }
   .jb { padding: 0 14px; }
   .fb { min-height: var(--tap); padding: 0 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); cursor: pointer; }
+  /* the global .btn.sm::after (touch.css) is a 44 px tall tap area: in a line of text it would lie over the name link above and take its taps */
+  .fmore2.btn.sm::after { top: 0; bottom: 0; left: -6px; right: -6px; height: auto; min-width: 0; transform: none; }
 </style>
