@@ -1,6 +1,6 @@
 # Der Monatsbericht sagt nur, was er weiss
 
-PR folgt · 01.01.2027 · Auftrag: Noah 01.01.2027 «Keine Strava-Quelle: entweder raus oder sinnvoll erklären» (Thread «Kein Strava-Stand im Monatsbericht klären»)
+PR 2843 · 01.01.2027 · Auftrag: Noah 01.01.2027 «Keine Strava-Quelle: entweder raus oder sinnvoll erklären» (Thread «Kein Strava-Stand im Monatsbericht klären»)
 
 ## Was ist neu
 - Im Monatsbericht eines Velos (Karte auf Heute in der ersten Woche des Monats, und «Bericht …» unter «Lückenlose km») steht «kein Strava-Stand» nicht mehr. Der Stand ist der Gesamt-km-Wert des Velos aus einer `activities.csv`, die Noah bei Strava holt und in der App importiert; wer Strava nur über die Verbindung nutzt, hat nie einen, und die Zeile sagte jeden Monat «kein Strava-Stand», ohne zu sagen, was das heisst oder was zu tun wäre.
