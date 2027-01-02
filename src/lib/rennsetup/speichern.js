@@ -8,7 +8,8 @@ import { loadTemplates, saveTemplates } from '../templates.js';
 import { newItem } from '../gearimport.js';
 import { categoryOfBereich } from '../bestes/bereiche.js';
 import { withOwnership, itemFromCard } from '../bestes/karten.js';
-import { matchGear, templateFromSetup, teileOf } from './teile.js';
+import { matchGear, templateFromSetup, teileOf, newTeil, withTeil } from './teile.js';
+import { withRace } from './rennen.js';
 
 export const RIG_KEY = 'rigLinks';
 const plain = (v) => JSON.parse(JSON.stringify(v ?? null));
@@ -32,6 +33,12 @@ export const saveSetup = (link, db = appDb) => changeRigs((l) => (l.some((x) => 
 export const removeSetup = (id, db = appDb) => changeRigs((l) => l.filter((x) => x.id !== id).map((x) => (x.raceId === id ? { ...x, raceId: null } : x)), db);
 /** Change the parts of one setup: fn(link) → link. */
 export const changeSetupParts = (id, fn, db = appDb) => changeRigs((l) => l.map((x) => (x.id === id ? fn(x) : x)), db);
+
+/** «Liste einfügen»: all parsed rows go into the setup in one step (one Undo). Rows: { name, bag, g, area }. */
+export const addTeile = (id, rows, db = appDb) => changeSetupParts(id, (l) => rows.reduce((x, r, i) => withTeil(x, newTeil(r, { id: `${uid('teil')}${i}` })), l), db);
+
+/** The race (a trip) a setup is for, or none. */
+export const setRace = (id, tripId, db = appDb) => changeSetupParts(id, (l) => withRace(l, tripId), db);
 
 /**
  * «Als Vorlage übernehmen»: a template of the parts you have in Material. → { tpl, n, undo } (n = how many parts went in; 0 = nothing was made).

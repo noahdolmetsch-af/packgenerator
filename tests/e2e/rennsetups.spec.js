@@ -145,3 +145,75 @@ test('Rennsetups und Bestes Material sind Chips unter Vorlagen', async ({ page, 
   await expect(page.locator('[data-page="bestes"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+// Paket 2 (Noah «1a 2a 3a 4a» 01.01.2027): Liste einfügen, Vergleichen, Setup für mein Rennen, Summe des Fehlenden
+const put = (page, table, rows) =>
+  page.evaluate(([n, r]) => new Promise((ok) => {
+    const q = indexedDB.open('pack-generator');
+    q.onsuccess = () => {
+      const tx = q.result.transaction(n, 'readwrite');
+      for (const x of r) tx.objectStore(n).put(x);
+      tx.oncomplete = () => { q.result.close(); ok(); };
+    };
+  }), [table, rows]);
+const teil = (id, name, bag, area, g) => ({ id, name, bag, area, g, note: '' });
+
+test('Rennsetups Paket 2: Liste einfuegen, vergleichen, fuer mein Rennen, Summe', async ({ page, context }) => {
+  const errors = await start(page, context);
+  const setup = (id, title, teile) => ({ id, url: `https://www.youtube.com/watch?v=${id}`, title, kind: 'rig', year: 2026, notes: [], packKg: null, raceDate: null, raceEnd: null, raceId: null, star: false, addedAt: '2026-10-01T10:00:00.000Z', teile });
+  await put(page, 'settings', [
+    { key: 'rigLinks', value: [setup('rig-a', 'test_data_gtp_ Setup A', [teil('a1', 'test_data_gtp_ Zelt', 'Satteltasche', 'sleep', 850), teil('a2', 'test_data_gtp_ Kocher', 'Rahmentasche', 'cook', 120)]), setup('rig-b', 'test_data_gtp_ Setup B', [teil('b1', 'test_data_gtp_ Zelt', 'Lenkerrolle', 'sleep', 700), teil('b2', 'test_data_gtp_ Biwaksack', 'Satteltasche', 'sleep', 380)])] },
+    { key: 'races', value: { races: { 'gtp-tessin': {} } } },
+    { key: 'bestesMaterial', value: [{ id: 'c1', area: 'sleep', name: 'test_data_gtp_ Tent', url: 'https://shop.example/t', g: 850, priceChf: 300, note: '', itemId: 'W1', addedAt: '2026-10-01T10:00:00.000Z' }, { id: 'c2', area: 'cook', name: 'test_data_gtp_ Stove', url: '', g: 120, priceChf: null, note: '', itemId: 'W2', addedAt: '2026-10-01T10:01:00.000Z' }] },
+    { key: 'rennsetupBeispiel', value: 'weg' },
+  ]);
+  await put(page, 'items', [
+    { id: 'W1', name: 'test_data_gtp_ Tent', category: 'sleep', weightG: 850, qty: 1, ownership: 'wishlist', sets: [], kits: [], domains: ['bikepacking'] },
+    { id: 'W2', name: 'test_data_gtp_ Stove', category: 'cook', weightG: 120, qty: 1, ownership: 'wishlist', sets: [], kits: [], domains: ['bikepacking'] },
+  ]);
+  await page.goto('./#/rennsetups?open=rig-a');
+  await page.reload();
+  await settle(page);
+  const card = page.locator('[data-rs-card="rig-a"]');
+  await expect(card.locator('[data-rs-part]')).toHaveCount(2);
+
+  // 1: paste a list: the window says what it understood, one step takes all, one Undo takes all back
+  await card.locator('[data-rs-liste]').click();
+  const liste = page.locator('[data-rs-liste-dialog]');
+  await liste.locator('[data-rs-liste-text]').fill('Lenkertasche:\ntest_data_gtp_ Powerbank 240 g\ntest_data_gtp_ Regenjacke; Rahmentasche; 1,2 kg');
+  await expect(liste.locator('[data-rs-liste-preview]')).toContainText('2');
+  await liste.locator('[data-rs-liste-save]').click();
+  await expect(page.locator('[data-rs-liste-dialog]')).toHaveCount(0);
+  await expect(card.locator('[data-rs-part]')).toHaveCount(4);
+  const links = await setting(page, 'rigLinks');
+  expect(links[0].teile.find((x) => x.name === 'test_data_gtp_ Powerbank')).toMatchObject({ bag: 'Lenkertasche', g: 240, area: 'elec' });
+  expect(links[0].teile.find((x) => x.name === 'test_data_gtp_ Regenjacke')).toMatchObject({ bag: 'Rahmentasche', g: 1200 });
+  await page.getByRole('button', { name: T('Undo') }).first().click();
+  await expect(card.locator('[data-rs-part]')).toHaveCount(2);
+
+  // 3: tie the setup to the race; the race page has one quiet line
+  await card.locator('[data-rs-race]').selectOption('gtp-tessin');
+  await expect.poll(async () => (await setting(page, 'rigLinks'))[0].tripId).toBe('gtp-tessin');
+  // 2: compare the two setups
+  await page.locator('[data-rs-compare]').click();
+  const v = page.locator('[data-rs-vergleich-dialog]');
+  await expect(v.locator('[data-rs-vergleich]')).toBeVisible();
+  await expect(v.locator('[data-rs-vergleich-area="sleep"]')).toContainText('850 g');
+  await expect(v.locator('[data-rs-vergleich-only-a]')).toContainText('Kocher');
+  await expect(v.locator('[data-rs-vergleich-only-b]')).toContainText('Biwaksack');
+  expect(await noScroll(page)).toBeLessThanOrEqual(0);
+  await v.getByRole('button', { name: T('Done') }).click();
+
+  await page.goto('./#/racecheck/gtp-tessin');
+  await expect(page.locator('[data-race-setup="rig-a"]')).toContainText('Setup A');
+  await expect(page.locator('[data-race-setup="rig-a"]')).toContainText('2');
+  expect(await noScroll(page)).toBeLessThanOrEqual(0);
+
+  // 4: the sum of what is on the wishlist: 300 francs for the tent, the stove has no price
+  await page.goto('./#/bestes-material');
+  await expect(page.locator('[data-bestes-sum]')).toContainText('CHF');
+  await expect(page.locator('[data-bestes-sum]')).toContainText('300');
+  await expect(page.locator('[data-bestes-sum]')).toContainText(T('{n} without a price').replace('{n}', '1'));
+  expect(await noScroll(page)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
