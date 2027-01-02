@@ -817,3 +817,9 @@ Noah 29.12.2026 19:07: «ab sofort möchte ich für jeden PR bilder sehen bevor 
 ## Ergänzt am 29.12.2026 21:24: «Nur 3 gleichzeitig voll prüfen» (Regel 5)
 
 Noah «Nur 3 gleichzeitig prüfen» 29.12.2026 21:24 auf der Karte «Wie sollen wir den Stau bei den Prüfungen auf GitHub verhindern?» (`docs/decisions/pruefung-drei-gleichzeitig.md`). Satzteil in Regel 5 bis dahin, wörtlich: «einen nach dem anderen und nur bei grüner Prüfung.» Früher gab es schon Grenzen für gleichzeitige Prüfungen («keine Slots mehr», Noah 06.12.2026 13:43); sie standen in den alten Blöcken 4 und 5 weiter oben in diesem Archiv.
+
+## Ergänzt am 02.01.2027 15:00: «Online» sofort im Projekt-Chat (Regel 8)
+
+Noah 02.01.2027 15:00: «bitte sag mir hier immer, wenn ein PR online gegangen ist. das hat bis jetzt nur schlecht geklappt.» (`docs/decisions/online-sofort-melden.md`). Regel 8 bis dahin, wörtlich:
+
+8. **Nach dem Merge.** Der Thread testet live auf der echten Seite (Handy 390, Computer 1440) und meldet dann eine Zeile «Online» mit Link und Testanleitung, oder «nichts Sichtbares». Bei `api/` wartet «Online», bis Vercel «packgen» bereit ist. (Noah 23.11.2026 13:17 und 20:46; Noah 24.11.2026 01:24 bis 18:07)

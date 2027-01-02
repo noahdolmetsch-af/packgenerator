@@ -41,6 +41,7 @@ Das sind keine Regeln für Noah, sondern die **Abläufe** für Bündler («Mein 
 
 - **Live-Test:** Prüfschritte durchgehen, Konsole lesen; bei Fehler zuerst beheben.
 - **«Online» erst nach grünem Deploy:** eine Zeile mit Thread-Link, Link zur Seite, Testanleitung und der PR-Nummer in Worten.
+- **Jeder PR einzeln und sofort** (Noah 02.01.2027 15:00, `docs/decisions/online-sofort-melden.md`): Sobald ein PR online ist und der Deploy grün, meldet der Thread «Online» in seinem Thread und sagt es dem Koordinator gleich dazu, der es im Projekt-Chat meldet; es wird nicht auf den Stand um 12 oder 18 Uhr verschoben und nicht mit anderen PRs zusammengefasst. Merged der Bündler einen PR, dessen Thread gerade nicht arbeitet, sagt der Bündler es dem Koordinator selbst.
 - **Live-Bilder** (Handy, 1440×800, Computer; App und Browser auf Deutsch) zeigen die Änderung selbst, nötigenfalls mit erfundenen Daten; Noahs Daten nur privat im Thread. Ablage `/mnt/project-files/online-bilder/<PR>/`.
 
 ## Tests (zu Regel 7)
