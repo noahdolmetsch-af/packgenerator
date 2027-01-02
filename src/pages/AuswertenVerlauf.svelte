@@ -10,6 +10,7 @@
   import { liveQuery } from 'dexie';
   import LineChart from '../lib/charts/LineChart.svelte';
   import Empty from '../lib/ui/Empty.svelte';
+  import KlappZeile from '../lib/ui/KlappZeile.svelte';
   import { Activity } from '@lucide/svelte';
   import Jahreslauf from '../lib/auswerten/Jahreslauf.svelte';
   import YearBands from '../lib/auswerten/YearBands.svelte';
@@ -25,10 +26,10 @@
   import { bedtimeGroups, rideGroups, MIN_NIGHTS } from '../lib/auswerten/muster.js';
   import ErkenntnisBeleg from '../lib/erkenntnisse/ErkenntnisBeleg.svelte';
   import { patternOf } from '../lib/erkenntnisse/beleg.js';
-  import { highLimit, topDays, doubtfulDays, highCount, commonOfHigh, feltOfHigh, learnLimit, recoveryAfterRides } from '../lib/auswerten/hfv.js';
+  import { highLimit, topDays, doubtfulDays, highCount, commonOfHigh, feltOfHigh, learnLimit, recoveryAfterRides, HFV_IMPLAUSIBLE } from '../lib/auswerten/hfv.js';
   import { HFV_KEY, cleanHfv } from '../lib/home/hfv.js';
   import { checkOf } from '../lib/flowcheck.js';
-  import { SPANS, SPAN_DEFAULT, seriesOf, axisValue } from '../lib/auswerten/verlauf.js';
+  import { SPANS, SPAN_DEFAULT, seriesOf, axisValue, axisOf } from '../lib/auswerten/verlauf.js';
   import { fromOld } from '../lib/auswerten/spanne.js';
   import SpanneSchalter from '../lib/auswerten/SpanneSchalter.svelte';
   import NichtGefahren from '../lib/auswerten/NichtGefahren.svelte';
@@ -59,7 +60,7 @@
   const rhrBack = $derived(table && hl.on ? recoveryAfterRides(table, today, 'rhr') : null);
   let adopted = $state(null);
   async function adopt(limit) {
-    await db.settings.put({ key: HFV_KEY, value: cleanHfv({ ...cleanHfv($q?.hfv), min: limit, top: false }) });
+    await db.settings.put({ key: HFV_KEY, value: cleanHfv({ ...cleanHfv($q?.hfv), min: limit, top: false, own: true }) });
     adopted = limit;
   }
   const hm = (min) => `${Math.floor(min / 60)} h ${String(Math.round(min % 60)).padStart(2, '0')}`;
@@ -103,8 +104,9 @@
           const normal = normalOf(table, key, today);
           const color = key === 'hrv' ? 'var(--ch-w)' : key === 'rhr' ? 'var(--ch-hr)' : 'var(--ch-b)';
           const step = Math.max(1, Math.round(s.cols.length / 5));
-          const cols = s.cols.map((c, i) => ({ key: c.key, x: i % step === step >> 1 ? (span.days > 200 ? dayTxt(c.from, { month: 'short', year: '2-digit' }) : dayTxt(c.from, { day: 'numeric', month: 'short' })) : '' }));
-          const values = s.v.map((v) => axisValue(key, v));
+          const cols = s.cols.map((c, i) => ({ key: c.key, x: i % step === step >> 1 ? (span.days > 200 ? dayTxt(c.from, { month: 'short', year: 'numeric' }) : dayTxt(c.from, { day: 'numeric', month: 'short' })) : '' }));
+          // a reading over 150 ms is a measuring error (listed under the chart): it stays out of the line and out of the axis (F2a)
+          const values = s.v.map((v) => axisValue(key, key === 'hrv' && v > HFV_IMPLAUSIBLE ? null : v));
           const band = normal ? { from: axisValue(key, normal.q1), to: axisValue(key, normal.q3), text: '' } : null;
           const readout = (i) => ({
             title: span.grain === 'week' ? `${dayTxt(s.cols[i].from, { day: 'numeric', month: 'short', year: 'numeric' })} – ${dayTxt(s.cols[i].to, { day: 'numeric', month: 'short' })}` : dayTxt(s.cols[i].from, { weekday: 'short', day: 'numeric', month: 'short' }),
@@ -112,7 +114,8 @@
           });
           const tab = { head: [t('Day|verlauf'), t(PART_NAMES[key])], rows: [...s.cols.keys()].reverse().map((i) => ({ key: s.cols[i].key, cells: [dayTxt(s.cols[i].from, { day: 'numeric', month: 'short', year: '2-digit' }), val(key, s.v[i])] })) };
           const goal = key === 'hrv' && hl.limit != null ? { v: hl.limit, text: t('Hint from {n} ms', { n: hl.limit }) } : null;
-          return { key, cols, series: [{ key, color, v: values }], band, goal, readout, table: tab, has: values.some((v) => v != null), normal, unit: key === 'sleep' ? 'h' : UNIT[key] };
+          const ax = axisOf(key, values, [band?.from, band?.to, goal?.v]);
+          return { key, cols, series: [{ key, color, v: values }], band, goal, scale: ax.scale, tick: ax.tick, readout, table: tab, has: values.some((v) => v != null), normal, unit: key === 'sleep' ? '' : UNIT[key] };
         }),
   );
 
@@ -158,11 +161,15 @@
         <section class="card blk" aria-labelledby="vl-{c.key}" data-verlauf-chart={c.key}>
           <h2 id="vl-{c.key}" class="h2">{t(PART_NAMES[c.key])}</h2>
           <p class="det">{c.normal ? t('The soft band is your usual range of the last 12 months: {lo} to {hi}.', { lo: val(c.key, c.normal.q1), hi: val(c.key, c.normal.q3) }) : t('Your usual range comes after 30 days with this value.')}</p>
-          <LineChart id="vl-{c.key}" cols={c.cols} series={c.series} band={c.band} goal={c.goal} readout={c.readout} table={c.table} unit={c.unit} label={t('{name} over {n} days', { name: t(PART_NAMES[c.key]), n: span.days })} hint={t('Point at a day for its value.')} />
+          <LineChart id="vl-{c.key}" cols={c.cols} series={c.series} band={c.band} goal={c.goal} scale={c.scale} tick={c.tick} readout={c.readout} table={c.table} unit={c.unit} label={t('{name} over {n} days', { name: t(PART_NAMES[c.key]), n: span.days })} hint={t('Point at a day for its value.')} />
         </section>
       {/if}
     {/each}
 
+    <!-- F5a (Noah «alle lösen» 02.01.2027): the charts stay open, everything that is a pattern of the data waits behind one closed line -->
+    <details class="mehr" data-verlauf-mehr>
+      <KlappZeile data-verlauf-mehr-zeile>{t('More patterns')}</KlappZeile>
+      <div class="mehr-in">
     {#if topList.length || learned || recovery || rhrBack}
       <section class="card blk" aria-labelledby="vl-hfv" data-verlauf-hfv>
         <h2 id="vl-hfv" class="h2">{t('Your highest HRV days')}</h2>
@@ -270,6 +277,8 @@
         {/if}
       </section>
     {/if}
+      </div>
+    </details>
   {/if}
 
   <!-- «Nicht gefahren» (Noah «1a 2a 3a 4a» 29.12.2026): one closed line at the end, also without watch values; nothing while no tour was cancelled -->
@@ -282,6 +291,12 @@
 <style>
   .find {
     margin: 0;
+  }
+  .mehr-in {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding-top: var(--sp-2);
   }
   .vl {
     display: flex;

@@ -21,6 +21,7 @@
   import { putSetting, putActs, deleteAct } from '../../lib/flowdb.js';
   import { actName, tickWith, tapAct, toast } from '../../lib/flow/ui.svelte.js';
   import { localDay } from '../../lib/localday.js';
+  import { dauer } from '../../lib/dauer.js';
   import { phone } from '../../lib/media.svelte.js';
   import { widgetValues } from '../../lib/wohl.js';
   import { health, FITBIT_HASH } from '../../lib/health/client.svelte.js';
@@ -99,7 +100,7 @@
         <small>{t('Move {a} of {b} · Mindful {c} of {d}', { a: rings.move.n, b: rings.move.of, c: rings.mind.n, d: rings.mind.of })}</small>
         {#if hasFit}
           <ul class="fit" data-rest-fitbit>
-            <li data-fit="sleep"><b class="num">{fit.sleepH == null ? '–' : `${n1(fit.sleepH)} h`}</b><small>{fit.sleepNormal != null ? t('sleep · your normal {n} h', { n: n1(fit.sleepNormal) }) : t('sleep')}</small></li>
+            <li data-fit="sleep"><b class="num">{fit.sleepH == null ? '–' : dauer(fit.sleepH * 60)}</b><small>{fit.sleepNormal != null ? t('sleep · your normal {n}', { n: dauer(fit.sleepNormal * 60) }) : t('sleep')}</small></li>
             <li data-fit="pulse"><b class="num">{fit.restingHr ?? '–'}</b><small>{fit.restingNormal != null ? t('resting pulse · your normal {n}', { n: Math.round(fit.restingNormal) }) : t('resting pulse')}</small></li>
             <li data-fit="hrv"><b class="num">{fit.hrv == null ? '–' : `${fit.hrv} ms`}</b><small>{fit.hrvNormal != null ? t('HRV · your normal {n} ms', { n: Math.round(fit.hrvNormal) }) : t('HRV')}</small></li>
           </ul>

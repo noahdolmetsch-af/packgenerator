@@ -89,7 +89,7 @@ describe('tourStand: the rows', () => {
     const s = tourStand(trip({ route: { km: 315 } }), { today: D0, longestKm: 140 });
     const v = s.phases[1];
     expect(v.rows.some((r) => r.key === 'koerper-tour')).toBe(true);
-    expect(v.total).toBe(v.rows.length - 1);
+    expect(v.total).toBe(v.rows.filter((r) => !r.hint).length); // the hints («Körper und Tour», «Vor der Abfahrt») are not counted
   });
   it('without a route or without a longest ride there is no Körper-und-Tour row (nothing to say)', () => {
     expect(rowOf(tourStand(trip(), { today: D0, longestKm: 140 }), 'koerper-tour')).toBeUndefined();
@@ -127,6 +127,17 @@ describe('tourStand: the rows', () => {
     expect(rowOf(tourStand(trip({ ready, startDate: day(5) }), { today: D0 }), 'letzte24').state).toBe('later');
     expect(rowOf(tourStand(trip({ ready, startDate: day(1) }), { today: D0 }), 'letzte24')).toMatchObject({ state: 'part', facts: { done: 1, total: 2 } });
     expect(rowOf(tourStand(trip({ ready: [], startDate: day(1) }), { today: D0 }), 'letzte24')).toBeUndefined();
+  });
+  it('Vor der Abfahrt: a hint row of Vorbereiten, later until the packing days, never counted and never the main button (Noah «1-5a» 02.01.2027)', () => {
+    const far = tourStand(trip(), { today: D0 });
+    expect(rowOf(far, 'abfahrt')).toMatchObject({ phase: 'vorbereiten', state: 'later', hint: true, href: '#/ride/abfahrt?trip=test_data_t1' });
+    const near = tourStand(trip({ startDate: day(2), entries: es(10, 3) }), { today: D0 });
+    expect(rowOf(near, 'abfahrt').state).toBe('open');
+    expect(near.next.key).not.toBe('abfahrt');
+    const cnt = near.phases.find((p) => p.key === 'vorbereiten');
+    expect(cnt.total).toBe(cnt.rows.filter((r) => !r.hint).length);
+    expect(rowOf(tourStand(trip({ domain: 'hiking', bikeId: null, packs: [{ key: 'p1', name: 'Backpack' }] }), { today: D0 }), 'abfahrt')).toBeUndefined();
+    expect(rowOf(tourStand(trip({ startDate: null }), { today: D0 }), 'abfahrt')).toBeUndefined();
   });
   it('Danach: debrief and ride; the ride row only with data', () => {
     const s = tourStand(trip(), { today: day(14), ridden: false });

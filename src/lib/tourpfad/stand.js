@@ -106,6 +106,9 @@ function rowsOf(trip, c) {
   }
   if (bike) rows.push(R('vorbereiten', 'velo', c.careDue == null ? 'open' : c.careDue > 0 ? 'warn' : 'done', '#/bikes?tab=care', { careDue: c.careDue ?? null }));
   rows.push(R('vorbereiten', 'packen', !entries.length ? 'open' : packedAll(trip) ? 'done' : packed ? 'part' : 'open', to(tabHref('pack', trip)), { packed, total: entries.length }));
+  // «Vor der Abfahrt» (Noah «1-5a» 02.01.2027, Ablauf der Tourenplanung, Station 4): the one sheet for the tour day (route, start, tickets, emergency numbers,
+  // house check) is a row of «Vorbereiten». A hint, never counted and never «next»: it has no state of its own to finish. «later» until the packing days begin.
+  if (bike && trip.startDate) rows.push(R('vorbereiten', 'abfahrt', untilStart != null && untilStart > c.packDays ? 'later' : 'open', to('#/ride/abfahrt'), {}, true));
   if (ready.length) {
     const soon = untilStart != null && untilStart > 1; // «Letzte 24 Stunden» opens the day before
     rows.push(R('vorbereiten', 'letzte24', readyN === ready.length ? 'done' : soon ? 'later' : readyN ? 'part' : 'open', to(tabHref('pack', trip)), { done: readyN, total: ready.length }));

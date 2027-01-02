@@ -14,6 +14,7 @@
   import Empty from '../ui/Empty.svelte';
   import TickGrid from '../flow/TickGrid.svelte';
   import { flowQuery, seedIfNeeded } from '../flow/data.svelte.js';
+  import { lineHintOf } from '../flow/hakenhinweise.js';
   import { flowStates } from '../flow.js';
   import { phone } from '../media.svelte.js';
   import TileHead from './TileHead.svelte';
@@ -27,10 +28,15 @@
   import { hakenIds } from './haken.js';
   import { t } from '../i18n.svelte.js';
 
-  let { today, top = false, haken = false, cfg = null } = $props();
+  let { today, top = false, haken = false, cfg = null, calm = false } = $props(); // calm: today asks for rest, «Not for a while» stays quiet (Noah «2a» 02.01.2027)
   const rq = $derived(routineQuery(today));
   const q = $derived(flowQuery(today));
   const data = $derived($q);
+  // the activity the line under «Heute abhaken» names (its gap): «Not for a while» does not say it a second time
+  const gapAct = $derived.by(() => {
+    const x = data ? lineHintOf({ acts: data.acts, log: data.log, tripDayList: data.tripDays, today, calm }) : null;
+    return x?.kind === 'gap' ? x.actId : null;
+  });
   $effect(() => {
     seedIfNeeded(data);
   });
@@ -59,7 +65,7 @@
     <Empty size="klein" text={t('Add your activities in Aktiv, then you tick them off here in one tap.')} action={{ label: t('Open my activities'), href: '#/flow/goals' }} />
   {/if}
   {#if up.length}<p class="up" data-acts-up>{t('{list}: up with your habits', { list: up.map((s) => actName(s.act)).join(', ') })}</p>{/if}
-  <NudgeCards {today} />
+  {#if !calm}<NudgeCards {today} skip={haken ? gapAct : null} />{/if}
   <WeekStars {today} />
   <NextStars {today} />
   <a class="lk" href="#/auswerten/analyse" data-acts-all title={t('All your values and activities in charts')}>{t('More|acts tile')}<ChevronRight size={16} aria-hidden="true" /></a>

@@ -40,7 +40,8 @@ const ignore = [
 // without an account it answers 60 questions an hour, and that belongs to the real app too.
 // 07.11.2026: the same for the Overpass servers (New ground asks them once a week for towers, bridges and waterfalls, osm.js).
 export const NO_REAL_SERVER = '--host-resolver-rules=MAP packgen-three.vercel.app ~NOTFOUND, MAP api.github.com ~NOTFOUND, MAP overpass-api.de ~NOTFOUND, MAP overpass.osm.ch ~NOTFOUND, MAP overpass.kumi.systems ~NOTFOUND, MAP overpass.private.coffee ~NOTFOUND';
-const browserArgs = process.env.LIVE ? [] : [NO_REAL_SERVER];
+// 01.01.2027 (Noah «ja einbauen»): the impeccable detector (tests/e2e/impeccable/detektor.spec.js) joins the browser through this debug port.
+const browserArgs = [...(process.env.LIVE ? [] : [NO_REAL_SERVER]), ...(process.env.IMPECCABLE ? ['--remote-debugging-port=9333'] : [])];
 
 export default defineConfig({
   testDir: 'tests/e2e',

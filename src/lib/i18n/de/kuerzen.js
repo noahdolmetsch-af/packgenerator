@@ -23,4 +23,7 @@ export default {
   'Distance, climbing and energy are cut by the share of time and marked «ca.». Heart rate and time in zones are made new from the measuring points of the curve.': 'Strecke, Höhenmeter und Energie werden nach dem Zeitanteil gekürzt und mit «ca.» markiert. Puls und Zeit in den Zonen werden aus den Messpunkten der Kurve neu berechnet.',
   'Shortened (Strava: {t})': 'Gekürzt (Strava: {t})',
   'The heart rate falls after minute {m} and stays low. Shorten this activity to {t}?': 'Der Puls fällt nach Minute {m} und bleibt tief. Diese Aktivität auf {t} kürzen?',
+  // Rundgang bei Haken und Touren (Noah 01.01.2027 «b»)
+  'Forgot to stop the timer? Shorten …': 'Timer nicht angehalten? Kürzen …',
+  'Forgot to stop the timer? Choose the part that really was the activity.': 'Timer nicht angehalten? Lege den Teil fest, der wirklich die Aktivität war.',
 };

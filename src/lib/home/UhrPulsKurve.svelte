@@ -17,8 +17,10 @@
    * Pure parts: flow/pulsdiagramm.js.
    */
   import { zoneOf, ZONE_NAMES } from '../training.js';
-  import { untilEnd, peakOf, lowOf, recoveryOf, zoneRuns, valueAt } from '../flow/pulsdiagramm.js';
+  import { untilEnd, peakOf, lowOf, recoveryOf, zoneRuns, valueAt, pausesOf, stretchesOf } from '../flow/pulsdiagramm.js';
   import { t } from '../i18n.svelte.js';
+  import { isTouch } from '../charts/hint.js';
+  const touch = isTouch();
 
   let { curve = [], bounds = [], avg = null, max = null, tall = false, endMin = null, hl = null, compare = null, quiet = false, startMin = null } = $props();
 
@@ -36,6 +38,9 @@
     const x = (m) => Math.round((m / maxT) * W * 10) / 10;
     const y = (b) => Math.round((H - fy(b) * H) * 10) / 10;
     const line = (list) => list.map((p, i) => `${i ? 'L' : 'M'}${x(p[0])},${y(p[1])}`).join(' ');
+    // the pulse line stops at a pause and starts again after it (R10): a hole in the points is no pulse
+    const gapLine = (list) => stretchesOf(list).map((r) => (r.length > 1 ? line(r) : `M${x(r[0][0])},${y(r[0][1])}l0.1,0`)).join(' ');
+    const holes = pausesOf(pts).map((h) => ({ ...h, x0: x(h.from), x1: x(h.to) }));
     const bands = [];
     for (let i = 0; i < 5 && !quiet; i++) {
       const from = i === 0 ? lo : Math.max(lo, bounds[i - 1] ?? hi);
@@ -49,7 +54,7 @@
     const ticks = [];
     for (const b of quiet ? [] : bounds) if (b > lo && b < hi) ticks.push({ v: b, top: ty(b), bound: true });
     for (const v of [lo, hi]) if (!ticks.some((k) => Math.abs(k.top - ty(v)) < 14)) ticks.push({ v, top: ty(v), bound: false });
-    return { pts, maxT, lo, hi, fy, x, d: line(pts), cmpD: cmp.length > 1 ? line(cmp) : '', bands, runs, ticks };
+    return { pts, maxT, lo, hi, fy, x, holes, d: gapLine(pts), cmpD: cmp.length > 1 ? line(cmp) : '', bands, runs, ticks };
   });
 
   const top = $derived(c && !quiet ? peakOf(c.pts, endMin) : null);
@@ -117,9 +122,9 @@
         </b>
         {#if before != null && !afterEnd}<span data-letzte-vorher>{' · '}{t('Last time {b}', { b: before })}</span>{/if}
       {:else if quiet}
-        {t('Ø {a} · Single value {b} · Tap the curve', { a: avg ?? '–', b: low?.[1] ?? '–' })}
+        {touch ? t('Ø {a} · Tap the curve', { a: avg ?? '–' }) : t('Ø {a} · Point at the curve', { a: avg ?? '–' })}
       {:else}
-        {t('Ø {a} · Max {b} · Tap the curve', { a: avg ?? '–', b: max ?? '–' })}
+        {touch ? t('Ø {a} · Max {b} · Tap the curve', { a: avg ?? '–', b: max ?? '–' }) : t('Ø {a} · Max {b} · Point at the curve', { a: avg ?? '–', b: max ?? '–' })}
       {/if}
     </p>
     <div class="row">
@@ -138,6 +143,7 @@
           {#each c.bands as b (b.z)}<rect x="0" y={b.y} width={W} height={b.h} class="b{b.z}" class:on={hl === b.z} class:dim={hl && hl !== b.z} />{/each}
           {#if startX != null}<rect x="0" y="0" width={startX} height={H} class="after" /><line x1={startX} x2={startX} y1="0" y2={H} class="endl" />{/if}
           {#if endX != null}<rect x={endX} y="0" width={W - endX} height={H} class="after" /><line x1={endX} x2={endX} y1="0" y2={H} class="endl" />{/if}
+          {#each c.holes as h (h.from)}<rect x={h.x0} y="0" width={Math.max(0, h.x1 - h.x0)} height={H} class="pause" data-puls-pause />{/each}
           {#if avg && avg > c.lo && avg < c.hi}<line x1="0" x2={W} y1={H - c.fy(avg) * H} y2={H - c.fy(avg) * H} class="avg" />{/if}
           {#if c.cmpD}<path d={c.cmpD} class="cmp" data-letzte-vergleich />{/if}
           <path d={c.d} class="ln" />
@@ -151,9 +157,7 @@
         {/if}
         {#if low}
           <i class="mn" data-puls-tiefster style:left="{(low[0] / c.maxT) * 100}%" style:top="{lowPct}%"></i>
-          {#if tall}
-            <span class="mxl num" data-puls-tiefster-text style:left="{Math.min(60, Math.max(1, (low[0] / c.maxT) * 100 - 14))}%" style:top="2%">{t('Single value {b} · minute {m}', { b: low[1], m: Math.round(low[0] - from0) })}</span>
-          {/if}
+          <!-- F3a: the single value is not written on the chart (the number of the card is the quiet low); it shows when you touch the curve -->
         {/if}
         {#if pick}
           <i class="cur" style:left="{(pick[0] / c.maxT) * 100}%" style:top="{100 - c.fy(pick[1]) * 100}%"></i>
@@ -169,13 +173,14 @@
     {/if}
     {#if quiet && startX != null}
       <p class="xax q num" aria-hidden="true">
-        <span style:left="0">{t('{n} min', { n: -Math.round(startMin) })}</span>
+        {#if startMin / c.maxT > 0.15}<span style:left="0">{t('{n} min', { n: -Math.round(startMin) })}</span>{/if}
         <span style:left="{(startMin / c.maxT) * 100}%">{t('Start|pulse')}</span>
         {#if endMin > 0}<span style:left="{(endMin / c.maxT) * 100}%">{t('{n} min', { n: Math.round(endMin - startMin) })}</span>{/if}
       </p>
     {:else}
       <p class="xax num" aria-hidden="true"><span>0</span><span>{t('{n} min', { n: Math.round(mins / 2) })}</span><span>{t('{n} min', { n: mins })}</span></p>
     {/if}
+    {#if c.holes.length}<p class="leg" data-puls-pause-text><i class="legsw pausesw"></i>{t('Grey: a pause of {n} min without pulse. The time below counts the pauses too.', { n: c.holes.reduce((a, h) => a + h.min, 0) })}</p>{/if}
     {#if c.cmpD}<p class="leg" data-letzte-legende><i class="legsw"></i>{compare.label || t('Last time')}</p>{/if}
   </div>
 {/if}
@@ -196,6 +201,16 @@
   .ro b {
     color: var(--ink);
     font-weight: 600;
+  }
+  .pause {
+    fill: var(--ink-3);
+    opacity: 0.18;
+  }
+  .pausesw {
+    height: 10px;
+    border-top: 0;
+    background: var(--ink-3);
+    opacity: 0.4;
   }
   .row {
     display: grid;

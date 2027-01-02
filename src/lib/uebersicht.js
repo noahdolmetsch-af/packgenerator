@@ -184,7 +184,10 @@ export function hrStats(table, today, range = 'd7', back = 0) {
   const w = windowOf(range, today, back);
   const days = daysOf(w.from, w.to);
   const rowOf = (d) => ({ key: d, rest: fin(table.get(d)?.rhr), high: fin(table.get(d)?.hrMax) });
-  const per = days.map(rowOf);
+  const all = days.map(rowOf);
+  // today without a resting pulse is a day that is still running (Noah «alle lösen» 02.01.2027, R1): its half-way «highest» stays
+  // in the list, but it is left out of the line and of the means, like a half-delivered night (nacht-unvollstaendig)
+  const per = all.map((p) => (p.key === today && p.rest == null && p.high != null ? { ...p, open: true, high: null, seen: p.high } : p));
   const points = w.months
     ? w.months.map((m) => {
         const inM = per.filter((p) => p.key.startsWith(m.slice(0, 7)));
@@ -195,7 +198,7 @@ export function hrStats(table, today, range = 'd7', back = 0) {
     : per;
   const r = mean(per.map((p) => p.rest));
   const h = mean(per.map((p) => p.high));
-  return { from: w.from, to: w.to, points, rest: r == null ? null : Math.round(r), high: h == null ? null : Math.round(h), days: [...per].reverse() };
+  return { from: w.from, to: w.to, points, rest: r == null ? null : Math.round(r), high: h == null ? null : Math.round(h), days: [...per].reverse().map((p) => (p.open ? { ...p, high: p.seen } : p)) };
 }
 
 /** The resting pulse of the last days for the small curve of the tile (oldest first, n days). */

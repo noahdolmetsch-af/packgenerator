@@ -6,7 +6,7 @@
  * minutes, time in seconds, azm) and the answers of the morning check (Map day → { energy 1–10 }). Tests: tests/hfv-auswerten.test.js.
  */
 import { addDays } from '../health.js';
-import { cleanHfv, HFV_MIN_LIMIT, HFV_MAX_LIMIT } from '../home/hfv.js';
+import { cleanHfv, limitOf, HFV_MIN_LIMIT, HFV_MAX_LIMIT } from '../home/hfv.js';
 import { normalOf } from './normal.js';
 import { rideHours } from './muster.js';
 
@@ -29,14 +29,21 @@ const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
 /**
- * The HFV from which a day counts as high, the same rule as the hint on Heute: the limit, or the highest 10 % of the 12 months when
- * that is lower and still on. settings: the stored value of body.hfv. → { on, limit } (limit null when the hint is off or nothing is known)
+ * The HFV from which a day counts as high, the same rule as the hint on Heute (home/hfv.js limitOf): your own limit, or the highest 10 %
+ * of your 12 months when you set none (Noah «1a» 02.01.2027). settings: the stored value of body.hfv. → { on, limit } (limit null when the hint is off or nothing is known)
  */
 export function highLimit(table, today, settings) {
   const s = cleanHfv(settings);
   if (!s.on) return { on: false, limit: null };
-  const n = s.top ? normalOf(table, 'hrv', today) : null;
-  return { on: true, limit: n ? Math.min(s.min, Math.ceil(n.p90)) : s.min };
+  return { on: true, limit: limitOf(s, s.top ? normalOf(table, 'hrv', today) : null).limit };
+}
+
+/** The limit the hint uses when you set none (the highest 10 % of your 12 months), or null when your own limit speaks or the app does not know your normal yet. */
+export function autoLimit(table, today, settings) {
+  const s = cleanHfv(settings);
+  if (!s.on || s.own || !s.top) return null;
+  const r = limitOf(s, normalOf(table, 'hrv', today));
+  return r.via === 'top' ? r.limit : null;
 }
 
 /** All days of the last 12 months (today not counted) that have an HFV: [{ day, hrv }], newest first. */

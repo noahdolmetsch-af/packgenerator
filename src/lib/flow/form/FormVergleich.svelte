@@ -33,17 +33,17 @@
 
   const sentence = $derived.by(() => {
     if (r.cur?.wpb == null || !r.prev) return '';
-    return t('Watt per heartbeat: {cur} {a}, {prev} {b}.', { cur: t('this year'), a: w2(r.cur.wpb), prev: yearName(r.prev.year), b: w2(r.prev.wpb) });
+    return t('Watt per heartbeat: {cur} {a}, {prev} {b}.', { cur: yearName(r.cur.year), a: w2(r.cur.wpb), prev: yearName(r.prev.year), b: w2(r.prev.wpb) });
   });
   const rhrLine = $derived.by(() => {
     const prev = [...r.years].reverse().find((y) => y.year < (r.cur?.year ?? 0) && y.rhr != null);
     if (r.cur?.rhr == null || !prev) return '';
-    return t('Resting pulse (middle): {cur} {a}, {prev} {b}.', { cur: t('this year'), a: num(Math.round(r.cur.rhr)), prev: yearName(prev.year), b: num(Math.round(prev.rhr)) });
+    return t('Resting pulse (middle): {cur} {a}, {prev} {b}.', { cur: yearName(r.cur.year), a: num(Math.round(r.cur.rhr)), prev: yearName(prev.year), b: num(Math.round(prev.rhr)) });
   });
   const why = $derived.by(() => {
     if (r.level !== 'few') return '';
     if (r.years.some((y) => y.outlier)) return t('One year sticks out so far from the others that it is probably a data problem. So no statement.');
-    if (r.cur?.wpb == null) return t('This year has fewer than {n} bike rides with a power meter and a pulse in these months so far.', { n: set.minRides });
+    if (r.cur?.wpb == null) return r.off ? t('{year} has fewer than {n} bike rides with a power meter and a pulse in these months.', { year: yearName(r.cur?.year ?? r.curYear), n: set.minRides }) : t('This year has fewer than {n} bike rides with a power meter and a pulse in these months so far.', { n: set.minRides });
     return t('There is no earlier year with at least {n} such rides.', { n: set.minRides });
   });
   const markedDaysN = $derived(marked.size);
@@ -64,6 +64,7 @@
   </div>
   {#if sentence}<p class="sen" data-vergleich-sentence>{sentence}</p>{/if}
   {#if rhrLine}<p class="sen2">{rhrLine}</p>{/if}
+  {#if r.off}<p class="wait" data-vergleich-off>{t('The season of {year} (May to October) begins in May. Until then the last one is compared with the one before.', { year: today.slice(0, 4) })}</p>{/if}
   {#if why}<p class="wait" data-vergleich-why>{why}</p>{/if}
 
   {#if rows.length}

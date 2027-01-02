@@ -29,7 +29,21 @@ export function cleanHfv(v) {
     on: v?.on !== false,
     min: v?.min != null && Number.isFinite(m) && m >= HFV_MIN_LIMIT && m <= HFV_MAX_LIMIT ? Math.round(m) : HFV_DEFAULTS.min,
     top: v?.top !== false,
+    // «own»: the limit is yours (typed in or taken over); without it the hint speaks from the highest 10 % of your own 12 months (Noah «1a» 02.01.2027)
+    ...(v?.own === true || (v?.min != null && Number.isFinite(m) && m >= HFV_MIN_LIMIT && m <= HFV_MAX_LIMIT && Math.round(m) !== HFV_DEFAULTS.min) ? { own: true } : {}),
   };
+}
+
+/**
+ * The HFV from which a day counts as high («HFV hoch an 40 % der Tage», Noah «1a» 02.01.2027, thread «Puls- und Körperdiagramme»):
+ * your own limit when you set one; otherwise the highest 10 % of your own last 12 months (so the hint speaks on about one day in ten,
+ * not on every second day), and the old 80 ms only while the app does not know your normal yet or the 10 % rule is off.
+ * s: cleanHfv() value; n: normalOf(…, 'hrv') or null. → { limit, via: 'min' | 'top' }
+ */
+export function limitOf(s, n) {
+  const top = s.top && n && n.p90 > n.median ? Math.ceil(n.p90) : null;
+  if (top != null && (!s.own || top < s.min)) return { limit: top, via: 'top' };
+  return { limit: s.min, via: 'min' };
 }
 
 /** The day table of rows of healthDays: Map day → { hrv }. */
@@ -47,14 +61,13 @@ export function hfvHint({ health, today, settings }) {
   const v = table.get(today)?.hrv ?? null;
   if (v == null) return null;
   const n = normalOf(table, 'hrv', today);
-  const viaMin = v >= s.min;
-  const viaTop = s.top && n != null && v >= n.p90 && v > n.median;
-  if (!viaMin && !viaTop) return null;
+  const lim = limitOf(s, n);
+  if (v < lim.limit) return null;
   return {
     kind: 'hfv',
     v,
-    via: viaMin ? 'min' : 'top',
-    min: s.min,
+    via: lim.via,
+    min: lim.via === 'min' ? s.min : Math.floor(lim.limit),
     usual: n ? Math.round(n.median) : null,
     lo: n ? Math.round(n.q1) : null, // your usual range (the middle half of 12 months, as on Auswerten › Stand)
     hi: n ? Math.round(n.q3) : null,
@@ -69,11 +82,7 @@ export function hfvHint({ health, today, settings }) {
 export function hfvLimit({ health, today, settings }) {
   const s = cleanHfv(settings);
   if (!s.on) return null;
-  let limit = s.min;
-  if (s.top) {
-    const n = normalOf(hfvTable(health), 'hrv', today);
-    if (n && n.p90 > n.median) limit = Math.min(limit, Math.ceil(n.p90 * 10) / 10);
-  }
+  const limit = limitOf(s, normalOf(hfvTable(health), 'hrv', today)).limit;
   return Math.min(HFV_MAX_LIMIT, Math.max(HFV_MIN_LIMIT, limit));
 }
 
