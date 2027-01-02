@@ -4,7 +4,7 @@
 // a) Planen starts with «Fehlt noch: Wetter und Strecke. Beides geht auch später.»; the step bar has the
 //    fifth tab «Auswertung», which opens the tour page with the same head and the countdown «In 5 Tagen»;
 // b) back for 2 days without a ride: «Zurück seit 2 Tagen», the card «Fahrt verbinden», no empty values, and
-//    «12 Teile warten auf dein Urteil · Durchgehen»;
+//    «n Teile warten auf dein Urteil · Durchgehen» (n without food and clothes);
 // c) Lernschleife: after a tour with a ride one question, the heaviest thing first; «Nein» marks it «nicht
 //    gebraucht», «Heute nicht» ends the questions of the day, and no other tour asks that day.
 import { test, expect } from '@playwright/test';
@@ -24,6 +24,7 @@ const shot = async (page, info, name, fullPage = false) => {
   await page.screenshot({ path: `${SHOTS}/${name}-${info.project.name === 'phone' ? 390 : 1440}.png`, fullPage });
 };
 const noSideways = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+const CLOTHING_CATEGORIES = ['onbike', 'rain', 'offbike', 'shoes']; // as in src/lib/gear.js (a spec cannot import the runes files)
 const key = (k) => `#/tour/${encodeURIComponent(k)}`;
 const PLAN = `${P}eine-plan`;
 const BACK = `${P}eine-back`;
@@ -108,7 +109,9 @@ test('b) back for 2 days without a ride: «Fahrt verbinden», no empty values, t
   await expect(tour(page).locator('[data-tour-values]')).not.toContainText('–');
   // no ride, so no question yet
   await expect(tour(page).locator('[data-tour-ask]')).toHaveCount(0);
-  const n = data().tables.trips.find((x) => x.id === BACK).entries.filter((e) => data().tables.items.find((i) => i.id === e.itemId)?.category !== 'food').length;
+  // the clothes have their own card «Was hattest du an?» since 0.2095 (Noah «1-5a» 01.01.2027), so the gear list does not count them
+  const items = data().tables.items;
+  const n = data().tables.trips.find((x) => x.id === BACK).entries.filter((e) => { const it = items.find((i) => i.id === e.itemId); return it?.category !== 'food' && !(it && (CLOTHING_CATEGORIES.includes(it.category) || it.zone || it.layer)); }).length;
   const gear = tour(page).locator('[data-tour-gear]');
   await expect(gear.locator('[data-gear-wait]')).toContainText(T('{n} things wait for your verdict', { n }));
   await expect(gear.locator('.glist2:not([data-food])')).toHaveCount(0);
