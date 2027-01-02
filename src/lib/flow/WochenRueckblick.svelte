@@ -1,5 +1,6 @@
 <script>
   import { readLite } from '../actlite.js';
+  import Skeleton from '../ui/Skeleton.svelte'; // the page builds up in one go, not card by card (Impeccable Auswerten 01.01.2027, F2)
   import Empty from '../ui/Empty.svelte'; // «Leere Zustände»: one calm sentence, the same block everywhere
   /**
    * «Wochenrückblick» (mockups W1–W6, Noah 15.10.2026 «1-5 a»): Aktiv › Heute › Woche › Wochenrückblick.
@@ -114,11 +115,15 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   const ritNames = $derived(new Map((data?.flowActs ?? []).map((a) => [a.id, flowActName(a)])));
 
   const any = $derived(data ? hasAnything(data, monday) : false);
+  // the five numbers stand when the week has something, or when the week still runs and there is a history (a quiet Monday is no empty app)
+  const showFive = $derived(any || (running && !!data && ((data.acts?.length ?? 0) > 0 || (data.log?.length ?? 0) > 0)));
   const five = $derived(data ? weekFive(data, monday, today) : []);
   const sums = $derived(data ? weekSums(data, monday, weekEnd(monday, today)) : { nCa: 0, caSecs: 0, waiting: 0, other: { km: 0, n: 0 }, watch: { n: 0, min: 0 } });
   const strip = $derived(data ? weekStrip(data, monday, today) : []);
   const notes = $derived(data ? weekNotes(data, monday, today, zones.bounds, share) : []);
   const highs = $derived(data ? weekHighs(data.acts, monday) : null);
+  /* the longest and the most climbing are often the same activity: one line, not two (Impeccable Auswerten 01.01.2027, F3) */
+  const sameClimb = $derived(!!(highs?.longest && highs?.hm && highs.longest.id === highs.hm.id));
   const ahead = $derived(data ? weekAhead(data.acts, data.sessions, monday, today, (m) => weekSums(data, m, weekEnd(m, today)).secs, usualWeek(data, monday)) : null);
   /* «Üblich-Band» und «Diese Woche in einem Satz» (Noah «1b 2a 3b» 12.12.2026): where the week stands in your own usual range; no band under 8 weeks of history */
   const bands = $derived(data ? weekBands(data, monday, weekEnd(monday, today)) : null);
@@ -135,10 +140,10 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   function sentenceText(s) {
     const v = s.vars;
     const head =
-      s.key === 'busy' ? tn(v.n, 'A fuller week than usual for you: {n} session, {km} km.', 'A fuller week than usual for you: {n} sessions, {km} km.', { km: num(v.km) })
-      : s.key === 'calm' ? tn(v.n, 'A calmer week than usual for you: {n} session, {km} km.', 'A calmer week than usual for you: {n} sessions, {km} km.', { km: num(v.km) })
-      : s.key === 'usual' ? tn(v.n, 'A usual week for you: {n} session, {km} km.', 'A usual week for you: {n} sessions, {km} km.', { km: num(v.km) })
-      : tn(v.n, 'This week: {n} session, {km} km.', 'This week: {n} sessions, {km} km.', { km: num(v.km) });
+      s.key === 'busy' ? tn(v.n, 'A fuller week than usual for you: {n} session, {km} km, {h}.', 'A fuller week than usual for you: {n} sessions, {km} km, {h}.', { km: num(v.km), h: dauerSek(v.secs) })
+      : s.key === 'calm' ? tn(v.n, 'A calmer week than usual for you: {n} session, {km} km, {h}.', 'A calmer week than usual for you: {n} sessions, {km} km, {h}.', { km: num(v.km), h: dauerSek(v.secs) })
+      : s.key === 'usual' ? tn(v.n, 'A usual week for you: {n} session, {km} km, {h}.', 'A usual week for you: {n} sessions, {km} km, {h}.', { km: num(v.km), h: dauerSek(v.secs) })
+      : tn(v.n, 'This week: {n} session, {km} km, {h}.', 'This week: {n} sessions, {km} km, {h}.', { km: num(v.km), h: dauerSek(v.secs) });
     return v.sleep === 'low' ? `${head} ${t('Sleep was a little below your own mean.')}` : v.sleep === 'high' ? `${head} ${t('Sleep was a little above your own mean.')}` : head;
   }
   /* «Wochenring» und «Spuren-Karte» (Noah «D und E» 13.12.2026): the goals as one ring, the week in tracks; both only from what the week calculation already has */
@@ -258,6 +263,8 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
       <Empty size="klein" text={t('Nothing recorded in this week yet. Activities from Strava, ticks in Aktiv and answers to «How are you?» show here.')} action={{ label: t('Tick off today'), href: '#/flow' }} />
     {/if}
 
+    <!-- a week without anything shows the calm empty sentence above, not five cards of zeros (Impeccable Auswerten 01.01.2027, Feinschliff) -->
+    {#if showFive}
     <section class="card wcard" data-wr="five" aria-labelledby="wr-five">
       <h2 id="wr-five">{t('Your week in 5 numbers')}</h2>
       {#if sentence}<p class="satz" data-wr-satz>{sentenceText(sentence)}</p>{#if bands}<ErkenntnisBeleg b={weekBeleg(bands)} />{/if}{/if}
@@ -267,7 +274,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
           <li data-five={f.key}>
             <span class="fl">{t(FIVE[f.key])}</span>
             <b class="fv num">{valueOf(f)}{#if unitOf(f)}{' '}<small>{unitOf(f)}</small>{/if}</b>
-            <span class="fd num"><Arrow size={14} aria-hidden="true" />{changeOf(f)}</span>
+            <span class="fd num"><Arrow size={14} aria-hidden="true" />{changeOf(f)}<small class="fvs">{t('vs. week before')}</small></span>
             {#if f.key === 'hours' && f.ca}<span class="fa num" data-five-ca>{t('of it «ca.» {h} h', { h: dauerSek(f.ca) })}</span>{/if}
             {#if more}
               {@const bars = dayBars(f)}
@@ -286,6 +293,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
         <p class="cap" data-wr-watch>{tn(sums.watch.n, '{n} workout of the watch is in it ({h} h).', '{n} workouts of the watch are in it ({h} h).', { h: dauerSek(sums.watch.min * 60) })}</p>
       {/if}
     </section>
+    {/if}
 
 
     {#if notes.length}
@@ -306,7 +314,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
     <CardFold id="wo:mehr" label={t('More on it')} hint={t('Observations, rhythm, strip, other weeks')} keep>
       {@render first?.()}
       <!-- Paket M «3 Beobachtungen pro Woche» (#294, #14, #247): from Sunday on, then frozen (lernen/beobachtungen.js) -->
-      {#await import('../lernen/Beobachtungen.svelte') then m}<m.default {monday} {today} />{/await}
+      {#await import('../lernen/Beobachtungen.svelte')}<Skeleton rows={3} />{:then m}<m.default {monday} {today} />{/await}
 
       {#if atLeast('mehr')}<WeekRhythm {data} calc={sums} {monday} {today} />{/if}
 
@@ -325,7 +333,7 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
       <!-- «Zusammenhänge» (Noah 22.11.2026 «a», Schritt L): only said from 20 times on, before that it only counts -->
       {#if atLeast('alles')}<Zusammenhaenge />{/if}
 
-      {#if tracks?.show}<WocheSpuren {tracks} {today} onday={(d) => (blatt = d)} more={atLeast('mehr')} usual={trackBand} prev={prevTracks} colorOf={sportColourOf} nameOf={sportNameOf} />{/if}
+      {#if tracks?.show}<WocheSpuren {tracks} {today} onday={(d) => (blatt = d)} more={atLeast('mehr')} usual={trackBand} prev={prevTracks} colorOf={sportColourOf} nameOf={sportNameOf} quiet={{ secs: sums.quietSecs ?? 0, total: five.find((f) => f.key === 'hours')?.value ?? sums.secs }} />{/if}
 
       {#if atLeast('mehr')}
       <section class="card wcard" data-wr="strip" aria-labelledby="wr-strip">
@@ -365,12 +373,12 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
             <h2 id="wr-highs">{t('Highlights')}</h2>
             <ul class="highs">
               {#if highs.longest}
-                <li data-high="longest"><KindIcon kind={highs.longest.kind} size={18} /><span class="hl">{t('Longest activity')}<a href="#/flow/training/a/{encodeURIComponent(highs.longest.id)}">{actName(highs.longest)}</a></span><b class="num">{rideTimeS(highs.longest.movingS)}{#if highs.longest.km}{' · '}{num(highs.longest.km)} km{/if}</b></li>
+                <li data-high="longest"><KindIcon kind={highs.longest.kind} size={18} /><span class="hl">{t('Longest recorded activity')}<a href="#/flow/training/a/{encodeURIComponent(highs.longest.id)}">{actName(highs.longest)}</a></span><b class="num">{rideTimeS(highs.longest.movingS)}{#if highs.longest.km}{' · '}{num(highs.longest.km)} km{/if}{#if sameClimb}{' · '}{num(highs.hm.hm)} m{/if}</b></li>
               {/if}
               {#if highs.w20}
                 <li data-high="w20"><Zap size={20} aria-hidden="true" /><span class="hl">{t('Best 20 minutes')}<a href="#/flow/training/a/{encodeURIComponent(highs.w20.id)}">{actName(highs.w20)}</a></span><b class="num">{num(highs.w20.w20)} W</b></li>
               {/if}
-              {#if highs.hm}
+              {#if highs.hm && !sameClimb}
                 <li data-high="hm"><Mountain size={20} aria-hidden="true" /><span class="hl">{t('Most climbing')}<a href="#/flow/training/a/{encodeURIComponent(highs.hm.id)}">{actName(highs.hm)}</a></span><b class="num">{num(highs.hm.hm)} m</b></li>
               {/if}
               {#each highs.bests as b (b.key)}
@@ -392,6 +400,8 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
       </div>
       {@render after?.()}
     </CardFold>
+  {:else}
+    <Skeleton kind="home" rows={4} />
   {/if}
   {#if blatt}<TagesBlatt facts={dayFacts({ calc: sums, health: data.health, strip, log: data.log, names: ritNames, day: blatt, today })} first={monday} last={sunday} onday={(d) => (blatt = d)} onclose={() => (blatt = null)} />{/if}
   {#if whereOpen}<WeekWhere calc={sums} onclose={() => (whereOpen = false)} />{/if}
@@ -414,18 +424,18 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
       column-count: 2;
       column-gap: var(--sp-4);
     }
-    .wrv > :global(*) {
+    /* the doubled class outweighs the «margin: 0» of the cards themselves (.wcard, .wn, .obs): without it the cards stood on each other (Impeccable Auswerten 01.01.2027, F1) */
+    .wrv.wrv > :global(*) {
       column-span: all;
       margin-bottom: var(--sp-4);
     }
-    .wrv > :global(.wn),
-    .wrv > :global(.obs),
-    .wrv > :global(.rh),
-    .wrv > :global(.wm),
-    .wrv > :global(.tw),
-    .wrv > :global(.hz),
-    .wrv > :global([data-tagestotal]),
-    .wrv > :global([data-wochenpensum]) {
+    /* a short card stands in a stretch between wide ones, alone: the second column would stay empty, so «My note» and «Observations» take the whole width like the wide ones */
+    .wrv.wrv > :global(.rh),
+    .wrv.wrv > :global(.wm),
+    .wrv.wrv > :global(.tw),
+    .wrv.wrv > :global(.hz),
+    .wrv.wrv > :global([data-tagestotal]),
+    .wrv.wrv > :global([data-wochenpensum]) {
       column-span: none;
       break-inside: avoid;
     }
@@ -571,10 +581,16 @@ import { usualWeek, usualWeeks } from '../weekrhythm.js'; // the one «usual» w
   }
   .fd {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 3px;
+    gap: 0 3px;
     color: var(--ink-3);
     font-size: var(--fs-small);
+  }
+  /* «gegen Vorwoche» names what the arrow compares with (Impeccable Auswerten 01.01.2027, Frage 5a) */
+  .fd .fvs {
+    flex-basis: 100%;
+    font-size: inherit;
   }
   .strip {
     display: grid;

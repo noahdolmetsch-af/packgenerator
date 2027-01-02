@@ -276,7 +276,7 @@
     <details class="wd how" data-insights-how>
       <KlappZeile>{t('How it is counted')}</KlappZeile>
       <p class="ich-hs">{t('The app looks at the last {n} days and at the days that have both values. From {m} days it says whether the two go up and down together (rank correlation); it shows a sentence only when they do so clearly enough.', { n: WINDOW_DAYS, m: MIN_DAYS })}</p>
-      <p class="ich-hs">{t('Sure: it goes together clearly and the sentence rests on at least {n} days. Tendency: it goes together, but less clearly or on fewer days. Too little data: first days only, nothing to say yet.', { n: SURE_DAYS })}</p>
+      <p class="ich-hs">{t('Lots of data: it goes together clearly and the sentence rests on at least {n} days. Little data: it goes together, but less clearly or on fewer days. Too little data: first days only, nothing to say yet.', { n: SURE_DAYS })}</p>
     </details>
   {/if}
   <p class="local"><Lock size={16} aria-hidden="true" /><span>{t('Going together is not a cause. Only to look at, never a diagnosis. Everything stays on the device.')}</span></p>

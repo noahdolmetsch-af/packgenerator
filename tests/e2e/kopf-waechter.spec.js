@@ -30,6 +30,7 @@ export const GLEICHE_SEITE = [
   ['#/pack/templates', '#/pack/templates?von=mitnehmen'], // «von=mitnehmen» merkt nur, unter welchem Reiter die Seite steht (Velos und Material › Mitnehmen)
   ['#/flow/act/meditation/log', '#/flow/act/meditation/log?view=protokoll'], // «view=protokoll» ist nur der Reiter «Protokoll» (Tabelle aller Meditationen) derselben Seite «Sitzungen»; «Übersicht» und «Liste» sind die anderen Reiter (PR 2680)
   ['#/hoeren', '#/hoeren?tab=radio', '#/hoeren?tab=buecher', '#/hoeren?tab=videos', '#/hoeren?tab=uebungen', '#/hoeren?tab=favoriten'], // Hören: die Reiter «Favoriten · Podcasts · Radio · Videos · Hörbücher · Übungen» (Favoriten: Noah 20.12.2026) sind dieselbe Seite (Noah «5a» 19.12.2026), der Titel bleibt «Hören»
+  ['#/notes', '#/notes?cleanup=1'], // «cleanup=1» öffnet nur das Fenster «Notizen aufräumen» über derselben Seite Notizen (Notizen-Nachrunde, Paket «Aufräumen»)
   ['#/inspiration', '#/inspiration?thema=ski'], // «thema=» öffnet nur die Ansicht «Vorschläge der App» zu einem Thema, die Seite bleibt dieselbe
   ['#/assistent', '#/assistent?von=fragen'], // «von=fragen» merkt nur, woher man kam
   ['#/me/wohl', '#/me/wohl?offen=jahr'], // «offen=» klappt nur eine Gruppe der Seite auf (Foto-Gruss, Neuland-Zeile, Fundliste verlinken so, PR 2101), die Seite bleibt dieselbe
@@ -54,6 +55,8 @@ export const HOEHE_OFFEN = [
   '#/ride', // Unterwegs: Zustandszeile und die Knöpfe «Tour beenden» und «Notfall» stehen bewusst über dem Tournamen (Tour-Seite, Paket 3 «Bausteine»)
 ];
 export const STERN_OFFEN = [
+  '#/debrief/technik', // Handy: der Titel ist so lang, dass er die ganze Zeile füllt (Text bis 369 von 374 px); der Stern hat dort keinen Platz ohne Buchstaben zu decken und sitzt darüber (Noah «1a» 01.01.2027)
+  '#/trips/compare', // Handy: dasselbe, der Titel füllt die Zeile
   '#/ride', // Unterwegs: dasselbe Tour-Kopf-Bauteil (je nach Zustand der Tour sitzt der Stern schon richtig, darum nur ein Hinweis, wenn er behoben scheint)
 ];
 
@@ -137,6 +140,8 @@ test('Kopf-Waechter: Pfad, Titel, Hoehe und Stern auf jeder Adresse', async ({ p
       if (!m.stern) stern.push(`${hash}: kein Stern`);
       else if (m.titel && (m.stern.y < m.titel.t - 30 || m.stern.y > m.titel.b + 30)) stern.push(`${hash}: Stern nicht in der Titelzeile (Stern ${m.stern.y}, Titel ${m.titel.t} bis ${m.titel.b})`);
       else if (m.titel && m.stern.x < m.titel.l + 24) stern.push(`${hash}: Stern links vom Titel (${m.stern.x})`);
+      // Noah «1a» 01.01.2027 (Impeccable-Test Vorlagen): am Handy steht der Stern auf der Titelzeile, nie in der Zeile darunter (vorher bis 30 px daneben erlaubt)
+      else if (phone && m.titel && (m.stern.y < m.titel.t - 6 || m.stern.y > m.titel.b + 6)) stern.push(`${hash}: Stern am Handy nicht auf der Titelzeile (Stern ${m.stern.y}, Titel ${m.titel.t} bis ${m.titel.b})`);
     }
   }
 

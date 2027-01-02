@@ -13,7 +13,8 @@
   import { Sun, Moon, ChevronRight } from '@lucide/svelte';
   import TileHead from './TileHead.svelte';
   import { abQuery } from '../abdb.js';
-  import { QUESTION, configOf, dueList, fromChecks, isEveningRound, isQuiet, lastAnswer, partOf, stampOf } from '../abfragen.js';
+  import { QUESTION, configOf, isEveningRound, isQuiet, lastAnswer, partOf, stampOf } from '../abfragen.js';
+  import { openRoundItems } from './runde-fragen.js';
   import { checkOf, GOALS } from '../flowcheck.js';
   import { t, tn } from '../i18n.svelte.js';
 
@@ -47,11 +48,10 @@
   ];
   const vals = $derived(NUMS.map((n) => ({ ...n, v: lastAnswer(todays, n.qid)?.value ?? check[n.key] ?? null })));
   const known = $derived(vals.some((x) => x.v != null));
-  // what is due now, as on the card of «Wi gaht's?» (an answer in the old daily check counts too)
+  // what waits in this round: the same count as the line on top of Heute (runde-fragen.js), so a round never says two numbers
   const due = $derived.by(() => {
     if (!data?.stored || isQuiet(data.snooze, now, configOf(data.cfg).rounds)) return 0; // Noah 21.10.2026: after «Heute nicht» no hint
-    const answered = [...data.answers, ...fromChecks(data.checks).map((r) => ({ qid: r.qid, at: `${r.day}T00:00` }))];
-    return dueList(data.cfg, answered, now, data.snooze).length;
+    return openRoundItems({ cfg: data.cfg, today, answers: data.answers, checks: data.checks, snooze: data.snooze, part }).length;
   });
   const sub = $derived(
     done

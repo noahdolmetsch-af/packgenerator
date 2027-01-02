@@ -1,30 +1,10 @@
 <script module>
-  import { roundQuestions, fromChecks, dayOf, configOf } from '../abfragen.js';
-  import { coreFirst, SHORT } from '../abfragen/kern.js';
+  import { fromChecks, configOf } from '../abfragen.js';
+  import { SHORT } from '../abfragen/kern.js';
 
-  /**
-   * «Die Abend-Runde in der Tageskarte» (Noah «1-5a» 11.12.2026, Thread «Wi gaht's + Datenanalyse»): the evening questions of «Wi gaht's?»
-   * one after the other, straight in the card. Mood, satisfaction and battery first (coreFirst), then the rest of the evening list.
-   * Pure: today's state of every question. answers / checks as abQuery gives them; snooze the «put away» record.
-   * → [{ q, done, value, skipped }] in the order they are asked.
-   */
-  export function eveningItems({ cfg = null, today, answers = [], checks = [], snooze = {}, part = 'evening' } = {}) {
-    if (!today) return [];
-    const rows = [...answers, ...fromChecks(checks)];
-    // your own order of the evening page (Noah 13.12.2026 «2a») wins; without one the core questions come first
-    const list = roundQuestions(cfg, part, today);
-    return (configOf(cfg).roundOrder[part]?.length ? list : coreFirst(list, part))
-      .map((d) => d.q)
-      .filter((q) => q && !q.hello)
-      .map((q) => {
-        const mine = rows
-          .filter((r) => r.day === today && r.qid === q.id && r.value != null)
-          .sort((a, b) => String(a.at ?? '').localeCompare(String(b.at ?? '')))
-          .at(-1);
-        const put = snooze?.[q.id];
-        return { q, done: !!mine, value: mine?.value ?? null, skipped: !mine && !!put && dayOf(put) >= today };
-      });
-  }
+  // the questions of a round and what still waits: src/lib/home/runde-fragen.js (one place, also for the line on top of Heute and the morning card)
+  import { eveningItems } from './runde-fragen.js';
+  export { eveningItems };
 </script>
 
 <script>

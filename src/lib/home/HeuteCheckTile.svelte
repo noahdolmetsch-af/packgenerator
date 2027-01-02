@@ -14,7 +14,8 @@
   import { t, tn, num as fmt } from '../i18n.svelte.js';
   import { readRueck, rejectedIds } from '../weiss/rueckmeldung.js';
 
-  let { today, isnew = false } = $props();
+  let { today, isnew = false, calm = false } = $props(); // calm: today asks for rest, a try that moves you stays quiet (Noah «2a» 02.01.2027)
+  const CALM_TIPS = ['sleepH', 'med', 'combo:rest']; // the tries that fit a calm day
   const query = $derived(abQuery(today));
   const data = $derived($query);
   const n = $derived((data?.answers ?? []).filter((a) => a.day === today).length);
@@ -34,7 +35,7 @@
           const series = S.seriesOf({ rows: h.rows, health: h.health, log: h.log, days: E.lastDays(today, E.WINDOW_DAYS + 1), weather: h.weather, events: h.events, outdoor: h.outdoor, own, acts });
           const row = E.leversOf(E.insights(series, today, { own }), 1, rejectedIds(await readRueck(db), 'lever.'))[0]; // «Stimmt nicht» keeps a lever out (Was die App über dich weiss)
           const name = (key) => (key.startsWith('act:') ? F.actName(acts.acts.find((a) => a.id === key.slice(4))) : (ownAll.find((q) => `own:${q.id}` === key)?.text ?? ''));
-          lever = row ? { line: W.leverLine(t, fmt, name, row), tip: W.tipOf(t, name, row) } : null;
+          lever = row ? { line: W.leverLine(t, fmt, name, row), tip: W.tipOf(t, name, row), calmOk: CALM_TIPS.includes(row.x) } : null;
         } catch {
           lever = null;
         }
@@ -53,7 +54,7 @@
     <TileHead icon={ListChecks} id="hc-h" title={t("Today's check")} {isnew} />
   </div>
   <p class="was" data-hc-count>{n ? tn(n, '{n} answer today', '{n} answers today') : t('No answers yet today.')}</p>
-  {#if lever}<a class="lv" href="#/me/insights" data-hc-lever><TrendingUp size={14} aria-hidden="true" /><span><b>{lever.line}</b> <small>{lever.tip}</small></span></a>{/if}
+  {#if lever}<a class="lv" href="#/me/insights" data-hc-lever><TrendingUp size={14} aria-hidden="true" /><span><b>{lever.line}</b>{#if !calm || lever.calmOk}{' '}<small>{lever.tip}</small>{/if}</span></a>{/if}
   <p class="lks"><a href="#/me/insights" data-hc-links>{t('What goes together')}</a><a href="#/me/history">{t('All answers')}</a></p>
 </section>
 

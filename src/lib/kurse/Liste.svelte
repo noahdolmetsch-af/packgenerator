@@ -17,7 +17,7 @@
   import TitelSheet from './TitelSheet.svelte';
   import Spur from './Spur.svelte';
   import { ladeReihe } from './laden.js';
-  import { zahl, vorzeichen, tagMitte, tagText } from './format.js';
+  import { zahl, vorzeichen, tagMitte, tagText, ton } from './format.js';
   import { MAERKTE_KEY, lies, ansicht as gruppenAnsicht, neuerTitel, neueGruppe, gruppenName, titelName, reihenId } from './maerkte.js';
   import { BESTAND_KEY, lies as liesBestand } from './bestand.js';
   import { ladeFehlende, bewerteAlle } from './stand.js';
@@ -117,7 +117,7 @@
     offerDone(t('Group «{name}» added.', { name: r.gruppe.name }), () => save(prev));
   }
 
-  const tone = (v) => (!v || !v.pct ? '' : v.pct > 0 ? 'up' : 'down');
+  const tone = (v) => (v ? ton(v.pct, 1) : '');
   const dec = (v) => (v >= 1000 ? 0 : 2);
   /** The shown name, the close and its unit of a row. */
   function info(r) {
@@ -160,7 +160,7 @@
   <section class="l-karte card" aria-labelledby="l-h">
     <h2 id="l-h">{t('What I follow')}</h2>
 
-    <div class="l-reihe" role="group" aria-label={t('Change since')} data-ansicht>
+    <div class="l-reihe l-ansicht" role="group" aria-label={t('Change since')} data-ansicht>
       <span class="l-etikett">{t('Change since')}</span>
       <div class="l-chips">
         {#each ANSICHTEN as a (a.key)}
@@ -246,6 +246,27 @@
   .l-etikett {
     font-size: var(--fs-small);
     color: var(--ink-2);
+  }
+  /* on a phone the words «Change since» stand before the chips in the same row, so the first prices come up into the first screen
+     (Impeccable-Test Kursblick 01.01.2027, F5) */
+  @media (max-width: 599px) {
+    .l-karte {
+      gap: var(--sp-2);
+    }
+    .l-ansicht {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+    .l-ansicht .l-etikett {
+      flex: 0 0 auto;
+      width: min-content;
+      line-height: 1.15;
+    }
+    .l-ansicht .l-chips {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
   }
   /* one row of chips that swipes sideways when it does not fit; nothing wraps into a second line */
   .l-chips {

@@ -89,7 +89,7 @@ export default {
   'Repair|bestes': 'Reparatur',
   'Riding gear|bestes': 'Riding Gear',
   // Funktionskatalog, Hilfe
-  'Save the setups you like from videos and articles and write down their parts bag by bag. Look at them by bag or by area, see how many of the parts you already have, and turn them into a template in one tap.': 'Speichere die Setups, die dir in Videos und Artikeln gefallen, und schreib ihre Teile Tasche für Tasche auf. Sieh sie nach Tasche oder nach Bereich an, schau, wie viele der Teile du schon hast, und mach mit einem Tipp eine Vorlage daraus.',
+  'Save the setups you like from videos and articles and write down their parts bag by bag. Look at them by bag or by area, see how many of the parts you already have, and turn them into a template in one tap. Compare two setups, or tie one to your race.': 'Speichere die Setups, die dir in Videos und Artikeln gefallen, und schreib ihre Teile Tasche für Tasche auf. Sieh sie nach Tasche oder nach Bereich an, schau, wie viele der Teile du schon hast, und mach mit einem Tipp eine Vorlage daraus. Vergleiche zwei Setups oder verbinde eines mit deinem Rennen.',
   'The best piece in each of eight areas (sleeping, cooking, clothes, bags, electronics, hygiene, repair, riding gear), each with the link to a page you trust. One tap says «I have it» or «I want it» and puts the piece into Material or onto the wishlist.': 'Das beste Teil in jedem von acht Bereichen (Schlafen, Kochen, Kleider, Taschen, Elektronik, Hygiene, Reparatur, Riding Gear), jedes mit dem Link zu einer Seite, der du vertraust. Ein Tipp sagt «Hab ich» oder «Will ich» und legt das Teil in Material oder auf die Wunschliste.',
   'Open Templates › Race setups and tap «Add setup»; paste the link to the video.': 'Öffne Vorlagen › Rennsetups und tippe auf «Neues Setup»; füge den Link zum Video ein.',
   'Open the card and tap «Add part» for each thing you see, with its bag.': 'Öffne die Karte und tippe für jedes Teil, das du siehst, auf «Neues Teil», mit seiner Tasche.',
@@ -99,7 +99,7 @@ export default {
   'Tap «I have it» or «I want it»: the piece goes into Material or onto the wishlist.': 'Tippe auf «Hab ich» oder «Will ich»: Das Teil kommt in Material oder auf die Wunschliste.',
   'Needs a link to a video or an article with a setup.': 'Braucht den Link zu einem Video oder Artikel mit einem Setup.',
   'Open Templates › Race setups and tap «Add setup»; paste the link.': 'Öffne Vorlagen › Rennsetups und tippe auf «Neues Setup»; füge den Link ein.',
-  'Open the card, tap «Add part» and write each part with bag, area and weight.': 'Öffne die Karte, tippe auf «Neues Teil» und schreib jedes Teil mit Tasche, Bereich und Gewicht auf.',
+  'Open the card: «Add part», or «Paste a list» with one part per line; bag and weight may stand in the line.': 'Öffne die Karte: «Neues Teil» oder «Liste einfügen» mit einem Teil pro Zeile; Tasche und Gewicht dürfen in der Zeile stehen.',
   'Switch «By bag» or «By area». «Make a template» takes what you have; «Missing to wishlist» takes the rest.': 'Wechsle «Nach Tasche» oder «Nach Bereich». «Vorlage machen» nimmt, was du hast; «Fehlendes auf die Wunschliste» den Rest.',
   'Example: 24 parts in four bags, you have 15: the template gets 15, 9 go to the wishlist.': 'Beispiel: 24 Teile in vier Taschen, 15 hast du: Die Vorlage bekommt 15, 9 kommen auf die Wunschliste.',
   'Needs nothing: you fill it as you find good pieces.': 'Braucht nichts: Du füllst es, wenn du gute Teile findest.',

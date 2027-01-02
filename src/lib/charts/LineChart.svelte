@@ -30,6 +30,8 @@
   import { indexAt, stepKey } from './pick.js';
   import { t, num } from '../i18n.svelte.js';
 
+  // on a phone or tablet the hint must not talk about a mouse (Impeccable-Test Kursblick 01.01.2027, F7)
+  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   let { cols = [], series = [], scale: fixed = null, tick = null, readout, onopen = null, label = '', unit = '', height = 150, table = null, hint = '', maxTop = 12, topText = null, id = 'lc', bridge = false, initial = null, sentences = [], goal = null, band = null, nowAt = null, marks = [] } = $props();
 
   const extra = $derived([goal?.v, band?.from, band?.to].filter((v) => Number.isFinite(v)));
@@ -133,7 +135,7 @@
         {#each cols as c, i (c.key)}{#if c.x}<span style:left="{((i + 0.5) / n) * 100}%" class:first={i === 0} class:last={i === n - 1}>{c.x}</span>{/if}{/each}
       </div>
     </div>
-    {#if hint}<p class="hint">{hint}</p>{/if}
+    {#if hint}<p class="hint">{touch ? t('Touch the chart and slide to read the day and the value.') : hint}</p>{/if}
   {/if}
 </div>
 

@@ -30,11 +30,17 @@ const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.pa
 /** The packing-list entry of an item: worn things on the body, the rest in its usual bag; packed. */
 export const entryOf = (item, qty = 1) => ({ itemId: item.id, slot: isWorn(item) ? 'body' : item.defaultBag || 'top', qty: Math.max(1, Number(qty) || 1), packed: true });
 
-/** The new entries for the chosen ids: chosen entries stay as they were (qty, bag), new ones are added. */
-export function entriesFor(ids, entries = [], items = []) {
+/**
+ * The new entries for the chosen ids: chosen entries stay as they were (qty, bag), new ones are added.
+ * `worn` and `bag` (ids, «Was hattest du an?», Noah «1-5a» 01.01.2027): a new piece of `worn` goes on the body, one of `bag` into a bag (never the body).
+ */
+export function entriesFor(ids, entries = [], items = [], worn = [], bag = []) {
   const byId = Object.fromEntries(items.map((i) => [i.id, i]));
   const old = Object.fromEntries(entries.map((e) => [e.itemId, e]));
-  return [...new Set(ids)].map((id) => old[id] ?? (byId[id] ? entryOf(byId[id]) : null)).filter(Boolean);
+  const body = new Set(worn);
+  const carried = new Set(bag);
+  const make = (item) => (body.has(item.id) ? { ...entryOf(item), slot: 'body' } : carried.has(item.id) ? { ...entryOf(item), slot: item.defaultBag && item.defaultBag !== 'body' ? item.defaultBag : 'top' } : entryOf(item));
+  return [...new Set(ids)].map((id) => old[id] ?? (byId[id] ? make(byId[id]) : null)).filter(Boolean);
 }
 
 /** The area of the trip made from a ride: bike rides are bikepacking, walking and running hiking. */
@@ -44,7 +50,7 @@ export const domainFor = (kind) => (kind === 'run' || kind === 'hike') && DOMAIN
  * 1a: the trip a ride (or a joined tour) becomes. acts: the activities; name: the tour's name.
  * Nothing about the ride itself changes: the activities stay, the km stay counted on the bike.
  */
-export function tripFromActs(acts, { name, bike = null, kind = 'bike', ids = [], items = [], now = Date.now(), weather = null } = {}) {
+export function tripFromActs(acts, { name, bike = null, kind = 'bike', ids = [], items = [], now = Date.now(), weather = null, worn = [], bag = [] } = {}) {
   const days = acts.map((a) => a.day).filter(Boolean).sort();
   const start = days[0];
   const end = days.at(-1) ?? start;
@@ -58,7 +64,7 @@ export function tripFromActs(acts, { name, bike = null, kind = 'bike', ids = [],
     bike: bike?.name ?? null,
     setupId: 'std',
     setup: { ...(bike?.setup ?? {}) },
-    entries: entriesFor(ids, [], items),
+    entries: entriesFor(ids, [], items, worn, bag),
     ready: [],
     status: 'done',
     fromActs: acts.map((a) => String(a.id)),
@@ -158,12 +164,12 @@ const groupsOf = async (db) => {
  * rating, «what was good», «next time», the photos and the weather go along; a joined tour becomes the
  * trip (its group goes). → { tripId, undo } (undo: everything as before).
  */
-export async function packTour(db, d, ids, { name, bike = null, kind = 'bike', km = null, now = Date.now() } = {}) {
+export async function packTour(db, d, ids, { name, bike = null, kind = 'bike', km = null, now = Date.now(), worn = [], bag = [] } = {}) {
   const items = await db.items.toArray();
   const first = d.acts[0] ?? {};
   const src = d.kind === 'g' ? (d.group ?? {}) : { ...(first.own ?? {}), diary: first.note ?? '' };
   const weather = d.acts.map((a) => a.weather).find((w) => w?.days?.length) ?? null;
-  const trip = tripFromActs(d.acts, { name, bike, kind, ids, items, now, weather });
+  const trip = tripFromActs(d.acts, { name, bike, kind, ids, items, now, weather, worn, bag });
   const own = Object.fromEntries(['rating', 'good', 'next'].filter((k) => src[k] != null && src[k] !== '').map((k) => [k, src[k]]));
   if (Object.keys(own).length) trip.own = own;
   const deb = debriefFor(trip, { km, diary: src.diary ?? '', now: trip.createdAt });

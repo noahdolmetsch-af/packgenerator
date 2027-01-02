@@ -58,4 +58,28 @@ describe('the summit book of one year', () => {
     b = addVisit(b, b.places[0].id, { day: '2026-07-01', ref: 'hand' });
     expect(gipfelJahr(b, 2026).month).toBeNull(); // three visits, three months: a tie is no favourite
   });
+
+  it('compares the fastest time of the year with the fastest earlier one, place by place (timesUp)', () => {
+    let b = emptyBook();
+    b = addPlace(b, { name: 'Testpass Nord', sport: 'bike', ele: 2100, lat: 46.5, lon: 8.4 }, { day: '2025-06-01', ref: 'act:n1' });
+    const nord = b.places[0].id;
+    b = addVisit(b, nord, { day: '2026-06-10', ref: 'act:n2' });
+    b = addPlace(b, { name: 'Col Test', sport: 'bike', ele: 1800, lat: 46.7, lon: 8.6 }, { day: '2025-07-01', ref: 'act:c1' });
+    const col = b.places[1].id;
+    b = addVisit(b, col, { day: '2026-07-05', ref: 'act:c2' });
+    b = addPlace(b, { name: 'Piz Neu', sport: 'bike', ele: 2900, lat: 46.6, lon: 8.5 }, { day: '2026-08-02', ref: 'act:p1' });
+    const acts = [
+      { id: 'n1', climbs: [{ name: 'Testpass Nord', s: 4000 }] },
+      { id: 'n2', climbs: [{ name: 'Testpass Nord', s: 3700 }] },
+      { id: 'c1', climbs: [{ name: 'Col Test', s: 2000 }] },
+      { id: 'c2', climbs: [{ name: 'Col Test', s: 2100 }] },
+      { id: 'p1', climbs: [{ name: 'Piz Neu', s: 5000 }] },
+    ];
+    const r = gipfelJahr(b, 2026, {}, { acts });
+    // Nord 300 s faster, Col 100 s slower, Piz Neu has no earlier time: two places compared, one faster
+    expect(r.faster).toEqual({ of: 2, n: 1, list: [{ placeId: nord, name: 'Testpass Nord', gain: 300 }] });
+    // without times in both years nothing is compared
+    expect(gipfelJahr(b, 2026, {}, { acts: [] }).faster).toBeNull();
+    expect(gipfelJahr(mk(), 2026).faster).toBeNull();
+  });
 });

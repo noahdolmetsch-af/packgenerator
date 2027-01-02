@@ -56,8 +56,9 @@ test('Stand: Strava fetched yesterday, last ride 15 days back: the line says up 
   const { root, errors } = await open(page, context, info, `${addDays(TODAY, -1)}T06:00:00.000Z`);
   await expect(root.locator('[data-frage="jahr"] [data-frage-stand]')).toHaveText('Stand heute, Daten bis gestern');
   await expect(root.locator('[data-frage="tempo"] [data-frage-stand]')).toHaveText('Stand heute, Daten bis gestern');
-  // Fitbit has values up to today
-  await expect(root.locator('[data-frage="koerper"] [data-frage-stand]')).toHaveText('Stand heute, Daten bis heute');
+  // Fitbit has values up to today: the most common line stands once under the title (Noah «Ja» 01.01.2027), a card names its own only when it differs
+  await expect(root.locator('[data-fragen-ruhig]')).toContainText('Stand heute, Daten bis heute');
+  await expect(root.locator('[data-frage="koerper"] [data-frage-stand]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

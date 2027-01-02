@@ -1,6 +1,6 @@
 // v0.48.0 «Notizen»: kept notes, topics, tags, pinning, checklists, Markdown, the line on Today.
 import { describe, it, expect } from 'vitest';
-import { tagsOf, linkFrom, checklistFrom, newKeptNote, togglePin, noteList, filterCounts, todayNotes, notesMarkdown, noteTitle, addLink, MAX_PINNED, continueList, topicLabel, cleanTitle, notePreview } from '../src/lib/notebook.js';
+import { tagsOf, linkFrom, checklistFrom, newKeptNote, togglePin, noteList, filterCounts, todayNotes, notesMarkdown, noteTitle, addLink, MAX_PINNED, continueList, topicLabel, cleanTitle, notePreview, sinceDay, contextCounts } from '../src/lib/notebook.js';
 
 const P = 'test_data_gtp_';
 const kept = (id, extra = {}) => ({ id, kind: 'note', status: 'kept', at: '2026-10-01T08:00:00.000Z', title: `${P} ${id}`, text: '', topic: 'general', ...extra });
@@ -105,7 +105,10 @@ describe('name and preview of a note (Impeccable Notizen, Noah «alle» 01.01.20
     expect(cleanTitle('#velo')).toBe('velo');
     expect(cleanTitle('10. Mai Tour')).toBe('10. Mai Tour');
     expect(noteTitle({ text: '-. Eins\nzwei' })).toBe('Eins');
-    expect(noteTitle({ title: '#mein Titel', text: 'x' })).toBe('#mein Titel');
+    // a title saved earlier shows clean too: no list mark, no #tag (Noah «ja» 02.01.2027); the edit field keeps what was typed
+    expect(noteTitle({ title: '#mein Titel', text: 'x' })).toBe('Titel');
+    expect(noteTitle({ title: '-. Kette oelen #velo', text: 'x' })).toBe('Kette oelen');
+    expect(noteTitle({ title: '#velo', text: 'x' })).toBe('velo');
   });
   it('a new note takes the cleaned first line as its title', () => {
     const n = newKeptNote({ text: '#velo Kette ölen\nnach dem Regen' }, { id: 'n1' });
@@ -118,5 +121,34 @@ describe('name and preview of a note (Impeccable Notizen, Noah «alle» 01.01.20
     expect(notePreview({ title: 'Liste', text: '', checklist: [{ text: 'Eins', done: true }, { text: 'Zwei', done: false }] })).toBe('Zwei');
     expect(notePreview({ text: 'Nur eine Zeile' })).toBe('');
     expect(notePreview({ title: 'T', text: 'x'.repeat(200) }).length).toBe(110);
+  });
+});
+
+describe('find again faster: holds together with a time chip', () => {
+  const today = '2026-10-15'; // a Thursday
+  const a = kept('a', { editedAt: '2026-10-14T09:00:00Z', checklist: [{ text: 'x', done: false }], link: { title: 'L', url: 'https://example.org' } });
+  const b = kept('b', { editedAt: '2026-10-05T09:00:00Z', checklist: [{ text: 'y', done: false }] });
+  const c = kept('c', { editedAt: '2026-09-20T09:00:00Z', link: { title: 'L', url: 'https://example.org/2' } });
+  const all = [a, b, c];
+  it('knows the first day of a time chip', () => {
+    expect(sinceDay('week', today)).toBe('2026-10-12');
+    expect(sinceDay('week', '2026-10-18')).toBe('2026-10-12'); // a Sunday
+    expect(sinceDay('month', today)).toBe('2026-10-01');
+    expect(sinceDay('', today)).toBe('');
+  });
+  it('holds are all at once, the time chip narrows further', () => {
+    expect(noteList(all, { holds: ['check'], today }).map((n) => n.id)).toEqual(['a', 'b']);
+    expect(noteList(all, { holds: ['check', 'link'], today }).map((n) => n.id)).toEqual(['a']);
+    expect(noteList(all, { holds: ['check'], since: 'week', today }).map((n) => n.id)).toEqual(['a']);
+    expect(noteList(all, { since: 'month', today }).map((n) => n.id)).toEqual(['a', 'b']);
+    expect(noteList(all, { holds: ['no-such-key'], today })).toHaveLength(3);
+  });
+  it('a chip counts what the list would show with it', () => {
+    const k = contextCounts(all, { holds: ['check'], today });
+    expect(k.link).toBe(1);
+    expect(k.check).toBe(2);
+    expect(k['since:week']).toBe(1);
+    expect(k['since:month']).toBe(2);
+    expect(k['topic:general']).toBe(2);
   });
 });

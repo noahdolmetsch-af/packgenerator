@@ -13,7 +13,8 @@
   import { offerDone } from '../ui/rename.svelte.js';
   import { searchesOf, withSearch, withRenamed, withoutSearch, withReplaced, nameFree, NAME_MAX, MAX_SEARCHES } from './suchen.js';
 
-  let { value, current, active = null, onapply, onput } = $props();
+  // hint: the line under the name field (the Notes page says what it keeps: topic, holds, time and search)
+  let { value, current, active = null, onapply, onput, hint = null } = $props();
 
   const list = $derived(searchesOf(value));
   let naming = $state(false);
@@ -60,7 +61,7 @@
     kicker={t('Saved search')}
     title={t('Keep this search')}
     value=""
-    hint={t('The filters and the order that are set now.')}
+    hint={hint ?? t('The filters and the order that are set now.')}
     max={NAME_MAX}
     onsave={keep}
     onclose={() => (naming = false)}

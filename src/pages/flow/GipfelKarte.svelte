@@ -24,7 +24,7 @@
   import { loadCatalog, COLLECTIONS, LISTS_KEY, listsOf } from '../../lib/gipfelkatalog.js';
   import { filterCatalog, mapRows, gapsList, toursToward } from '../../lib/gipfelkarte.js';
   import { homeOf } from '../../lib/dayride.js';
-  import { zrYears, bookUntil, zrLine, ZR_STEP_MS } from '../../lib/gipfelzeitraffer.js';
+  import { zrYears, bookUntil, zrLine, newIn, ZR_STEP_MS } from '../../lib/gipfelzeitraffer.js';
   import { localDay } from '../../lib/localday.js';
   import { t, tn, num } from '../../lib/i18n.svelte.js';
 
@@ -95,8 +95,13 @@
   const years = $derived(zrYears(book, today.slice(0, 4)));
   let zrYear = $state(null);
   let playing = $state(false);
+  // «Nur neue Orte» (Noah «3a» 01.01.2027): with a year picked the map can show only the places that were new that year
+  let zrOnly = $state(false);
+  const fresh = $derived(zrYear ? newIn(book, zrYear) : new Set());
   const zrRows = $derived(zrYear ? mapRows(shown, bookUntil(book, zrYear), home).rows : rows);
   const zr = $derived(zrYear ? zrLine(book, zrYear) : null);
+  // a year without a new place has nothing to single out: the map then shows everything as before
+  const onlyNew = $derived(!!zrYear && zrOnly && fresh.size > 0);
   const zrNames = $derived(zr ? [...zr.added, ...(zr.more ? [tn(zr.more, '{n} more', '{n} more')] : [])].join(', ') : '');
   $effect(() => {
     if (!playing) return;
@@ -123,7 +128,7 @@
     playing = false;
     zrYear = y;
   };
-  const points = $derived(zrRows.map((r) => ({ id: r.id, lat: r.it.lat, lon: r.it.lon, st: r.st === 'have' ? 'year' : r.st === 'near' ? 'old' : '', name: r.it.name })));
+  const points = $derived(zrRows.map((r) => ({ id: r.id, lat: r.it.lat, lon: r.it.lon, st: onlyNew ? (r.place && fresh.has(r.place.id) ? 'year' : '') : r.st === 'have' ? 'year' : r.st === 'near' ? 'old' : '', name: r.it.name })));
   // a wide screen gets a wide map, a phone a nearly square one
   const ratio = typeof matchMedia === 'function' && matchMedia('(min-width: 1000px)').matches ? 1.35 : 0.95;
   // «Um dich» zooms to the open places near you: wide enough for the farthest of them, never tighter than 0.3° or wider than 0.8°
@@ -233,7 +238,7 @@
                 {#each years as y (y)}<button type="button" class="yr" class:on={zrYear && y <= zrYear} aria-pressed={zrYear === y} onclick={() => pickYear(y)} data-gk-zr-year={y}>{y}</button>{/each}
               </div>
               <p class="zl" role="status" data-gk-zr-line>
-                {#if zr}<b>{tn(zr.total, 'By the end of {year}: {n} place', 'By the end of {year}: {n} places', { year: zrYear })}</b>{#if zr.n}{' · '}{t('New in {year}: {names}', { year: zrYear, names: zrNames })}{/if}{#if !playing}{' · '}<button type="button" class="link" onclick={() => (zrYear = null)} data-gk-zr-now>{t('Today')}</button>{/if}
+                {#if zr}<b>{tn(zr.total, 'By the end of {year}: {n} place', 'By the end of {year}: {n} places', { year: zrYear })}</b>{#if zr.n}{' · '}{t('New in {year}: {names}', { year: zrYear, names: zrNames })}{/if}{#if !playing}{#if zr.n}{' · '}<button type="button" class="link" aria-pressed={onlyNew} onclick={() => (zrOnly = !zrOnly)} data-gk-zr-only>{onlyNew ? t('All places') : t('Only the new ones')}</button>{/if}{' · '}<button type="button" class="link" onclick={() => { zrYear = null; zrOnly = false; }} data-gk-zr-now>{t('Today')}</button>{/if}
                 {:else}{t('Tap ▶ and the map fills year by year.')}{/if}
               </p>
             </div>
