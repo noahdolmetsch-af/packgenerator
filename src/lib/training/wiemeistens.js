@@ -25,6 +25,8 @@ export const VOLUME_ROOM = 1.1;
 export const MORE_SHARE = 1.2;
 /** Rings that are proposed: sport, mind and recovery; the «Alltag» habits (tooth brushing) are no sport and never come. */
 const RINGS = ['move', 'mind', 'rest'];
+/** A bike activity is known by its name (the same way `training/mix.js` knows a strength or game session): Velo draussen, Indoor-Velo, Rennrad, MTB, Gravel, Zwift. */
+export const BIKE_RE = /velo|bike|rennrad|\bmtb\b|gravel|zwift|cycling/i;
 
 const median = (list) => {
   const s = [...list].sort((a, b) => a - b);
@@ -56,8 +58,11 @@ const quarter = (m) => Math.round(m / 15) * 15;
  * acts/log/tripDayList: as `hintsOf`; usual: the map of `flow/usualmin.js`; nameOf(id): the shown name;
  * sessions: the training plan (a day already holding a session of the activity gets no proposal); free: days without proposals (holidays with a pause), YYYY-MM-DD list;
  * usualMins: the usual week in minutes (null = no volume limit); if the proposals hold clearly more, the rarest ones are left out until it fits.
+ * fixedMins: what the week holds already (the plan, the shared «Geplant»): it takes room from the usual week first, so the proposals are never put on top of a full week
+ * (Noah «alle lösen» 02.01.2027, `docs/decisions/woche-planen-funde.md`); a plan above the usual week leaves room for mind and recovery only, no sport.
+ * A ride of the plan (a session of kind 'bike', which carries no sport) counts for a bike activity on the same day: no second ride is proposed (BIKE_RE on the name).
  */
-export function usualWeek({ acts = [], log = [], tripDayList = [], usual = {}, sessions = [], free = [], monday, today, nameOf = (id) => id, usualMins = null }) {
+export function usualWeek({ acts = [], log = [], tripDayList = [], usual = {}, sessions = [], free = [], monday, today, nameOf = (id) => id, usualMins = null, fixedMins = 0 }) {
   const from = addDays(monday, -7 * WEEKS);
   const to = addDays(monday, -1) > today ? today : addDays(monday, -1);
   const out = [];
@@ -79,6 +84,7 @@ export function usualWeek({ acts = [], log = [], tripDayList = [], usual = {}, s
       const day = addDays(monday, d);
       if (free.includes(day)) continue;
       if (sessions.some((s) => s.sport === act.id && s.day === day)) continue;
+      if (BIKE_RE.test(nameOf(act.id)) && sessions.some((s) => s.kind === 'bike' && s.day === day)) continue;
       const all = [...weeks.values()].flat();
       const mins = Math.round(median(all.map((e) => Number(e.min) || u.min)));
       const starts = [...weeks.values()].map((es) => startOf(es[0])).filter((m) => m != null);
@@ -88,9 +94,10 @@ export function usualWeek({ acts = [], log = [], tripDayList = [], usual = {}, s
   }
   out.sort((a, b) => b.weeks - a.weeks || a.day.localeCompare(b.day) || a.name.localeCompare(b.name));
   if (usualMins > 0) {
-    // the volume of the usual week: leave out the rarest sport items (the first of the sorted list stay) until the rest fits; mind and recovery items cost no sport time
+    // the volume of the usual week: what the week holds already plus all proposals must fit; the rarest SPORT items give way until it does (mind and recovery items stay).
+    // Counting everything keeps the list steady while you take items one by one: what you take moves from «proposals» to «plan», the sum stays the same.
     const room = usualMins * VOLUME_ROOM;
-    let sum = out.filter((x) => x.ring === 'move').reduce((a, x) => a + x.mins, 0);
+    let sum = Math.max(0, Number(fixedMins) || 0) + out.reduce((a, x) => a + x.mins, 0);
     for (let i = out.length - 1; i >= 0 && sum > room; i--) {
       if (out[i].ring !== 'move') continue;
       sum -= out[i].mins;

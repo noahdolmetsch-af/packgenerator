@@ -61,6 +61,23 @@ describe('usualWeek: the weekdays you usually do an activity', () => {
     // usual week 3 h: gym 60 + run 60 = 120, bike 120 would make 240 > 3 h × 1.1
     expect(usualWeek({ ...base, acts, log, usualMins: 180 }).map((x) => x.actId).sort()).toEqual(['gym', 'med', 'run']);
   });
+  it('counts what the plan already holds: no room left above the usual week means only mind items, no sport (Noah «alle lösen» 02.01.2027)', () => {
+    const fri = ['2026-11-20', '2026-11-27', '2026-12-04', '2026-12-11'];
+    const log = [...tuesdays.map((d) => tk('gym', d, 18, 0, 60)), ...fri.map((d) => tk('med', d, 7, 0, 10))];
+    const acts = [act('gym'), act('med', 'mind')];
+    expect(usualWeek({ ...base, acts, log, usualMins: 180 }).map((x) => x.actId).sort()).toEqual(['gym', 'med']);
+    // the plan holds 3 h already: usual 3 h × 1.1 = 198 min, so the gym hour has no room; the meditation stays
+    expect(usualWeek({ ...base, acts, log, usualMins: 180, fixedMins: 180 }).map((x) => x.actId)).toEqual(['med']);
+  });
+  it('a planned bike ride on the same day is the outdoor ride: no second «bike» proposal that day', () => {
+    const log = tuesdays.map((d) => tk('bike', d, 9, 0, 120));
+    const acts = [{ ...act('bike'), name: 'Velo draussen' }];
+    const nameOf = (id) => acts.find((a) => a.id === id)?.name ?? id;
+    const args = { ...base, nameOf, acts, log };
+    expect(usualWeek(args).map((x) => x.day)).toEqual(['2026-12-15']);
+    expect(usualWeek({ ...args, sessions: [{ kind: 'bike', day: '2026-12-15', mins: 120 }] })).toEqual([]);
+    expect(usualWeek({ ...args, sessions: [{ kind: 'bike', day: '2026-12-16', mins: 120 }] }).map((x) => x.day)).toEqual(['2026-12-15']);
+  });
   it('orders by day, then by time', () => {
     const log = [...tuesdays.map((d) => tk('b', d, 19, 0, 30, 'strava')), ...tuesdays.map((d) => tk('a', d, 7, 0, 30, 'strava'))];
     expect(usualWeek({ ...base, acts: [act('a'), act('b')], log }).map((x) => x.actId)).toEqual(['a', 'b']);

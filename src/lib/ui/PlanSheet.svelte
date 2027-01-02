@@ -88,7 +88,7 @@
     <p class="hint">{t('Without a time it stands at the end of the day.')}</p>
     {#if space}
       <div class="full" data-plan-full role="status">
-        <b>{t('The week is full: {over} more than your weekly plan.', { over: hm(space.over) })}</b>
+        <b>{t('The week is full: {over} more than your weekly plan of {goal}.', { over: hm(space.over), goal: hm(space.goal) })}</b>
         {#if space.yield.length}
           <span>{t('This could give way:')} {space.yield.map((x) => `«${x.title}» (${dayName(x.day)}, ${hm(x.mins)})`).join(', ')}.</span>
         {:else}

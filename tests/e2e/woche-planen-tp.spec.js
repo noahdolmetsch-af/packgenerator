@@ -19,6 +19,12 @@ function fixture() {
   return data;
 }
 
+// the block is one line while nothing is ticked and open while something is (Noah «alle lösen» 02.01.2027)
+const openBlock = async (block) => {
+  await expect(block).toBeVisible();
+  if (!(await block.evaluate((el) => el.open))) await block.locator('[data-tp-line]').click();
+};
+
 test('Woche planen: TrainingPeaks offers, the ticked go into the plan, the rest stays offered', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -42,6 +48,7 @@ test('Woche planen: TrainingPeaks offers, the ticked go into the plan, the rest 
   });
   await page.reload();
   const block = page.locator('[data-plan-tp]');
+  await openBlock(block);
   await expect(block).toBeVisible();
   await expect(block.locator('[data-tp-offer]')).toHaveCount(3);
   await expect(block.locator('[data-tp-sum]')).toContainText('3 Einheiten');
@@ -108,6 +115,7 @@ test('Woche planen: an offered workout is left out this week with a reason, Undo
   await expect(page.locator('[data-plan-days]')).toBeVisible();
   await seedOffers(page);
   const block = page.locator('[data-plan-tp]');
+  await openBlock(block);
   await expect(block.locator('[data-tp-offer]')).toHaveCount(3);
   await block.locator('[data-tp-offer="tp2-e2e2"] button.tx').click();
   const sheet = page.locator('[data-plan-sheet]');
@@ -136,6 +144,7 @@ test('Woche planen: an offered workout is replaced by a sport of My activities',
   await expect(page.locator('[data-plan-days]')).toBeVisible();
   await seedOffers(page);
   const block = page.locator('[data-plan-tp]');
+  await openBlock(block);
   await expect(block.locator('[data-tp-offer]')).toHaveCount(3);
   const before = await page.locator('[data-session]').count();
   await block.locator('[data-tp-offer="tp2-e2e3"] button.tx').click();
@@ -158,6 +167,7 @@ test('Woche planen: a device without the TrainingPeaks link (the phone) sees the
   await put(page, { settings: [{ key: 'trainingpeaks.auswahl', value: { offers: [offer('tp2-e2e1', 0, 'test_data_gtp_ Steady State', 60), offer('tp2-e2e2', 1, 'test_data_gtp_ VO2max', 60)], declined: {}, taken: {} } }] });
   await page.reload();
   const block = page.locator('[data-plan-tp]');
+  await openBlock(block);
   await expect(block).toBeVisible();
   await expect(block.locator('[data-tp-offer]')).toHaveCount(2);
   await block.locator('[data-tp-offer="tp2-e2e2"] button.tx').click();

@@ -3,7 +3,7 @@ export default {
   'Put «{name}» into the week': '«{name}» in die Woche legen',
   'Suggested: {day}. The time is yours.': 'Vorschlag: {day}. Die Uhrzeit wählst du.',
   'Without a time it stands at the end of the day.': 'Ohne Uhrzeit steht es am Ende des Tages.',
-  'The week is full: {over} more than your weekly plan.': 'Die Woche ist voll: {over} mehr als dein Wochenplan.',
+  'The week is full: {over} more than your weekly plan of {goal}.': 'Die Woche ist voll: {over} mehr als dein Wochenplan von {goal}.',
   'This could give way:': 'Das könnte weichen:',
   'Nothing is open that could give way.': 'Es ist nichts offen, was weichen könnte.',
   'Nothing is removed for you. You decide.': 'Es wird nichts für dich entfernt. Du entscheidest.',

@@ -18,7 +18,7 @@
 <section class="card goals" aria-label={t('My goals this week')} data-plan-goals>
   <h2>{t('My goals this week')}</h2>
   <details data-goals-open>
-    <KlappZeile>{tn(total, '{n} unit this week', '{n} units this week')}{#if changed.length}{' · '}{t('{n} different from your standard', { n: changed.length })}{/if}</KlappZeile>
+    <KlappZeile>{tn(total, '{n} unit', '{n} units')}{#if changed.length}{' · '}{t('{n} different from your standard', { n: changed.length })}{/if}</KlappZeile>
     <div class="seg" role="group" aria-label={t('What a change applies to')} data-goals-scope={always ? 'always' : 'week'}>
       <button type="button" class:on={!always} aria-pressed={!always} data-goals-scope-btn="week" onclick={() => (always = false)}>{t('Only this week')}</button>
       <button type="button" class:on={always} aria-pressed={always} data-goals-scope-btn="always" onclick={() => (always = true)}>{t('Always like this')}</button>

@@ -30,7 +30,6 @@ export default {
   'Weekly goal': 'Wochenziel',
   'Your last four weeks: {h} (the middle of them)': 'Deine letzten vier Wochen: {h} (die Mitte davon)',
   'No usual week yet: it needs a few weeks of ticks in Aktiv.': 'Noch keine übliche Woche: dafür braucht es ein paar Wochen Haken in Aktiv.',
-  'Weekly goal: {h}': 'Wochenziel: {h}',
   'Deleted activity': 'Gelöschte Aktivität',
   'My activities': 'Meine Aktivitäten',
   'Pull one onto a day, or tap it. Your most frequent come first.': 'Zieh eine auf einen Tag oder tipp sie an. Die, die du am häufigsten machst, stehen vorn.',
