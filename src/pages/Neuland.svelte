@@ -9,6 +9,7 @@
    * Everything is a suggestion: the app finds it on your routes; your ticks always win.
    * The logic is in src/lib/neuland/ (neuland.js pure, tested in tests/neuland.test.js).
    */
+  import { tick as nextTick } from 'svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../lib/db.js';
   import { readRaw, computeFrom, saveState } from '../lib/neuland/store.js';
@@ -96,6 +97,7 @@
   function choose(id) {
     selWant = id;
     q = '';
+    filt = 'all';
     showAll = false;
     try {
       localStorage.setItem(LS, id);
@@ -105,6 +107,7 @@
   }
   const cur = $derived(on.find((c) => c.id === selWant) ?? on[0] ?? null);
   let mode = $state('all'); // 'year' | 'all'
+  let filt = $state('all'); // «Offen · Erledigt · Alle» (Noah «alles lösen» 02.01.2027, Fund F8 «Neuland-Pässe»): which entries the list shows
   let q = $state('');
   let showAll = $state(false);
   // «Show on the map» (Noah 27.11.2026 «1»): the map zooms to that entry; n counts the taps
@@ -128,9 +131,22 @@
     return { destroy: () => (ro?.disconnect(), el?.removeEventListener('scroll', check)) };
   }
   $effect(() => {
-    // the chosen chip stays in view
+    // the chosen chip stays in view: only the row of chips moves sideways, never the page (Noah «1a» 02.01.2027, Fund F1)
     cur?.id;
-    chipBox?.querySelector?.('[aria-pressed="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    const seg = chipBox?.querySelector?.('.seg');
+    const chip = chipBox?.querySelector?.('[aria-pressed="true"]');
+    if (!seg || !chip) return;
+    const s = seg.getBoundingClientRect();
+    const c = chip.getBoundingClientRect();
+    if (c.left < s.left) seg.scrollLeft -= s.left - c.left + 8;
+    else if (c.right > s.right) seg.scrollLeft += c.right - s.right + 8;
+  });
+  // a link with ?c=<collection> lands on the chips and the chosen collection, not on the municipalities card above them (Noah «1a» 02.01.2027, Fund F1)
+  let jumped = false;
+  $effect(() => {
+    if (jumped || !fromHash || !result || !cur) return;
+    jumped = true;
+    nextTick().then(() => requestAnimationFrame(() => chipBox?.scrollIntoView?.({ block: 'start', behavior: 'auto' })));
   });
   function locate(it) {
     focus = { id: it.id, n: focus.n + 1 };
@@ -160,6 +176,8 @@
     let list = cur.items;
     if (needle) list = list.filter((i) => shownName(i).toLowerCase().includes(needle) || (i.kt ?? i.region ?? '').toLowerCase() === needle);
     if (mode === 'year') list = list.filter((i) => cur.visited.get(i.id)?.day.startsWith(year));
+    if (filt === 'open') list = list.filter((i) => !cur.visited.has(i.id));
+    else if (filt === 'done') list = list.filter((i) => cur.visited.has(i.id));
     const done = list.filter((i) => cur.visited.has(i.id)).sort((a, b) => (cur.visited.get(b.id).day < cur.visited.get(a.id).day ? -1 : 1));
     const open = list.filter((i) => !cur.visited.has(i.id)).sort((a, b) => shownName(a).localeCompare(shownName(b), 'de'));
     return [...done, ...open];
@@ -293,7 +311,7 @@
   {:else if !on.length}
     <Empty icon={Compass} title={t('No collection switched on')} text={t('Switch on what you want to collect: cantons, passes, huts, peaks, lakes or your own.')} action={{ label: t('Choose collections'), onclick: () => (colsOpen = true) }} />
   {:else}
-    <GemeindeZiel {result} {year} onmap={() => choose('municipalities')} />
+    <GemeindeZiel {result} {year} onmap={() => choose('municipalities')} folded={!!selWant && !!cur && cur.id !== 'municipalities'} allYears={mode === 'year' && cur?.id === 'municipalities'} />
     {#if summary}<p class="nl-sum">{summary}</p>{/if}
     <MaybeList list={maybes} onyes={maybeYes} onno={maybeNo} onopen={(m) => (itemOpen = { cid: 'passes', id: m.id })} />
     {#if fresh?.n}
@@ -320,13 +338,13 @@
           <div>
             <h2 id="nl-h">{name(cur)}</h2>
             <p class="rv-sub" data-testid="nl-count">
-              {t('{n} of {total}', { n: reached, total: cur.items.length })}{#if newYear}{' · '}{tn(newYear, '{n} new in {year}', '{n} new in {year}', { year })}{/if}
+              {#if mode === 'year'}{t('New in {year}: {n} · All years: {reached} of {total}', { year, n: newYear, reached, total: cur.items.length })}{:else}{t('{n} of {total}', { n: reached, total: cur.items.length })}{#if newYear}{' · '}{tn(newYear, '{n} new in {year}', '{n} new in {year}', { year })}{/if}{/if}
             </p>
           </div>
           <Seg small full={false} label={t('Which years')} value={mode} onchange={(v) => ((mode = v), (showAll = false))} options={[{ key: 'year', name: t('This year') }, { key: 'all', name: t('All years') }]} />
         </div>
 
-        {#if cur.id === 'lakes'}<SeenZiel {result} {year} /><SeenNah {result} />{:else if ['passes', 'huts', 'towers', 'bridges', 'waterfalls'].includes(cur.id)}<SammelZiel {result} {year} cid={cur.id} />{/if}
+        {#if cur.id === 'lakes'}<SeenZiel {result} {year} allYears={mode === 'year'} /><SeenNah {result} />{:else if ['passes', 'huts', 'towers', 'bridges', 'waterfalls'].includes(cur.id)}<SammelZiel {result} {year} cid={cur.id} allYears={mode === 'year'} />{/if}
 
         <div class="nl-lay">
           <div class="nl-col">
@@ -351,13 +369,18 @@
           <div class="nl-col">
             <div class="rv-box nl-list">
               <label class="find"><Search size={16} aria-hidden="true" /><input type="search" bind:value={q} placeholder={t('Search in {name}', { name: name(cur) })} aria-label={t('Search in {name}', { name: name(cur) })} autocomplete="off" /></label>
+              {#if mode === 'all' && cur.items.length > LIST_MAX}
+                <div class="nl-filt" data-nl-filter>
+                  <Seg small full={false} label={t('Show')} value={filt} onchange={(v) => ((filt = v), (showAll = false))} options={[{ key: 'all', name: t('All|filter') }, { key: 'open', name: t('Open|filter') }, { key: 'done', name: t('Done|filter') }]} />
+                </div>
+              {/if}
               {#if !cur.items.length && defOf(cur.id)?.osm}
                 <Empty icon={Compass} text={t('Nothing here yet. These places come from OpenStreetMap.')} />
                 <OsmBox cid={cur.id} empty />
               {:else if !cur.items.length}
                 <Empty text={cur.builtIn ? t('All entries are hidden.') : t('No entries yet. Add a place, e.g. a café with its place.')} action={{ label: t('Add an entry'), onclick: () => startName('newItem', cur) }} />
               {:else if !rows.length}
-                <p class="none">{q.trim() ? t('Nothing found for «{q}».', { q: q.trim() }) : t('Nothing new in {year} yet.', { year })}</p>
+                <p class="none">{q.trim() ? t('Nothing found for «{q}».', { q: q.trim() }) : filt === 'open' ? t('Everything here is done.') : filt === 'done' ? t('Nothing done here yet.') : t('Nothing new in {year} yet.', { year })}</p>
               {:else}
                 <ul class="rows" aria-label={name(cur)}>
                   {#each shownRows as it (it.id)}
@@ -489,7 +512,11 @@
 </div>
 
 <style>
+  .nl-filt {
+    margin: 8px 0 2px;
+  }
   .nl-chips {
+    scroll-margin-top: 72px; /* a link with ?c= lands here, below the fixed header */
     position: relative;
     margin: 0 0 14px;
   }

@@ -96,7 +96,7 @@ export default {
   // one entry
   'First time: {day}': 'Zum ersten Mal: {day}',
   'On the trip «{name}»': 'Auf der Tour «{name}»',
-  'Ticked by you.': 'Von dir abgehakt.',
+  'Ticked by you.': 'Von Hand abgehakt.',
   'Found by the app on your route.': 'Von der App auf deiner Route gefunden.',
   'I was not there': 'Doch nicht da gewesen',
   'You marked it as «not there». The app does not count it.': 'Du hast es als «nicht da gewesen» markiert. Die App zählt es nicht.',

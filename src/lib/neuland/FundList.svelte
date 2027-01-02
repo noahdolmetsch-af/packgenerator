@@ -19,13 +19,19 @@
   const MAX = 4;
   let mode = $state('year'); // 'year' | 'all'
   let all = $state(false);
+  let chosen = $state(false); // the person tapped the switch: then the list shows exactly what they chose
 
   const extraQ = liveQuery(async () => {
     const [own, rows] = await Promise.all([db.settings.get(NEULAND_KEY), db.abAnswers.where('qid').equals('spass.coolstes').toArray()]);
     return { own: own?.value ?? [], rows };
   });
-  const y = $derived(mode === 'year' ? year : null);
-  const list = $derived($extraQ && result ? neulandYear($extraQ.own, $extraQ.rows, y, findsOf({ result, book, year: y })) : []);
+  const listFor = (y) => ($extraQ && result ? neulandYear($extraQ.own, $extraQ.rows, y, findsOf({ result, book, year: y })) : []);
+  const thisList = $derived(listFor(mode === 'year' ? year : null));
+  // a new year starts empty: until the first find of this year the list shows the year before (like the summit book, Noah «2a» 01.01.2027, Fund F2 «Neuland-Pässe»)
+  const prevYear = $derived(String(Number(year) - 1));
+  const prevList = $derived(mode === 'year' && !chosen && !thisList.length ? listFor(prevYear) : []);
+  const showPrev = $derived(prevList.length > 0);
+  const list = $derived(showPrev ? prevList : thisList);
   const shown = $derived(all ? list : list.slice(0, MAX));
   const note = (x) => (x.from === 'neuland' ? x.what : x.from === 'gipfelbuch' ? t('From the summit book') : x.from === 'evening' ? t('from your evening answer') : t('Your own entry'));
   const iconOf = (x) => (x.from === 'gipfelbuch' ? Mountain : x.from === 'evening' ? Moon : x.from === 'neuland' ? Compass : Pencil);
@@ -39,7 +45,8 @@
         <p class="rv-sub">{t('Everything you reached for the first time in one list: Neuland places, your summit book and your own entries.')}</p>
       </div>
     </div>
-    <Seg full={false} small label={t('Period')} value={mode} onchange={(v) => ((mode = v), (all = false))} options={[{ key: 'year', name: t('This year') }, { key: 'all', name: t('All years') }]} />
+    <Seg full={false} small label={t('Period')} value={mode} onchange={(v) => ((mode = v), (chosen = true), (all = false))} options={[{ key: 'year', name: t('This year') }, { key: 'all', name: t('All years') }]} />
+    {#if showPrev}<p class="fl-next" data-fund-prev>{t('Nothing new in {year} yet. Here {prev}.', { year, prev: prevYear })}</p>{/if}
     {#if list.length}
       <ul class="card fl-list" data-fund-list>
         {#each shown as x (x.id)}

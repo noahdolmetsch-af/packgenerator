@@ -66,7 +66,7 @@ export default {
   'You have reached all {total} waterfalls.': 'Du hast alle {total} Wasserfälle erreicht.',
   '{pct} % reached': '{pct} % erreicht',
   'Still missing: {n}': 'Es fehlen noch {n}',
-  'Ticked by you: {n} · Found on a ride: {m}': 'Von dir abgehakt: {n} · Auf einer Fahrt gefunden: {m}',
+  'Ticked by you: {n} · Found on a ride: {m}': 'Von Hand: {n} · Auf einer Fahrt gefunden: {m}',
   // Tourenvorschläge: Hütten, Türme, Brücken, Wasserfälle am Weg
   'With a new sight|nl': 'Mit neuer Sehenswürdigkeit',
   'Hut|nl': 'Hütte',
