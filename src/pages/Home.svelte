@@ -243,6 +243,7 @@
   // v0.110.0 Design-Refresh P10 (I11b, I11e): after a real update the device keeps it (wasneuStore:
   // version, the one before, the day); the message comes at each start until «Do not show again»
   // (until the next update) and the tile «New» goes on top of the wall for 14 days.
+  let calmDay = $state(false);
   let newsN = $state(0);
   let newsChecked = false;
   let newsUpdate = $state(readUpdate());
@@ -1295,6 +1296,9 @@
     get medInFuer() { return medInFuer; },
     get draussenInZeile() { return draussenInZeile; },
     get careInJetzt() { return careInJetzt; },
+    get calmDay() { return calmDay; }, // the card «Für heute» says today asks for calm (rest or easy): the lines that push to training keep quiet (Noah «2a» 02.01.2027)
+    setCalmDay(v) { calmDay = !!v; },
+    get hasPlace() { return !!place; }, // a home place is set (the day card says «loads when online» instead of «set your home place»)
     get appWait() { return appWait; },
     get tripsDone() { return tripsDone; },
     get used() { return used; },

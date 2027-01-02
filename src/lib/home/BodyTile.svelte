@@ -298,6 +298,22 @@
     column-gap: 14px;
     align-items: end;
   }
+  /* wide screens (Heute-Test 02.01.2027: the numbers sat in the left third, the line alone at the far right): HFV with its line first, the other values next to it in the same row */
+  @media (min-width: 1200px) {
+    .vals {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px 20px;
+    }
+    .vals .fld {
+      flex: 1 1 100px;
+      min-width: 0;
+    }
+    .vals .fld.big {
+      flex: 2.2 1 340px;
+    }
+  }
   .fld.big dt {
     grid-area: dt;
   }
