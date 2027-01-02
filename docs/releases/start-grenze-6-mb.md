@@ -1,6 +1,6 @@
 # Start-Grenze der App auf 6 MB angehoben
 
-PR #2904 · 02.01.2027 · Auftrag: Noah («b», dann «grenze gleich auf 6MB anheben … PR mit vorrang behandeln»), über den Koordinator
+PR #2905 · 02.01.2027 · Auftrag: Noah («b», dann «grenze gleich auf 6MB anheben … PR mit vorrang behandeln»), über den Koordinator
 
 ## Was ist neu
 Nichts Sichtbares in der App, nur die Grenze der Grössenwache.
