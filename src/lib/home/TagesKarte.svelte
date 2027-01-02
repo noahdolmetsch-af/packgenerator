@@ -52,6 +52,8 @@
     care = [], // the bike-care rows of «Important today» (text)
     careN = 0,
     careInJetzt = false, // «Up now» already says what is due on the bikes: the evening card does not say it again (Heute-Test 29.12.2026)
+    hasPlace = false, // a home place is set: a missing forecast then means «not loaded», not «no place» (Heute-Test 02.01.2027)
+    covered = { body: false, haken: false }, // what stands higher on Heute already (the body band, the block «Heute abhaken»)
     tomorrowTrip = null, // { title, href, packed: { packed, of } | null }
   } = $props();
 
@@ -124,7 +126,7 @@
           {/if}
           {#if nextDay}<p class="tx num">{t('Tomorrow {min}–{max}°', { min: Math.round(nextDay.min), max: Math.round(nextDay.max) })}</p>{/if}
         {:else}
-          <p class="tx">{t('Set your home place: then the weather shows here.')}</p>
+          <p class="tx">{hasPlace ? t('The weather loads as soon as you are online.') : t('Set your home place: then the weather shows here.')}</p>
         {/if}
       </div>
       <div class="c wear" data-cell="wear">
@@ -133,8 +135,10 @@
         <WearToday {items} {trips} />
         <div class="acts"><a class="l" href="#/wardrobe"><Shirt size={14} aria-hidden="true" />{t('Wardrobe')}<ChevronRight size={14} aria-hidden="true" /></a></div>
       </div>
-      <div class="c s2" data-cell="aktiv"><AktivTile {today} {rides} compact {hm} /></div>
-      <div class="c" data-cell="goals">
+      <!-- «Doppeltes weg» (Noah «1a-4a» 02.01.2027, Heute-Test): sleep stands in the band «Dein Körper heute», what you set out to do in the block «Heute abhaken»:
+           the cells only come while the place that covers them is not on Heute (the tile «Beobachtung heute» stays in the catalog of «Heute anpassen») -->
+      {#if !covered.body}<div class="c s2" data-cell="aktiv"><AktivTile {today} {rides} compact {hm} /></div>{/if}
+      {#if !covered.haken}<div class="c" data-cell="goals">
         <div class="ch"><Target size={16} aria-hidden="true" />{t('Set out for today')}</div>
         {#if goals.length}
           <ul class="tk">
@@ -146,7 +150,7 @@
           <p class="tx">{t('No daily goal yet.')}</p>
         {/if}
         <div class="acts"><a class="l" href="#/flow">{t('In the flow')}<ChevronRight size={14} aria-hidden="true" /></a></div>
-      </div>
+      </div>{/if}
     </div>
   {:else if part === 'day'}
     <!-- «Mittagsrunde» (Noah «1a» 20.12.2026): the questions of the middle of the day, one after the other; empty (hidden) when none is on -->

@@ -15,10 +15,12 @@
   import { examplesLeft, removeExamples, undoExamples, exampleCount } from '../../../firststart.js';
   import { askDelete, deleteWithUndo } from '../../../ui/ask.js';
   import { exampleBand } from '../../../firststart/band.js';
+  import { isExample } from '../../../firststart/karten.js';
   import { heute } from '../kontext.js';
   const h = heute();
   const leftQ = liveQuery(() => examplesLeft(db));
-  const band = $derived(exampleBand($leftQ ?? {}, h.today));
+  const ownQ = liveQuery(() => db.trips.filter((x) => !isExample(x.id) && x.status !== 'cancelled').count()); // your own tours: the band goes quiet from three on
+  const band = $derived(exampleBand($leftQ ?? {}, h.today, $ownQ ?? 0));
 
   async function drop() {
     const left = $leftQ ?? {};

@@ -6,20 +6,19 @@
    */
   import { Leaf, Clock, Flame, ChevronRight } from '@lucide/svelte';
   import { flowQuery } from '../flow/data.svelte.js';
-  import { hintsOf, lineHint } from '../flow/hakenhinweise.js';
+  import { lineHintOf } from '../flow/hakenhinweise.js';
   import { hintText } from '../flow/hakenhinweise-text.js';
   import { actName } from '../flow/ui.svelte.js';
   import { normAct } from '../flow.js';
   import { suggest, watchSuggest } from '../clear/suggest.svelte.js';
   import HakenEinplanen from './HakenEinplanen.svelte'; // «Vorschläge in den Wochenplan übernehmen»: a gap can be put into the week with one tap
 
-  let { today } = $props();
+  let { today, calm = false } = $props(); // calm: today asks for rest: a gap or a series stays quiet, the hints about recovery and rhythm may stand (Noah «2a» 02.01.2027)
   watchSuggest();
   const q = $derived(flowQuery(today));
   const data = $derived($q);
-  // the meditation stands in «Für heute» with its days in a row (Noah 30.11.2026 «2a»): a hint about it is not told a second time here
-  const medIds = $derived(new Set((data?.acts ?? []).filter((a) => a.page === 'meditation' || a.id === 'meditation').map((a) => a.id)));
-  const hint = $derived(data ? lineHint(hintsOf({ acts: data.acts, log: data.log, tripDayList: data.tripDays, today }).filter((x) => !medIds.has(x.actId) && !medIds.has(x.other))) : null);
+  // the meditation stands in «Für heute» with its days in a row (Noah 30.11.2026 «2a»): a hint about it is not told a second time here (lineHintOf)
+  const hint = $derived(data ? lineHintOf({ acts: data.acts, log: data.log, tripDayList: data.tripDays, today, calm }) : null);
   const x = $derived(hint ? hintText(hint, (id) => actName(normAct(data.acts.find((a) => a.id === id) ?? { id }))) : null);
   const ICONS = { balance: Leaf, gap: Clock, streak: Flame };
   const Icon = $derived(hint ? ICONS[hint.kind] : null);

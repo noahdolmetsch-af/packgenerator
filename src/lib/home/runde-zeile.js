@@ -5,7 +5,7 @@
  * → null or { part: 'morning' | 'midday' | 'evening', n, first } (first: the question that comes next, shown under the line)
  */
 import { configOf, partOf, roundsOf, isQuiet } from '../abfragen.js';
-import { eveningItems } from './AbendRunde.svelte';
+import { openRoundItems } from './runde-fragen.js';
 
 // Noah's own words «Runde Mittag» (not «Mittags-Runde»): the entry «Morgen-Runde» of the day card must stay the only one of that name on Heute
 export const ROUND_NAME = { morning: 'Round morning|line', midday: 'Round midday|line', evening: 'Round evening|line' };
@@ -17,6 +17,6 @@ export function roundLine({ now, today, cfg = null, answers = [], checks = [], s
   const p = partOf({ slot: now }, rounds);
   const part = p === 'day' ? 'midday' : p;
   if (!part) return null;
-  const open = eveningItems({ cfg, today, answers, checks, snooze, part }).filter((x) => !x.done && !x.skipped);
+  const open = openRoundItems({ cfg, today, answers, checks, snooze, part });
   return open.length ? { part, n: open.length, first: open[0].q } : null;
 }
