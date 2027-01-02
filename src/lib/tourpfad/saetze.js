@@ -47,6 +47,8 @@ export function rowWords(row) {
       return { title: t('Packing'), line: f.total ? t('{p} of {n} packed', { p: f.packed, n: f.total }) : t('The packing list is empty') };
     case 'letzte24':
       return { title: t('Last 24 hours'), line: s === 'later' ? t('From the day before the start') : t('{p} of {n} done', { p: f.done, n: f.total }) };
+    case 'abfahrt':
+      return { title: t('Before you leave|sheet'), line: s === 'later' ? t('From the packing days') : t('One sheet: route, tickets, emergency numbers') };
     case 'losfahren':
       return { title: t('Set off'), line: s === 'done' ? t('You are on your way') : t('On the first day') };
     case 'ankommen':
