@@ -12,7 +12,7 @@
     if (!today) return [];
     const rows = [...answers, ...fromChecks(checks)];
     // your own order of the evening page (Noah 13.12.2026 «2a») wins; without one the core questions come first
-    const list = roundQuestions(cfg, part, today);
+    const list = roundQuestions(cfg, part, today, answers);
     return (configOf(cfg).roundOrder[part]?.length ? list : coreFirst(list, part))
       .map((d) => d.q)
       .filter((q) => q && !q.hello)

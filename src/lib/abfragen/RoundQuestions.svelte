@@ -50,7 +50,7 @@
   // question «What is your resting pulse this morning?» (typed values stay; without a Fitbit value of today it is asked as before)
   const hide = $derived(part === 'morning' && (data?.health ?? []).some((h) => h?.date === today && Number(h.restingHr) > 0) ? ['koerper.ruhepuls'] : []);
   const list = $derived(
-    data?.stored ? [...roundQuestions(data.cfg, part, today), ...(pick ? [{ q: pick, slot: `${today}T${configOf(data.cfg).rounds.morning}`, random: true }] : [])].filter((d) => !hide.includes(d.q.id)) : [],
+    data?.stored ? [...roundQuestions(data.cfg, part, today, data.answers), ...(pick ? [{ q: pick, slot: `${today}T${configOf(data.cfg).rounds.morning}`, random: true }] : [])].filter((d) => !hide.includes(d.q.id)) : [],
   );
   // «More questions»: closed at first; Noah 13.12.2026 «1a»: only what fits this part of the day, folded by area, one area open at a time
   let moreOpen = $state(false);

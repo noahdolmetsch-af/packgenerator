@@ -139,6 +139,8 @@ export function mergeAbfragen(newer, older) {
   for (const k of ['names', 'moved', 'areaNames']) if (Object.keys(sameKeys(k)).length) value[k] = sameKeys(k);
   const gone = [...new Set([...list(a.gone), ...list(b.gone)])];
   if (gone.length) value.gone = gone;
+  const daily = [...new Set([...list(a.daily), ...list(b.daily)])]; // «Ruhende Fragen» (Noah «3a» 02.01.2027): put back to daily on one device stays so
+  if (daily.length) value.daily = daily;
   for (const k of ['order', 'roundOrder']) value[k] = Object.keys(obj(a[k])).length ? a[k] : (b[k] ?? a[k]);
   for (const k of ['rounds', 'areaOrder', 'ownAreas']) if (a[k] == null && b[k] != null) value[k] = b[k];
   const since = [a.since, b.since].filter((x) => typeof x === 'string' && x).sort()[0];

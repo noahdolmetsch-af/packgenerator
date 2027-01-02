@@ -19,6 +19,7 @@ import { addDays } from './flow.js';
 import { HELLO_QUESTIONS } from './home/hallo.js'; // HG1 2b: the two questions behind the greeting on Today
 import { clockOf } from './dayclock.js';
 import { DATA_QUESTIONS, customRule } from './datenfragen.js'; // 03.11.2026 «Fragen aus deinen Daten»
+import { FOCUS_CORE, FOCUS_K, pickToday, resting, restAsks } from './abfragen/fokus.js'; // 02.01.2027 «Tagesauswahl»
 /** v0.144.0 RE: the day starts at 11:00, the evening at 18:00 (the one day clock). */
 const DAY_FROM = clockOf('day');
 const EVENING_FROM = clockOf('evening');
@@ -562,6 +563,10 @@ export function configOf(value) {
     rounds: roundsOf(v.rounds),
     // «Fragedichte» (Noah «2c» 20.12.2026): low | more | all; null = never chosen (counts as low)
     density: DENSITIES.includes(v.density) ? v.density : null,
+    // «Tagesauswahl» (Noah «1a» 02.01.2027): true | false as the person chose it; null = as the list is (on from «More» up, off with «Few»)
+    focus: typeof v.focus === 'boolean' ? v.focus : null,
+    // «Ruhende Fragen» (Noah «3a» 02.01.2027): questions the person put back to daily after they had rested
+    daily: strs(v.daily),
     // «Wechsel-Varianten» (Noah 23.11.2026 «2a»): true = every question asks in its main words (varianten.js)
     mainOnly: v.mainOnly === true,
     // Noah 20.10.2026: the person's changes to the list and its groups (a difference, so new questions of the app still come)
@@ -652,6 +657,62 @@ export function setOn(cfg, id, on, now) {
 }
 /** The density of the list (low | more | all): the new settings. Your own switches stay as they are. */
 export const setDensity = (cfg, density) => ({ ...configOf(cfg), density: DENSITIES.includes(density) ? density : null });
+/**
+ * «Tagesauswahl»: is it on (the core questions and a few changing ones each round)? What you chose counts; never chosen it is on
+ * when the list is «More» or «All» (40 or 82 questions a round could not be asked every day) and off with «Few» (22).
+ */
+export const focusOf = (cfg) => {
+  const c = configOf(cfg);
+  return c.focus ?? (c.density === 'more' || c.density === 'all');
+};
+/** Switch the «Tagesauswahl» off or on: the new settings. */
+export const setFocus = (cfg, on) => ({ ...configOf(cfg), focus: on !== false });
+/**
+ * The questions that change from day to day: on, daily or several times a day, no core question, no own question, none asked by a
+ * rule of the data; each in the round of its first time. Weekly and monthly ones come on their day anyway. → [{ id, part }]
+ */
+function rotating(c) {
+  const out = [];
+  for (const x of allQuestions(c)) {
+    if (x.own || x.rule || FOCUS_CORE.includes(x.id)) continue;
+    const s = settingOf(c, x);
+    if (!s.on) continue;
+    const every = roundEvery(s.every, c.rounds);
+    if (every.kind !== 'times' && every.kind !== 'daily') continue;
+    const p = partOf({ slot: `2000-01-01T${timesOf(every)[0]}` }, c.rounds);
+    out.push({ id: x.id, part: p === 'day' || !p ? 'morning' : p });
+  }
+  return out;
+}
+/**
+ * The questions that rest now: the last five answers were the same, so the question asks once a week (Noah «3a» 02.01.2027).
+ * Never the core questions, your own, the ones of a rule, and the ones you put back to daily. → { id: { n, value } }
+ */
+export function restingNow(cfg, answers = []) {
+  const c = configOf(cfg);
+  const never = [...FOCUS_CORE, ...c.daily, ...allQuestions(c).filter((x) => x.own || x.rule).map((x) => x.id)];
+  const on = new Set(allQuestions(c).filter((x) => settingOf(c, x).on).map((x) => x.id));
+  return Object.fromEntries(Object.entries(resting(answers, never)).filter(([id]) => on.has(id)));
+}
+/** Put a rested question back to daily (or let it rest again): the new settings. */
+export const setDaily = (cfg, id, daily) => {
+  const c = configOf(cfg);
+  return { ...c, daily: daily ? [...new Set([...c.daily, id])] : c.daily.filter((x) => x !== id) };
+};
+/**
+ * Does this question ask on that day? Always, unless it is a changing one and not its turn (or the «Tagesauswahl» is off), or it
+ * rests and this is not its weekday. `answers`: the answers with their values (the rest comes from them).
+ */
+export function focusAsks(cfg, day, answers = []) {
+  const c = configOf(cfg);
+  const rest = answers.length ? restingNow(c, answers) : {};
+  const notRest = (x) => !rest[x.id] || restAsks(x.id, day);
+  if (!focusOf(c)) return notRest;
+  const all = rotating(c);
+  const ids = new Set(all.map((x) => x.id));
+  const today = pickToday(all.filter((x) => !rest[x.id]), day);
+  return (x) => (!ids.has(x.id) || today.has(x.id) || !!rest[x.id]) && notRest(x);
+}
 /** The density in force (never chosen counts as low). */
 export const densityOf = (cfg) => configOf(cfg).density ?? 'low';
 /** Give a question another interval: the new settings (an own question keeps it in its record). */
@@ -703,9 +764,13 @@ export function counts(cfg) {
 export function perDay(cfg) {
   const c = configOf(cfg);
   let n = 0;
+  // «Tagesauswahl» (Noah «1a» 02.01.2027): of the changing questions a round asks only a few each day
+  const changing = focusOf(c) ? rotating(c) : [];
+  const skip = new Set(changing.map((x) => x.id));
+  for (const part of Object.keys(FOCUS_K)) n += Math.min(FOCUS_K[part], changing.filter((x) => x.part === part).length);
   for (const x of allQuestions(c)) {
     const s = settingOf(c, x);
-    if (!s.on) continue;
+    if (!s.on || skip.has(x.id)) continue;
     const e = everyOf(s.every);
     n += e.kind === 'times' ? e.times.length : e.kind === 'daily' ? 1 : e.kind === 'weekly' ? 1 / 7 : e.kind === 'monthly' ? 1 / 30 : 0;
   }
@@ -743,10 +808,11 @@ export function dueList(cfg, answers = [], now, snooze = {}) {
   const lastAt = {};
   for (const a of answers) if (a?.qid && a.at && (!lastAt[a.qid] || a.at > lastAt[a.qid])) lastAt[a.qid] = a.at;
   const order = new Map(allQuestions(c).map((x, i) => [x.id, i]));
+  const asks = focusAsks(c, dayOf(now), answers); // «Tagesauswahl» (Noah «1a» 02.01.2027)
   const out = [];
   for (const x of allQuestions(c)) {
     const s = settingOf(c, x);
-    if (!s.on) continue;
+    if (!s.on || !asks(x)) continue;
     const floor = [s.since, lastAt[x.id], snooze?.[x.id]].filter(Boolean).sort().at(-1) ?? null;
     const every = roundEvery(s.every, c.rounds); // WG: the fixed rounds move the morning and evening times
     const slot = pendingSlot(every, floor, now);
@@ -760,12 +826,13 @@ export function dueList(cfg, answers = [], now, snooze = {}) {
  * the same as the window: the ones that are on and have a time today in that round (the day's own times, the rounds applied;
  * without the rounds a midday time counts to the morning page). part: 'morning' | 'midday' | 'evening'. → [{ q, slot }] by time, then list order.
  */
-export function roundQuestions(cfg, part, today) {
+export function roundQuestions(cfg, part, today, answers = []) {
   const c = configOf(cfg);
+  const asks = focusAsks(c, today, answers); // «Tagesauswahl» (Noah «1a» 02.01.2027): the rest waits under «More questions»
   const out = [];
   allQuestions(c).forEach((x, i) => {
     const s = settingOf(c, x);
-    if (!s.on) return;
+    if (!s.on || !asks(x)) return;
     const every = roundEvery(s.every, c.rounds);
     for (const hm of timesOf(every)) {
       const slot = `${today}T${hm}`;
