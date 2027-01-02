@@ -9,7 +9,16 @@ const TODAY = '2026-12-29';
 const put = (t, day, v, key = 'rhr') => t.set(day, { ...(t.get(day) ?? {}), [key]: v });
 
 describe('yearAgo: the last 4 weeks next to the same 4 weeks a year ago', () => {
-  it('takes the middle of both periods, 364 days apart', () => {
+  it('is the mean, the same number as «Schnitt der letzten 4 Wochen» (normal28), the middle kept apart', () => {
+    const t = new Map();
+    for (let i = 1; i <= 28; i++) put(t, addDays(TODAY, -i), i <= 7 ? 100 : 50);
+    for (let i = 365; i <= 392; i++) put(t, addDays(TODAY, -i), 60);
+    const y = yearAgo(t, 'rhr', TODAY);
+    expect(y.now).toBeCloseTo(62.5, 5);
+    expect(y.nowMid).toBe(50);
+    expect(y.then).toBe(60);
+  });
+  it('takes the mean of both periods, 364 days apart', () => {
     const t = new Map();
     for (let i = 1; i <= 28; i++) put(t, addDays(TODAY, -i), 55);
     for (let i = 365; i <= 392; i++) put(t, addDays(TODAY, -i), 60);

@@ -87,6 +87,7 @@ test('HF4: Auswerten › Verlauf names your highest days with what came before, 
   await open(page, context, 66, [], { flowChecks }, true);
   await page.goto('./#/auswerten/verlauf');
   await ready(page);
+  await page.locator('[data-verlauf-mehr] > summary').click();
   const card = page.locator('[data-verlauf-hfv]');
   await expect(card).toBeVisible();
   await expect(card.locator('[data-hfv-top] li')).toHaveCount(5);
@@ -108,6 +109,7 @@ test('HF4b: Auswerten › Verlauf says how many days the resting pulse needs aft
   await open(page, context, 66, [], { healthDays: health, activities }, true);
   await page.goto('./#/auswerten/verlauf');
   await ready(page);
+  await page.locator('[data-verlauf-mehr] > summary').click();
   const card = page.locator('[data-verlauf-hfv]');
   await expect(card).toBeVisible();
   await expect(card.locator('[data-rhr-recovery]')).toContainText('brauchte dein Ruhepuls 3 Tage');
@@ -119,6 +121,7 @@ test('HF5: Auswerten offers a limit from your own feeling and takes it over with
   await open(page, context, 66, [], { flowChecks }, true);
   await page.goto('./#/auswerten/verlauf');
   await ready(page);
+  await page.locator('[data-verlauf-mehr] > summary').click();
   const card = page.locator('[data-verlauf-hfv]');
   await expect(card.locator('[data-hfv-learn]')).toContainText('Energie von 8 oder mehr');
   await expect(page.locator('[data-verlauf-chart="hrv"]')).toContainText('Hinweis ab 74 ms');

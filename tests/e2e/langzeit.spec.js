@@ -31,12 +31,13 @@ test('Verlauf: vor einem Jahr und der Jahreslauf stehen unter dem Normal über d
   await ready(page);
   await put(page, data());
   await page.goto('./#/auswerten/verlauf');
+  await page.locator('[data-verlauf-mehr] > summary').click();
   const card = page.locator('[data-verlauf-years]');
   await expect(card.getByRole('heading', { name: T('Your normal over the years') })).toBeVisible();
   // a year ago: both numbers of the same two periods
   const ago = card.locator('[data-year-ago="rhr"]');
   await expect(ago).toBeVisible();
-  await expect(ago).toContainText('Dieselben 4 Wochen vor einem Jahr');
+  await expect(ago).toContainText('Schnitt derselben 4 Wochen vor einem Jahr');
   // the year in months: twelve bars, the sentence names January (high resting pulse) and July (low)
   const run = card.locator('[data-jahreslauf]').first();
   await expect(run.locator('.bars li')).toHaveCount(12);

@@ -81,6 +81,38 @@ describe('cutAct', () => {
   });
 });
 
+describe('a time corrected by hand on the tour («Korrigieren») and a cut', () => {
+  it('the cut replaces the hand-made time and the whole recording brings it back', () => {
+    const row = base({ own: { movingS: 5400, name: 'Mein Lauf' } });
+    const cut = cutAct(row, { a: 0, b: 58 });
+    expect(cut.own?.movingS).toBeUndefined();
+    expect(cut.own.name).toBe('Mein Lauf');
+    expect(cut.cut.ownMovingS).toBe(5400);
+    expect(cut.movingS).toBeLessThan(3600);
+    const back = wholeOf(cut);
+    expect(back.own).toEqual({ movingS: 5400, name: 'Mein Lauf' });
+    expect(back.movingS).toBe(5820);
+    expect(back.cut).toBeUndefined();
+  });
+  it('a row whose only own value was the time has no own left during the cut', () => {
+    const cut = cutAct(base({ own: { movingS: 5400 } }), { a: 0, b: 58 });
+    expect(cut.own).toBeUndefined();
+    expect(wholeOf(cut).own).toEqual({ movingS: 5400 });
+  });
+  it('changing the cut keeps the hand-made time, and a time typed after the cut stays', () => {
+    const cut = cutAct(base({ own: { movingS: 5400 } }), { a: 0, b: 58 });
+    const again = cutAct(cut, { a: 5, b: 50 });
+    expect(again.cut.ownMovingS).toBe(5400);
+    expect(wholeOf({ ...cut, own: { movingS: 4000 } }).own.movingS).toBe(4000);
+  });
+  it('a new fetch from Strava keeps both', () => {
+    const cut = cutAct(base({ own: { movingS: 5400 } }), { a: 0, b: 58 });
+    const out = recutRow(base({ km: 12, own: { movingS: 5400 } }), cut.cut);
+    expect(out.cut.ownMovingS).toBe(5400);
+    expect(out.own).toBeUndefined();
+  });
+});
+
 describe('recutRow: a new fetch from Strava cuts the fresh numbers again', () => {
   it('uses the fresh numbers and the same cut', () => {
     const cut = cutAct(base(), { a: 0, b: 58 });

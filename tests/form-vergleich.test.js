@@ -45,6 +45,15 @@ describe('the window', () => {
 });
 
 describe('compareYears', () => {
+  it('before May this year has no window yet: last year is compared with the year before it', () => {
+    const r = compareYears({ table: build({ 2025: { wpb: 1.0 }, 2026: { wpb: 1.1 } }), today: '2027-01-02' });
+    expect(r.off).toBe(true);
+    expect(r.curYear).toBe(2026);
+    expect(r.cur.year).toBe(2026);
+    expect(r.prev.year).toBe(2025);
+    expect(r.level).toBe('trend');
+    expect(compareYears({ table: build({ 2025: { wpb: 1.0 }, 2026: { wpb: 1.1 } }), today: TODAY }).off).toBe(false);
+  });
   it('one year against the year before: «trend», with the direction', () => {
     const r = compareYears({ table: build({ 2025: { wpb: 1.0 }, 2026: { wpb: 1.1 } }), today: TODAY });
     expect(r.level).toBe('trend');

@@ -103,7 +103,7 @@ Jeder Schritt ist ein eigener PR. Bis Schritt 6 wird nichts Altes entfernt. **Re
 | 4 | Hürden: keine neuen festen Wartezeiten, Bereich im Kopf jeder Datei, Skript «welche Tests nennen diese Seite» | erledigt, PR 1881 (Hürden `tests/test-huerden.test.js`, Basis `tests/huerden-basis.json`) |
 | 5 | PR-Auswahl: gemeinsame Teile (Seitenleiste, Fenster-System, Kopf) lösen Wächter und abhängige Bereichstests aus | erledigt, PR 1803 (`SHARED_PARTS` in `scripts/ci-scope.mjs`); die sieben `alltagsweg-*`-Tests laufen als Teil von `CORE_SPECS` in jedem PR mit App-Code |
 | 6 | Bereich für Bereich zusammenführen, mit Tabelle «alt → neu»; Noah gibt jeden Bereich mit Knopf frei | läuft: «Material» (PR 1925) und die kleinen Bereiche «Mein Tag», «Auswerten und Analyse», «Wi gaht's und Fragen», «Kleider», «Heute», «Touren» und «Training, Woche und Challenge» sind erledigt (Tabellen unten), die übrigen Bereiche folgen |
-| 7 | Der Design-Blick von impeccable täglich als nächtlicher Bericht im Repo (kein Rot) | erledigt, PR 1807 (`impeccable-nacht.yml`, läuft jede Nacht) |
+| 7 | Der Design-Blick von impeccable täglich als nächtlicher Bericht im Repo (kein Rot) | erledigt, PR 1807 (`impeccable-nacht.yml`, läuft jede Nacht); dazu seit 01.01.2027 der automatische Detektor von Impeccable als Block «Design-Detektor» im selben Bericht (`tests/e2e/impeccable/detektor.spec.js`, `docs/decisions/impeccable-detektor.md`) |
 | 8 | Die Test-Regeln in `docs/regeln.md` (Block 7) mit Datum und Quelle eintragen | erledigt: Regel «Tests nach dem Alltag» in Block 7 |
 | 9 | Nach dem Aktualisieren eines grünen PR nur die berührten Handy-Tests laufen lassen (Noah 05.12.2026 17:34) | `afterUpdate` und `updateDelta` in `scripts/ci-scope.mjs`; Regel in Block 7 von `docs/regeln.md` |
 

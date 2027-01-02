@@ -27,6 +27,7 @@
   import { HEALTH_FEEL_KEY, exKey, noteOfEx, withNoteEx, uncut, shownStart, noCutOf, withNoCut, noTempoOf, segsOf } from '../../lib/flow/healthfeel.js';
   import KuerzenSheet from '../../lib/flow/KuerzenSheet.svelte';
   import { setCut } from '../../lib/flow/kuerzen.js';
+  import { queryOf } from '../../lib/frei.js';
   import TempoSheet from '../../lib/flow/TempoSheet.svelte';
   import { isTreadmill, tempoFromNote, paceOf, setTempo, declineTempo } from '../../lib/flow/tempo.js';
   import { MAX_NOTE } from '../../lib/flow/notiztext.js';
@@ -76,6 +77,15 @@
     if (!p || !w || w.cut || isWalk(w) || rawCur.state !== 'ok' || noCutOf($rowQ?.[1] ?? null, p.date, w)) return null;
     const m = suggestEnd(rawCur);
     return m && m >= 10 ? m : null;
+  });
+  // «Kürzen …» from a link with ?kuerzen=1 (Noah 01.01.2027 «b», Rundgang): the window opens once
+  let autoCut = false;
+  $effect(() => {
+    if (!autoCut && w && queryOf(location.hash, 'kuerzen') === '1') {
+      autoCut = true;
+      cutOpen = true;
+      history.replaceState(history.state, '', location.href.replace(/[?&]kuerzen=1/, '')); // the address is the plain page again: a reload or «back» does not open the window a second time
+    }
   });
   const watchLen = $derived(w?.cut ? w.cut.min0 : Math.round(w?.min ?? 0));
   async function cutTo(c) {

@@ -22,8 +22,11 @@
   import DataTable from './DataTable.svelte';
   import Seg from '../ui/Seg.svelte';
   import { indexAt, stepKey } from './pick.js';
+  import { hintFor, isTouch } from './hint.js';
   import { t, num } from '../i18n.svelte.js';
 
+  // one verb: «Zeig auf» with a mouse, «Tippe auf» on a phone (R9)
+  const touch = isTouch();
   let { cols = [], line = null, lineColor = 'var(--ch-w)', readout, onopen = null, label = '', unit = '', height = 150, table = null, hint = '', maxTop = 26, id = 'bc', steps = null, sentences = [], initial = null, goal = null } = $props();
 
   const totals = $derived(cols.map((c) => c.parts.reduce((s, p) => s + (p.v || 0), 0)));
@@ -133,7 +136,7 @@
       </div>
     </div>
     {#if goal?.text && goalSide === 'under'}<p class="gcap" data-goal-text data-goal-side="under"><i aria-hidden="true"></i>{goal.text}</p>{/if}
-    {#if hint}<p class="hint">{hint}</p>{/if}
+    {#if hint}<p class="hint">{hintFor(hint, touch)}</p>{/if}
   {/if}
 </div>
 

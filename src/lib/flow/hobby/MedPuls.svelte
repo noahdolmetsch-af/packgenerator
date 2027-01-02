@@ -17,6 +17,7 @@
   import { placeOf, recordOf } from '../medpulsort.js';
   import { FITBIT_HASH } from '../../health/client.svelte.js';
   import { t, locale } from '../../i18n.svelte.js';
+  import { dauerMin } from '../../dauer.js';
 
   let { sess = null } = $props();
 
@@ -45,7 +46,6 @@
   const drop = $derived(row ? dropOf(row) : null);
   // «Einordnung» und «Rekord» (Noah «2c» 21.12.2026): where the quiet low point lies among your sessions, and whether it was your quietest in weeks
   const hold = $derived(row ? zeitImTief(row) : null); // «Zeit im Tief» (Noah «4a» 21.12.2026): minutes near the quiet low point
-  const one = (x) => Number(x).toLocaleString(locale(), { maximumFractionDigits: 1 });
   const place = $derived(row && $rowsQ ? placeOf($rowsQ, row.id) : null);
   const record = $derived(row && $rowsQ ? recordOf($rowsQ, row.id) : null);
   const errText = $derived(
@@ -67,11 +67,11 @@
     {:else if row}
       <dl class="facts num" data-med-puls-zahlen>
         {#if row.pre != null}<div><dt>{t('Before the start')}</dt><dd><b>{row.pre}</b></dd></div>{/if}
-        <div data-med-puls-tiefster><dt>{t('Quiet low')}</dt><dd><b>{tiefOf(row)}</b><small>{t('after {n} min', { n: Math.round(tiefAtOf(row) ?? 0) })}</small>{#if row.low2 != null && row.low < row.low2}<small data-med-puls-einzel>{t('single value {n}', { n: row.low })}</small>{/if}</dd></div>
+        <div data-med-puls-tiefster><dt>{t('Quiet low')}</dt><dd><b>{tiefOf(row)}</b><small>{t('after {n} min', { n: Math.round(tiefAtOf(row) ?? 0) })}</small></dd></div>
         {#if row.end != null}<div><dt>{t('At the end|pulse')}</dt><dd><b>{row.end}</b></dd></div>{/if}
         {#if row.post != null}<div><dt>{t('After the end')}</dt><dd><b>{row.post}</b></dd></div>{/if}
-        {#if row.calm != null}<div data-med-puls-calm><dt>{t('Calm after')}</dt><dd><b>{row.calm}</b><small>{t('min')}</small></dd></div>{/if}
-        {#if hold != null}<div data-med-puls-halt><dt>{t('Time in the low')}</dt><dd><b>{one(hold)}</b><small>{t('min')}</small></dd></div>{/if}
+        {#if row.calm != null}<div data-med-puls-calm><dt>{t('Calm after')}</dt><dd><b>{dauerMin(row.calm)}</b></dd></div>{/if}
+        {#if hold != null}<div data-med-puls-halt><dt>{t('Time in the low')}</dt><dd><b>{dauerMin(hold)}</b></dd></div>{/if}
         {#if rest}<div data-med-puls-ruhepuls><dt>{t('Resting pulse of the day')}</dt><dd><b>{rest}</b></dd></div>{/if}
       </dl>
       {#if drop != null && drop > 0}
@@ -87,9 +87,9 @@
       {/if}
       {#if cur.curve}
         <UhrPulsKurve curve={cur.curve.curve} avg={row.mean} endMin={cur.curve.endMin} startMin={LEAD_MIN} quiet tall compare={compareOn && typical ? { curve: typical.curve, endMin: typical.endMin, label: t('Your typical session') } : null} />
-        {#if typical}<p class="hint"><button type="button" class="lnk" aria-pressed={compareOn} onclick={() => (compareOn = !compareOn)} data-med-puls-typisch>{compareOn ? t('Hide your typical session') : t('Compare with your typical session')}</button></p>{/if}
+        {#if typical}<p class="hint"><button type="button" class="btn sm" aria-pressed={compareOn} onclick={() => (compareOn = !compareOn)} data-med-puls-typisch>{compareOn ? t('Hide your typical session') : t('Compare with your typical session')}</button></p>{/if}
       {/if}
-      {#if row.post == null}<p class="hint" data-med-puls-spaeter>{t('The time after the end is still missing: the watch hands it over at the next sync.')} <button type="button" class="lnk" onclick={() => fetchPuls(true)}>{t('Check again|pulse')}</button></p>{/if}
+      {#if row.post == null}<p class="hint" data-med-puls-spaeter>{t('The time after the end is still missing: the watch hands it over at the next sync.')} <button type="button" class="btn sm btn-link" onclick={() => fetchPuls(true)}>{t('Check again|pulse')}</button></p>{/if}
     {:else if cur.state === 'none'}
       <p class="hint" data-med-puls-none>{t('The watch has not handed over the pulse of this time yet. It comes after the next sync with the phone.')}</p>
       <button type="button" class="btn" onclick={() => fetchPuls(true)} data-med-puls-again><RefreshCw size={16} aria-hidden="true" />{t('Check again|pulse')}</button>
@@ -97,7 +97,7 @@
       <p class="hint" role="status" data-med-puls-fehler>{errText}</p>
       <p class="acts">
         <button type="button" class="btn" onclick={() => fetchPuls(true)} data-med-puls-again><RefreshCw size={16} aria-hidden="true" />{t('Try again')}</button>
-        {#if cur.code === 'not_connected' || cur.code === 'google_login_needed'}<a class="lnk" href={FITBIT_HASH}>{t('Open Fitbit settings')}</a>{/if}
+        {#if cur.code === 'not_connected' || cur.code === 'google_login_needed'}<a class="btn sm btn-link" href={FITBIT_HASH}>{t('Open Fitbit settings')}</a>{/if}
       </p>
     {/if}
   </section>
