@@ -9,6 +9,7 @@ export default {
   small: [{ box: 'new', text: 'Every old address still works and lights its switch' }],
   test: ['Open Trips › Adventures › Suggestions: the row shows For today, Mountain bike, Ski tours, Round and Something new.', 'Tap «For today»: the week with the best day and «Go» opens; tap «Something new»: the tours with the most new municipalities.'],
   since: [],
+  ohneBild: 'The row of switches is shown with the new switch framed in the pictures of the pull request (390, 1440×800 and 1440×900).',
   de: {
     'All suggestions under one roof': 'Alle Vorschläge unter einem Dach',
     'Tour suggestions now have one row of five switches: For today, Mountain bike, Ski tours, Round and Something new.': 'Die Tourenvorschläge haben jetzt eine Reihe mit fünf Umschaltern: Für heute, Mountainbike, Skitouren, Runde und Neues.',
