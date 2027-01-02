@@ -1,7 +1,6 @@
 // «Fürs nächste Mal» bei Notizen (Noah «alle drei» 01.01.2027, Impeccable Notizen Idee A)
 export default {
   'For next time': 'Fürs nächste Mal',
-  'Keep for next time': 'Fürs nächste Mal merken',
   'It is for': 'Gilt für',
   'Choose a bike or a tour': 'Velo oder Tour wählen',
   'Bikes': 'Velos',
@@ -15,12 +14,12 @@ export default {
   'Done for now: {name}': 'Vorerst erledigt: {name}',
   '«{name}» will not come back.': '«{name}» kommt nicht mehr zurück.',
   'Note for next time': 'Notiz fürs nächste Mal',
-  'Mark a note «Keep for next time» and say what it is for: it comes back in the packing list of a similar tour and in the care of its bike, as one quiet card; «Done for now» takes it off.': 'Markiere eine Notiz mit «Fürs nächste Mal merken» und sag, wofür sie gilt: Sie kommt in der Packliste einer ähnlichen Tour und in der Pflege ihres Velos zurück, als eine ruhige Karte; «Vorerst erledigt» nimmt sie weg.',
-  'Open a note, tap «Keep for next time» and choose the bike or the tour it is for.': 'Öffne eine Notiz, tippe «Fürs nächste Mal merken» und wähle das Velo oder die Tour, für die sie gilt.',
+  'Mark a note «Keep for next time» and say what it is for: it comes back in the packing list of a similar tour and in the care of its bike, as one quiet card; «Done for now» takes it off.': 'Markiere eine Notiz mit «Für nächstes Mal merken» und sag, wofür sie gilt: Sie kommt in der Packliste einer ähnlichen Tour und in der Pflege ihres Velos zurück, als eine ruhige Karte; «Vorerst erledigt» nimmt sie weg.',
+  'Open a note, tap «Keep for next time» and choose the bike or the tour it is for.': 'Öffne eine Notiz, tippe «Für nächstes Mal merken» und wähle das Velo oder die Tour, für die sie gilt.',
   'When you pack a tour of the same kind, or open the care of that bike, the note shows as a card «For next time».': 'Wenn du eine Tour der gleichen Art packst oder die Pflege dieses Velos öffnest, erscheint die Notiz als Karte «Fürs nächste Mal».',
   'Tap «Done for now» when it has served; «Undo» brings it back. The note stays in Notes.': 'Tippe «Vorerst erledigt», wenn sie gedient hat; «Rückgängig» bringt sie zurück. Die Notiz bleibt in Notizen.',
   'Example: «Tyre pressure 0.3 bar lower on the gravel» kept for the tours on the gravel bike: it comes back when you pack the next one.': 'Beispiel: «Reifendruck 0,3 bar tiefer auf Schotter» für die Touren mit dem Gravelvelo gemerkt: Sie kommt zurück, wenn du die nächste packst.',
-  'Open a note, tap «Keep for next time», choose the bike or the tour.': 'Öffne eine Notiz, tippe «Fürs nächste Mal merken», wähle das Velo oder die Tour.',
+  'Open a note, tap «Keep for next time», choose the bike or the tour.': 'Öffne eine Notiz, tippe «Für nächstes Mal merken», wähle das Velo oder die Tour.',
   'It shows when you pack a similar tour and in the care of the bike.': 'Sie erscheint beim Packen einer ähnlichen Tour und in der Pflege des Velos.',
   'Tap «Done for now» on the card to take it off; «Undo» brings it back.': 'Tippe auf der Karte «Vorerst erledigt», um sie wegzunehmen; «Rückgängig» holt sie zurück.',
   'A note for next time needs one sentence of its own: write what you would do differently, not what happened.': 'Eine Notiz fürs nächste Mal braucht einen eigenen Satz: schreib, was du anders machen willst, nicht was geschehen ist.',
