@@ -12,6 +12,6 @@ export default {
   'Template «{name}» kept.': 'Vorlage «{name}» gemerkt.',
   'Template «{name}» set to the sections now.': 'Vorlage «{name}» auf die jetzigen Abschnitte gesetzt.',
   'Template «{name}» deleted.': 'Vorlage «{name}» gelöscht.',
-  'Template renamed to «{name}».': 'Vorlage umbenannt in «{name}».',
+  'Speed template renamed to «{name}».': 'Vorlage umbenannt in «{name}».',
   'Keep the sections that are in the window now under this name': 'Die Abschnitte, die jetzt im Fenster stehen, unter diesem Namen merken',
 };

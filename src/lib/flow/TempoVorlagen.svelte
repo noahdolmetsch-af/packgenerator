@@ -83,7 +83,7 @@
     onsave={(n) => {
       const name = n.trim();
       if (!nameFree(value, name, renaming.id)) return t('A template with this name exists already.');
-      change(withRenamed(value, renaming.id, name), t('Template renamed to «{name}».', { name }));
+      change(withRenamed(value, renaming.id, name), t('Speed template renamed to «{name}».', { name }));
     }}
     onclose={() => (renaming = null)}
   />
