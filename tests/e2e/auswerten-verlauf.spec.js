@@ -37,6 +37,9 @@ test('Verlauf: three lines with the usual band, the years, the patterns', async 
   await expect(page.locator('[data-page="auswerten-verlauf"]')).toBeVisible();
   for (const k of ['hrv', 'rhr', 'sleep']) await expect(page.locator(`[data-verlauf-chart="${k}"]`)).toBeVisible();
   await expect(page.locator('[data-verlauf-chart="hrv"] svg').first()).toBeVisible();
+  // «Mehr Muster» (Noah 02.01.2027): the patterns wait behind one closed line
+  await expect(page.locator('[data-verlauf-mehr]')).not.toHaveAttribute('open', '');
+  await page.locator('[data-verlauf-mehr] > summary').click();
   // your normal over the years: one row per year with data, and one for all years
   await expect(page.locator('[data-verlauf-years] [data-year="2026"]').first()).toBeVisible();
   await expect(page.locator('[data-verlauf-years] [data-year="all"]').first()).toBeVisible();

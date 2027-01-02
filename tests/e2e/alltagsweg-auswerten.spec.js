@@ -71,6 +71,7 @@ test('Weg Auswerten: Heute, Auswerten, Woche, Verlauf, back to Heute', async ({ 
   await press(link(page, '#/auswerten/verlauf'), info);
   await expect(page.locator('[data-page="auswerten-verlauf"]')).toBeVisible();
   for (const k of ['hrv', 'rhr', 'sleep']) await expect(page.locator(`[data-verlauf-chart="${k}"]`)).toBeVisible();
+  await page.locator('[data-verlauf-mehr] > summary').click(); // «Mehr Muster» (02.01.2027)
   await expect(page.locator('[data-verlauf-years] [data-year="all"]').first()).toBeVisible();
   await fits(page, 'Verlauf');
 

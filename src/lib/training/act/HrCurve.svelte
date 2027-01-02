@@ -10,13 +10,14 @@
    */
   import Sec from '../../flow/kit/Sec.svelte';
   import UhrPulsKurve from '../../home/UhrPulsKurve.svelte';
+  import { isTouch } from '../../charts/hint.js';
   import { t } from '../../i18n.svelte.js';
 
   let { curve = [], bounds = [], avg = null, max = null, endMin = null, hl = null, compare = null, canCompare = false, cmpOn = false, ontoggle = null, source = '' } = $props();
 </script>
 
 {#if (curve ?? []).length > 1}
-  <Sec id="curve-h" title={t('Heart rate over time')} sub={t('Tap the curve for a value')}>
+  <Sec id="curve-h" title={t('Heart rate over time')} sub={isTouch() ? t('Tap the curve for a value') : t('Point at the curve for a value')}>
     <div class="card curve" data-section="curve">
       <UhrPulsKurve {curve} {bounds} {avg} {max} {endMin} {hl} compare={cmpOn ? compare : null} tall />
       {#if source || canCompare}

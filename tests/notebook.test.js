@@ -105,7 +105,10 @@ describe('name and preview of a note (Impeccable Notizen, Noah «alle» 01.01.20
     expect(cleanTitle('#velo')).toBe('velo');
     expect(cleanTitle('10. Mai Tour')).toBe('10. Mai Tour');
     expect(noteTitle({ text: '-. Eins\nzwei' })).toBe('Eins');
-    expect(noteTitle({ title: '#mein Titel', text: 'x' })).toBe('#mein Titel');
+    // a title saved earlier shows clean too: no list mark, no #tag (Noah «ja» 02.01.2027); the edit field keeps what was typed
+    expect(noteTitle({ title: '#mein Titel', text: 'x' })).toBe('Titel');
+    expect(noteTitle({ title: '-. Kette oelen #velo', text: 'x' })).toBe('Kette oelen');
+    expect(noteTitle({ title: '#velo', text: 'x' })).toBe('velo');
   });
   it('a new note takes the cleaned first line as its title', () => {
     const n = newKeptNote({ text: '#velo Kette ölen\nnach dem Regen' }, { id: 'n1' });

@@ -11,6 +11,9 @@ export function dauer(min) {
   return r ? t('{h} h {m}|dauer', { h: num(h), m: String(r).padStart(2, '0') }) : t('{h} h|dauer', { h: num(h) });
 }
 
+/** Minuten mit Bruchteil (Ruhe nach 0.5 min) → «unter 1 min» oder wie dauer(): nie «0.5 min» (Noah «alle lösen» 02.01.2027, R3). */
+export const dauerMin = (min) => (Number(min) < 1 ? t('under 1 min|dauer') : dauer(min));
+
 /** Sekunden → dieselbe Schreibweise (die Wochenzahlen rechnen in Sekunden). */
 export const dauerSek = (sec) => dauer((Number(sec) || 0) / 60);
 

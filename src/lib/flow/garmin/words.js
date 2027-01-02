@@ -28,6 +28,8 @@ export function rangeText(from, to) {
 }
 /** «14.10» */
 export const dm = (day) => `${Number(day.slice(8, 10))}.${Number(day.slice(5, 7))}`;
+/** «14. Okt.»: the one short date of the chart axes (Noah «alle lösen» 02.01.2027, R4), the same as on Verlauf. */
+export const dayMonth = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
 /** A month as «Okt.» */
 export const monthShort = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString(locale(), { month: 'short', timeZone: 'UTC' });
 /** Two decimals for km like Garmin (100.73), one for big sums. */

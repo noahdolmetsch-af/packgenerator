@@ -15,7 +15,7 @@
   import { t, tn } from '../i18n.svelte.js';
   import { TONE_KEY, toneOf, NUDGES, pick } from '../flow/tone.js';
 
-  let { today } = $props();
+  let { today, skip = null } = $props(); // skip: the activity the line under «Heute abhaken» already talks about (one place for one thing)
   const q = $derived(
     liveQuery(async () => {
       const [acts, log, set, tn_] = await Promise.all([db.flowActs.toArray(), db.flowLog.toArray(), db.settings.get(NUDGE_KEY), db.settings.get(TONE_KEY)]);
@@ -23,7 +23,7 @@
     }),
   );
   const d = $derived($q);
-  const rows = $derived(d ? lapsed(d.acts, d.log, today, d.nudges) : []);
+  const rows = $derived(d ? lapsed(d.acts, d.log, today, d.nudges).filter((x) => x.act.id !== skip) : []);
   const later = (x) => putSetting(db, NUDGE_KEY, snooze(d.nudges, x.act.id, today));
   async function pause(x) {
     const before = x.act;

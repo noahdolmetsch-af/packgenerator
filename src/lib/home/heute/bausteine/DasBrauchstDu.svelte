@@ -3,7 +3,9 @@
   // «Das brauchst du heute» (Noah «1-5a» 13.12.2026, Idee 6): up to three chips under «Heute abhaken» and «Für heute», only when something applies
   export const slot = 'gruss';
   export const order = 6;
-  export const show = (h) => h.ready && !h.night && brauchstDu({ wx: h.wx, upRows: h.upRows }).length > 0;
+  // the bike rows stand in «Jetzt dran» with their buttons: the chips then keep only the rain jacket and the charging (Noah «solution for everything» 02.01.2027, Heute-Test)
+  const rowsOf = (h) => (h.careInJetzt ? h.upRows.filter((r) => !/^(care|chain):/.test(String(r?.key))) : h.upRows);
+  export const show = (h) => h.ready && !h.night && brauchstDu({ wx: h.wx, upRows: rowsOf(h) }).length > 0;
 </script>
 
 <script>
@@ -12,7 +14,7 @@
   import { t } from '../../../i18n.svelte.js';
   import { heute } from '../kontext.js';
   const h = heute();
-  const chips = $derived(brauchstDu({ wx: h.wx, upRows: h.upRows }));
+  const chips = $derived(brauchstDu({ wx: h.wx, upRows: rowsOf(h) }));
   const ICON = { rain: CloudRain, chain: Droplet, care: Wrench, charge: BatteryCharging };
   const hrefOf = (c) => (c.kind === 'rain' ? null : c.kind === 'charge' ? c.href : bikesHash({ tab: 'care', bike: c.bikeId, open: true }));
 </script>

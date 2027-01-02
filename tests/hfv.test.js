@@ -8,13 +8,15 @@ import { addDays } from '../src/lib/health.js';
 const T = '2026-11-20';
 /** n days up to T: value of day i (0 = today). */
 const days = (n, f) => Array.from({ length: n }, (_, i) => ({ date: addDays(T, -i), hrvMs: f(i) }));
+/** A wide year, 70 to 129 ms, today the value v (its top tenth starts far over 80). */
+const wide = (v) => days(365, (i) => (i === 0 ? v : 70 + ((i * 7) % 60)));
 /** A year of an HFV between 55 and 74 (the usual), today the value v. */
 const year = (v) => days(365, (i) => (i === 0 ? v : 55 + ((i * 7) % 20)));
 
 describe('the setting', () => {
   it('is on from 80 ms and also the highest 10 %, a wrong value falls back', () => {
     expect(cleanHfv(undefined)).toEqual(HFV_DEFAULTS);
-    expect(cleanHfv({ on: false, min: 90, top: false })).toEqual({ on: false, min: 90, top: false });
+    expect(cleanHfv({ on: false, min: 90, top: false })).toEqual({ on: false, min: 90, top: false, own: true }); // a typed number is your own limit (02.01.2027)
     expect(cleanHfv({ min: 5 }).min).toBe(80);
     expect(cleanHfv({ min: 'x' }).min).toBe(80);
     expect(cleanHfv({ min: 999 }).min).toBe(80);
@@ -22,11 +24,17 @@ describe('the setting', () => {
 });
 
 describe('the hint', () => {
-  it('speaks from the limit', () => {
-    const h = hfvHint({ health: year(96), today: T });
-    expect(h).toMatchObject({ kind: 'hfv', v: 96, via: 'min', min: 80 });
+  it('speaks from your own limit', () => {
+    const h = hfvHint({ health: wide(128), today: T, settings: { min: 80, own: true } });
+    expect(h).toMatchObject({ kind: 'hfv', v: 128, via: 'min', min: 80 });
     expect(h.share).toBeGreaterThanOrEqual(SHARE_SAY);
     expect(hfvWording(h)).toBe('share');
+  });
+  it('without a limit of your own it speaks from the highest 10 % of your year, not from 80 (Noah «1a» 02.01.2027)', () => {
+    // a year between 55 and 74, one day of 90 ms: 80 would call it high, the top tenth of this year (about 73) does too; a day of 72 does not pass 73
+    expect(hfvHint({ health: year(96), today: T })).toMatchObject({ via: 'top', min: 72 });
+    expect(hfvHint({ health: wide(100), today: T })).toBeNull(); // 100 ms is over 80, but not in the top tenth of this year (from about 123)
+    expect(hfvHint({ health: wide(100), today: T, settings: { min: 80, own: true } })).toMatchObject({ via: 'min' }); // your own 80 counts as typed
   });
   it('speaks for the highest 10 % of the own year even under the limit', () => {
     const h = hfvHint({ health: year(73.9), today: T });

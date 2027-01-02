@@ -13,7 +13,7 @@
   import NichtJetzt from '../nichtjetzt/NichtJetzt.svelte';
   import { nj, putAway as njAway } from '../nichtjetzt/nichtjetzt.svelte.js';
   import { isAway } from '../nichtjetzt/nichtjetzt.js';
-  import { tageslage, phaseOf } from '../tag/tageslage.js';
+  import { tageslage, phaseOf, tipOfLevel } from '../tag/tageslage.js';
   import { tourOfDay, alreadyShown } from '../tag/tour-morgen.js';
   import { readMut, writeMut, readPasst, addPasst, addOk, clearPasst, levelOfDay } from '../tag/lage-lokal.js';
   import { PLAN_KEY, planOf, planValue, prunePlan, shiftDay } from '../training.js';
@@ -29,7 +29,7 @@
 
   // dry / dryNext: the forecast of today / tomorrow is dry (true), wet (false) or unknown (null); hour: the hour of the day
   // tourShown: the id of the tour the card «My tour» names on Today; «Tomorrow: <tour>» then does not say it a second time (Skitour-Klicktest B12, 18.12.2026)
-  let { today, dry = null, dryNext = null, hour = 12, show = true, trips = [], tourShown = null } = $props();
+  let { today, dry = null, dryNext = null, hour = 12, show = true, trips = [], tourShown = null, oncalm = null } = $props();
   const hfvq = $derived(liveQuery(() => loadHfvHint(db, today)));
   const hq = $derived(liveQuery(() => (db.healthDays ? db.healthDays.where('date').aboveOrEqual(addDays(today, -34)).toArray() : [])));
   let loaded = $state(false);
@@ -151,6 +151,12 @@
   const ruhePending = $derived((!!ruheArgs && !R && !rFail) || (!!maybe && (!md || (!!anlass && !seeded))));
   const line = $derived(lage && !ruhePending && !isAway(nj.rec, 'fuerHeute', today) && !(lage.card?.kind === 'next-tour' && alreadyShown(tourTomorrow, tourShown)) ? lage.card : null);
   const tomorrow = $derived(lage?.phase === 'tomorrow');
+  // «Ruhetag» (Noah «2a» 02.01.2027, Heute-Test): the same answer the card gives (the level of the day, as the tip of «Gestern» reads it) tells the lines that push to training to keep quiet
+  const calm = $derived(tipOfLevel(lage?.level) === 'easy');
+  $effect(() => {
+    oncalm?.(calm);
+    return () => oncalm?.(false);
+  });
   const isRuhe = $derived(line?.kind === 'ruhe');
   // note the day once it is shown (it counts for «at most twice a week» and the app learns from it), and the exercise named last
   $effect(() => {

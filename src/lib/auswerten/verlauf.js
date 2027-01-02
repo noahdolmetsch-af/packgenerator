@@ -5,6 +5,7 @@
  */
 import { addDays } from '../health.js';
 import { spannen } from './spanne.js';
+import { niceScale, minuteText } from '../charts/axis.js';
 
 const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const median = (vals) => {
@@ -44,3 +45,20 @@ export function seriesOf(table, key, today, days, grain = 'day') {
 
 /** The hours of a night in minutes → hours, for the axis of the sleep line (HRV and pulse stay as they are). */
 export const axisValue = (key, v) => (v == null ? null : key === 'sleep' ? v / 60 : v);
+
+/** Whole hours for the sleep axis: 2 h, 4 h, 6 h, never «2.5 h» (Noah «alle lösen» 02.01.2027, R3). */
+export const SLEEP_AXIS_STEPS = [1, 2, 3, 4, 6, 12];
+/** Whole steps for HRV and pulse: no 2.5 and no jump from 20 to 50. */
+export const WHOLE_STEPS = [1, 2, 5, 10, 20, 25, 50, 100];
+
+/**
+ * The axis of one chart of «Verlauf»: whole numbers for HRV and pulse, whole hours for sleep, and only what is drawn decides it
+ * (the values, the usual band, the limit line), so one far outlier does not stretch the axis to 200 (F2a). values: the drawn values
+ * (sleep in hours), extra: numbers that must be inside (band ends, limit). → { scale, tick } for LineChart; tick is null when the chart's own text does.
+ */
+export function axisOf(key, values, extra = []) {
+  const all = [...values, ...extra].filter((v) => Number.isFinite(v));
+  if (key === 'sleep') return { scale: niceScale(all, { count: 4, steps: SLEEP_AXIS_STEPS }), tick: (v) => (v === 0 ? '0 h' : minuteText(v * 60)) };
+  // whole numbers, but fine enough to zoom: 20 or 25 rather than 50 (F2a)
+  return { scale: niceScale(all, { count: 5, steps: WHOLE_STEPS }), tick: null };
+}

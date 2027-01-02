@@ -102,8 +102,9 @@
   }
   .hd {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 2px 10px;
   }
   .ico {
     display: grid;
@@ -116,16 +117,22 @@
     color: var(--ink-2);
   }
   h2 {
+    flex: 1 1 auto;
+    min-width: 0;
     margin: 0;
     font: 600 var(--fs-card) / 1.3 var(--font-body);
   }
+  /* the subtitle stands in its own line under the title (Heute-Test 02.01.2027: beside the title it broke letter by letter at 390 px) */
   .sd {
-    flex: 1;
+    order: 3;
+    flex: 1 0 100%;
     min-width: 0;
+    padding-left: 40px;
     color: var(--ink-3);
     font-size: var(--fs-small);
   }
   .go {
+    order: 2;
     display: grid;
     place-items: center;
     width: 32px;

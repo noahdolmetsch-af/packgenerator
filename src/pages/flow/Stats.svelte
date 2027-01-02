@@ -11,7 +11,8 @@
    *                       one day) is missing: the app gets only day values from Fitbit.
    * Loaded only when opened (Flow.svelte).
    */
-  import { ChevronLeft, ChevronRight, Trash2 } from '@lucide/svelte';
+  import { ChevronLeft, ChevronRight, Trash2, HeartPulse } from '@lucide/svelte';
+  import Empty from '../../lib/ui/Empty.svelte';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import { herkunft } from '../../lib/nav/herkunft.svelte.js';
   import { backOf } from '../../lib/nav/herkunft.js';
@@ -39,7 +40,7 @@
   import { zones } from '../../lib/strava/zones.svelte.js';
   import { offerDone } from '../../lib/ui/rename.svelte.js';
   import { askDelete, deleteWithUndo } from '../../lib/ui/ask.js';
-  import { SPORT_ICON, sportName, hms, km2, dm, rangeText, monthShort } from '../../lib/flow/garmin/words.js';
+  import { SPORT_ICON, sportName, hms, km2, dm, dayMonth, rangeText, monthShort } from '../../lib/flow/garmin/words.js';
   import { dauerSek } from '../../lib/dauer.js';
   import { localDay } from '../../lib/localday.js';
   import { AZM_WEEK_KEY, azmWeekOf } from '../../lib/health.js';
@@ -80,7 +81,9 @@
   const TOTAL = { km: 'Total distance', time: 'Total time', hm: 'Total climbing', kcal: 'Total calories' };
   const B = $derived(BX[bkey] ?? BODY.hr);
   const st = $derived(kind ? stats(table, today, kind, key, range, back) : null);
-  const hr = $derived(kind || bkey !== 'hr' ? null : hrStats(table, today, range, back));
+  // R7 (Noah «alle lösen» 02.01.2027): an app without any day of data shows one sentence and the way to the data, not an axis «0 to 1 bpm» and seven «--» rows
+  const noFit = $derived(!kind && $q !== undefined && $q.size === 0 && (bkey === 'hr' || BX[bkey]?.src === 'fitbit' || BX[bkey]?.src === 'health'));
+  const hr = $derived(kind || bkey !== 'hr' || noFit ? null : hrStats(table, today, range, back));
   const weights = $derived(new Map(weight.entries.map((e) => [e.day, e.kg])));
   const get = async (k) => (await db.settings.get(k))?.value ?? null;
   const checksQ = liveQuery(() => (db.flowChecks ? db.flowChecks.toArray() : []));
@@ -102,7 +105,7 @@
     ab: isOwnBody(bkey) ? ownBodyDays($ansQ ?? [], ownKeys) : new Map(),
   });
   const special = $derived(!!B?.view);
-  const bs = $derived(kind || bkey === 'hr' || special ? null : bodyStats(table, today, bkey, range, back, weights, ctx, B.parts?.[0] ?? null));
+  const bs = $derived(kind || bkey === 'hr' || special || noFit ? null : bodyStats(table, today, bkey, range, back, weights, ctx, B.parts?.[0] ?? null));
   const SRC_TEXT = {
     own: 'Your own entries, only on this device.',
     fitbit: 'From your Fitbit, observation only.',
@@ -208,7 +211,7 @@
   // a sum of time is written like every time of the app («12 h 05», dauer.js); one ride keeps its clock time (h:mm:ss, like its own page)
   const fmtV = (k, v) => (k === 'time' ? dauerSek(v) : k === 'km' ? km2(v) : num(Math.round(v)));
   const unit = (k) => (k === 'km' ? 'km' : k === 'hm' ? 'm' : k === 'kcal' ? 'kcal' : '');
-  const label = (k) => (monthly ? monthShort(k) : dm(k));
+  const label = (k) => (monthly ? monthShort(k) : dayMonth(k));
   const day = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString(locale(), { weekday: 'long', timeZone: 'UTC' });
   const date = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' });
   const setRange = (r) => ((range = r), (back = 0));
@@ -497,11 +500,12 @@
     </section>
     <ul class="days">
       {#each hr.days as d (d.key)}
-        <li class="card" data-hr-day={d.key}><span class="m"><b>{day(d.key)}</b><small>{date(d.key)}</small></span><span class="v num"><span>{d.rest ?? '--'}{d.rest != null ? ' bpm' : ''}</span><span>{d.high ?? '--'}{d.high != null ? ' bpm' : ''}</span></span></li>
+        <li class="card" data-hr-day={d.key}><span class="m"><b>{day(d.key)}</b><small>{date(d.key)}{#if d.open}<span data-hr-open> · {t('day not over')}</span>{/if}</small></span><span class="v num"><span>{d.rest ?? '--'}{d.rest != null ? ' bpm' : ''}</span><span>{d.high ?? '--'}{d.high != null ? ' bpm' : ''}</span></span></li>
       {/each}
     </ul>
     <p class="q">{t('At rest from Fitbit; highest from Fitbit, else from your activities. Garmin’s view of one day is missing: Fitbit gives the app only day values.')}</p>
   {/if}
+  {#if noFit}<Empty icon={HeartPulse} title={t('No values from your watch yet')} text={t('Pulse, HRV and sleep come with Fitbit. As soon as the first day arrives, the chart and the list stand here.')} action={{ label: t('Connect your data'), href: '#/auswerten/quellen' }} />{/if}
   {#if !kind && SIGNAL_KEY[bkey]}<p class="q" data-signal-link><a href="#/auswerten/analyse/{SIGNAL_KEY[bkey]}">{t('Your range and what stands out ›|signals')}</a></p>{/if}
   {#if !kind && !ownKeys.length}<p class="q" data-own-body-hint>{t('A value of your own (back pain, mood, blood sugar …)? Add an own question with a number in Me › Your questions: it shows here under «Own».')} <a href="#/me/abfragen">{t('Me › Your questions')} ›</a></p>{/if}
 </div>
