@@ -25,7 +25,7 @@ test('Neue Tour: Deine Vorlagen unter der Sportart, Standard zuerst, Passt zu di
   await importAndSettle(page, FIX);
   await page.goto('./#/trips');
   await openShort(page);
-  await page.locator('section[data-planned] [data-plan-new]').click();
+  await page.locator('[data-plan-new]').click();
   const dlg = page.getByRole('dialog', { name: T('Conditions|newtrip') });
   await expect(dlg).toBeVisible();
 

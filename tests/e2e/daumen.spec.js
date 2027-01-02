@@ -63,7 +63,7 @@ test('FE1 Daumen-Zone: the main button at the bottom on a phone, Save stays in s
   await expectThumb(page, info, add);
   await shot(page, info, 'fe1-material');
 
-  // «Design-Potenzial» (Noah «1-5a» 05.12.2026, Bereich 4): Touren has no fixed bar «Neue Tour» any more; the link sits in the head of «Geplant»
+  // «Design-Potenzial» (Noah «1-5a» 05.12.2026, Bereich 4): Touren has no fixed bar «Neue Tour» any more; since 02.01.2027 the button is one of the two big ways on top
   await page.goto('./#/trips');
   await openShort(page);
   const planNew = page.locator('[data-plan-new]');

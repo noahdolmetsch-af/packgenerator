@@ -52,10 +52,14 @@ test('Touren: title with the count line, Weitermachen band, tiles, Wetter-Fenste
   // «Touren-Seite klarer» (Noah 25.11.2026 «3a»): the card on top («Continue with …») leads into Packen, «Geplant» has no second «Open packing»
   await expect(page.locator('section[data-planned] a[data-in-pack-mode]')).toHaveCount(0);
   await expect(page.locator('[data-pack-card] [data-pack-continue]').first()).toBeVisible();
-  // «Geplant» as cards with «Neue Tour»; Bestwerte now in «In Zahlen», the weather in the tile «Gute Tage für eine Tour»
+  // «Geplant» as cards; Bestwerte now in «In Zahlen», the weather in the tile «Gute Tage für eine Tour»
   const planning = page.locator('section[data-planned]').filter({ has: page.locator('#trips-plan') });
   await expect(planning.locator('article.pc').first()).toBeVisible();
-  await expect(planning.getByRole('button', { name: new RegExp(esc(T('New trip'))) }).first()).toBeVisible();
+  // Noah «1-5a» 02.01.2027: «Neue Tour» and «Vorschläge» are the two big ways on top of the page; the head of «Geplant» has no second «Neue Tour»
+  const ways = page.locator('[data-zwei-wege]');
+  await expect(ways.getByRole('button', { name: T('New trip'), exact: true })).toBeVisible();
+  await expect(ways.getByRole('link', { name: T('Suggestions|tab'), exact: true })).toHaveAttribute('href', '#/trips/vorschlaege');
+  await expect(planning.getByRole('button', { name: new RegExp(esc(T('New trip'))) })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: T('Good days for a trip') })).toBeVisible();
   // Paket M (#1002, Noah «5a»): «In Zahlen» starts folded; «Alle aufklappen» shows the blocks
   await page.locator('[data-fold-all]').filter({ hasText: T('Open all') }).click();
@@ -79,7 +83,7 @@ test('Rahmenbedingungen: sport as chips, «Vorlage wählen» with the starts as 
   await start(page, context);
   await page.goto('./#/trips');
   await openShort(page);
-  await page.locator('section[data-planned] [data-plan-new]').click(); // SN4g: «Neue Tour» in the head of «Geplant»
+  await page.locator('[data-plan-new]').click(); // Noah «1-5a» 02.01.2027: «Neue Tour» is one of the two big ways on top of Touren
   const dlg = page.getByRole('dialog', { name: T('Conditions|newtrip') });
   await expect(dlg).toBeVisible();
   await expect(dlg.getByText(T('Name, date, bike and packing list. Everything can be changed later.'))).toHaveCount(0);
