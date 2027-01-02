@@ -6,6 +6,7 @@ import { learned, finishedOwn } from '../src/lib/firststart/gelernt.js';
 
 const TODAY = '2027-01-10';
 const base = { today: TODAY, firstAt: '2027-01-01T08:00:00.000Z', hasData: true };
+const saved = { ...base, lastBackup: '2027-01-05T00:00:00Z' }; // a backup exists: the backup card stays away, the others are looked at
 
 describe('calendar days', () => {
   it('counts by the calendar', () => {
@@ -39,22 +40,22 @@ describe('the backup card', () => {
 describe('the reminder card', () => {
   const trip = { id: 't1', startDate: '2027-01-20', status: 'planned' };
   it('needs an own planned tour in the future and the message off', () => {
-    expect(nextCard({ ...base, firstAt: null, pushOn: false, trips: [trip] })).toBe('reminder');
-    expect(nextCard({ ...base, firstAt: null, pushOn: true, trips: [trip] })).toBeNull();
-    expect(nextCard({ ...base, firstAt: null, pushOn: false, trips: [] })).toBeNull();
-    expect(nextCard({ ...base, firstAt: null, pushOn: false, trips: [{ ...trip, startDate: '2027-01-09' }] })).toBeNull();
-    expect(nextCard({ ...base, firstAt: null, pushOn: false, trips: [{ ...trip, status: 'cancelled' }] })).toBeNull();
+    expect(nextCard({ ...saved, pushOn: false, trips: [trip] })).toBe('reminder');
+    expect(nextCard({ ...saved, pushOn: true, trips: [trip] })).toBeNull();
+    expect(nextCard({ ...saved, pushOn: false, trips: [] })).toBeNull();
+    expect(nextCard({ ...saved, pushOn: false, trips: [{ ...trip, startDate: '2027-01-09' }] })).toBeNull();
+    expect(nextCard({ ...saved, pushOn: false, trips: [{ ...trip, status: 'cancelled' }] })).toBeNull();
   });
   it('an example tour never counts', () => {
-    expect(nextCard({ ...base, firstAt: null, pushOn: false, trips: [{ ...trip, id: 'ex-trip' }] })).toBeNull();
+    expect(nextCard({ ...saved, pushOn: false, trips: [{ ...trip, id: 'ex-trip' }] })).toBeNull();
   });
 });
 
 describe('the Strava card', () => {
   it('needs a ride of your own and no Strava', () => {
-    expect(nextCard({ ...base, firstAt: null, stravaOn: false, rides: 1 })).toBe('strava');
-    expect(nextCard({ ...base, firstAt: null, stravaOn: false, rides: 0 })).toBeNull();
-    expect(nextCard({ ...base, firstAt: null, stravaOn: true, rides: 3 })).toBeNull();
+    expect(nextCard({ ...saved, stravaOn: false, rides: 1 })).toBe('strava');
+    expect(nextCard({ ...saved, stravaOn: false, rides: 0 })).toBeNull();
+    expect(nextCard({ ...saved, stravaOn: true, rides: 3 })).toBeNull();
   });
 });
 
@@ -73,6 +74,14 @@ describe('the red backup line stays quiet for a newcomer', () => {
     expect(newcomerQuiet('2027-01-01T08:00:00Z', null, '2027-01-15')).toBe(false);
     expect(newcomerQuiet('2027-01-01T08:00:00Z', '2027-01-05T00:00:00Z', '2027-01-06')).toBe(false);
     expect(newcomerQuiet(null, null, '2027-01-06')).toBe(false); // an older app: as before
+  });
+});
+
+describe('without a known first start no calm card stands (repair 01.01.2027)', () => {
+  it('an app from before, a backup or a test with data gets none: the cards would push «Heute abhaken» down', () => {
+    const all = { today: TODAY, firstAt: null, hasData: true, pushOn: false, stravaOn: false, rides: 3, trips: [{ id: 'a', startDate: '2027-01-20', status: 'planned' }], lastBackup: null };
+    expect(nextCard(all)).toBeNull();
+    expect(nextCard({ ...all, firstAt: '2027-01-08T08:00:00Z' })).toBe('reminder'); // the same data with a known first start asks
   });
 });
 
@@ -102,5 +111,6 @@ describe('«Das fällt der App bei dir auf» (Paket 3)', () => {
   });
   it('comes after the other cards', () => {
     expect(nextCard({ ...base, firstAt: '2026-12-20T08:00:00Z', doneTrips: 3 })).toBe('backup');
+    expect(nextCard({ ...base, firstAt: null, lastBackup: 'x', doneTrips: 12 })).toBeNull(); // without a known first start the learned card stays away too
   });
 });
