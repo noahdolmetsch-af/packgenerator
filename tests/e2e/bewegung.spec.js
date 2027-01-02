@@ -54,12 +54,23 @@ test('Stelle 1: a full bag moves on, its row lights up, the next bag comes up, a
   await expect(it).toHaveAttribute('aria-pressed', 'true');
 });
 
+// Impeccable Packen (Noah 02.01.2027 «a»): below half the main button packs the next bag and there is no second finish link;
+// pack whole bags until it turns into «Packen abschliessen» (it still asks while checks or parts are missing)
+async function packUntilFinish(page, T) {
+  const next = page.locator('[data-pack-next]');
+  for (let i = 0; i < 20 && (await next.count()); i += 1) {
+    const before = await next.getAttribute('aria-label');
+    await page.locator('.pbag.cur').getByRole('button', { name: T('Whole bag packed') }).click();
+    await expect.poll(async () => (await next.count()) === 0 || (await next.getAttribute('aria-label')) !== before).toBe(true);
+  }
+}
+
 test('Stelle 2: a window slides up on a phone and grows in on a computer', async ({ page, context }, info) => {
   await packDay(page, context, info);
-  // Impeccable round 2 «Packen 2»: while little is packed the main button packs the next bag; «Packen abschliessen»
-  // sits quietly at the end of the bags and asks in its window
-  const quiet = page.locator('[data-finish-quiet]');
-  await ((await quiet.count()) ? quiet : page.locator('.trip-band .mainbar .go')).click();
+  // Impeccable round 2 «Packen 2»: while little is packed the main button packs the next bag; from half on it is «Packen abschliessen»
+  // and asks in its window (Noah 02.01.2027 «a»: the second quiet finish link is gone)
+  await packUntilFinish(page, T);
+  await page.locator('.trip-band .mainbar .go').click();
   const ask = page.locator('dialog.ask');
   await expect(ask).toBeVisible();
   expect(await css(ask, 'animationName')).toBe(info.project.use.isMobile ? 'mv-up' : 'mv-pop');

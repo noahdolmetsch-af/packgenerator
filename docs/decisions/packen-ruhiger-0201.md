@@ -10,3 +10,4 @@ Noah beantwortete die fünf Fragen des Berichts alle mit «a» und wollte die Re
 - **4a Sprungfenster:** «Alle n ›» und «Abschnitte» sind ein Fenster.
 - **5a Meist vergessen:** zugeklappte Zeile am Packtag.
 - **Ohne Frage (Regel 3):** ein Stern neben dem Titel, Hauptknopf nach Taschen, gleiche Zählung im Fenster «Trotzdem los?», Velo-Bild, 320-px-Ränder, Rundung der Powerbank-Spalte, echter Knopf für «Alle Anstiege zeigen».
+- 02.01.2027: Noah «a» zur Frage nach den zwei fast gleichen Links am Packtag: ein Link «Alles ist gepackt»

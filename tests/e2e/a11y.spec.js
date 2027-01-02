@@ -187,9 +187,21 @@ test('dialogs: focus in, Tab stays inside, Escape closes, focus back', async ({ 
   // v0.29.0: Pack is a page now; its dialog is "{n} things are not ticked yet. Go anyway?" on the one orange button.
   await view(page, '#/pack?day');
   // Impeccable Packen 2 (changed on purpose): while less than half is packed, the orange button packs the next bag;
-  // «Packen abschliessen» is the quiet link at the end of the bags, and it asks the same question
-  await dialogKeys(page, page.locator('[data-finish-quiet]'), page.locator('dialog.ask'));
+  // «Packen abschliessen» is the main button from half on (Noah 02.01.2027 «a»: no second finish link), and it asks the same question
+  await packUntilFinish(page, T);
+  await dialogKeys(page, page.locator('.trip-band .mainbar .go'), page.locator('dialog.ask'));
 });
+
+// Impeccable Packen (Noah 02.01.2027 «a»): below half the main button packs the next bag and there is no second finish link;
+// pack whole bags until it turns into «Packen abschliessen» (it still asks while checks or parts are missing)
+async function packUntilFinish(page, T) {
+  const next = page.locator('[data-pack-next]');
+  for (let i = 0; i < 20 && (await next.count()); i += 1) {
+    const before = await next.getAttribute('aria-label');
+    await page.locator('.pbag.cur').getByRole('button', { name: T('Whole bag packed') }).click();
+    await expect.poll(async () => (await next.count()) === 0 || (await next.getAttribute('aria-label')) !== before).toBe(true);
+  }
+}
 
 test('every control on Today, Pack and Gear has a name', async ({ page, context }, info) => {
   await start(page, context, info);

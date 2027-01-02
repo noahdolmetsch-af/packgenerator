@@ -307,7 +307,8 @@
   });
   // Impeccable 18.10.2026 (Packen 2, Noah «alle Vorschläge angenommen»): while less than half is packed the
   // main button packs: «Satteltasche packen (0 von 12)» opens the next open bag; from half on it is
-  // «Packen abschliessen» again, which stays reachable as a quiet link at the end of the bags.
+  // «Packen abschliessen» again. Noah 02.01.2027 «a»: below half there is ONE quiet link at the end of the bags, «Alles ist gepackt» (it ticks all);
+  // the two near-equal links «Alles ist gepackt» and «Fertig gepackt» are one now.
   // Impeccable Packen (Noah 02.01.2027 «alles a»): decided by bags, not by pieces: one big bag (54 of 86) must not flip the button
   const packFirst = $derived(main.kind === 'finish' && !fixed && total > 0 && steps.filter(full).length * 2 < steps.length);
   const nextBag = $derived(steps.find((x) => x.key === cur && !full(x)) ?? steps.find((x) => !full(x)) ?? null);
@@ -679,7 +680,7 @@
           </div>
         </section>
       {/if}
-      {#if !fixed && (packed < total || !readyAll)}<p class="all"><button type="button" class="tp-link" onclick={everything}>{t('Everything is packed')}</button>{#if packFirst}<button type="button" class="tp-link" onclick={next} data-finish-quiet>{t(main.label)}</button>{/if}</p>{/if}
+      {#if !fixed && (packed < total || !readyAll)}<p class="all"><button type="button" class="tp-link" onclick={everything}>{t('Everything is packed')}</button></p>{/if}
     </div>
 
     <div class="pside">{@render sideCards()}</div>

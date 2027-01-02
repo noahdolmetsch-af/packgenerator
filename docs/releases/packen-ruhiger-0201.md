@@ -11,6 +11,7 @@ PR · 02.01.2027 · Auftrag: Noah «alles lösen mit deinen vorschlägen a» (Th
 - **Reparaturen:** Am 320-px-Handy passen «Auswertung» und die Tabelle der Powerbank; die Spalte «Aus der Powerbank» ergibt zusammen die Zahl im Satz; am Velo-Bild ist die offene Tasche gerahmt und ihre Zahl lesbar, die Gewichte überdecken sich nicht; der graue Knopf «Alle Anstiege zeigen» ist ein echter Knopf.
 
 ## Was fällt weg oder rutscht tiefer
+- Der zweite leise Link «Fertig gepackt» am Ende der Taschen fällt weg; «Alles ist gepackt» bleibt.
 - Karte, Profil, Anstiege, Brunnen und die Links unter der Karte liegen hinter dem Tipp auf die Zeile «Strecke» (das Gerät merkt sich den Zustand).
 - Die Zahl «kg mit Essen und Wasser» in der Kernzeile fällt weg (das Gewicht steht im Kopf und in der Karte «Gewicht»).
 - Das ⋯-Menü: Neue Tour, Als Testtour markieren, Bedingungen, Taschen, Velos vergleichen, Taschen benennen, Aufbau-Foto, Vorlagen, Vorschau, Bereit-Check, Per Foto abhaken, Abhaken zurücknehmen und «Ich fahre nicht» rutschen ins Fenster «Mehr …».
@@ -19,7 +20,7 @@ PR · 02.01.2027 · Auftrag: Noah «alles lösen mit deinen vorschlägen a» (Th
 
 ## Selbst entschieden
 - Die Tourauswahl bleibt als erste Zeile im ⋯-Menü (statt nur im Fenster «weitere Touren offen»), weil dieses Fenster nur offene Touren kennt und man sonst keinen Weg zu beendeten Touren von der Packliste aus hätte.
-- Die zwei fast gleichen Links «Alles ist gepackt» und «Fertig gepackt» bleiben; ein Test hält den Text des zweiten fest. Die Frage, ob einer wegfallen soll, geht an Noah.
+- Noah «a» 02.01.2027: Die zwei fast gleichen Links «Alles ist gepackt» und «Fertig gepackt» am Ende der Taschen sind ein Link, «Alles ist gepackt» (er hakt alles ab; danach ist der Hauptknopf «Fertig gepackt»). Wer unter der Hälfte abschliessen will, packt Taschen oder hakt alles ab.
 - Selbsterklärend? Ja: die Strecke sagt in einer Zeile, was dahinter liegt; nichts Neues steht über dem Inhalt; nichts ist schlechter geworden, weil alles noch einen Tipp entfernt liegt.
 - Fertig-Regel: Seite (keine neue), Absprung (das ⋯-Menü und die Chips bleiben), Gut zu wissen unverändert, Leerzustand unverändert, nächster Schritt unverändert, App-Stand angepasst.
 
