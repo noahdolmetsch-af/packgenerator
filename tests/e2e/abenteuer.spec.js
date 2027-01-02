@@ -126,9 +126,11 @@ test('Adventures: tab with three chips, keep an adventure, the week, Go, trigger
   await ready(page);
 
   // 1. Heute: one calm line, the dream with the fog trigger fits tomorrow (fog is in the data for tomorrow)
-  const line = page.locator('[data-traum-passt]');
+  // (Noah «1-5a» 02.01.2027: while no tour is planned, the card «Vorschlag des Tages» says it; the loose line stands only where a tour is planned)
+  const line = page.locator('[data-vorschlag]');
   await expect(line).toBeVisible({ timeout: 30000 });
   await expect(line).toContainText(T('Your dream «{name}» fits tomorrow', { name: `${P}Zürich Über dem Nebel` }));
+  await expect(page.locator('[data-traum-passt]')).toHaveCount(0);
   await noSideways(page);
   await line.scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollBy(0, 160));

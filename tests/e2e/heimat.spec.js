@@ -30,7 +30,13 @@ test('every function is visible on its home page', async ({ page, context }, inf
   const byPage = {};
   // «f.lastactivity» is looked for on Today with one finished activity (its card shows only with one), «f.fensterwoche» on Today with a home place (its line
   // needs one), the others on Today as it is
-  for (const id of Object.keys(HOME)) if (!GAPS[id]) (byPage[id === 'f.lastactivity' ? '#/?letzte' : id === 'f.fensterwoche' ? '#/?fenster' : HOME[id]] ??= []).push({ id, name: nameOf(id) });
+  for (const id of Object.keys(HOME)) if (!GAPS[id]) (byPage[id === 'f.lastactivity' ? '#/?letzte' : id === 'f.fensterwoche' ? '#/?fenster' : id === 'f.vorschlagtag' ? '#/?vorschlag' : HOME[id]] ??= []).push({ id, name: nameOf(id) });
+  // «#/?vorschlag» changes the test data (no planned tour), so it is looked at last
+  const last = byPage['#/?vorschlag'];
+  if (last) {
+    delete byPage['#/?vorschlag'];
+    byPage['#/?vorschlag'] = last;
+  }
   const missing = Object.keys(HOME).filter((id) => !GAPS[id] && !TITLE[id]).map((id) => `${id}: title not found in features.js or tips.js`);
   // «:trip»: the trip whose debrief is still open («Rückblick weiterschreiben» under Touren › Rückblick)
   let trip = null;
@@ -105,6 +111,26 @@ test('every function is visible on its home page', async ({ page, context }, inf
       // the weather of the window: dry and mild (the other answer of the test weather lacks the layers the forecast core reads)
       await page.route(/api\.open-meteo\.com\/v1\/forecast\?.*cape/, (r) => r.fulfill({ json: core(day(-1)) }));
       await page.reload(); // Today reads the place when it starts
+    }
+    // «#/?vorschlag»: the card «Suggestion of the day» stands only while no tour is planned and an idea fits: the robot takes the tours (and the activity of the page before) away, gives a home place and
+    // a dream with a date in three days (calendar-day arithmetic), and puts «Starte hier» away
+    if (href === '#/?vorschlag') {
+      await page.evaluate(() => new Promise((ok, no) => {
+        const r = indexedDB.open('pack-generator');
+        r.onsuccess = () => {
+          const tx = r.result.transaction(['settings', 'trips', 'activities'], 'readwrite');
+          const d = new Date(`${new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })}T12:00:00Z`);
+          d.setUTCDate(d.getUTCDate() + 3);
+          tx.objectStore('trips').clear();
+          tx.objectStore('activities').clear(); // the card «Last activity» of the page before would push the card down
+          tx.objectStore('settings').put({ key: 'homePlace', value: { name: 'test_data_gtp_ Heimat', lat: 47.37, lon: 8.54 } });
+          tx.objectStore('settings').put({ key: 'dreams', value: { dreams: [{ id: 'test_data_gtp_vt', title: 'test_data_gtp_ Traum', kind: 'race', days: 1, note: '', url: '', at: new Date().toISOString(), raceDate: d.toISOString().slice(0, 10) }] } });
+          tx.oncomplete = () => (r.result.close(), ok());
+          tx.onerror = no;
+        };
+      }));
+      await page.evaluate(() => localStorage.removeItem('home.firstSteps'));
+      await page.reload(); // Today reads the tours and the place when it starts
     }
     await page.goto(`./${href.replace(':trip', encodeURIComponent(trip)).replace(':race', encodeURIComponent(race)).replace(':note', note).replace(':entry', entry)}`);
     await page.locator('main').waitFor();

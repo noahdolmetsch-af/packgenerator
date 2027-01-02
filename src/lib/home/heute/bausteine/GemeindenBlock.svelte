@@ -3,14 +3,17 @@
   export const slot = 'unter-gruss';
   export const order = 70;
   export const show = (h) => h.loaded;
+  // Noah «1-5a» 02.01.2027: the municipalities line is an idea of the card «Vorschlag des Tages» while no tour is planned (it stands as before where one is)
 </script>
 
 <script>
   import GemeindenZeile from '../../../neuland/GemeindenZeile.svelte';
   import SeenZeile from '../../../neuland/SeenZeile.svelte';
   import SammelZeile from '../../../neuland/SammelZeile.svelte';
+  import { heute } from '../kontext.js';
+  const h = heute();
 </script>
 
-<GemeindenZeile />
+{#if h.bildTrip || h.meineCard}<GemeindenZeile />{/if}
 <SeenZeile />
 <SammelZeile />
