@@ -30,7 +30,8 @@
   import { localDay } from '../../localday.js';
   import { t, tn, num } from '../../i18n.svelte.js';
   import { stravaName } from '../../stravanames.js';
-  import { HEALTH_FEEL_KEY, healthAllToAsk, withAnswer, withJoy } from '../../flow/healthfeel.js';
+  import { HEALTH_FEEL_KEY, healthAllToAsk, withAnswer, withJoy, segsOf, noTempoOf } from '../../flow/healthfeel.js';
+  import { isTreadmill, setTempo, declineTempo } from '../../flow/tempo.js';
   import { JOY_FACES, joyPatch } from '../../flow/freude-sport.js';
   import { stravaFacts, healthFacts } from '../../flow/actfacts.js';
   import { actName } from '../../flow/ui.svelte.js';
@@ -75,6 +76,24 @@
   const named = (it) => watchTitle(it.a, $myActsQ ?? [], actName, t('Workout|feel'));
   const title = (it) => (it.watch ? named(it).title : stravaName(it.a.name) || t('Activity'));
   const when = (it) => (it.watch ? dayWhen(it.a.date, it.a.start) : dayWhen(it.a.day, it.a.time));
+
+  /**
+   * «Mit welchem Tempo?» (Noah «beides» 02.01.2027, Thread «Laufband-Tempo erfassen»): a treadmill workout of the watch asks once for the speed of the display, in the same
+   * row as «How was it?» (before and after the word), so one visit answers both. The same question stands on the page of the workout; «No, thanks» asks no more.
+   */
+  let tempoV = $state({});
+  const askTempo = (it) => it.watch && isTreadmill(it.a) && !segsOf($sq?.value ?? null, it.a.date, it.a) && !noTempoOf($sq?.value ?? null, it.a.date, it.a);
+  async function tempoSave(it) {
+    const v = Number(String(tempoV[it.id] ?? '').replace(',', '.'));
+    if (!(v >= 1 && v <= 40)) return;
+    const undo = await setTempo(db, it.a.date, it.a, [{ v }]);
+    tempoV = { ...tempoV, [it.id]: '' };
+    if (undo) offerDone(t('Speed kept. The distance is now speed times time.'), undo);
+  }
+  async function tempoNo(it) {
+    const undo = await declineTempo(db, it.a.date, it.a);
+    offerDone(t('Understood, I will not ask again.'), undo);
+  }
 
   /** Writes the answer and offers Undo (8 s): `word` is light/good/hard, or 'later'. */
   async function answer(it, word) {
@@ -136,6 +155,16 @@
   }
 </script>
 
+{#snippet tempoQ(it)}
+  <form class="tq" onsubmit={(e) => (e.preventDefault(), tempoSave(it))} data-feel-tempo>
+    <span class="jq">{t('At what speed did you run on the treadmill?')}</span>
+    <input class="inp tv" type="text" inputmode="decimal" autocomplete="off" aria-label={t('Speed (km/h)')} placeholder="10.9" bind:value={tempoV[it.id]} data-feel-tempo-v />
+    <span class="fs">km/h</span>
+    <button type="submit" class="btn sm hi" data-feel-tempo-yes>{t('Save')}</button>
+    <button type="button" class="btn btn-link sm" onclick={() => tempoNo(it)} data-feel-tempo-no>{t('No, thanks')}</button>
+  </form>
+{/snippet}
+
 {#if rows.length || joyRows.length}
   <section class="card fa" aria-labelledby="feel-h" data-section="feel-ask">
     <span class="fi" aria-hidden="true"><Gauge size={20} /></span>
@@ -153,6 +182,7 @@
               {/each}
               <button type="button" class="btn btn-link sm" onclick={() => joy(it, 'skip')} data-joy-skip>{t('Skip|fun')}</button>
             </div>
+            {#if askTempo(it)}{@render tempoQ(it)}{/if}
           </li>
         {/each}
         {#each rows as it (it.id)}
@@ -165,6 +195,7 @@
               {/each}
               <button type="button" class="btn btn-link sm" onclick={() => answer(it, 'later')} data-feel-skip>{t('Later|feel')}</button>
             </div>
+            {#if askTempo(it)}{@render tempoQ(it)}{/if}
           </li>
         {/each}
       </ul>
@@ -197,6 +228,8 @@
   .fw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .jq { flex-basis: 100%; color: var(--ink); font: 600 var(--fs-small) var(--font-body); }
   .jb { padding: 0 14px; }
+  .tq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; }
+  .tv { width: 5.5rem; }
   .fb { min-height: var(--tap); padding: 0 18px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: 600 var(--fs-small) var(--font-body); cursor: pointer; }
   /* the global .btn.sm::after (touch.css) is a 44 px tall tap area: in a line of text it would lie over the name link above and take its taps */
   .fmore2.btn.sm::after { top: 0; bottom: 0; left: -6px; right: -6px; height: auto; min-width: 0; transform: none; }

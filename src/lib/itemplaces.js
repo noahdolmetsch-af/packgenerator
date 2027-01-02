@@ -10,6 +10,8 @@
  * fails the pull request: give it the menu and add it here, or (rarely, say why) add it to the basis file by hand.
  */
 export const ITEM_PLACES = [
+  // Own speed templates in the window «Tempo» (Noah «beides» 02.01.2027): every chip has the menu (change the name, replace by the sections now, delete with Undo)
+  { name: 'Own speed templates (window Speed on the treadmill)', file: 'src/lib/flow/TempoVorlagen.svelte', marker: 'ItemMenu', verbs: ['rename', 'replace', 'remove'] },
   // Rennsetups (Noah «1a» 01.01.2027): every setup card and every part of it has the menu (change, copy, move to another bag, delete with Undo; a setup with parts asks first)
   { name: 'Race setups and their parts', file: 'src/pages/Rennsetups.svelte', marker: 'ItemMenu', verbs: ['rename', 'copy', 'move', 'remove'] },
   // Bestes Material (Noah «2a» 01.01.2027): every card of a best piece has the menu (change, copy, move to another area, delete with Undo; the piece in Material stays)
