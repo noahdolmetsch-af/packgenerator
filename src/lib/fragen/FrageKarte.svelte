@@ -14,10 +14,17 @@
   import ErkenntnisBeleg from '../erkenntnisse/ErkenntnisBeleg.svelte';
   import { questionBeleg } from '../erkenntnisse/beleg.js';
 
-  let { q, a, stand = '', slim = false, row = false } = $props();
+  let { q, a, stand = '', slim = false, row = false, calm = false, noGroup = false } = $props();
   const m = $derived(more(q.key, a));
   // «Erkenntniskarten» (P1 Soll-Ist, Noah «3b» 16.12.2026): how sure and how many days stand behind the answer, the same line as on Wochenblick, Verlauf and Gut tut
   const beleg = $derived(questionBeleg(q.key, a));
+  // `calm` (Noah «Ja» 01.01.2027, Impeccable-Test Auswerten): the page «Fragen» says «Beobachtung, keine Ursache.» once under its title,
+  // so a card leaves the same opening words out and keeps only what is its own (the number of days).
+  const lim = $derived.by(() => {
+    const full = limit(q.key, a);
+    const lead = `${t('Observation, not a cause.')} `;
+    return calm && full.startsWith(lead) ? full.slice(lead.length) : full;
+  });
 </script>
 
 {#if slim}
@@ -55,11 +62,11 @@
   </div>
 {:else}
   <div class="card q" data-frage={q.key} data-state={a.state}>
-    <p class="g">{GROUP[q.group]()}</p>
+    {#if !noGroup}<p class="g">{GROUP[q.group]()}</p>{/if}
     <h2 class="ask-t">{ASK[q.key]()}</h2>
     <p class="ans" data-frage-antwort>{sentence(q.key, a)}</p>
     <ErkenntnisBeleg b={beleg} />
-    <p class="lim">{limit(q.key, a)}</p>
+    <p class="lim">{lim}</p>
     {#if stand}<p class="stand" data-frage-stand>{stand}</p>{/if}
     <details class="why">
       <KlappZeile>{t('Why? How it was counted')}</KlappZeile>

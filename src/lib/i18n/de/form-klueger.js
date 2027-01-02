@@ -5,7 +5,7 @@ export default {
   'Ride easy today, nothing hard.': 'Heute locker fahren, nichts Strenges.',
   'A normal training suits today.': 'Heute passt ein normales Training.',
   'A good day for a hard or long ride.': 'Ein guter Tag für eine harte oder lange Fahrt.',
-  'Your form is good, but these values weigh more today.': 'Deine Form ist gut, aber diese Werte wiegen heute mehr.',
+  'Your form is good, but these values weigh more today.': 'Deine Form ist gut, aber das wiegt heute schwerer.',
   'The answer at the top starts from that number. When two or more of sleep, HRV, resting pulse and the morning check are clearly low, it moves towards rest even if your form is good, and says which values count.':
     'Die Antwort oben geht von dieser Zahl aus. Sind zwei oder mehr von Schlaf, HFV, Ruhepuls und «Wi gaht\'s?» deutlich tief, rückt sie Richtung Ruhe, auch wenn deine Form gut ist, und nennt die Werte, die zählen.',
   // Was auffällt

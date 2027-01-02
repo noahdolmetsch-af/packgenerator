@@ -44,7 +44,7 @@ export default {
   // Form und Erholung
   Readiness: 'Bereitschaft',
   'Comes with your first activities from Strava or with Fitbit: then the app shows each morning what today suits.':
-    'Kommt mit deinen ersten Aktivitäten von Strava oder mit Fitbit: Dann zeigt die App jeden Morgen, was heute passt.',
+    'Sobald du Strava oder Fitbit verbindest, zeigt die App jeden Morgen, was heute passt.',
   'Resting pulse up and HRV down two days in a row: an easy day may help.': 'Ruhepuls höher und HFV tiefer, zwei Tage nacheinander: Ein lockerer Tag tut vielleicht gut.',
   'Your fitness rose by {n} in 7 days. More than {m} a week often leads to overload.': 'Deine Fitness stieg in 7 Tagen um {n}. Mehr als {m} pro Woche führt oft zu Überlastung.',
   'Resting pulse {n} above your normal.': 'Ruhepuls {n} über deinem Normal.',
@@ -69,7 +69,7 @@ export default {
   'Today suits a rest day or an easy walk.': 'Heute passt ein Ruhetag oder ein lockerer Spaziergang.',
   'Easy|form': 'Locker',
   'Today suits an easy ride, nothing hard.': 'Heute passt eine lockere Fahrt, nichts Strenges.',
-  'Normal|form': 'Normal',
+  'Normal|form': 'Passt', // nicht «Normal»: so heisst schon «Dein Normal» (Impeccable Auswerten 01.01.2027, F5)
   'Today suits a normal training.': 'Heute passt ein normales Training.',
   'Ready|form': 'Bereit',
   'Today suits a hard or long ride.': 'Heute passt eine harte oder lange Fahrt.',

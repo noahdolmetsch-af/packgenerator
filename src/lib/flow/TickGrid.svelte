@@ -25,6 +25,7 @@
    */
   import { Check, Hand, Ellipsis } from '@lucide/svelte';
   import ActIcon from './ActIcon.svelte';
+  import { uniqueSymbols } from './symbole.js';
   import { press } from './press.js';
   import { ui, tapAct, actName, closeToast } from './ui.svelte.js';
   import { tileSub } from './words.js';
@@ -36,6 +37,8 @@
   import { tickPop, tickFlash } from '../ui/rowout.js'; // «Bewegung» 4a: the tick of a tile that was just ticked pops once
   import { buzz } from '../bedienung.svelte.js'; // «Rückmeldung beim Tippen» (Noah 25.11.2026 «1a», «2a»): a short buzz and a soft ring when something gets ticked
   let { states = [], today, cols = 2, onmed = null, big = false, compact = false, dense = false, help = false, medHelp = false, jump = false, extra = null } = $props();
+  // every field its own symbol, as far as symbols are free (Noah «4a» 02.01.2027): two activities with the same one get another that fits their name
+  const symbols = $derived(uniqueSymbols(states, (s) => actName(s.act)));
   const extras = $derived([extra].flat().filter(Boolean));
   // «Eine Sache nur einmal» (Noah «2a» 01.01.2027): the meditation challenge that runs says «Day n of m» on the tile «Meditation»; its own card is not shown next to this grid
   const zq = zieleQuery();
@@ -75,7 +78,7 @@
         aria-description={t('Long press: place, amount, duration or the countdown')}
         use:press={{ tap: (ev) => tap(s, ev?.currentTarget), long: () => (ui.tick = s.act.id) }}
       >
-        <span class="ic" aria-hidden="true">{#if s.todayDone}<Check size={big ? 18 : 20} strokeWidth={2.5} />{:else}<ActIcon icon={s.act.icon} ring={s.act.ring} box={false} size={18} />{/if}</span>
+        <span class="ic" aria-hidden="true">{#if s.todayDone}<Check size={big ? 18 : 20} strokeWidth={2.5} />{:else}<ActIcon icon={symbols.get(s.act.id) ?? s.act.icon} ring={s.act.ring} box={false} size={18} />{/if}</span>
         <span class="tx"><b>{actName(s.act)}</b>{#if compact}<small class="sr">{tileSub(s)}</small>{:else}<small>{tileSub(s)}</small>{/if}{#if medMark && isMedAct(s.act)}<small class="mk" data-tile-challenge>{medMark}</small>{/if}</span>
       </button>
       <!-- KT (2a): the long press as a button, for everyone who does not know it -->

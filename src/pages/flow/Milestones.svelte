@@ -188,6 +188,14 @@
   </header>
 
   {#if data}
+    <!-- the next star stands first, its reward right under it (Noah «5a» 21.11.2026), the filter after them (Content first; Impeccable Auswerten 01.01.2027, Feinschliff) -->
+    {#if hero}<HeroNext {hero} label={label(hero.r)} title={titleOf} />{/if}
+
+    <!-- «Belohnung nach oben» (Noah 21.11.2026 «5a»): the reward sits right under the next star, not at the side -->
+    <Sec id="reward-h" title={t('Reward')}>
+      <RewardRow list={scoped.filter((r) => r.next)} reward={data.reward} wishlist={data.wishlist} onsave={saveReward} quick={hero?.r ?? null} />
+    </Sec>
+
     <div class="tools">
       <nav class="chips" aria-label={t('Filter by activity')}>
         <a class="chip" href="#/flow/milestones" aria-current={filter === 'all' ? 'page' : undefined}>{t('All')}</a>
@@ -202,13 +210,6 @@
         {/if}
       </nav>
     </div>
-
-    {#if hero}<HeroNext {hero} label={label(hero.r)} title={titleOf} />{/if}
-
-    <!-- «Belohnung nach oben» (Noah 21.11.2026 «5a»): the reward sits right under the next star, not at the side -->
-    <Sec id="reward-h" title={t('Reward')}>
-      <RewardRow list={scoped.filter((r) => r.next)} reward={data.reward} wishlist={data.wishlist} onsave={saveReward} quick={hero?.r ?? null} />
-    </Sec>
 
     <div class="lay" class:has-wide={filter === 'all'}>
       <div class="col">

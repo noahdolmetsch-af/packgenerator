@@ -22,6 +22,9 @@ export const MIN_DIFF = 15;
 /** A day before with less than this many minutes of moving counts as a rest day. */
 export const REST_MIN = 10;
 
+/** An HFV above this is taken for a measuring error (a watch that slipped): it is not ranked and not counted, but named (Impeccable Auswerten 01.01.2027, F8). */
+export const HFV_IMPLAUSIBLE = 150;
+
 const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
@@ -42,9 +45,25 @@ function daysOf(table, today) {
   for (let i = 1; i <= LOOK_DAYS; i++) {
     const day = addDays(today, -i);
     const hrv = fin(table.get(day)?.hrv);
-    if (hrv != null) out.push({ day, hrv });
+    if (hrv != null && hrv <= HFV_IMPLAUSIBLE) out.push({ day, hrv });
   }
   return out;
+}
+
+/** The days of the last 12 months with an HFV above HFV_IMPLAUSIBLE, the highest first: [{ day, hrv }] (at most n). */
+export function doubtfulDays(table, today, n = 3) {
+  const out = [];
+  for (let i = 1; i <= LOOK_DAYS; i++) {
+    const day = addDays(today, -i);
+    const hrv = fin(table.get(day)?.hrv);
+    if (hrv != null && hrv > HFV_IMPLAUSIBLE) out.push({ day, hrv });
+  }
+  return out.sort((a, b) => b.hrv - a.hrv).slice(0, n);
+}
+
+/** How many days of the last 12 months count as high from `limit`. */
+export function highCount(table, today, limit) {
+  return limit == null ? 0 : daysOf(table, today).filter((d) => d.hrv >= limit).length;
 }
 
 /** The minutes of moving on a day (Strava time), 0 for a day without activity. */

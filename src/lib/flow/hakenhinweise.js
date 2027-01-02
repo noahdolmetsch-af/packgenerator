@@ -124,4 +124,12 @@ export function cardHints(hints = [], max = 5) {
 }
 
 /** The one hint for Heute: a week without recovery, a gap or a series (together and rhythm are for the card only). */
+/**
+ * The hint of the line under «Heute abhaken» (one place: HakenHinweis.svelte says it, ActsTile.svelte keeps «Not for a while» from saying it again).
+ * A hint about the meditation is not told here (it stands in «Für heute»); on a calm day only a hint about recovery and rhythm may stand (Noah «2a» 02.01.2027).
+ */
+export function lineHintOf({ acts = [], log = [], tripDayList = [], today, calm = false } = {}) {
+  const med = new Set(acts.filter((a) => a.page === 'meditation' || a.id === 'meditation').map((a) => a.id));
+  return lineHint(hintsOf({ acts, log, tripDayList, today }).filter((x) => !med.has(x.actId) && !med.has(x.other) && !(calm && (x.kind === 'gap' || x.kind === 'streak'))));
+}
 export const lineHint = (hints = []) => hints.find((h) => h.kind === 'balance') ?? hints.find((h) => h.kind === 'gap') ?? hints.find((h) => h.kind === 'streak') ?? null;
