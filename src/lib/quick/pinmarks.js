@@ -106,3 +106,21 @@ export function titleRowPin(title, w, size = 44, lines = [], dotFree = () => tru
   // (Touren: «5 Touren gefahren in 12 Monaten», in a font wider than Inter) reached up into the title row: the old fallback asked for letters only.
   return cands.find((b) => !covers(b) && dotFree({ ...b, w: size, h: size })) ?? cands.find((b) => graze({ ...b, w: size, h: size })) ?? cands.find((b) => !covers(b)) ?? cands[1];
 }
+
+/**
+ * Stern im Titelzeile am Handy (Noah «1a» 01.01.2027, Impeccable-Test der Vorlagen-Seite): the star of a PAGE never sits in the line under the title.
+ * The two places ON the title row, and only those: right behind the words (a title as wide as its words, room left), else at the right end of the
+ * row. `dotFree(box)` says whether the dot covers nothing to tap and no letter. The first place where no letter box lies under the dot and the dot is free
+ * wins, else the first where a slightly smaller dot (`graze`) is free; none: null (the caller keeps its old order of places). title: { top, right, height }, w: the page width, lines: boxes of the text lines. Pure.
+ */
+export function rowPin(title, w, size = 44, lines = [], dotFree = () => true, graze = () => false) {
+  const clamp = (x) => Math.max(0, Math.min(x, w - size));
+  const inset = (size - (size * 30) / 44) / 2;
+  const y = title.top + (title.height - size) / 2;
+  const after = { x: title.right + 1 - inset, y };
+  const cands = [...(after.x + size <= w ? [after] : []), { x: clamp(title.right - size + 6), y }];
+  const covers = (b) =>
+    lines.some((l) => Math.min(l.right, b.x + size - inset) - Math.max(l.left, b.x + inset) > 2 && Math.min(l.bottom, b.y + size - inset) - Math.max(l.top, b.y + inset) > 2);
+  const box = (b) => ({ ...b, w: size, h: size });
+  return cands.find((b) => !covers(b) && dotFree(box(b))) ?? cands.find((b) => !covers(b) && graze(box(b))) ?? null; // `graze`: the tap area of a link under the title only touches the dot by a pixel or two (Touren)
+}

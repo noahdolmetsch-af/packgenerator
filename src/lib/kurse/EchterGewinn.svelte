@@ -6,6 +6,7 @@
    * did not write down are estimates, the card says so. Counted on the device from the entries; no advice.
    * depot: the portfolio; positionen: bewerteRechnung(...).positionen; gebuehren: the fee table (liesGebuehren); nameOf: title names.
    */
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import { onMount } from 'svelte';
   import { db } from '../db.js';
   import { t } from '../i18n.svelte.js';
@@ -62,7 +63,7 @@
       <p class="muted small">{t('Every sale order costs the fee again: selling in several parts is dearer than selling at once.')}</p>
     {/if}
     <details class="eg-stempel" data-stempel>
-      <summary>{t('Set the stamp duty')}</summary>
+      <KlappZeile>{t('Set the stamp duty')}</KlappZeile>
       <p class="muted small">{t('The stamp duty is 0.075 % for a fund that is domiciled in Switzerland and 0.15 % for one that is not. The fact sheet of the fund says which one it is.')}</p>
       <label class="eg-satz">{t('Standard rate in %')}
         <input class="inp num" inputmode="decimal" value={st.standard} onchange={(e) => onStandard(e.currentTarget.value)} data-stempel-standard />
@@ -112,6 +113,7 @@
   }
   .eg-karte h2 {
     margin: 0 0 var(--sp-2);
+    font-size: var(--fs-sub);
   }
   .eg-stempel {
     margin-top: var(--sp-3);

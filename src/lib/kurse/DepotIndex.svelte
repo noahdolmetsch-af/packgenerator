@@ -64,7 +64,6 @@
   const readout = (i) => ({ title: tagText(kurve.tage[i]), items: keys.map((k) => ({ label: namen[k], value: wertVon(k, i) == null ? '–' : zahl(wertVon(k, i), 0), color: k === 'depot' ? 'var(--accent)' : farbe[k] })) });
   const table = $derived(kurve ? { head: [t('Day|kurs'), ...keys.map((k) => namen[k])], rows: kurve.tage.map((d, i) => ({ key: d, cells: [tagText(d), ...keys.map((k) => (wertVon(k, i) == null ? '–' : zahl(wertVon(k, i), 0)))] })).reverse() } : null);
   const artText = (arten) => (arten.length > 1 ? t('Purchase and sale') : arten[0] === 'verkauf' ? t('Sale') : t('Buy'));
-  const tone = (v) => (!v ? '' : v > 0 ? 'up' : 'down');
 </script>
 
 {#if zeilen.length}
@@ -77,7 +76,7 @@
         <div data-di-zeile={z.key}>
           <dt>{t('In the {index}', { index: z.name })}</dt>
           <dd class="num">{chf(z.g.wert)}</dd>
-          <small class="di-diff {tone(meins - z.g.wert)}">{#if Math.abs(meins - z.g.wert) < 1}{t('About the same as your portfolio.')}{:else if meins > z.g.wert}{t('Your portfolio is {d} ahead.', { d: chf(meins - z.g.wert) })}{:else}{t('Your portfolio is {d} behind.', { d: chf(z.g.wert - meins) })}{/if}</small>
+          <small class="di-diff">{#if Math.abs(meins - z.g.wert) < 1}{t('About the same as your portfolio.')}{:else if meins > z.g.wert}{t('Your portfolio is {d} ahead.', { d: chf(meins - z.g.wert) })}{:else}{t('Your portfolio is {d} behind.', { d: chf(z.g.wert - meins) })}{/if}</small>
         </div>
       {/each}
     </dl>

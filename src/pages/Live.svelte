@@ -114,6 +114,7 @@
   import { nearestExit } from '../lib/live/exit.js';
   import { restStops, REST_RANGE_KM } from '../lib/live/rast.js';
   import { arrivalReport, atGoal } from '../lib/live/ankunft.js';
+  import { drainSample, withSample, DRAIN_KEY } from '../lib/pack/bilanz.js';
   import { durText } from '../lib/live/after.js';
   import LiveLichter from '../lib/live/LiveLichter.svelte';
   import { LIGHTS_KEY, cleanLights, fromOldLamp, starterLight, lightsPlan, modeOf, ratePerMin, chargeGain, modeHours } from '../lib/live/lichter.js';
@@ -922,6 +923,9 @@
         doneAt = Date.now();
         report = arrivalReport({ startAt: rec.startAt, endAt: doneAt, movingS: movingLive, stops: pz.stops, plan: running ? plan : null, totalKm: pts.at(-1).km, bat: bat && batFirst ? { from: batFirst.level, to: bat.level } : null, lat: me?.lat, lon: me?.lon, lights: lightPlans.map((p) => ({ name: p.light.name || t('Light|lamp'), pctPerMin: ratePerMin(p.mode?.pct, p.mode?.min) })) });
         reportHide = false;
+        // Strom-Bilanz (Noah «1-5a» 01.01.2027): what this ride took from the phone battery is kept for the next tour's power line in Packen
+        const used = drainSample({ usedPct: report?.battery?.usedPct, movingS: report?.movingS });
+        if (used) db.settings.get(DRAIN_KEY).then((r) => db.settings.put({ key: DRAIN_KEY, value: withSample(r?.value, used) })).catch(() => {});
       });
     }
     if (!rec.on && doneAt) untrack(() => ((doneAt = 0), (report = null)));

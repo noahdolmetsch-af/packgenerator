@@ -11,6 +11,7 @@
   import Check from '../lib/race/Check.svelte';
   import SkippedTour from '../lib/trip/SkippedTour.svelte'; // «Abgesagte Tour ruhig» (Noah 27.12.2026 «1a»)
   import RaceLinks from '../lib/race/RaceLinks.svelte';
+  import SetupZeile from '../lib/rennsetup/SetupZeile.svelte'; // «Setup für mein Rennen» (Noah «3a» 01.01.2027)
   import Nonstop from '../lib/race/Nonstop.svelte';
   import RaceLearnings from '../lib/race/RaceLearnings.svelte';
   import BikeCountdown from '../lib/race/BikeCountdown.svelte';
@@ -63,7 +64,7 @@
       <p><a class="btn sm" href={raceHref(trip.id)} data-racecheck-race><Flag size={16} aria-hidden="true" />{t('Route, strategy and race mode')}</a></p>
       {#if ctx}
         <!-- Impeccable-Test Rennen F2 (Noah «alle befunde» 29.12.2026): the check itself («Packen von A bis Z») stands right under the title; the learnings are one closed line, the other boxes follow -->
-        <RaceLearnings {ctx} /><Check {ctx} /><RaceLinks {ctx} /><Nonstop {ctx} /><BikeCountdown {ctx} /><RaceTools {ctx} /><StopRoutine {ctx} /><RaceRewards {ctx} />
+        <RaceLearnings {ctx} /><Check {ctx} /><SetupZeile {ctx} /><RaceLinks {ctx} /><Nonstop {ctx} /><BikeCountdown {ctx} /><RaceTools {ctx} /><StopRoutine {ctx} /><RaceRewards {ctx} />
       {/if}
     {/if}
   </div>

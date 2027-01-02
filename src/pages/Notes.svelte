@@ -27,7 +27,7 @@
   import { savedView, saveView } from '../lib/listtable.js';
   import { TOPICS } from '../lib/notebook.js';
   import { phone, cols } from '../lib/media.svelte.js';
-  import { guessTopic, noteTopic, topicText, FILTERS, noteList, filterCounts, newKeptNote, noteTitle, notePreview, progress, notesMarkdown, linkFrom, tagsOf, MAX_PINNED, noteStats, continueList, topicLabel, checklistFrom } from '../lib/notebook.js';
+  import { guessTopic, noteTopic, topicText, FILTERS, SINCE, NOTE_SEARCH_KEY, noteList, contextCounts, filterCounts, newKeptNote, noteTitle, notePreview, progress, notesMarkdown, linkFrom, tagsOf, MAX_PINNED, noteStats, continueList, topicLabel, checklistFrom } from '../lib/notebook.js';
   import { sortBikes } from '../lib/bikes.js';
   import { shrinkImage } from '../lib/photo.js';
   import { localDay } from '../lib/localday.js';
@@ -43,7 +43,7 @@
   import Empty from '../lib/ui/Empty.svelte';
   import { NOTE_TPL_KEY, templatesOf, tplName, tplText, qrToNote, isKeepNote, keepImport } from '../lib/noteformats.js';
   import { zipEntries } from '../lib/zipread.js';
-    import { QrCode, FileInput, Trash2, ClipboardList, SlidersHorizontal, ChevronDown } from '@lucide/svelte';
+    import { QrCode, FileInput, Trash2, ClipboardList, SlidersHorizontal, ChevronDown, Sparkles } from '@lucide/svelte';
   import FormSheet from '../lib/notes/FormSheet.svelte'; // Vorlagen mit Feldern (Noah 27.10.2026 «3b»)
   import FormGallery from '../lib/notes/FormGallery.svelte';
   import { FORMS_KEY, chosenForms, formsOf, formName } from '../lib/notes/forms.js';
@@ -51,6 +51,11 @@
   import '../lib/ich/ich.css';
   import { onMount, tick } from 'svelte';
   import NoteTrash from '../lib/notes/NoteTrash.svelte';
+  import NoteCleanup from '../lib/notes/NoteCleanup.svelte'; // Aufräumhilfe (Noah «alle drei» 01.01.2027)
+  import { cleanupCount } from '../lib/notes/cleanup.js';
+  // Schneller wiederfinden (Noah «alle drei» 01.01.2027): holds and a time chip together, and searches kept under a name
+  import Suchen from '../lib/vorschlaege/Suchen.svelte';
+  import { searchesOf, activeSearch } from '../lib/vorschlaege/suchen.js';
   import { TRASH, TRASH_DAYS, purgeTrash, trashNotes, untrash } from '../lib/notes/trash.js';
   import { noteRemind } from '../lib/push/schedule.js';
   import { Bell } from '@lucide/svelte';
@@ -80,7 +85,7 @@
   onMount(() => {
     purgeTrash(db).catch(() => {});
     const timer = setInterval(() => (nowMs = Date.now()), 60_000);
-    const onHash = () => /[?&]trash=1/.test(location.hash) && (trashOpen = true);
+    const onHash = () => (/[?&]trash=1/.test(location.hash) && (trashOpen = true), /[?&]cleanup=1/.test(location.hash) && (cleanOpen = true));
     addEventListener('hashchange', onHash);
     return () => (clearInterval(timer), removeEventListener('hashchange', onHash));
   });
@@ -91,6 +96,9 @@
   const counts = $derived(filterCounts(notes));
   const stats = $derived(noteStats(notes, localDay())); // Paket N #10: the small evaluation
   const inboxN = $derived(notes.filter((n) => n.status === 'open').length);
+  // Aufräumhilfe: the line under «More» shows from three notes without a topic; #/notes?cleanup=1 opens it (a link from the handbook)
+  const cleanN = $derived(cleanupCount(notes));
+  let cleanOpen = $state(typeof location !== 'undefined' && /[?&]cleanup=1/.test(location.hash));
 
   // Paket N N10 templates, N7 QR code, N13 Google Keep (Noah 19.10.2026 «4a», «5b und a»)
   const tplQ = liveQuery(() => db.settings.get(NOTE_TPL_KEY));
@@ -180,10 +188,35 @@
   }
   let filter = $state('all');
   let query = $state('');
-  const list = $derived(noteList(notes, { filter, query }));
+  let holds = $state([]); // what a note must hold, all at once: check, link, photo, file, place, linked
+  let since = $state(''); // the time chip: 'week' | 'month' | ''
+  const today = $derived(localDay());
+  const list = $derived(noteList(notes, { filter, query, holds, since, today }));
+  const narrowed = $derived(filter !== 'all' || !!query || holds.length > 0 || !!since);
+  // the number on a chip is what the list shows with that chip added (contextCounts)
+  const ctx = $derived(contextCounts(notes, { filter, holds, since, today }));
   // Impeccable Runde 2: only chips that find something (and the chosen one, so it can be switched back)
-  const shows = (f) => f.key === 'all' || f.key === filter || counts[f.key] > 0;
-  const pinned = $derived(filter === 'all' && !query ? list.filter((n) => n.pinned) : []);
+  const shows = (f) => f.key === 'all' || f.key === filter || holds.includes(f.key) || ctx[f.key] > 0;
+  const showsSince = (x) => since === x.key || ctx[`since:${x.key}`] > 0;
+  const toggleHold = (k) => (holds = holds.includes(k) ? holds.filter((x) => x !== k) : [...holds, k]);
+  const pickFilter = (f) => (f.has ? toggleHold(f.key) : (filter = f.key));
+  const isOn = (f) => (f.has ? holds.includes(f.key) : filter === f.key);
+  const pickSince = (x) => (since = since === x.key ? '' : x.key);
+  // searches kept under a name (the same part as the tour suggestions): topic, holds, time chip and the search text
+  const suchenQ = liveQuery(async () => (await db.settings.get(NOTE_SEARCH_KEY))?.value ?? null);
+  const putSuchen = (value) => db.settings.put({ key: NOTE_SEARCH_KEY, value });
+  const fltNow = () => ({ filter, holds: [...holds], since, query });
+  const normFlt = (f) => ({ filter: f?.filter ?? 'all', holds: [...(f?.holds ?? [])].sort(), since: f?.since ?? '', query: String(f?.query ?? '').trim() });
+  const activeId = $derived(activeSearch($suchenQ, fltNow(), 'default', normFlt));
+  function applySearch(s) {
+    const f = s.flt ?? {};
+    filter = FILTERS.some((x) => x.key === f.filter && !x.has) ? f.filter : 'all';
+    holds = (f.holds ?? []).filter((k) => FILTERS.some((x) => x.key === k && x.has));
+    since = SINCE.some((x) => x.key === f.since) ? f.since : '';
+    query = String(f.query ?? '');
+  }
+  const showSaved = $derived(narrowed || searchesOf($suchenQ).length > 0);
+  const pinned = $derived(!narrowed ? list.filter((n) => n.pinned) : []);
   const due = $derived(
     notes
       .filter((n) => {
@@ -214,7 +247,7 @@
   };
   const trashAct = (n) => ({ key: 'trash', label: t('Delete'), icon: Trash2, tone: 'bad', run: () => swipeTrash(n) });
   const afterShort = (k) => t(AFTER.find((a) => a.key === k)?.short ?? '');
-  const rest = $derived(filter === 'all' && !query ? list.filter((n) => !n.pinned) : list);
+  const rest = $derived(!narrowed ? list.filter((n) => !n.pinned) : list);
 
   // Capture.
   let text = $state('');
@@ -374,11 +407,20 @@
   <!-- Impeccable Notizen (Noah «alle» 01.01.2027): on a phone the topics are one row of chips right above the list, not a section under it -->
   {#snippet topicStrip()}
     <div class="tstrip" role="group" aria-label={t('Filter')} data-topic-strip>
-      {#each FILTERS.filter((f) => (f.has ? true : !f.none || counts[f.key]) && shows(f)) as f (f.key)}
-        <button type="button" class="fchip" aria-pressed={filter === f.key} onclick={() => (filter = f.key)}>{#if f.topic}<i class="dot t-{f.topic}" aria-hidden="true"></i>{/if}{f.raw ? f.name : t(f.name)} · <span class="num">{counts[f.key]}</span></button>
+      {#each FILTERS.filter((f) => (f.has ? true : !f.none || ctx[f.key]) && shows(f)) as f (f.key)}
+        <button type="button" class="fchip" aria-pressed={isOn(f)} onclick={() => pickFilter(f)}>{#if f.topic}<i class="dot t-{f.topic}" aria-hidden="true"></i>{/if}{f.raw ? f.name : t(f.name)} · <span class="num">{ctx[f.key]}</span></button>
+      {/each}
+      {#each SINCE.filter(showsSince) as x (x.key)}
+        <button type="button" class="fchip" aria-pressed={since === x.key} onclick={() => pickSince(x)} data-since={x.key}>{t(x.name)} · <span class="num">{ctx[`since:${x.key}`]}</span></button>
       {/each}
       <a class="fchip edit" href="#/me/lists?noteTopics"><Pencil size={14} aria-hidden="true" />{t('Edit topics')}</a>
     </div>
+  {/snippet}
+
+  {#snippet savedSearches()}
+    {#if showSaved}
+      <div class="saved" data-note-searches><Suchen value={$suchenQ} current={() => ({ flt: $state.snapshot(fltNow()), sort: 'default' })} active={activeId} onapply={applySearch} onput={putSuchen} hint={t('The topic, the filters, the time and the search text that are set now.')} /></div>
+    {/if}
   {/snippet}
 
   {#snippet searchBox()}
@@ -423,7 +465,7 @@
           <p class="tblrow"><button type="button" class="btn btn-link" onclick={() => (trashOpen = true)} data-notes-trash-empty><Trash2 size={16} aria-hidden="true" />{$trashQ ? tn($trashQ, '{n} note in the trash', '{n} notes in the trash') : t('Trash · empty')}</button></p>
         </div>
       {/if}
-      {#if counts.all && !cols.matches}{@render searchBox()}{@render topicStrip()}{/if}
+      {#if counts.all && !cols.matches}{@render searchBox()}{@render topicStrip()}{@render savedSearches()}{/if}
       <!-- Paket H «3a und b»: the notes as an editable table; tick several to change the topic or delete them -->
       {#if counts.all}<p class="tblrow"><button type="button" class="btn btn-link" aria-pressed={tableOn} onclick={() => setTable(!tableOn)} data-note-table>{tableOn ? t('Done') : phone.matches ? t('Change several') : t('Edit as a table')}</button></p>{/if}
       {#if tableOn && counts.all}
@@ -464,7 +506,7 @@
       {/if}
       {#if rest.length}
         <section class="ich-sec" aria-labelledby="all-h">
-          <div class="ich-h"><div><h2 id="all-h">{filter === 'all' && !query ? t('All, newest first') : t('{n} found', { n: rest.length })}</h2></div></div>
+          <div class="ich-h"><div><h2 id="all-h">{!narrowed ? t('All, newest first') : t('{n} found', { n: rest.length })}</h2></div></div>
           <ul class="card ich-list">{#each rest as n (n.id)}{@render row(n)}{/each}</ul>
         </section>
       {:else if counts.all && !pinned.length && !todoHits.length}
@@ -491,13 +533,18 @@
       <section class="ich-sec" aria-labelledby="topics-h">
         <div class="ich-h"><div><h2 id="topics-h">{t('Topics')}</h2><p class="ich-hs">{t('The topic follows the text')}</p></div><a class="ich-edit" href="#/me/lists?noteTopics"><Pencil size={14} aria-hidden="true" />{t('Edit topics')}</a></div>
         <div class="card ich-body fl" role="group" aria-label={t('Filter')}>
-          {#each FILTERS.filter((f) => !f.has && (!f.none || counts[f.key]) && shows(f)) as f (f.key)}
-            <button type="button" class="fchip" aria-pressed={filter === f.key} onclick={() => (filter = f.key)}>{#if f.topic}<i class="dot t-{f.topic}" aria-hidden="true"></i>{/if}{f.raw ? f.name : t(f.name)} · <span class="num">{counts[f.key]}</span></button>
+          {#each FILTERS.filter((f) => !f.has && (!f.none || ctx[f.key]) && shows(f)) as f (f.key)}
+            <button type="button" class="fchip" aria-pressed={isOn(f)} onclick={() => pickFilter(f)}>{#if f.topic}<i class="dot t-{f.topic}" aria-hidden="true"></i>{/if}{f.raw ? f.name : t(f.name)} · <span class="num">{ctx[f.key]}</span></button>
           {/each}
           {#if FILTERS.some((f) => f.has && shows(f))}<p class="fh">{t('Holds')}</p>{/if}
           {#each FILTERS.filter((f) => f.has && shows(f)) as f (f.key)}
-            <button type="button" class="fchip" aria-pressed={filter === f.key} onclick={() => (filter = f.key)}>{t(f.name)} · <span class="num">{counts[f.key]}</span></button>
+            <button type="button" class="fchip" aria-pressed={isOn(f)} onclick={() => pickFilter(f)}>{t(f.name)} · <span class="num">{ctx[f.key]}</span></button>
           {/each}
+          {#if SINCE.some(showsSince)}<p class="fh">{t('When')}</p>{/if}
+          {#each SINCE.filter(showsSince) as x (x.key)}
+            <button type="button" class="fchip" aria-pressed={since === x.key} onclick={() => pickSince(x)} data-since={x.key}>{t(x.name)} · <span class="num">{ctx[`since:${x.key}`]}</span></button>
+          {/each}
+          {@render savedSearches()}
         </div>
       </section>
       {/if}
@@ -530,6 +577,7 @@
             </label>
             {#if keepMsg}<p class="ich-help" role="status">{keepMsg}</p>{/if}
           </li>
+          {#if cleanN}<li><button type="button" class="ich-row" onclick={() => (cleanOpen = true)} data-notes-cleanup><span class="ich-ib"><Sparkles size={18} aria-hidden="true" /></span><span class="ich-m"><b>{t('Tidy up notes')}</b><small>{tn(cleanN, '{n} note without a topic', '{n} notes without a topic')}</small></span><ChevronRight class="ich-chev" size={20} aria-hidden="true" /></button></li>{/if}
           <li><button type="button" class="ich-row" onclick={() => (trashOpen = true)} data-notes-trash><span class="ich-ib"><Trash2 size={18} aria-hidden="true" /></span><span class="ich-m"><b>{t('Trash')}</b><small>{$trashQ ? tn($trashQ, '{n} note · {days} days, then it goes', '{n} notes · {days} days, then they go', { days: TRASH_DAYS }) : t('Deleted notes wait here {n} days.', { n: TRASH_DAYS })}</small></span><ChevronRight class="ich-chev" size={20} aria-hidden="true" /></button></li>
           {#if counts.all}<li><button type="button" class="ich-row" onclick={exportMd}><span class="ich-ib"><Download size={20} aria-hidden="true" /></span><span class="ich-m"><b>{t('Export as Markdown')}</b><small>{t('The notes are also in the normal backup.')}</small></span><ChevronRight class="ich-chev" size={20} aria-hidden="true" /></button></li>{/if}
         </ul>
@@ -543,6 +591,7 @@
   {#key open}<NoteSheet note={openNote} {bikes} {notes} pinnedCount={counts.pinned} onopen={(id) => (open = id)} onclose={() => (open = null)} onmade={() => ((made = t('Made from the note; the note links to it.')), setTimeout(() => (made = ''), 5000))} />{/key}
 {/if}
 {#if trashOpen}<NoteTrash onclose={() => (trashOpen = false)} />{/if}
+{#if cleanOpen}<NoteCleanup onclose={() => (cleanOpen = false)} />{/if}
 {#if made}<div class="toast" role="status"><Check size={20} aria-hidden="true" /><span>{made}</span></div>{/if}
 
 
@@ -717,6 +766,10 @@
     text-decoration: none;
   }
   /* Noah «alle» 01.01.2027: the topics on a phone, one row above the list, swipe sideways */
+  .saved {
+    flex: 1 1 100%;
+    margin: 6px 0 2px;
+  }
   .tstrip {
     display: flex;
     flex-wrap: nowrap;

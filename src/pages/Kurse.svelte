@@ -33,7 +33,8 @@
   import { miniAppOf } from '../lib/miniapps.js';
   import { ladeReihe } from '../lib/kurse/laden.js';
   import { PERIODS, REFERENZ_STANDARD, ABSCHLAG_STANDARD, FORMEN, goldChfKg, verkaufswert, backBy, ab, zeile } from '../lib/kurse/rechnen.js';
-  import { zahl, tagText, tagKurz, stundeText } from '../lib/kurse/format.js';
+  import { zahl, tagText, tagKurz, stundeText, vorzeichen, ton } from '../lib/kurse/format.js';
+  import { vortag } from '../lib/kurse/liste.js';
   import { quellName } from '../lib/kurse/quellen.js';
   import Cols from '../lib/ui/Cols.svelte';
   import '../lib/ich/ich.css';
@@ -46,11 +47,22 @@
   const ALT = { portfolio: 'depot', wunschliste: 'wunschliste', bestand: 'zahlen' };
   const view = $derived(sub === 'titel' ? 'titel' : sub === 'gold' || sub === 'entscheidung' ? 'gold' : sub === 'quellen' ? 'quellen' : sub === 'ideen' ? 'ideen' : sub === 'maerkte' ? 'maerkte' : sub === 'anlagen' || Object.hasOwn(ALT, sub) ? 'anlagen' : 'heute');
   const teil = $derived(Object.hasOwn(ALT, sub) ? ALT[sub] : Object.hasOwn(TEILE, arg) ? arg : 'depot');
-  // the tab that is lit: a title, the markets and the sources belong to Start. Four tabs (Kursblick aufräumen, Noah «1a» 19.12.2026): the sources have
-  // no tab of their own any more, the line «Fetched … · Sources» at the end of every view leads there, and #/kurse/quellen stays valid
-  const tab = $derived(view === 'titel' || view === 'maerkte' || view === 'quellen' ? 'heute' : view);
+  // the tab that is lit: only the one you are on. A title, the markets and the sources lie behind Start but are not a tab of their own, so no tab is lit
+  // there (Noah «a» 01.01.2027, Impeccable-Test Kursblick F10; before: Tageskurse stayed lit). The line «Fetched … · Sources» at the end of every view
+  // leads to the sources, #/kurse/quellen stays valid, a tap on «Tageskurse» goes back to Start.
+  const tab = $derived(view === 'titel' || view === 'maerkte' || view === 'quellen' ? '' : view);
   // the big title: the view's name, on a title's page the title itself («Gold», «Nestlé»); «Kursblick» stays in the path
   const titel = $derived(view === 'heute' ? t('Kursblick') : view === 'titel' && titelName ? titelName : t(VIEW_NAME[view]));
+  // every view says what it is for in its own words (Impeccable-Test Kursblick 01.01.2027, F10); the start keeps the sentence of the app
+  const SUB = {
+    heute: 'Prices, gold and your investments. Only observations.',
+    titel: 'The price history of one title. Only observations.',
+    gold: 'Gold in francs per kilogram: today against earlier, and what a sale brings.',
+    maerkte: 'The titles you follow, in groups.',
+    anlagen: 'What you own and what you wrote down. Stays on your devices.',
+    ideen: 'Branches and firms to look at. Only observations.',
+    quellen: 'Where the prices come from and when they were fetched.',
+  };
   const inMini = typeof location !== 'undefined' && !!miniAppOf(location.pathname);
   const NAMES = { gold: 'Gold', smi: 'SMI', usdchf: 'USD/CHF' };
 
@@ -125,9 +137,9 @@
   }
 </script>
 
-<div class="ich-page kurse" class:breit={view === 'heute' || view === 'gold'} data-kurse>
+<div class="ich-page kurse" class:breit={view === 'heute' || view === 'gold' || (view === 'anlagen' && teil !== 'zahlen')} data-kurse>
   <!-- Test «App aus einem Guss» F2: the big title names the view («Gold», «Märkte»), Kursblick stands in the path and in the browser tab -->
-  <VeloHead crumbs={inMini || view === 'heute' ? [] : [{ label: t('Kursblick'), href: '#/kurse' }]} title={titel} here={titel} tabName={view === 'heute' ? undefined : `${titel} · ${t('Kursblick')}`} sub={t('Prices, gold and your investments. Only observations.')} />
+  <VeloHead crumbs={inMini || view === 'heute' ? [] : [{ label: t('Kursblick'), href: '#/kurse' }]} title={titel} here={titel} tabName={view === 'heute' ? undefined : `${titel} · ${t('Kursblick')}`} sub={t(SUB[view] ?? SUB.heute)} />
 
   {#if !inMini}
     <div class="kseg">
@@ -166,7 +178,7 @@
         <Wochenblick {reihen} {goldChf} />
         <Meins modus="heute" {reihen} />
         <section class="k-zeit">
-          <h2 class="h2">{t('Compare with')}</h2>
+          <h2 class="h2">{t('Period of the chart')}</h2>
           <Zeitraum value={zeitraum} onchange={(p) => (zeitraum = p)} />
           <div class="kseg">
             <Seg label={t('Chart')} value={chart} options={[{ key: 'gold', name: t('Gold') }, { key: 'smi', name: t('SMI') }]} onchange={(k) => (chart = k)} />
@@ -178,6 +190,14 @@
   {:else if view === 'titel'}
     <Titel {reihen} {goldChf} {referenz} onreferenz={setReferenz} {arg} onname={(n) => (titelName = n)} />
   {:else if view === 'gold'}
+    <!-- The page starts with the price (Impeccable-Test Kursblick 01.01.2027, F4): the reference value is a form, the price is what the person came for -->
+    {#if wert}
+      {@const vt = vortag(goldChf)}
+      <section class="k-heute" data-gold-heute>
+        <p class="big num" data-gold-preis>{zahl(wert[1], 0)} <small class="muted">{t('CHF per kg')}</small></p>
+        <p class="muted small">{t('Close of {day}', { day: tagText(wert[0]) })}{#if vt}{' · '}{t('Previous day')} <span class={ton(vt.pct, 1)}>{vorzeichen(vt.pct, 1)} %</span>{/if}</p>
+      </section>
+    {/if}
     <!-- On a computer two columns: the value, the table and its line on the left, the sale, inflation and the decision on the right -->
     <Cols min={420} gap="var(--sp-4)" rowGap="var(--sp-4)" data-spalten>
       <div class="k-spalte">
@@ -270,6 +290,19 @@
     display: grid;
     gap: var(--sp-2);
     padding: var(--sp-4);
+  }
+  .k-card p {
+    margin: 0;
+  }
+  .k-heute {
+    display: grid;
+    gap: 2px;
+  }
+  .up {
+    color: var(--ok);
+  }
+  .down {
+    color: var(--bad);
   }
   .k-card h2,
   .h2 {

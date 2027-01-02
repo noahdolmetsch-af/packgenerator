@@ -15,6 +15,7 @@
   import { db } from '../db.js';
   import { BAG, formatWeight, itemWeight } from '../gear.js';
   import { direction, release, drag, leftActions, ACTION_W } from './swipe.js';
+  import { alongOf } from './material.js';
   import { t, nameOf } from '../i18n.svelte.js';
   import { Star, Layers, Archive, Trash, Ellipsis } from '@lucide/svelte';
 
@@ -110,7 +111,7 @@
     fn(item);
   };
   // along on how many debriefed trips of the last 12 months (used, not used or without an answer)
-  const alongN = $derived((u?.dots ?? []).filter((d) => d === 'used' || d === 'unused' || d === 'open').length);
+  const alongN = $derived(alongOf(u));
 </script>
 
 <li class="fr gr noswipe" class:open={rest !== 0} class:chosen={selected} data-item={item.id}>

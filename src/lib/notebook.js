@@ -13,6 +13,7 @@
  */
 import { TOPICS, guessTopic } from './inbox.js';
 import { fileWords } from './notes/files.js';
+import { localDay } from './localday.js';
 
 export { TOPICS, guessTopic };
 
@@ -173,6 +174,7 @@ const buildFilters = () => [
   { key: 'file', name: 'File|attach', has: true, test: (n) => (n.atts ?? []).length > 0 || (n.files ?? []).some((f) => f?.data) }, // Paket NE 1148
   { key: 'place', name: 'Place|location', has: true, test: (n) => !!n.place }, // Paket N N2
   { key: 'linked', name: 'With trip or bike', has: true, test: (n) => !!n.bikeId || (n.links ?? []).length > 0 },
+  { key: 'next', name: 'For next time', has: true, test: (n) => n.next === true && !n.nextDone }, // Idee A (Noah «alle drei» 01.01.2027)
 ];
 FILTERS.push(...buildFilters());
 
@@ -182,13 +184,43 @@ export function setTopics(list) {
   FILTERS.splice(0, FILTERS.length, ...buildFilters());
 }
 
-/** Kept notes matching a filter and a search (text, title, link, checklist, tags), newest first. */
-export function noteList(notes, { filter = 'all', query = '' } = {}) {
+/**
+ * «Schneller wiederfinden» (Noah «alle drei» 01.01.2027): the time chips of the notes. A note counts by the day it was last changed.
+ * 'week' = since Monday of this week, 'month' = since the 1st of this month.
+ */
+/** The settings row of the searches kept under a name (the same shape as the tour suggestions: src/lib/vorschlaege/suchen.js). */
+export const NOTE_SEARCH_KEY = 'notesuchen';
+export const SINCE = [
+  { key: 'week', name: 'This week' },
+  { key: 'month', name: 'This month' },
+];
+const shiftDay = (day, n) => {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+/** The first day a time chip takes in ('' for no chip). today: 'YYYY-MM-DD'. */
+export function sinceDay(key, today) {
+  if (key === 'week') return shiftDay(today, -((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7));
+  if (key === 'month') return `${today.slice(0, 7)}-01`;
+  return '';
+}
+const holdTest = (k) => FILTERS.find((f) => f.key === k && f.has)?.test;
+
+/**
+ * Kept notes matching a filter, what they must hold (every «holds» key, all at once), a time chip and a search
+ * (text, title, link, checklist, tags), newest first.
+ */
+export function noteList(notes, { filter = 'all', query = '', holds = [], since = '', today = localDay() } = {}) {
   const f = FILTERS.find((x) => x.key === filter) ?? FILTERS[0];
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const tests = holds.map(holdTest).filter(Boolean);
+  const from = sinceDay(since, today);
   return notes
     .filter(isKept)
     .filter(f.test)
+    .filter((n) => tests.every((x) => x(n)))
+    .filter((n) => !from || localDay(new Date(n.editedAt ?? n.at ?? 0)) >= from)
     .filter((n) => {
       if (!words.length) return true;
       // Paket NE 1149: the names and texts of its files and the text read in its photos count too
@@ -199,6 +231,21 @@ export function noteList(notes, { filter = 'all', query = '' } = {}) {
 }
 
 /** Counts per filter key. */
+/**
+ * The number on each chip when the chip is added to what is chosen now: a topic chip counts with the holds and the time chip,
+ * a «holds» chip and a time chip with the topic and the rest. So the number is what the list will show.
+ */
+export function contextCounts(notes, { filter = 'all', holds = [], since = '', today = localDay() } = {}) {
+  const out = {};
+  for (const f of FILTERS) {
+    out[f.key] = f.has
+      ? noteList(notes, { filter, holds: holds.includes(f.key) ? holds : [...holds, f.key], since, today }).length
+      : noteList(notes, { filter: f.key, holds, since, today }).length;
+  }
+  for (const x of SINCE) out[`since:${x.key}`] = noteList(notes, { filter, holds, since: x.key, today }).length;
+  return out;
+}
+
 export function filterCounts(notes) {
   const kept = notes.filter(isKept);
   return Object.fromEntries(FILTERS.map((f) => [f.key, kept.filter(f.test).length]));

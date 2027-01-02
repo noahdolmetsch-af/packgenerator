@@ -8,7 +8,7 @@
    * reihen: gold, usdchf, smi from the page; goldChf: gold in francs per kg; arg: the id of the page.
    */
   import { onMount, untrack } from 'svelte';
-  import { TrendingUp, ArrowLeft } from '@lucide/svelte';
+  import { TrendingUp, ArrowLeft, ArrowRight } from '@lucide/svelte';
   import Empty from '../ui/Empty.svelte';
   import Seg from '../ui/Seg.svelte';
   import { offerDone } from '../ui/rename.svelte.js';
@@ -21,7 +21,7 @@
   import { aufHundertAn, umschalten, wirklicherZeitraum, VERLAUF_ZEITRAEUME, MAX_LINIEN } from './vergleich.js';
   import { ladeReihe } from './laden.js';
   import { backBy } from './rechnen.js';
-  import { zahl, vorzeichen, tagKurz, tagText } from './format.js';
+  import { zahl, vorzeichen, tagKurz, tagText, ton } from './format.js';
   import { MAERKTE_KEY, lies, titelName, reihenId } from './maerkte.js';
   import { aenderung, ANSICHTEN } from './liste.js';
 
@@ -111,7 +111,7 @@
   }
 
   const dec = (v) => (v >= 1000 ? 0 : 2);
-  const tone = (v) => (!v || !v.pct ? '' : v.pct > 0 ? 'up' : 'down');
+  const tone = (v) => (v ? ton(v.pct, 1) : '');
   const preis = $derived.by(() => {
     if (!selbst?.points?.length) return '';
     const last = selbst.points[selbst.points.length - 1];
@@ -123,6 +123,9 @@
   const stand = $derived(selbst?.points?.length ? selbst.points[selbst.points.length - 1][0] : '');
   const zeilen = $derived(ANSICHTEN.filter((a) => a.key !== 'einkauf').map((a) => ({ a, v: selbst?.points ? aenderung(selbst.points, a.key, { referenz }) : null })));
   const labelOf = (a) => (a.key === 'quartal' ? t('3 months') : a.key === 'jahr' ? t('12 months') : t(a.name));
+  // the chips of the titles: the first eight and the chosen ones, the rest behind «More titles» (Impeccable-Test Kursblick 01.01.2027, F10)
+  let alleLinien = $state(false);
+  const sichtbar = $derived(alleLinien ? kandidaten : kandidaten.filter((k, i) => i < 8 || (wahl ?? []).includes(k.id)));
   const zeitName = (p) => (p.key === 'quartal' ? t('3 months') : p.key === 'jahr' ? t('12 months') : p.key === 'y5' ? t('5 years') : t('{n} years', { n: p.n }));
 </script>
 
@@ -151,6 +154,7 @@
           {/each}
         </dl>
       {/if}
+      {#if selbst.id === 'gold'}<a class="btn sm t-gold-weg" href="#/kurse/gold" data-gold-seite>{t('Reference value, table and sale calculator')} <ArrowRight size={14} aria-hidden="true" /></a>{/if}
       {#key selbst.id}<Notiz id={selbst.id} name={selbst.name} />{/key}
     </section>
 
@@ -182,9 +186,12 @@
       <div class="t-linien" role="group" aria-label={t('Lines in the chart')} data-linien-wahl>
         <span class="t-etikett">{t('Lines in the chart')}</span>
         <div class="t-chips">
-          {#each kandidaten as k (k.id)}
+          {#each sichtbar as k (k.id)}
             <button type="button" class="t-chip" aria-pressed={(wahl ?? []).includes(k.id)} disabled={k.answer === null} onclick={() => schalte(k.id)}>{k.name}</button>
           {/each}
+          {#if kandidaten.length > sichtbar.length}
+            <button type="button" class="t-chip t-mehr" onclick={() => (alleLinien = true)} data-linien-mehr>{t('More titles ({n})', { n: kandidaten.length - sichtbar.length })}</button>
+          {/if}
         </div>
         {#if voll}<p class="muted small" role="status">{t('At most {n} titles can be compared at once.', { n: MAX_LINIEN })}</p>{/if}
       </div>
@@ -194,10 +201,9 @@
 
     <Hintergrund titel={selbst} {smi} gold={goldChf} />
 
-    <p class="muted small t-weiter">
-      {#if selbst.id === 'gold'}<a href="#/kurse/gold" data-gold-seite>{t('Reference value, table and sale calculator')}</a>
-      {:else if selbst.symbol}<a href="#/kurse/maerkte">{t('Change, move or delete this title under Markets')}</a>{/if}
-    </p>
+    {#if selbst.symbol && selbst.id !== 'gold'}
+      <p class="muted small t-weiter"><a href="#/kurse/maerkte">{t('Change, move or delete this title under Markets')}</a></p>
+    {/if}
   {/if}
 </div>
 
@@ -306,6 +312,9 @@
     border-color: var(--hi);
     color: var(--hi-ink);
     font-weight: 600;
+  }
+  .t-gold-weg {
+    justify-self: start;
   }
   .t-weiter {
     margin: 0;

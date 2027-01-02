@@ -89,6 +89,8 @@ test('Kursblick Bank: Zeilen der Bank einfuegen, Tabelle, echter Gewinn, Was wae
   await expect(tab.locator('[data-position]')).toHaveCount(2);
   await expect(tab.locator('[data-position="MFCH.SW"]')).toContainText('80');
   await expect(tab.locator('[data-position="MFWT.SW"]')).toContainText('50');
+  // on a phone the table shows four columns; «All columns» opens the rest (Impeccable-Test Kursblick 01.01.2027, F1)
+  if (await tab.locator('[data-spalten-alle]').isVisible()) await tab.locator('[data-spalten-alle]').click();
   await tab.locator('[data-spalte="schnitt"]').click();
   await expect(tab.locator('[data-spalte-hilfe]')).toContainText(T('The average price you paid per piece, over all your buys. A sale keeps the average price of the pieces that stay.'));
   await frame(page, '[data-positionen]');

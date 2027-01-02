@@ -473,6 +473,7 @@ import klarer from './klarer.js';
 import werkzeugkasten from './werkzeugkasten.js';
 // Strombudget pro Tour und Powerbank-Rechner (Noah 19.10.2026 «2a»)
 import strom from './strom.js';
+import stromBilanz from './strom-bilanz.js';
 // Verpflegung (Noah 19.10.2026 «1a 2a 3a und b 4a 5a»)
 import verpflegung from './verpflegung.js';
 
@@ -1099,6 +1100,7 @@ const ORDERED = [
   freiNachtFragen,
   alltag,
   strom,
+  stromBilanz,
   anleitungen,
   reiselinks,
   diktat,

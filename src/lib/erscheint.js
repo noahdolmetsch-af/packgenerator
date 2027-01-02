@@ -34,6 +34,7 @@ export const ERSCHEINT = {
 export const SKIPPED = {
   'f.tipweek': 'Heute (never a line on Heute)',
   'f.comeback': 'Heute (never a line on Heute)',
+  'f.kleidernachfahrt': 'its card is on the page itself, in the part «Gepäck» (a ride in Training links to it); a line would repeat it (Noah «1-5a» 01.01.2027)',
 };
 
 /** The page of a hash as HOME writes it: path plus tab= / view= (sorted). */
