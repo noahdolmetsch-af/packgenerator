@@ -581,8 +581,8 @@ export const AUTOMATIK = /^#\/blocks\/automatik(?:[?/]|$)/;
 export const FROM_MITNEHMEN = /^#\/pack\/templates(?:\/[^?#]*)?\?(?:[^#]*&)?von=mitnehmen(?:&|$)/;
 
 /**
- * Klicktest B6 (Noah 18.12.2026): the ski side of the suggestions (`#/trips/vorschlaege/ski` and the page of one ski route, `…/sk-<n>`) belongs to the tab
- * «Ski tours», not to «Adventures › Dreams» (the bike side keeps its place there).
+ * The ski side of the suggestions (`#/trips/vorschlaege/ski` and the page of one ski route, `…/sk-<n>`). Klicktest B6 (Noah 18.12.2026) put it under the tab
+ * «Ski tours»; since 02.01.2027 (Noah «b») it lies under «Adventures › Suggestions» like the bike side, and the tab «Ski tours» keeps only the tour preparation.
  */
 export const SKI_SUGGESTIONS = /^#\/trips\/vorschlaege\/(?:ski(?:[/?]|$)|sk-)/;
 
@@ -591,10 +591,10 @@ const ADVENTURE_PAGES = {
   erlebt: { label: 'Lived|tab', href: '#/trips/abenteuer', match: (h) => h.startsWith('#/trips/abenteuer') && !h.startsWith('#/trips/abenteuer/naechstes') },
   // «Träume und Wünsche» (Noah «1a» 30.12.2026): one chip for the dream tours and the overview; the row «Alle · Träume · Wunschliste · Ideen» is on both pages
   dreams: { label: 'Dreams and wishes|tab', href: '#/trips/dreams', match: (h) => h.startsWith('#/trips/dreams') || h.startsWith('#/me/ideen') },
-  // «Vorschläge» (Noah 20.12.2026 «Eigener Eintrag»): the bike side of the tour suggestions has its own entry instead of lighting «Träume»; the ski side stays under «Skitouren»
+  // «Vorschläge» (Noah 20.12.2026 «Eigener Eintrag»): the bike side of the tour suggestions has its own entry instead of lighting «Träume»; the ski side lies in the same entry since 02.01.2027
   // «Vorschläge unter einem Dach» (Noah «1-5a» 02.01.2027, Frage 2a, `docs/decisions/vorschlaege-ein-dach.md`): «Für heute» (the old «Als Nächstes») and «Neues» (Neue Gemeinden) are switches of this area,
-  // so they light this chip; their addresses stay. The ski side stays under «Skitouren» (Klicktest B6).
-  vorschlaege: { label: 'Suggestions|tab', href: '#/trips/vorschlaege', match: (h) => inBereich(h) && !SKI_SUGGESTIONS.test(h) },
+  // so they light this chip; their addresses stay. The ski side too (Noah «b» 02.01.2027, replaces Klicktest B6): the tab «Skitouren» keeps only the tour preparation.
+  vorschlaege: { label: 'Suggestions|tab', href: '#/trips/vorschlaege', match: (h) => inBereich(h) },
 };
 
 // «Touren neu ordnen» (Noah «3» 12.12.2026, «2a 3a 4a»; `docs/decisions/touren-fahrten.md`): the tab «Rückblick» is «Fahrten» with the views Fahrten (the
@@ -659,7 +659,7 @@ export const PLACE_TABS = {
     // «Sitemap» Touren (Noah 24.11.2026 «K1-K9»): Rennen is the third tab (a place of its own since Paket U, it had only a link on the overview); Vorlagen goes to «Mehr»
     { key: 'races', label: 'Races', href: '#/race', match: (h) => h === '#/race' || h.startsWith('#/race/') || h.startsWith('#/race?') || h === '#/racecheck' || h.startsWith('#/racecheck/') || h.startsWith('#/racecheck?') },
     // «Touren neu ordnen» (Noah «4a» 12.12.2026): five tabs side by side on a phone as on a computer, Skitouren before Fahrten
-    { key: 'ski', label: 'Ski tours', href: '#/ski', match: (h) => h === '#/ski' || h.startsWith('#/ski/') || h.startsWith('#/ski?') || h === '#/mountain' || h.startsWith('#/mountain/') || SKI_SUGGESTIONS.test(h) },
+    { key: 'ski', label: 'Ski tours', href: '#/ski', match: (h) => h === '#/ski' || h.startsWith('#/ski/') || h.startsWith('#/ski?') || h === '#/mountain' || h.startsWith('#/mountain/') },
     tabWithSubs({ key: 'lookback', label: 'Rides|trips', subs: ['fahrten', 'chronik', 'hochladen', 'mehr'] }, FAHRTEN_PAGES),
     // «Ganze App neu denken» Schritt 10 (Z3, Noah 18.11.2026): Inspiration is no place of its own, it is a tab of Touren after «Rückblick»
     // (the first four tabs stay as they were: one more tap to the Rückblick pages breaks tests/e2e/tippzahl.spec.js)

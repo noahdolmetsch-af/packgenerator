@@ -43,7 +43,8 @@ describe('Vorschläge unter einem Dach', () => {
     const dreams = PLACE_TABS.trips.find((x) => x.key === 'dreams');
     expect(dreams.subs.map((s) => s.key)).toEqual(['erlebt', 'vorschlaege', 'dreams']);
     expect(subOf('trips', '#/trips/abenteuer').key).toBe('erlebt');
-    // die Skiseite bleibt unter «Skitouren» (Klicktest B6)
-    expect(PLACE_TABS.trips.find((x) => x.match('#/trips/vorschlaege/ski')).key).toBe('ski');
+    // die Skiseite liegt ganz unter «Vorschläge», nicht mehr unter «Skitouren» (Noah «b» 02.01.2027, ersetzt Klicktest B6)
+    expect(PLACE_TABS.trips.find((x) => x.match('#/trips/vorschlaege/ski')).key).toBe('dreams');
+    expect(subOf('trips', '#/trips/vorschlaege/ski').key).toBe('vorschlaege');
   });
 });

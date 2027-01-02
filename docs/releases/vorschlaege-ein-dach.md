@@ -15,7 +15,7 @@ PR folgt · 02.01.2027 · Auftrag: Noah «1-5a» (Frage 2a «Vorschläge unter e
 ## Selbst entschieden
 - **Selbsterklärend-Prüfung:** Eine Reihe statt zwei Stellen für dasselbe; jede Seite sagt oben, wo man ist; nichts kam dazu ausser der Reihe selbst, drei Dinge sind aufgegangen; nichts ist schlechter (alte Adressen, Suche, Rechnungen unverändert).
 - «Runde» ist ein Fenster, keine Seite (das Fenster ist gut getestet, Noah hat den Weg schon); es leuchtet deshalb nie.
-- Die Skiseite leuchtet in der Seitenleiste weiter unter «Skitouren» (Noahs Entscheid Klicktest B6, 18.12.2026), nicht unter «Vorschläge»; die Reihe ist dort trotzdem da. Frage an Noah, falls er es anders will.
+- Die Skiseite liegt ganz unter «Vorschläge» (Noah «b» 02.01.2027; ersetzt seinen Entscheid Klicktest B6 vom 18.12.2026): die Seitenleiste springt beim Umschalten nicht mehr, der Reiter «Skitouren» zeigt nur noch die Tour-Vorbereitung.
 - Die Seite «Für heute» heisst jetzt auch so (Regel: eine Seite heisst wie ihr Umschalter); «Neue Gemeinden» behält ihren Seitennamen.
 - Die Umschalter sind Tasten mit «gedrückt»-Zustand wie vorher «Mountainbike | Skitouren» (`data-vs-sport-btn` bleibt).
 

@@ -79,6 +79,11 @@ test('Vorschlaege unter einem Dach: fuenf Umschalter, jeder alte Weg bleibt und 
   await expect(page).toHaveURL(/#\/trips\/vorschlaege\/ski$/);
   await expect(btn(page, 'ski')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-sv-hero], [data-sv-season], [data-sv-loading], [data-sv-filters]').first()).toBeVisible({ timeout: 30_000 });
+  // Noah «b» 02.01.2027: the ski side lies under «Vorschläge» too, so the side bar does not jump when the switch changes
+  if (info.project.name !== 'phone') {
+    await expect(page.getByRole('link', { name: T('Suggestions|tab'), exact: true }).first()).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('a[aria-current="page"]').filter({ hasText: new RegExp(`^${T('Ski tours')}$`) })).toHaveCount(0);
+  }
   await shot(page, '4-skitouren');
   await btn(page, 'mtb').click();
   await expect(page).toHaveURL(/#\/trips\/vorschlaege$/);
