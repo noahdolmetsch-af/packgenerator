@@ -42,6 +42,8 @@ export default {
   'Packing': 'Packen',
   '{p} of {n} packed': '{p} von {n} gepackt',
   'The packing list is empty': 'Die Packliste ist leer',
+  'From the packing days': 'Ab den Packtagen',
+  'One sheet: route, tickets, emergency numbers': 'Ein Blatt: Route, Tickets, Notfallnummern',
   'Last 24 hours': 'Letzte 24 Stunden',
   'From the day before the start': 'Ab dem Tag vor dem Start',
   '{p} of {n} done': '{p} von {n} erledigt',

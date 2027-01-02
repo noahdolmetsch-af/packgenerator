@@ -71,6 +71,11 @@ test('Tour page: the link opens the page, four phases, the current one open, one
   const vorbereiten = page.locator('[data-pfad-phase="vorbereiten"]');
   await expect(vorbereiten).toHaveAttribute('data-state', 'now');
   await expect(vorbereiten.locator('[data-pfad-row="packen"]')).toContainText(T('{p} of {n} packed', { p: '24', n: '32' }));
+  // «Vor der Abfahrt» (Noah «1-5a» 02.01.2027): a quiet hint row under Vorbereiten, later until the packing days, a link to the sheet of this tour
+  const abfahrt = vorbereiten.locator('[data-pfad-row="abfahrt"]');
+  await expect(abfahrt).toContainText(T('Before you leave|sheet'));
+  await expect(abfahrt).toContainText(T('From the packing days'));
+  await expect(abfahrt.locator('a')).toHaveAttribute('href', /#\/ride\/abfahrt/);
   await shot(page, info, 'pfad');
 
   // another phase folds open on a tap
