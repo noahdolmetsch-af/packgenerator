@@ -1,6 +1,6 @@
 # Heute: ein Ruhetag schweigt, eine Zahl je Runde, weniger Doppeltes
 
-PR folgt · 02.01.2027 · Auftrag: Noah «1a 2a 3a 4a» und «Lösung für alles» (Thread «Heute-Seite mit impeccable testen»)
+PR 2893 · 02.01.2027 · Auftrag: Noah «1a 2a 3a 4a» und «Lösung für alles» (Thread «Heute-Seite mit impeccable testen»)
 
 ## Was ist neu
 - An einem Ruhetag schweigen die Zeilen, die zum Training antreiben («Probier es heute», «Schon lange nicht», Lücken- und Serienzeile).
