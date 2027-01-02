@@ -166,7 +166,9 @@ test('Woche planen: one mask, as usual from your ticks, change a proposal, to-do
   // «Woche planen einfacher» (Noah «1-6a» 07.12.2026): Yoga ticked on four Saturdays in a row at 08:00 (90 minutes) is proposed for the coming Saturday, at 08:00
   const T = await openHome(page, context, info, { data: weekFixture() });
   await flowSeeded(page);
-  await put(page, { flowLog: [-6, -13, -20, -27].map((n) => ({ id: `test_data_gtp_yoga${n}`, actId: 'yoga', day: day(n), at: `${day(n)}T09:30:00+02:00`, min: 90, n: 1 })) });
+  // the proposals count what the plan holds already (Noah «alle lösen» 02.01.2027): the plan of 4 h fits the usual week only when the last weeks held about as much,
+  // so one 5 h tick on a weekday of its own in each of the four weeks (never two on the same weekday: no second proposal) lifts the usual week
+  await put(page, { flowLog: [-6, -13, -20, -27].map((n) => ({ id: `test_data_gtp_yoga${n}`, actId: 'yoga', day: day(n), at: `${day(n)}T09:30:00+02:00`, min: 90, n: 1 })).concat([-10, -16, -22, -28].map((n) => ({ id: `test_data_gtp_more${n}`, actId: 'yoga', day: day(n), at: `${day(n)}T09:30:00+02:00`, min: 300, n: 1 }))) });
   await page.goto('./#/week/plan');
   await page.reload();
   await expect(page.locator('h1')).toHaveText(T('Plan the week'));
@@ -179,7 +181,8 @@ test('Woche planen: one mask, as usual from your ticks, change a proposal, to-do
   const prop = page.locator('[data-proposal]');
   await expect(prop).toHaveCount(1);
   await expect(page.locator(`[data-plan-day="${day(1)}"] [data-proposal]`)).toContainText('08:00');
-  await expect(prop).toContainText(T('in {n} of 4 weeks', { n: 4 }));
+  await expect(prop).not.toContainText(T('in {n} of 4 weeks', { n: 4 })); // said only below three of four weeks
+  await expect(page.locator('[data-plan-key]')).toBeVisible();
   // «Leer» shows no proposal, «Wie meistens» brings it back
   await page.locator('[data-plan-start-btn="empty"]').click();
   await expect(prop).toHaveCount(0);
@@ -196,6 +199,7 @@ test('Woche planen: one mask, as usual from your ticks, change a proposal, to-do
   await expect(page.locator(`[data-plan-day="${day(1)}"] [data-session]`)).toContainText('07:15');
   // «Planen als verbindende Mitte» 1a: a session is added right on its day
   await page.locator(`[data-add-training="${day(2)}"]`).click();
+  await page.locator(`[data-add-pick="${day(2)}"] [data-add-own]`).click();
   await page.locator('[data-plan-training] input[type="text"]').fill('test_data_gtp_ Neue Einheit');
   await page.locator('[data-plan-training] button[type="submit"]').click();
   await expect(page.locator(`[data-plan-day="${day(2)}"]`)).toContainText('test_data_gtp_ Neue Einheit');
@@ -208,7 +212,8 @@ test('Woche planen: one mask, as usual from your ticks, change a proposal, to-do
   await bike.getByRole('button', { name: /übernehmen|^Take/ }).click();
   await page.locator('[data-finish]').click();
   await expect(page.locator('[data-plan-done]')).toContainText(T('Your week is planned'));
-  await page.locator('[data-plan-done] a').click();
+  await expect(page.locator('[data-plan-done-sum]')).toContainText(/\d/); // the number of sessions and the hours
+  await page.locator('[data-plan-done-week]').click();
   await expect(page.locator('[data-kind="bike"]')).not.toHaveCount(0);
   await expect(page.locator('[data-plan-week]')).toHaveText(T('Plan the week again'));
 });

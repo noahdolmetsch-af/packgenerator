@@ -24,7 +24,7 @@ export const YIELD_MAX = 2;
 /**
  * Does `addMins` more still fit the week? goalMins: the weekly plan of the training in minutes (null = no goal, nothing is ever full);
  * plannedMins: what the week holds now (the shared «Geplant»); open: the sessions that are still ahead and not done, [{ id, title, day, mins }].
- * → { full: false } or { full: true, over (minutes above the plan), yield: [{ id, title, day, mins }] } (the fewest, longest open sessions that bring the week back; none when nothing is open).
+ * → { full: false } or { full: true, over (minutes above the plan), goal (the weekly plan in minutes, so the window can name the number), yield: [{ id, title, day, mins }] } (the fewest, longest open sessions that bring the week back; none when nothing is open).
  */
 export function fitWeek({ plannedMins = 0, goalMins = null, addMins = 0, open = [] }) {
   const goal = Number(goalMins) || 0;
@@ -44,7 +44,7 @@ export function fitWeek({ plannedMins = 0, goalMins = null, addMins = 0, open = 
       if (sum >= over) break;
     }
   }
-  return { full: true, over, yield: out.map(({ id, title, day, mins }) => ({ id, title, day, mins })) };
+  return { full: true, over, goal, yield: out.map(({ id, title, day, mins }) => ({ id, title, day, mins })) };
 }
 
 /**

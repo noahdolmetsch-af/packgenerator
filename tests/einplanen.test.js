@@ -41,7 +41,7 @@ describe('fitWeek: when the week is full', () => {
   });
   it('full with nothing open: says so, names nothing', () => {
     const r = fitWeek({ plannedMins: 900, goalMins: 900, addMins: 60, open: [] });
-    expect(r).toEqual({ full: true, over: 60, yield: [] });
+    expect(r).toEqual({ full: true, over: 60, goal: 900, yield: [] });
   });
 });
 

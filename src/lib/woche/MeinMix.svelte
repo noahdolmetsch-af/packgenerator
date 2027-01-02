@@ -2,6 +2,7 @@
   /**
    * «Mein Mix» (Noah 13.12.2026 «1-5a», Frage 2a): in «Woche planen» the week's hours by kind of sport in one bar, and a quiet sentence
    * where one of the person's two limits is passed (the bike at most n %, strength at least n %). The app only says it; it changes nothing.
+   * Since «alle lösen» (Noah 02.01.2027, `docs/decisions/woche-planen-funde.md`) it is ONE quiet line that opens on a tap, so the days stay first: «Velo 41 % (Grenze 40 %) · Kraft 5 % (mindestens 15 %)».
    * `sum`: the minutes by group ({ total, mins }, training/mix.js sumGroups); `mix`: the limits (mixOf); `onset(next | null)`: save the limits (null = start values).
    */
   import { Minus, Plus } from '@lucide/svelte';
@@ -18,9 +19,8 @@
 </script>
 
 {#if sum.total > 0}
-  <section class="card mix" aria-label={t('My mix')} data-plan-mix>
-    <h2>{t('My mix')}</h2>
-    <p class="why" data-mix-line>{t('Bike {bike} % · Strength {kraft} %', { bike: shares.bike, kraft: shares.kraft })}</p>
+  <details class="card mix" aria-label={t('My mix')} data-plan-mix>
+    <KlappZeile data-mix-line class={checks.length ? 'warn' : ''}>{t('Bike {bike} % (limit {limitBike} %) · Strength {kraft} % (at least {limitKraft} %)', { bike: shares.bike, limitBike: mix.bikeMax, kraft: shares.kraft, limitKraft: mix.kraftMin })}</KlappZeile>
     <div class="bar" role="img" aria-label={shown.map((g) => `${t(NAMES[g])} ${shares[g]} %`).join(', ')}>
       {#each shown as g (g)}<i class="g-{g}" style:width="{(sum.mins[g] / sum.total) * 100}%"></i>{/each}
     </div>
@@ -33,7 +33,7 @@
         {:else}{t('Strength is {pct} % of this week, you wanted at least {limit} %. One strength unit would help.', { pct: c.pct, limit: c.limit })}{/if}
       </p>
     {/each}
-    <details data-mix-limits>
+    <details class="lims" data-mix-limits>
       <KlappZeile>{t('My limits: bike at most {bike} %, strength at least {kraft} %', { bike: mix.bikeMax, kraft: mix.kraftMin })}</KlappZeile>
       <div class="lim">
         <div class="row" data-mix-row="bikeMax">
@@ -51,22 +51,22 @@
         {#if mix.own}<button type="button" class="tx" data-mix-reset onclick={() => onset(null)}>{t('Back to {bike} % and {kraft} %', { bike: MIX_START.bikeMax, kraft: MIX_START.kraftMin })}</button>{/if}
       </div>
     </details>
-  </section>
+  </details>
 {/if}
 
 <style>
   .mix {
-    padding: 18px 20px;
+    padding: 6px 20px;
     margin: 0 0 12px;
   }
-  h2 {
-    margin: 0 0 4px;
-    font-size: var(--fs-section);
-    font-weight: 700;
+  .mix[open] {
+    padding-bottom: 16px;
   }
-  .why {
-    margin: 0 0 8px;
-    color: var(--ink-2);
+  .mix :global(summary.warn) {
+    color: var(--warn);
+  }
+  .mix :global(summary + *) {
+    margin-top: 6px;
   }
   .bar {
     display: flex;
@@ -110,7 +110,7 @@
     color: var(--warn);
     font-size: var(--fs-small);
   }
-  details {
+  .lims {
     margin-top: 8px;
   }
   .lim {

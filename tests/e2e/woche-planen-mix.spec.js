@@ -25,6 +25,9 @@ test('Woche planen: Mein Mix shows the shares, says where the bike limit is pass
   await page.goto('./#/week/plan');
   const card = page.locator('[data-plan-mix]');
   await expect(card).toBeVisible();
+  // one quiet line says the two numbers; a tap opens the card (Noah «alle lösen» 02.01.2027)
+  await expect(card.locator('[data-mix-line]')).toContainText('Velo 62 % (Grenze 40 %)');
+  if (!(await card.evaluate((el) => el.open))) await card.locator('[data-mix-line]').click();
   await expect(card.locator('[data-mix-group="bike"]')).toBeVisible();
   await expect(card.locator('[data-mix-group="kraft"]')).toBeVisible();
   await expect(card.locator('[data-mix-warn="bike"]')).toBeVisible(); // 240 of 390 minutes are bike (62 %), the limit is 40 %
@@ -38,6 +41,8 @@ test('Woche planen: Mein Mix shows the shares, says where the bike limit is pass
   await expect(card.locator('[data-mix-warn="bike"]')).toHaveCount(0);
 
   await page.reload();
+  const card2 = page.locator('[data-plan-mix]');
+  if (!(await card2.evaluate((el) => el.open))) await card2.locator('[data-mix-line]').click();
   await expect(page.locator('[data-plan-mix] [data-mix-warn="bike"]')).toHaveCount(0); // kept
   const again = page.locator('[data-plan-mix] [data-mix-limits]');
   if (!(await again.evaluate((el) => el.open))) await again.locator('summary').click();

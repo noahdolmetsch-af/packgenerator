@@ -40,6 +40,7 @@
   import { PLAN_KEY as TRAIN_KEY, mondayOf, shiftDay, isoWeek, prunePlan } from '../lib/training.js';
   import { actNameOr } from '../lib/flow/ui.svelte.js';
   import { localDay } from '../lib/localday.js';
+  import { dayNum } from '../lib/daymath.js';
   import { phone } from '../lib/media.svelte.js';
   import { PHONE_ROWS } from '../lib/touren/kurz.js';
   import { t, tn, locale } from '../lib/i18n.svelte.js';
@@ -56,7 +57,14 @@
   const fdata = $derived($fq);
   const src = $derived($q);
   // «Woche beliebig blättern» (Noah 30.11.2026): weeks from this one (0): -1 last week, 1 next week, any other too
-  let offset = $state(0);
+  // «Zur Woche» after planning (Noah «alle lösen» 02.01.2027, `docs/decisions/woche-planen-funde.md`): the address may name the week to show (`#/week?w=YYYY-MM-DD`, any day of it)
+  const startOffset = () => {
+    const w = new URLSearchParams(location.hash.split('?')[1] ?? '').get('w');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(w ?? '')) return 0;
+    const n = Math.round((dayNum(mondayOf(w)) - dayNum(mondayOf(today))) / 7);
+    return Math.abs(n) <= 53 ? n : 0;
+  };
+  let offset = $state(startOffset());
   const monday = $derived(shiftDay(mondayOf(today), offset * 7));
   const here = $derived(offset === 0);
   const pastWeek = $derived(offset < 0);
