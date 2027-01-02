@@ -30,6 +30,7 @@ export const GLEICHE_SEITE = [
   ['#/pack/templates', '#/pack/templates?von=mitnehmen'], // «von=mitnehmen» merkt nur, unter welchem Reiter die Seite steht (Velos und Material › Mitnehmen)
   ['#/flow/act/meditation/log', '#/flow/act/meditation/log?view=protokoll'], // «view=protokoll» ist nur der Reiter «Protokoll» (Tabelle aller Meditationen) derselben Seite «Sitzungen»; «Übersicht» und «Liste» sind die anderen Reiter (PR 2680)
   ['#/hoeren', '#/hoeren?tab=radio', '#/hoeren?tab=buecher', '#/hoeren?tab=videos', '#/hoeren?tab=uebungen', '#/hoeren?tab=favoriten'], // Hören: die Reiter «Favoriten · Podcasts · Radio · Videos · Hörbücher · Übungen» (Favoriten: Noah 20.12.2026) sind dieselbe Seite (Noah «5a» 19.12.2026), der Titel bleibt «Hören»
+  ['#/notes', '#/notes?cleanup=1'], // «cleanup=1» öffnet nur das Fenster «Notizen aufräumen» über derselben Seite Notizen (Notizen-Nachrunde, Paket «Aufräumen»)
   ['#/inspiration', '#/inspiration?thema=ski'], // «thema=» öffnet nur die Ansicht «Vorschläge der App» zu einem Thema, die Seite bleibt dieselbe
   ['#/assistent', '#/assistent?von=fragen'], // «von=fragen» merkt nur, woher man kam
   ['#/me/wohl', '#/me/wohl?offen=jahr'], // «offen=» klappt nur eine Gruppe der Seite auf (Foto-Gruss, Neuland-Zeile, Fundliste verlinken so, PR 2101), die Seite bleibt dieselbe
