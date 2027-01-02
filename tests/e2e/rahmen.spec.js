@@ -113,7 +113,7 @@ test('Rahmenbedingungen: Sportart, no past trip, templates as buttons, weather b
   await expect(dlg.getByText(T('Block «Race»'), { exact: true })).toBeVisible();
 
   // «Vorlage wählen» folded; open: Standard, the own template, two examples
-  const head = dlg.getByRole('button', { name: new RegExp(T('Choose a template')) });
+  const head = dlg.getByRole('button', { name: new RegExp(T('Start faster')) });
   await expect(head).toHaveAttribute('aria-expanded', 'false');
   await tap(head, info);
   const own = dlg.getByRole('group', { name: T('Your templates') });
@@ -126,6 +126,7 @@ test('Rahmenbedingungen: Sportart, no past trip, templates as buttons, weather b
 
   // the list in groups (names from the source), the long name on the list, the button counts bag items
   const list = dlg.getByRole('region', { name: T('Your packing list') });
+  await tap(list.locator('[data-plist-head]'), info); // Noah «5a» 02.01.2027: the preview is one closed line, the names stand when it is open
   await expect(list.getByRole('heading', { name: new RegExp(`^${T(GROUPS[0])}`) })).toBeVisible();
   await expect(list.getByText('test_data_gtp_ Ultraleichte Daunenjacke mit Kapuze Grösse M')).toBeVisible();
   const submit = dlg.getByRole('button', { name: new RegExp(`^${T('Create trip')}`) });

@@ -23,7 +23,8 @@
   import { localDay } from '../localday.js';
   import { t, locale, lang } from '../i18n.svelte.js';
 
-  let { trips = [], sport = 'cycling', picked = null, onpick, onclear, onfull = null, onleave = null } = $props();
+  // komootLink: false when the window shows «Tour from komoot» itself right under the block (Noah «4a» 02.01.2027: komoot once)
+  let { trips = [], sport = 'cycling', picked = null, onpick, onclear, onfull = null, onleave = null, komootLink = true } = $props();
 
   const today = localDay();
   const month = Number(today.slice(5, 7));
@@ -127,7 +128,7 @@
 >
   {#snippet links()}
     <p class="vr-new"><span>{t('New route')}:</span>
-      <a href={komoot} target="_blank" rel="noopener noreferrer"><MapPin size={14} aria-hidden="true" />komoot<ExternalLink size={14} aria-hidden="true" /></a>
+      {#if komootLink}<a href={komoot} target="_blank" rel="noopener noreferrer"><MapPin size={14} aria-hidden="true" />komoot<ExternalLink size={14} aria-hidden="true" /></a>{/if}
       <a href={sm} target="_blank" rel="noopener noreferrer"><MapPin size={14} aria-hidden="true" />SchweizMobil<ExternalLink size={14} aria-hidden="true" /></a>
       <label class="vr-gpx" data-route-gpx><Upload size={14} aria-hidden="true" />{t('GPX file')}<input type="file" accept=".gpx,application/gpx+xml" onchange={pickGpx} hidden /></label>
       {#if onfull}<button type="button" class="vr-all" data-route-find onclick={() => onfull()}>{t('More ways ›')}</button>{/if}

@@ -7,7 +7,7 @@
   import '../trip/trip.css';
   import { tick } from 'svelte';
   import { liveQuery } from 'dexie';
-  import { Check, ChevronRight, ChevronDown, Bike as BikeIcon, Plus, MapPin, Sun, Star, Flag, Info, MountainSnow, Footprints, Briefcase, Hotel, Snowflake, History, Route, Mountain, TrendingDown, Tent } from '@lucide/svelte';
+  import { Check, ChevronRight, ChevronDown, Bike as BikeIcon, Plus, MapPin, Sun, Star, Flag, Info, MountainSnow, Footprints, Briefcase, Hotel, Snowflake, History, Route, Mountain, TrendingDown, Tent, Zap } from '@lucide/svelte';
   import { db } from '../db.js';
   import { isOnMe } from '../swap.js';
   import { newTrip, switchBike, WX_PRESETS, bagItemIds, touched, riddenTrips, lastTripOn } from '../trips.js';
@@ -231,7 +231,10 @@
   let othersOpen = $state(otherAreas.some((d) => d.key === area));
   // v0.114.0 (answer 3b, B2): two example templates per kind of trip; they can be hidden.
   let example = $state(null);
-  let tplOpen = $state(false);
+  // Neue Tour (Noah «1a» 02.01.2027): route, intent and template stand behind one closed line «Quick start»; the blocks stay in
+  // the window (hidden), so «Suggestion in a minute» still finds the first ski route.
+  let fastOpen = $state(false);
+  let packOpen = $state(false); // «5a»: the packing list preview is one closed line
   const hiddenQ = liveQuery(() => db.settings.get(EXAMPLES_HIDDEN));
   const examples = $derived($hiddenQ?.value ? [] : examplesFor(area));
   const chosenEx = $derived(examples.find((x) => x.id === example) ?? null);
@@ -251,6 +254,16 @@
   const areaTemplates = $derived(templates.filter((x) => !x.archivedAt && tplDomain(x) === area));
   const chosenTpl = $derived(templates.find((x) => x.id === start) ?? null);
   const byBike = $derived(isNew ? !!DOMAIN[area]?.bike : hasBike(trip));
+  // the closed line «Quick start» says what is chosen in it
+  const fastLine = $derived.by(() => {
+    const parts = [];
+    if (pickedRoute?.name) parts.push(t('Route: {name}', { name: pickedRoute.name }));
+    if (chosenTpl) parts.push(chosenTpl.name);
+    else if (start === 'last') parts.push(t('Like last time'));
+    else if (start === 'history') parts.push(t('From your trips'));
+    else if (chosenEx) parts.push(t(chosenEx.name));
+    return parts.length ? parts.join(' · ') : sport === 'ski' ? t('Template or mountain · all optional') : t('Template, route or intent · all optional');
+  });
   // v0.143.0 WS3: the trips a copy may come from, and the last one ridden with the bike chosen above
   // (the bike chips decide the bike; «Like the last trip» follows them).
   const ridden = $derived(riddenTrips(trips));
@@ -879,81 +892,73 @@
 
 
 {#snippet tplRow()}
-  <!-- «Packvorlagen auffindbar» (Noah «2a» 18.12.2026): your own templates first, as one row; the fold at the end keeps the rest -->
-  {#if isNew && areaTemplates.length}
-    <fieldset class="ctx tplrow" data-tpl-row>
-      <legend class="lbl">{t('Your templates')}</legend>
+  <!-- «Packvorlagen auffindbar» (Noah «2a» 18.12.2026) and «Vorlage wählen» (v0.114.0) as ONE place (Noah «4a» 02.01.2027, Impeccable-Test
+       «Neue Tour»): Standard, your templates, like last time, from your trips and the examples, all as chips in one row. -->
+  {#if isNew}
+    <div class="ctx tplrow" data-tpl-row>
+      <p class="lbl" id="tpl-lbl">{t('Your templates')}</p>
+      <!-- one flowing row of chips; the groups keep their names for screen readers (display: contents) -->
       <div class="tp-chips">
+      <div class="grp" role="group" aria-labelledby="tpl-lbl">
         <button type="button" class="tp-chip" aria-pressed={start === 'standard' && !example} onclick={() => chooseTemplate(null)}>{t('Standard')}</button>
         {#each tplChips as tp (tp.id)}<button type="button" class="tp-chip" aria-pressed={start === tp.id} title={tplLine(tp)} onclick={() => chooseTemplate(tp.id)}><Star size={16} aria-hidden="true" />{tp.name}</button>{/each}
         {#if tplChips.length < areaTemplates.length}<button type="button" class="tp-chip more" onclick={() => (tplAll = true)}>{tn(areaTemplates.length - tplChips.length, '+ {n} more template', '+ {n} more templates')}</button>{/if}
       </div>
-      {#if chosenTpl}<small class="prefrom">{tplLine(chosenTpl)}</small>{/if}
+      {#if lastRidden}<div class="grp" role="group" aria-label={t('Like the last trip')}>
+        <button type="button" class="tp-chip" aria-pressed={start === 'last'} title={lastLine} data-start="last" data-like-last onclick={pickLast}><History size={16} aria-hidden="true" />{t('Like last time: {name}', { name: lastRidden.title || t('Last trip') })}</button>
+      </div>{/if}
+      {#if hist}<div class="grp" role="group" aria-label={t('From your trips')}>
+        <button type="button" class="tp-chip" aria-pressed={start === 'history'} data-start="history" title={tn(hist.entries.length, '{n} item that was along at least every second time', '{n} items that were along at least every second time')} onclick={pickHistory}><History size={16} aria-hidden="true" />{tn(hist.from, 'From your {n} trip', 'From your {n} trips')}</button>
+      </div>{/if}
+      {#if examples.length}<div class="grp" role="group" aria-label={t('Examples')}>
+        {#each examples as ex (ex.id)}{@const EIcon = EX_ICON[ex.icon] ?? BikeIcon}<button type="button" class="tp-chip" aria-pressed={example === ex.id} onclick={() => pickExample(ex)}><EIcon size={16} aria-hidden="true" />{t(ex.name)}</button>{/each}
+      </div>{/if}
+      </div>
       {#if fit && fit.id !== start && !tplOwn}
         <p class="tplfit" data-tpl-fit><span>{t('Fits this trip: {name}', { name: fit.name })}</span> <button type="button" class="btn sm" onclick={() => chooseTemplate(fit.id)}>{t('Take it')}</button></p>
       {/if}
-    </fieldset>
+      <!-- Klicktest Tour-Reise 3.3 (Noah «c» 21.12.2026): a short tour that would copy the long last trip: the list of a day ride is offered -->
+      {#if byBike && start === 'last' && isShortTour(draft.days, hoursNum)}
+        <p class="shortnote" data-short-hint>{t('Short tour: the day-ride list fits better than the last trip.')} <button type="button" class="tp-link" onclick={() => ((start = 'standard'), (example = null))}>{t('Start with the day-ride list')}</button></p>
+      {/if}
+      <p class="tplinfo"><Info size={16} aria-hidden="true" /><span>
+        {#if chosenTpl}<b>{chosenTpl.name}</b> · {tplLine(chosenTpl)}
+        {:else if start === 'history' && hist}<b>{t('From your trips')}</b> · {tn(hist.entries.length, '{n} item that was along at least every second time', '{n} items that were along at least every second time')} · {t('nothing ticked off')}
+        {:else if start === 'last' && lastRidden}<b>{lastRidden.title || t('Last trip')}</b> · {lastLine}{#if preview}{' · '}{tn(preview.n, '{n} item', '{n} items')}{/if}{' · '}{t('copied, nothing ticked off')}
+        {:else if chosenEx}<b>{t(chosenEx.name)}</b> · {tn(chosenEx.days, '{n} day', '{n} days')}{#if chosenEx.hours != null}{' · '}{t('{n} h', { n: num(chosenEx.hours) })}{/if} · {t('from Standard')}
+        {:else}<b>{t('Standard')}</b>{#if preview}{' · '}{tn(preview.n, '{n} item', '{n} items')} · {knownWeight(preview.w.g, preview.w.missing)}{/if} · {t('always with you')}{/if}
+      </span></p>
+      <p class="note small">{t('Save your own templates from a trip with «Save as template».')}{#if examples.length}{' '}<button type="button" class="tp-link" onclick={hideExamples}>{t('Hide examples')}</button>{/if}</p>
+    </div>
   {/if}
 {/snippet}
 
-{#snippet templatesFold()}
-  <!-- v0.114.0 (answers 1a, 3b, B2): «Vorlage wählen» folded; the starts as buttons: Standard, own templates,
-       two examples of this kind of trip. Never a past trip (the bug «Letzte Tour»).
-       v0.143.0 WS3: «Like the last trip» on top again, only a trip really ridden with the chosen bike. -->
-  <section class="tplbox" class:open={tplOpen}>
-    <button type="button" class="tplhead" aria-expanded={tplOpen} aria-controls="tpl-body" onclick={() => (tplOpen = !tplOpen)}>
-      <span class="tplic" aria-hidden="true"><Star size={20} /></span>
-      <span class="tplt"><b>{t('Choose a template')}</b><small>{tplOpen ? (byBike ? t('The packing list starts with it: the last trip ridden with this bike or a template.') : t('The packing list starts with it: the last trip of this kind or a template.')) : t('{name} chosen · {own} own, {ex} examples', { name: chosenTpl ? chosenTpl.name : chosenEx ? t(chosenEx.name) : start === 'last' && lastRidden ? t('Like the last trip') : start === 'history' && hist ? t('From your trips') : t('Standard'), own: areaTemplates.length, ex: examples.length })}</small></span>
-      {#if tplOpen}<ChevronDown size={20} aria-hidden="true" />{:else}<ChevronRight size={20} aria-hidden="true" />{/if}
-    </button>
-    <!-- Klicktest Tour-Reise 3.3 (Noah «c» 21.12.2026): a short tour that would copy the long last trip: the list of a day ride is offered -->
-    {#if isNew && byBike && start === 'last' && isShortTour(draft.days, hoursNum)}
-      <p class="shortnote" data-short-hint>{t('Short tour: the day-ride list fits better than the last trip.')} <button type="button" class="tp-link" onclick={() => ((start = 'standard'), (example = null))}>{t('Start with the day-ride list')}</button></p>
-    {/if}
-    {#if tplOpen}
-      <div id="tpl-body" class="tplbody">
-        <!-- v0.143.0 WS3 (F5, Noah «1a»): first the last trip really ridden with this bike, with its date and bike -->
-        {#if lastRidden}
-          <p class="grp-l">{t('Like the last trip')}</p>
-          <div class="obtns" role="group" aria-label={t('Like the last trip')}>
-            <OptionButton pressed={start === 'last'} icon={History} label={lastRidden.title || t('Last trip')} title={lastLine} data-start="last" onclick={pickLast} />
-          </div>
-        {/if}
-        <!-- Paket H «1b»: the list the app builds from your earlier trips of this sport -->
-        {#if hist}
-          <p class="grp-l">{t('From your trips')}</p>
-          <div class="obtns" role="group" aria-label={t('From your trips')}>
-            <OptionButton pressed={start === 'history'} icon={History} label={tn(hist.from, 'From your {n} trip', 'From your {n} trips')} title={tn(hist.entries.length, '{n} item that was along at least every second time', '{n} items that were along at least every second time')} data-start="history" onclick={pickHistory} />
-          </div>
-        {/if}
-        {#if !areaTemplates.length}
-          <p class="grp-l">{t('Your templates')}</p>
-          <div class="obtns" role="group" aria-label={t('Your templates')}>
-            <OptionButton pressed={start === 'standard' && !example} label={t('Standard')} onclick={() => ((start = 'standard'), (example = null))} />
-          </div>
-        {/if}
-        {#if examples.length}
-          <p class="grp-l">{t('Examples {sport}', { sport: SPORT[sport] ? sportLabel(SPORT[sport], t) : t(domainName(area)) })}</p>
-          <div class="obtns" role="group" aria-label={t('Examples')}>
-            {#each examples as ex (ex.id)}<OptionButton pressed={example === ex.id} icon={EX_ICON[ex.icon] ?? BikeIcon} label={t(ex.name)} onclick={() => pickExample(ex)} />{/each}
-          </div>
-        {/if}
-        <p class="tplinfo"><Info size={16} aria-hidden="true" /><span>
-          {#if chosenTpl}<b>{chosenTpl.name}</b> · {tplLine(chosenTpl)}
-          {:else if start === 'history' && hist}<b>{t('From your trips')}</b> · {tn(hist.entries.length, '{n} item that was along at least every second time', '{n} items that were along at least every second time')} · {t('nothing ticked off')}
-          {:else if start === 'last' && lastRidden}<b>{lastRidden.title || t('Last trip')}</b> · {lastLine}{#if preview}{' · '}{tn(preview.n, '{n} item', '{n} items')}{/if}{' · '}{t('copied, nothing ticked off')}
-          {:else if chosenEx}<b>{t(chosenEx.name)}</b> · {tn(chosenEx.days, '{n} day', '{n} days')}{#if chosenEx.hours != null}{' · '}{t('{n} h', { n: num(chosenEx.hours) })}{/if} · {t('from Standard')}
-          {:else}<b>{t('Standard')}</b>{#if preview}{' · '}{tn(preview.n, '{n} item', '{n} items')} · {knownWeight(preview.w.g, preview.w.missing)}{/if} · {t('always with you')}{/if}
-        </span></p>
-        <p class="note small">{t('Save your own templates from a trip with «Save as template».')}{#if examples.length}{' '}<button type="button" class="tp-link" onclick={hideExamples}>{t('Hide examples')}</button>{/if}</p>
-      </div>
-    {/if}
-  </section>
+{#snippet komootRow()}
+  <!-- SN1b (answer 4a): «Tour aus komoot», a quiet row; it only opens komoot. With a route block it stands in that block (Noah «4a» 02.01.2027). -->
+  {#if komootSport(area, bike?.type)}<div class="kmbox"><KomootRow framed sport={komootSport(area, bike?.type)} /></div>{/if}
 {/snippet}
 
-{#snippet komootRow()}
-  <!-- SN1b (answer 4a): «Tour aus komoot», a quiet row next to the templates; it only opens komoot -->
-  {#if komootSport(area, bike?.type)}<div class="kmbox"><KomootRow framed sport={komootSport(area, bike?.type)} /></div>{/if}
+{#snippet fastStart()}
+  <!-- Noah «1a» 02.01.2027 (Impeccable-Test «Neue Tour»): name, day and length come right after the sport; route, intent and template
+       wait behind this closed line. Replaces the order of 05.12.2026 (sport, route, intention, then the form). -->
+  <section class="fastbox" class:open={fastOpen} data-fast-start>
+    <button type="button" class="tplhead" aria-expanded={fastOpen} aria-controls="fast-body" onclick={() => (fastOpen = !fastOpen)} data-fast-head>
+      <span class="tplic" aria-hidden="true"><Zap size={20} /></span>
+      <span class="tplt"><b>{t('Start faster')}</b><small>{fastOpen ? t('Template, route or intent. It fills the window below, everything stays changeable.') : fastLine}</small></span>
+      {#if fastOpen}<ChevronDown size={20} aria-hidden="true" />{:else}<ChevronRight size={20} aria-hidden="true" />{/if}
+    </button>
+    <div id="fast-body" class="fastbody" hidden={!fastOpen}>
+      {@render tplRow()}
+      {#if byBike}
+        {#await import('../routen/VeloRouten.svelte') then m}<m.default trips={allTrips} sport={sport ?? 'cycling'} picked={pickedRoute} onpick={takeRoute} onclear={() => (pickedRoute = null)} onfull={() => (routeOpen = true)} onleave={() => dialog?.close()} komootLink={false} />{:catch}{/await}
+        {@render komootRow()}
+        <IntentStep onapply={fromIntent} />
+      {/if}
+      {#if sport === 'ski'}
+        {#await import('../skivorschlaege/SkiRouten.svelte') then m}<m.default day={draft.startDate} picked={pickedRoute} onpick={takeRoute} onclear={() => (pickedRoute = null)} onfirst={(r) => (firstSki = r)} onleave={() => dialog?.close()} />{:catch}{/await}
+      {/if}
+    </div>
+  </section>
 {/snippet}
 
 {#snippet eatBox()}
@@ -983,12 +988,17 @@
 {/snippet}
 
 {#snippet packListView()}
-  <!-- v0.114.0 (answers 4b, 7a, B1): the whole list in four groups, a picture per item, long names wrap, weight on the right. -->
+  <!-- v0.114.0 (answers 4b, 7a, B1): the whole list in four groups, a picture per item, long names wrap, weight on the right.
+       Noah «5a» 02.01.2027 (Impeccable-Test «Neue Tour»): closed to one line with the number and the weight; open shows the groups. -->
   <section class="plist" aria-labelledby="plist-h" aria-live="polite">
-    <div class="plh">
-      <h3 id="plist-h">{t('Your packing list')}</h3>
-      <span class="num">{tn(packList.bag, '{n} item to pack', '{n} items to pack')} · {knownWeight(packList.w.g, packList.w.missing)}</span>
-    </div>
+    <h3 class="plh" id="plist-h">
+      <button type="button" class="plhbtn" aria-expanded={packOpen} aria-controls="plist-body" onclick={() => (packOpen = !packOpen)} data-plist-head>
+        <span class="plt">{t('Your packing list')}</span>
+        <span class="num">{tn(packList.bag, '{n} item to pack', '{n} items to pack')} · {knownWeight(packList.w.g, packList.w.missing)}</span>
+        {#if packOpen}<ChevronDown size={20} aria-hidden="true" />{:else}<ChevronRight size={20} aria-hidden="true" />{/if}
+      </button>
+    </h3>
+    <div id="plist-body" hidden={!packOpen}>
     <!-- 0.181.2: every name on the body: since H01 counts by slot, the cold layers worn from the start (arm and leg warmers) sit here, not in a group -->
     <p class="note small">{t('From Standard, weather and duration. Everything can be changed.')}{#if packList.worn.length}{' '}{tn(packList.worn.length, 'Plus {n} item on the body ({names}), counted apart.', 'Plus {n} items on the body ({names}), counted apart.', { names: packList.worn.map((i) => nameOf(i)).join(', ') })}{/if}</p>
     {#each packList.groups as g (g.key)}
@@ -1000,6 +1010,7 @@
         </ul>
       </div>
     {/each}
+    </div>
   </section>
 {/snippet}
 
@@ -1024,20 +1035,8 @@
         </div>
       </fieldset>
     {/if}
-    {@render tplRow()}
-    <!-- Neue Tour (Noah 05.12.2026 «1a 2a 3a 4a 5a»): the sport first, then the route that fits it (the same block for every sport), then the intention. -->
-    {#if isNew && byBike}
-      {#await import('../routen/VeloRouten.svelte') then m}<m.default trips={allTrips} sport={sport ?? 'cycling'} picked={pickedRoute} onpick={takeRoute} onclear={() => (pickedRoute = null)} onfull={() => (routeOpen = true)} onleave={() => dialog?.close()} />{:catch}{/await}
-    {/if}
-    {#if isNew && sport === 'ski'}
-      {#await import('../skivorschlaege/SkiRouten.svelte') then m}<m.default day={draft.startDate} picked={pickedRoute} onpick={takeRoute} onclear={() => (pickedRoute = null)} onfirst={(r) => (firstSki = r)} onleave={() => dialog?.close()} />{:catch}{/await}
-    {/if}
-    {#if isNew && byBike}<IntentStep onapply={fromIntent} />{/if}
-    {#if isNew && byBike && lastRidden && start !== 'last'}
-      <!-- UI-Grundlagen (Noah 20.10.2026, idea 11 «Wie letztes Mal»): one tap takes the packing list of the last trip on
-           this bike; everything below stays changeable, and «Choose a template» shows the choice. -->
-      <p class="likelast"><History size={20} aria-hidden="true" /><span>{t('Like last time: {name}', { name: lastRidden.title || t('Last trip') })}{#if lastLine}<small>{lastLine}</small>{/if}</span><button type="button" class="btn sm" onclick={pickLast} data-like-last>{t('Take over')}</button></p>
-    {/if}
+    <!-- Neue Tour (Noah «1a» 02.01.2027): the sport, then name, day and length; «Quick start» (template, route, intent) is one closed line. -->
+    {#if isNew && (byBike || sport === 'ski')}{@render fastStart()}{:else if isNew}{@render tplRow()}{@render komootRow()}{/if}
     {#if isNew && byBike}
       <Field id="tn-name" class="name" label={t('Name')} error={errors.title}>
         {#snippet children(f)}<input class="inp" {...f.attrs} use:selectAll bind:value={draft.title} oninput={() => (autoName = false)} placeholder={t('e.g. Jura weekend')} required aria-invalid={f.invalid || !!clash ? 'true' : undefined} aria-describedby={[f.attrs['aria-describedby'], clash ? 'tn-clash' : ''].filter(Boolean).join(' ') || undefined} />{/snippet}
@@ -1100,7 +1099,6 @@
       {@render weather()}
       {@render eatBox()}
       {@render eventBox()}
-      {@render templatesFold()}{@render komootRow()}
       {#if packList}{@render packListView()}{/if}
     {:else}
       <div class="grid">
@@ -1144,7 +1142,6 @@
       {/if}
       {#if isNew}
         <!-- v0.114.0 (bug «Letzte Tour»): no past trip as a start; templates and examples as buttons. -->
-        {@render templatesFold()}{@render komootRow()}
         <p class="note">
           {#if chosenTpl}{t('From the template {name}. Bags: {bags}.', { name: chosenTpl.name, bags: DOMAIN[area].packs.map((p) => t(p.name)).join(', ') })}
           {:else if areaItems}{t('Starts with the {area} items in Standard. Bags: {bags}.', { area: t(domainName(area)), bags: DOMAIN[area].packs.map((p) => t(p.name)).join(', ') })}
@@ -1162,7 +1159,7 @@
       <!-- v0.30.0 (Noah, finding 2): the live item count on the one orange button; v0.114.0 (7a): bag items only. -->
       <!-- UI-Grundlagen (Noah 20.10.2026, idea 3): the main button says only what it does; the live count stands
            as a quiet line above the buttons, so the button never runs over «Discard» on a phone. -->
-      {#if total}<span class="cnt" data-count-split>{`${t('{n} in the bags', { n: bagN })}${meN ? ` · ${t('{n} on me', { n: meN })}` : ''}`}</span>{/if}
+      {#if total}<span class="cnt" data-count-split><span>{t('{n} in the bags', { n: bagN })}</span>{#if meN}<span class="dot" aria-hidden="true"> · </span><span>{t('{n} on me', { n: meN })}</span>{/if}</span>{/if}
       <button type="submit" class="btn hi" onclick={() => (wantSuggest = false)}>{isNew ? t('Create trip') : t('Save')}</button>
     </div>
   </form>
@@ -1300,6 +1297,9 @@
     gap: 6px;
   }
 
+  .tp-chips .grp {
+    display: contents;
+  }
   .ctx .tp-chips {
     align-items: center;
   }
@@ -1334,25 +1334,6 @@
     display: grid;
     gap: 4px;
     margin-top: 8px;
-  }
-  .likelast {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 12px;
-    padding: 10px 12px;
-    border-radius: 14px;
-    background: var(--hi-soft);
-    color: var(--ink);
-  }
-  .likelast span {
-    flex: 1;
-    min-width: 0;
-    display: grid;
-  }
-  .likelast small {
-    color: var(--ink-2);
-    font-size: var(--fs-small);
   }
   .cnt {
     flex-basis: 100%;
@@ -1520,15 +1501,23 @@
   .kmbox {
     margin: 12px 0 0;
   }
-  /* «Vorlage wählen», folded; the starts as option buttons (the Knöpfe pattern N1–N4: 44 px, chosen green with a tick) */
-  .tplbox {
+  /* «Quick start» (Noah «1a» 02.01.2027): template, route and intent behind one closed line */
+  .fastbox {
     margin-top: 12px;
     border: 1px solid var(--line);
     border-radius: var(--radius-card);
     background: var(--paper);
   }
-  .tplbox.open {
+  .fastbox.open {
     border-color: var(--ink);
+  }
+  .fastbody {
+    padding: 0 14px 12px;
+  }
+  .fastbody .tplrow {
+    border: 0;
+    margin: 0;
+    padding: 0;
   }
   .tplhead {
     display: flex;
@@ -1561,20 +1550,6 @@
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
-  .tplbody {
-    padding: 0 14px 12px;
-  }
-  .grp-l {
-    margin: 10px 0 6px;
-    font-size: var(--fs-tiny);
-    font-weight: 600;
-    color: var(--ink-2);
-  }
-  .obtns {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 8px;
-  }
   .tplinfo {
     display: flex;
     gap: 8px;
@@ -1595,17 +1570,29 @@
     border-top: 1px solid var(--line);
   }
   .plh {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px 12px;
-  }
-  .plh h3 {
     margin: 0;
     font: 600 var(--fs-sub)/1.25 var(--font-body);
   }
-  .plh .num {
+  .plhbtn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    width: 100%;
+    min-height: var(--row);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .plhbtn .plt {
+    flex: 1 1 auto;
+  }
+  .plhbtn .num {
     font-weight: 600;
   }
   .plist > .note {
@@ -1678,26 +1665,59 @@
     background: var(--warn-soft);
     font-size: var(--fs-small);
   }
-  /* v0.114.0 (Noah): on the phone the two buttons of a new trip fill the row edge to edge */
+  /* Noah «2a» 02.01.2027 (Impeccable-Test «Neue Tour»): the footer of a new trip is one row: Discard, the count, Create trip
+     (it stood in three rows and took a fifth of the window). «Draft saved» is a line above only when there is one. */
+  .foot.fnew {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 10px;
+  }
+  .foot.fnew .kept {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+  .foot.fnew .btn.hi {
+    grid-column: 3;
+  }
+  .foot.fnew .cnt {
+    flex-basis: auto;
+    min-width: 0;
+    line-height: 1.25;
+  }
   @media (max-width: 600px) {
-    .foot.fnew {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-    }
-    .foot.fnew .kept,
     .foot.fnew .cnt {
-      grid-column: 1 / -1;
+      font-size: var(--fs-tiny);
+    }
+    .foot.fnew .cnt > span {
+      display: block;
+    }
+    .foot.fnew .cnt .dot {
+      display: none;
+    }
+    .foot.fnew {
+      column-gap: 6px;
     }
     .foot.fnew .btn {
-      width: 100%;
-      justify-content: center;
       white-space: nowrap;
-    }
-    .foot.fnew .btn.hi {
-      grid-column: 2;
+      padding-inline: 12px;
     }
     .plz {
       grid-template-columns: 1fr;
+    }
+  }
+  /* very narrow phones (330 px): the count goes on its own line above the two buttons, on one line */
+  @media (max-width: 360px) {
+    .foot.fnew .cnt {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      text-align: right;
+    }
+    .foot.fnew .cnt > span {
+      display: inline;
+    }
+    .foot.fnew .cnt .dot {
+      display: inline;
     }
   }
   .shortnote { margin: 0; padding: 4px 14px 10px; font-size: var(--fs-small); color: var(--ink-2); }

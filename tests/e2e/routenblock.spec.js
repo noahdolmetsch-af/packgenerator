@@ -40,7 +40,10 @@ async function start(page, context, info) {
 async function openNewTrip(page) {
   await page.getByRole('button', { name: T('New'), exact: true }).filter({ visible: true }).click();
   await page.getByRole('dialog', { name: T('New') }).getByRole('button', { name: T('Plan a trip') }).click();
-  return page.getByRole('dialog', { name: T('Conditions|newtrip') });
+  const dlg = page.getByRole('dialog', { name: T('Conditions|newtrip') });
+  // Noah «1a» 02.01.2027: route, template and intent stand behind the closed line «Schneller starten»
+  await dlg.locator('[data-fast-head]').click();
+  return dlg;
 }
 
 test('Neue Tour: the route block stands under the sport, a route fills the window, and without a route the trip is made as before', async ({ page, context }, info) => {

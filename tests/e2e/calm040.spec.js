@@ -170,12 +170,12 @@ test('New trip: the sport chips with Fahrrad pressed, the days field with "More"
   await expect(dlg.getByRole('spinbutton', { name: T('Days') })).toHaveValue('3');
   // v0.114.0 «Rahmenbedingungen» (1a, B2): «Vorlage wählen» folded before the packing list; open, Standard first and chosen.
   const order = await dlg.evaluate((d) => {
-    const tpl = d.querySelector('.tplbox');
+    const tpl = d.querySelector('.fastbox');
     const list = d.querySelector('.plist');
     return tpl && list ? !!(tpl.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING) : null;
   });
   expect(order).toBe(true);
-  await dlg.getByRole('button', { name: new RegExp(T('Choose a template')) }).click();
+  await dlg.getByRole('button', { name: new RegExp(T('Start faster')) }).click();
   const starts = dlg.getByRole('group', { name: T('Your templates') }).getByRole('button');
   await expect(starts.first()).toContainText(T('Standard'));
   await expect(starts.first()).toHaveAttribute('aria-pressed', 'true');

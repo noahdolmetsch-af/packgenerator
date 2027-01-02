@@ -30,6 +30,7 @@ test('Neue Tour: Deine Vorlagen unter der Sportart, Standard zuerst, Passt zu di
   await expect(dlg).toBeVisible();
 
   // the row stands right after the sport, Standard first and chosen: nothing is chosen behind the back
+  await dlg.locator('[data-fast-head]').click(); // Noah «1a» 02.01.2027: the row stands in «Schneller starten»
   const row = dlg.locator('[data-tpl-row]');
   await expect(row).toBeVisible();
   const order = await dlg.evaluate((d) => {

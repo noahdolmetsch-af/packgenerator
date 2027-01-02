@@ -184,7 +184,7 @@ async function openNewTrip(page, rec, start = 'standard') {
   await expect(dlg).toBeVisible();
   // v0.114.0 «Rahmenbedingungen» (1a, B2): the templates as buttons under «Vorlage wählen»; never a past trip.
   if (start !== 'standard') {
-    await rec.click(dlg.getByRole('button', { name: new RegExp(esc(T('Choose a template'))) }));
+    await rec.click(dlg.getByRole('button', { name: new RegExp(esc(T('Start faster'))) }));
     await rec.click(dlg.getByRole('group', { name: T('Your templates') }).getByRole('button', { name: new RegExp(esc(start)) }));
   }
   return dlg;

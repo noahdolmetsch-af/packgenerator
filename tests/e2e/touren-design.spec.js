@@ -85,7 +85,7 @@ test('Rahmenbedingungen: sport as chips, «Vorlage wählen» with the starts as 
   await expect(dlg.getByText(T('Name, date, bike and packing list. Everything can be changed later.'))).toHaveCount(0);
   await expect(dlg.getByRole('group', { name: T('Sport') })).toBeVisible();
   await expect(dlg.getByRole('group', { name: T('Packing list starts with') })).toHaveCount(0);
-  await dlg.getByRole('button', { name: new RegExp(esc(T('Choose a template'))) }).click();
+  await dlg.getByRole('button', { name: new RegExp(esc(T('Start faster'))) }).click();
   const cards = dlg.getByRole('group', { name: T('Your templates') }).getByRole('button');
   await expect(cards.first()).toHaveAttribute('aria-pressed', 'true');
   const ex = dlg.getByRole('group', { name: T('Examples') }).getByRole('button');
