@@ -40,6 +40,7 @@
   import KindIcon from '../lib/strava/KindIcon.svelte';
   import TourProfile from '../lib/touren/TourProfile.svelte';
   import CorrectSheet from '../lib/touren/tour/CorrectSheet.svelte';
+  import { actHref } from '../lib/strava/acthref.js';
   import KpiSheet from '../lib/touren/tour/KpiSheet.svelte';
   import TourAnalysis from '../lib/touren/tour/TourAnalysis.svelte';
   import TourCourse from '../lib/touren/tour/TourCourse.svelte';
@@ -84,7 +85,7 @@
   import { rideTimeS, longTimeS, n0, n1, dates, DASH } from '../lib/review/fmt.js';
   import { tidyAllTitles, fileOf, needsTitle } from '../lib/touren/titel.js';
   import { ask, showNow } from '../lib/remind/ask.svelte.js';
-  import { Route, Pencil, SlidersHorizontal, EyeOff, Eye, Unlink, Trash2, ExternalLink, Activity, Star, Share2, Copy, Map as MapIcon, ImagePlus, X, ChevronRight, Repeat, BookmarkPlus, Plus, LayoutGrid, CloudSun, RefreshCw, Heart, FileText, Bell, MapPin } from '@lucide/svelte';
+  import { Route, Pencil, SlidersHorizontal, EyeOff, Eye, Unlink, Trash2, ExternalLink, Activity, Star, Share2, Copy, Map as MapIcon, ImagePlus, Scissors, X, ChevronRight, Repeat, BookmarkPlus, Plus, LayoutGrid, CloudSun, RefreshCw, Heart, FileText, Bell, MapPin } from '@lucide/svelte';
 
   let { key = '' } = $props();
   const today = localDay();
@@ -302,6 +303,8 @@
       { name: t('Rename'), explain: t('Your own name; Strava keeps its own.'), icon: Pencil, run: () => (renaming = true) },
       { name: t('Correct values'), explain: t('km, Hm and time; Strava’s value stays visible.'), icon: SlidersHorizontal, run: () => (correcting = true) },
     ];
+    // «Kürzen …» (Noah 01.01.2027 «b», Rundgang): a tour that is ONE Strava activity opens the page of that activity with the window already open
+    if (d.acts?.length === 1 && d.acts[0]?.id != null) list.push({ name: t('Shorten …'), explain: t('Forgot to stop the timer? Choose the part that really was the activity.'), icon: Scissors, run: () => (location.hash = `${actHref(d.acts[0].id)}?kuerzen=1`) });
     if (d.kind === 'a' || d.kind === 'g') {
       const hid = d.kind === 'a' ? !!d.acts[0]?.hidden : !!d.group?.hidden;
       list.push(hid ? { name: t('Show again'), explain: t('It is in the list again.'), icon: Eye, run: () => setHidden(db, d, false) } : { name: t('Hide'), explain: t('It leaves the list; the filter «Hidden» shows it.'), icon: EyeOff, run: () => hide() });

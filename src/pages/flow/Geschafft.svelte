@@ -48,6 +48,9 @@
   import { actFacts, satzLines } from '../../lib/flow/satz.js';
   import { reserveH, rememberH } from '../../lib/flow/satzhoehe.js';
   import { localDay } from '../../lib/localday.js';
+  import { actHref } from '../../lib/strava/acthref.js';
+  import { watchHref } from '../../lib/flow/uhrkurve.js';
+  import { idOf as fitbitIdOf } from '../../lib/flow/fitbittraining.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
 
   let { params = new URLSearchParams() } = $props();
@@ -129,6 +132,13 @@
     if (satzBoxH) rememberH(window.innerWidth, satzBoxH);
   });
 
+  // «Kürzen …» from the tick (Noah 01.01.2027 «b», Rundgang): the page of the activity it came from (Strava) or of the watch workout it was made from
+  const watchQ = $derived(entry && entry.stravaId == null && String(entry.id).startsWith('fl-fbl-') && entry.day ? liveQuery(() => db.healthDays.get(entry.day)) : null);
+  const kuerzenHref = $derived.by(() => {
+    if (entry?.stravaId != null) return `${actHref(entry.stravaId)}?kuerzen=1`;
+    const ex = (watchQ ? $watchQ : null)?.exercises?.find((e) => fitbitIdOf(entry.day, e) === entry.id);
+    return ex ? `${watchHref(entry.day, ex)}?kuerzen=1` : null;
+  });
   // «Notiz zu jedem Haken»: a free text on the tick (for a tick of a Strava activity it is the note of that activity); it saves when you leave the field
   const stravaQ = $derived(entry?.stravaId != null ? liveQuery(() => db.activities.get(String(entry.stravaId))) : null);
   const stravaAct = $derived(stravaQ ? $stravaQ : null);
@@ -269,6 +279,7 @@
         {/if}
         <MinInput value={entry.min ?? null} chips={bl.size ? blockChips(bl.size).map((c) => c.min) : MIN_CHIPS} onset={ownMin} id="geschafft-own-min" />
       {/if}
+      {#if kuerzenHref}<a class="btn btn-link" href={kuerzenHref} data-geschafft-kuerzen>{t('Forgot to stop the timer? Shorten …')}</a>{/if}
       <div class="chips" role="group" aria-label={t('How was it')} data-geschafft-feel>
         <span class="cl">{t('How was it? (optional)')}</span>
         {#each FEELS as f (f)}
