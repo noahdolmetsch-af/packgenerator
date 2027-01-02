@@ -6,8 +6,9 @@
    * (same answer as «Für heute» and «Fenster der Woche»: fensterStand.level) and never stands above the content of the day. «Not today» puts it away until tomorrow (db.meta).
    * Tempo: it reads only small kept answers (the dream answer of Abenteuer, the count of Neuland, the dreams and their forecast, the trip tip of the day) and, on a dry day, the calendar copy.
    * The trip tip (Touren › Träume) needs the whole Neuland calculation: it is made once a day at rest, after the first paint, and only when no dream already fits (tipp.js).
-   * «A round from home» (Noah «beides ja jetzt» 02.01.2027) is the last idea; «Plan it» opens the round builder of «Runde für mich» right here (it is never offered
-   * while the line «Fenster der Woche» names today: nothing twice).
+   * «A round from home» (Noah «beides ja jetzt» 02.01.2027) is the last idea; «Plan it» opens the page Touren › Vorschläge with the round builder of «Runde für mich»
+   * (`?runde=1`; the window is not imported here: the German texts of everything a Heute block imports count for the first screen). It is never offered while the line
+   * «Fenster der Woche» names today: nothing twice.
    */
   import { onMount } from 'svelte';
   import { liveQuery } from 'dexie';
@@ -43,7 +44,6 @@
   const wxQ = liveQuery(async () => (await db.meta.get(DREAM_WX)) ?? null);
   const skipQ = liveQuery(async () => (await db.meta.get(SKIP))?.value ?? null);
   const tippQ = liveQuery(async () => (await db.meta.get(TIPP_KEY))?.value ?? null);
-  let roundOpen = $state(false); // «Runde für mich»: the round builder, opened here on first use
   let events = $state(null); // the calendar copy, read once an idea asks for the free time
 
   const traum = $derived($passtQ ? lineOf($passtQ, today, tomorrow, $passtSkipQ?.day ?? null) : []);
@@ -116,43 +116,29 @@
     if (x.kind === 'gemeinde') bits.unshift(t('Municipalities: {n} of {total}', { n: x.total - x.left, total: x.total }));
     return bits.join(' · ');
   });
-  const openHref = (x) => (x.kind === 'traum' ? '#/trips/abenteuer/naechstes' : x.kind === 'woche' || x.kind === 'tipp' ? '#/trips/dreams' : x.kind === 'runde' ? '#/trips/vorschlaege' : '#/trips/gemeinden');
-  const planen = (x) => (x.kind === 'gemeinde' ? '#/trips/gemeinden' : planHref({ title: x.title, start: x.day }));
+  const RUNDE = '#/trips/vorschlaege?runde=1'; // the page opens the round builder once
+  const openHref = (x) => (x.kind === 'traum' ? '#/trips/abenteuer/naechstes' : x.kind === 'woche' || x.kind === 'tipp' ? '#/trips/dreams' : x.kind === 'runde' ? RUNDE : '#/trips/gemeinden');
+  const planen = (x) => (x.kind === 'gemeinde' ? '#/trips/gemeinden' : x.kind === 'runde' ? RUNDE : planHref({ title: x.title, start: x.day }));
   const hide = () => db.meta.put({ key: SKIP, value: { day: today } });
 </script>
-
-{#snippet body()}
-  <Icon size={20} aria-hidden="true" />
-  <span class="tx"><b>{title}</b>{#if sub}<small data-vorschlag-why>{sub}</small>{/if}</span>
-  <ChevronRight size={16} aria-hidden="true" />
-{/snippet}
 
 {#if main && !hidden}
   <section class="vt" aria-labelledby="vt-h" data-section="vorschlag" data-vorschlag data-vorschlag-kind={main.kind}>
     <p class="eb" id="vt-h">{t('Suggestion of the day')}</p>
-    {#if main.kind === 'runde'}
-      <button type="button" class="row" onclick={() => (roundOpen = true)} data-vorschlag-open>{@render body()}</button>
-    {:else}
-      <a class="row" href={openHref(main)} data-vorschlag-open>{@render body()}</a>
-    {/if}
+    <a class="row" href={openHref(main)} data-vorschlag-open>
+      <Icon size={20} aria-hidden="true" />
+      <span class="tx"><b>{title}</b>{#if sub}<small data-vorschlag-why>{sub}</small>{/if}</span>
+      <ChevronRight size={16} aria-hidden="true" />
+    </a>
     <ActionRow class="act">
-      {#if main.kind === 'runde'}
-        <button type="button" class="btn hi" onclick={() => (roundOpen = true)} data-vorschlag-planen><CalendarClock size={16} aria-hidden="true" />{t('Plan it|vorschlag')}</button>
-      {:else}
-        <a class="btn hi" href={planen(main)} data-vorschlag-planen><CalendarClock size={16} aria-hidden="true" />{t('Plan it|vorschlag')}</a>
-      {/if}
+      <a class="btn hi" href={planen(main)} data-vorschlag-planen><CalendarClock size={16} aria-hidden="true" />{t('Plan it|vorschlag')}</a>
       <button type="button" class="btn sm" onclick={hide} data-vorschlag-nicht>{t('Not today')}</button>
     </ActionRow>
     {#if more}
-      {#if more.kind === 'runde'}
-        <button type="button" class="mehr" onclick={() => (roundOpen = true)} data-vorschlag-mehr>{t('One more idea for you ›')}</button>
-      {:else}
-        <a class="mehr" href={openHref(more)} data-vorschlag-mehr>{t('One more idea for you ›')}</a>
-      {/if}
+      <a class="mehr" href={openHref(more)} data-vorschlag-mehr>{t('One more idea for you ›')}</a>
     {/if}
   </section>
 {/if}
-{#if roundOpen}{#await import('../ueberraschung/SurpriseSheet.svelte') then m}<m.default mode="round" onclose={() => (roundOpen = false)} />{:catch}{/await}{/if}
 
 <style>
   .vt {
@@ -171,12 +157,6 @@
     font-weight: 600;
   }
   .row {
-    width: 100%;
-    border: 0;
-    background: none;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -209,12 +189,6 @@
     font-size: var(--fs-small);
   }
   .mehr {
-    justify-self: start;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    cursor: pointer;
     color: var(--ink-2);
     font-size: var(--fs-small);
     text-decoration: none;

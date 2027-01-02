@@ -3,7 +3,7 @@
 PR folgt · 02.01.2027 · Auftrag: Noah «1-5a» (Thread «Vorschlag des Tages auf Heute bauen», Paket C der Skizze «Tourenplanung: der ideale Ablauf»)
 
 ## Was ist neu
-- **Vorschlag des Tages** auf Heute: solange keine Tour geplant ist, steht als erste Zeile unter «Heute abhaken», Favoriten und «Für heute» **eine** ruhige Karte mit der Idee, die heute am besten passt: ein Traum, der heute oder morgen passt, der Traum der Woche, ein Ausflugstipp, eine Fahrt in eine neue Gemeinde oder zuletzt eine Runde ab Zuhause («Planen» öffnet dann gleich das Fenster «Runde für mich»). Ein Knopf «Planen» öffnet die Planung mit Name und Tag, «Nicht jetzt» legt die Karte bis morgen weg, «Noch eine Idee für dich ›» führt zur nächsten Idee.
+- **Vorschlag des Tages** auf Heute: solange keine Tour geplant ist, steht als erste Zeile unter «Heute abhaken», Favoriten und «Für heute» **eine** ruhige Karte mit der Idee, die heute am besten passt: ein Traum, der heute oder morgen passt, der Traum der Woche, ein Ausflugstipp, eine Fahrt in eine neue Gemeinde oder zuletzt eine Runde ab Zuhause («Planen» öffnet Touren › Vorschläge mit dem Fenster «Runde für mich»). Ein Knopf «Planen» öffnet die Planung mit Name und Tag, «Nicht jetzt» legt die Karte bis morgen weg, «Noch eine Idee für dich ›» führt zur nächsten Idee.
 - Die Karte ordnet nach **Wetter** (Tipp, Gemeinden und Runde nur an einem trockenen Tag vor 17 Uhr), **freier Zeit** (mindestens 90 Minuten laut Kalenderkopie, wenn es eine gibt) und **Körper**: an einem Tag, an dem deine Zahlen Ruhe verlangen, schweigt sie (dieselbe Stufe wie «Für heute» und «Fenster der Woche»).
 - «Fenster der Woche» bleibt: es sagt **wann** (der beste Tag der Woche), der Vorschlag sagt **wohin**. Sie wiederholen sich nie: die Runde ab Zuhause steht nicht, wenn das Fenster heute nennt.
 - Der Ausflugstipp braucht die ganze Neuland-Rechnung; sie läuft **einmal am Tag im Ruhezustand nach dem ersten Bild** und nur, wenn kein Traum passt, der Start von Heute wird nicht langsamer.
@@ -26,7 +26,7 @@ PR folgt · 02.01.2027 · Auftrag: Noah «1-5a» (Thread «Vorschlag des Tages a
 - Keine Änderung an `roadmap.md` / `vorhaben.md`. Paket C der Skizze «Tourenplanung: der ideale Ablauf» ist damit gebaut.
 
 ## Prüfschritte (nach dem Merge auf der echten Seite)
-0. Heute öffnen, solange keine Tour geplant ist, an einem trockenen Tag vor 17 Uhr ohne passenden Traum: nach einigen Sekunden steht ein Ausflugstipp da (oder «Eine Runde ab Zuhause»); «Planen» bei der Runde öffnet das Fenster «Runde für mich».
+0. Heute öffnen, solange keine Tour geplant ist, an einem trockenen Tag vor 17 Uhr ohne passenden Traum: nach einigen Sekunden steht ein Ausflugstipp da (oder «Eine Runde ab Zuhause»); «Planen» bei der Runde öffnet Touren › Vorschläge mit dem Fenster «Runde für mich».
 1. Heute öffnen, solange keine Tour geplant ist und ein Traum mit Auslöser passt: Die Karte «Vorschlag des Tages» steht unter den ersten Karten des Tages.
 2. Tippe auf «Planen»: Die Planung öffnet sich mit dem Namen des Traums und dem Tag.
 3. Tippe auf «Nicht jetzt»: Die Karte ist weg und kommt morgen wieder.

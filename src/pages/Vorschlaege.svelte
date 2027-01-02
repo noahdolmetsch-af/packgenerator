@@ -749,7 +749,9 @@
   });
   // «Als Tour planen» (Noah 29.11.2026 «4a»): the tour becomes a trip with its route; the form suggests the best weather day; the packing list opens
   let plan = $state.raw(null);
-  let roundOpen = $state(false); // «Runde für mich» (Noah 14.12.2026): the round builder, opened from the chip under the intro
+  // «Runde für mich» (Noah 14.12.2026): the round builder, opened from the chip under the intro, or once from the card «Suggestion of the day» on Heute (`?runde=1`, 02.01.2027)
+  let roundOpen = $state(/[?&]runde=1(?:&|$)/.test(location.hash));
+  if (roundOpen) history.replaceState(null, '', '#/trips/vorschlaege'); // so a reload does not open it again
   // the starred places (shared list, Noah «Stern 1-5» 13.12.2026) are ticked beforehand in the window
   const starsQ = starsQuery();
   // kept by an effect, so the page is subscribed from the start (a store read only inside planTour would come too late, a derived one that nobody reads is never subscribed)

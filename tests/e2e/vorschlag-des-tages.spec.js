@@ -110,7 +110,7 @@ test('Vorschlag des Tages: a trip tip of Touren > Traeume stands as an idea, wit
   await expect(card.locator('[data-vorschlag-mehr]')).toBeVisible();
 });
 
-test('Vorschlag des Tages: the round from home opens the round builder right here', async ({ page, context }, info) => {
+test('Vorschlag des Tages: the round from home opens the round builder on Touren > Vorschlaege', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await openHome(page, context, info, { data: noDream() });
@@ -123,6 +123,6 @@ test('Vorschlag des Tages: the round from home opens the round builder right her
   await shot(card, info, 'VT3-runde');
   await card.locator('[data-vorschlag-planen]').click();
   await expect(page.locator('[data-sr-mode="round"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page).toHaveURL(/#\/$/); // stays on Heute
+  await expect(page).toHaveURL(/#\/trips\/vorschlaege$/); // the address is tidied, a reload does not open the window again
   expect(errors).toEqual([]);
 });
