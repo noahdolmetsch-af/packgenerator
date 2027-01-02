@@ -45,6 +45,8 @@
   import PhotoPick from '../lib/ui/PhotoPick.svelte';
   import GoodDaysList from '../lib/wohl/GoodDaysList.svelte';
   import HakenWirkung from '../lib/auswerten/HakenWirkung.svelte';
+  import ErkenntnisBeleg from '../lib/erkenntnisse/ErkenntnisBeleg.svelte'; // the one proof line of Auswerten (Impeccable Auswerten 01.01.2027, F12)
+  import { wohlBeleg } from '../lib/erkenntnisse/beleg.js';
   import MixBars from '../lib/wohl/MixBars.svelte';
   import { phone } from '../lib/media.svelte.js';
   import { shrinkImage } from '../lib/photo.js';
@@ -211,7 +213,7 @@
   const toHelps = $derived(daysToHelps(data));
   const toComfort = $derived(daysToComfort(data));
   const soon = $derived([
-    ...(help.length ? [] : [{ key: 'helps', title: t('What does you good'), text: toHelps > 0 ? tn(toHelps, 'Still {n} day with a day score, then the first thing shows.', 'Still {n} days with a day score, then the first thing shows.') : t('Enough days, but no clear difference yet. That is fine.') }]),
+    ...(help.length ? [] : [{ key: 'helps', title: t('What helps|wohl'), text: toHelps > 0 ? tn(toHelps, 'Still {n} day with a day score, then the first thing shows.', 'Still {n} days with a day score, then the first thing shows.') : t('Enough days, but no clear difference yet. That is fine.') }]),
     ...(combo.length ? [] : [{ key: 'combos', title: t('Good combinations'), text: t('Shows once two things came together on {n} days.', { n: MIN_DAYS }) }]),
     ...(zone.length ? [] : [{ key: 'comfort', title: t('Your comfort range'), text: toComfort > 0 ? tn(toComfort, 'Still {n} day with a day score, then the first value shows.', 'Still {n} days with a day score, then the first value shows.') : t('Enough days, but no clear range yet. That is fine.') }]),
     ...(wxRes.best ? [] : [{ key: 'weather', title: t('Weather and good days'), text: wxState === 'noplace' && !wxRes.n ? t('Set your home place under Me, then the app fetches the weather by itself.') : t('Shows from {n} days in two kinds of weather with a day score.', { n: MIN_DAYS }) }]),
@@ -431,6 +433,7 @@
             <li class="srow wl-row" data-carry={c.id}>
               <span class="sib {c.carries ? 'ok' : ''}"><Heart size={20} aria-hidden="true" /></span>
               <span class="sm"><b>{routineName(c.item)}</b>
+                {#if c.withScore != null}<ErkenntnisBeleg b={wohlBeleg(c.nWith, c.nWithout)} />{/if}
                 {#if c.withScore != null}<small>{c.carries ? t('carries your good days: {a} instead of {b}', { a: f1(c.withScore), b: f1(c.without) }) : t('day score {a} with it, {b} without', { a: f1(c.withScore), b: f1(c.without) })}</small>{/if}
                 {#if c.felt.n}<small data-felt-n={c.felt.n}>{c.felt.little ? t('did you good {yes} of {n} times, a little {little}×', { yes: c.felt.yes, n: c.felt.n, little: c.felt.little }) : t('did you good {yes} of {n} times', { yes: c.felt.yes, n: c.felt.n })}</small>{/if}
                 {#if c.withScore != null}<details class="wl-how"><KlappZeile>{t('How does the app know?')}</KlappZeile><p>{t('From your ticks on Heute and your day score: {a} days with it, {b} days without it; «Did it do you good?» you answered {n} times.', { a: c.nWith, b: c.nWithout, n: c.felt.n })}</p></details>{/if}
@@ -444,12 +447,13 @@
 
       {#if help.length}
         <!-- what helps + #259 -->
-        <Section title={t('What does you good')} sub={t('A day score of {good} or more counts as a good day', { good: GOOD })}>
+        <Section title={t('What helps|wohl')} sub={t('A day score of {good} or more counts as a good day', { good: GOOD })}>
           <ul class="card slist" data-wohl-helps>
             {#each help as h (h.key)}
               <li class="srow wl-row">
                 <span class="sib ok"><HeartHandshake size={20} aria-hidden="true" /></span>
                 <span class="sm"><b>{t('Days with {fact}: {a} instead of {b}', { fact: fact(h.key), a: f1(h.with), b: f1(h.without) })}</b>
+                  <ErkenntnisBeleg b={wohlBeleg(h.nWith, h.nWithout)} />
                   <details class="wl-how"><KlappZeile>{t('How does the app know?')}</KlappZeile><p>{t('From {n} days with a day score: {a} days with it, mean {x}; {b} days without it, mean {y}. Sources: {src}.', { n: h.nWith + h.nWithout, a: h.nWith, x: f1(h.with), b: h.nWithout, y: f1(h.without), src: srcOf([h.key]) })}</p></details>
                 </span>
               </li>
@@ -466,6 +470,7 @@
               <li class="srow wl-row">
                 <span class="sib plan"><Puzzle size={20} aria-hidden="true" /></span>
                 <span class="sm"><b>{t('{a} + {b}: {x} instead of {y}', { a: fact(c.keys[0]), b: fact(c.keys[1]), x: f1(c.both), y: f1(c.rest) })}</b>
+                  <ErkenntnisBeleg b={wohlBeleg(c.nBoth, c.nRest, true)} />
                   <details class="wl-how"><KlappZeile>{t('How does the app know?')}</KlappZeile><p>{t('{a} days with both, mean {x}; {b} days with one or none, mean {y}. Only shown when both together are better than each alone. Sources: {src}.', { a: c.nBoth, x: f1(c.both), b: c.nRest, y: f1(c.rest), src: srcOf(c.keys) })}</p></details>
                 </span>
               </li>
@@ -493,11 +498,12 @@
       <!-- #251 Energieräuber, voluntary -->
       <Section title={t('Energy drains')} sub={t('Voluntary: what comes with lower days')}>
         <div class="card wl-box" data-wohl-drains>
-          <label class="wl-switch"><input type="checkbox" checked={cfg.drains} onchange={(e) => save(WOHL_KEY, { ...cfg, drains: e.currentTarget.checked })} /><span>{t('Show energy drains')}</span></label>
+          <label class="wl-switch"><input type="checkbox" role="switch" checked={cfg.drains} onchange={(e) => save(WOHL_KEY, { ...cfg, drains: e.currentTarget.checked })} /><span>{t('Show energy drains')}</span></label>
           {#if cfg.drains}
             {#each drain as d (d.key)}
               <!-- 21.11.2026: a div, not a p: a <details> inside a <p> makes the browser close the <p> early, the page's own structure then no longer fits and the page crashed («Illegal invocation») for everyone who switched «Show energy drains» on -->
               <div class="wl-line"><BatteryLow size={20} aria-hidden="true" /><span><b>{t('Days with {fact}: {a} instead of {b}', { fact: fact(d.key), a: f1(d.with), b: f1(d.without) })}</b>
+                <ErkenntnisBeleg b={wohlBeleg(d.nWith, d.nWithout)} />
                 <details class="wl-how"><KlappZeile>{t('How does the app know?')}</KlappZeile><span>{t('{a} days with it, {b} without. Sources: {src}.', { a: d.nWith, b: d.nWithout, src: srcOf([d.key]) })}</span></details></span></div>
             {:else}
               <p class="muted">{t('No clear energy drain in your days. That is fine too.')}</p>
@@ -897,10 +903,45 @@
     align-items: center;
     min-height: var(--tap);
   }
+  /* the app's own switch instead of the blue system tick box (Impeccable Auswerten 01.01.2027, Feinschliff) */
   .wl-switch input {
-    width: 20px;
-    height: 20px;
+    appearance: none;
+    position: relative;
     flex: 0 0 auto;
+    width: 40px;
+    height: 24px;
+    margin: 0;
+    border-radius: var(--r-pill);
+    background: var(--line-strong);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .wl-switch input::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--paper);
+    transition: transform 0.15s;
+  }
+  .wl-switch input:checked {
+    background: var(--accent);
+  }
+  .wl-switch input:checked::after {
+    transform: translateX(16px);
+  }
+  .wl-switch input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wl-switch input,
+    .wl-switch input::after {
+      transition: none;
+    }
   }
   .wl-ring {
     justify-items: center;

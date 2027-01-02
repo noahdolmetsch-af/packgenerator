@@ -63,7 +63,7 @@ test('Form klüger: good form but low HRV and a short night → rest, with the r
   await expect(why).toHaveCount(3);
   await expect(answer).toContainText('HFV');
   await expect(answer).toContainText('3 h 55');
-  await expect(answer).toContainText('Deine Form ist gut, aber diese Werte wiegen heute mehr');
+  await expect(answer).toContainText('Deine Form ist gut, aber das wiegt heute schwerer');
   // «Was auffällt» looks at HRV and sleep and stands right under the line, before «Was heute zählt»
   await page.goto('./#/flow/form');
   const card = page.locator('[data-auffaellt]');

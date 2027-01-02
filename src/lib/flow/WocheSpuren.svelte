@@ -14,9 +14,10 @@
   /**
    * tracks: weekTracks() → { days, has, show, note }; today: the day shown with a ring; more: from the level «Mehr» on;
    * usual: trackUsual() or null; prev: weekTracks() of the week before or null;
-   * colorOf: sport id → the colour of the sport (as on its page) or null; nameOf: sport id → its name or null
+   * colorOf: sport id → the colour of the sport (as on its page) or null; nameOf: sport id → its name or null;
+   * quiet: { secs, total } the meditation and stretching of the week (they count in the hours of the five numbers, not in the bars of moving) and the hours of the five numbers, or null
    */
-  let { tracks, today, onday = null, more = false, usual = null, prev = null, colorOf = null, nameOf = null } = $props();
+  let { tracks, today, onday = null, more = false, usual = null, prev = null, colorOf = null, nameOf = null, quiet = null } = $props();
   const day = (d, o) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', ...o });
   const mins = (m) => dauerSek(m * 60);
   const zsum = (d) => (d?.zones ? d.zones.reduce((a, x) => a + x, 0) : null);
@@ -144,6 +145,7 @@
   {/each}
   {#if tracks.note}<p class="say" data-spur-note>{noteText}</p>{/if}
   <p class="cap">{t('One column per day. Bars: minutes of moving, minutes of sleep in the night after that day, your mood answer (1–10). The dot is the resting pulse. Only what was recorded; nothing is rated.')}</p>
+  {#if quiet?.secs > 0}<p class="cap" data-spur-quiet>{t('Meditation and stretching ({h}) count in the hours above, not in the bars of moving. With them it is the {total} of the five numbers.', { h: dauerSek(quiet.secs), total: dauerSek(quiet.total) })}</p>{/if}
   {#if showBand || showPrev}
     <p class="cap" data-spur-cap2>
       {#if showBand}{t('The soft band is your usual: the middle half of the same weekday in the weeks before, and of your nights.|spur')}{/if}

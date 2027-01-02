@@ -16,7 +16,6 @@
   import UhrenErholung from '../lib/flow/UhrenErholung.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
-  import PageTiles from '../lib/sk/PageTiles.svelte';
   import { db } from '../lib/db.js';
   import { loadTable } from '../lib/messwerte-data.js';
   import { shown } from '../lib/messwerte.js';
@@ -26,7 +25,7 @@
   import { bedtimeGroups, rideGroups, MIN_NIGHTS } from '../lib/auswerten/muster.js';
   import ErkenntnisBeleg from '../lib/erkenntnisse/ErkenntnisBeleg.svelte';
   import { patternOf } from '../lib/erkenntnisse/beleg.js';
-  import { highLimit, topDays, commonOfHigh, feltOfHigh, learnLimit, recoveryAfterRides } from '../lib/auswerten/hfv.js';
+  import { highLimit, topDays, doubtfulDays, highCount, commonOfHigh, feltOfHigh, learnLimit, recoveryAfterRides } from '../lib/auswerten/hfv.js';
   import { HFV_KEY, cleanHfv } from '../lib/home/hfv.js';
   import { checkOf } from '../lib/flowcheck.js';
   import { SPANS, SPAN_DEFAULT, seriesOf, axisValue } from '../lib/auswerten/verlauf.js';
@@ -50,6 +49,8 @@
   /* «HFV in den Vordergrund» (Noah 29.11.2026 «5a»): the limit of the hint as a line, your highest days, what they have in common */
   const hl = $derived(table ? highLimit(table, today, $q?.hfv) : { on: false, limit: null });
   const topList = $derived(table && hl.limit != null ? topDays(table, today, hl.limit) : []);
+  const doubtful = $derived(table && hl.limit != null ? doubtfulDays(table, today) : []);
+  const highN = $derived(table && hl.limit != null ? highCount(table, today, hl.limit) : 0);
   const common = $derived(table && hl.limit != null ? commonOfHigh(table, today, hl.limit) : null);
   const feltHigh = $derived(table && hl.limit != null ? feltOfHigh(table, $q?.felt, today, hl.limit) : null);
   // idea 1: your own limit from how you feel (offered after 20 days with both values); idea 2: the days after a long ride
@@ -129,9 +130,9 @@
   const RIDE = { none: 'No ride that day', short: 'Under 1 h', mid: '1 to 3 h', long: 'Over 3 h' };
   const rowsOf = (list, nameOf, keyOf) => {
     const hs = list.filter((g) => g.hrv != null).map((g) => g.hrv);
-    const lo = Math.min(...hs) * 0.9;
+    // the bars start at 0, like every bar of the app: a small difference looks small (Impeccable Auswerten 01.01.2027, F9)
     const hi = Math.max(...hs) || 1;
-    return list.map((g) => ({ ...g, name: nameOf(g), k: keyOf(g), ok: g.n >= MIN_NIGHTS && g.hrv != null, pct: g.hrv != null ? Math.round(((g.hrv - lo) / (hi - lo || 1)) * 100) : 0 }));
+    return list.map((g) => ({ ...g, name: nameOf(g), k: keyOf(g), ok: g.n >= MIN_NIGHTS && g.hrv != null, pct: g.hrv != null ? Math.round((g.hrv / hi) * 100) : 0 }));
   };
   const bedRows = $derived(rowsOf(bed, (g) => t(BED[g.group]), (g) => String(g.group)));
   const rideRows = $derived(rowsOf(ride, (g) => t(RIDE[g.key]), (g) => g.key));
@@ -166,7 +167,7 @@
       <section class="card blk" aria-labelledby="vl-hfv" data-verlauf-hfv>
         <h2 id="vl-hfv" class="h2">{t('Your highest HRV days')}</h2>
         {#if topList.length}
-          <p class="det">{t('The highest days of the last 12 months from {n} ms, with what came before. An observation, not a cause: many things change together.', { n: hl.limit })}</p>
+          <p class="det">{t('Your hint calls a day high from {n} ms: that was {c} days in the last 12 months. Here are the highest of them, with what came before. An observation, not a cause: many things change together.', { n: hl.limit, c: num(highN) })}</p>
           <ul class="hi" data-hfv-top>
             {#each topList as d (d.day)}
               <li>
@@ -175,6 +176,9 @@
               </li>
             {/each}
           </ul>
+          {#if doubtful.length}
+            <p class="det" data-hfv-doubtful>{t('Not counted, above 150 ms (a measuring error?): {list}.', { list: doubtful.map((d) => `${num(Math.round(d.hrv))} ms, ${dayTxt(d.day, { day: 'numeric', month: 'short' })}`).join('; ') })}</p>
+          {/if}
         {/if}
         {#if common}
           <h3 class="h3">{t('What these days have in common')}</h3>
@@ -264,7 +268,6 @@
             {/each}
           </ul>
         {/if}
-        <p class="det">{t('The bars start near the lowest group, so small differences look bigger than they are. Read the numbers.')}</p>
       </section>
     {/if}
   {/if}
@@ -274,7 +277,6 @@
 
   <TipLine page="aktiv" name={t('Analysis|place')} />
   <PageMore page="aktiv" name={t('Analysis|place')} />
-  <PageTiles page="flow" />
 </div>
 
 <style>

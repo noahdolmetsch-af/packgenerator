@@ -23,13 +23,15 @@
   import { shown } from '../lib/messwerte.js';
   import { addTodo } from '../lib/merkendb.js';
   import { offerDone } from '../lib/ui/rename.svelte.js';
+  import { readPasst, addPasst, addOk, setPasst } from '../lib/tag/lage-lokal.js';
+  import AnderesSheet from '../lib/auswerten/AnderesSheet.svelte';
   import ActionRow from '../lib/ui/ActionRow.svelte';
   import LinkRow from '../lib/ui/LinkRow.svelte';
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
   import PageTiles from '../lib/sk/PageTiles.svelte';
   import { localDay } from '../lib/localday.js';
-  import { t, num } from '../lib/i18n.svelte.js';
+  import { t, num, locale } from '../lib/i18n.svelte.js';
 
   const today = localDay();
   const q = formQuery(today);
@@ -43,6 +45,18 @@
   const val = (key, v) => (v == null ? '–' : `${shown(key, v, num)}${UNIT[key] ? ` ${UNIT[key]}` : ''}`);
   const PLACE = { below: 'Lower than usual for you', usual: 'Usual for you', above: 'Higher than usual for you' };
   const label = (c) => `${t(PART_NAMES[c.key])}: ${c.place ? t(PLACE[c.place]) : ''}`;
+
+  // «zuletzt bekannt» names the day (Impeccable Auswerten 01.01.2027, F5)
+  const dayOf = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+
+  /* «Ich sehe das anders» (Impeccable Auswerten 01.01.2027, F7): three taps, saved as the note «Für heute» learns from; with Undo */
+  let differ = $state(false);
+  function pickDiffer(reason) {
+    const before = readPasst();
+    if (reason === 'ok') addOk(today);
+    else addPasst(today, reason);
+    offerDone(t('Noted. «For today» learns from it.'), () => setPasst(before));
+  }
 
   let noted = $state(false);
   async function note() {
@@ -81,10 +95,10 @@
         {/if}
         <!-- «Kopf kompakter» (Noah 14.12.2026): the main button fills its row, the two quiet ways share one row (Aktionsreihe, Linkreihe) -->
         <ActionRow class="acts">
-          <button class="btn hi" type="button" onclick={note} disabled={noted} data-heute-note>{t('Note it for today')}</button>
+          <button class="btn hi" type="button" onclick={note} disabled={noted} data-heute-note>{noted ? t('Noted ✓') : t('Note it for today')}</button>
         </ActionRow>
-        <LinkRow class="links">
-          <a class="btn btn-link" href="#/check/morning" data-heute-differ>{t('I see it differently')}</a>
+        <LinkRow class="links" fill>
+          <button class="btn btn-link" type="button" onclick={() => (differ = true)} data-heute-differ>{t('I see it differently')}</button>
           <a class="btn btn-link" href="#/flow/form" data-heute-why-link>{t('Why does the app say this?')} <ChevronRight size={16} aria-hidden="true" /></a>
         </LinkRow>
         <p class="obs">{t('A suggestion, not a duty. Observation, not a cause.')}</p>
@@ -96,6 +110,8 @@
       {/if}
     </section>
 
+    {#if differ}<AnderesSheet onpick={pickDiffer} onclose={() => (differ = false)} />{/if}
+
     <!-- «Tür: Was die App über dich weiss» (Noah «1a» 29.12.2026): right under the answer of the day, up to five lines, the way to all of them -->
     <WeissTuer />
 
@@ -105,11 +121,11 @@
         {#if ready && !nothing}
           <section class="fq" aria-labelledby="h-fq" data-heute-fragen>
             <h2 id="h-fq" class="h2">{t('Your questions|stand')}</h2>
+            <!-- the two most important questions written out in full, the rest one tap away on «Fragen» (Impeccable Auswerten 01.01.2027, Frage 2a: no cut-off answer, nothing twice) -->
             <ul class="fql">
-              <!-- one row per question, opened on demand (Noah «Freigeben» 15.12.2026, Fund F-12: four open cards pushed «Dein Normal» down) -->
-              {#each okQs as qq (qq.key)}<li><FrageKarte row q={qq} a={answers[qq.key]} stand={stand(qq.key)} /></li>{/each}
-              {#each fewQs as qq (qq.key)}<li><FrageKarte slim q={qq} a={answers[qq.key]} /></li>{/each}
+              {#each okQs.slice(0, 2) as qq (qq.key)}<li><FrageKarte q={qq} a={answers[qq.key]} stand={stand(qq.key)} noGroup /></li>{/each}
             </ul>
+            <a class="more" href="#/auswerten/fragen" data-heute-alle-fragen>{t('All {n} questions', { n: num(okQs.length + fewQs.length) })} <ChevronRight size={16} aria-hidden="true" /></a>
           </section>
         {/if}
       {/snippet}
@@ -126,7 +142,7 @@
               <div class="top">
                 <b>{t(PART_NAMES[c.key])}</b>
                 <span class="v num">{c.last ? val(c.key, c.last.value) : '–'}</span>
-                {#if c.last && !c.last.isToday}<small class="when">{t('last known')}</small>{/if}
+                {#if c.last && !c.last.isToday}<small class="when">{t('last known: {day}', { day: dayOf(c.last.day) })}</small>{/if}
               </div>
               {#if c.normal}
                 <NormalBand normal={c.normal} value={c.last?.value ?? null} label={label(c)} />
@@ -287,6 +303,9 @@
     .fql {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+  .fq .more {
+    margin-top: var(--sp-2);
   }
   .old {
     display: flex;

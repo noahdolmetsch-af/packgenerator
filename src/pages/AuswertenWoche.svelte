@@ -33,7 +33,6 @@
   import WocheGefuehl from '../lib/antworten/WocheGefuehl.svelte'; // «Wie du dich gefühlt hast»: your answers next to the training (Noah «1a 2a» 08.12.2026)
   import TipLine from '../lib/pageinfo/TipLine.svelte';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
-  import PageTiles from '../lib/sk/PageTiles.svelte';
   import { period, enterPage, setPeriod } from '../lib/flow/zeitraum.svelte.js';
   import { rangeOf, labelOf, mondayOf } from '../lib/flow/zeitraum.js';
   import { addDays } from '../lib/health.js';
@@ -237,7 +236,7 @@
 
   <!-- «Steuerzeilen einklappen» (Noah «4 steuerteilen einklappen» 14.12.2026): the jump chips, the period and the level of detail
        start as ONE line («Diese Woche · Ruhig»), on every screen; a tap opens all three. The page starts with the week itself. -->
-  <CardFold id="wo:steuer" always label={steuerLabel} hint={t('Period and level of detail')}>
+  <CardFold id="wo:steuer" always label={steuerLabel} hint={t('Tap to change the period or the level of detail')}>
     <!-- «Sprungleiste» (Noah 30.11.2026 «5b»): everything stays on the page, one row of chips jumps to the cards -->
     <QuickLinks sticky label={t('On this page')} links={[
       { key: 'week', jump: '[data-wochenrueckblick]', label: t('This week') },
@@ -261,7 +260,7 @@
   {#await import('../lib/flow/WochenRueckblick.svelte') then m}
     <m.default week={rvMonday} detail={false}>
       <!-- a recording of the watch that is too long to be real asks for an answer: it stays under «This week», above «More on it»; the quiet line of what the watch counted by itself stands there too -->
-      {#snippet between()}{#if d}<UhrLang rows={d.health} value={d.feel} /><UhrGezaehlt acts={d.acts} log={d.log} from={rvMonday} to={addDays(rvMonday, 6)} />{/if}{/snippet}
+      {#snippet between()}{#if d}<UhrLang rows={d.health} value={d.feel} from={rvMonday} to={addDays(rvMonday, 6)} /><UhrGezaehlt acts={d.acts} log={d.log} from={rvMonday} to={addDays(rvMonday, 6)} />{/if}{/snippet}
       <!-- «Haken-Verlauf» first in «More on it», right under the five numbers (Noah «alle Funde» 29.12.2026, Fund F1; before it stood after twenty cards) -->
       {#snippet first()}
         {#if d && mehrShown}
@@ -362,7 +361,6 @@
 
   <TipLine page="aktiv" name={t('Analysis|place')} />
   <PageMore page="aktiv" name={t('Analysis|place')} />
-  <PageTiles page="flow" />
 </div>
 
 <style>

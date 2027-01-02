@@ -66,6 +66,17 @@ export function weekBeleg(bands) {
 }
 
 /**
+ * The proof of a line of «Was mir gut tut» (Impeccable Auswerten 01.01.2027, F12): the days on each side, with it and without it;
+ * under 5 days on a side the level is «few», so the line says «Zu wenig Daten» next to its numbers. `both`: the words of the two groups
+ * ('with both together' against 'with one or none'), else 'with it' against 'without it'.
+ */
+export function wohlBeleg(withN, withoutN, both = false) {
+  const a = Number(withN) || 0;
+  const b = Number(withoutN) || 0;
+  return { level: levelOf(Math.min(a, b), SIDE), key: both ? '{a} days with both against {b} days with one or none|beleg' : '{a} days with it against {b} days without it|beleg', vars: { a, b } };
+}
+
+/**
  * The proof of one pair of Zusammenhänge (erkenntnisse.js `look`): the two groups behind it, { key, vars: { hi, lo, cut } } or null.
  * The page puts the words of the cut into `x` («more than 7 h of sleep», `xText`).
  */

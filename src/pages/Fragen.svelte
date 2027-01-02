@@ -32,9 +32,14 @@
         {/if}
 
         {#if okQs.length}
+          <!-- «Einmal statt sechsmal» (Noah «Ja» 01.01.2027): the two calm lines every card used to repeat stand here once;
+               a card names its own «Stand» only when its data reach another day -->
+          {@const lines = okQs.map((q) => stand(q.key))}
+          {@const common = [...lines].sort((x, y) => lines.filter((l) => l === y).length - lines.filter((l) => l === x).length)[0]}
+          <p class="calmline" data-fragen-ruhig>{t('Observation, not a cause.')} {common}.</p>
           <ul class="qs">
-            {#each okQs as q (q.key)}
-              <li><FrageKarte {q} a={answers[q.key]} stand={stand(q.key)} /></li>
+            {#each okQs as q, i (q.key)}
+              <li><FrageKarte {q} a={answers[q.key]} stand={lines[i] === common ? '' : lines[i]} calm /></li>
             {/each}
           </ul>
         {/if}
@@ -86,6 +91,11 @@
     margin: var(--sp-1) 0 0;
     color: var(--ink-3);
     font: 400 var(--fs-body) / 1.45 var(--font-body);
+  }
+  .calmline {
+    margin: calc(-1 * var(--sp-2)) 0 0;
+    color: var(--ink-3);
+    font: 400 var(--fs-small) / 1.4 var(--font-body);
   }
   .ask {
     display: flex;
