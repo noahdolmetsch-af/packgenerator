@@ -67,15 +67,15 @@ describe('size guard', () => {
       { name: 'assets/style.css', bytes: 999 },
     ];
     expect(startBytes(files)).toBe(1310);
-    expect(MAX_START_JS_BYTES).toBe(5_100_000); // Noah 19.12.2026 «Ja, auf 5,1 MB anheben»
+    expect(MAX_START_JS_BYTES).toBe(6_000_000); // Noah 02.01.2027 «grenze gleich auf 6MB anheben» (Grösse der App)
   });
   it('warns from 90 % of the start budget, never fails, says nothing below or above', () => {
-    // the budget is 5.1 MB since 19.12.2026 (Noah «Ja, auf 5,1 MB anheben»)
-    expect(startWarning(4_590_000)).toBeNull(); // exactly 90 %
-    expect(startWarning(4_590_001)).toMatch(/90 %/);
-    expect(startWarning(5_000_000)).toMatch(/98 %.*5\.1 MB/);
+    // the budget is 6 MB since 02.01.2027 (Noah «grenze gleich auf 6MB anheben», before: 5.1 MB since 19.12.2026)
+    expect(startWarning(5_400_000)).toBeNull(); // exactly 90 %
+    expect(startWarning(5_400_001)).toMatch(/90 %/);
+    expect(startWarning(5_880_000)).toMatch(/98 %.*6\.0 MB/);
     expect(startWarning(3_000_000)).toBeNull();
-    expect(startWarning(5_100_001)).toBeNull(); // over the limit the build fails (the error, not the warning)
+    expect(startWarning(6_000_001)).toBeNull(); // over the limit the build fails (the error, not the warning)
   });
   it('tells a static import of a big tool from a dynamic one', () => {
     expect(heavyStatic("import { PDFDocument } from 'pdf-lib';")).toEqual(['pdf-lib']);

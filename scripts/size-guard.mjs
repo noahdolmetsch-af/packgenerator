@@ -31,7 +31,10 @@ export function heavyStatic(text) {
 // (before they were 330 small files that this sum did not see: the start was really about 4.4 MB, not 3.5). The budget stays.
 // 19.12.2026 (Noah «Ja, auf 5,1 MB anheben», thread «Meditation merkt, wann Ruhe guttut»): 5.0 → 5.1 MB, because main alone measured about 5.00 MB on CI
 // and the Ruhe card (PR 2508) adds about 7 KB after its rule and choice moved behind import(); making room goes on in «App kleiner und schlanker machen».
-export const MAX_START_JS_BYTES = 5_100_000;
+// 02.01.2027 (Noah «b», Frage «Grösse der App», dann «grenze gleich auf 6MB anheben», über den Koordinator): 5.1 → 6.0 MB, because main measured 5.09 MB on CI (100 %)
+// and every bigger PR was stopped; 6 MB so the same problem does not come back soon. Making room goes on in «App kleiner und schlanker machen»
+// (texts behind import() is still the way to get below).
+export const MAX_START_JS_BYTES = 6_000_000;
 const START_NAME = /^assets\/(main|start|icons|i18n|de-core|gear|index\.gen|neu\.gen|preload-helper|modulepreload-polyfill|stravanames)[-.]/;
 
 // Warning before the limit (Noah 04.11.2026 «Test-Plan 1»): at 90 % of the start budget every build says so, as a
