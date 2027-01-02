@@ -129,7 +129,8 @@ export function cleanTitle(line = '') {
   return without || x.replace(/^#/, '').trim();
 }
 
-export const noteTitle = (n) => (n.title || cleanTitle((n.text ?? '').split('\n')[0]) || n.link?.title || '').trim();
+// A title a note already carries (saved before 01.01.2027 it may still start with «-.» or hold a #tag) shows clean too (Noah «ja» 02.01.2027).
+export const noteTitle = (n) => (cleanTitle(n.title ?? '') || cleanTitle((n.text ?? '').split('\n')[0]) || n.link?.title || '').trim();
 
 /**
  * One quiet line under the name in the list (Noah «alle» 01.01.2027): the next line of text (the first one is the name
