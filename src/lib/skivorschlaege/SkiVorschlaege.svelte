@@ -40,13 +40,13 @@
   import { HUT_URL } from '../sk/links.js';
   import HomePlaceSheet from '../ich/HomePlaceSheet.svelte';
   import { lawinenLinks } from './lawinenlinks.js';
-  import SportWahl from './SportWahl.svelte';
+  import Bereich from '../vorschlaege/Bereich.svelte';
     import { paceOf, myMinOf, bodyOf, directionsOf, freezeAgainst } from './genauer.js';
   import { routesOf, gradeName, GRADES, GROUPS, HMS, HM_MINS, AWAYS, groupKeyOf, FILTER_KEY, HIDDEN_KEY, cleanFilter, isStd, filterRoutes, groupsOf, groupAll, heroOf, reasonsOf, visitedOf, pastOf, usualHm, wayOf, wishOf, addRouteWish, sacUrl, BULLETIN_URL, tripFromRoute, plannedOf, hm as hmParts, gpxName, shortName } from './regeln.js';
   import { loadWetter, numbersOf } from './wetter.js';
   import { WISHES_KEY } from '../skiplan.js';
 
-  let { sport = 'ski', onpick = null, openId = null } = $props();
+  let { onpick = null, openId = null } = $props();
 
   const today = localDay();
   let routes = $state.raw(null); // the data loads with the page (raw: no proxies, a route goes into IndexedDB as it is)
@@ -453,7 +453,7 @@
   <Empty text={t('This route is not in the list any more.')} action={{ label: t('To the suggestions'), href: '#/trips/vorschlaege/ski' }} />
 {:else}
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }, { label: t('Ski tours'), href: '#/ski' }]} title={t('Tour suggestions')} sub={t('Ski tour suggestions from the ski routes of swisstopo and the Swiss Alpine Club')} />
-  <SportWahl {sport} {onpick} />
+  <Bereich active="ski" {onpick} />
   {#if !inSeason(today)}<p class="quiet" data-sv-season><Info size={14} aria-hidden="true" />{t('The ski season starts in November. The suggestions stay for planning.')}</p>{/if}
 
   {#if !routes}

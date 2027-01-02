@@ -38,7 +38,7 @@
   import { backClose } from '../lib/ui/backclose.js';
   import { phone } from '../lib/media.svelte.js';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
-  import SportWahl from '../lib/skivorschlaege/SportWahl.svelte';
+  import Bereich from '../lib/vorschlaege/Bereich.svelte';
   import CardFold, { setCardOpen } from '../lib/ui/CardFold.svelte';
   import { starsQuery } from '../lib/orte/starstore.js';
   import { starsOf } from '../lib/orte/sterne.js';
@@ -87,7 +87,7 @@
   import { prefsOf, AGENDA_KEY } from '../lib/agenda.js';
   import { ITEMS_KEY } from '../lib/woche.js';
   import { t, tn, num, locale } from '../lib/i18n.svelte.js';
-  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset, Trees, FolderOpen, StickyNote, Scale, Waves } from '@lucide/svelte';
+  import { Mountain, Download, Sparkles, SlidersHorizontal, EyeOff, Snowflake, TriangleAlert, Clock, MapPin, Check, Info, ChevronRight, TrainFront, CalendarPlus, ExternalLink, Car, User, CloudRain, Droplets, Shirt, Star, Sunset, FolderOpen, StickyNote, Scale, Waves } from '@lucide/svelte';
   import '../lib/ich/ich.css';
 
   const today = localDay();
@@ -749,7 +749,6 @@
   });
   // «Als Tour planen» (Noah 29.11.2026 «4a»): the tour becomes a trip with its route; the form suggests the best weather day; the packing list opens
   let plan = $state.raw(null);
-  let roundOpen = $state(false); // «Runde für mich» (Noah 14.12.2026): the round builder, opened from the chip under the intro
   // the starred places (shared list, Noah «Stern 1-5» 13.12.2026) are ticked beforehand in the window
   const starsQ = starsQuery();
   // kept by an effect, so the page is subscribed from the start (a store read only inside planTour would come too late, a derived one that nobody reads is never subscribed)
@@ -883,7 +882,7 @@
 
 <div class="ich-page vs" class:wide={(skiMode ? true : !open) && !phone.matches} class:twide={!skiMode && !!open && !phone.matches} data-page="vorschlaege">
   {#if skiMode}
-    {#await import('../lib/skivorschlaege/SkiVorschlaege.svelte') then m}<m.default sport="ski" onpick={pickSport} openId={openId === 'ski' ? null : openId} />{:catch}{/await}
+    {#await import('../lib/skivorschlaege/SkiVorschlaege.svelte') then m}<m.default onpick={pickSport} openId={openId === 'ski' ? null : openId} />{:catch}{/await}
   {:else if open}
     <VeloHead crumbs={isOwn ? [{ label: t('Trips|place'), href: '#/trips' }] : [{ label: t('Trips|place'), href: '#/trips' }, { label: t('Tour suggestions'), href: '#/trips/vorschlaege' }]} title={open.title} here={open.title} sub={[kindLine(open), standText(open)].filter(Boolean).join(' · ')} />
     {#if note && phone.matches}<p class="ok" role="status" data-vs-note><Check size={16} aria-hidden="true" />{note} <a href="#/trips/dreams">{t('Open Dreams')}</a></p>{/if}
@@ -1155,8 +1154,7 @@
     {/if}
   {:else}
     <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('Tour suggestions')} sub={t('Mountain bike tours from the official network of SchweizMobil')} />
-    <SportWahl sport="mtb" onpick={pickSport} />
-    <LinkRow data-vs-rund><button type="button" class="btn btn-link" onclick={() => (roundOpen = true)} data-vs-round><Trees size={16} aria-hidden="true" />{t('Round for me')}</button></LinkRow>
+    <Bereich active="mtb" onpick={pickSport} />
 
     {#snippet filtersBox()}
     <section class="card pad filters" aria-label={t('Filters|tour')} data-vs-filters>
@@ -1387,7 +1385,6 @@
 </div>
 
 {#if cmpOpen && cmpCols.length >= 2}{#await import('../lib/vorschlaege/Vergleich.svelte') then m}<m.default cols={cmpCols} onremove={(id) => (cmp = cmp.filter((x) => x !== id))} onclose={() => (cmpOpen = false)} />{:catch}{/await}{/if}
-{#if roundOpen}{#await import('../lib/ueberraschung/SurpriseSheet.svelte') then m}<m.default mode="round" onclose={() => (roundOpen = false)} />{:catch}{/await}{/if}
 {#if plan}
   <PlanSheet title={t('Plan the tour')} sub={plan.why === 'good' ? t('The start is the best weather day of the next days. You can change it.') : t('A trip draft from this tour: the route comes with it.')} name={plan.name} start={plan.start} days={plan.days} bikes={bikesForTour(bikes)} nights night0={NIGHT_OF[sleepKind] ?? ''} places={plan.places ?? []} picks0={plan.picks ?? []} stateAt={plan.stateAt ?? null} onsave={makeTrip} onclose={() => (plan = null)} />
 {/if}

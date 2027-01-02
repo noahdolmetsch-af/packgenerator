@@ -15,7 +15,7 @@ export const ALTE_NAMEN = [
   { href: '#/flow/ziele', alt: ['Ziele im Blick'], neu: 'Ziele' },
   { href: '#/flow/wochenplan', alt: ['Plan anpassen'], neu: 'Wochenplan' },
   { href: '#/me/compass', alt: ['Mein Kompass'], neu: 'Kompass' },
-  { href: '#/trips/abenteuer/naechstes', alt: ['Nächstes Abenteuer'], neu: 'Als Nächstes' },
+  { href: '#/trips/abenteuer/naechstes', alt: ['Nächstes Abenteuer', 'Als Nächstes'], neu: 'Für heute' }, // «Vorschläge unter einem Dach» (Noah «1-5a» 02.01.2027): «Als Nächstes» is «Für heute», one switch of Vorschläge
   { href: '#/auswerten/fragen', alt: ['Frag deine Daten'], neu: 'Fragen' },
   { href: '#/trips/rides', alt: ['Fahrten aus Strava', 'Fahrten', 'Wochenfahrten'], neu: 'Strava-Fahrten' }, // «Touren neu ordnen» (Noah «3» 12.12.2026): the tab «Fahrten» in Touren took the name «Wochenfahrten»; «Strava-Fahrten» since 29.12.2026 (Noah «alle befunde lösen», Frage 5b)
   { href: '#/debrief', alt: ['Rückblick'], neu: 'Fahrten' },
