@@ -33,4 +33,5 @@ export default {
   'Under «What did you miss?» tap a piece of your wardrobe that was not along.': 'Tippe unter «Was hat gefehlt?» ein Teil aus dem Kleiderschrank an, das nicht dabei war.',
   'Needs clothes in your wardrobe': 'Braucht Kleider im Kleiderschrank',
   'Example: you missed your sunglasses: tap «Sunglasses» under «What did you miss?» and the app remembers.': 'Beispiel: Du hast die Sonnenbrille vermisst: Tippe unter «Was hat gefehlt?» auf «Sonnenbrille», die App merkt es sich.',
+  'Appears on the page of a ridden tour or ride, in the part «Gepäck»; a bike ride in Training links to it at the end.': 'Erscheint auf der Seite einer gefahrenen Tour oder Fahrt, im Teil «Gepäck»; eine Radfahrt in Training führt am Ende dorthin.',
 };

@@ -16,6 +16,7 @@ export const WHEN = {
   'f.springservice': 'Appears in February as a to-do in Merken, and after six weeks without a ride.',
   'f.feel': 'Appears after a Strava activity, as a card on Active.',
   'f.tipweek': 'On Today as a tile, as long as there are tips you have not tried yet.',
+  'f.kleidernachfahrt': 'Appears on the page of a ridden tour or ride, in the part «Gepäck»; a bike ride in Training links to it at the end.',
   'f.comeback': 'Appears when you open the app after three weeks away.',
   event: 'Appears on a trip marked as an event.',
   learn: 'Appears in a template once 3 trips made from it have a debrief.',

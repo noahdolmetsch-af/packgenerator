@@ -11,5 +11,7 @@ export default {
       example: 'Example: you missed your sunglasses: tap «Sunglasses» under «What did you miss?» and the app remembers.',
     },
   },
-  home: { 'f.kleidernachfahrt': '#/flow/alle' },
+  home: { 'f.kleidernachfahrt': '#/tour/t%3A:trip?kleider=1' },
+  // the card sits in the part «Gepäck» of a ridden tour (3 screens down on a phone): «when» says so in the catalogue (know/wann.js)
+  gaps: { 'f.kleidernachfahrt': 'when' },
 };
