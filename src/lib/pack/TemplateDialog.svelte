@@ -30,7 +30,7 @@
     const out = await saveTripAsTemplate(db, trip, name, asNew || !source ? null : source.id);
     if (out.error === 'empty') return (error = t('Give the template a name.'));
     if (out.error) return (error = t('There is already a template "{name}". Choose another name.', { name: out.name }));
-    onsaved?.(out.name);
+    onsaved?.(out.name, out.id);
     dialog.close();
   }
 </script>

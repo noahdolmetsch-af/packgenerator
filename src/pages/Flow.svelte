@@ -14,6 +14,7 @@
    *                      …/a/<id> one activity (TR3, TrainingAct.svelte); …/w/<day|start|type> one workout of the Fitbit watch (TrainingWatch.svelte)
    *   #/flow/plans       «Trainingspläne»: sample plans for ultracycling, …/<id> one plan (pages/flow/TrainingPlans.svelte, lazy)
    *   #/flow/geschafft   «Geschafft» (Noah 19.11.2026 «1-5a»): the page after a tick, ?e=<entry id> (pages/flow/Geschafft.svelte, lazy)
+   *   #/flow/jahr        «Mein Jahr» (Noah «1-5a» 01.01.2027): the bike year looked back on, offers for the goals of the next year (pages/flow/Jahr.svelte, lazy)
    *   #/flow/ziele       «Ziele im Blick» (Noah 05.12.2026 «1c 2c»): where you are on course, where a little gas fits (pages/flow/Ziele.svelte, lazy)
    *   #/flow/trainingsplan  «Mein Trainingsplan» (Noah 21.11.2026 «ich möchte alle entwürfe 1-3 umsetzen», S6): plan and what you did on one page, only to look at (pages/flow/Meinplan.svelte, lazy)
    *   #/flow/wochenplan  «Wochenplan» (Noah 09.11.2026): hours per week → units with times, +/− per unit (pages/flow/Wochenplan.svelte, lazy)
@@ -62,6 +63,8 @@
   import PullRefresh from '../lib/home/PullRefresh.svelte'; // pull down: sync phone and computer (Noah 10.11.2026 «ja»)
   import SyncLine from '../lib/flow/SyncLine.svelte'; // «Abgeglichen vor 12 s» (Noah 10.11.2026)
   import WeekGlance from '../lib/flow/WeekGlance.svelte';
+  import RestWoche from '../lib/flow/RestWoche.svelte';
+  import JahresZeile from '../lib/flow/JahresZeile.svelte';
   import Sec from '../lib/flow/kit/Sec.svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import HintCard from '../lib/pageinfo/HintCard.svelte';
@@ -164,6 +167,9 @@
 {:else if route[0] === 'geschafft'}
   <!-- «Geschafft» (Noah 19.11.2026 «1-5a», T1): the page after a tick; loaded only when opened -->
   {#await import('./flow/Geschafft.svelte') then m}<m.default {params} />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
+{:else if route[0] === 'jahr'}
+  <!-- «Mein Jahr» (Noah «1-5a» 01.01.2027): the year looked back on and offers for the next goals; loaded only when opened -->
+  {#await import('./flow/Jahr.svelte') then m}<m.default />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
 {:else if route[0] === 'ziele'}
   <!-- «Ziele im Blick» (Noah 05.12.2026 «1c 2c»): where you are on course and where a little gas fits; loaded only when opened -->
   {#await import('./flow/Ziele.svelte') then m}<m.default />{:catch}<p class="hint" role="alert">{t('This page could not load. Please check the connection and try again.')}</p>{/await}
@@ -298,7 +304,7 @@
             <!-- «Challenges» (Noah 22.11.2026): running challenges (Outdoors, own daily goals) with «Tick off», only when one runs -->
             <div class="chal" data-aktiv-challenges>
               <OutdoorCard {today} offerLine={false} fold />
-              <ZielCards {today} />
+              <ZielCards {today} skipMed={hasMed} />
             </div>
             <!-- package G #156: Strava activities waiting for «Count» (only when ticking is set to «suggest first») -->
             <TickSuggest />
@@ -316,6 +322,8 @@
         <div class="col">
           <Sec id="week-h" title={t('This week')} sub={t('your ticks and fixed dates · a tap plans the week')}>
             <WeekGlance acts={data.acts} {states} log={data.log} {today} share={$weekShare ?? null} />
+            <!-- Impeccable Aktiv 3 (Noah «alles umsetzen» 01.01.2027): from Thursday one quiet line offers to plan the open goals on the days left (a tap, Undo) -->
+            <RestWoche acts={data.acts} {states} log={data.log} {today} />
             <!-- «Aktiv und Auswerten» 3a (Noah 03.11.2026): the way to the Wochenrückblick starts here; «Planen und Rückschau vereinen» 4a (Noah 27.11.2026):
                  two links, «Meine Woche» (Training › Woche with the tabs Mein Trainingsplan and Trainingspläne) and the Wochenrückblick;
                  from Friday evening to Monday the Sunday thread says the week is nearly over -->
@@ -327,6 +335,7 @@
             </LinkRow>
           </Sec>
           <WeekGoals acts={data.acts} log={data.log} tripDays={data.tripDays} {today} />
+          <JahresZeile {today} />
           {#if !cols.matches}{@render ringeSec()}{/if}
         </div>
       </div>

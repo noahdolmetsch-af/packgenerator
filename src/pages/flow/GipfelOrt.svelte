@@ -13,13 +13,13 @@
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import PlaceSheet from '../../lib/flow/PlaceSheet.svelte';
   import { db } from '../../lib/db.js';
-  import { GB_KEY, bookOf, placeRows, placeById, addVisit, editPlace, editVisit, removeVisit, removePlace, visitFacts, fastestUp, clock, starsOfPlace, sportOf, placeWord } from '../../lib/gipfelbuch.js';
+  import { GB_KEY, bookOf, parseLatLon, topOfRide, placeRows, placeById, addVisit, editPlace, editVisit, removeVisit, removePlace, visitFacts, fastestUp, timeLine, clock, starsOfPlace, sportOf, placeWord } from '../../lib/gipfelbuch.js';
   import { FOTO_KEY, fotosOf, addFoto, removeFoto, pruneFotos } from '../../lib/gipfelfotos.js';
   import { shrinkImage } from '../../lib/photo.js';
   import { WX_KEY, wxMapOf, visitWxUrl, visitWxOf, needsVisitWx, mergeWx, withVisitWx } from '../../lib/gipfelwetter.js';
   import { skyOf } from '../../lib/touren/ridewx.js';
   import { localDay } from '../../lib/localday.js';
-  import { pathSources } from '../../lib/gipfelkatalog.js';
+  import { pathSources, loadCatalog, positionOffers } from '../../lib/gipfelkatalog.js';
   import { t, tn, num, locale } from '../../lib/i18n.svelte.js';
 
   let { id = '' } = $props();
@@ -35,6 +35,10 @@
   const sources = $derived({ acts: data?.acts ?? [], rides: data?.rides ?? [] });
   const visits = $derived(row ? [...row.visits].reverse().map((v) => ({ v, f: visitFacts(v, row.place, sources) })) : []);
   const fast = $derived(place ? fastestUp(book, id, sources) : null);
+  const line = $derived(place ? timeLine(book, id, sources) : null);
+  // the year names a time when every time is from another year, else the short day
+  const yearsApart = $derived(line ? new Set(line.times.map((x) => String(x.day).slice(0, 4))).size === line.times.length : false);
+  const tag = (x) => (yearsApart ? String(x.day).slice(0, 4) : dayShort(x.day));
   const stars = $derived(place ? starsOfPlace(book, id) : []);
   const fotos = $derived(data?.fotos ?? {});
 
@@ -69,12 +73,13 @@
     const w = wxOf(v);
     // the weather of the place first (Noah «1a» 01.01.2027); the device's range over the whole ride stands beside it only when it
     // is clearly different, and alone (named) when the weather of the day is not known yet
-    const range = (a, b) => (a === b ? `${a} °C` : `${a} – ${b} °C`);
+    const NB = '\u00a0'; // a range never breaks in the middle («15 –» / «37 °C»)
+    const range = (a, b) => (a === b ? `${a}${NB}°C` : `${a}${NB}–${NB}${b}${NB}°C`);
     const mm = w?.mm;
     const parts = [];
     const placeT = w?.tmin != null && w?.tmax != null;
     const devT = f.tmin != null && f.tmax != null;
-    const dev = devT ? t('Device: {range}', { range: range(f.tmin, f.tmax) }) : '';
+    const dev = devT ? t('Device: {range}', { range: range(f.tmin, f.tmax) }).replace(/ /g, NB) : '';
     if (placeT) parts.push(range(w.tmin, w.tmax));
     else if (devT) parts.push(dev);
     else if ((w?.tmin ?? f.tmin) != null && (w?.tmax ?? f.tmax) != null) parts.push(range(w?.tmin ?? f.tmin, w?.tmax ?? f.tmax));
@@ -139,6 +144,36 @@
     location.hash = '#/flow/gipfelbuch';
   };
 
+  // a place without a position is missing on the summit map: offer the catalogue place of that name, the highest point of one of its
+  // rides, or the position typed by hand (Noah «alles umsetzen» 01.01.2027)
+  const noPos = $derived(!!place && (place.lat == null || place.lon == null));
+  let catalog = $state([]);
+  let posText = $state('');
+  let posErr = $state('');
+  $effect(() => {
+    if (noPos && !catalog.length) loadCatalog().then((c) => (catalog = c)).catch(() => {});
+  });
+  const offers = $derived(noPos ? positionOffers(place, catalog) : []);
+  const rideTop = $derived.by(() => {
+    if (!noPos) return null;
+    for (const { v } of visits) {
+      const [kind, rid] = String(v.ref ?? '').split(':');
+      const r = kind === 'ride' ? (data?.rides ?? []).find((x) => String(x.id) === rid) : kind === 'rec' || kind === 'trip' ? (data?.rides ?? []).find((x) => x.ref === v.ref) : null;
+      const top = r ? topOfRide(r) : null;
+      if (top?.lat != null && top?.lon != null) return { day: v.day, lat: top.lat, lon: top.lon, ele: top.ele };
+    }
+    return null;
+  });
+  const takePos = (pos) => save(editPlace(book, id, { lat: pos.lat, lon: pos.lon }), t('Position of «{name}» saved', { name: place.name }));
+  async function typedPos(e) {
+    e.preventDefault();
+    const pos = parseLatLon(posText);
+    if (!pos) return (posErr = t('Please paste two numbers, like 46.5312, 8.4123.'));
+    posErr = '';
+    posText = '';
+    await takePos(pos);
+  }
+
   function onsave(val) {
     if (sheet === 'edit') return save(editPlace(book, id, { name: val.name, sport: val.sport, ele: val.ele, label: val.label, note: val.note }));
     return save(addVisit(book, id, { day: val.day, ref: 'hand' }), t('Visit added to {name}', { name: place.name }));
@@ -186,6 +221,12 @@
 
       <section class="gpc" aria-labelledby="gp-vis-h">
         <h2 id="gp-vis-h">{t('Visits')}</h2>
+        {#if line}
+          <p class="times" data-gp-times>
+            {#each line.times as x (x.visitId)}<span class="tm" class:best={x.visitId === line.best.visitId} data-gp-time={x.visitId}>{tag(x)} <b class="num">{clock(x.s)}</b></span>{/each}
+            <small data-gp-times-note>{line.diff === 0 ? t('Your fastest so far: {d} faster than the time before.', { d: clock(line.gain) }) : t('Last time {d} slower than your fastest.', { d: clock(line.diff) })}</small>
+          </p>
+        {/if}
         <ul class="vis">
           {#each visits as { v, f }, i (v.id)}
             {@const own = fotos[v.id] ?? []}
@@ -233,6 +274,24 @@
         </ul>
       </section>
 
+
+      {#if noPos}
+        <section class="gpc" aria-labelledby="gp-pos-h" data-gp-nopos>
+          <h2 id="gp-pos-h">{t('Position')}</h2>
+          <p class="sub">{t('This place has no position, so it is missing on the summit map.')}</p>
+          {#if offers.length || rideTop}
+            <ul class="offers">
+              {#each offers as o (o.it.key)}<li data-gp-offer><span>{o.it.name} · <span class="nb">{m(o.it.m)}</span></span><button type="button" class="btn sm hi" onclick={() => takePos(o.it)} data-gp-take>{t('Take this position')}</button></li>{/each}
+              {#if rideTop}<li data-gp-offer><span>{t('Highest point of the ride of {day}', { day: dayShort(rideTop.day) })}</span><button type="button" class="btn sm hi" onclick={() => takePos(rideTop)} data-gp-take>{t('Take this position')}</button></li>{/if}
+            </ul>
+          {/if}
+          <form class="posform" onsubmit={typedPos}>
+            <label class="lbl" for="gp-pos-in">{t('Or paste it from a map app (press and hold a spot, then copy the two numbers)')}</label>
+            <span class="acts"><input id="gp-pos-in" class="inp" inputmode="decimal" autocomplete="off" placeholder="46.5312, 8.4123" bind:value={posText} oninput={() => (posErr = '')} data-gp-pos-input /><button type="submit" class="btn sm" data-gp-pos-save>{t('Save position')}</button></span>
+            {#if posErr}<span class="err" role="alert">{posErr}</span>{/if}
+          </form>
+        </section>
+      {/if}
       {#if place.note}<section class="gpc"><h2>{t('Note about the place')}</h2><p class="note">{place.note}</p></section>{/if}
 
       <p class="next">
@@ -414,6 +473,29 @@
     border-radius: 8px;
     background: var(--paper-2);
   }
+  .times {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-1) var(--sp-3);
+    margin: var(--sp-2) 0 var(--sp-4);
+    font-size: var(--fs-small);
+  }
+  .times .tm {
+    white-space: nowrap;
+    color: var(--ink-3);
+  }
+  .times .tm b {
+    color: var(--ink);
+  }
+  .times .tm.best b {
+    color: var(--accent);
+  }
+  .times small {
+    flex-basis: 100%;
+    font-size: inherit;
+    color: var(--ink-3);
+  }
   .mark.best {
     background: var(--warn-soft);
     color: var(--warn);
@@ -541,5 +623,48 @@
     font: inherit;
     text-decoration: underline;
     cursor: pointer;
+  }
+  .gpc .sub {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .offers {
+    display: grid;
+    gap: var(--sp-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .offers li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+  }
+  .offers span {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .offers .nb {
+    white-space: nowrap;
+  }
+  .posform {
+    display: grid;
+    gap: var(--sp-2);
+    margin-top: var(--sp-3);
+  }
+  .posform .lbl {
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .posform .acts {
+    display: flex;
+    gap: var(--sp-2);
+  }
+  .posform .inp {
+    flex: 1;
+    min-width: 0;
   }
 </style>

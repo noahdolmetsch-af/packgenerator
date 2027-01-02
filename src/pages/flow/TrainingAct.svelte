@@ -12,7 +12,8 @@
   import { liveQuery } from 'dexie';
   import FeelPick from '../../lib/training/plans/FeelPick.svelte';
   import GefuehlMass from '../../lib/antworten/GefuehlMass.svelte'; // «Gefühl gegen Messwert»: your word next to the pulse or power (Noah «2a» 23.12.2026)
-  import { ExternalLink } from '@lucide/svelte';
+  import { ExternalLink, Shirt, ChevronRight } from '@lucide/svelte';
+  import { tourHref } from '../../lib/touren/tour.js';
   import Crumb from '../../lib/flow/kit/Crumb.svelte';
   import Sec from '../../lib/flow/kit/Sec.svelte';
   import PageHead from '../../lib/ui/PageHead.svelte';
@@ -40,7 +41,11 @@
   import AnaSheet from '../../lib/training/AnaSheet.svelte';
   import { hmsOrDays } from '../../lib/touren/strava/fmt.js';
   import { call } from '../../lib/health.js';
-  import { loadCurve, curveZones } from '../../lib/flow/uhrkurve.js';
+  import { loadCurve, curveZones, suggestEnd, trimCurve } from '../../lib/flow/uhrkurve.js';
+  import KuerzenSheet from '../../lib/flow/KuerzenSheet.svelte'; // «Kürzen» (Noah 01.01.2027 «2a»): also for an activity of Strava
+  import { isCut, cutOfRow, wholeMin } from '../../lib/strava/kuerzen.js';
+  import { cutTo as cutAct, noThanks as noCut } from '../../lib/strava/kuerzen-ui.js';
+  import { hoursMin } from '../../lib/charts/exact.js';
   import { checkCurve, checkHist, ceilingOf, chooseSource, pairedWatch, pauseMinOf, endsWithRide } from '../../lib/flow/pulsquelle.js';
   import { pulsZahlen } from '../../lib/flow/pulszahlen.js';
   import { sourceText, fellText } from '../../lib/flow/pulsquelletext.js';
@@ -86,7 +91,7 @@
   const useWatch = $derived(choice.source === 'watch' && !!alt);
   const shownSecs = $derived(useWatch ? curveZones(alt.cur, zones.bounds) : secs);
   const zahl = $derived(pulsZahlen(shownSecs, shownMax));
-  const shownCurve = $derived(useWatch ? alt.cur.curve : (act?.curve ?? []));
+  const shownCurve = $derived(useWatch ? alt.cur.curve : (cutCurve?.curve ?? act?.curve ?? []));
   const shownAvg = $derived(useWatch ? alt.cur.avg : (act?.hrAvg ?? null));
   const shownMax = $derived(useWatch ? alt.cur.max : (act?.hrMax ?? null));
   const srcLine = $derived(useWatch ? sourceText('watch', act, choice.fell) : own && !waiting ? sourceText('strava', act) : '');
@@ -105,6 +110,20 @@
     asked = act.id;
     loadDetail(db, act.id).catch((e) => (fetchErr = e?.code === 'strava_busy' ? t('Strava is busy right now; the heart rate comes with the next fetch.') : t('The heart rate could not be fetched just now.')));
   });
+
+  // «Kürzen» (Noah 01.01.2027 «2a», «3c und d», «4a»): the part of the activity that really was the activity; the numbers change in the row itself (strava/kuerzen.js)
+  const SUGGEST_TYPES = ['Run', 'TrailRun', 'VirtualRun', 'Workout', 'Elliptical', 'Rowing', 'Swim', 'WeightTraining', 'Yoga', 'Tennis'];
+  let cutOpen = $state(false);
+  const cutLen = $derived(act ? wholeMin(act) : 0);
+  const wholeCurve = $derived(act?.curve ?? []); // the curve is never cut: the chart below is a trimmed copy
+  const suggested = $derived.by(() => {
+    if (!act || isCut(act) || act.noCut || wholeCurve.length < 20 || !SUGGEST_TYPES.includes(act.type)) return null; // only where a low end is a forgotten stop: a ride or a ski tour coasts downhill at a low pulse on purpose
+    const m = suggestEnd({ curve: wholeCurve, endMin: null });
+    return m && m >= 10 ? m : null;
+  });
+  const cutCurve = $derived(act && isCut(act) ? trimCurve({ curve: wholeCurve, endMin: null }, cutOfRow(act)) : null);
+  const cutTo = (c) => cutAct(db, act.id, c);
+  const noThanks = () => noCut(db, act.id);
 
   let note = $state('');
   $effect(() => {
@@ -127,18 +146,25 @@
     <div class="lay">
       <div class="col">
         <div class="card vals num" data-section="values">
-          {#if act.movingS}<span data-val="moving"><b>{rideTimeS(act.movingS)}</b><small>{t('Moving time|act')}</small></span>{/if}
+          {#if act.movingS}<span data-val="moving"><b>{rideTimeS(act.movingS)}</b><small>{act.cut ? t('Shortened (Strava: {t})', { t: hoursMin(cutLen) }) : t('Moving time|act')}</small></span>{/if}
           {#if act.elapsedS}<span data-val="elapsed"><b>{hmsOrDays(act.elapsedS)}</b><small>{t('Elapsed time|act')}</small></span>{/if}
-          {#if act.km}<span data-val="km"><b>{num(act.km)} km</b><small>{t('Distance')}</small></span>{:else if zahl}<span data-val="z2"><b>{t('{n} min', { n: zahl.z2.min })} · {zahl.z2.pct} %</b><small>{t('Zone 2 Endurance')}</small></span>{/if}
-          {#if act.hm != null}<span data-val="hm"><b>{num(act.hm)} {t('Hm|short')}</b><small>{t('Metres climbed')}</small></span>{/if}
+          {#if act.km}<span data-val="km"><b>{act.cut ? `${t('ca.')} ` : ''}{num(act.km)} km</b><small>{t('Distance')}</small></span>{:else if zahl}<span data-val="z2"><b>{t('{n} min', { n: zahl.z2.min })} · {zahl.z2.pct} %</b><small>{t('Zone 2 Endurance')}</small></span>{/if}
+          {#if act.hm != null}<span data-val="hm"><b>{act.cut ? `${t('ca.')} ` : ''}{num(act.hm)} {t('Hm|short')}</b><small>{t('Metres climbed')}</small></span>{/if}
           {#if spdAvg != null}<span data-val="speed"><b>{num(spdAvg)}{act.spdMax ? ` / ${num(act.spdMax)}` : ''}</b><small>{act.spdMax ? t('Ø / max km/h') : t('Ø km/h')}</small></span>{/if}
           {#if shownAvg != null}<span data-val="hr"><b>{shownAvg}{shownMax != null ? ` / ${shownMax}` : ''}</b><small>{shownMax != null ? t('Ø / max heart rate') : t('Ø heart rate')}</small></span>{/if}
           {#if act.cad}<span data-val="cad"><b>{act.cad}</b><small>{t('Ø cadence')}</small></span>{/if}
-          {#if act.kcal}<span data-val="kcal"><b>{num(act.kcal)}</b><small>kcal</small></span>{/if}
+          {#if act.kcal}<span data-val="kcal"><b>{act.cut ? `${t('ca.')} ` : ''}{num(act.kcal)}</b><small>kcal</small></span>{/if}
           {#if act.tempAvg != null}<span data-val="temp"><b>{num(act.tempAvg)} °C</b><small>{t('Temperature (bike computer)')}</small></span>{/if}
           {#if act.pauses?.n > 0}<span data-val="pauses"><b>{act.pauses.n} · {hmsOrDays(pauseSecs(act) ?? 0)}</b><small>{t('Breaks|act')}</small></span>{/if}
           {#if !meter && act.wAvg != null}<span data-power="avg"><b>{act.wAvg} W</b><small>{t('Ø power (Strava estimate)')}</small></span>{/if}
         </div>
+
+        {#if act.movingS || act.elapsedS}
+          <p class="cutrow" data-kuerzen-row>
+            <button type="button" class="btn sm" onclick={() => (cutOpen = true)} data-kuerzen-open>{act.cut ? t('Change the cut …') : t('Shorten …')}</button>
+            {#if act.cut}<button type="button" class="btn sm" onclick={() => cutTo(null)} data-kuerzen-back>{t('Use the whole recording')}</button>{/if}
+          </p>
+        {/if}
 
         <Fakten {anstieg} {erholung} vorher={vorherOf($dayQ ?? null)} fitness={kardioFitness($fitQ ?? [], act.day)} />
 
@@ -172,6 +198,13 @@
         </Sec>
 
         <HrCurve curve={shownCurve} bounds={zones.bounds} avg={shownAvg} max={shownMax} endMin={useWatch ? alt.cur.endMin : null} {hl} source={srcLine} />
+        {#if suggested && !useWatch}
+          <p class="sugg" data-kuerzen-suggest role="status">
+            <span>{t('The heart rate falls after minute {m} and stays low. Shorten this activity to {t}?', { m: suggested, t: hoursMin(suggested) })}</span>
+            <button type="button" class="btn sm hi" onclick={() => cutTo({ a: 0, b: suggested })} data-kuerzen-suggest-yes>{t('Shorten')}</button>
+            <button type="button" class="btn sm" onclick={noThanks} data-kuerzen-suggest-no>{t('No, thanks')}</button>
+          </p>
+        {/if}
       </div>
 
       <div class="col">
@@ -204,6 +237,8 @@
           </div>
         </Sec>
 
+        <!-- «Was hattest du an?» (Noah «1-5a» 01.01.2027): one quiet line at the end, it leads to the card on the page of this ride -->
+        {#if act.kind === 'bike'}<a class="btn ext" href="{tourHref(`a:${act.id}`)}?kleider=1" data-kleider-link><Shirt size={16} aria-hidden="true" />{t('What did you wear?')}<ChevronRight size={16} aria-hidden="true" /></a>{/if}
         <a class="btn ext" href="https://www.strava.com/activities/{encodeURIComponent(act.id)}" target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" />{t('Open in Strava')}</a>
         <p class="kd"><KindIcon kind={act.kind} size={14} /> {t(typeKey(act.type))}</p>
       </div>
@@ -211,10 +246,32 @@
 
     <ActAnalyses {act} all={$allQ ?? []} {today} />
   {/if}
+  {#if cutOpen && act}
+    <KuerzenSheet source="strava" name={stravaName(act.name) || t(typeKey(act.type))} min0={cutLen} curve={wholeCurve} cut={cutOfRow(act)} {suggested} onsave={cutTo} onreset={() => cutTo(null)} onclose={() => (cutOpen = false)} />
+  {/if}
 </div>
 <AnaSheet />
 
 <style>
+  .cutrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: calc(-1 * var(--sp-2)) 0 0;
+  }
+  .sugg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .sugg span {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
   .ta {
     display: flex;
     flex-direction: column;

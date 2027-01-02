@@ -43,11 +43,10 @@
   import Seg from '../lib/ui/Seg.svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
   import HomePlaceSheet from '../lib/ich/HomePlaceSheet.svelte';
-  import { Hourglass, Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, TriangleAlert, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Headphones, MapPin, Search as SearchIcon } from '@lucide/svelte';
-  import { wide } from '../lib/media.svelte.js';
-  import QuickLinks from '../lib/ui/QuickLinks.svelte';
+  import { Hourglass, Heart, Leaf, Trash2, Globe, Palette, House, Inbox, NotebookPen, Database, Info, Lightbulb, Keyboard, ChevronRight, ChevronDown, Archive, FlaskConical, Star, ListChecks, ClipboardList, History, CreditCard, Hand, BookOpen, LayoutGrid, Compass, CircleHelp, Check, Bell, ListTodo, SlidersHorizontal, Scale, CalendarDays, BellRing, Mail, Backpack, Link2, Wrench, ExternalLink, CalendarClock, FolderOpen, Target, ShieldCheck, ShoppingCart, MessageCircle, FileText, TrendingUp, Headphones, MapPin, Search as SearchIcon } from '@lucide/svelte';
   import { WHATS_NEW, shortVersion } from '../lib/whatsnew.js';
-  import StravaConnect from '../lib/strava/StravaConnect.svelte';
+  import { strava } from '../lib/strava/client.svelte.js';
+  import { shortPlace } from '../lib/wetter/ort.js';
   import { testDataState } from '../lib/testdatadb.js';
   import { resteState } from '../lib/testdata/reste.js';
   import { PLAY_WISH, DAYS } from '../lib/play.js';
@@ -137,8 +136,8 @@
     await db.settings.put({ key: INTRO_KEY, value: false });
     location.hash = '#/';
   }
-  const version = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '';
-  const sub = $derived([t('Settings and the app, only on this device'), version ? t('Version {v}', { v: version }) : ''].filter(Boolean).join(' · '));
+  // Impeccable Ich 01.01.2027 (F4, Noah «1a»): the version stands once, in the row «Version … on this device» (VersionRow), not in the subtitle and not under the heading
+  const sub = t('Settings and the app, only on this device');
   // Impeccable: «Waiting for you»: at most one line per kind, each with the button that does it
   let maintOpen = $state(false);
   let moreOpen = $state(false);
@@ -211,8 +210,11 @@
     const last = w.days == null ? t('Backup: none yet') : w.days === 0 ? t('Backup: the last one today') : tn(w.days, 'Backup: the last one {n} day ago', 'Backup: the last one {n} days ago');
     return [last, w.folder ? t('auto-backup set up') : ''].filter(Boolean).join(' · ');
   });
-  const settingsStand = $derived([lang.v === 'de' ? 'Deutsch' : 'English', $waitQ?.home ? `${t('Home place')}: ${$waitQ.home}` : t('No home place yet')].join(' · '));
-  const helpStand = $derived([version ? t('Version {v}', { v: version }) : '', t('New in {version}', { version: shortVersion(WHATS_NEW[0].version) })].filter(Boolean).join(' · '));
+  // F7: the name the place search wrote («Zurich, Canton of Zurich, Switzerland») shows short and in German where that is common (the saved name stays)
+  const homeShort = $derived(shortPlace($waitQ?.home));
+  const settingsStand = $derived([lang.v === 'de' ? 'Deutsch' : 'English', homeShort ? `${t('Home place')}: ${homeShort}` : t('No home place yet')].join(' · '));
+  // F3: while Strava is not connected, the row «Connections» says so (the card «Connect Strava» no longer stands on top of Ich)
+  const connLine = $derived(strava.key ? t('Strava, Fitbit, Google, lake: state and switches') : t('Strava not connected yet · Fitbit, Google, lake'));
   const agendaOn = $derived(agenda.prefs.calendar || agenda.prefs.tasks);
 </script>
 
@@ -221,8 +223,6 @@
   <!-- «Navigation verbessern» 4 (Noah «1-5a» 07.12.2026): the jump row «On this page» (Data · Settings · The app) stands first under the title,
        no longer behind «Waiting for you» and Strava, where Settings were below the first screen of a laptop -->
   <HintCard page="me" />
-  <!-- «332 Use Cases» (Noah 26.10.2026 «tastenkürzel (unter ich), was mir gut tut» sichtbar) -->
-  <QuickLinks label={t('On this page')} links={[{ key: 'wohl', href: '#/me/wohl', label: t('What is good for me') }, { key: 'keys', onclick: () => window.dispatchEvent(new Event('pg:keys')), label: t('Keyboard shortcuts') }]} />
 
   {#if $waitQ}
     <!-- I1, Impeccable: on top what waits, each line with its button; nothing open: one calm line -->
@@ -240,13 +240,12 @@
           {/each}
         </ul>
       </section>
-    {:else}
+    {:else if $waitQ.hasData}
       <p class="card alldone" data-section="waiting"><Check size={20} aria-hidden="true" /><span>{t('All done.')}{lastLine ? ` ${lastLine}` : ''}</span></p>
     {/if}
   {/if}
 
-  <!-- «Heute neu» A 5b: «Strava verbinden» lives here under Ich until connected or «Later» -->
-  <StravaConnect wide={wide.matches} />
+  <!-- «Heute neu» A 5b had «Connect Strava» here; since Impeccable Ich 01.01.2027 (F3, Noah «3a») the row «Connections» says it and the page Connections leads to Strava -->
   <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the tip of the day, at the end the fold -->
   <TipLine page="me" name={t('Me|place')} />
 
@@ -255,7 +254,6 @@
       <!-- UI-Ziele #6 (Noah 20.10.2026 «freigabe», 4a): Ich keeps data, settings and help. Freie Zeit, Alltag,
            Termine, Mail, Notizen, Eingang and Kompass are under Planen; Wi gaht's?, Erkenntnisse, Was mir gut tut
            and Gewicht under Auswerten; Material under Velos. One quiet line says where they went. -->
-      <p class="card moved-to" role="note" data-me-moved><Info size={16} aria-hidden="true" /><span>{t('Looking for notes, appointments or the diary? They are under')} <a href="#/week">{t('Plan|place')}</a>{t('; your questions and weight under')} <a href="#/auswerten">{t('Analysis|place')}</a>{t(', the gear under')} <a href="#/gear">{t('Bikes|place')}</a>. {t('Everything else:')} <a href="#/me/karte">{t('Map of the app')}</a>, <a href="#/me/tools">{t('Toolbox')}</a>.</span></p>
       <section class="ich-sec" aria-labelledby="me-data-h">
         <div class="ich-h"><div><h2 id="me-data-h">{t('Data')}</h2>{#if dataStand}<p class="ich-hs" data-stand="data">{dataStand}</p>{/if}</div></div>
         <ul class="card ich-list">
@@ -270,7 +268,7 @@
             <!-- package G #155: every connection in one place (Strava, Fitbit, Google, lake), with its switches -->
             <a class="ich-row" href="#/me/connections" data-row="connections">
               <span class="ich-ib"><Link2 size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('Connections')}</b><small>{t('Strava, Fitbit, Google, lake: state and switches')}</small></span>
+              <span class="ich-m"><b>{t('Connections')}</b><small>{connLine}</small></span>
               <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
             </a>
           </li>
@@ -338,11 +336,11 @@
           <li>
             <button type="button" class="ich-row" aria-haspopup="dialog" onclick={() => (placeOpen = true)}>
               <span class="ich-ib"><House size={20} aria-hidden="true" /></span>
-              <span class="ich-m"><b>{t('Home place')}</b><small>{$waitQ?.home || t('Not set yet: for the weather of a ride from home')}</small></span>
+              <span class="ich-m"><b>{t('Home place')}</b><small>{homeShort || t('Not set yet: for the weather of a ride from home')}</small></span>
               <ChevronRight class="ich-chev" size={20} aria-hidden="true" />
             </button>
           </li>
-          <li class="ich-row ich-wrap lang">
+          <li class="ich-row ich-wrap lang" data-row="lang">
             <span class="ich-ib"><Globe size={20} aria-hidden="true" /></span>
             <span class="ich-m"><b id="me-lang">{t('Language')}</b></span>
             <Seg labelledby="me-lang" full={false} value={lang.v} options={[{ key: 'de', name: 'Deutsch' }, { key: 'en', name: 'English' }]} onchange={setLang} />
@@ -368,7 +366,7 @@
 
     <div class="ich-side">
       <section class="ich-sec" aria-labelledby="me-app-h">
-        <div class="ich-h"><div><h2 id="me-app-h">{t('Help|me')}</h2><p class="ich-hs" data-stand="help">{helpStand}</p></div></div>
+        <div class="ich-h"><div><h2 id="me-app-h">{t('The app')}</h2></div></div>
         <ul class="card ich-list">
           <li>
             <!-- 25.11.2026: «Frag Gemini» was 4 taps from Heute once the search no longer shows the Assistant above a question; Ich -> Assistent -> tab is 3 -->
@@ -437,6 +435,9 @@
             {@const Icon = ORT_ICONS[m.icon] ?? Star}
             <li><a class="ort" href={m.href} data-me-row={m.key} data-row={m.key === 'next' ? 'next' : undefined} title={t(m.sub)}><Icon size={16} aria-hidden="true" />{t(m.label)}</a></li>
           {/each}
+          <!-- Impeccable Ich 01.01.2027 (F2, Noah «2a»): «What is good for me» and «Keyboard shortcuts» (Noah 26.10.2026: visible under Ich) stand here, not under «On this page»: the first leaves Ich, the second opens a window; the keys only where there is a mouse -->
+          <li><a class="ort" href="#/me/wohl" data-me-row="wohl"><Heart size={16} aria-hidden="true" />{t('What is good for me')}</a></li>
+          <li class="ort-keys"><button type="button" class="ort" data-me-row="keys" onclick={keys}><Keyboard size={16} aria-hidden="true" />{t('Keyboard shortcuts')}</button></li>
         </ul>
       </section>
 
@@ -473,12 +474,12 @@
           </li>
         </ul>
       </details>
-      <!-- v0.125.0 A-J1: «Report a problem» left Me; for 30 days a quiet line says where it is now (outside the fold) -->
-      {#if $waitQ?.bikes && moved.show}
-        <p class="moved" role="note"><TriangleAlert size={16} aria-hidden="true" /><span>{t('Looking for «Report a problem»? It is now under + New and at the bike:')} <a href="#/bikes?tab=care">{t('Bike care')}</a></span></p>
-      {/if}
     </div>
   </div>
+
+  <!-- Impeccable Ich 01.01.2027 (F3 + F5, Noah «3a»): the two «Looking for …?» boxes are one quiet line at the end, with the info sign (not a warning);
+       «Report a problem» (v0.125.0 A-J1) joins it for 30 days from the first visit -->
+  <p class="moved" role="note" data-me-moved><Info size={16} aria-hidden="true" /><span>{t('Looking for notes, appointments or the diary? They are under')} <a href="#/week">{t('Plan|place')}</a>{t('; your questions and weight under')} <a href="#/auswerten">{t('Analysis|place')}</a>{t(', the gear under')} <a href="#/gear">{t('Bikes|place')}</a>. {t('Everything else:')} <a href="#/me/karte">{t('Map of the app')}</a>, <a href="#/me/tools">{t('Toolbox')}</a>.{#if $waitQ?.bikes && moved.show}{' '}{t('Looking for «Report a problem»? It is now under + New and at the bike:')} <a href="#/bikes?tab=care">{t('Bike care')}</a>{/if}</span></p>
 
   <!-- Leitsatz (Noah «1a 2a» 08.12.2026): the guiding sentence of the app, one quiet paragraph at the end of the page (Content first: never above the content) -->
   <p class="leit" data-leitsatz>{t('No more forgotten rain jackets and empty batteries. The Packgenerator knows where you ride, what you need and when your chain wants oil. And with every ride, every night and every answer it gets to know you better, until it notices what does you good before you notice it yourself. And everything stays with you.')}</p>
@@ -501,25 +502,12 @@
     display: flex;
     gap: 8px;
     align-items: flex-start;
-    margin: 0 4px 24px;
+    max-width: var(--w-text);
+    margin: var(--sp-4) 4px 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
   }
   .moved :global(svg) {
-    flex: none;
-    margin-top: 2px;
-  }
-  /* UI-Ziele #6: one quiet line where the moved rows went */
-  .moved-to {
-    display: flex;
-    gap: 8px;
-    align-items: flex-start;
-    margin: 0 0 var(--sp-4);
-    padding: 10px 14px;
-    color: var(--ink-2);
-    font-size: var(--fs-small);
-  }
-  .moved-to :global(svg) {
     flex: none;
     margin-top: 2px;
   }
@@ -646,6 +634,15 @@
     color: var(--ink);
     font: 500 var(--fs-small) var(--font-body);
     text-decoration: none;
+  }
+  /* the keys only where there is a mouse (a phone has no keyboard) */
+  .ort-keys {
+    display: none;
+  }
+  @media (pointer: fine) {
+    .ort-keys {
+      display: block;
+    }
   }
   .ort:hover {
     border-color: var(--line-strong);

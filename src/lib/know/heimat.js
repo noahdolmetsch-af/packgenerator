@@ -342,7 +342,7 @@ const LISTED_HOME = {
   'f.bikebox': '#/bikes?tab=care&view=wear',
   'f.workshoprounds': '#/bikes?tab=care&view=wear', // Velo-Idee 76: «Werkstatt-Runden» is a chip on «Verschleiss»
   'f.wearcosts': '#/bikes?tab=care&view=wear',
-  'f.sparestock': '#/bikes?tab=care&view=wear',
+  'f.sparestock': '#/bikes?tab=care&view=stock',
   'f.brandkm': '#/bikes?tab=care&view=wear',
   'f.springservice': '#/bikes?tab=care&view=wear',
   'f.chainrotation': '#/bikes?tab=care&view=wear',

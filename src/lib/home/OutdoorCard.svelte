@@ -22,12 +22,11 @@
   import { PUSH_KEY } from '../push/schedule.js';
   import { setOutdoorRemind, outdoorRemindOn } from '../outdoorpush.js';
   import { resyncPhone } from '../ruhig/store.js';
-  import { OUTDOOR_KEY, REMIND_AT, okHm, CHIPS, DEFAULT_GOAL_MIN, MAX_GOAL_MIN, outdoorOf, startOutdoor, standing, addMin, undoMin, missingMin, untickMin, allMin, lightLine, offerOpen, hm, clearLight } from '../outdoor.js';
-  import { addDays } from '../flow.js';
+  import { OUTDOOR_KEY, OVER_LINE_DAYS, REMIND_AT, okHm, CHIPS, DEFAULT_GOAL_MIN, MAX_GOAL_MIN, outdoorOf, startOutdoor, standing, addMin, undoMin, missingMin, untickMin, allMin, lightLine, offerOpen, hm, clearLight } from '../outdoor.js';
+  import { addDays, daysBetween } from '../flow.js';
 import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the look back on the last day and after (the window loads when it is opened)
   import KursZeile from '../ui/KursZeile.svelte';
   import KlappZeile from '../ui/KlappZeile.svelte';
-  import ZielErreicht from '../ui/ZielErreicht.svelte'; // «Auf Kurs?»: «Ziel erreicht»
   import { challengeKurs, challengeForecast, challengeEnd } from '../kurs.js';
   import { t, tn, locale } from '../i18n.svelte.js';
   import { outdoorActs } from '../outdoorquelle.js';
@@ -37,8 +36,10 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
   /** `offerLine` false (Aktiv): only a running challenge is shown there, the offer stays on Heute.
    *  `fold` (Aktiv, Impeccable 29.12.2026): the look back (dots, days reached, «A little behind») and the reminder stand behind one closed line.
    *  `noOffer` (Challenges «Läuft jetzt»): no offer line while nothing runs.
-   *  `offerOnly` (Challenges, Noah «jetzt» 11.12.2026): only the quiet offer line, flat, inside the card «Neue Challenge»; a running challenge shows in «Läuft jetzt». */
-  let { today, offerLine = true, offerOnly = false, noOffer = false, fold = false } = $props();
+   *  `offerOnly` (Challenges, Noah «jetzt» 11.12.2026): only the quiet offer line, flat, inside the card «Neue Challenge»; a running challenge shows in «Läuft jetzt».
+   *  `runOnly` (Challenges «Läuft jetzt», Noah «1a» 01.01.2027): nothing for a challenge that is over; it stands under «Vorbei».
+   *  A challenge that is over is ONE line on Heute and Aktiv for 7 days (`OVER_LINE_DAYS`), then it is gone from there; nobody closes it. */
+  let { today, offerLine = true, offerOnly = false, noOffer = false, fold = false, runOnly = false } = $props();
 
   const q = $derived(
     liveQuery(async () => {
@@ -67,6 +68,8 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
   const offer = $derived(!!d && !live && offerOpen(rec, today));
   const name = $derived(!live ? '' : live.name === 'Outdoors' ? t('Outdoors') : live.name);
   const over = $derived(st?.phase === 'over');
+  const overLine = $derived(over && !runOnly && daysBetween(live.until, today) <= OVER_LINE_DAYS);
+  const hideOver = $derived(over && !overLine);
   // «Jede Sache nur einmal» (Noah 07.12.2026): on Heute the minutes of today, the day «n of N» and the days in a row stand in the line of the card «Für heute» (with +30 min);
   // this card then keeps the course (dots, days reached, the verdict) and the ways to add minutes. Other pages that show this card keep every line.
   const hh = heute();
@@ -127,7 +130,6 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
     toast(t('The full goal counts again.'), () => save(before));
   }
   const notNow = () => save({ ...(rec ?? {}), no: today });
-  const close = () => save({ ...live, closed: true, no: today });
 
   /* the window: start and change */
   let dialog = $state();
@@ -186,7 +188,7 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
     const before = rec;
     await save({ ...live, stopped: true, no: today });
     open = false;
-    toast(t('Challenge ended. The days stay saved.'), () => save(before));
+    toast(t('Challenge ended. You find it under Challenges › Over.'), () => save(before));
   }
   async function remove() {
     const before = rec;
@@ -202,7 +204,17 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
   };
 </script>
 
-{#if live && st && !offerOnly}
+{#if live && st && !offerOnly && overLine}
+  <!-- «Vorbei» (Noah «1a» 01.01.2027): one line for 7 days, then only under Challenges › Over; «Schliessen» is not needed any more -->
+  <section class="oc ol" aria-labelledby="oc-h" data-outdoor-card data-outdoor-over-line>
+    <span class="mi" aria-hidden="true"><TreePine size={20} /></span>
+    <span class="mt">
+      <span id="oc-h" class="hd">{name}{' '}<span class="no">· {ended?.all ? t('Goal reached') : t('over')}</span></span>
+      <span class="now" data-outdoor-over>{t('{n} of {total} days reached', { n: st.doneN, total: st.total })} · {hmText(totalMin)}</span>
+    </span>
+    <button type="button" class="btn sm hi" onclick={openYear} data-outdoor-year-open><Sprout size={16} aria-hidden="true" />{t('Your outdoor year')}</button>
+  </section>
+{:else if live && st && !offerOnly && !hideOver}
   <section class="oc" class:late class:done={st.today.done} aria-labelledby="oc-h" data-outdoor-card>
     <span class="mi" aria-hidden="true"><TreePine size={20} /></span>
     <span class="mt">
@@ -210,7 +222,7 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
         {name}
         {#if st.phase === 'running'}{#if !lean}<span class="no">· {t('Day {n} of {total}', { n: st.dayNo, total: st.total })}</span>{/if}
         {:else if st.phase === 'soon'}<span class="no">· {t('starts on {day}', { day: new Date(`${live.from}T12:00:00Z`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }) })}</span>
-        {:else}<span class="no">· {t('over')}</span>{/if}
+        {/if}
       </span>
       {#if st.phase === 'running'}
         {#if !lean}
@@ -221,8 +233,6 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
           {#if fromLine}<small data-outdoor-strava>{fromLine}</small>{/if}
         {/if}
         {#if st.today.light}<small data-outdoor-light>{t('Today {n} min are enough.', { n: st.today.goal })} <button type="button" class="btn btn-link sm" onclick={fullGoal} data-outdoor-light-off>{t('Full goal again')}</button></small>{/if}
-      {:else if over}
-        <span class="now" data-outdoor-over>{t('{n} of {total} days reached', { n: st.doneN, total: st.total })} · {hmText(totalMin)}</span>
       {/if}
     </span>
     <button type="button" class="pen" aria-label={t('Change the challenge')} title={t('Change the challenge')} onclick={openSheet} data-outdoor-change><Pencil size={16} aria-hidden="true" /></button>
@@ -278,15 +288,11 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
       </details>
     {:else}
       {@render verlauf()}
-    {#if ended}
-      <ZielErreicht title={ended.all ? t('Goal reached') : t('The challenge is through')} text={ended.all ? t('Every day of «{name}» counted. What you reached stays.', { name }) : t('The time of «{name}» is over. What you reached stays.', { name })} label={t('Pick the next goal')} onnext={openSheet} data-outdoor-ziel />
-    {/if}
       {@render erinnerung()}
     {/if}
     {#if yearOk}
       <span class="adds">
-        <button type="button" class="btn sm" class:hi={!over} onclick={openYear} data-outdoor-year-open><Sprout size={16} aria-hidden="true" />{t('Your outdoor year')}</button>
-        {#if over}<button type="button" class="btn sm" onclick={close} data-outdoor-close>{t('Close')}</button>{/if}
+        <button type="button" class="btn sm hi" onclick={openYear} data-outdoor-year-open><Sprout size={16} aria-hidden="true" />{t('Your outdoor year')}</button>
       </span>
     {/if}
   </section>
@@ -339,6 +345,17 @@ import { yearReady } from '../outdoor-year.js'; // «Dein Draussen-Jahr»: the l
     box-shadow: var(--card-shadow);
     color: var(--ink);
     min-width: 0;
+  }
+  .oc.ol {
+    gap: 8px 12px;
+  }
+  /* a phone is narrow: the name and the numbers keep a readable width, the button goes under them (one short card, not a tall strip) */
+  .oc.ol .mt {
+    flex: 1 1 11rem;
+  }
+  .oc.ol .now {
+    color: var(--ink-3);
+    font-size: var(--fs-small);
   }
   .oc.late {
     border-color: var(--hi);

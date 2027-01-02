@@ -41,6 +41,7 @@
   import LiveLabel from '../lib/live/LiveLabel.svelte';
   import HintCard from '../lib/pageinfo/HintCard.svelte';
   import AllHere from '../lib/ui/AllHere.svelte';
+  import PasstHier from '../lib/ui/PasstHier.svelte'; // «Werkzeuge hier»: the tools of a tour (Noah «2b» 01.01.2027)
   import LinkRow from '../lib/ui/LinkRow.svelte';
   import { sayHere } from '../lib/pageinfo/here.svelte.js';
   import { racesQuery } from '../lib/race/store.js';
@@ -850,6 +851,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   <!-- «Touren: laufende Tour zuerst»: the band «New: every trip has a sport» waits at the end of the page, before «All here» -->
   {#if !onRides && !side && oldRows.length}{@render saBand()}{/if}
   <!-- Hilfen neu 1b (Noah 21.11.2026): «Alles hier» at the end of the page, as one line -->
+  {#if !onRides}<PasstHier place="tripstools" />{/if}
   {#if !onRides}<AllHere area="trips" />{/if}
 </div>
 {#if routeFinden}{#await import('../lib/routen/RouteFinden.svelte') then m}<m.default trips={$tripsQ ?? []} bikes={$bikesQ ?? []} onclose={() => (routeFinden = false)} />{:catch}{/await}{/if}

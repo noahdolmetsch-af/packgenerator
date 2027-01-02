@@ -186,3 +186,25 @@ describe('tours and recordings as a source', () => {
     expect(found(b, K.pathSources({ trips: [other], today })).map((x) => x.ref)).toEqual(['trip:trip-2']);
   });
 });
+
+describe('A place without a position gets offers from the catalogue (Noah «alles umsetzen» 01.01.2027)', () => {
+  const cat = K.buildCatalog({ peaks, passes, summits: [], haus: [] });
+  const nameOf = (r) => r.map((x) => x.it.name);
+  it('offers the catalogue place of the same name first, also without the word Pass', () => {
+    const [p] = emptyBook().places.concat([{ name: passes[0][0], ele: passes[0][3] }]);
+    expect(nameOf(K.positionOffers(p, cat))[0]).toBe(passes[0][0]);
+    const bare = { name: passes[0][0].replace(/pass$/i, '').trim(), ele: passes[0][3] };
+    if (bare.name.length >= 4) expect(nameOf(K.positionOffers(bare, cat))).toContain(passes[0][0]);
+  });
+  it('offers nothing for an unknown name, a name that is too short, or a height that is far off', () => {
+    expect(K.positionOffers({ name: 'Hausbank im Wald', ele: 610 }, cat)).toEqual([]);
+    expect(K.positionOffers({ name: 'ab', ele: null }, cat)).toEqual([]);
+    expect(K.positionOffers({ name: passes[0][0], ele: passes[0][3] + 900 }, cat)).toEqual([]);
+  });
+  it('gives at most three offers, each with a position', () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ key: `k${i}`, name: 'Testpass', m: 2000 + i, lat: 46 + i / 10, lon: 8, kind: 'pass', coll: [] }));
+    const r = K.positionOffers({ name: 'Testpass', ele: 2000 }, many);
+    expect(r).toHaveLength(3);
+    expect(r.every((x) => x.it.lat != null && x.it.lon != null)).toBe(true);
+  });
+});

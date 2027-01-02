@@ -1,6 +1,6 @@
 // Bereich: Velos und Pflege
 import { describe, it, expect } from 'vitest';
-import { JOBS, bikeChoices, dayChoices, writeJob, sinceLast, entriesOf, chainEvery, noteProduct, productNames, otherText, safeDay, addDays } from '../src/lib/amvelo/jobs.js';
+import { JOBS, bikeChoices, dayChoices, writeJob, sinceLast, entriesOf, chainEvery, noteProduct, productNames, otherText, safeDay, addDays, READING_JOBS, readingText } from '../src/lib/amvelo/jobs.js';
 import { commandActions } from '../src/lib/search.js';
 import { agoText, afterText } from '../src/lib/amvelo/record.js';
 
@@ -171,5 +171,22 @@ describe('Search: «kette» shows the bikes (Noah «1d»)', () => {
   });
   it('«kette» with a word that is no bike is a search, not a command', () => {
     expect(commandActions('kette wechseln', { bikes })).toEqual([]);
+  });
+});
+
+describe('the value typed with a job (Noah «4a» 01.01.2027)', () => {
+  const day = '2026-12-29';
+  it('goes on the entry of the job: tyres pumped, something else, and stays out without a value', () => {
+    expect(READING_JOBS).toEqual(['pressure', 'other']);
+    const p = writeJob(bike(), 'pressure', { day, reading: ' 2 bar ' });
+    expect(p.changes.parts.find((x) => x.key === 'tyres').history.at(-1)).toMatchObject({ action: 'check', reading: '2 bar' });
+    const o = writeJob(bike(), 'other', { day, text: 'Sattel tiefer', reading: '1 cm tiefer' });
+    expect(o.changes.jobs.at(-1)).toMatchObject({ text: 'Sattel tiefer', reading: '1 cm tiefer' });
+    expect(writeJob(bike(), 'pressure', { day }).changes.parts.find((x) => x.key === 'tyres').history.at(-1).reading).toBeUndefined();
+    expect(writeJob(bike(), 'pressure', { day, reading: '   ' }).changes.parts.find((x) => x.key === 'tyres').history.at(-1).reading).toBeUndefined();
+  });
+  it('is made safe and short', () => {
+    expect(readingText('x'.repeat(60))).toHaveLength(24);
+    expect(readingText(null)).toBe('');
   });
 });

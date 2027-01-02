@@ -24,11 +24,18 @@
   import { zones } from '../../lib/strava/zones.svelte.js';
   import { STRAVA_HASH } from '../../lib/strava/client.svelte.js';
   import { FITBIT_HASH } from '../../lib/health/client.svelte.js';
-  import { HEALTH_FEEL_KEY, exKey, noteOfEx, withNoteEx } from '../../lib/flow/healthfeel.js';
+  import { HEALTH_FEEL_KEY, exKey, noteOfEx, withNoteEx, uncut, shownStart, noCutOf, withNoCut, noTempoOf, segsOf } from '../../lib/flow/healthfeel.js';
+  import KuerzenSheet from '../../lib/flow/KuerzenSheet.svelte';
+  import { setCut } from '../../lib/flow/kuerzen.js';
+  import TempoSheet from '../../lib/flow/TempoSheet.svelte';
+  import { isTreadmill, tempoFromNote, paceOf, setTempo, declineTempo } from '../../lib/flow/tempo.js';
   import { MAX_NOTE } from '../../lib/flow/notiztext.js';
   import { offerDone } from '../../lib/ui/rename.svelte.js';
   import { typeOf } from '../../lib/flow/fitbittraining.js';
-  import { parseId, workoutOf, loadCurve, curveZones, sameOnStrava, stravaOfDay, watchTitle, similarBefore } from '../../lib/flow/uhrkurve.js';
+  import { keepRecovery } from '../../lib/flow/erholungspeicher.js';
+  import { isWalk } from '../../lib/flow/dieselbe.js';
+  import { parseId, workoutOf, loadCurve, curveZones, trimCurve, suggestEnd, sameOnStrava, stravaOfDay, watchTitle, similarBefore } from '../../lib/flow/uhrkurve.js';
+  import { hoursMin } from '../../lib/charts/exact.js';
   import { actName } from '../../lib/flow/ui.svelte.js';
   import { actHref } from '../../lib/strava/acthref.js';
   import { rideTimeS } from '../../lib/review/fmt.js';
@@ -63,6 +70,60 @@
     offerDone(note.trim() ? t('Note saved.') : t('Note removed.'), () => put(was));
   }
 
+  // «Kürzen» (Noah 01.01.2027 «3c und d»): the part of the recording that really was the workout; the suggestion comes from the pulse (it fell and stayed low to the end)
+  let cutOpen = $state(false);
+  const suggested = $derived.by(() => {
+    if (!p || !w || w.cut || isWalk(w) || rawCur.state !== 'ok' || noCutOf($rowQ?.[1] ?? null, p.date, w)) return null;
+    const m = suggestEnd(rawCur);
+    return m && m >= 10 ? m : null;
+  });
+  const watchLen = $derived(w?.cut ? w.cut.min0 : Math.round(w?.min ?? 0));
+  async function cutTo(c) {
+    const prevCut = w.cut ?? null;
+    const undo = await setCut(db, p.date, w, c);
+    if (!undo) return;
+    const key = exKey(p.date, w);
+    const whole = rawCur;
+    if (whole.state === 'ok') {
+      const part = c ? trimCurve(whole, c) : whole;
+      if (part) await keepRecovery(db, key, part).catch(() => {}); // the drop after the end of the part, not after the forgotten stop
+    }
+    offerDone(c ? t('Shortened to {t}.', { t: hoursMin(c.b - c.a) }) : t('The whole recording counts again.'), async () => {
+      await undo();
+      if (whole.state === 'ok') await keepRecovery(db, key, prevCut ? trimCurve(whole, prevCut) : whole).catch(() => {});
+    });
+  }
+  async function noThanks() {
+    if (!p || !w) return;
+    const key = exKey(p.date, w);
+    const was = (await db.settings.get(HEALTH_FEEL_KEY))?.value ?? null;
+    await db.settings.put({ key: HEALTH_FEEL_KEY, value: withNoCut(was, key, true) });
+    offerDone(t('Understood, I will not suggest it again.'), () => db.settings.put({ key: HEALTH_FEEL_KEY, value: was }));
+  }
+
+  // «Tempo» (Noah 01.01.2027 «1c»): a treadmill workout has the speed of the display; distance = speed × time. The question «Mit welchem Tempo?» stands once under the numbers.
+  let tempoOpen = $state(false);
+  let askV = $state('');
+  const treadmill = $derived(!!w && isTreadmill(w));
+  const fromNote = $derived(tempoFromNote(note || savedNote));
+  const storedSegs = $derived(w && p ? segsOf($rowQ?.[1] ?? null, p.date, w) : null);
+  const askTempo = $derived(treadmill && !w.tempo && !noTempoOf($rowQ?.[1] ?? null, p?.date, w));
+  async function tempoTo(segs) {
+    const undo = await setTempo(db, p.date, w, segs);
+    if (!undo) return;
+    offerDone(segs ? t('Speed kept. The distance is now speed times time.') : t('The distance of the watch counts again.'), undo);
+  }
+  async function askSave() {
+    const v = Number(String(askV || fromNote || '').replace(',', '.'));
+    if (!(v >= 1 && v <= 40)) return;
+    await tempoTo([{ v }]);
+    askV = '';
+  }
+  async function askNo() {
+    const undo = await declineTempo(db, p.date, w);
+    offerDone(t('Understood, I will not ask again.'), undo);
+  }
+
   // the same session on Strava (the Strava page is the better one, the watch's curve stays here to compare)
   let stravaActs = $state([]);
   let stravaKnown = $state(false);
@@ -80,12 +141,18 @@
   let hl = $state(null); // the zone (1–5) whose stretches the chart colours (a tap on a zone row)
 
   // the pulse curve: kept on the device, else asked from the server once
-  let cur = $state({ state: 'wait' });
+  // the curve of the WHOLE recording is kept and asked for; a workout the person shortened («Kürzen») shows the part that counts (uhrkurve.js trimCurve)
+  let rawCur = $state({ state: 'wait' });
+  const cur = $derived.by(() => {
+    if (rawCur.state !== 'ok' || !w?.cut) return rawCur;
+    const part = trimCurve(rawCur, w.cut);
+    return part ? { state: 'ok', ...part } : { state: 'none' };
+  });
   let asked = '';
   const fetchCurve = (force = false) => {
     if (!p || !w) return;
-    cur = { state: 'wait' };
-    loadCurve(db, p.date, w, { call, force }).then((r) => (cur = r));
+    rawCur = { state: 'wait' };
+    loadCurve(db, p.date, uncut(w), { call, force }).then((r) => (rawCur = r));
   };
   $effect(() => {
     if (!w || asked === id) return;
@@ -149,7 +216,7 @@
 <div class="tw">
   <header class="ph">
     <Crumb path={[{ href: '#/flow', label: t('Active|place') }, { href: '#/flow/alle', label: t('Training|tab') }]} here={title} />
-    {#if w}<PageHead {title} sub={[`${longDay}, ${w.start ?? ''}`.replace(/, $/, ''), named.sub, t('From your Fitbit watch')].filter(Boolean).join(' · ')} />{/if}
+    {#if w}<PageHead {title} sub={[`${longDay}, ${shownStart(w)}`.replace(/, $/, ''), named.sub, t('From your Fitbit watch')].filter(Boolean).join(' · ')} />{/if}
   </header>
 
   {#if !loaded}
@@ -160,14 +227,29 @@
     <div class="lay">
       <div class="col">
         <div class="card vals num" data-section="values">
-          <span data-val="min"><b>{rideTimeS(Math.round(w.min * 60))}</b><small>{t('Time|duration')}</small></span>
-          {#if showKm}<span data-val="km"><b>{num(w.km)} km</b><small>{t('Distance')}</small></span>{:else if zahl}<span data-val="z2"><b>{t('{n} min', { n: zahl.z2.min })} · {zahl.z2.pct} %</b><small>{t('Zone 2 Endurance')}</small></span>{/if}
-          {#if w.hm}<span data-val="hm"><b>{num(w.hm)} {t('Hm|short')}</b><small>{t('Metres climbed')}</small></span>{/if}
+          <span data-val="min"><b>{rideTimeS(Math.round(w.min * 60))}</b><small>{w.cut ? t('Shortened (the watch: {t})', { t: hoursMin(watchLen) }) : t('Time|duration')}</small></span>
+          {#if showKm}<span data-val="km"><b>{w.approx && !w.tempo ? `${t('ca.')} ` : ''}{num(w.km)} km</b><small>{w.tempo ? t('Distance (speed × time)') : t('Distance')}</small></span>{#if w.tempo}<span data-val="tempo"><b>{num(w.kmh)} km/h</b><small>{w.seg?.length > 1 ? t('Ø speed') : t('Speed|treadmill')} · {paceOf(w.kmh)}</small></span>{/if}{:else if zahl}<span data-val="z2"><b>{t('{n} min', { n: zahl.z2.min })} · {zahl.z2.pct} %</b><small>{t('Zone 2 Endurance')}</small></span>{/if}
+          {#if w.hm}<span data-val="hm"><b>{w.approx ? `${t('ca.')} ` : ''}{num(w.hm)} {t('Hm|short')}</b><small>{t('Metres climbed')}</small></span>{/if}
           {#if avg != null}<span data-val="hr"><b>{avg}{cur.state === 'ok' && cur.max ? ` / ${cur.max}` : ''}</b><small>{cur.state === 'ok' && cur.max ? t('Ø / max heart rate') : t('Ø heart rate')}</small></span>{/if}
-          {#if w.kcal}<span data-val="kcal"><b>{num(w.kcal)}</b><small>kcal</small></span>{/if}
+          {#if w.kcal}<span data-val="kcal"><b>{w.approx ? `${t('ca.')} ` : ''}{num(w.kcal)}</b><small>kcal</small></span>{/if}
           {#if w.azm}<span data-val="azm"><b>{num(w.azm)}</b><small>{t('Active zone minutes')}</small></span>{/if}
-          {#if w.steps}<span data-val="steps"><b>{num(w.steps)}</b><small>{t('Steps')}</small></span>{/if}
+          {#if w.steps}<span data-val="steps"><b>{w.approx ? `${t('ca.')} ` : ''}{num(w.steps)}</b><small>{t('Steps')}</small></span>{/if}
         </div>
+        <p class="cutrow" data-kuerzen-row>
+          <button type="button" class="btn sm" onclick={() => (cutOpen = true)} data-kuerzen-open>{w.cut ? t('Change the cut …') : t('Shorten …')}</button>
+          {#if w.cut}<button type="button" class="btn sm" onclick={() => cutTo(null)} data-kuerzen-back>{t('Use the whole recording')}</button>{/if}
+          {#if treadmill}<button type="button" class="btn sm" onclick={() => (tempoOpen = true)} data-tempo-open>{w.tempo ? t('Change the speed …') : t('Speed …')}</button>{/if}
+          {#if w.tempo}<button type="button" class="btn sm" onclick={() => tempoTo(null)} data-tempo-back>{t('Use the distance of the watch')}</button>{/if}
+        </p>
+        {#if askTempo}
+          <form class="sugg" data-tempo-ask onsubmit={(e) => (e.preventDefault(), askSave())}>
+            <span>{t('At what speed did you run on the treadmill?')}</span>
+            <input class="inp askv" type="text" inputmode="decimal" autocomplete="off" aria-label={t('Speed (km/h)')} placeholder={fromNote ? String(fromNote) : '10.9'} bind:value={askV} data-tempo-ask-v />
+            <span class="unit">km/h</span>
+            <button type="submit" class="btn sm hi" data-tempo-ask-yes>{t('Save')}</button>
+            <button type="button" class="btn sm" onclick={askNo} data-tempo-ask-no>{t('No, thanks')}</button>
+          </form>
+        {/if}
 
         <Fakten vorher={vorherOf(row)} fitness={fitness} />
         {#if edgeHint}<p class="hint" data-edge-hint>{t('With a chest strap? Start the Edge next time.')}</p>{/if}
@@ -195,6 +277,13 @@
 
         {#if cur.state === 'ok'}
           <HrCurve curve={cur.curve} bounds={zones.bounds} avg={cur.avg} max={cur.max} endMin={cur.endMin} {hl} {compare} {cmpOn} canCompare={!!prev} ontoggle={toggleCompare} source={t('Pulse: Fitbit')} />
+          {#if suggested}
+            <p class="sugg" data-kuerzen-suggest role="status">
+              <span>{t('The heart rate falls after minute {m} and stays low. Shorten to {t}?', { m: suggested, t: hoursMin(suggested) })}</span>
+              <button type="button" class="btn sm hi" onclick={() => cutTo({ a: 0, b: suggested })} data-kuerzen-suggest-yes>{t('Shorten')}</button>
+              <button type="button" class="btn sm" onclick={noThanks} data-kuerzen-suggest-no>{t('No, thanks')}</button>
+            </p>
+          {/if}
         {:else if cur.state !== 'wait'}
           <Sec id="curve-h" title={t('Heart rate over time')}>
             <div class="card nocurve" data-section="curve-missing">
@@ -218,6 +307,12 @@
         </Sec>
       </div>
     </div>
+  {/if}
+  {#if tempoOpen && w}
+    <TempoSheet name={title} min={w.min} segs={w.tempo ? storedSegs : null} first={fromNote} curve={cur.state === 'ok' ? cur.curve : []} onsave={tempoTo} onreset={() => tempoTo(null)} onclose={() => (tempoOpen = false)} />
+  {/if}
+  {#if cutOpen && w}
+    <KuerzenSheet name={title} min0={watchLen} curve={rawCur.state === 'ok' ? rawCur.curve : []} cut={w.cut ? { a: w.cut.a, b: w.cut.b } : null} suggested={suggested} onsave={cutTo} onreset={() => cutTo(null)} onclose={() => (cutOpen = false)} />
   {/if}
 </div>
 
@@ -283,6 +378,32 @@
     padding: 12px 20px;
     color: var(--ink);
     text-decoration: none;
+  }
+  .cutrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: calc(-1 * var(--sp-2)) 0 0;
+  }
+  .sugg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+  }
+  .sugg span {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .sugg span.unit {
+    flex: 0 0 auto;
+    margin-left: -4px;
+  }
+  .askv {
+    width: 6.5rem;
   }
   .nt {
     padding: 14px 20px;

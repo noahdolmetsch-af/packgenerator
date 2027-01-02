@@ -107,6 +107,7 @@
     .greet.solo > :global([data-letzte]),
     .greet.solo > :global([data-abschnitte-host]),
     .greet.solo > :global([data-section='weiterhoeren']), /* «Weiterhören» (Noah 31.12.2026 «a»): one calm line, stays on top */
+    .greet.solo > :global([data-examples-band]), /* «Das sind Beispiele» (Noah «5a» 01.01.2027): stays on top, before «Letzte Aktivität» */
     .greet.solo > :global([data-ski-tourtag]) {
       order: 0;
     }
@@ -120,6 +121,10 @@
     }
     .greet.solo > :global(.hktop) {
       order: 3;
+    }
+    /* «Ruhige Karten» (Noah «1-5a» 01.01.2027, 4a): the calm card of the first days stands on top, in the full width */
+    .greet.solo > :global([data-first-card]) {
+      order: 0;
     }
     :global(.greet.solo:not(:has(> .fh)) > .fm),
     :global(.greet.solo:not(:has(> .fm)) > .fh) {

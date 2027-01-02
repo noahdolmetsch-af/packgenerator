@@ -408,3 +408,27 @@ describe('Mappe-Test F3/F4: replaced parts of one visit are one row; sizes say t
     for (const k of ['Suggestion front / rear', 'Tick a step first. Then it can be taken into care.', 'Tick a job first. Then it can be taken into care.', '{n} replaced part', '{n} replaced parts']) expect(DE[k], k).toBeTruthy();
   });
 });
+
+// «Serviceheft» (Noah «1 a b c» 01.01.2027, Idee c): the list of receipts of the sheet «Warranty & receipts» is the service book
+describe('warranty(): service book', () => {
+  const bike = { id: 'b1', name: 'test_data_gtp_ Hardtail', parts: [] };
+  const visits = [
+    { id: 'v1', bikeId: 'b1', date: '2026-03-04', shop: 'test_data_gtp_ Shop', km: 1200, totalChf: 100, parts: [{ part: 'chain', action: 'replace', what: 'Kette', chf: 100 }], photos: ['data:image/png;base64,AAAA'] },
+    { id: 'v2', bikeId: 'b1', date: '2026-08-10', shop: 'test_data_gtp_ Shop', totalChf: 50, parts: [], photos: [], refund: { chf: 20, from: 'Garantie', open: true } },
+    { id: 'v3', bikeId: 'b1', date: '2025-05-01', shop: 'test_data_gtp_ Shop', totalChf: 70, parts: [], photos: [] },
+    { id: 'other', bikeId: 'b2', date: '2026-01-01', totalChf: 999, parts: [], photos: [] },
+  ];
+  it('groups the visits of the bike by year with the sum of the year, newest first', () => {
+    const w = warranty(bike, { visits, today: '2026-10-09' });
+    expect(w.book.map((y) => [y.year, y.visits.length, y.chf])).toEqual([['2026', 2, 150], ['2025', 1, 70]]);
+    expect(w.total).toBe(220);
+    expect(w.book[0].visits.map((r) => r.id)).toEqual(['v2', 'v1']);
+  });
+  it('says km, the receipt photo and an open refund on a visit', () => {
+    const r = warranty(bike, { visits, today: '2026-10-09' }).receipts;
+    const v1 = r.find((x) => x.id === 'v1');
+    expect([v1.km, v1.photo, !!v1.src]).toEqual([1200, true, true]);
+    expect(r.find((x) => x.id === 'v2').refundOpen).toBe(true);
+    expect(v1.refundOpen).toBe(false);
+  });
+});

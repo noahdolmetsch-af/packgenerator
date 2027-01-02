@@ -93,6 +93,8 @@ export function materialStats(items = [], trips = [], debriefs = [], today = new
 const none = { taken: 0, used: 0, unused: 0, open: 0, share: null, dots: [], last: null };
 /** The usage of one item (zeros when the item is unknown). */
 export const usageOf = (stats, id) => stats?.byId?.[id] ?? none;
+/** Along on how many debriefed trips of the last 12 months (used, not used or without an answer): the «5× dabei» of Material and of the wardrobe. */
+export const alongOf = (u) => (u?.dots ?? []).filter((d) => d === 'used' || d === 'unused' || d === 'open').length;
 
 /** Is the item in this view? n: the number of debriefed trips. */
 export function inView(view, item, u = none, n = 0) {

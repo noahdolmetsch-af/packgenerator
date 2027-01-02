@@ -27,7 +27,7 @@
   const workQ = liveQuery(() => db.maintenance.toArray());
   const work = $derived(($workQ ?? []).filter((x) => !isPrep(x) && isGearWork(x) && (x.status === 'open' || x.status === 'needed')).length);
   const notQ = liveQuery(async () => notForMeOf((await db.settings.get(NOT_KEY))?.value));
-  const toolN = $derived(withTools && $notQ ? passtHier('materialtools', $notQ).length : 0);
+  const toolN = $derived(withTools && $notQ ? passtHier('materialtools', $notQ).length + passtHier('material', $notQ).length : 0); // «Menü-Lücken» (Noah «3a» 01.01.2027): the place «material» (list of values, gear import, power budget) opens in the same fold
   // «All here» opens like its card line did (kept per card id); in the tests every card starts open
   const cardsQ = liveQuery(async () => openMapOf((await db.settings.get(CARDS_KEY))?.value));
   const ahOpen = $derived($cardsQ ? !cardFolded($cardsQ, 'ah:gear', !globalThis.__pgCardsOpen) : false);
@@ -50,7 +50,7 @@
     <button type="button" class="mm-c" onclick={() => setCardOpen('ah:gear', true)} data-card-line="ah:gear">{t('All functions')} <span class="num">{ahN}</span><span class="sr">{t('Open the card')}</span></button>
   {/if}
 </nav>
-{#if tools && toolN}<div id="mm-tools" class="mm-part"><PasstHier place="materialtools" /></div>{/if}
+{#if tools && toolN}<div id="mm-tools" class="mm-part"><PasstHier place="materialtools" /><PasstHier place="material" /></div>{/if}
 {#if withAll && ahOpen}<div class="mm-part"><AllHere area="gear" /></div>{/if}
 
 <style>
