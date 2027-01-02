@@ -22,6 +22,7 @@
   import GemeindeRunde from '../lib/neuland/GemeindeRunde.svelte';
   import TourFahrplan from '../lib/neuland/TourFahrplan.svelte';
   import VeloHead from '../lib/bikes/VeloHead.svelte';
+  import Bereich from '../lib/vorschlaege/Bereich.svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import ShowMore from '../lib/ui/ShowMore.svelte';
   import { t, tn, num } from '../lib/i18n.svelte.js';
@@ -115,6 +116,7 @@
 
 <div class="ng" data-neue-gemeinden>
   <VeloHead crumbs={[{ label: t('Trips|place'), href: '#/trips' }]} title={t('New municipalities')} sub={t('Tours that tick off the most municipalities you have not been in yet')} />
+  <Bereich active="neu" />
 
   {#if goal}
     <p class="ng-goal" data-ng-goal><Target size={16} aria-hidden="true" /><span class="ng-gt">{t('Municipalities: {n} of {total}', { n: goal.been, total: goal.total })} · {tn(goal.left, '{n} municipality still missing', '{n} municipalities still missing')}</span> <a href="#/neuland" data-ng-neuland>{t('New ground')} ›</a></p>

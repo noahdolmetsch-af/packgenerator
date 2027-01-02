@@ -36,6 +36,7 @@ export const GERAET_DATEIEN = {
   'lib/DataPanel.svelte': 'laufend',
   'lib/fenster/FensterKarte.svelte': 'gemerkt', // «Not this week»: the Monday of the week that is put away; a tap away on this device, like «Not now»
   'lib/skivorschlaege/SkiVorschlaege.svelte': 'ansicht',
+  'lib/vorschlaege/Bereich.svelte': 'ansicht', // the choice Mountain bike | Ski of the suggestions, kept on this device like the page's own view
   'lib/skivorschlaege/SkiRouten.svelte': 'ansicht', // reads the filter of the suggestions page («Neue Tour» bei Skitouren), writes nothing
   'lib/skivorschlaege/blatt/Tourenblatt.svelte': 'ansicht', // the warning region of the avalanche bulletin, chosen once; a place on this device, not a setting of the person
   'lib/vision/PackPhoto.svelte': 'gemerkt', // «the recognition is loaded on this device»: the 30 MB hint stays away once it has been (the model itself lives in this browser)

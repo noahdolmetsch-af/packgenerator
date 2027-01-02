@@ -16,7 +16,7 @@ describe('Weg zur Route: the ski side of the suggestions belongs to the tab Ski 
   it('under Adventures the suggestions have their own entry, not Dreams (Noah 20.12.2026)', () => {
     for (const h of ['#/trips/vorschlaege', '#/trips/vorschlaege/sm-1-13', '#/trips/vorschlaege/own-trip-1', '#/trips/vorschlaege/mtb']) expect(subOf('trips', h)?.key, h).toBe('vorschlaege');
     expect(subOf('trips', '#/trips/dreams')?.key).toBe('dreams');
-    expect(subOf('trips', '#/trips/gemeinden')?.key).toBe('dreams');
+    expect(subOf('trips', '#/trips/gemeinden')?.key).toBe('vorschlaege'); // «Neues» is a switch of the area «Vorschläge» since 02.01.2027 (Noah «1-5a», Frage 2a)
     expect(subOf('trips', '#/trips/vorschlaege/ski')).toBe(null);
   });
   it('the pattern is narrow', () => {

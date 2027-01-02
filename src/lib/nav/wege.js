@@ -24,6 +24,7 @@ export function placeKeyOf(hash = '') {
 /** The addresses that are a place or a tab: «#/bikes» (without a query), «#/bikes?tab=care» (exactly). */
 function roots() {
   const out = new Set(['#/', ...ALL_PLACES.map((p) => p.href), ME.href]);
+  out.add('#/trips/abenteuer/naechstes'); // «Für heute» (the old chip «Als Nächstes»): a switch of the area «Vorschläge» since 02.01.2027 (Noah «1-5a», Frage 2a), still no path above its title
   out.add('#/flow/training?view=ana'); // the tab «Analysen» of Training › Woche: a view of the same page, no path above its title (Impeccable Training 01.01.2027 N7)
   for (const tabs of Object.values(PLACE_TABS)) for (const t of tabs) for (const x of [t, ...(t.subs ?? [])]) if (x.href) out.add(x.href);
   return out;

@@ -29,8 +29,12 @@ const shot = async (page, info, name, { keepNotes = false } = {}) => {
     await closes.first().click({ force: true });
     await expect(closes).toHaveCount(n - 1);
   }
+  const bereich = page.locator('[data-vs-bereich]'); // the new row of «Vorschläge» is framed (Noah 01.12.2026: the new part in a frame)
+  const framed = (await bereich.count()) > 0;
+  if (framed) await bereich.evaluate((n) => ((n.style.outline = '3px solid #d6336c'), (n.style.outlineOffset = '4px')));
   const w = page.viewportSize();
   await page.screenshot({ path: `${SHOTS}/${name}-${w.width}x${w.height}.png` });
+  if (framed) await bereich.evaluate((n) => ((n.style.outline = ''), (n.style.outlineOffset = '')));
 };
 const noSideways = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 /** the main button of an open window is fully inside the viewport (Never cut off) */
@@ -134,15 +138,16 @@ test('Adventures: tab with three chips, keep an adventure, the week, Go, trigger
   await page.evaluate(() => window.scrollBy(0, 160));
   await shot(page, info, 'A0-heute');
 
-  // 2. Touren: the second tab is «Abenteuer» with the chips Erlebt, Als Nächstes, Träume und Wünsche
+  // 2. Touren: the second tab is «Abenteuer» with the chips Erlebt, Vorschläge (with «Für heute», the old «Als Nächstes»), Träume und Wünsche
   await page.goto('./#/trips/abenteuer');
   await ready(page);
   await expect(page.locator('[data-abenteuer-erlebt]')).toBeVisible();
   // a tab or a chip has no path line of its own (Test «App aus einem Guss» F1): the place stands in the bar, the chip is marked below the title
   await expect(page.locator('main nav[data-pfadzeile]')).toHaveCount(0);
-  // On the phone the chips Erlebt, Als Nächstes, Träume und Wünsche stand under the title; on the computer the side bar lists «Abenteuer» (that is «Erlebt») with the two sub-entries (PR 2175/2198)
+  // On the phone the chips Erlebt, Vorschläge, Träume und Wünsche stand under the title; on the computer the side bar lists «Abenteuer» (that is «Erlebt») with the two sub-entries (PR 2175/2198); «Als Nächstes» is «Für heute» in Vorschläge since 02.01.2027 (Noah «1-5a», Frage 2a)
   const phone = info.project.name === 'phone';
-  for (const name of phone ? ['Adventures|tab', 'Lived|tab', 'Up next|tab', 'Dreams and wishes|tab'] : ['Adventures|tab', 'Up next|tab', 'Dreams and wishes|tab']) await expect(page.getByRole('link', { name: T(name), exact: true }).first()).toBeVisible();
+  for (const name of phone ? ['Adventures|tab', 'Lived|tab', 'Suggestions|tab', 'Dreams and wishes|tab'] : ['Adventures|tab', 'Suggestions|tab', 'Dreams and wishes|tab']) await expect(page.getByRole('link', { name: T(name), exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: T('Up next|tab'), exact: true })).toHaveCount(0);
 
   // 3. Erlebt: keep a ride with a name; it lands in the adventure year; a ride kept is no longer offered
   await expect(page.locator('[data-festhalten-ride]')).toHaveCount(2);
@@ -164,11 +169,12 @@ test('Adventures: tab with three chips, keep an adventure, the week, Go, trigger
   await noSideways(page);
   await shot(page, info, 'A2-erlebt');
 
-  // 4. Als Nächstes: 7 days, tomorrow is the fog sea day and the best one
+  // 4. Für heute (the old «Als Nächstes», same address): 7 days, tomorrow is the fog sea day and the best one
   await page.goto('./#/trips/abenteuer/naechstes');
   await ready(page);
   // F2: the page has its own name as title; a tab page shows no path line above it (one level per page)
-  await expect(page.locator('.vhead h1').first()).toHaveText(T('Up next|tab'));
+  await expect(page.locator('.vhead h1').first()).toHaveText(T('For today|vs'));
+  await expect(page.locator('[data-vs-bereich-btn="heute"]')).toHaveAttribute('aria-pressed', 'true'); // one switch of the area «Vorschläge»
   await expect(page.locator('.vhead .crumbs')).toHaveCount(0);
   const week = page.locator('[data-woche-streifen]');
   await expect(week.locator('button')).toHaveCount(7, { timeout: 30000 });
