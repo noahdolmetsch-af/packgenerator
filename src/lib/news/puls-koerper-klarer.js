@@ -13,6 +13,7 @@ export default {
     'Open a ride that had a stop of more than 4 minutes and a watch pulse: the curve has a grey stretch there.',
   ],
   since: [],
+  ohneBild: 'The line «More patterns» only appears with enough days of your own data; it is shown in the pictures of the pull request (390, 1440×800 and 1440×900).',
   de: {
     'Pulse and body charts, clearer': 'Puls- und Körperdiagramme, klarer',
     'The HRV hint speaks on about one day in ten, the charts use round steps, and the patterns wait behind one line.': 'Der HFV-Hinweis meldet sich an etwa einem Tag von zehn, die Diagramme haben runde Schritte, und die Muster warten hinter einer Zeile.',
