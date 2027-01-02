@@ -59,6 +59,7 @@
     const d = await loadFenster(db, place, today).catch(() => null);
     if (mine === run) {
       data = d;
+      fensterStand.level = d?.ein?.level ?? null;
       fensterStand.pending = false;
     }
   }
@@ -72,6 +73,7 @@
     };
   });
   onDestroy(() => {
+    fensterStand.level = null;
     run++;
     brun++;
     ctrl?.abort();

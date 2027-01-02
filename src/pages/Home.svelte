@@ -1035,7 +1035,7 @@
   // «VO2max auf Heute» (Noah 28.10.2026 «2 a und b»): the tile only while there is a value of the last 90 days
   const vo2Q = $derived(liveQuery(() => (db.healthDays ? db.healthDays.where('date').aboveOrEqual(addHealthDays(today, -VO2_DAYS)).toArray() : [])));
   const vo2On = $derived(!!vo2Of($vo2Q ?? [], today));
-  // «Traum der Woche» (Noah 07.11.2026 «1a … 3a»): the dream that fits now; the tile stays away while none does
+  // «Traum der Woche» (Noah 07.11.2026 «1a … 3a»): the dream that fits now; the tile stays away while none does, and while no tour is planned the card «Vorschlag des Tages» says it (Noah «1-5a» 02.01.2027)
   const dreamWxQ = liveQuery(async () => (await db.meta.get(DREAM_WX)) ?? null);
   const wochen = $derived(ready ? wochentraum(S[DREAMS_KEY], place, $dreamWxQ ?? null, today) : null);
   $effect(() => {
@@ -1050,7 +1050,7 @@
   const moreTours = $derived(Math.max(0, cardTrips.length - 1));
   // «Nachts ruhig» (Noah «1-5a» 05.12.2026, impeccable Heute, Frage 4a): from 22 to 5 o'clock the day card, «Weight this week?» and «Swim or sauna today?» wait for the morning;
   // at night «Heute abhaken», meditation and sleep stay (customising still shows them)
-  const quiet = $derived([...(night ? ['daycard', 'weighin', 'suggest'] : []), ...(upEmpty && on('body') ? ['important'] : []), ...(tripMerged ? ['trip'] : []), ...(weighOn ? [] : ['weighin']), ...(vo2On ? [] : ['vo2max']), ...(wochen ? [] : ['wochentraum']), 'discover', ...(meineCard ? [] : ['meinetour']), ...(momentOnce ? ['moment'] : [])]);
+  const quiet = $derived([...(night ? ['daycard', 'weighin', 'suggest'] : []), ...(upEmpty && on('body') ? ['important'] : []), ...(tripMerged ? ['trip'] : []), ...(weighOn ? [] : ['weighin']), ...(vo2On ? [] : ['vo2max']), ...(wochen && (bildTrip || meineCard) ? [] : ['wochentraum']), 'discover', ...(meineCard ? [] : ['meinetour']), ...(momentOnce ? ['moment'] : [])]);
   const shownWall = $derived(joinFlow(tripUp(hideTiles(wall, [...hiddenTiles, ...quiet, ...ordHiddenTiles]), !!near)));
   // Paket Q #74 (Noah 19.10.2026 «4a»): the wall follows the time of day
   const timeOn = $derived(S[WALL_TIME_KEY] !== false);

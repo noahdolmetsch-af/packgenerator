@@ -13,6 +13,11 @@ const shot = async (page, info, name) => {
   mkdirSync(SHOTS, { recursive: true });
   await page.screenshot({ path: `${SHOTS}/${name}-${info.project.name === 'phone' ? '390' : '1440'}.png` });
 };
+const inDays = (n) => {
+  const d = new Date(`${today()}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n); // calendar-day arithmetic
+  return d.toISOString().slice(0, 10);
+};
 const LINE = [[47.3769, 8.5417], [47.35, 8.56], [47.32, 8.58], [47.29, 8.6], [47.26, 8.63]];
 
 async function put(page, store, rows) {
@@ -42,7 +47,8 @@ test('Goal all municipalities: card on Neuland, one line on Heute, switch off an
   // no kept count yet: no line on Heute
   await expect(page.locator('[data-gemeinden-zeile]')).toHaveCount(0);
 
-  await put(page, 'trips', [{ id: `${P}see`, title: `${P}Seerunde`, domain: 'bikepacking', startDate: today(), days: 1, status: 'done', entries: [], route: { name: `${P}See`, km: 30, line: LINE } }]);
+  // a tour is planned: the line «Gemeinden» stands as before (without one the card «Vorschlag des Tages» takes it, Noah «1-5a» 02.01.2027)
+  await put(page, 'trips', [{ id: `${P}naechste`, title: `${P}Naechste`, domain: 'bikepacking', startDate: inDays(3), days: 1, status: 'planned', entries: [] }, { id: `${P}see`, title: `${P}Seerunde`, domain: 'bikepacking', startDate: today(), days: 1, status: 'done', entries: [], route: { name: `${P}See`, km: 30, line: LINE } }]);
   await page.goto('./#/neuland');
   await page.reload();
   await ready(page);
