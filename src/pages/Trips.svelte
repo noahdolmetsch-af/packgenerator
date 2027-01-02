@@ -46,6 +46,7 @@
   import { sayHere } from '../lib/pageinfo/here.svelte.js';
   import { racesQuery } from '../lib/race/store.js';
   import { raceTrips } from '../lib/race/race.js';
+  import ZweiWege from '../lib/touren/ZweiWege.svelte'; // «Zwei grosse Wege» (Noah «1-5a» 02.01.2027): Neue Tour und Vorschläge open Touren
   import PlanNext from '../lib/touren/PlanNext.svelte'; // «Eine Liste» (Noah «4a» 07.12.2026): the main button of a planned trip says its next step
   import { komootFindUrl } from '../lib/komoot.js';
   import PageMore from '../lib/pageinfo/PageMore.svelte';
@@ -87,7 +88,7 @@
   import { stravaName } from '../lib/stravanames.js';
   import Help from '../lib/ui/Help.svelte';
   import { FIELD_HELP } from '../lib/daumen.js'; // FE14
-  import { Plus, ChevronRight, ChevronDown, Route, Upload, Flag, Star, Bookmark, X, Zap, ZapOff, Info, Calendar, Backpack, Search, Activity, ExternalLink } from '@lucide/svelte';
+  import { ChevronRight, ChevronDown, Route, Upload, Flag, Star, Bookmark, X, Zap, ZapOff, Info, Calendar, Backpack, Search, Activity, ExternalLink } from '@lucide/svelte';
   // SN4g: the rows, their values and the filters
   import { loadReview } from '../lib/review/load.js';
   import { tripFacts, periodOf, withActs } from '../lib/review/rueckblick.js';
@@ -601,6 +602,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   {#if bandShown}
     <PackBand band={topBand} extra={!ride && bandRow ? extraOf(bandRow) : ''} onhide={() => saveTours({ band: 'hidden' })} />
   {/if}
+  <!-- «Zwei grosse Wege» (Noah «1-5a» 02.01.2027, Frage 1a): Touren opens with the two doors into a tour; «New trip» no longer stands in the head of «Geplant» -->
+  {#if !onRides && view && !view.empty}<ZweiWege />{/if}
   <!-- «Ein Filter auf Touren» (Noah 26.11.2026 «Ja», «a»): one field and four buttons behind the title, they filter the list «Meine Touren» -->
   <!-- «Design-Potenzial» (Noah «1-5a» 05.12.2026, Bereich 4): on a phone the list comes first; the filter is one button right above the list it filters -->
   {#if !onRides && !phone.matches}{@render tourBar(false)}{/if}
@@ -620,6 +623,8 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       <Empty icon={Route} title={t('No trips yet')} text={t('A trip is the packing list for one ride or journey.')} action={{ label: t('Create a trip|first'), onclick: () => openNew('list'), explain: t('Create the first trip') }}>
         <SoSiehts area="trips" />
         {t('Best values come after your first ride with a GPX file.')} <a href="#/debrief/ride">{t('Upload a ride')}</a>
+        <!-- «Zwei grosse Wege» (Noah «1-5a» 02.01.2027): the second door is there from the first minute -->
+        <a class="vorl" href="#/trips/vorschlaege" data-weg="vorschlaege" data-to-vorschlaege>{t('Or see suggestions')}</a>
       </Empty>
       {#if acts.length}{@render ridesRow()}{/if}
     {:else}
@@ -654,9 +659,7 @@ import { normState, skKey } from '../lib/sk/tiles.js';
           </div>
           <div class="sha">
             {#if tours.band === 'hidden'}<button type="button" class="btn btn-link" onclick={() => saveTours({ band: null })} data-band-show><Backpack size={16} aria-hidden="true" />{t('Show the packing band')}</button>{/if}
-            <!-- «Design-Potenzial» (Noah «1-5a» 05.12.2026): no fixed bar «New trip» at the bottom on a phone any more; the «+» in the head and this link do it -->
-            <button type="button" class="btn" onclick={() => openNew('list')} data-plan-new><Plus size={16} aria-hidden="true" />{t('New trip')}</button>
-            <!-- «Laufende Tour nur im Banner» (Noah «3a» 12.12.2026): «New trip» and «Upload ride» are two buttons with a symbol in the head of «Geplant», on every screen -->
+            <!-- «Zwei grosse Wege» (Noah «1-5a» 02.01.2027): «New trip» stands on top of the page with «Suggestions»; here «Upload ride» stays -->
             <span data-trips-quiet><a class="btn" href="#/debrief/ride" data-upload-ride><Upload size={16} aria-hidden="true" />{t('Upload ride')}</a></span>
             {#if phone.matches && (hasRidden || recentTpls.length)}<button type="button" class="btn btn-link qopen" aria-expanded={quickOpen} aria-controls="trips-quick" onclick={() => (quickOpen = !quickOpen)} data-quick-open>{t('Start quickly')}<ChevronDown size={16} aria-hidden="true" /></button>{/if}
           </div>
@@ -897,6 +900,10 @@ import { normState, skKey } from '../lib/sk/tiles.js';
   }
   .cnt.tests {
     font-size: var(--fs-small);
+  }
+  .vorl {
+    display: inline-block;
+    margin-top: var(--sp-2);
   }
   .sh {
     display: flex;
@@ -1625,12 +1632,21 @@ import { normState, skKey } from '../lib/sk/tiles.js';
       padding-inline: 10px;
       gap: 6px;
     }
+    /* 02.01.2027: «Upload ride» and «Start quickly» share ONE row, also at 330 px: small letters, one line each (the tap area stays var(--tap)) */
+    .sha > span > .btn,
+    .sha > .qopen {
+      font-size: var(--fs-small);
+      white-space: nowrap;
+    }
+    .sha > .qopen {
+      padding-inline: 8px;
+    }
     .sha > span > .btn {
       display: flex;
       justify-content: center;
     }
     .sha > .qopen {
-      flex: 1 0 100%; /* «Schnell starten» gets its own row under the two buttons */
+      flex: 0 0 auto; /* «Schnell starten» shares the row with «Upload ride» (02.01.2027: «New trip» moved to the two big ways on top) */
       min-height: var(--tap);
     }
     .qopen[aria-expanded='true'] :global(svg) {
