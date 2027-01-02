@@ -5,6 +5,7 @@
    * rate of each fund is typed once, setting `kurse.ter`, private). The past and what the person wrote down, never a forecast or advice.
    * positionen: bewerteRechnung(...).positionen (every value known); reihen: the price series the page has; nameOf: title names.
    */
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import { onMount } from 'svelte';
   import { db } from '../db.js';
   import { t } from '../i18n.svelte.js';
@@ -59,7 +60,7 @@
       <p class="muted small" data-da-ter-leer>{t('Write the yearly cost rate of each fund (the «TER» in its fact sheet) and Kursblick works out what they cost per year.')}</p>
     {/if}
     <details class="da-ter" data-ter>
-      <summary>{t('Set the cost rates')}</summary>
+      <KlappZeile>{t('Set the cost rates')}</KlappZeile>
       {#each gehalten as p (p.titel)}
         <label class="da-satz">{nameOf(p.titel)} {t('in % a year')}
           <input class="inp num" inputmode="decimal" value={ter[p.titel] ?? ''} placeholder="0.20" onchange={(e) => onTer(p.titel, e.currentTarget.value)} data-ter-titel={p.titel} />
@@ -76,6 +77,7 @@
   }
   .da-karte h2 {
     margin: 0 0 var(--sp-2);
+    font-size: var(--fs-sub);
   }
   .da-karte h3 {
     margin: var(--sp-3) 0 var(--sp-1);

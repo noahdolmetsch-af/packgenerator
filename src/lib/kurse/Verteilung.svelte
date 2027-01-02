@@ -10,6 +10,7 @@
    * PRIVATE: the setting `kurse.verteilung` (src/lib/kurse/verteilung.js), on the devices, in the backup and sealed in the sync.
    * jr: the journal (read by Portfolio), basis: the price series the page and the journal have loaded, goldChf: the gold series in francs.
    */
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import WasWaere from './WasWaere.svelte';
   import { onMount } from 'svelte';
   import { Plus, Pencil, Trash2, ArrowUp, ArrowDown, PieChart } from '@lucide/svelte';
@@ -160,19 +161,7 @@
   };
 </script>
 
-{#if geladen}
-  <section class="card v-karte" data-verteilung aria-labelledby="v-h">
-    <div class="v-kopf">
-      <h2 id="v-h">{t('Your whole picture')}</h2>
-      <button type="button" class="btn" onclick={() => (handEdit = { neu: true })} data-hand-neu><Plus size={16} aria-hidden="true" /> {t('Value by hand')}</button>
-    </div>
-    {#if !gibtEtwas}
-      <p class="muted" data-verteilung-leer>{t('Here your real portfolios and what you write down by hand become one picture: how much is gold, stocks, bonds, crypto, a savings account. Give each group a goal and Kursblick says how far you are off.')}</p>
-    {:else}
-      <p class="big num" data-gesamt-verteilung>{v.total ? chf(v.total) : '–'}</p>
-      {#if stand.fehlt.length}<p class="muted small" data-verteilung-preis-fehlt>{t('No price right now for {what}: it is not in this picture yet.', { what: stand.fehlt.map(nameOf).join(', ') })}</p>{/if}
-    {/if}
-
+{#snippet gruppenTeil()}
     <div class="v-band">
       <label>{t('Band in points')} <input class="inp num" type="number" inputmode="decimal" min="0" max="50" step="1" value={st.spielraum} oninput={(e) => onSpielraum(e.currentTarget.value)} data-spielraum /></label>
       <p class="muted small">{t('A group is flagged only when it is further off its goal than this.')}</p>
@@ -207,6 +196,30 @@
     <div class="v-fuss">
       <button type="button" class="btn" onclick={() => (neueGruppeOffen = true)} data-vgruppe-neu><PieChart size={16} aria-hidden="true" /> {t('New group')}</button>
     </div>
+{/snippet}
+
+{#if geladen}
+  <section class="card v-karte" data-verteilung aria-labelledby="v-h">
+    <div class="v-kopf">
+      <h2 id="v-h">{t('Your whole picture')}</h2>
+      <button type="button" class="btn" onclick={() => (handEdit = { neu: true })} data-hand-neu><Plus size={16} aria-hidden="true" /> {t('Value by hand')}</button>
+    </div>
+    {#if !gibtEtwas}
+      <p class="muted" data-verteilung-leer>{t('Here your real portfolios and what you write down by hand become one picture: how much is gold, stocks, bonds, crypto, a savings account. Give each group a goal and Kursblick says how far you are off.')}</p>
+    {:else}
+      <p class="big num" data-gesamt-verteilung>{v.total ? chf(v.total) : '–'}</p>
+      {#if stand.fehlt.length}<p class="muted small" data-verteilung-preis-fehlt>{t('No price right now for {what}: it is not in this picture yet.', { what: stand.fehlt.map(nameOf).join(', ') })}</p>{/if}
+    {/if}
+
+    <!-- without any value the six empty groups stand closed behind one row (Impeccable-Test Kursblick 01.01.2027, F2) -->
+    {#if gibtEtwas}
+      {@render gruppenTeil()}
+    {:else}
+      <details class="v-leer" data-verteilung-gruppen-zu>
+        <KlappZeile>{t('Set groups and goals')}</KlappZeile>
+        {@render gruppenTeil()}
+      </details>
+    {/if}
     {#if v.total > 0 && zielSumme > 0}<WasWaere gruppen={st.gruppen.map((g) => ({ id: g.id, name: gname(g), ziel: g.ziel }))} werte={stand.werte} />{/if}
     {#if zielSumme > 0 && Math.round(zielSumme) !== 100}<p class="muted small" data-ziel-summe>{t('Your goals add up to {p} %. They do not have to make 100.', { p: zahl(zielSumme, 0) })}</p>{/if}
 
