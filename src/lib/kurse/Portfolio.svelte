@@ -13,6 +13,7 @@
   import { Plus, Briefcase, Pencil, Trash2, ArrowUp, ArrowDown, Download, FileUp, Copy, FileDown, RotateCcw } from '@lucide/svelte';
   import Empty from '../ui/Empty.svelte';
   import Seg from '../ui/Seg.svelte';
+  import Cols from '../ui/Cols.svelte';
   import MoreActions from '../ui/MoreActions.svelte';
   import GroupDeleteSheet from '../ui/GroupDeleteSheet.svelte';
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
@@ -311,11 +312,16 @@
   {@render uebernahme()}
 {:else}
   {#if !wunsch}
-  <div class="p-depots" data-depots>
-    <Seg label={t('Portfolio')} value={depot.id} options={jr.depots.map((d) => ({ key: d.id, name: d.art === 'uebung' ? `${d.name} · ${t('Practice')}` : d.name }))} onchange={(k) => (gewaehlt = k)} />
-    <button type="button" class="btn" onclick={() => (depotEdit = { neu: true })} data-depot-neu><Plus size={16} aria-hidden="true" /> {t('Portfolio')}</button>
-    {#if !hatBeispiel(jr)}<button type="button" class="btn" onclick={legBeispielAn} disabled={beispielBusy} data-beispiel-neu>{t('Example portfolio')}</button>{/if}
-  </div>
+    <!-- the choice of a portfolio only when there are several; the two buttons are small and stand in one row (Impeccable-Test Kursblick 01.01.2027, F2) -->
+    <div class="p-depots" data-depots>
+      {#if jr.depots.length > 1}
+        <Seg label={t('Portfolio')} value={depot.id} options={jr.depots.map((d) => ({ key: d.id, name: d.art === 'uebung' ? `${d.name} · ${t('Practice')}` : d.name }))} onchange={(k) => (gewaehlt = k)} />
+      {/if}
+      <div class="p-depot-knoepfe">
+        <button type="button" class="btn sm" onclick={() => (depotEdit = { neu: true })} data-depot-neu><Plus size={14} aria-hidden="true" /> {t('Portfolio')}</button>
+        {#if !hatBeispiel(jr)}<button type="button" class="btn sm" onclick={legBeispielAn} disabled={beispielBusy} data-beispiel-neu>{t('Example portfolio')}</button>{/if}
+      </div>
+    </div>
   {/if}
 
   <section class="card p-karte" data-depot={depot.id}>
@@ -376,57 +382,63 @@
 
   {#if wert?.positionen.length}
     <BankTabelle positionen={wert.positionen} reihen={basis} {nameOf} {einheit} />
-    {#if depot.art === 'echt'}<EchterGewinn {depot} positionen={wert.positionen} {gebuehren} {nameOf} />{/if}
-    {#if !wunsch && !wert.fehlt.length}<DepotAnalyse positionen={wert.positionen} reihen={basis} {nameOf} />{/if}
   {/if}
 
-  {#if wunsch}<WunschIndex {depot} {basis} />{:else}<DepotIndex {depot} {basis} {wert} />{/if}
+  <!-- two columns on a computer (Impeccable-Test Kursblick 01.01.2027, F2), one column on a phone in this order: what the position earned, what you wrote down, then the looking-at -->
+  <Cols min={420} gap="var(--sp-4)" rowGap="var(--sp-4)" data-p-spalten>
+    <div class="p-spalte">
+      {#if wert?.positionen.length && depot.art === 'echt'}<EchterGewinn {depot} positionen={wert.positionen} {gebuehren} {nameOf} />{/if}
 
-  <Tagebuch {depot} {basis} />
-
-  <Kosten {depot} onchange={(next) => (gebuehren = next)} />
-
-  {#if jr.depots.length > 1 && !wunsch}<DepotVergleich {jr} {basis} aId={depot.id} />{/if}
-
-  <section class="card p-karte" data-journal>
-    <div class="p-kopf">
-      <h2>{t('Journal')}</h2>
-      <div class="p-knoepfe">
-        <button type="button" class="btn" onclick={() => (listeOffen = true)} data-liste-neu><FileUp size={16} aria-hidden="true" /> {t('Read in a list')}</button>
-        <button type="button" class="btn hi" onclick={() => (eintragEdit = { neu: true })} data-eintrag-neu><Plus size={16} aria-hidden="true" /> {t('Write down')}</button>
+    <section class="card p-karte" data-journal>
+      <div class="p-kopf">
+        <h2>{t('Journal')}</h2>
+        <div class="p-knoepfe">
+          <button type="button" class="btn" onclick={() => (listeOffen = true)} data-liste-neu><FileUp size={16} aria-hidden="true" /> {t('Read in a list')}</button>
+          <button type="button" class="btn hi" onclick={() => (eintragEdit = { neu: true })} data-eintrag-neu><Plus size={16} aria-hidden="true" /> {t('Write down')}</button>
+        </div>
       </div>
+      {#if !eintraege.length}
+        <p class="muted">{t('Every buy, sale, dividend and split you write down shows here, the newest first.')}</p>
+      {:else}
+        <ul class="j-liste">
+          {#each eintraege as e (e.id)}
+            <li class="j-zeile" data-eintrag={e.id}>
+              <div class="j-text">
+                <b>{tagKurz(e.tag)}{' · '}{t(ART[e.art])}{' · '}{nameOf(e.titel)}{#if e.eroeffnung}{' '}<small class="badge">{t('Opening')}</small>{/if}</b>
+                <small class="muted num">{eintragText(e)}</small>
+                {#if e.warum}<small class="j-warum" data-eintrag-warum-text>«{e.warum}»</small>{/if}
+                {#if e.id in rechnung.zuviel}<small class="warn" data-zuviel>{t('More sold than held that day ({n}). Check the entries.', { n: anzahl(rechnung.zuviel[e.id], 4) })}</small>{/if}
+                {#if e.ohneTag}<small class="muted">{t('The day of the purchase was not known: it counts from this day.')}</small>{/if}
+              </div>
+              <MoreActions
+                small
+                title={`${tagKurz(e.tag)} · ${t(ART[e.art])}`}
+                label={t('More for {what}', { what: `${tagKurz(e.tag)} ${t(ART[e.art])}` })}
+                actions={[
+                  { name: t('Change'), explain: t('day, amount, price or fee'), icon: Pencil, run: () => (eintragEdit = { eintrag: e }) },
+                  { name: t('Delete'), explain: t('only this entry goes'), icon: Trash2, run: () => removeEintrag(e) },
+                ]}
+              />
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+
+      <Kosten {depot} onchange={(next) => (gebuehren = next)} />
+      {@render uebernahme()}
     </div>
-    {#if !eintraege.length}
-      <p class="muted">{t('Every buy, sale, dividend and split you write down shows here, the newest first.')}</p>
-    {:else}
-      <ul class="j-liste">
-        {#each eintraege as e (e.id)}
-          <li class="j-zeile" data-eintrag={e.id}>
-            <div class="j-text">
-              <b>{tagKurz(e.tag)}{' · '}{t(ART[e.art])}{' · '}{nameOf(e.titel)}{#if e.eroeffnung}{' '}<small class="badge">{t('Opening')}</small>{/if}</b>
-              <small class="muted num">{eintragText(e)}</small>
-              {#if e.warum}<small class="j-warum" data-eintrag-warum-text>«{e.warum}»</small>{/if}
-              {#if e.id in rechnung.zuviel}<small class="warn" data-zuviel>{t('More sold than held that day ({n}). Check the entries.', { n: anzahl(rechnung.zuviel[e.id], 4) })}</small>{/if}
-              {#if e.ohneTag}<small class="muted">{t('The day of the purchase was not known: it counts from this day.')}</small>{/if}
-            </div>
-            <MoreActions
-              small
-              title={`${tagKurz(e.tag)} · ${t(ART[e.art])}`}
-              label={t('More for {what}', { what: `${tagKurz(e.tag)} ${t(ART[e.art])}` })}
-              actions={[
-                { name: t('Change'), explain: t('day, amount, price or fee'), icon: Pencil, run: () => (eintragEdit = { eintrag: e }) },
-                { name: t('Delete'), explain: t('only this entry goes'), icon: Trash2, run: () => removeEintrag(e) },
-              ]}
-            />
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </section>
-  {@render uebernahme()}
+    <div class="p-spalte">
+      {#if wunsch}<WunschIndex {depot} {basis} />{:else}<DepotIndex {depot} {basis} {wert} />{/if}
+      {#if wert?.positionen.length && !wunsch && !wert.fehlt.length}<DepotAnalyse positionen={wert.positionen} reihen={basis} {nameOf} />{/if}
+      <Tagebuch {depot} {basis} />
+      {#if jr.depots.length > 1 && !wunsch}<DepotVergleich {jr} {basis} aId={depot.id} />{/if}
+      {#if !wunsch}<Verteilung {jr} {basis} {goldChf} />{/if}
+    </div>
+  </Cols>
 {/if}
 
-{#if geladen && !wunsch}
+{#if geladen && !wunsch && !depot}
   <Verteilung {jr} {basis} {goldChf} />
 {/if}
 
@@ -462,6 +474,17 @@
   .p-depots {
     display: grid;
     gap: var(--sp-2);
+  }
+  .p-depot-knoepfe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+  .p-spalte {
+    display: grid;
+    gap: var(--sp-4);
+    align-content: start;
+    min-width: 0;
   }
   .p-karte {
     display: grid;
@@ -521,6 +544,7 @@
   }
   .rech div {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
     gap: var(--sp-3);
@@ -530,7 +554,9 @@
     margin: 0;
   }
   .rech dd {
+    margin-inline-start: auto;
     text-align: right;
+    white-space: nowrap;
   }
   .rech .sum {
     border-top: 1px solid var(--line);

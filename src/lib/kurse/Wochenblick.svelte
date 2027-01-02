@@ -12,7 +12,7 @@
   import Spur from './Spur.svelte';
   import { ladeWochenReihen } from './wochenreihen.js';
   import { spur } from './liste.js';
-  import { zahl, vorzeichen, tagKurz } from './format.js';
+  import { zahl, vorzeichen, tagKurz, ton } from './format.js';
   import { wochenZeilen, wochenSpanne } from './woche.js';
 
   let { reihen = {}, goldChf = [] } = $props();
@@ -30,7 +30,7 @@
   });
   const rows = $derived(wochenZeilen(punkte));
   const spanne = $derived(wochenSpanne(rows));
-  const tone = (w) => (!w || !w.pct ? '' : w.pct > 0 ? 'up' : 'down');
+  const tone = (w) => (w ? ton(w.pct, 1) : '');
   const preis = (r) => (r.points.length ? zahl(r.points[r.points.length - 1][1], r.id === 'usdchf' ? 4 : r.id === 'smi' ? 0 : 2) : '');
 </script>
 
