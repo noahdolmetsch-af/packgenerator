@@ -39,6 +39,9 @@ export function wholeOf(row) {
     if (k in cut.orig) out[k] = cut.orig[k];
     else delete out[k];
   }
+  // the time the person corrected by hand on the page of the tour («Korrigieren») comes back with the whole recording
+  // (a time typed there after the cut is newer and stays)
+  if (cut.ownMovingS != null && num(out.own?.movingS) == null) out.own = { ...(out.own ?? {}), movingS: cut.ownMovingS };
   return out;
 }
 
@@ -109,6 +112,13 @@ export function cutAct(row, cut) {
     if (whole.hist) out.hist = scaleHist(whole.hist, ratio);
   }
   if (num(out.km) > 0 && moving > 0 && num(whole.spdAvg) != null) out.spdAvg = Math.round((out.km / (moving / 3600)) * 10) / 10;
+  // a time corrected by hand («Korrigieren» on the page of the tour) would win over the cut everywhere the tour reads it: the cut replaces it, and «Ganze Aufzeichnung» brings it back
+  if (num(whole.own?.movingS) != null) {
+    const { movingS: ownS, ...ownRest } = whole.own;
+    out.cut.ownMovingS = ownS;
+    if (Object.keys(ownRest).length) out.own = ownRest;
+    else delete out.own;
+  }
   return out;
 }
 
