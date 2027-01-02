@@ -88,6 +88,7 @@ test('Touren b: a new tour from an intent, its questions come back in the look b
   const T = await openHome(page, context, info, { data: data() });
   await page.evaluate(() => { localStorage.setItem('pack.startFrom', 'standard'); location.hash = '#/pack'; window.dispatchEvent(new Event('pg:newtrip')); });
   const dlg = page.getByRole('dialog', { name: T('Conditions|newtrip') });
+  await tap(dlg.locator('[data-fast-head]'), info); // Noah «1a» 02.01.2027: the intent stands behind «Schneller starten»
   const step = dlg.locator('[data-intent-step]');
   await expect(step).toContainText(T('What do you have in mind?'));
   await tap(step.locator('[data-intent="night"]'), info);

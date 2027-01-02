@@ -121,12 +121,15 @@ test('Neue Tour: Tour aus komoot next to the templates', async ({ page, context 
   await tap(page.getByRole('button', { name: new RegExp(`^${esc(T('New trip'))}`) }).and(page.locator(':not([data-pack-new])')), info);
   const dlg = page.locator('dialog.trip-dlg');
   await expect(dlg).toBeVisible();
+  // Noah «1a» 02.01.2027: the row stands in «Schneller starten» (closed by default), once
+  await dlg.locator('[data-fast-head]').click();
   const row = dlg.locator('[data-komoot-find]');
   await expect(row).toBeVisible();
   await outside(row);
   await expect(row).toHaveAttribute('href', /^https:\/\/www\.komoot\.com\/discover\?sport=/);
-  // right after «Vorlage wählen»
-  await expect(dlg.locator('.tplbox + .kmbox [data-komoot-find]')).toHaveCount(1);
+  // komoot stands once (Noah «4a» 02.01.2027), inside «Schneller starten»
+  await expect(dlg.locator('#fast-body .kmbox [data-komoot-find]')).toHaveCount(1);
+  await expect(dlg.locator('[data-komoot-find]')).toHaveCount(1);
   await expect(dlg).toContainText(T('The app asks for your location only when you tap. It goes only in the link to komoot and is not stored.'));
   await row.scrollIntoViewIfNeeded();
   await shot(page, info, 'SN1b-neue-tour-komoot', dlg);

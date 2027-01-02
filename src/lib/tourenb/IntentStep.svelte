@@ -22,10 +22,17 @@
   const nightName = (p) => (p.overnight === 'outdoor' ? (p.tent ? t('Bivouac + tent') : t('Bivouac')) : p.overnight === 'lodging' ? t('Hotel/hut') : '');
   const askText = (a) => (a.own ? t('How did «{name}» go?', { name: a.own }) : t(a.text));
 
+  let qsEl = $state();
+  // Neue Tour (Noah «3a» 02.01.2027, Impeccable-Test): a tap on an intent shows its questions at once; at the phone they stood
+  // behind the footer and nothing seemed to happen.
   function choose(k) {
     key = key === k ? null : k;
     answers = key ? startAnswers(intentOf(key)) : {};
     ownOpen = false;
+    if (key) {
+      const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      queueMicrotask(() => requestAnimationFrame(() => qsEl?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' })));
+    }
   }
   const isOn = (q, c) => (q.multi ? (answers[q.id] ?? []).includes(c) : answers[q.id] === c);
   function apply(create) {
@@ -45,7 +52,7 @@
       {/each}
     </div>
     {#if intent && p}
-      <div class="ia-qs">
+      <div class="ia-qs" bind:this={qsEl} data-intent-questions>
         <p class="ia-k">{t('{name}: {n} questions', { name: t(intent.name), n: num(intent.questions.length) })} · {t('all preset, change what does not fit')}</p>
         {#each intent.questions as q (q.id)}
           <fieldset class="ia-q">
@@ -72,7 +79,7 @@
         {#if p.overnight !== 'none'}<p class="ia-row"><Moon size={20} aria-hidden="true" /><span>{nightName(p)}{p.cook ? ` · ${t('Cooking')}` : ''}</span></p>{/if}
         <p class="ia-row"><MessageCircleQuestion size={20} aria-hidden="true" /><span><b>{t('The look back asks afterwards')}</b><small>{p.asks.map((a) => `«${askText(a)}»`).join(' · ')}</small></span></p>
         <div class="ia-btns">
-          <button type="button" class="btn hi" onclick={() => apply(true)} data-intent-create>{t('Create trip')}</button>
+          <button type="button" class="btn hi" onclick={() => apply(true)} data-intent-create>{t('Create with intent')}</button>
           <button type="button" class="btn" onclick={() => apply(false)} data-intent-form>{t('Change in the form')}</button>
         </div>
       </div>
@@ -135,6 +142,9 @@
   .ia-qs,
   .ia-prop {
     margin-top: 12px;
+  }
+  .ia-qs {
+    scroll-margin-top: 8px;
   }
   .ia-k {
     display: flex;

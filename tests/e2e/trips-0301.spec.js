@@ -286,7 +286,7 @@ test('N10, N11, v0.114.0, v0.143.0: New trip offers the last ridden trip apart f
   const dlg = page.getByRole('dialog', { name: T('Conditions|newtrip') });
   // v0.114.0 «Rahmenbedingungen» (B2, the bug «Letzte Tour»): under «Vorlage wählen» Standard first (chosen), then
   // the templates; a past trip is never offered as a start. A chosen template says its building blocks.
-  await dlg.getByRole('button', { name: new RegExp(T('Choose a template')) }).click();
+  await dlg.getByRole('button', { name: new RegExp(T('Start faster')) }).click();
   const starts = dlg.getByRole('group', { name: T('Your templates') }).getByRole('button');
   await expect(starts.first()).toContainText(T('Standard'));
   await expect(starts.first()).toHaveAttribute('aria-pressed', 'true');

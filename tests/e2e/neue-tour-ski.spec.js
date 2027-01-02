@@ -56,6 +56,12 @@ async function openDialog(page, context, info) {
 const skiChip = (dlg) => dlg.locator('.areas .tp-chip', { hasText: T('Ski touring') }).or(dlg.locator('.areas .tp-chip', { hasText: /Skitour/ })).first();
 const tripsOf = (page) => page.evaluate(() => new Promise((ok) => { const r = indexedDB.open('pack-generator'); r.onsuccess = () => { const all = r.result.transaction('trips').objectStore('trips').getAll(); all.onsuccess = () => ok(all.result); }; }));
 
+// Noah «1a» 02.01.2027: route, template and intent stand behind the closed line «Schneller starten»
+async function openFast(dlg) {
+  const head = dlg.locator('[data-fast-head]');
+  if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
+}
+
 test('Neue Tour Ski: wish tour first, take the mountain, numbers of the day, the trip comes with the route', async ({ page, context }, info) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -65,6 +71,7 @@ test('Neue Tour Ski: wish tour first, take the mountain, numbers of the day, the
   await expect(dlg.locator('[data-route-block]')).toHaveCount(1);
   await expect(dlg.locator('#ski-routen-h')).toHaveCount(0);
   await skiChip(dlg).click();
+  await openFast(dlg);
   const block = dlg.locator('#ski-routen-h');
   await expect(block).toHaveText(T('Which mountain?'));
   const rows = dlg.locator('[data-route-row]');
@@ -117,11 +124,13 @@ test('Neue Tour Ski: wish tour first, take the mountain, numbers of the day, the
 test('Neue Tour Ski: Suggestion in a minute takes the first mountain; a bike sport has no mountain block', async ({ page, context }, info) => {
   const dlg = await openDialog(page, context, info);
   await skiChip(dlg).click();
+  await openFast(dlg);
   await expect(dlg.locator('[data-route-row]').first()).toBeVisible();
   // another sport: the mountain block goes away, the bike block comes
   await dlg.locator('.areas .tp-chip', { hasText: /Fahrrad/ }).first().click();
   await expect(dlg.locator('#ski-routen-h')).toHaveCount(0);
   await skiChip(dlg).click();
+  await openFast(dlg);
   await expect(dlg.locator('#ski-routen-h')).toBeVisible();
   await dlg.locator('[data-suggest-start]').click();
   await expect.poll(async () => (await tripsOf(page)).filter((x) => /^sk-/.test(x.fromRoute ?? '')).length).toBe(1);

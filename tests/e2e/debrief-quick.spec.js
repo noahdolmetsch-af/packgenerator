@@ -108,7 +108,7 @@ for (const lang of ['en', 'de']) {
     const dlg = page.getByRole('dialog', { name: T('Conditions|newtrip') });
     // v0.102.0 Design-Refresh P4 (T2): the templates were cards in sight. v0.114.0 «Rahmenbedingungen» (1a): folded
     // under «Vorlage wählen» again, as buttons (one click more).
-    await click(dlg.getByRole('button', { name: new RegExp(T('Choose a template')) }));
+    await click(dlg.getByRole('button', { name: new RegExp(T('Start faster')) }));
     await click(dlg.getByRole('group', { name: T('Your templates') }).getByRole('button', { name: new RegExp(`^${name}`) }));
     await dlg.getByLabel(T('Name')).fill(`test_data_gtp_ next ${lang}`);
     await click(dlg.getByRole('button', { name: T('Create trip') }));

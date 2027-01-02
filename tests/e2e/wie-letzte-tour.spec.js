@@ -53,8 +53,8 @@ test('Like the last trip: quick start on Touren and the copy in the new trip win
   const bike = bikes.filter((b) => chosen.startsWith(b.name)).sort((a, b) => b.name.length - a.name.length)[0];
   const want = lastTripOn(bike.id, ridden);
   expect(want, 'the fixture has a ridden trip on the preselected bike').toBeTruthy();
-  await expect(dlg.locator('.tplhead')).toContainText(T('Like the last trip'));
-  await dlg.locator('.tplhead').click();
+  await expect(dlg.locator('[data-fast-head]')).toContainText(T('Like last time'));
+  await dlg.locator('[data-fast-head]').click();
   const last = dlg.locator('[data-start="last"]');
   await expect(last).toHaveAttribute('aria-pressed', 'true');
   await expect(last).toContainText(want.title);
