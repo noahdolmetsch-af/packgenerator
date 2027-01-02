@@ -11,12 +11,12 @@ import { SEG_MAX } from './healthfeel.js';
 export const LEVELS = ['e', 'm', 'h'];
 
 /** Every list summed up to exactly `total` minutes: the last section takes the rest, or gives back what is too much. */
-function fit(parts, total) {
+export function fit(parts, total) {
   const out = [];
   let left = total;
   for (const x of parts) {
     const m = Math.min(Math.round(x.m), left);
-    if (m > 0) out.push({ m, lv: x.lv });
+    if (m > 0) out.push({ ...x, m });
     left -= m;
     if (left <= 0) break;
   }

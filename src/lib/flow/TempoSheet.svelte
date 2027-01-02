@@ -15,6 +15,10 @@
   import { clipSegs, kmOfSegs, cleanSegs } from './healthfeel.js';
   import { rowsFor, paceOf } from './tempo.js';
   import { VORLAGEN, fromVorlage, fromPuls } from './tempoabschnitte.js';
+  import { liveQuery } from 'dexie';
+  import { db } from '../db.js';
+  import TempoVorlagen from './TempoVorlagen.svelte';
+  import { TEMPOVORLAGEN_KEY, partsOfRows, fromEigene } from './tempovorlagen.js';
   import '../bikes/velo-dlg.css';
 
   let { name = '', min = 0, segs = null, first = null, curve = [], onsave, onreset, onclose } = $props();
@@ -37,6 +41,18 @@
     if (!list?.length) return;
     rows = list.map((x) => ({ m: x.m, v: levels[x.lv] ?? '', lv: x.lv }));
   }
+  // «Meine Vorlagen» (Noah «beides» 02.01.2027): the person's own sections with their speeds; the speeds of the levels come along
+  const eigeneQ = liveQuery(async () => (await db.settings.get(TEMPOVORLAGEN_KEY))?.value ?? null);
+  const putEigene = (value) => db.settings.put({ key: TEMPOVORLAGEN_KEY, value });
+  function applyEigene(x) {
+    const list = fromEigene(x, total);
+    if (!list.length) return;
+    const next = { e: '', m: '', h: '' };
+    for (const p of x.parts) if (p.lv && !next[p.lv]) next[p.lv] = String(p.v);
+    levels = next;
+    rows = list.map((p) => ({ m: p.m, v: String(p.v), ...(p.lv ? { lv: p.lv } : {}) }));
+  }
+  const currentParts = () => (multi ? partsOfRows(rows.map((r) => ({ m: r.m, v: r.v, lv: r.lv }))) : null);
   function setLevel(lv, val) {
     levels = { ...levels, [lv]: val };
     rows = rows.map((r) => (r.lv === lv ? { ...r, v: val } : r));
@@ -107,6 +123,8 @@
       {/each}
       {#if puls}<button type="button" class="btn sm" onclick={() => fill(puls)} data-tempo-puls>{t('Sections from the heart rate')}</button>{/if}
     </div>
+
+    <TempoVorlagen value={$eigeneQ} current={currentParts} onapply={applyEigene} onput={putEigene} />
 
     {#if multi && usedLevels.length}
       <div class="lvls" data-tempo-levels>
