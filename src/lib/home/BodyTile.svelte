@@ -16,7 +16,7 @@
   import { WORD } from '../auswerten/heute.js'; // «üblich lo–hi»: the one word of the usual range (Noah «4a» 16.12.2026)
   import { bodyHints, NO_KEY, noOf } from './bodyhints.js';
   import { HFV_KEY, hfvWording, hfvSpark, cleanHfv } from './hfv.js';
-  import { loadHfvHint, loadRecoveryHint } from './hfv-data.js';
+  import { loadHfvHint, loadHfvLimit, loadRecoveryHint } from './hfv-data.js';
   import { loadBestHint } from '../auswerten/bestwert-data.js';
   import { bestSentence } from '../auswerten/bestwert-text.js';
   import { cleanSettings, SETTINGS_KEY } from '../flow/form/auffaellt.js';
@@ -77,7 +77,9 @@
   // «Wie war's?» (Noah «3b» 23.12.2026): the sessions of this week with their word, from the one list of all activities; three hard ones make the line (wiewars.js)
   const weekq = $derived(abgeschlossenQ(mondayOf(today)));
   const hardH = $derived(hardHint($weekq ?? [], today));
-  const spark = $derived(hfvSpark($hq ?? [], today, { min: cleanHfv($setq?.[4]?.value).min }));
+  // the limit line is the limit of the hint (your own, or the highest 10 % of your 12 months, Noah «1a» 02.01.2027)
+  const limq = $derived(liveQuery(() => loadHfvLimit(db, today)));
+  const spark = $derived(hfvSpark($hq ?? [], today, { min: $limq ?? cleanHfv($setq?.[4]?.value).min }));
   // all hints of today in their fixed order (Noah «4a»); the first is the line, the others wait behind «+ n more» (Noah «3b»)
   const hints = $derived(
     $setq

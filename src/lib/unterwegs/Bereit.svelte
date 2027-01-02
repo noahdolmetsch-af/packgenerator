@@ -16,7 +16,7 @@
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { startsTomorrow } from './morgen.js';
   import Morgen from './Morgen.svelte';
-  import { HFV_KEY, cleanHfv } from '../home/hfv.js';
+  import { HFV_KEY, cleanHfv, hfvLimit as hfvLimitOf } from '../home/hfv.js';
   import HoerenFolge from './HoerenFolge.svelte';
   import FuerDieFahrt from '../hoeren/FuerDieFahrt.svelte';
   import TourBuch from '../hoeren/TourBuch.svelte'; // «Hörbuch für die Tour» (Noah 21.12.2026, idea 1 «1b»): one audiobook for this tour
@@ -46,7 +46,7 @@
   const tipsQ = liveQuery(() => db.settings.get(LISTEN_KEY));
   const hfvQ = liveQuery(() => db.settings.get(HFV_KEY));
   // the limit of the HFV hint (Noah 29.11.2026 «4a»): a night over it makes «ok» a «well recovered»
-  const hfvLimit = $derived(cleanHfv($hfvQ?.value).on ? cleanHfv($hfvQ?.value).min : null);
+  const hfvLimit = $derived(cleanHfv($hfvQ?.value).on ? hfvLimitOf({ health: $healthQ ?? [], today, settings: $hfvQ?.value }) : null);
 
   const r = $derived(readiness({ health: $healthQ ?? [], km: kmByDay($actQ ?? [], ($ridesQ ?? []).filter((x) => (x.date ?? '') >= from)), today, hfvLimit }));
   const domain = $derived(domainOf(trip));

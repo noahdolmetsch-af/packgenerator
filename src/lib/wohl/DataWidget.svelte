@@ -12,6 +12,7 @@
   import { HOME_PLACE } from '../know.js';
   import { lastDays, addDays } from '../flow.js';
   import { localDay } from '../localday.js';
+  import { dauer } from '../dauer.js';
   import { widgetValues } from '../wohl.js';
   import { NORMAL_DAYS } from '../health.js';
   import { countedRidesSince } from '../kmbook.js';
@@ -54,7 +55,7 @@
     <ul>
       <li data-dw="km"><Bike size={20} aria-hidden="true" /><span><b class="num">{n1(v.kmToday)} km</b><small>{t('today · {km} km in 7 days', { km: n1(v.kmWeek) })}</small></span></li>
       <li data-dw="weather"><CloudSun size={20} aria-hidden="true" /><span>{#if v.weather}<b class="num">{v.weather.min}–{v.weather.max} °C</b><small>{t(RAIN[v.weather.rain] ?? 'weather at home')}</small>{:else}<b>–</b><small>{$placeQ?.value ? t('weather not loaded right now') : t('weather: set a home place under Me')}</small>{/if}</span></li>
-      <li data-dw="sleep"><Moon size={20} aria-hidden="true" /><span><b class="num">{v.sleepH == null ? '–' : `${n1(v.sleepH)} h`}</b><small>{v.sleepH == null ? missing(t('sleep')) : sleepLabel(v.sleepDay, v.sleepNormal != null ? t('sleep · your normal {n} h', { n: n1(v.sleepNormal) }) : null)}</small></span></li>
+      <li data-dw="sleep"><Moon size={20} aria-hidden="true" /><span><b class="num">{v.sleepH == null ? '–' : dauer(v.sleepH * 60)}</b><small>{v.sleepH == null ? missing(t('sleep')) : sleepLabel(v.sleepDay, v.sleepNormal != null ? t('sleep · your normal {n}', { n: dauer(v.sleepNormal * 60) }) : null)}</small></span></li>
       <li data-dw="hrv"><Activity size={20} aria-hidden="true" /><span><b class="num">{v.hrv == null ? '–' : `${v.hrv} ms`}</b><small>{v.hrv == null ? missing(t('HRV')) : label(t('HRV'), v.hrvDay, v.hrvNormal != null ? t('HRV · your normal {n} ms', { n: Math.round(v.hrvNormal) }) : null)}</small></span></li>
       <li data-dw="pulse"><HeartPulse size={20} aria-hidden="true" /><span><b class="num">{v.restingHr == null ? '–' : `${v.restingHr}`}</b><small>{v.restingHr == null ? missing(t('resting pulse')) : label(t('resting pulse'), v.restingDay, v.restingNormal != null ? t('resting pulse · your normal {n}', { n: Math.round(v.restingNormal) }) : null)}</small></span></li>
     </ul>

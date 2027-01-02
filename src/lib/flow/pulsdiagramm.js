@@ -68,3 +68,45 @@ export function valueAt(curve, m, tol = 1) {
   const p = near(curve, m);
   return Math.abs(p[0] - m) <= tol ? p[1] : null;
 }
+
+/** A hole in the pulse longer than this is a pause (the watch wrote no points), not a line to draw across (Noah «alle lösen» 02.01.2027, R10). */
+export const PAUSE_MIN = 4;
+
+/**
+ * The pauses of a curve: the stretches between two points that are further apart than `gap` minutes (and at least 4 times the usual step).
+ * → [{ from, to, min }] with the minute the last point before and the first point after stand at. The pulse line is cut there and the
+ * page draws the stretch grey, so a 22-minute stop is not shown as a straight line of pulse.
+ */
+export function pausesOf(curve, gap = PAUSE_MIN) {
+  const pts = Array.isArray(curve) ? curve : [];
+  if (pts.length < 3) return [];
+  const steps = [];
+  for (let i = 1; i < pts.length; i++) steps.push(pts[i][0] - pts[i - 1][0]);
+  const sorted = [...steps].sort((a, b) => a - b);
+  const usual = sorted[sorted.length >> 1] || 0;
+  const limit = Math.max(gap, usual * 4);
+  const out = [];
+  for (let i = 1; i < pts.length; i++) {
+    const d = pts[i][0] - pts[i - 1][0];
+    if (d > limit) out.push({ from: pts[i - 1][0], to: pts[i][0], min: Math.round(d) });
+  }
+  return out;
+}
+
+/** The curve as separate stretches, cut at its pauses: [[points…], …]. */
+export function stretchesOf(curve, gap = PAUSE_MIN) {
+  const pts = Array.isArray(curve) ? curve : [];
+  const cuts = pausesOf(pts, gap);
+  if (!cuts.length) return pts.length ? [pts] : [];
+  const out = [];
+  let cur = [];
+  for (let i = 0; i < pts.length; i++) {
+    if (i > 0 && cuts.some((c) => c.to === pts[i][0] && c.from === pts[i - 1][0])) {
+      out.push(cur);
+      cur = [];
+    }
+    cur.push(pts[i]);
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}

@@ -20,6 +20,7 @@
   import { addDays } from '../../flow.js';
   import { dayShort } from '../words.js';
   import { t, tn, locale } from '../../i18n.svelte.js';
+  import { dauerMin } from '../../dauer.js';
 
   let { sessions = [], days = new Set(), today = '', base = '', tpls = [], arts = [] } = $props();
 
@@ -67,9 +68,9 @@
   };
   const calmRead = (i) => {
     const w = course.weeks[i];
-    return { title: weekName(w), items: [{ label: t('Calm after'), value: w.calm == null ? '–' : t('{n} min', { n: one(w.calm) }), color: 'var(--ink-2)' }] };
+    return { title: weekName(w), items: [{ label: t('Calm after'), value: w.calm == null ? '–' : dauerMin(w.calm), color: 'var(--ink-2)' }] };
   };
-  const courseTable = $derived(course && { head: [t('Week|pulse'), t('Quiet low'), t('Calm after'), t('Sessions|pulse')], rows: [...course.weeks].reverse().map((w) => ({ key: w.week, cells: [weekName(w), w.low == null ? '–' : String(one(w.low)), w.calm == null ? '–' : t('{n} min', { n: one(w.calm) }), String(w.n)] })) });
+  const courseTable = $derived(course && { head: [t('Week|pulse'), t('Quiet low'), t('Calm after'), t('Sessions|pulse')], rows: [...course.weeks].reverse().map((w) => ({ key: w.week, cells: [weekName(w), w.low == null ? '–' : String(one(w.low)), w.calm == null ? '–' : dauerMin(w.calm), String(w.n)] })) });
   // «Zeit im Tief» (Noah «4a»): which exercise holds the calm longest
   const holds = $derived(holdByExercise({ rows, sessions }));
   const pending = $derived(pendingSessions(sessions, rows, addDays(today, -SPAN), today));

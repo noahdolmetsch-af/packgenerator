@@ -230,7 +230,8 @@ describe('hfvLimit: the one number', () => {
     expect(hfvLimit({ health: low, today, settings: null })).toBe(57);
     expect(hfvLimit({ health: low, today, settings: { top: false } })).toBe(80);
     const high = rows((i) => 70 + (i % 30)); // 70..99, p90 ≈ 96
-    expect(hfvLimit({ health: high, today, settings: null })).toBe(80);
+    expect(hfvLimit({ health: high, today, settings: null })).toBe(96); // no limit of your own: your own top tenth, not 80 (Noah «1a» 02.01.2027)
+    expect(hfvLimit({ health: high, today, settings: { min: 80, own: true } })).toBe(80);
     expect(hfvLimit({ health: low, today, settings: { min: 100 } })).toBe(57);
   });
   it('is null when the hint is off, and your limit alone with too few days', () => {

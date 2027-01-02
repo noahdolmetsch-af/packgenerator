@@ -14,6 +14,7 @@
   import FormBestwerte from './FormBestwerte.svelte';
   import MarkerSheet from '../MarkerSheet.svelte';
   import { HFV_KEY, HFV_DEFAULTS, HFV_MIN_LIMIT, HFV_MAX_LIMIT, cleanHfv } from '../../home/hfv.js';
+  import { autoLimit } from '../../auswerten/hfv.js';
   import { RECOVERY_KEY, cleanRecovery } from '../../home/recovery.js';
   import { restingAlert, cleanSettings, SETTINGS_KEY, DEFAULTS, MIN_BASE } from './auffaellt.js';
   import { valueAlerts, HRV_LOW, HRV_LOW_NOW, SLEEP_LOW, SLEEP_LOW_NOW, SLEEP_MIN } from './auffaellt-werte.js';
@@ -80,10 +81,12 @@
   // «HFV in den Vordergrund» (Noah 29.11.2026 «1a»): the hint on Heute when your HFV is high; on or off, the limit, the highest 10 % of your last 12 months
   const hq = liveQuery(() => db.settings.get(HFV_KEY));
   const hs = $derived(cleanHfv($hq?.value));
-  const saveHfv = (patch) => db.settings.put({ key: HFV_KEY, value: cleanHfv({ ...hs, ...patch }) });
+  const saveHfv = (patch) => db.settings.put({ key: HFV_KEY, value: cleanHfv({ ...hs, ...patch, ...(patch.min != null ? { own: true } : {}) }) });
+  // without an own limit the hint speaks from the highest 10 % of your 12 months: say the number (Noah «1a» 02.01.2027)
+  const hfvAuto = $derived(f?.table ? autoLimit(f.table, today, hs) : null);
   const rq = liveQuery(() => db.settings.get(RECOVERY_KEY));
   const rs = $derived(cleanRecovery($rq?.value));
-  const hfvUsual = $derived(hs.on === HFV_DEFAULTS.on && hs.min === HFV_DEFAULTS.min && hs.top === HFV_DEFAULTS.top);
+  const hfvUsual = $derived(hs.on === HFV_DEFAULTS.on && !hs.own && hs.top === HFV_DEFAULTS.top);
 </script>
 
 <div class="card af" data-auffaellt data-auffaellt-state={state}>
@@ -130,6 +133,7 @@
     <p>{t('When your HRV is high, Today says it once, quietly: a good day for something demanding. It is only a suggestion. You can change the limit or switch it off.')}</p>
     <label class="chk"><input type="checkbox" checked={hs.on} onchange={(e) => saveHfv({ on: e.currentTarget.checked })} data-hfv-on /><span>{t('Show the hint on Today')}</span></label>
     <label class="fld"><span>{t('Hint from (ms)')}</span><input class="inp" type="number" inputmode="numeric" min={HFV_MIN_LIMIT} max={HFV_MAX_LIMIT} value={hs.min} disabled={!hs.on} onchange={(e) => saveHfv({ min: Number(e.currentTarget.value) })} data-hfv-min /></label>
+    {#if hfvAuto != null}<p class="sub" data-hfv-auto>{t('You set no limit of your own: the hint speaks from the highest 10 % of your last 12 months, now {n} ms. Type a number to use your own.', { n: hfvAuto })}</p>{/if}
     <label class="chk"><input type="checkbox" checked={hs.top} disabled={!hs.on} onchange={(e) => saveHfv({ top: e.currentTarget.checked })} data-hfv-top /><span>{t('Also when it is among your highest 10 % of the last 12 months')}</span></label>
     {#if !hfvUsual}
       <button type="button" class="btn sm" onclick={() => db.settings.delete(HFV_KEY)} data-hfv-reset>{t('Back to the usual values')}</button>

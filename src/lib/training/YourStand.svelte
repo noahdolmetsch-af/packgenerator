@@ -25,7 +25,7 @@
         <li><a href="#/auswerten/woche" data-stand="hours"><span><b>{week.goal ? t('This week {a} of {b} h', { a: dauer(week.done * 60), b: dauer(week.goal * 60) }) : t('This week {a} h', { a: dauer(week.done * 60) })}</b><small>{t('Week in review')}</small></span><ChevronRight size={16} aria-hidden="true" /></a></li>
       {/if}
       {#if rest}
-        <li><a href="#/flow/stats/hr" data-stand="rest"><span><b>{t('Resting pulse {n}', { n: rest.now })}</b><small>{rest.diff === 0 ? t('as usual ({m})', { m: rest.usual }) : rest.diff > 0 ? t('{n} above your usual {m}', { n: rest.diff, m: rest.usual }) : t('{n} below your usual {m}', { n: -rest.diff, m: rest.usual })}</small></span><ChevronRight size={16} aria-hidden="true" /></a></li>
+        <li><a href="#/flow/stats/hr" data-stand="rest"><span><b>{t('Resting pulse {n}, middle of 7 days', { n: rest.now })}</b><small>{rest.diff === 0 ? t('as usual ({m})', { m: rest.usual }) : rest.diff > 0 ? t('{n} above your usual {m}', { n: rest.diff, m: rest.usual }) : t('{n} below your usual {m}', { n: -rest.diff, m: rest.usual })}</small></span><ChevronRight size={16} aria-hidden="true" /></a></li>
       {/if}
       {#if race}
         <li><a href={race.href} data-stand="race"><span><b>{t('Your race: {name} · {when}', { name: race.name, when: race.when })}</b></span><ChevronRight size={16} aria-hidden="true" /></a></li>
