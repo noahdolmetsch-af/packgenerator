@@ -145,7 +145,8 @@ test('template from a trip: update or save as new, and the new trip takes days a
 
   // A new trip from the template: 3 days, Outdoor with cooking, 4 h per day as defaults (still changeable).
   await page.getByLabel(T('More: other trip, edit trip, templates, print')).click();
-  await page.getByRole('button', { name: T('New trip'), exact: true }).click();
+  await page.locator('.list-menu-content [data-list-more]').click(); // the window «Mehr …» of the menu (Impeccable Packen, Noah 02.01.2027)
+  await page.locator('[data-list-more-sheet]').getByRole('button', { name: T('New trip'), exact: true }).click();
   const nt = page.getByRole('dialog', { name: T('Conditions|newtrip') });
   // v0.114.0 «Rahmenbedingungen» (1a, B2): the templates as buttons under «Vorlage wählen».
   await nt.getByRole('button', { name: new RegExp(T('Choose a template')) }).click();

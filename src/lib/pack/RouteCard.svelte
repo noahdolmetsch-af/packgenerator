@@ -12,6 +12,7 @@
   import { readRouteFile, routeFromGpx, splitRoute } from '../route/fromgpx.js'; // «Neue Quellen» 20.10.2026: with the GPX waypoints
   import { rwgpsSource } from '../route/quelle.js';
   import PasstHier from '../ui/PasstHier.svelte';
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import LinkRow from '../ui/LinkRow.svelte';
   import RouteCheck from '../route/RouteCheck.svelte';
   import FlugKnopf from '../flug/FlugKnopf.svelte';
@@ -125,6 +126,36 @@
         ].filter(Boolean)
       : [],
   );
+  // Impeccable Packen (Noah 02.01.2027 «alles a», 1a): with a route the card is ONE closed line «Route · 291 km · 14 989 Hm · 13 Anstiege ›», so the packing
+  // list stands about three screens higher; a tap opens map, profile, climbs and places, and this device remembers that it was opened (the setting of the look, not of the trip)
+  const OPEN_KEY = 'pack.routeOpen';
+  const wasOpen = () => {
+    try {
+      const v = localStorage.getItem(OPEN_KEY);
+      return v == null ? globalThis.__pgRouteOpen === true : v === '1'; // a browser test may ask for it open (__pgRouteOpen, like __pgPackView)
+    } catch {
+      return globalThis.__pgRouteOpen === true;
+    }
+  };
+  let open = $state(wasOpen());
+  const remember = () => {
+    try {
+      localStorage.setItem(OPEN_KEY, open ? '1' : '0');
+    } catch {
+      /* this device keeps no notes: the card simply stays closed next time */
+    }
+  };
+  const sumLine = $derived(
+    route
+      ? [
+          `${num(Math.round(route.km))} km`,
+          route.gainM ? `${num(Math.round(route.gainM))} Hm` : '',
+          climbN ? `${num(climbN)} ${t('Climbs|race')}` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : '',
+  );
   const sub = $derived(route ? (nights ? tn(nights, '{n} night stop', '{n} night stops') : '') : t('No route yet'));
   const foot = $derived(route ? names.join(' → ') : '');
 
@@ -177,15 +208,7 @@
   {/if}
 {/snippet}
 
-<section class="rc" aria-labelledby="rc-h">
-  <div class="hd">
-    <div>
-      <h2 id="rc-h">{t('Route|map')}</h2>
-      {#if sub}<p class="sub num">{sub}</p>{/if}
-    </div>
-    {#if onchange}<label class="lk">{route ? t('Replace GPX') : t('Add GPX route')}<ChevronRight size={16} aria-hidden="true" /><input type="file" accept=".gpx,application/gpx+xml" onchange={pick} class="sr" bind:this={fileEl} /></label>{/if}
-  </div>
-  <div class="card body">
+{#snippet inner()}
     {#if route?.line?.length > 1}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="mapbox" bind:this={mapEl} data-route-map onclick={(e) => !e.target.closest('.mk, button, a') && (bigMap = true)}>
@@ -230,12 +253,38 @@
     {#if bigMap && route?.line?.length > 1}{#await import('../route/KarteGross.svelte') then m}<m.default {trip} climbs={marks} onclimb={(key) => (climbTap = { key, at: Date.now() })} onplan={onchange && onplan ? onplan : null} onclose={() => (bigMap = false)} />{:catch}{/await}{/if}
     {#if aendernOpen && route?.line?.length > 1}{#await import('../route/RouteAendern.svelte') then m}<m.default {route} tripBikeId={trip.bikeId ?? null} onapply={useChanged} onclose={() => (aendernOpen = false)} />{:catch}{/await}{/if}
     {#await import('../wetter/TourWetter.svelte') then m}<m.default {trip} />{:catch}{/await}
+{/snippet}
+
+<section class="rc" aria-labelledby="rc-h">
+  {#if route}
+    <h2 id="rc-h" class="sr">{t('Route|map')}</h2>
+    <details class="card fold" bind:open ontoggle={remember} data-rc-fold>
+      <KlappZeile data-rc-toggle>{t('Route|map')}<small class="num rc-sum">{sumLine}</small></KlappZeile>
+      {#if open}
+        <div class="hd in">
+          {#if sub}<p class="sub num">{sub}</p>{/if}
+          {#if onchange}<label class="lk">{route ? t('Replace GPX') : t('Add GPX route')}<ChevronRight size={16} aria-hidden="true" /><input type="file" accept=".gpx,application/gpx+xml" onchange={pick} class="sr" bind:this={fileEl} /></label>{/if}
+        </div>
+        <div class="body in">{@render inner()}</div>
+      {/if}
+    </details>
+  {:else}
+  <div class="hd">
+    <div>
+      <h2 id="rc-h">{t('Route|map')}</h2>
+      {#if sub}<p class="sub num">{sub}</p>{/if}
+    </div>
+    {#if onchange}<label class="lk">{route ? t('Replace GPX') : t('Add GPX route')}<ChevronRight size={16} aria-hidden="true" /><input type="file" accept=".gpx,application/gpx+xml" onchange={pick} class="sr" bind:this={fileEl} /></label>{/if}
   </div>
+    <div class="card body">{@render inner()}</div>
+  {/if}
 </section>
 
 <style>
   .rc {
     min-width: 0;
+    position: relative; /* the hidden heading of a closed card sits at its top (the jump mark focuses it) */
+    width: 100%; /* a global .rc (margin auto in a flex column) let the closed line shrink to its words */
   }
   .mapbox {
     position: relative;
@@ -281,6 +330,24 @@
   .body {
     display: grid;
     gap: 10px;
+  }
+  /* the closed line of a planned route: «Route  291 km · 14 989 Hm · 13 Anstiege ›» (the card's padding stays around it) */
+  .fold > :global(summary) {
+    cursor: pointer;
+  }
+  .rc-sum {
+    color: var(--ink-2);
+    font: 500 var(--fs-small) var(--font-body);
+  }
+  .hd.in {
+    margin: 4px 0 8px;
+    justify-content: flex-end;
+  }
+  .hd.in .sub {
+    margin: 0 auto 0 0;
+  }
+  .body.in {
+    padding-top: 4px;
   }
   /* the key figures large, without boxes (as on the page of a tour, Tour.svelte .kpis) */
   .nums {

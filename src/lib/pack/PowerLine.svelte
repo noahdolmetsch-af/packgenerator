@@ -121,6 +121,19 @@
     width: 100%;
     border-collapse: collapse;
   }
+  /* Impeccable Packen (Noah 02.01.2027): on a 320 px phone the four columns made the table 8 px too wide; fixed columns, the headers may break */
+  @media (max-width: 400px) {
+    table {
+      table-layout: fixed;
+    }
+    table thead th:first-child {
+      width: 34%;
+    }
+    table thead th {
+      overflow-wrap: break-word;
+      font-size: var(--fs-tiny);
+    }
+  }
   caption {
     padding-bottom: 4px;
     text-align: start;

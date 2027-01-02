@@ -140,7 +140,8 @@ test('Rucksaecke: a bike trip with a hip bag on Huefte and a vest on Ruecken cou
 
   // Bags for this trip: the worn places under their own light header.
   await page.locator('details.list-menu > summary').click();
-  await page.getByRole('button', { name: T('Bags for this trip') }).click();
+  await page.locator('.list-menu-content [data-list-more]').click(); // Impeccable Packen (Noah 02.01.2027 «alles a»): the window «Mehr …» of the menu
+  await page.locator('[data-list-more-sheet]').getByRole('button', { name: T('Bags for this trip') }).click();
   const sheet = page.getByRole('dialog', { name: T('Bags for this trip') });
   await expect(sheet.getByRole('heading', { name: new RegExp(T('On me')) })).toBeVisible();
   await sheet.getByLabel(T('Hip|worn'), { exact: true }).selectOption('bag-gtp-hip');

@@ -94,8 +94,10 @@ test('Packen 2 + 3: the main button packs the next bag; one count and one name p
   await expect(go).toHaveAccessibleName(/ packen \(\d+ von \d+\)$/);
   // Klick-Rundgang H05: on a phone «Weiter packen» with the bag on a second line, nothing cut with «…»
   if (phone(info)) await expect(go.locator('.gophone')).toContainText(T('Continue packing'));
-  // «Packen abschliessen» stays reachable, quietly at the end of the bags
-  await expect(page.locator('[data-finish-quiet]')).toHaveText(T('Finish packing'));
+  // Noah 02.01.2027 «a»: one quiet link at the end of the bags («Alles ist gepackt»), not two near-equal ones
+  await expect(page.locator('main .all .tp-link')).toHaveCount(1);
+  await expect(page.locator('main .all .tp-link')).toHaveText(T('Everything is packed'));
+  await expect(page.locator('[data-finish-quiet]')).toHaveCount(0);
   // the bar names both counts (a computer shows the line beside the step)
   if (!phone(info)) await expect(page.locator('main .mainbar .hint')).toHaveText(/^\d+ Teile? (und \d+ Checks? )?fehl(t|en) noch$/);
   // «Gewicht nach Taschen» uses the names of «Taschen», the model small after it

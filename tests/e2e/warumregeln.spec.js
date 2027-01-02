@@ -86,7 +86,10 @@ test('Meist vergessen at the top of Packen: onto the list, pin, take out with Un
   const T = await openHome(page, context, info, { data: fixture() });
   await page.goto('./#/pack?day');
   const card = page.locator('[data-forgot]');
-  await expect(card.getByRole('heading', { name: T('Most often forgotten') })).toBeVisible();
+  // Impeccable Packen (Noah 02.01.2027 «alles a»): the card is one closed line «Meist vergessen: 2 ›»; a tap opens it
+  await expect(card.locator('[data-forgot-toggle]')).toContainText(T('Most often forgotten'));
+  await expect(card.locator('[data-forgot-row]').first()).toBeHidden();
+  await card.locator('[data-forgot-toggle]').click();
   const rows = card.locator('[data-forgot-row]');
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toHaveAttribute('data-forgot-row', 'test_data_gtp_ Sonnencreme');

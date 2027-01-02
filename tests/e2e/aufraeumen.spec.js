@@ -101,10 +101,14 @@ test('Clean up test data, plan again, playground', async ({ page, context }, inf
   await page.evaluate(() => localStorage.setItem('pack.currentTrip', 'test_data_gtp_t1'));
   await page.goto('./#/pack');
   await page.reload();
+  // Impeccable Packen (Noah 02.01.2027 «alles a»): the switch stands in the window «Mehr …» of the menu
   await page.locator('details.list-menu > summary').click();
-  await page.getByRole('button', { name: T('Not a test trip') }).click();
+  await page.locator('.list-menu-content [data-list-more]').click();
+  await page.locator('[data-list-more-sheet]').getByRole('button', { name: T('Not a test trip') }).click();
   await page.locator('details.list-menu > summary').click();
-  await expect(page.getByRole('button', { name: T('Mark as test trip') })).toBeVisible();
+  await page.locator('.list-menu-content [data-list-more]').click();
+  await expect(page.locator('[data-list-more-sheet]').getByRole('button', { name: T('Mark as test trip') })).toBeVisible();
+  await page.locator('[data-list-more-sheet] [data-more="close"]').click();
   await page.goto('./#/trips');
   await openShort(page);
   await expect(listed(TEST)).toBeVisible();

@@ -246,7 +246,10 @@ const goBtn = (page) => page.locator('.trip-band .go');
 /** Pack's "•••" menu entry. */
 async function packMenu(page, rec, entry) {
   await rec.click(page.getByLabel(T('More: other trip, edit trip, templates, print')));
-  await rec.click(page.locator('.list-menu-content').getByRole('button', { name: T(entry), exact: true }));
+  // Impeccable Packen (Noah 02.01.2027 «alles a»): the menu keeps five things; everything else stands in the window «Mehr …»
+  if (['Edit trip', 'Save as template', 'Share link', 'Print / PDF', 'Reopen'].includes(entry)) return rec.click(page.locator('.list-menu-content').getByRole('button', { name: T(entry), exact: true }));
+  await rec.click(page.locator('.list-menu-content [data-list-more]'));
+  await rec.click(page.locator('[data-list-more-sheet]').getByRole('button', { name: T(entry), exact: true }));
 }
 
 /** Night-only items on a stored trip (each one would have to be taken out by hand on a day ride). */

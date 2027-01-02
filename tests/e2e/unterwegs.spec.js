@@ -160,7 +160,8 @@ test('Unterwegs: eat reminder with own minutes; on or off per tour in Plan', asy
   const conditions = async () => {
     await page.goto('./#/pack');
     await page.getByLabel(T('More: other trip, edit trip, templates, print')).click();
-    await page.getByRole('button', { name: T('Edit trip conditions') }).click();
+    await page.locator('.list-menu-content [data-list-more]').click(); // the window «Mehr …» of the menu (Impeccable Packen, Noah 02.01.2027)
+    await page.locator('[data-list-more-sheet]').getByRole('button', { name: T('Edit trip conditions') }).click();
   };
   await conditions();
   const plan = page.locator('[data-plan-eat]');
