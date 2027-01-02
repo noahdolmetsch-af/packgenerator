@@ -111,6 +111,7 @@ function health() {
 
 test('Haken-Analysen: health card sets the active zone minutes against the resting pulse and says it is a pattern', async ({ page, context }) => {
   const errors = await open(page, context, { ...sessions(), ...health() }, 'verlauf');
+  await page.locator('[data-verlauf-mehr] > summary').click(); // «Mehr Muster» (02.01.2027): the patterns wait behind one closed line
   const card = page.locator('[data-gesundheit]');
   await expect(card.getByRole('heading', { name: T('What movement does for you'), level: 2 })).toBeVisible();
   // the cards follow the one switch at the top of Verlauf, 3 Monate at first (Noah «5a» 13.12.2026): 13 weeks
@@ -154,6 +155,7 @@ test('Haken-Analysen: Garmin against Fitbit lists the sessions both recorded, th
   rows.healthDays = rows.healthDays.map((h) => (backs.some((b) => h.date === day(b)) ? { ...h, exercises: ex(130) } : h));
   rows.activities = backs.map((b) => garmin(b, 140));
   const errors = await open(page, context, rows, 'verlauf');
+  await page.locator('[data-verlauf-mehr] > summary').click(); // «Mehr Muster» (02.01.2027): the patterns wait behind one closed line
   const card = page.locator('[data-gesundheit]');
   const box = card.locator('[data-gk-pulse]');
   await expect(box).toBeVisible();
@@ -169,6 +171,7 @@ test('Haken-Analysen: Garmin against Fitbit lists the sessions both recorded, th
 
 test('Haken-Analysen: no block for Garmin against Fitbit without double recordings', async ({ page, context }) => {
   const errors = await open(page, context, { ...sessions(), ...health() }, 'verlauf');
+  await page.locator('[data-verlauf-mehr] > summary').click(); // «Mehr Muster» (02.01.2027): the patterns wait behind one closed line
   await expect(page.locator('[data-gesundheit]')).toBeVisible();
   await expect(page.locator('[data-gk-pulse]')).toHaveCount(0);
   expect(errors).toEqual([]);

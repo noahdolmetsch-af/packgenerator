@@ -72,14 +72,26 @@
   });
   let alt = $state(null); // { cur, chk } of the watch workout of the same session
   let altFor = '';
+  // «Puls der Uhr: noch nicht geladen» (Noah «4b» 02.01.2027): the watch recorded this session, its pulse is not on this device yet: say so and offer to fetch it
+  let watchW = $state(null);
+  let watchState = $state(''); // '' | 'wait' | 'none' | 'error'
+  async function fetchWatch(force = false) {
+    if (!act || !watchW) return;
+    watchState = 'wait';
+    const cur = await loadCurve(db, act.day, watchW, { call, force }).catch(() => ({ state: 'error' }));
+    if (cur.state === 'ok') {
+      alt = { cur, w: watchW, chk: checkCurve(cur.curve, { ceiling, endMin: cur.endMin }) };
+      watchState = '';
+    } else watchState = cur.state === 'none' ? 'none' : 'error';
+  }
   $effect(() => {
     if (!act || waiting || altFor === act.id) return;
     altFor = act.id;
     (async () => {
       const w = pairedWatch(act, await db.healthDays.get(act.day));
       if (!w) return;
-      const cur = await loadCurve(db, act.day, w, { call });
-      if (cur.state === 'ok') alt = { cur, w, chk: checkCurve(cur.curve, { ceiling, endMin: cur.endMin }) };
+      watchW = w;
+      await fetchWatch(false);
     })().catch(() => {});
   });
   // «Fakten der Einheit» (Noah 08.12.2026 «Daten 1a 2a 3a 4a»): the rise of the pulse (own pulse of the ride makes sense), the recovery after the end (only the watch of
@@ -193,6 +205,9 @@
           <div class="card zones" data-section="zone-time">
             {#if shownSecs}
               <ZoneRows secs={shownSecs} bounds={zones.bounds} active={hl} onpick={(z) => (hl = z)} />
+            {:else if act.hrAvg == null && watchW}
+              <p class="hint" role="status" data-uhr-puls-fehlt>{watchState === 'wait' ? t('Fetching the pulse of the watch …') : watchState === 'none' ? t('The watch has not handed over the pulse of this time yet. It comes after the next sync with the phone.') : t('Pulse of the watch: not loaded yet.')}</p>
+              {#if watchState !== 'wait'}<button type="button" class="btn sm" onclick={() => fetchWatch(true)} data-uhr-holen>{t('Fetch now')}</button>{/if}
             {:else if act.hrAvg == null}
               <p class="hint">{t('This activity has no heart rate.')}</p>
             {:else if fetchErr}

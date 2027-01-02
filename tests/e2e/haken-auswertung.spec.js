@@ -68,6 +68,7 @@ test('Woche: the card names the day, the mix needs the kinds, the window sets th
 
 test('Verlauf: the card «Nach harten Tagen» says so when there are too few days', async ({ page, context }) => {
   const errors = await open(page, context, './#/auswerten/verlauf', { flowLog: [tick('gym', 0)], ...hdays() });
+  await page.locator('[data-verlauf-mehr] > summary').click(); // «Mehr Muster» (02.01.2027)
   const card = page.locator('[data-nach-hart]');
   await expect(card).toBeVisible();
   await expect(card.locator('[data-he-none]')).toBeVisible();

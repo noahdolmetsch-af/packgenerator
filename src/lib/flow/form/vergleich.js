@@ -54,6 +54,7 @@ export function wattPerBeat(a, minMin = DEFAULTS.minMin) {
 /**
  * The comparison.
  * table: Map day → { rhr, acts }; marked: Set of days to leave out (markedDays of K1).
+ * Before May (off: true) «cur» is last year's window and «prev» the one before it, because this year's has not begun.
  * → { level: 'few' | 'trend' | 'sure', years: [{ year, rides, wpb, rhr, rhrDays, hours, outlier }] (oldest first),
  *     cur, prev, dir: 1 | -1 | 0 (current against the year before) }
  */
@@ -89,10 +90,12 @@ export function compareYears({ table, today, marked = new Set(), settings = DEFA
   const valid = years.filter((y) => y.wpb != null);
   const mid = median(valid.map((y) => y.wpb));
   for (const y of valid) y.outlier = valid.length >= 3 && mid > 0 && Math.abs(y.wpb - mid) / mid > OUTLIER;
-  const curYear = Number(today.slice(0, 4));
+  // before May the window of this year is still empty: compare the last finished one with the one before it (R6, «alle lösen» 02.01.2027)
+  const off = Number(today.slice(5, 7)) < MONTHS[0];
+  const curYear = Number(today.slice(0, 4)) - (off ? 1 : 0);
   const cur = years.find((y) => y.year === curYear) ?? null;
   const prev = [...years].reverse().find((y) => y.year < curYear && y.wpb != null) ?? null;
-  const base = { years, cur, prev, dir: 0, level: 'few' };
+  const base = { years, cur, prev, dir: 0, level: 'few', off, curYear };
   if (!cur || cur.wpb == null || !prev || valid.some((y) => y.outlier)) return base;
   const rel = (cur.wpb - prev.wpb) / prev.wpb;
   base.dir = Math.abs(rel) < STEP ? 0 : rel > 0 ? 1 : -1;

@@ -101,8 +101,8 @@ export const YEAR_WEEKS = 4;
 export const YEAR_MIN = 14;
 
 /**
- * «Vor einem Jahr war es so» (Noah «alle Ideen 1-9» 29.12.2026, Idee 1, `docs/decisions/langzeit.md`): the middle of the last 4 weeks (the 28 days before
- * today) next to the middle of the same 28 days a year ago (364 days earlier, so the weekdays match). { now, then, nNow, nThen, from, to } or null
+ * «Vor einem Jahr war es so» (Noah «alle Ideen 1-9» 29.12.2026, Idee 1, `docs/decisions/langzeit.md`): the mean of the last 4 weeks (the 28 days before
+ * today) next to the mean of the same 28 days a year ago (364 days earlier, so the weekdays match). { now, then, nNow, nThen, from, to } or null
  * when one of the two periods has under YEAR_MIN days. Observation only: a lower or higher value is only a different time.
  */
 export function yearAgo(table, key, today) {
@@ -112,7 +112,10 @@ export function yearAgo(table, key, today) {
   const from = addDays(today, -364 - span);
   const then = valuesOf(table, key, from, to);
   if (now.length < YEAR_MIN || then.length < YEAR_MIN) return null;
-  return { now: at(now, 0.5), then: at(then, 0.5), nNow: now.length, nThen: then.length, from, to };
+  // the MEAN, like «Schnitt der letzten 4 Wochen» on Stand (Noah «alle lösen» 02.01.2027, R2): two pages, one number for the same 4 weeks;
+  // the middle stays in nowMid / thenMid
+  const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+  return { now: mean(now), then: mean(then), nowMid: at(now, 0.5), thenMid: at(then, 0.5), nNow: now.length, nThen: then.length, from, to };
 }
 
 /** The seasons are only named from this many whole years of data (one year would call a single winter «the winter»). */

@@ -24,7 +24,8 @@
   import { SPANS, SPAN_DEFAULT, rhrNormal, dateMarks, peakOf } from './zeitraum.js';
   import SpanneSchalter from '../../auswerten/SpanneSchalter.svelte';
   import { tripsIn } from './tourtage.js';
-  import { dm } from '../garmin/words.js';
+  import { dayMonth } from '../garmin/words.js';
+  import { hintFor, isTouch } from '../../charts/hint.js';
   import { t, num, locale } from '../../i18n.svelte.js';
 
   let { f, today } = $props();
@@ -221,10 +222,10 @@
           <div class="end" aria-hidden="true">{#if lastR}<b class="num" style:bottom="{fracOf(lastR.v, scR) * 92 + 4}%" style:color="var(--bad)">{num(lastR.v)}</b>{/if}</div>
         {/if}
         <div class="xs num" aria-hidden="true" data-xdates>
-          {#each marks as i (i)}<span style:left="{((i + 0.5) / n) * 100}%" class:first={i === 0} class:last={i === n - 1}>{i === n - 1 ? t('today') : dm(pts[i].day)}</span>{/each}
+          {#each marks as i (i)}<span style:left="{((i + 0.5) / n) * 100}%" class:first={i === 0} class:last={i === n - 1}>{i === n - 1 ? t('today') : dayMonth(pts[i].day)}</span>{/each}
         </div>
       </div>
-      <p class="hint">{t('Point at a day for its numbers, tap it for the whole day.')}</p>
+      <p class="hint">{hintFor(t('Point at a day for its numbers, tap it for the whole day.'), isTouch())}{#if bands.length}<span data-tour-legend> {t('Light stripes = days of a tour.')}</span>{/if}</p>
     {/if}
   </div>
 {/if}
