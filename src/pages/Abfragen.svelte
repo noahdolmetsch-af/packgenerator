@@ -34,8 +34,8 @@
   import SpellHint from '../lib/abfragen/SpellHint.svelte';
   import { abQuery, ensureConfig, saveConfig, saveDataCfg } from '../lib/abdb.js';
   import { MAX_PER_DAY, DATA_QUESTIONS, VALUES, ruleList, moveRule, ruleName, setRuleName, dropRule, restoreRule, goneRules, ruleOn, setRule, ruleVal, setVal, ruleText, setText, resetRule, ruleChanged, ruleGap, GAP_DAYS, randomOn, setRandom, neverCount, bringBack as bringNeverBack } from '../lib/datenfragen.js'; // 03.11.2026 «Fragen aus deinen Daten»
-  import { OWN_AREA, QUESTION, allQuestions, MERGED_INTO, configOf, settingOf, setOn, setEvery, putOwn, newOwn, counts, setDensity, densityOf, stampOf, setRounds, setMainOnly, timeOf, perDay, BUSY_DAY, areasOf, questionsIn, renameQuestion, moveToArea, deleteQuestion, restoreQuestion, goneQuestions, moveQuestion, renameArea, addArea, deleteArea, moveArea, listChanged, resetList } from '../lib/abfragen.js';
-  import { qText, areaName, everyText, kindLabel, kindExtra, srcText } from '../lib/abfragen/words.js';
+  import { OWN_AREA, QUESTION, allQuestions, MERGED_INTO, configOf, settingOf, setOn, setEvery, putOwn, newOwn, counts, setDensity, densityOf, focusOf, setFocus, restingNow, setDaily, stampOf, setRounds, setMainOnly, timeOf, perDay, BUSY_DAY, areasOf, questionsIn, renameQuestion, moveToArea, deleteQuestion, restoreQuestion, goneQuestions, moveQuestion, renameArea, addArea, deleteArea, moveArea, listChanged, resetList } from '../lib/abfragen.js';
+  import { qText, valueText, areaName, everyText, kindLabel, kindExtra, srcText } from '../lib/abfragen/words.js';
   import { localDay } from '../lib/localday.js';
   import { t } from '../lib/i18n.svelte.js';
   import Seg from '../lib/ui/Seg.svelte';
@@ -51,6 +51,8 @@
   const cfg = $derived(configOf(data?.cfg));
   const n = $derived(counts(cfg));
   const day = $derived(perDay(cfg));
+  // «Ruhende Fragen» (Noah «3a» 02.01.2027): five equal answers in a row, the question asks once a week
+  const resting = $derived(Object.entries(restingNow(cfg, data?.answers ?? [])).map(([id, r]) => ({ q: QUESTION[id], ...r })).filter((x) => x.q));
   // «Fragedichte» (Noah «2c» 20.12.2026): how many questions are on without a choice of your own; each step shows how many it would be
   const densities = $derived([{ key: 'low', name: t('Few') }, { key: 'more', name: t('More') }, { key: 'all', name: t('All|density') }].map((o) => ({ ...o, n: counts(setDensity(cfg, o.key)).on })));
   const headLine = $derived(
@@ -462,6 +464,35 @@
           <div class="card side">
             <Seg options={densities} value={densityOf(cfg)} onchange={(k) => save(setDensity(cfg, k))} label={t('How many questions?')} chips />
             <p class="eh">{t('Questions you switched on or off yourself stay as you set them. Hide a question right in the round and bring it back here under the group.')}</p>
+          </div>
+        </section>
+        <!-- «Tagesauswahl» (Noah «1a» 02.01.2027): each round asks the core questions and a few changing ones; the rest waits under «More questions» -->
+        <section class="ich-sec" aria-labelledby="ab-focus-h" data-focus>
+          <div class="ich-h"><div><h2 id="ab-focus-h">{t('Daily selection')}</h2><p class="ich-hs">{t('a suggestion, can be switched off')}</p></div></div>
+          <div class="card side">
+            <div class="rsw">
+              <span class="rm"><b>{t('A selection each day')}</b><small>{t('Each round asks sleep, battery, mood and satisfaction and a few changing questions. Every question comes round again after a few days; the others wait under «More questions». Switch off to ask everything that is on every day.')}</small></span>
+              <label class="ab-sw"><span class="sr">{t('A selection each day')}</span><input type="checkbox" role="switch" checked={focusOf(cfg)} onchange={(e) => save(setFocus(cfg, e.currentTarget.checked))} data-focus-switch /></label>
+            </div>
+          </div>
+        </section>
+        <!-- «Ruhende Fragen» (Noah «3a» 02.01.2027): what you answered the same five times in a row asks once a week; here you put it back -->
+        <section class="ich-sec" aria-labelledby="ab-rest-h" data-resting>
+          <div class="ich-h"><div><h2 id="ab-rest-h">{t('Resting questions')}</h2><p class="ich-hs">{t('five equal answers in a row')}</p></div></div>
+          <div class="card side">
+            {#if resting.length}
+              <p class="eh">{t('You answered these the same way again and again, so they ask once a week now. A different answer brings them back to daily by itself.')}</p>
+              <ul class="rest">
+                {#each resting as r (r.q.id)}
+                  <li data-rest={r.q.id}>
+                    <span class="rm"><b>{qText(r.q)}</b><small>{t('{n} times «{a}»', { n: r.n, a: valueText({ value: r.value }, r.q) })}</small></span>
+                    <button class="btn ghost" type="button" data-rest-daily onclick={() => save(setDaily(cfg, r.q.id, true))}>{t('Daily again')}</button>
+                  </li>
+                {/each}
+              </ul>
+            {:else}
+              <p class="eh">{t('No question rests. A question you answer the same way five times in a row asks once a week from then on.')}</p>
+            {/if}
           </div>
         </section>
         <!-- WG: «Feste Runden», a suggestion: on by default, can be switched off, both times changeable -->
@@ -913,6 +944,18 @@
     width: 96px;
   }
   .rsw {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rest {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .rest li {
     display: flex;
     align-items: center;
     gap: 12px;
