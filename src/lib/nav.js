@@ -369,6 +369,13 @@ export const ANALYSIS = { key: 'analysis', href: '#/auswerten', label: 'Analysis
  */
 export const WEATHER = { key: 'weather', href: '#/wetter', label: 'Weather|place', letter: 'e' };
 /**
+ * «Menü-Lücken» (Noah «5b» 01.01.2027, `docs/decisions/menue-luecken.md`): «Kursblick» (g k) and «Hören» (g o) are places of their own in the sidebar of a computer,
+ * like «Wetter»: before, they stood only in the list «Weitere Orte» under Ich (16 and 6 pages, two taps away). The bar of a phone keeps its five places;
+ * there the Menu window lists both (`MENU_MORE`), and the menu button lights on their pages (`menuHere`).
+ */
+export const KURSE = { key: 'kurse', href: '#/kurse', label: 'Kursblick', letter: 'k' };
+export const HOEREN = { key: 'hoeren', href: '#/hoeren', label: 'Listen|place', letter: 'o' };
+/**
  * v0.76.0 «Fünf Orte» 1 (Noah 10.10.2026, all a): five places, the same on every page and in this
  * order (bottom bar on a phone, sidebar on a computer). Labels are English keys for t(); key: the
  * letter after «g» on a keyboard (g h = Today). colour: the place's light tint (app.css --pc-*).
@@ -386,6 +393,8 @@ export const PLACES = [
   { key: 'bikes', href: '#/bikes', label: 'Bikes and gear|place', bar: 'Bikes and gear|place', letter: 'v' },
   ANALYSIS,
   WEATHER,
+  KURSE,
+  HOEREN,
   // «Quick Links» (Noah 28.10.2026 «3a»): your pins; not in the bar or the sidebar any more (V4a), the page stays at #/quick (g q) until V6 «Abkürzungen»
   { key: 'quick', href: '#/quick', label: 'Quick Links|place', bar: 'Quick Links|place', letter: 'q' },
 ];
@@ -407,7 +416,7 @@ export const sidePlaceOf = (place) => (place === 'quick' ? 'today' : place);
 /** The place whose slot in the bottom bar a place uses (Ausrüstung → Velos und Material). */
 export const barPlace = (place) => (place === EQUIPMENT.key ? 'bikes' : place);
 /** The places in the bottom bar of a phone: five (Heute, Woche, Touren, Velos und Material, Auswerten). */
-export const BAR_PLACES = PLACES.filter((p) => p.key !== 'quick' && p.key !== 'weather');
+export const BAR_PLACES = PLACES.filter((p) => p.key !== 'quick' && p.key !== 'weather' && p.key !== 'kurse' && p.key !== 'hoeren');
 
 /** Gesamttest 20.10.2026 B3: Touren › Fahrten, the Strava activities (the page Trips.svelte shows them on their own). */
 export const RIDES_HREF = '#/trips/rides';
@@ -453,7 +462,8 @@ const WEEK_PAGES = {
  * every `match` is unchanged. What you look at (the LOOK_FLOW addresses) stays in Auswerten.
  */
 const FLOW_PAGES = {
-  training: { label: 'Training|tab', href: '#/flow/training', match: (h) => /^#\/flow\/(training|trainingsplan|plans)(\/|\?|$)/.test(h) },
+  // «Alle Aktivitäten» (`#/flow/alle`, Noah 01.01.2027 «diese seite hat keinen ort im menü»): the strip «Woche | Aktivitäten | Analysen» of this page is a view of Training, so the tab and the chip «Training» stay lit there, like on `?view=ana`; «Geschafft» (`#/flow/geschafft`, the page of one done entry, like a ride under Training) is the same case
+  training: { label: 'Training|tab', href: '#/flow/training', match: (h) => /^#\/flow\/(training|trainingsplan|plans|alle|geschafft)(\/|\?|$)/.test(h) },
   // the old start of Aktiv: tick off, this week, the rings; the week page and the Wochenrückblick open from it
   flowhome: { label: 'Tick off today', href: '#/flow', match: (h) => /^#\/flow(\/week|\/review)?\/?$/.test(h.split('?')[0]) },
   // «Ziele im Blick» (Noah 05.12.2026 «1c 2c»): the overview over all goals, a chip of the tab «Training» (a fifth tab would push «Alltag» under «Mehr» on the phone)
@@ -725,6 +735,8 @@ export function placeOf(page, hash = '') {
   if (page === 'flow') return LOOK_FLOW.test(hash || '') ? 'analysis' : 'week'; // V4a: Aktiv is part of Woche (tab Training)
   if (page === 'auswerten') return 'analysis';
   if (page === 'assistent' && FROM_FRAGEN.test(hash || '')) return 'analysis'; // «Eigene Frage stellen» (Noah 23.11.2026 «5a»): the place stays lit
+  if (page === 'kurse') return 'kurse'; // «Menü-Lücken» (Noah «5b» 01.01.2027): a place of its own in the sidebar
+  if (page === 'hoeren') return 'hoeren';
   if (page === 'wetter') return 'weather'; // Wetter-Ausbau W1 (Noah 22.11.2026 «a»): a place of its own
   // N1 + UI-Ziele #6 (Noah 20.10.2026): what you plan is Planen, what you look back on is Auswerten; Ich keeps data, settings, help
   if (['vorgaenge', 'notecontext', 'plantpass', 'week', 'day', 'agenda', 'calendar', 'notes', 'tagebuch', 'inbox', 'mail', 'compass', 'alltag', 'frei', 'impulse', 'weblinks'].includes(page)) return 'week';
