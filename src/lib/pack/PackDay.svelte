@@ -308,7 +308,8 @@
   // Impeccable 18.10.2026 (Packen 2, Noah «alle Vorschläge angenommen»): while less than half is packed the
   // main button packs: «Satteltasche packen (0 von 12)» opens the next open bag; from half on it is
   // «Packen abschliessen» again, which stays reachable as a quiet link at the end of the bags.
-  const packFirst = $derived(main.kind === 'finish' && !fixed && total > 0 && packed * 2 < total);
+  // Impeccable Packen (Noah 02.01.2027 «alles a»): decided by bags, not by pieces: one big bag (54 of 86) must not flip the button
+  const packFirst = $derived(main.kind === 'finish' && !fixed && total > 0 && steps.filter(full).length * 2 < steps.length);
   const nextBag = $derived(steps.find((x) => x.key === cur && !full(x)) ?? steps.find((x) => !full(x)) ?? null);
   async function packNext() {
     if (!nextBag) return;
@@ -695,7 +696,7 @@
 {/if}
 
 <dialog use:backClose class="sheet ask" bind:this={askEl} aria-labelledby="ask-h">
-  <h2 id="ask-h">{tn(missing, '{n} thing is not ticked yet. Go anyway?', '{n} things are not ticked yet. Go anyway?')}</h2>
+  <h2 id="ask-h">{t('{what}. Go anyway?', { what: missingText })}</h2>
   <p class="tp-muted">{t('Nothing is lost: you can come back to Pack any time.')}</p>
   <div class="askacts">
     <button type="button" class="btn ink" onclick={() => { askEl.close(); onnext(); }}>{t('Go anyway')}</button>

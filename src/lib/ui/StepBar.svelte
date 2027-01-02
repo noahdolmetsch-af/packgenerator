@@ -147,13 +147,17 @@
     a {
       font-size: var(--fs-label);
     }
+    /* Impeccable Packen (Noah 02.01.2027): the five names need about 294 px, the page leaves 288: the bar reaches 8 px into the page margin on each side,
+       so «Auswertung» is whole instead of «Auswert» (it scrolled under the edge) */
     .light,
     .steps {
-      gap: 3px;
+      gap: 2px;
+      margin-inline: -8px;
     }
     .light a,
     .steps a {
       font-size: var(--fs-tiny);
+      min-width: 0;
     }
   }
   /* a computer: one white card, four steps with a number in a circle, the current one tinted */

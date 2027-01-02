@@ -26,7 +26,11 @@ test('Pack: Fits here under the weight and the route, the map tool says what is 
   await expect(weight.locator('[data-passt-item]')).toHaveCount(count('weight'));
   const route = page.locator('[data-passt-hier="route"]');
   await expect(route.locator('[data-passt-item]')).toHaveCount(count('route'));
-  await expect(page.locator('a[data-share-preview]')).toHaveAttribute('href', '#/me/ruhig/teilen?open=preview');
+  // the preview link sits in the window «Mehr …» of the menu now (Impeccable Packen, Noah 02.01.2027)
+  await page.locator('.list-menu > summary').click();
+  await page.locator('.list-menu-content [data-list-more]').click();
+  await expect(page.locator('[data-list-more-sheet] a[data-share-preview]')).toHaveAttribute('href', '#/me/ruhig/teilen?open=preview');
+  await page.locator('[data-more="close"]').click();
   expect(await noScroll(page)).toBe(0);
   await route.scrollIntoViewIfNeeded();
   await info.attach('passt-hier-packen', { body: await page.screenshot(), contentType: 'image/png' });

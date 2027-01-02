@@ -21,6 +21,7 @@ test('Tour planen: GPX gives the fine profile and every climb; a tap zooms, note
   page.on('pageerror', (e) => errors.push(e.message));
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.addInitScript(() => { globalThis.__pgRouteOpen = true; }); // the route card is one closed line in the app (Impeccable Packen 02.01.2027)
   await page.clock.setFixedTime(new Date('2026-10-12T10:00:00+02:00'));
   await page.goto('./');
   await importAndSettle(page, FIX);

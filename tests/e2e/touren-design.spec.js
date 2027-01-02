@@ -20,6 +20,7 @@ const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth 
 async function start(page, context) {
   await context.route(/^https?:\/\/(?!localhost[:/])/, (route) => route.abort());
   await context.addInitScript(() => localStorage.setItem('lang', 'de'));
+  await context.addInitScript(() => { globalThis.__pgRouteOpen = true; }); // the route card is one closed line in the app (Impeccable Packen 02.01.2027)
   page.on('dialog', (d) => d.accept());
   // a fixed day before the fixture's trips (14. and 19. October), so «in n Tagen» does not drift
   await page.clock.setFixedTime(new Date('2026-10-12T10:00:00+02:00'));

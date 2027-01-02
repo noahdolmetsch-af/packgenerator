@@ -130,6 +130,8 @@ function cardsOpen() {
   globalThis.__pgPackView = 'bags';
   // Hilfen 3b: the tip line under the page titles is off in the app; a spec that looks at it finds it on (test.use({ cardsOpen: false }) shows the app as it is)
   globalThis.__pgTipLines = true;
+  // Impeccable Packen (Noah 02.01.2027 «alles a»): the route card of a planned trip is one closed line in the app; a spec that looks at the map and the climbs finds it open
+  globalThis.__pgRouteOpen = true;
 }
 
 /** Puts the real Date back (before Playwright's clock goes in, so its clock is the only one). */

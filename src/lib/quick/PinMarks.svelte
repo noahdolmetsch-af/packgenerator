@@ -80,6 +80,9 @@
     // Test «App aus einem Guss» F11: a function whose card is the page itself (its title is the page title, or its card holds it) is starred at the title, like a view
     let headTaken = false; // one star at the page title: the first function that is the page itself
     for (const f of found) if (h1 && !headTaken && (f.title === h1 || f.card === h1 || f.card.contains(h1))) (f.head = h1), (headTaken = true);
+    // Impeccable Packen (Noah 02.01.2027 «alles a»): a page with a star of its own in the head (FavStar) gets no second star from a function that only is the page
+    // («Vorlesen» on the day of packing: two stars side by side on a phone, one of them «Vorlesen als Favorit merken»)
+    if (h1 && main.querySelector('[data-fav-star]')) found = found.filter((f) => !f.head);
     // the page itself, with its filter (not on Today, which is always one tap away)
     // a page with a star of its own in the head (the packing page, a tour: FavStar.svelte) gets no second one at the title
     if (h1 && hash.replace(/^#\/?/, '') && !main.querySelector('[data-fav-star]') && !found.some((f) => f.head || f.title === h1 || f.card === h1)) found.push({ id: `view:${hash}`, view: hash, viewTitle: h1.innerText.trim(), card: h1, title: h1 });

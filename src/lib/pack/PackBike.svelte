@@ -20,7 +20,29 @@
   // the drawing starts just above the highest bag (no empty band on top)
   const top = $derived(Math.max(0, Math.min(60, ...bags.map((s) => SLOT[s.key].box.y - 12))));
   // with weights a bag's label sits under it: the lowest bag may need a little more room at the bottom
-  const bottom = $derived(kg ? Math.max(420, ...bags.map((s) => SLOT[s.key].box.y + SLOT[s.key].box.h + 44)) : 420);
+  // Impeccable Packen (Noah 02.01.2027 «alles a»): a weight label that would lie on another bag's box or on another label steps down until it is free
+  const kgAt = $derived.by(() => {
+    if (!kg) return {};
+    const out = {};
+    const placed = [];
+    const rect = (x, y) => ({ l: x - 52, r: x + 52, t: y - 26, b: y + 8 });
+    const hit = (a, c) => a.l < c.r && a.r > c.l && a.t < c.b && a.b > c.t;
+    for (const s of [...bags].sort((a, c) => SLOT[a.key].box.y - SLOT[c.key].box.y)) {
+      const bx = SLOT[s.key].box;
+      const x = bx.x + bx.w / 2;
+      let y = bx.y + bx.h + 34;
+      for (let n = 0; n < 4; n++) {
+        const r = rect(x, y);
+        const others = bags.filter((o) => o.key !== s.key).map((o) => SLOT[o.key].box);
+        if (!others.some((o) => hit(r, { l: o.x, r: o.x + o.w, t: o.y, b: o.y + o.h })) && !placed.some((p) => hit(r, p))) break;
+        y += 34;
+      }
+      placed.push(rect(x, y));
+      out[s.key] = y;
+    }
+    return out;
+  });
+  const bottom = $derived(kg ? Math.max(420, ...bags.map((s) => (kgAt[s.key] ?? SLOT[s.key].box.y + SLOT[s.key].box.h + 34) + 12)) : 420);
   const share = (s) => (s.entries.length ? s.done / s.entries.length : 0);
 </script>
 
@@ -49,7 +71,7 @@
       <g aria-hidden="true">
         {#each bags as s (s.key)}
           {@const b = SLOT[s.key].box}
-          {#if kg[s.key]}<text class="kg num" x={b.x + b.w / 2} y={b.y + b.h + 34} text-anchor="middle" font-size="28" data-bike-bag-kg={s.key}>{kg[s.key]}</text>{/if}
+          {#if kg[s.key]}<text class="kg num" x={b.x + b.w / 2} y={kgAt[s.key] ?? b.y + b.h + 34} text-anchor="middle" font-size="28" data-bike-bag-kg={s.key}>{kg[s.key]}</text>{/if}
         {/each}
       </g>
     {/if}
@@ -139,7 +161,11 @@
   .bag.full .roll {
     transform: none;
   }
-  .bag.open .shell,
+  /* the open bag is framed (its count stayed unreadable on a filled dark bag: the two rules had grown into one) */
+  .bag.open .shell {
+    stroke: var(--ink);
+    stroke-width: 5;
+  }
   .no {
     fill: var(--ink);
     font-family: var(--font-body);

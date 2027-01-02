@@ -152,7 +152,8 @@ test('first aid: the small set on a day ride (v0.72.0), the full set with a 1-ni
 
   // v0.28.0 (Noah 8.10.2026): a fresh "New trip" dialog starts with the standard set
   await page.getByLabel(T('More: other trip, edit trip, templates, print')).click();
-  await page.getByRole('button', { name: T('New trip'), exact: true }).click();
+  await page.locator('.list-menu-content [data-list-more]').click(); // the window «Mehr …» of the menu (Impeccable Packen, Noah 02.01.2027)
+  await page.locator('[data-list-more-sheet]').getByRole('button', { name: T('New trip'), exact: true }).click();
   const fresh = page.getByRole('dialog', { name: T('Conditions|newtrip') });
   // v0.30.0 (Noah, finding 2): the start is the "Standard" card; v0.114.0: under «Vorlage wählen», Standard pressed.
   await fresh.getByRole('button', { name: new RegExp(T('Choose a template')) }).click();

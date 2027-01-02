@@ -39,7 +39,10 @@
     return `${f.exact ? '' : `${t('at least')} `}${base} · ${f.pct} %`;
   };
   const withFood = (r) => (r.key !== 'food' && w.foodByPlace?.[r.key] ? t('with food and water: {kg}', { kg: `${kgN(r.g + w.foodByPlace[r.key])} kg` }) : '');
-  const rows = $derived(w.rows.filter((r) => r.g > 0 || r.missing).map((r, n) => ({ ...r, c: COLORS[n % COLORS.length], name: name(r.key), sub: [r.key === 'food' || r.key === 'body' ? '' : (bags[r.key]?.sub ?? ''), withFood(r)].filter(Boolean).join(' · '), level: fills[r.key]?.level ?? 'ok', fill: r.key === 'food' || r.key === 'body' ? '' : fillText(r.key) })));
+  // Impeccable Packen (Noah 02.01.2027 «alles a», 2a): «On me» adds the worn bags (hip pack, back) to the things of «Wear and carry» (packing day);
+  // the row says so, so that 4.5 kg here and 4.0 kg there no longer look like two answers
+  const wornNote = (r) => (r.key === 'body' && stats?.wornBagsG ? t('{things} kg things and {bags} kg bags', { things: kgN(r.g - stats.wornBagsG), bags: kgN(stats.wornBagsG) }) : '');
+  const rows = $derived(w.rows.filter((r) => r.g > 0 || r.missing).map((r, n) => ({ ...r, c: COLORS[n % COLORS.length], name: name(r.key), sub: [r.key === 'food' || r.key === 'body' ? '' : (bags[r.key]?.sub ?? ''), wornNote(r), withFood(r)].filter(Boolean).join(' · '), level: fills[r.key]?.level ?? 'ok', fill: r.key === 'food' || r.key === 'body' ? '' : fillText(r.key) })));
 </script>
 
 <section class="wc" aria-labelledby="wc-h">

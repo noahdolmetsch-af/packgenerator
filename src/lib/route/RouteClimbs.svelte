@@ -361,7 +361,7 @@
           {/each}
         </ul>
         {#if sorted.length > SHORT_LIST}
-          <button type="button" class="link rcl-more" onclick={() => (all = !all)} aria-expanded={all} data-route-climbs-all>{all ? t('Show fewer climbs') : t('Show all {n} climbs', { n: sorted.length })}</button>
+          <button type="button" class="btn btn-link rcl-more" onclick={() => (all = !all)} aria-expanded={all} data-route-climbs-all>{all ? t('Show fewer climbs') : t('Show all {n} climbs', { n: sorted.length })}</button>
         {/if}
       {/if}
     </section>

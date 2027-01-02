@@ -78,6 +78,20 @@ export function bilanz(devices = [], gear = [], inputs = {}, onTrip = null) {
     measured: r.measured,
     guessed: r.guessed,
   }));
+  // Impeccable Packen (Noah 02.01.2027 «alles a»): each row was rounded to 100 mAh on its own, so 8 700 + 1 600 stood beside «the devices need 10 200».
+  // The column «From the power bank» is now rounded together (the largest remainders get the last hundreds), so it adds up to the sentence.
+  {
+    const total = mahOf(budget.needWh);
+    const parts = budget.devices.map((r, i) => ({ i, raw: (r.fromBank * 1000) / CELL_V / 100 }));
+    let spare = Math.round(total / 100) - parts.reduce((s, x) => s + Math.floor(x.raw), 0);
+    const give = new Map(parts.map((x) => [x.i, Math.floor(x.raw)]));
+    for (const x of [...parts].sort((a, b) => b.raw - Math.floor(b.raw) - (a.raw - Math.floor(a.raw)))) {
+      if (spare <= 0) break;
+      give.set(x.i, give.get(x.i) + 1);
+      spare--;
+    }
+    rows.forEach((r, i) => (r.bank = Math.min(give.get(i) * 100, Math.max(r.need, 0))));
+  }
   const bankWh = budget.banks.usable;
   const reserveWh = round1(bankWh - budget.needWh);
   const phone = budget.devices.find((r) => r.key === 'phone');

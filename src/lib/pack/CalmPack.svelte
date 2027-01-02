@@ -24,6 +24,7 @@
   import DecisionReview from './DecisionReview.svelte';
   import WornCard from './WornCard.svelte';
   import SwapSheet from './SwapSheet.svelte';
+  import ListMore from './ListMore.svelte';
   import { wornClothes, tripRange, tripRain } from '../swap.js';
   import TripBike from './TripBike.svelte';
   import RouteCard from './RouteCard.svelte';
@@ -137,6 +138,7 @@
   const openEtappen = (n) => ((etappenFocus = typeof n === 'number' ? n : null), (etappenOpen = true));
   let sheetEl = $state();
   let menuEl = $state();
+  let moreOpen = $state(false); // the window «More …» of the packing list's menu (ListMore.svelte)
   let note = $state('');
   let whyId = $state(null); // P3 (RG1): the row whose «Why?» window is open
   // v0.59.0 «Tauschen» (OP2a, Noah a): the worn clothing is the first card «On me» (a tap swaps); the
@@ -151,7 +153,6 @@
   let labelFor = $state(null); // K2: the group whose label picture is open
   // v0.26.1 (Noah 15b): litres only when every bag in use and every item in them has litres; else nothing.
   const volumes = $derived(bagVolumes(stats, itemsById));
-  const kg = (g) => `${(g / 1000).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kg`;
   // v0.42.0 (Noah 12): the rain chance over the riding hours, when the forecast knows it.
   const pct = $derived(rainChance(trip));
   const wxText = $derived(trip.wx?.min != null && trip.wx?.max != null ? `${trip.wx.min}–${trip.wx.max} °C · ${t(RAIN[trip.wx.rain ?? 'none'])}${pct != null ? ` ${pct} %` : ''}` : t('No weather set'));
@@ -262,6 +263,27 @@
   function changeTrip(id) { review = false; opened = {}; actions.choose(id); }
   function closeMenu(event) { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); }
   const menu = (fn) => () => { menuEl.open = false; fn(); };
+
+  // Impeccable Packen (Noah 02.01.2027 «alles a», 3a): the rest of the list's menu, in the order of the old menu
+  const moreRows = $derived(
+    [
+      pastN ? { key: 'past', label: t('Past trips ({n})', { n: pastN }), href: '#/pack/past' } : null,
+      { key: 'new', label: t('New trip'), onclick: actions.newTrip },
+      fixed && !trip.skipped ? { key: 'not-ridden', label: t('Not done|item'), onclick: actions.notRidden, data: { 'data-not-ridden': '' } } : null,
+      { key: 'test', label: trip.testTrip === true ? t('Not a test trip') : t('Mark as test trip'), onclick: actions.testTrip, data: { 'data-test-trip-toggle': '' } },
+      !fixed ? { key: 'conditions', label: t('Edit trip conditions'), onclick: () => show('conditions') } : null,
+      !fixed ? { key: 'bags', label: t('Bags for this trip'), onclick: () => show('bags') } : null,
+      bikeTrip && !fixed ? { key: 'compare', label: t('Compare bikes'), onclick: actions.compare } : null,
+      !fixed ? { key: 'purposes', label: t('Name your bags'), onclick: () => show('purposes') } : null,
+      hasPhoto ? { key: 'photo', label: t('Setup photo'), onclick: actions.photo } : null,
+      { key: 'templates', label: t('Templates'), href: '#/pack/templates' },
+      { key: 'preview', label: t('Preview as the receiver sees it'), href: '#/me/ruhig/teilen?open=preview', data: { 'data-share-preview': '' } },
+      !fixed ? { key: 'ready', label: `${t('Ready check')} ${readyCount}/${readyTotal}`, onclick: () => show('ready') } : null,
+      !fixed ? { key: 'packphoto', label: t('Tick off by photo'), href: `#/me/tools/packphoto?trip=${encodeURIComponent(trip.id)}`, data: { 'data-pack-photo': '' } } : null,
+      !fixed && stats.packed ? { key: 'untick', label: t('Untick packed items'), onclick: actions.resetPacked } : null,
+      !fixed ? { key: 'skip', label: bikeTrip ? (trip.skipped ? t('Riding it after all') : t('I am not riding')) : trip.skipped ? t('Going after all') : t('I am not going'), onclick: actions.skip } : null,
+    ].filter(Boolean),
+  );
   // v0.29.0 (Noah 4b): the rows the weather (the trip's context) brings, with their reason.
   const wxRows = $derived(bikeTrip ? trip.entries.filter((e) => { const i = itemsById[e.itemId]; return i && (typeof i.coldBelow === 'number' || rainOf(i)) && reasons[e.itemId]?.line; }) : []);
   const pastN = $derived(pastTrips(trips, [], localDay()).length);
@@ -345,7 +367,7 @@
   const coreLine = $derived([
     // Noah 29.12.2026: Packen counts only the contents; bags and bottle cages are counted on the bike's side («Velo und Taschen»)
     coreN ? tn(coreN, '{n} item', '{n} items') : t('The list is still empty.'),
-    stats?.packG ? t('{kg} with food and water', { kg: `${stats.packMissing ? '~' : ''}${kg(stats.packG)}` }) : '',
+    // Impeccable Packen (Noah 02.01.2027 «alles a», 2a): the weight has ONE place, the card «Weight»; the head band shows the number, this line no second one
     tasksOpen ? tn(tasksOpen, '{n} task open', '{n} tasks open') : '',
   ].filter(Boolean).join(' · '));
   // «Eine Tour, eine Seite» (UI-Ziele #5, 0.174): Planen starts with what is still missing, calmly
@@ -425,17 +447,8 @@
     ['ready', 'Ready?|step'],
   ];
   const mainJumps = $derived(STEPS.map(([key, label]) => (jumps.some((j) => j.key === key) ? { key, label: t(label) } : null)).filter(Boolean));
-  let jumpSheet = $state(false);
+  let abEl = $state(); // the one window of the page's parts (Abschnitte); «All n ›» opens it too (Impeccable Packen, Noah 02.01.2027 «alles a», 4a)
   let missingOpen = $state(false); // «What is still missing» is the first chip of the jump row and opens its sentence below the row (Impeccable 24.12.2026)
-  let jumpEl = $state();
-  $effect(() => {
-    if (jumpSheet && jumpEl && !jumpEl.open) jumpEl.showModal();
-  });
-  function jumpFrom(key) {
-    jumpEl?.close();
-    // after the window has closed, so the scroll is not cut by it
-    setTimeout(() => jump(key), 60);
-  }
   // one line before the list: the weather, the onion; a tap goes to the conditions card below the list
   const weatherLine = $derived(!fixed && !over && (trip.wx?.min != null || onionLine) ? [trip.wx?.min != null ? wxText : '', onionLine].filter(Boolean).join(' · ') : '');
   function jump(key) {
@@ -466,7 +479,7 @@
         <ArrowDown class="core-a" size={16} aria-hidden="true" />
         {#if missing && !alone}<button type="button" class="tp-chip core-c core-miss" aria-expanded={missingOpen} aria-controls="core-missing" data-plan-missing-chip onclick={() => (missingOpen = !missingOpen)}>{t('What is still missing')}<ChevronRight class="core-miss-a" size={14} aria-hidden="true" /></button>{/if}
         {#each mainJumps as j (j.key)}<button type="button" class="tp-chip core-c" data-jump={j.key} onclick={() => jump(j.key)}>{j.label}{#if j.key === 'ready' && readyTotal && readyCount < readyTotal}<small class="core-n num"> {readyCount}/{readyTotal}</small>{/if}</button>{/each}
-        {#if jumps.length > mainJumps.length}<button type="button" class="tp-chip core-c core-all" data-jump-all onclick={() => (jumpSheet = true)}>{t('All {n}', { n: jumps.length })}<ChevronRight size={14} aria-hidden="true" /></button>{/if}
+        {#if jumps.length > mainJumps.length}<button type="button" class="tp-chip core-c core-all" data-jump-all onclick={() => abEl?.openList()}>{t('All {n}', { n: jumps.length })}<ChevronRight size={14} aria-hidden="true" /></button>{/if}
       </nav>
     {/if}
     {#if missing && !alone}<p class="core-m" id="core-missing" data-plan-missing hidden={!missingOpen}>{missing}</p>{/if}
@@ -529,7 +542,7 @@
     {@render core(true)}
     <!-- Skitour-Weg Frage 3a: the red thread of a ski tour comes first, before the sections and the rest of the page -->
     <!-- «Abschnitte» (Noah «d» 08.12.2026): the same parts as the jump chips, a calm line right under the head; it scrolls away with the page -->
-    <Abschnitte sections={jumps.map((j) => ({ key: j.key, label: j.label }))} onpick={(s) => jump(s.key)} />
+    <Abschnitte bind:this={abEl} hooks sections={jumps.map((j) => ({ key: j.key, label: j.label }))} onpick={(s) => jump(s.key)} />
     {@render notice?.()}
     <!-- «Mehr Inhalt» (Noah 15.10.2026, 1a–5a): the card feeds the «?» of the page; its row of jump chips «On this page» is gone (the row «All n» replaces it) -->
     <HintCard page="pack" only="line" />
@@ -632,26 +645,14 @@
             <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
             <details class="list-menu" bind:this={menuEl} use:away onkeydown={(e) => e.key === 'Escape' && closeMenu(e)}><summary aria-label={t('More: other trip, edit trip, templates, print')}><MoreHorizontal size={24} aria-hidden="true" /></summary>
               <div class="list-menu-content" use:inView>
+                <!-- Impeccable Packen (Noah 02.01.2027 «alles a», 3a): the five things used most; everything else in the window «More …» (ListMore) -->
                 <label>{t('Open another trip')}<select class="sel" value={trip.id} onchange={(e) => { changeTrip(e.currentTarget.value); menuEl.open = false; }}>{#each trips as tr}<option value={tr.id}>{tr.title}</option>{/each}</select></label>
-                <!-- v0.30.1 (Noah N9): the past trips, easy to find next to the trip chooser. -->
-                {#if pastN}<a href="#/pack/past">{t('Past trips ({n})', { n: pastN })}</a>{/if}
-                <button onclick={menu(actions.newTrip)}>{t('New trip')}</button>
                 <!-- TZ-2: a fixed trip: «Wieder öffnen» first; what changes the list or the facts waits for it -->
-                {#if fixed}<button class="tz2-reopen" onclick={menu(actions.reopen)}>{t('Reopen')}</button>{/if}{#if fixed && !trip.skipped}<button onclick={menu(actions.notRidden)} data-not-ridden>{t('Not done|item')}</button>{/if}
-                <!-- 0.161.0 (Noah H3a): the «Test trip» switch, for every trip (a finished one too) -->
-                <button onclick={menu(actions.testTrip)} data-test-trip-toggle>{trip.testTrip === true ? t('Not a test trip') : t('Mark as test trip')}</button>
-                {#if !fixed}<button onclick={menu(actions.edit)}>{t('Edit trip')}</button>
-                <button onclick={menu(() => show('conditions'))}>{t('Edit trip conditions')}</button>
-                <button onclick={menu(() => show('bags'))}>{t('Bags for this trip')}</button>{/if}{#if bikeTrip}{#if !fixed}<button onclick={menu(actions.compare)}>{t('Compare bikes')}</button>{/if}{#if tplHere}<button onclick={menu(actions.template)}>{t('Save as template')}</button>{/if}{/if}
-                {#if !fixed}<button onclick={menu(() => show('purposes'))}>{t('Name your bags')}</button>{/if}
-                {#if hasPhoto}<button onclick={menu(actions.photo)}>{t('Setup photo')}</button>{/if}
-                <a href="#/pack/templates">{t('Templates')}</a>
-                <button onclick={() => window.print()}>{t('Print / PDF')}</button><button onclick={actions.share}>{t('Share link')}</button><a href="#/me/ruhig/teilen?open=preview" data-share-preview>{t('Preview as the receiver sees it')}</a>
-                {#if !fixed}<button onclick={menu(() => show('ready'))}>{t('Ready check')} {readyCount}/{readyTotal}</button>
-                <!-- Paket L2 «Packliste per Foto»: tick the list from one photo of the laid-out gear -->
-                <a href={`#/me/tools/packphoto?trip=${encodeURIComponent(trip.id)}`} data-pack-photo>{t('Tick off by photo')}</a>
-                {#if stats.packed}<button onclick={actions.resetPacked}>{t('Untick packed items')}</button>{/if}
-                <button onclick={actions.skip}>{bikeTrip ? trip.skipped ? t('Riding it after all') : t('Not riding') : trip.skipped ? t('Going after all') : t('Not going')}</button>{/if}
+                {#if fixed}<button class="tz2-reopen" onclick={menu(actions.reopen)}>{t('Reopen')}</button>{:else}<button onclick={menu(actions.edit)}>{t('Edit trip')}</button>{/if}
+                {#if tplHere}<button onclick={menu(actions.template)}>{t('Save as template')}</button>{/if}
+                <button onclick={actions.share}>{t('Share link')}</button>
+                <button onclick={() => window.print()}>{t('Print / PDF')}</button>
+                <button class="list-more-btn" onclick={menu(() => (moreOpen = true))} data-list-more>{t('More …')}<ChevronRight size={16} aria-hidden="true" /></button>
               </div>
             </details>
           </div>
@@ -759,7 +760,7 @@
           {/each}
         </div>
         <div class="folds">
-          <details class="tp-fold weight-details"><summary><Weight size={20} aria-hidden="true" /><span>{t('Weight')}</span><span class="r num">{t('Base')} {stats.baseMissing ? '~' : ''}{kg(stats.baseG)}{#if stats.unweighed}<i class="tp-badge">{t('{n} not weighed', { n: stats.unweighed })}</i>{/if}<ChevronRight class="chev" size={20} aria-hidden="true" /></span></summary>
+          <details class="tp-fold weight-details"><summary><Weight size={20} aria-hidden="true" /><span>{t('Weight details')}</span><span class="r num">{#if stats.unweighed}<i class="tp-badge">{t('{n} not weighed', { n: stats.unweighed })}</i>{/if}<ChevronRight class="chev" size={20} aria-hidden="true" /></span></summary>
             <div class="in"><div class="weight-grid"><div><span>{t('Base')}</span><Sum g={stats.baseG} missing={stats.baseMissing} /></div><div><span>{t('On you')}</span><Sum g={stats.wornG} missing={stats.wornMissing} /></div><div><span>{t('Food and water')}</span><Sum g={stats.consumablesG} missing={stats.consumablesMissing} /></div><div><span>{t('Items')}</span><b>{stats.count}</b></div></div>{@render moreWeights?.()}{#if bikeTrip && stats.zones.some((z) => z.worn)}<p class="tp-muted tp-small">{t('Back and Hip count to On you, not to the bike or the wheels.')}</p>{/if}<p class="tp-muted tp-small">{stats.unweighed ? t('{n} weights missing · displayed weights are known values.', { n: stats.unweighed }) : t('All material weights are recorded.')}</p></div>
           </details>
         </div>
@@ -804,15 +805,7 @@
   {#if note && sheet !== 'add'}<p class="calm-status" role="status">{note}</p>{/if}
 </div>
 
-{#if jumpSheet}
-  <!-- Tour-Seite: Hauptsache zuerst: every jump mark of the page, in the order the page shows them -->
-  <dialog use:backClose class="calm-sheet jump-sheet" bind:this={jumpEl} onclose={() => (jumpSheet = false)} aria-labelledby="jump-sheet-h" data-jump-sheet>
-    <header><h2 id="jump-sheet-h">{t('On this page')}</h2><button class="text-button" onclick={() => jumpEl.close()}>{t('Close')}</button></header>
-    <ul class="jump-all">
-      {#each jumps as j (j.key)}<li><button type="button" data-jump-all-to={j.key} onclick={() => jumpFrom(j.key)}>{j.label}<ChevronRight size={16} aria-hidden="true" /></button></li>{/each}
-    </ul>
-  </dialog>
-{/if}
+{#if moreOpen}<ListMore rows={moreRows} onclose={() => (moreOpen = false)} />{/if}
 
 {#if labelFor}{#await import('./BagLabel.svelte') then m}<m.default {trip} title={zoneTitle(labelFor)} entries={labelFor.entries} {itemsById} onclose={() => (labelFor = null)} />{:catch}{/await}{/if}
 
@@ -868,10 +861,6 @@
   .core-w span { flex: 1; min-width: 0; overflow-wrap: break-word; }
   .core-w :global(svg) { flex: none; color: var(--ink-3); }
   @media (hover: hover) { .core-w:hover { color: var(--ink); } }
-  .jump-sheet { max-width: 460px; }
-  .jump-all { list-style: none; margin: 0; padding: 0; display: grid; }
-  .jump-all li + li { border-top: 1px solid var(--line); }
-  .jump-all button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--tap-m); padding: 6px 2px; border: 0; background: none; color: var(--ink); font: 500 var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
   .core-j { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
   .core-j :global(.core-a) { flex: none; color: var(--ink-3); }
   /* the line «Abschnitte» follows right under the chip row on a phone: no extra gap between them (Handy-Dichte-Wächter #/pack@330) */

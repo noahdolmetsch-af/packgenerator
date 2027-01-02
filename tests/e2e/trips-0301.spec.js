@@ -223,7 +223,8 @@ test('N8, N9: rename a past trip in its band; past trips are easy to find', asyn
   // Pack: next to the trip chooser.
   await page.goto('./#/pack');
   await page.locator('.list-menu summary').click();
-  await page.locator('.list-menu-content').getByRole('link', { name: T('Past trips ({n})', { n: 1 }) }).click();
+  await page.locator('.list-menu-content [data-list-more]').click(); // Impeccable Packen (Noah 02.01.2027 «alles a»): the rest of the menu stands in the window «Mehr …»
+  await page.locator('[data-list-more-sheet]').getByRole('link', { name: T('Past trips ({n})', { n: 1 }) }).click();
   await expect(page).toHaveURL(/#\/pack\/past/);
 
   // Open the past trip and rename it: tap the name, type, Enter.

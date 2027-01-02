@@ -38,6 +38,7 @@ export const GERAET_DATEIEN = {
   'lib/skivorschlaege/SkiVorschlaege.svelte': 'ansicht',
   'lib/skivorschlaege/SkiRouten.svelte': 'ansicht', // reads the filter of the suggestions page («Neue Tour» bei Skitouren), writes nothing
   'lib/skivorschlaege/blatt/Tourenblatt.svelte': 'ansicht', // the warning region of the avalanche bulletin, chosen once; a place on this device, not a setting of the person
+  'lib/pack/RouteCard.svelte': 'ansicht', // the route card of a planned trip is open or closed as you left it (Impeccable Packen 02.01.2027)
   'lib/vision/PackPhoto.svelte': 'gemerkt', // «the recognition is loaded on this device»: the 30 MB hint stays away once it has been (the model itself lives in this browser)
   'lib/TestBar.svelte': 'laufend', // Testkopie (?test): «Reset» clears the test keys of this tab's copy
   'lib/testboot.js': 'laufend', // Testkopie: its own keys (test:) instead of the real ones

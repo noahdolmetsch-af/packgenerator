@@ -15,6 +15,7 @@
   import { saveFailed } from '../ui/ask.js';
   import { t, tn, nameOf } from '../i18n.svelte.js';
   import { Pin, PinOff, X, Plus, Check, ChevronRight, Undo2 } from '@lucide/svelte';
+  import KlappZeile from '../ui/KlappZeile.svelte';
 
   let { trip, trips = [], debriefs = [], items = [], onadd, onswap = null } = $props();
 
@@ -31,6 +32,8 @@
   const partsOf = (m) => (onadd && isSentence(m.name) ? partsIn(m.name, items, nameOf) : []);
   const inCheck = (name) => eve.some((r) => forgotKey(r.label).includes(forgotKey(name)));
   let undo = $state(null); // { key, name } of the thing just taken out
+  // Impeccable Packen (Noah 02.01.2027 «alles a», 5a): closed by default, one line «Most often forgotten: 3 ›»; the list of the packing day starts one screen higher
+  let open = $state(false);
 
   const savePrefs = (fn) => db.settings.put({ key: FORGOT_KEY, value: fn($prefsQ?.value ?? null) }).catch(saveFailed);
   const pin = (m) => savePrefs((v) => togglePin(v, m.key));
@@ -57,11 +60,13 @@
 
 {#if list.length || undo}
   <section class="tp-card fg" aria-labelledby="fg-h" data-forgot>
+    <details class="fg-fold" bind:open>
+      <KlappZeile data-forgot-toggle>{t('Most often forgotten')}<span class="num">{list.length}</span></KlappZeile>
     <div class="fg-h">
-      <h2 id="fg-h">{t('Most often forgotten')}</h2>
+      <h2 id="fg-h" class="sr">{t('Most often forgotten')}</h2>
+      <p class="fg-sub">{t('From your debriefs of this trip type')}</p>
       <a class="tp-link fg-all" href={`#/me/checks?${domain}`}>{t('All')}<ChevronRight size={14} aria-hidden="true" /></a>
     </div>
-    <p class="fg-sub">{t('From your debriefs of this trip type')}</p>
     <ul class="fg-list">
       {#each list as m (m.key)}
         {@const it = itemOf(m.key)}
@@ -94,6 +99,7 @@
         </li>
       {/each}
     </ul>
+    </details>
     {#if undo}<p class="fg-undo" role="status"><span>{t('«{name}» is no longer shown.', { name: undo.name })}</span><button type="button" class="tp-link" onclick={back} data-forgot-undo><Undo2 size={16} aria-hidden="true" />{t('Undo')}</button></p>{/if}
   </section>
 {/if}
@@ -108,9 +114,8 @@
     justify-content: space-between;
     gap: 8px;
   }
-  .fg-h h2 {
-    margin: 0;
-    font-size: var(--fs-sub);
+  .fg-fold > :global(summary) {
+    cursor: pointer;
   }
   .fg-all {
     display: inline-flex;
@@ -119,7 +124,7 @@
     font-size: var(--fs-small);
   }
   .fg-sub {
-    margin: 0 0 6px;
+    margin: 0;
     color: var(--ink-2);
     font-size: var(--fs-small);
   }

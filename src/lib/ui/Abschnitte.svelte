@@ -14,7 +14,8 @@
   import { backClose } from './backclose.js';
   import { t } from '../i18n.svelte.js';
 
-  let { sections = [], onpick = null, inline = false } = $props();
+  // hooks: a page whose chips also open this window (the tour page: «All n ›») gives the window and its rows the names its tests know
+  let { sections = [], onpick = null, inline = false, hooks = false } = $props();
 
   let open = $state(false);
   let here = $state([]);
@@ -27,7 +28,8 @@
     if (open && dialog && !dialog.open) dialog.showModal();
   });
 
-  function openList() {
+  /** Opens the window (also called by a chip of the page: `bind:this` and `.openList()`). */
+  export function openList() {
     look();
     open = true;
   }
@@ -61,14 +63,14 @@
 {/if}
 
 {#if open}
-  <dialog class="sheet from-below ab-sheet" bind:this={dialog} use:backClose={() => dialog.close()} onclose={() => (open = false)} aria-labelledby="ab-h" data-abschnitte-sheet>
+  <dialog class="sheet from-below ab-sheet" bind:this={dialog} use:backClose={() => dialog.close()} onclose={() => (open = false)} aria-labelledby="ab-h" data-abschnitte-sheet data-jump-sheet={hooks ? '' : undefined}>
     <div class="vd-head">
       <h2 id="ab-h">{t('Sections|jump')}</h2>
       <button type="button" class="ib" aria-label={t('Close')} onclick={() => dialog.close()}><X size={20} aria-hidden="true" /></button>
     </div>
     <ul class="ab-list">
       {#each here as s (s.key)}
-        <li><button type="button" data-abschnitt={s.key} onclick={() => pick(s)}>{s.label}<ChevronRight size={16} aria-hidden="true" /></button></li>
+        <li><button type="button" data-abschnitt={s.key} data-jump-all-to={hooks ? s.key : undefined} onclick={() => pick(s)}>{s.label}<ChevronRight size={16} aria-hidden="true" /></button></li>
       {/each}
     </ul>
     <div class="vd-foot">

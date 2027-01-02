@@ -74,7 +74,8 @@ test('Planen 1 + 2: the core line with jump marks under the step bar; overdue ta
   // Noah 29.12.2026: Packen counts only the contents; bags and bottle cages are counted on the bike's side
   await expect(core).toContainText(/\d+ Teile/);
   await expect(core).not.toContainText(/Tasche|Flaschenhalter/);
-  await expect(core).toContainText(T('{kg} with food and water', { kg: '' }).trim());
+  // Impeccable Packen (Noah 02.01.2027 «alles a», 2a): the weight has ONE place (the band and the card «Gewicht»); the core line names no second number
+  await expect(core).not.toContainText(/ kg/);
   await expect(core).toContainText(/\d+ Aufgaben offen/);
   // right under the step bar, before the notice box
   const steps = await main.locator('.steps').first().boundingBox();
@@ -117,7 +118,8 @@ test('Planen 1 + 2: the core line with jump marks under the step bar; overdue ta
   await page.evaluate(() => window.scrollTo(0, 0));
   await tap(nav.locator('[data-jump="route"]'), info);
   await expect(main.locator('section.rc h2')).toBeFocused();
-  await expect(main.locator('section.rc h2')).toBeInViewport();
+  // the closed card is one line; its heading is hidden text, so the card itself must be on screen
+  await expect(main.locator('section.rc')).toBeInViewport();
   // the weather of the event (or, without a forecast, the trip conditions with the weather)
   await page.evaluate(() => window.scrollTo(0, 0));
   await tap(nav.locator('[data-jump="weather"]'), info);

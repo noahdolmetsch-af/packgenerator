@@ -138,7 +138,8 @@ for (const width of [320, 390]) {
     await page.keyboard.press('Escape');
     // Trip conditions: "Close" stays inside the sheet (it was cut off at 320 px)
     await page.getByLabel(T('More: other trip, edit trip, templates, print')).click();
-    await page.getByRole('button', { name: T('Edit trip conditions') }).click();
+    await page.locator('.list-menu-content [data-list-more]').click(); // the window «Mehr …» of the menu (Impeccable Packen, Noah 02.01.2027)
+    await page.locator('[data-list-more-sheet]').getByRole('button', { name: T('Edit trip conditions') }).click();
     const cond = page.getByRole('dialog', { name: T('Edit trip conditions') });
     const sheet = await cond.boundingBox();
     const close = await cond.getByRole('button', { name: T('Close') }).boundingBox();
