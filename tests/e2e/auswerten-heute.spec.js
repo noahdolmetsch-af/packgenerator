@@ -43,10 +43,14 @@ test('Heute: the answer, your questions and your normal', async ({ page, context
   await expect(hrv.locator('[data-normal-band]')).toBeVisible();
   await expect(hrv.locator('[data-place="below"]')).toHaveText(T('Lower than usual for you'));
   await expect(page.locator('[data-heute-normal] [data-value]')).toHaveCount(3);
-  // «Deine Fragen» (Noah «1a» 13.12.2026): the six questions of the page Fragen stand right under the answer, before your normal;
-  // no search field, and «Alle Auswertungen» is the last thing of the page
+  // «Deine Fragen» (Noah «1a» 13.12.2026; 01.01.2027 «alles lösen», Frage 2a): the two most important questions stand written out right under the answer,
+  // before your normal, with the way to all six on the page Fragen; no search field, and «Alle Auswertungen» is the last thing of the page
   const qs = page.locator('[data-heute-fragen] [data-frage]');
-  await expect(qs).toHaveCount(6);
+  expect(await qs.count()).toBeGreaterThan(0);
+  expect(await qs.count()).toBeLessThanOrEqual(2);
+  await expect(qs.first().locator('[data-frage-antwort]')).toBeVisible();
+  await expect(page.locator('[data-heute-alle-fragen]')).toHaveAttribute('href', '#/auswerten/fragen');
+  await expect(page.locator('[data-heute-alle-fragen]')).toContainText('Alle 6 Fragen');
   const y = async (sel) => (await page.locator(sel).first().boundingBox()).y;
   expect(await y('[data-heute-answer]')).toBeLessThan(await y('[data-heute-fragen]'));
   expect(await y('[data-heute-fragen]')).toBeLessThan(await y('[data-heute-normal]'));
@@ -64,6 +68,19 @@ test('Heute: note it for today puts the suggestion into Merken and offers Undo',
   await page.locator('[data-heute-note]').click();
   await expect(page.getByText(T('In Merken for today.'))).toBeVisible();
   await expect(page.locator('[data-heute-note]')).toBeDisabled();
+});
+
+test('Heute: I see it differently asks in three taps and For today keeps the note, with Undo (Impeccable 01.01.2027)', async ({ page, context }) => {
+  const errors = await open(page, context, '#/auswerten');
+  await page.locator('[data-heute-differ]').click();
+  const win = page.locator('[data-anders-sheet]');
+  await expect(win).toBeVisible();
+  for (const k of ['better', 'ok', 'worse']) await expect(win.locator(`[data-anders="${k}"]`)).toBeVisible();
+  await win.locator('[data-anders="worse"]').click();
+  await expect(win).toBeHidden();
+  await expect(page.getByText(T('Noted. «For today» learns from it.'))).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('fuerHeutePasst') ?? '[]').map((p) => p.reason))).toEqual(['hard']);
+  expect(errors).toEqual([]);
 });
 
 test('the old overview stays at #/auswerten/uebersicht', async ({ page, context }) => {

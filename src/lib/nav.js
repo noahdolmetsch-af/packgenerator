@@ -168,6 +168,8 @@ export function pageOf(hash = '', careTab = false) {
   if (h.startsWith('#/gear')) return 'gear';
   if (h.startsWith('#/favorites')) return 'favorites';
   if (h.startsWith('#/wardrobe')) return 'wardrobe'; // v0.42.0: the wardrobe (layers and zones)
+  if (/^#\/rennsetups(\/|\?|$)/.test(h)) return 'rennsetups'; // «Rennsetups» (Noah «1a» 01.01.2027): the setups of others, part by part
+  if (/^#\/bestes-material(\/|\?|$)/.test(h)) return 'bestes'; // «Bestes Material» (Noah «2a» 01.01.2027): the best pieces per area, with the link
   if (h.startsWith('#/blocks/check')) return 'blockcheck'; // v0.66.0 (Noah 4a): «Bausteine prüfen»
   if (h.startsWith('#/blocks/aufraeumen')) return 'packcleanup'; // «Packliste aufräumen» (Noah 21.10.2026 «5a»)
   if (h.startsWith('#/blocks')) return 'blocks'; // v0.26.0 (Noah 2b): building blocks, own page
@@ -367,6 +369,13 @@ export const ANALYSIS = { key: 'analysis', href: '#/auswerten', label: 'Analysis
  */
 export const WEATHER = { key: 'weather', href: '#/wetter', label: 'Weather|place', letter: 'e' };
 /**
+ * «Menü-Lücken» (Noah «5b» 01.01.2027, `docs/decisions/menue-luecken.md`): «Kursblick» (g k) and «Hören» (g o) are places of their own in the sidebar of a computer,
+ * like «Wetter»: before, they stood only in the list «Weitere Orte» under Ich (16 and 6 pages, two taps away). The bar of a phone keeps its five places;
+ * there the Menu window lists both (`MENU_MORE`), and the menu button lights on their pages (`menuHere`).
+ */
+export const KURSE = { key: 'kurse', href: '#/kurse', label: 'Kursblick', letter: 'k' };
+export const HOEREN = { key: 'hoeren', href: '#/hoeren', label: 'Listen|place', letter: 'o' };
+/**
  * v0.76.0 «Fünf Orte» 1 (Noah 10.10.2026, all a): five places, the same on every page and in this
  * order (bottom bar on a phone, sidebar on a computer). Labels are English keys for t(); key: the
  * letter after «g» on a keyboard (g h = Today). colour: the place's light tint (app.css --pc-*).
@@ -384,6 +393,8 @@ export const PLACES = [
   { key: 'bikes', href: '#/bikes', label: 'Bikes and gear|place', bar: 'Bikes and gear|place', letter: 'v' },
   ANALYSIS,
   WEATHER,
+  KURSE,
+  HOEREN,
   // «Quick Links» (Noah 28.10.2026 «3a»): your pins; not in the bar or the sidebar any more (V4a), the page stays at #/quick (g q) until V6 «Abkürzungen»
   { key: 'quick', href: '#/quick', label: 'Quick Links|place', bar: 'Quick Links|place', letter: 'q' },
 ];
@@ -405,7 +416,7 @@ export const sidePlaceOf = (place) => (place === 'quick' ? 'today' : place);
 /** The place whose slot in the bottom bar a place uses (Ausrüstung → Velos und Material). */
 export const barPlace = (place) => (place === EQUIPMENT.key ? 'bikes' : place);
 /** The places in the bottom bar of a phone: five (Heute, Woche, Touren, Velos und Material, Auswerten). */
-export const BAR_PLACES = PLACES.filter((p) => p.key !== 'quick' && p.key !== 'weather');
+export const BAR_PLACES = PLACES.filter((p) => p.key !== 'quick' && p.key !== 'weather' && p.key !== 'kurse' && p.key !== 'hoeren');
 
 /** Gesamttest 20.10.2026 B3: Touren › Fahrten, the Strava activities (the page Trips.svelte shows them on their own). */
 export const RIDES_HREF = '#/trips/rides';
@@ -451,7 +462,8 @@ const WEEK_PAGES = {
  * every `match` is unchanged. What you look at (the LOOK_FLOW addresses) stays in Auswerten.
  */
 const FLOW_PAGES = {
-  training: { label: 'Training|tab', href: '#/flow/training', match: (h) => /^#\/flow\/(training|trainingsplan|plans)(\/|\?|$)/.test(h) },
+  // «Alle Aktivitäten» (`#/flow/alle`, Noah 01.01.2027 «diese seite hat keinen ort im menü»): the strip «Woche | Aktivitäten | Analysen» of this page is a view of Training, so the tab and the chip «Training» stay lit there, like on `?view=ana`; «Geschafft» (`#/flow/geschafft`, the page of one done entry, like a ride under Training) is the same case
+  training: { label: 'Training|tab', href: '#/flow/training', match: (h) => /^#\/flow\/(training|trainingsplan|plans|alle|geschafft)(\/|\?|$)/.test(h) },
   // the old start of Aktiv: tick off, this week, the rings; the week page and the Wochenrückblick open from it
   flowhome: { label: 'Tick off today', href: '#/flow', match: (h) => /^#\/flow(\/week|\/review)?\/?$/.test(h.split('?')[0]) },
   // «Ziele im Blick» (Noah 05.12.2026 «1c 2c»): the overview over all goals, a chip of the tab «Training» (a fifth tab would push «Alltag» under «Mehr» on the phone)
@@ -520,6 +532,8 @@ const ANALYSIS_PAGES = {
   // «Auswerten aufräumen» (Noah 07.11.2026 «4a»): the summit book is a tab here; the six link cards of the start are gone
   gipfel: { label: 'Summit book', href: '#/flow/gipfelbuch', match: (h) => /^#\/flow\/gipfelbuch(\/|\?|$)/.test(h) },
   learned: { label: 'Learned|review', href: '#/gelernt', match: (h) => h.startsWith('#/gelernt') },
+  // «Mein Jahr» (Noah «1-5a» 01.01.2027): the bike year looked back on with offers for the goals of the next year; «Year» next to it is the picture story
+  myyear: { label: 'My year|jahr', href: '#/flow/jahr', match: (h) => /^#\/flow\/jahr(\/|\?|$)/.test(h) },
   year: { label: 'Year|tab', href: '#/jahr', match: (h) => /^#\/jahr(\/|\?|$)/.test(h) },
 };
 
@@ -539,6 +553,9 @@ const BIKE_PAGES = {
   blocks: { label: 'Blocks|tab', href: '#/blocks', match: (h) => h.startsWith('#/blocks') && !AUTOMATIK.test(h) },
   // «Packvorlagen auffindbar» Schritt 5 (Noah «Ja, so umsetzen» 19.12.2026): the rules of the blocks (when a block comes by itself) have their own chip
   auto: { label: 'Automatic|tab', href: '#/blocks/automatik', match: (h) => AUTOMATIK.test(h) },
+  // «Rennsetups» und «Bestes Material» (Noah «1a 2a» 01.01.2027): two more chips of the tab «Vorlagen»
+  rennsetups: { label: 'Race setups', href: '#/rennsetups', match: (h) => /^#\/rennsetups(\/|\?|$)/.test(h) },
+  bestes: { label: 'Best gear', href: '#/bestes-material', match: (h) => /^#\/bestes-material(\/|\?|$)/.test(h) },
   // v0.78.0 «Fünf Orte» 2 (Noah O2.5a): «Einkauf» shows today's list (the wishlist)
   wish: { label: 'Shopping|tab', href: '#/gear?view=wish', match: (h) => h.startsWith('#/gear') && /[?&]view=wish\b/.test(h) },
   // «Alles finden 2» (Noah 22.10.2026 «5a»): Vorrat and Ausgeliehen were only in the search
@@ -659,7 +676,7 @@ export const PLACE_TABS = {
     { key: 'care', label: 'Care|tab', subs: ['care', 'shop'] },
     { key: 'gear', label: 'Gear|place', subs: ['all', 'clothes', 'wish', 'supplies', 'lend', 'sets'] },
     // «Material und Packen: wer heisst wie?» (Noah 01.12.2026 «1a 2a»): «Was besitze ich?» is Material, «Was nehme ich mit?» is Mitnehmen (the key stays `sets`); «Packvorlagen auffindbar» (Noah «1a» 18.12.2026): the tab is called «Vorlagen» now, with the chips Vorlagen, Bausteine and Taschen
-    { key: 'sets', label: 'Templates|tab', subs: ['templates', 'blocks', 'auto', 'bags'] },
+    { key: 'sets', label: 'Templates|tab', subs: ['templates', 'rennsetups', 'blocks', 'bestes', 'auto', 'bags'] },
   ].map((x) => tabWithSubs(x, BIKE_PAGES)),
   // «Aktiv neu»: what you look at. The start takes the form card, Strava and «Wi gaht's?» from the old Aktiv.
   analysis: [
@@ -672,12 +689,12 @@ export const PLACE_TABS = {
     // «Gut tut» (Noah «2a» 13.12.2026): what does you good, the links in your data, what the app knows, the ideas, «Wi gaht's?» and the answers evaluated stand together
     { key: 'good', label: 'Good for you|tab', subs: ['wohl', 'idealwoche', 'insights', 'weiss', 'ideen', 'history', 'ticks'] },
     // «Erkenntnisse» (what the app learned from your tours) moved here from the Wochenblick (3a)
-    { key: 'reached', label: 'Reached|tab', subs: ['milestones', 'challenges', 'gipfel', 'neuland', 'year', 'heatmap', 'learned'] },
+    { key: 'reached', label: 'Reached|tab', subs: ['milestones', 'challenges', 'gipfel', 'neuland', 'myyear', 'year', 'heatmap', 'learned'] },
   ].map((x) => tabWithSubs(x, ANALYSIS_PAGES)),
 };
 
 /** «Aktiv neu»: the addresses of #/flow that belong to Auswerten. */
-const LOOK_FLOW = /^#\/flow\/(form|stats|auswertung|milestones|trophies|challenges|ideen|gipfelbuch|review)(\/|\?|$)/; // «review»: Beobachtung and Wochen-Detail sit under Auswerten › Wochenblick (Noah «3a» 09.12.2026)
+const LOOK_FLOW = /^#\/flow\/(form|stats|auswertung|milestones|trophies|challenges|ideen|gipfelbuch|review|jahr)(\/|\?|$)/; // «jahr»: Mein Jahr (Noah «1-5a» 01.01.2027) is a chip of Erreicht; «review»: Beobachtung and Wochen-Detail sit under Auswerten › Wochenblick (Noah «3a» 09.12.2026)
 
 
 /**
@@ -718,6 +735,8 @@ export function placeOf(page, hash = '') {
   if (page === 'flow') return LOOK_FLOW.test(hash || '') ? 'analysis' : 'week'; // V4a: Aktiv is part of Woche (tab Training)
   if (page === 'auswerten') return 'analysis';
   if (page === 'assistent' && FROM_FRAGEN.test(hash || '')) return 'analysis'; // «Eigene Frage stellen» (Noah 23.11.2026 «5a»): the place stays lit
+  if (page === 'kurse') return 'kurse'; // «Menü-Lücken» (Noah «5b» 01.01.2027): a place of its own in the sidebar
+  if (page === 'hoeren') return 'hoeren';
   if (page === 'wetter') return 'weather'; // Wetter-Ausbau W1 (Noah 22.11.2026 «a»): a place of its own
   // N1 + UI-Ziele #6 (Noah 20.10.2026): what you plan is Planen, what you look back on is Auswerten; Ich keeps data, settings, help
   if (['vorgaenge', 'notecontext', 'plantpass', 'week', 'day', 'agenda', 'calendar', 'notes', 'tagebuch', 'inbox', 'mail', 'compass', 'alltag', 'frei', 'impulse', 'weblinks'].includes(page)) return 'week';
@@ -726,7 +745,7 @@ export function placeOf(page, hash = '') {
   if (page === 'tools') return 'trips'; // «Alles finden 2» (Noah 22.10.2026 «4a»): the toolbox is a tab of Touren
   if (['stravarides', 'insights', 'history', 'abfragen', 'analysis', 'quellen', 'sportjahr', 'sportrueckblick', 'fragen', 'fortschritt', 'wohl', 'idealwoche', 'weiss', 'weight', 'heatmap', 'neuland', 'gelernt', 'jahr'].includes(page)) return 'analysis'; // «Aktiv und Auswerten» 3a: the four pages of looking back
   if (['trips', 'dreams', 'wuensche', 'abenteuer', 'vorschlaege', 'gemeinden', 'weg', 'tourpfad', 'between', 'pack', 'templates', 'past', 'ride', 'debrief', 'rides', 'share', 'review', 'ski', 'mountain', 'quiz', 'chronik', 'spur', 'dabei', 'tour', 'travel', 'stopps', 'race', 'raceplan', 'live', 'groupride', 'fuel', 'compare'].includes(page)) return 'trips'; // wetter: Paket Y, the weather to plan rides (no own tab: Touren has its 5)
-  if (page === 'gear' || page === 'supplies' || page === 'lend' || page === 'power' || page === 'gearimport' || page === 'favorites' || page === 'blocks' || page === 'blockcheck' || page === 'packcleanup' || page === 'wardrobe') return 'bikes'; // V5: Material is part of «Velos und Material» (tab Material)
+  if (page === 'gear' || page === 'supplies' || page === 'lend' || page === 'power' || page === 'gearimport' || page === 'favorites' || page === 'blocks' || page === 'blockcheck' || page === 'packcleanup' || page === 'wardrobe' || page === 'rennsetups' || page === 'bestes') return 'bikes'; // V5: Material is part of «Velos und Material» (tab Material)
   if (page === 'bikes' || page === 'care') return 'bikes';
   if (page === 'equipment') return 'bikes'; // 01.12.2026: the main equipment is a chip of the tab Material
   if (page === 'me' || page === 'aiprojects' || page === 'suchesettings' || page === 'tools' || page === 'weblinks' || page === 'hinweise' || page === 'compass' || page === 'next' || page === 'album' || page === 'freunde' || page === 'minitools' || page === 'ruhig' || page === 'selten' || page === 'wohl' || page === 'inbox' || page === 'features' || page === 'assistent' || page === 'offers' || page === 'privacy' || page === 'pros' || page === 'push' || page === 'look' || page === 'data' || page === 'logbuch' || page === 'trash' || page === 'docs' || page === 'docscan' || page === 'connections' || page === 'mail' || page === 'fitbit' || page === 'weight' || page === 'phone' || page === 'news' || page === 'checks' || page === 'abfragen' || page === 'history' || page === 'analysis' || page === 'handbook' || page === 'miniapps' || page === 'kurse' || page === 'inspiration' || page === 'hoeren' || page === 'lists' || page === 'pay' || page === 'invoices' || page === 'invoice' || page === 'bills' || page === 'shop' || page === 'shoporders' || page === 'werte' || page === 'regeln' || page === 'karte' || page === 'reminders' || page === 'calendar' || page === 'list') return 'me'; // Kalender: own place once Noah chose the 5 phone places (decision 11.10 1a)

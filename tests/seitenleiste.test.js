@@ -5,7 +5,7 @@ import { SIDE_PLACES, BAR_PLACES, PLACE_TABS, sidePlaceOf, placeOf, tabOf, EQUIP
 
 describe('the sidebar of the new order', () => {
   it('V5 (Noah 21.11.2026): has six rows: Heute, Woche, Touren, Velos und Material, Auswerten, Wetter (W1a, Noah 22.11.2026; Ich is the card below)', () => {
-    expect(SIDE_PLACES.map((p) => p.key)).toEqual(['today', 'week', 'trips', 'bikes', 'analysis', 'weather']);
+    expect(SIDE_PLACES.map((p) => p.key)).toEqual(['today', 'week', 'trips', 'bikes', 'analysis', 'weather', 'kurse', 'hoeren']); // «Kursblick» and «Hören» (Noah «5b» 01.01.2027)
   });
   it('lights Velos und Material for Ausrüstung and Heute for Quick Links', () => {
     expect(sidePlaceOf(placeOf('equipment'))).toBe('bikes');

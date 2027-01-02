@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { emptyBook, bookOf, addPlace, addVisit, editPlace, removePlace, dismiss, suggestions, sportOfType, topOfRide, topOfAct, placeRows, yearGroups, coreOf, sportCounts, gbStars, nextPassStar, starsOfPlace, placeWord } from '../src/lib/gipfelbuch.js';
+import { emptyBook, bookOf, addPlace, addVisit, editPlace, removePlace, dismiss, suggestions, sportOfType, topOfRide, topOfAct, placeRows, yearGroups, coreOf, sportCounts, gbStars, nextPassStar, starsOfPlace, placeWord, parseLatLon } from '../src/lib/gipfelbuch.js';
 
 const place = (b, name, sport, ele, day, extra = {}) => addPlace(b, { name, sport, ele, ...extra }, { day, ref: extra.ref ?? 'hand', hm: extra.hm ?? null });
 const idOf = (b, name) => b.places.find((p) => p.name === name).id;
@@ -103,6 +103,19 @@ describe('the page of one place', async () => {
     expect(g.fastestUp(b, 'nope', { acts })).toBeNull();
   });
 
+  it('lists every time up oldest first and compares the last one with the fastest and the one before', () => {
+    const b = mk();
+    const id = b.places[0].id;
+    expect(g.timesUp(b, id, { acts }).map((x) => [x.day, x.s])).toEqual([['2026-06-01', 4000], ['2026-07-01', 3800]]);
+    expect(g.timesUp(b, 'nope', { acts })).toEqual([]);
+    expect(g.timeLine(b, id, { acts })).toMatchObject({ diff: 0, gain: 200, best: { s: 3800 }, last: { s: 3800 } });
+    // the last one slower than the best
+    const slow = [{ ...acts[0] }, { ...acts[1], climbs: [{ name: 'Aufstieg Testpass Nord', s: 4300 }] }];
+    expect(g.timeLine(b, id, { acts: slow })).toMatchObject({ diff: 300, gain: -300, best: { s: 4000 } });
+    // one time only: no line
+    expect(g.timeLine(b, id, { acts: [acts[0]] })).toBeNull();
+  });
+
   it('reads the facts of a visit: temperature, secure photos only, source', () => {
     const b = mk();
     const f = g.visitFacts(b.visits[0], b.places[0], { acts });
@@ -160,5 +173,24 @@ describe('A pass stays a pass (Noah «4a» 01.01.2027)', () => {
     expect(w('Piz Beverin', 'ski')).toBe('Summit');
     expect(w('Lukmanierpass', 'bike')).toBe('Pass');
     expect(w('Testhalle', 'other')).toBe('Place|gb');
+  });
+});
+
+describe('A position pasted from a map app (Noah «alles umsetzen» 01.01.2027)', () => {
+  it('reads two numbers with a point or a comma, a degree sign and a semicolon', () => {
+    expect(parseLatLon('46.5312, 8.4123')).toEqual({ lat: 46.5312, lon: 8.4123 });
+    expect(parseLatLon('46,5312; 8,4123')).toEqual({ lat: 46.5312, lon: 8.4123 });
+    expect(parseLatLon('46.5312° N, 8.4123° E')).toEqual({ lat: 46.5312, lon: 8.4123 });
+    expect(parseLatLon('-33.86 151.21')).toEqual({ lat: -33.86, lon: 151.21 });
+  });
+  it('refuses text, one number, three numbers and numbers off the globe', () => {
+    for (const bad of ['', 'nur Text', '46.5', '46.5, 8.4, 1200', '95, 8', '46, 200', null, undefined]) expect(parseLatLon(bad)).toBeNull();
+  });
+  it('editPlace writes the position and nothing else changes', () => {
+    const b = place(emptyBook(), 'Hausbank', 'hike', 610, '2026-05-05');
+    const id = idOf(b, 'Hausbank');
+    const b2 = editPlace(b, id, { lat: 46.5, lon: 8.4 });
+    expect(b2.places[0]).toMatchObject({ name: 'Hausbank', ele: 610, lat: 46.5, lon: 8.4 });
+    expect(b2.visits).toEqual(b.visits);
   });
 });

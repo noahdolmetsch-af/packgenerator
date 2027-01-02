@@ -6,8 +6,10 @@
    * Noah «1a-5a» 07.12.2026: it stands right under the greeting while the app is new (Idee 1), a quiet line «Look first?»
    * fills the examples later (Idee 3), and whoever picked only «Tick off every day» in the welcome window gets that as
    * the main step instead of the bike (Idee 4).
+   * Noah «1-5a» 01.01.2027: the line «Planning a race?» (sample race) became «Connect your data?» (Strava, Fitbit); the sample race
+   * stays under Trips › Races. The three steps of the welcome window already asked for the place and the name.
    */
-  import { Check } from '@lucide/svelte';
+  import { Check, ChevronDown } from '@lucide/svelte';
   import { t } from '../i18n.svelte.js';
 
   import { wantsTours } from '../firststart.js';
@@ -43,9 +45,19 @@
   <ul class="quiet">
     {#if canFill && nothing}<li data-start-fill><span><b>{t('Look first?')}</b></span><button type="button" class="lk" onclick={onfill}>{t('Fill with examples ›')}</button></li>{/if}
     <li data-tourline><span><b>{t('New here?')}</b> {t('Tour, 2 minutes')}</span><button type="button" class="lk" onclick={ontour}>{t('Start ›|tour')}</button></li>
-    <li data-tourline-race><span><b>{t('Planning a race?')}</b></span><a class="lk" href="#/race?sample">{t('See a sample ›')}</a></li>
+    <li data-start-data><span><b>{t('Connect your data?')}</b></span><a class="lk" href="#/me/connections">{t('Strava, Fitbit ›')}</a></li>
     <li data-start-backup><span><b>{t('Backup from before')}</b></span><button type="button" class="lk" onclick={ondata}>{t('Import ›')}</button></li>
   </ul>
+  <!-- Noah «2a» 01.01.2027 (Paket 3): what the first days bring, closed, in the card that is there while the app is new (never above the content) -->
+  <details class="days" data-first-days>
+    <summary><span>{t('What to expect in the first days')}</span><ChevronDown size={16} aria-hidden="true" /></summary>
+    <ul>
+      <li><b>{t('Today')}:</b> {t('Plan your first trip. The app packs with you.')}</li>
+      <li><b>{t('From day 3')}:</b> {t('One calm question about a first backup.')}</li>
+      <li><b>{t('After your first ride')}:</b> {t('A short debrief. From it the app learns what suits you.')}</li>
+      <li><b>{t('After 14 days or 10 trips')}:</b> {t('The app tells you what it noticed about you.')}</li>
+    </ul>
+  </details>
 </section>
 
 <style>
@@ -128,6 +140,33 @@
   .quiet span {
     min-width: 0;
     overflow-wrap: break-word;
+  }
+  .days {
+    margin-top: 2px;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .days summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--ink);
+    list-style: none;
+    min-height: var(--tap);
+    cursor: pointer;
+  }
+  .days[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  .days ul {
+    list-style: none;
+    margin: 0 0 6px;
+    padding: 0;
+    display: grid;
+    gap: 4px;
   }
   .lk {
     flex: none;

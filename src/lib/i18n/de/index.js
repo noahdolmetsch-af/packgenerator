@@ -473,6 +473,7 @@ import klarer from './klarer.js';
 import werkzeugkasten from './werkzeugkasten.js';
 // Strombudget pro Tour und Powerbank-Rechner (Noah 19.10.2026 «2a»)
 import strom from './strom.js';
+import stromBilanz from './strom-bilanz.js';
 // Verpflegung (Noah 19.10.2026 «1a 2a 3a und b 4a 5a»)
 import verpflegung from './verpflegung.js';
 
@@ -800,6 +801,7 @@ import einheitenWoche from './einheiten-woche.js';
 import heuteAufraeumen from './heute-aufraeumen.js';
 import velosAufraeumen from './velos-aufraeumen.js';
 import vorlagenAufraeumen from './vorlagen-aufraeumen.js';
+import vorlagenRuhe from './vorlagen-ruhe.js';
 import ichVierGruppen from './ich-vier-gruppen.js';
 import koerperBanner from './koerper-banner.js';
 import AUTO from './auto.gen.js';
@@ -1098,6 +1100,7 @@ const ORDERED = [
   freiNachtFragen,
   alltag,
   strom,
+  stromBilanz,
   anleitungen,
   reiselinks,
   diktat,
@@ -1266,6 +1269,7 @@ const ORDERED = [
   heuteAufraeumen,
   velosAufraeumen,
   vorlagenAufraeumen,
+  vorlagenRuhe,
   ichVierGruppen,
   koerperBanner,
   applehealth,

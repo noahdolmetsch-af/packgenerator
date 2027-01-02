@@ -14,7 +14,7 @@
   const h = heute();
 </script>
 
-<div class="hktop" data-haken-top><HakenBlock today={h.today} /><HakenHinweis today={h.today} /><ZaehlenZeile today={h.today} /></div>
+<div class="hktop" data-haken-top><HakenBlock today={h.today} /><HakenHinweis today={h.today} calm={h.calmDay} /><ZaehlenZeile today={h.today} /></div>
 
 <style>
   .hktop {

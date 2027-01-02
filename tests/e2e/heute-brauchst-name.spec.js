@@ -3,10 +3,14 @@
 import { test, expect } from './clock.js';
 import { start } from './gesamttest/lib.js';
 import { settle } from './settle.js';
+import { READY, wallRecord } from '../../src/lib/home/tiles.js';
+
+// without «Jetzt dran» on the wall the chip keeps the bike row (with it the chip leaves the bikes to that card, Heute-Test 02.01.2027)
+const WALL = JSON.stringify({ key: 'homeWall', value: wallRecord(READY.filter((x) => x.id !== 'important')) });
 
 const LONG = `(async () => {
   const d = await new Promise((res, rej) => { const r = indexedDB.open('pack-generator'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-  const tx = d.transaction(['bikes'], 'readwrite'); const st = tx.objectStore('bikes');
+  const tx = d.transaction(['bikes', 'settings'], 'readwrite'); tx.objectStore('settings').put(JSON.parse('__WALL__')); const st = tx.objectStore('bikes');
   const all = await new Promise((res) => { const q = st.getAll(); q.onsuccess = () => res(q.result); });
   all.forEach((b, i) => st.put({ ...b, name: 'test_data_gtp_ Sehr langer Velo Name Nummer ' + (i + 1) }));
   await new Promise((res) => (tx.oncomplete = res));
@@ -21,7 +25,7 @@ for (const [label, w, h] of [['handy', 390, 844], ['laptop', 1440, 800]]) {
     await page.goto('./#/');
     await page.locator('main').waitFor();
     await settle(page);
-    expect(await page.evaluate(LONG)).toBeGreaterThan(0);
+    expect(await page.evaluate(LONG.replace('__WALL__', () => WALL.replace(/\\/g, '\\\\').replace(/'/g, "\\'")))).toBeGreaterThan(0);
     await page.reload();
     await page.locator('main').waitFor();
     await settle(page);

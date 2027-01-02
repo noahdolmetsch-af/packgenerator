@@ -191,7 +191,7 @@ export function hintsFor(page, data = {}, today) {
       h.med = { text: !last ? t('Start or tick off') : last === today ? t('Done today') : t('Last: {date}', { date: `${last.slice(8, 10)}.${last.slice(5, 7)}.` }), href: `#/flow/act/${encodeURIComponent(med.id)}` };
     }
     const n = data.flowActs.filter((a) => !a.archived).length;
-    h.goals = { text: tn(n, '{n} activity', '{n} activities') };
+    h.goals = { text: t('{n} to tick off', { n }) }; // not «20 activities»: those are the things to tick off, not the recorded ones (Impeccable Auswerten 01.01.2027, F10)
   }
   if (data.flowChecks) {
     const c = data.flowChecks.find((x) => x.day === today);

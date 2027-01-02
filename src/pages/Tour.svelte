@@ -18,6 +18,7 @@
    *   - «Daraus machen»: ride it again, save as a template, the same route, share.
    * Observation only for health values.
    */
+  import { tick } from 'svelte';
   import { liveQuery } from 'dexie';
   import { db } from '../lib/db.js';
   import { stopsHref } from '../lib/stops/nearby.js';
@@ -42,11 +43,13 @@
   import KpiSheet from '../lib/touren/tour/KpiSheet.svelte';
   import TourAnalysis from '../lib/touren/tour/TourAnalysis.svelte';
   import TourCourse from '../lib/touren/tour/TourCourse.svelte';
+  import RouteGaps from '../lib/touren/tour/RouteGaps.svelte'; // «Offene Orte auf der Route» (Noah «alles umsetzen» 01.01.2027): one line under the map of a planned tour
   import StravaAnalysis from '../lib/touren/strava/StravaAnalysis.svelte';
   import { weight } from '../lib/weight.svelte.js';
   import { kgOn } from '../lib/weight.js';
   import { courseOf } from '../lib/touren/tourcourse.js';
   import TourGear from '../lib/touren/tour/TourGear.svelte';
+  import TourKleider from '../lib/touren/tour/TourKleider.svelte';
   import TourBike from '../lib/touren/tour/TourBike.svelte'; // Noah 01.12.2026 «3a»: the bike with its bags on the tour page
   import TourLandscape from '../lib/touren/tour/TourLandscape.svelte';
   import RouteChart from '../lib/touren/tour/RouteChart.svelte';
@@ -132,6 +135,15 @@
     if (opts.mode === 'tabs') part = k;
     else document.getElementById(`tour-${k}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+
+  // «Was hattest du an?» (Noah «1-5a» 01.01.2027): #/tour/<key>?kleider=1 (the line on the page of a ride in Training) opens the part Gear and scrolls to the card
+  let kleiderOpened = $state(false);
+  $effect(() => {
+    if (kleiderOpened || !d || d.missing || !/[?&]kleider=1/.test(location.hash)) return;
+    kleiderOpened = true;
+    part = 'pack';
+    tick().then(() => document.getElementById('tour-kleider')?.scrollIntoView({ block: 'start' }));
+  });
 
   /* ---- values ---- */
   const secs = rideTimeS;
@@ -501,6 +513,7 @@
         {/if}
         <!-- Noah 20.10.2026 «1:1 die details aus komoot»: the fine profile by gradient and the speed profile, when Strava sent the course -->
         {#if hasCourse}<TourCourse acts={d.acts} trip={d.trip} moving={row.dauer} elapsed={row.verstr} onkm={(f) => (frac = f)} />{:else if prof.length > 1}<TourProfile points={prof} onpoint={(f) => (frac = f)} />{/if}
+        {#if d.kind === 't' && !over}<RouteGaps line={d.trip?.route?.line ?? []} />{/if}
         <!-- Impeccable Touren (Noah 24.11.2026 «1-5a», Punkt 3): the questions and the guess stand under the numbers and the map, not before them -->
         <!-- 0.174 (#18 Lernschleife): one question after the tour, at most one card a day -->
         {#if d.kind === 't' && steps}<TourAsk {d} {key} {over} />{/if}
@@ -566,6 +579,7 @@
       <section id="tour-pack" class="part-s" aria-labelledby="th-pack" data-tour-part="pack">
         <div class="sh"><h2 id="th-pack">{t('Gear|tour')}</h2></div>
         <TourBike {d} />
+        <TourKleider {d} {name} />
         <TourGear {d} {name} wxLine={wxText ? `${t('Weather')}: ${wxText}` : ''} />
       </section>
     {/if}

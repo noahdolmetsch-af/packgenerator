@@ -5,6 +5,7 @@
    * Strava page) and «Later». «Later» hides it for good (settings STRAVA_CARD_KEY, in backups); the
    * tile «Strava» (Customise › add) and Bike › Care › Strava still lead to the connection.
    * «Heute neu» A 5b (Noah 20.10.2026): the card moved from Today to the top of Ich.
+   * Impeccable Ich 01.01.2027 (Noah «3a»): Ich no longer draws it (the row «Connections» says it); the component stays for other places that offer the connection (welcome window).
    */
   import { liveQuery } from 'dexie';
   import { Bike, Link2, Lock } from '@lucide/svelte';

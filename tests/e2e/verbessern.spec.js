@@ -44,7 +44,8 @@ test('Verbessern: button, tap a block, write, save, the entry is in the log with
   await shot(page, info, 'verbessern-modus');
 
   // a tap on a block with a title
-  const head = page.getByRole('heading', { name: 'Hilfe', exact: true }).first();
+  // «Ich» has the block «Die App» (it was «Hilfe» until PR 2850, Ich ruhiger)
+  const head = page.getByRole('heading', { name: 'Die App', exact: true }).first();
   const name = (await head.innerText()).trim();
   await head.evaluate((e) => e.scrollIntoView({ block: 'center' })); // not under the banner
   if (info.project.name !== 'phone') {

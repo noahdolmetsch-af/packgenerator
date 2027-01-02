@@ -7,6 +7,7 @@
  *   zrYears(book, thisYear) → ['2021', …, '2026']   every year from the first visit on (also the empty ones), [] with fewer than two
  *   bookUntil(book, year)   → the book as it stood at the end of that year (later visits and their new places left out)
  *   zrLine(book, year)      → { total, added: [names], more }   places until the end of the year, the ones new that year
+ *   newIn(book, year)       → Set of place ids   the places whose first visit fell in that year (the «only the new ones» map)
  */
 
 /** Names of the places new in a year that the line shows; the rest is «and n more». */
@@ -33,13 +34,25 @@ export function bookUntil(book, year) {
   return { ...book, places: (book?.places ?? []).filter((p) => keep.has(p.id)), visits };
 }
 
-/** The line under the map: how many places until the end of the year, and which came that year (by first visit). */
-export function zrLine(book, year) {
+/** The day of the first visit of every place (id → day). */
+function firstDays(book) {
   const first = new Map();
   for (const v of book?.visits ?? []) {
     const d = v.day ?? '';
     if (!first.has(v.placeId) || d < first.get(v.placeId)) first.set(v.placeId, d);
   }
+  return first;
+}
+
+/** The ids of the places that were new in a year (first visit in that year): the «only the new ones» map and the line under it read the same set. */
+export function newIn(book, year) {
+  const y = String(year);
+  return new Set([...firstDays(book)].filter(([, d]) => yearOf(d) === y).map(([id]) => id));
+}
+
+/** The line under the map: how many places until the end of the year, and which came that year (by first visit). */
+export function zrLine(book, year) {
+  const first = firstDays(book);
   const names = new Map((book?.places ?? []).map((p) => [p.id, p.name]));
   const y = String(year);
   const until = [...first].filter(([id, d]) => names.has(id) && (yearOf(d) ?? '9999') <= y);

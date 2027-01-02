@@ -21,20 +21,21 @@ test('Ich: five groups, a sentence on the state, Tennis under Weitere Orte', asy
   await expect(main.getByRole('heading', { level: 2, name: T('Data'), exact: true })).toBeVisible();
   await expect(main.getByRole('heading', { level: 2, name: T('Reminders'), exact: true })).toBeVisible();
   await expect(main.getByRole('heading', { level: 2, name: T('Settings'), exact: true })).toBeVisible();
-  await expect(main.getByRole('heading', { level: 2, name: T('Help|me'), exact: true })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 2, name: T('The app'), exact: true })).toBeVisible();
   // «Weitere Orte» (Noah «2b» 13.12.2026): the places without a tab stand open, no longer in the fold «Mehr»
   await expect(main.getByRole('heading', { level: 2, name: T('Other places|list'), exact: true })).toBeVisible();
   // Tennis is no group of its own
   await expect(main.getByRole('heading', { level: 2, name: T('Tennis'), exact: true })).toHaveCount(0);
   await expect(main.locator('[data-me-places] a[data-me-row="tennis"]')).toBeVisible();
-  // a sentence on how it stands, under each of the three open groups
-  for (const key of ['data', 'settings', 'help']) await expect(main.locator(`[data-stand="${key}"]`)).not.toBeEmpty();
+  // a sentence on how it stands, under the open groups with a state (Impeccable Ich 01.01.2027, F4: «The app» has none, the version has its own row)
+  for (const key of ['data', 'settings']) await expect(main.locator(`[data-stand="${key}"]`)).not.toBeEmpty();
   await expect(main.locator('[data-stand="settings"]')).toContainText('Deutsch');
   // «Wartet auf dich» (or the calm line) comes before the first group
   const before = await main.evaluate((el) => {
     const w = el.querySelector('[data-section="waiting"]');
     const d = el.querySelector('#me-data-h');
-    return !!w && !!d && !!(w.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING);
+    // Impeccable Ich 01.01.2027 (F3, changed on purpose): a new app with no data has nothing that waits and no «All done.» either
+    return !!d && (!w || !!(w.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING));
   });
   expect(before).toBe(true);
   await main.locator('a[data-me-row="tennis"]').click();

@@ -342,7 +342,7 @@ const LISTED_HOME = {
   'f.bikebox': '#/bikes?tab=care&view=wear',
   'f.workshoprounds': '#/bikes?tab=care&view=wear', // Velo-Idee 76: «Werkstatt-Runden» is a chip on «Verschleiss»
   'f.wearcosts': '#/bikes?tab=care&view=wear',
-  'f.sparestock': '#/bikes?tab=care&view=wear',
+  'f.sparestock': '#/bikes?tab=care&view=stock',
   'f.brandkm': '#/bikes?tab=care&view=wear',
   'f.springservice': '#/bikes?tab=care&view=wear',
   'f.chainrotation': '#/bikes?tab=care&view=wear',
@@ -436,6 +436,9 @@ const LISTED_HOME = {
   'f.noteocr': '#/notes',
   'f.noteremind': '#/notes?open=:note',
   'f.notetrash': '#/notes',
+  'f.notecleanup': '#/notes',
+  'f.notefind': '#/notes',
+  'f.notenext': '#/notes',
   'note': '#/notes', // after the «?open=:note» entries: the robot visits pages in this order, and from #/notes the open note did not show
   'f.noteformats': '#/notes',
   'f.next': '#/me/next',

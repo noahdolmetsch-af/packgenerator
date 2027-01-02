@@ -24,7 +24,7 @@ test('Erkenntniskarten: the resting pulse question names how sure and its days',
   if (await sum.count()) await sum.first().click();
   const b = q.locator('[data-beleg]');
   await expect(b).toHaveAttribute('data-beleg', 'sure');
-  await expect(b).toContainText('Sicher');
+  await expect(b).toContainText('Viele Daten');
   await expect(b).toContainText('aus 200 Tagen in 12 Monaten');
   expect(errors).toEqual([]);
 });

@@ -123,9 +123,9 @@
       {#each zeilen as z (z.symbol)}
         <li data-firma={z.symbol}>
           <div class="kopf">
-            <span><b>{z.name}</b> <small class="muted">{z.symbol} · {t(z.land)}{z.a?.currency ? ` · ${z.a.currency}` : ''}</small></span>
+            <span class="name"><b>{z.name}</b> <small class="muted">{z.symbol} · {t(z.land)}{z.a?.currency ? ` · ${z.a.currency}` : ''}</small></span>
             {#if z.a}
-              <span class="zahlen num"><Spur points={spur(z.a.points)} /><span>{pr(z.m1)}<small class="muted"> {t('1 mo|kurs')}</small></span><span>{pr(z.y1)}<small class="muted"> {t('12 mo|kurs')}</small></span></span>
+              <span class="zahlen num"><Spur points={spur(z.a.points)} /><span class="z"><b>{pr(z.m1)}</b><small class="muted">{t('1 mo|kurs')}</small></span><span class="z"><b>{pr(z.y1)}</b><small class="muted">{t('12 mo|kurs')}</small></span></span>
             {:else if z.a === null}
               <span class="muted small">{t('No prices for this firm right now.')}</span>
             {/if}
@@ -134,9 +134,9 @@
             {#if istGemerkt(st, z.symbol)}
               <span class="gemerkt" data-gemerkt><Check size={16} aria-hidden="true" /> {t('Followed')}</span>
             {:else}
-              <button type="button" class="btn" onclick={() => merken(z)} data-merken aria-label={t('Follow {name}', { name: z.name })}><Star size={16} aria-hidden="true" /> {t('Follow')}</button>
+              <button type="button" class="btn sm" onclick={() => merken(z)} data-merken aria-label={t('Follow {name}', { name: z.name })}><Star size={14} aria-hidden="true" /> {t('Follow')}</button>
             {/if}
-            <button type="button" class="btn" onclick={() => oeffne(z)} data-beispiel aria-label={t('Put {name} into the example portfolio', { name: z.name })}><Plus size={16} aria-hidden="true" /> {t('Into the example portfolio')}</button>
+            <button type="button" class="btn sm" onclick={() => oeffne(z)} data-beispiel aria-label={t('Put {name} into the example portfolio', { name: z.name })}><Plus size={14} aria-hidden="true" /> {t('Into the example portfolio')}</button>
           </div>
         </li>
       {/each}
@@ -224,7 +224,14 @@
   .zahlen {
     display: flex;
     align-items: center;
-    gap: var(--sp-3);
+    gap: var(--sp-4);
+  }
+  /* a number and its period stand one above the other, so «+2.8 %» never sticks to «12 Mt» of the next (Impeccable-Test Kursblick 01.01.2027, F8) */
+  .z {
+    display: grid;
+    justify-items: end;
+    line-height: 1.2;
+    white-space: nowrap;
   }
   .knoepfe {
     display: flex;

@@ -13,7 +13,7 @@
 
 {#if b}
   <p class="eb" data-beleg={b.level ?? level}>
-    {#if b.level ?? level}<Sicherheit level={b.level ?? level} />{/if}
+    {#if b.level ?? level}<Sicherheit level={b.level ?? level} data />{/if}
     <span class="num">{t(b.key, vars)}</span>
   </p>
 {/if}

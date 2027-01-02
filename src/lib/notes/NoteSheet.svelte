@@ -15,6 +15,8 @@
   import ChipChoice from '../ui/ChipChoice.svelte';
   import { checkAll } from '../ui/formchecks.js';
   import { db } from '../db.js';
+  import { liveQuery } from 'dexie';
+  import { bondOf } from './nexttime.js'; // «Fürs nächste Mal» (Noah «alle drei» 01.01.2027)
   import { TOPICS, MAX_PINNED, addLink, noteTitle, noteTopic, topicText, topicLabel, linkNote, unlinkNote, maybeRelated, pickNotes } from '../notebook.js';
   import { fileNote } from '../inbox.js';
   import { newTrip } from '../trips.js';
@@ -44,7 +46,7 @@
   import NoteAfter from './NoteAfter.svelte';
   import MemoryCard from './MemoryCard.svelte';
   import { relLinks, setRel, RELS, REL, AFTER } from './context.js';
-  import { Sparkles } from '@lucide/svelte';
+  import { Sparkles, CalendarClock } from '@lucide/svelte';
   import { trashNote, restoreNote, keepVersion, TRASH_DAYS } from './trash.js';
   import { noteRemind } from '../push/schedule.js';
   import { editMode, setEditMode } from './richtext.js';
@@ -58,6 +60,16 @@
   let dialog;
   // svelte-ignore state_referenced_locally
   let draft = $state(structuredClone($state.snapshot(note)));
+  // «Fürs nächste Mal»: the note is marked and says what it is for (a bike, or a tour: a similar one brings it back)
+  const tripsQ = liveQuery(() => db.trips.toArray());
+  const tripChoices = $derived([...($tripsQ ?? [])].filter((x) => x.title && !x.testTrip).sort((a, b) => String(b.startDate ?? '').localeCompare(String(a.startDate ?? ''))).slice(0, 12));
+  const forValue = $derived(draft.bikeId ? `bike:${draft.bikeId}` : draft.tripId ? `trip:${draft.tripId}` : '');
+  function setFor(v) {
+    const [kind, id] = v.split(':');
+    draft.bikeId = kind === 'bike' ? id : null;
+    draft.tripId = kind === 'trip' ? id : null;
+  }
+  const nextHint = $derived(bondOf(draft) === 'bike' ? t('It comes back in the care of this bike and when you pack a tour on it.') : bondOf(draft) === 'trip' ? t('It comes back when you pack a tour like this one.') : t('Say what it is for, then it comes back there.'));
   let point = $state('');
   let make = $state(null); // 'trip' | 'wish' | 'problem'
   // svelte-ignore state_referenced_locally
@@ -389,6 +401,22 @@
     <div class="vd-chips topics" role="group" aria-label={t('Topic')}>
       {#each TOPICS as x (x.key)}<button type="button" class="vd-chip" aria-pressed={noteTopic(draft) === x.key} onclick={() => (draft.topic = x.key)}>{x.raw ? x.name : t(x.name)}</button>{/each}
     </div>
+
+    <p class="lbl">{t('For next time')}</p>
+    <div class="vd-chips" role="group" aria-label={t('For next time')}>
+      <button type="button" class="vd-chip" aria-pressed={!!draft.next} onclick={() => ((draft.next = !draft.next), (draft.nextDone = false))} data-note-next><CalendarClock size={16} aria-hidden="true" />{t('Keep for next time')}</button>
+    </div>
+    {#if draft.next}
+      <label class="nfor" data-note-next-for>
+        <span>{t('It is for')}</span>
+        <select class="sel mini" value={forValue} onchange={(e) => setFor(e.currentTarget.value)}>
+          <option value="">{t('Choose a bike or a tour')}</option>
+          {#if bikes.length}<optgroup label={t('Bikes')}>{#each bikes as b (b.id)}<option value={`bike:${b.id}`}>{b.name}</option>{/each}</optgroup>{/if}
+          {#if tripChoices.length}<optgroup label={t('Tours')}>{#each tripChoices as x (x.id)}<option value={`trip:${x.id}`}>{x.title}</option>{/each}</optgroup>{/if}
+        </select>
+      </label>
+      <p class="nhint">{nextHint}</p>
+    {/if}
 
     <p class="lbl">{t('Linked notes')}</p>
     <div class="nlinks" data-note-links>
@@ -764,6 +792,22 @@
     display: flex;
     gap: 6px;
     margin: 8px 0 0;
+  }
+  .nfor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 6px;
+  }
+  .nfor select {
+    flex: 1 1 12em;
+    min-height: var(--tap);
+  }
+  .nhint {
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
   }
   .topics {
     margin: 0 0 12px;

@@ -17,7 +17,10 @@
   import { slotFor, addEntries, touched } from '../lib/trips.js';
   import { localDay } from '../lib/localday.js';
   import { kurzdatum } from '../lib/kurzdatum.js';
-  import { powerRole, powerInputs, powerBudget, tripDevices, missingOnTrip, usableWh, batteryOf, portsOf, BANK_USABLE } from '../lib/power.js';
+  import { powerRole, powerBudget, tripDevices, missingOnTrip, usableWh, batteryOf, portsOf, BANK_USABLE } from '../lib/power.js';
+  import { stromInputs, DRAIN_KEY } from '../lib/pack/bilanz.js';
+  import { lightTip } from '../lib/toursky.js';
+  import { homeOf } from '../lib/dayride.js';
   import PathHead from '../lib/ui/PathHead.svelte';
   import Empty from '../lib/ui/Empty.svelte';
   import ItemDialog from '../lib/gear/ItemDialog.svelte';
@@ -26,6 +29,8 @@
   import { BatteryCharging, Plug, Zap, Check, TriangleAlert } from '@lucide/svelte';
 
   const itemsQ = liveQuery(() => db.items.toArray());
+  const drainQ = liveQuery(() => db.settings.get(DRAIN_KEY));
+  const homeQ = liveQuery(() => db.settings.get('homePlace'));
   const tripsQ = liveQuery(() => db.trips.toArray());
   const items = $derived($itemsQ ?? []);
   const trips = $derived($tripsQ ?? []);
@@ -44,7 +49,9 @@
 
   // the inputs: from the trip (saved or suggested), or typed for a trip without one
   let free = $state({ days: 3, socketNights: 0, rideH: 6, nightH: 1 });
-  const inputs = $derived(trip ? powerInputs(trip, tripFacts(trip)) : { ...free, cold: false });
+  // the same dark hours and phone use as Packen (pack/bilanz.js), so both places say the same
+  const skyLight = $derived(trip ? lightTip(trip, items, trip.route?.start ?? trip.place ?? homeOf($homeQ?.value) ?? null) : null);
+  const inputs = $derived(trip ? stromInputs(trip, tripFacts(trip), skyLight, $drainQ?.value ?? null) : { ...free, cold: false });
   const budget = $derived(powerBudget(devices, items, inputs));
   const missing = $derived(trip ? missingOnTrip(trip, budget) : []);
   const banks = $derived(items.filter((i) => i.ownership !== 'gone' && i.ownership !== 'wishlist' && powerRole(i) === 'bank'));

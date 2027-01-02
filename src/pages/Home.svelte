@@ -90,10 +90,11 @@
   import { stepOf, lastEvening, notBegun } from '../lib/phase.js';
   import { quickDebrief, templateOffer, templateName, nextTrip, learningsFor } from '../lib/debrief.js';
   import StartHier from '../lib/home/StartHier.svelte';
+  import { newcomerQuiet } from '../lib/firststart/karten.js';
   import { FIRST_KEY, fillExamples, interestsOf, wantsTours } from '../lib/firststart.js'; // «Starte hier»: what was picked in the welcome window, and «Fill with examples»
   import { sayExamples } from '../lib/firststart/meldung.js';
   import { health } from '../lib/health/client.svelte.js'; // connected Fitbit: the body tile also stands on an empty device (its line says why there is no value)
-  import { openNew, openNote, openTrip, openPrep, addItem, wantBike, take, dayRide, openData } from '../lib/nav.js';
+  import { openNew, newTrip, openNote, openTrip, openPrep, addItem, wantBike, take, dayRide, openData } from '../lib/nav.js';
   import { todayFocus, openDebrief, endedOn } from '../lib/today.js';
   import { t, tn, num, locale, lang, setLang, nameOf } from '../lib/i18n.svelte.js';
   import { hasBike, domainOf, domainName } from '../lib/domains.js';
@@ -242,6 +243,7 @@
   // v0.110.0 Design-Refresh P10 (I11b, I11e): after a real update the device keeps it (wasneuStore:
   // version, the one before, the day); the message comes at each start until «Do not show again»
   // (until the next update) and the tile «New» goes on top of the wall for 14 days.
+  let calmDay = $state(false);
   let newsN = $state(0);
   let newsChecked = false;
   let newsUpdate = $state(readUpdate());
@@ -516,6 +518,12 @@
   // A wall you arranged yourself (stored in WALL_KEY) counts as «show everything»: your own tiles never hide.
   let wallAnyway = $state(false);
   /** «Erst ansehen? Mit Beispielen füllen» (Noah «3a» 07.12.2026): the examples from «Starte hier» */
+  // «Welche Sportart zuerst?» (Noah «1a» 01.01.2027): the first new trip of «Starte hier» opens in the sport named in the welcome window
+  function firstTrip() {
+    const sport = S[FIRST_KEY]?.sports?.[0];
+    if (sport) newTrip('standard', sport);
+    else openNew('list');
+  }
   async function fillFirst() {
     const value = await fillExamples(db, today, interestsOf(S[FIRST_KEY]?.interests));
     sayExamples(value);
@@ -568,6 +576,8 @@
   const backup = $derived.by(() => {
     if (!$metaQ || !items.length || $demoQ) return { due: false, days: null };
     const b = backupDue($metaQ.last);
+    // «Ruhige Karten» (Noah «1-5a» 01.01.2027): a new person without any backup is asked by the calm card first, the red line comes after 14 days
+    if (newcomerQuiet(S[FIRST_KEY]?.at, $metaQ.last, localDay())) return { ...b, due: false };
     return backupAfterTrip($metaQ.last, debriefs) ? { ...b, due: true, afterTrip: true } : b;
   });
   // Backup-Ordner (Noah 31.10.2026 «1a»): the browser asks again for the right to write after a restart;
@@ -1286,6 +1296,9 @@
     get medInFuer() { return medInFuer; },
     get draussenInZeile() { return draussenInZeile; },
     get careInJetzt() { return careInJetzt; },
+    get calmDay() { return calmDay; }, // the card «Für heute» says today asks for calm (rest or easy): the lines that push to training keep quiet (Noah «2a» 02.01.2027)
+    setCalmDay(v) { calmDay = !!v; },
+    get hasPlace() { return !!place; }, // a home place is set (the day card says «loads when online» instead of «set your home place»)
     get appWait() { return appWait; },
     get tripsDone() { return tripsDone; },
     get used() { return used; },
@@ -1311,7 +1324,7 @@
 {#snippet tileS(x)}<Kacheln {x} />{/snippet}
 <!-- «Starte hier» (Noah 23.11.2026 «1-5a», V2): a new user: one main button, the three steps as a line, the tour, the sample race and a backup as quiet lines.
      Noah «1a» 07.12.2026: it stands in the greeting band, directly under the chips, while the app is new (the idea and the goal cards wait: ZieleKarte, IdeenZeileBlock) -->
-{#snippet startHier()}<StartHier {steps} focus={S[FIRST_KEY]?.interests ?? null} canFill={S[FIRST_KEY]?.choice !== 'examples'} onbike={wantBike} onitem={() => addItem()} ontrip={() => openNew('list')} ondata={openData} ontour={startStaerken} onfill={fillFirst} />{/snippet}
+{#snippet startHier()}<StartHier {steps} focus={S[FIRST_KEY]?.interests ?? null} canFill={S[FIRST_KEY]?.choice !== 'examples'} onbike={wantBike} onitem={() => addItem()} ontrip={firstTrip} ondata={openData} ontour={startStaerken} onfill={fillFirst} />{/snippet}
 
 <div class="home">
   <PullRefresh />

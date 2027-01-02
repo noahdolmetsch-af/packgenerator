@@ -3,7 +3,7 @@
    * «Uhr-Aufzeichnung zu lang» (Noah 30.11.2026 «1a», Thread «Abhaken auf einen Blick verbessern»): a recording of the watch longer than
    * 8 hours (a Laufband from 08:32 to 06:29 the next morning) is no workout and counts nowhere (dieselbe.js tooLong). This quiet card
    * names it and asks how long it really was; the minutes are kept in training.healthfeel (healthfeel.js withFix) and the recording then counts
-   * with them, everywhere. «Zurück» takes the minutes back. Without such a recording the card is not there. Only a few are shown at once.
+   * with them, everywhere. «Rückgängig» takes the minutes back. Without such a recording the card is not there. Only a few are shown at once.
    */
   import { longRecordings, withFix, HEALTH_FEEL_KEY } from './healthfeel.js';
   import { db } from '../db.js';
@@ -11,10 +11,10 @@
   import { offerDone } from '../ui/rename.svelte.js';
   import { t, tn, locale } from '../i18n.svelte.js';
 
-  /** rows: healthDays with workouts; value: the setting training.healthfeel. */
-  let { rows = [], value = null } = $props();
+  /** rows: healthDays with workouts; value: the setting training.healthfeel; from, to: only recordings of these days (the week shown), without them all (Impeccable Auswerten 01.01.2027, F13) */
+  let { rows = [], value = null, from = null, to = null } = $props();
   const SHOWN = 3;
-  const list = $derived(longRecordings(rows, value));
+  const list = $derived(longRecordings(rows, value).filter((r) => (!from || r.date >= from) && (!to || r.date <= to)));
   const shown = $derived(list.slice(0, SHOWN));
   let typed = $state({});
   const dayTxt = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale(), { timeZone: 'UTC', day: 'numeric', month: 'short' });
@@ -42,7 +42,7 @@
           <span class="nm"><b>{r.name || t('Workout')}</b> · {dayTxt(r.date)} · {t('the watch says {t}', { t: hoursMin(r.min) })}</span>
           {#if r.fix}
             <span class="ok">{t('Counts with {t}', { t: hoursMin(r.fix) })}</span>
-            <button type="button" class="btn sm" onclick={() => back(r)} data-ul-back>{t('Back')}</button>
+            <button type="button" class="btn sm" onclick={() => back(r)} data-ul-back>{t('Undo')}</button>
           {:else}
             <label class="in"><span class="sr">{t('How long was it really, in minutes?')}</span>
               <input class="inp ulinp" type="number" inputmode="numeric" min="1" max="1440" placeholder={t('Minutes')} bind:value={typed[r.key]} data-ul-min />

@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { HOME, GAPS } from '../src/lib/know/heimat.js';
 import { FEATURE } from '../src/lib/features.js';
-import { homeMatches, featuresOn, cleanName, textFits, placePin, titleRowPin } from '../src/lib/quick/pinmarks.js';
+import { homeMatches, featuresOn, cleanName, textFits, placePin, titleRowPin, rowPin } from '../src/lib/quick/pinmarks.js';
 
 describe('pins on the cards', () => {
   it('matches a home page with its placeholders and queries', () => {
@@ -85,5 +85,23 @@ describe('titleRowPin', () => {
     const lines = [{ left: 16, right: 380, top: 40, bottom: 200 }];
     const at = titleRowPin({ top: 100, right: 380, height: 40 }, 390, 44, lines, () => false);
     expect(at.y).toBe(64); // as before: above the title
+  });
+});
+
+// Stern in der Titelzeile am Handy (Noah «1a» 01.01.2027): the star of a page stands on the title row, never in the line under the title
+describe('rowPin', () => {
+  it('sits at the right end of the title row when the title is as wide as the page', () => {
+    const at = rowPin({ top: 164, right: 374, height: 35 }, 390, 44, [{ left: 16, right: 110, top: 164, bottom: 199 }]);
+    expect(at.x).toBe(336);
+    expect(at.y).toBe(159.5); // centred on the row, not lower
+  });
+  it('sits right behind the words of a short title', () => {
+    const at = rowPin({ top: 100, right: 253, height: 39 }, 390, 44, [{ left: 16, right: 253, top: 100, bottom: 139 }]);
+    expect(at.x).toBeCloseTo(254 - 7, 0);
+    expect(at.y).toBe(97.5);
+  });
+  it('gives nothing when a tap or a letter lies under the dot, so the old order of places stays', () => {
+    expect(rowPin({ top: 164, right: 374, height: 35 }, 390, 44, [], () => false)).toBeNull();
+    expect(rowPin({ top: 100, right: 380, height: 40 }, 390, 44, [{ left: 16, right: 380, top: 100, bottom: 140 }])).toBeNull();
   });
 });

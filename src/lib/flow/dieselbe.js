@@ -34,6 +34,12 @@ const toMin = (hhmm) => {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
 
+/** The clock minute a workout of the watch really begins: its start plus the minutes the person cut off at the front (healthfeel.js `cut`, `off`). */
+const beginMin = (ex) => {
+  const s = toMin(ex?.start);
+  return s == null ? null : s + (Number(ex?.off) > 0 ? Number(ex.off) : 0);
+};
+
 /** The sport family of a Fitbit workout (healthDays.exercises: type like OUTDOOR_BIKE, WALKING): bike, run, walk or other. */
 export function fitFamily(ex) {
   const s = `${ex?.type ?? ''} ${ex?.name ?? ''}`.toUpperCase();
@@ -68,7 +74,7 @@ export function sameSession(date, ex, a) {
   const s = stravaFamily(a);
   const fits = f === s || f === 'other' || s === 'other';
   if (!fits) return false;
-  const fs = toMin(ex?.start);
+  const fs = beginMin(ex);
   const as = toMin(a.time);
   const dur = stravaMin(a);
   if (fs != null && as != null) {
@@ -120,7 +126,7 @@ export function ownPieces(pieces = [], a) {
  * (the chest strap measures better, Noah 27.11.2026), then the one that starts closest.
  */
 export function coveredBy(date, ex, activities = []) {
-  const fs = toMin(ex?.start);
+  const fs = beginMin(ex);
   const list = activities.filter((a) => sameSession(date, ex, a));
   if (!list.length) return null;
   const garmin = (a) => (/garmin/i.test(String(a?.device ?? '')) ? 0 : 1);

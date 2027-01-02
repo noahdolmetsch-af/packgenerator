@@ -14,10 +14,13 @@
   import { askDelete, deleteWithUndo } from '../ui/ask.js';
   import { CHALLENGES_KEY, challengesOf, newActChallenge, challengesFor, actCount } from '../challenge.js';
   import { parseSatz, findAct } from './satz.js';
+  import KlappZeile from '../ui/KlappZeile.svelte';
   import { t, locale } from '../i18n.svelte.js';
+  // `part` (Noah «3a» 01.01.2027): 'running' = only the counter challenges that run now (they stand in «Running now»); 'new' = only the card for starting
+  // (without those rows); 'all' = both. `fold`: the sentence and `after` stand behind one closed line «More ways»; `ask` (the question every 10 days) comes first in it and `foldOpen` opens the line while it is due, so the question is seen. `onrunning(n)` tells the page how many run.
   // `title` + `before` + `after`: the page Challenges puts the three ways to start (window, sentence, Draussen) into ONE card under one heading
   // (Noah «jetzt» 11.12.2026, Fund F-17); without them the card stands alone with its own heading.
-  let { today, title = null, before = null, after = null } = $props();
+  let { today, title = null, before = null, after = null, part = 'all', fold = false, foldOpen = false, ask = null, onrunning = null } = $props();
 
   const q = liveQuery(async () => ({
     acts: (await db.flowActs.toArray()).map(normAct),
@@ -47,6 +50,9 @@
       .filter((c) => c.actId && !c.stopped && c.until >= today && actCount(c, data.log) < c.times)
       .map((c) => ({ c, act: data.acts.find((a) => a.id === c.actId), n: actCount(c, data.log) })),
   );
+  $effect(() => {
+    onrunning?.(running.length);
+  });
   // Delete (the menu «…»): the challenge goes with its star, the ticks stay; asks first and offers Undo
   async function remove(c) {
     if ((await askDelete({ title: t('Delete this challenge?'), text: t('Its star goes with it. Your ticks stay.') })) !== 'delete') return;
@@ -75,10 +81,7 @@
   }
 </script>
 
-<section class="blk" aria-labelledby="ch-satz" data-satz>
-  <h2 id="ch-satz" class="sh">{title ?? t('A challenge in one sentence')}</h2>
-  <div class="cc box">
-    {#if before}{@render before()}{/if}
+{#snippet satzbody()}
     <label class="in">
       <span class={before ? 'lbl' : 'sr'}>{before ? t('A challenge in one sentence') : t('Your sentence')}</span>
       <input class="inp" type="text" bind:value={text} placeholder={t('For example 5 × gym in December')} autocomplete="off" data-satz-input />
@@ -106,8 +109,8 @@
     {:else}
       <p class="quiet">{t('Count, sport and time in one line. Nothing starts before you tap «Create».')}</p>
     {/if}
-    {#if after}{@render after()}{/if}
-  </div>
+{/snippet}
+{#snippet runrows()}
   {#each running as r (r.c.id)}
     <div class="cc row" data-satz-running={r.c.id}>
       <span class="nm">{t('{n} × {sport}', { n: r.c.times, sport: r.act ? actName(r.act) : r.c.what })}<small>{t('{n} of {total} until {day}', { n: r.n, total: r.c.times, day: day(r.c.until) })}</small></span>
@@ -116,7 +119,32 @@
       </ItemMenu>
     </div>
   {/each}
+{/snippet}
+
+{#if part === 'running'}
+  {@render runrows()}
+{:else}
+<section class="blk" aria-labelledby="ch-satz" data-satz>
+  <h2 id="ch-satz" class="sh">{title ?? t('A challenge in one sentence')}</h2>
+  <div class="cc box">
+    {#if before}{@render before()}{/if}
+    {#if fold}
+      <details class="mehr" data-mehr-wege open={foldOpen}>
+        <KlappZeile data-mehr-wege-toggle>{t('More ways')}</KlappZeile>
+        <div class="mehrin">
+          {#if ask}{@render ask()}{/if}
+          {@render satzbody()}
+          {#if after}{@render after()}{/if}
+        </div>
+      </details>
+    {:else}
+      {@render satzbody()}
+      {#if after}{@render after()}{/if}
+    {/if}
+  </div>
+  {#if part === 'all'}{@render runrows()}{/if}
 </section>
+{/if}
 
 <style>
   .blk {
@@ -165,6 +193,11 @@
   }
   .mean {
     margin: 0;
+  }
+  .mehrin {
+    display: grid;
+    gap: 8px;
+    padding-top: 4px;
   }
   .opts {
     display: flex;

@@ -6,7 +6,7 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, it, expect } from 'vitest';
 import { seedActs, normAct, addDays, rings as ringsOf, flowStates } from '../src/lib/flow.js';
-import { STAGES, msContext, crossMilestones, actMilestones, evaluate, allMilestones, newStars, soonList, recentStars, yearSummary, nextPerAct, showcase, records, rewardState, stepsOf, weekStart, zurichHour, SOON } from '../src/lib/flowms.js';
+import { STAGES, msContext, crossMilestones, actMilestones, evaluate, allMilestones, newStars, soonList, recentStars, yearSummary, nextPerAct, showcase, records, rewardState, isRepairWish, stepsOf, weekStart, zurichHour, SOON } from '../src/lib/flowms.js';
 import { seed2Plan, favActs, moveFav, tileLine, ringWeek, FAV_SEED, WALK, SEED2_KEY } from '../src/lib/flowtiles.js';
 import { suggestions, actFromTemplate, openIdeas, FUN_IDEAS, connections, MAX_SUGG } from '../src/lib/flowsugg.js';
 import { createDb, DATA_TABLES, SCHEMA_VERSION } from '../src/lib/db.js';
@@ -337,5 +337,15 @@ describe('the trophy showcase (TV1)', () => {
   });
   it('soon: the three closest open milestones', () => {
     expect(showcase(list).soon.map((x) => x.id)).toEqual(['cross.days', 'meditation.daily', 'yoga.count']);
+  });
+});
+
+describe('reward: repairs are not wishes', () => {
+  it('leaves out the parts the app put on the wishlist itself', () => {
+    expect(isRepairWish({ note: 'From a problem on the Gravel (2026-11-02): Chain broken, replace' })).toBe(true);
+    expect(isRepairWish({ note: 'From Bike care: Chain on the Gravel needs replacing.' })).toBe(true);
+    expect(isRepairWish({ note: 'Aus der Velopflege: Kette am Gravel muss ersetzt werden.' })).toBe(true);
+    expect(isRepairWish({ note: 'A new jacket for the winter' })).toBe(false);
+    expect(isRepairWish({})).toBe(false);
   });
 });
