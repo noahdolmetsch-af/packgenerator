@@ -6,7 +6,8 @@
    * item, what: the collection's word; visit: visitedOf() entry or null; auto: what the app found or null;
    * nope: the person said «not there»; tripName(id); today; on*: the actions (the page saves).
    */
-  import { X, Check, Undo2, Pencil, EyeOff, Trash2, MapPin } from '@lucide/svelte';
+  import { X, Check, Undo2, MapPin } from '@lucide/svelte';
+  import ItemMenu from '../ui/ItemMenu.svelte';
   import { backClose } from '../ui/backclose.js';
   import DateInput from '../ui/DateInput.svelte';
   import ItemProof from './ItemProof.svelte';
@@ -26,6 +27,12 @@
   const close = () => dialog?.close();
   const trip = $derived(visit?.tripId ? tripName(visit.tripId) : '');
   const hasPlace = $derived(Number.isFinite(item.lat) && Number.isFinite(item.lon));
+  // «Jedes Ding hat ein ⋯» (Noah «5a» 02.01.2027, Fund F5 «Neuland-Pässe»): the same menu at the top in every state, not three buttons at the bottom of the scrolling part
+  const verbs = $derived({
+    rename: { run: () => (onedit?.(), close()), explain: hasPlace || item.own ? 'Change the name or the place' : 'Change the name' },
+    ...(item.own ? { remove: () => (onremove?.(), close()) } : { hide: { run: () => (onhide?.(), close()), explain: 'Away from the list, you bring it back under the list' } }),
+  });
+  const extra = $derived(hasPlace ? [{ name: t('On the map'), explain: t('Opens the place in Google Maps'), icon: MapPin, run: () => window.open(`https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lon}`, '_blank', 'noopener') }] : []);
   const sub = $derived([what, Number.isFinite(item.alt) ? `${item.alt} m` : '', item.region ?? item.kt ?? ''].filter(Boolean).join(' · '));
 </script>
 
@@ -35,6 +42,7 @@
       <h2 id="nli-h">{label || item.name}</h2>
       {#if sub}<p class="vd-sub">{sub}</p>{/if}
     </div>
+    <ItemMenu name={label || item.name} {verbs} {extra} small={false} sheet />
     <button type="button" class="vd-x" aria-label={t('Close')} onclick={close}><X size={20} aria-hidden="true" /></button>
   </div>
 
@@ -81,16 +89,6 @@
       <button type="button" class="btn hi" onclick={() => (ontick?.(day || today), close())}><Check size={16} aria-hidden="true" />{lake ? t('I was at the lake') : t('I was there')}</button>
     </div>
   {/if}
-
-  <div class="more">
-    <button type="button" class="btn" onclick={() => (onedit?.(), close())}><Pencil size={16} aria-hidden="true" />{hasPlace || item.own ? t('Name and place') : t('Rename')}</button>
-    {#if hasPlace}<a class="btn" href="https://www.google.com/maps/search/?api=1&query={item.lat},{item.lon}" target="_blank" rel="noopener"><MapPin size={16} aria-hidden="true" />{t('On the map')}</a>{/if}
-    {#if item.own}
-      <button type="button" class="btn del" onclick={() => (onremove?.(), close())}><Trash2 size={16} aria-hidden="true" />{t('Delete')}</button>
-    {:else}
-      <button type="button" class="btn" onclick={() => (onhide?.(), close())}><EyeOff size={16} aria-hidden="true" />{t('Hide from the list')}</button>
-    {/if}
-  </div>
 </dialog>
 
 <style>
@@ -132,13 +130,5 @@
     font-size: var(--fs-small);
     font-weight: 600;
     color: var(--ink-2);
-  }
-  .more {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
   }
 </style>

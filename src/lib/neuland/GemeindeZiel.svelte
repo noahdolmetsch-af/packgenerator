@@ -18,7 +18,7 @@
   import { t, tn } from '../i18n.svelte.js';
   import { Target } from '@lucide/svelte';
 
-  let { result, year, onmap = null } = $props();
+  let { result, year, onmap = null, folded = false, allYears = false } = $props();
   const col = $derived(result?.collections?.find((c) => c.id === 'municipalities') ?? null);
   let names = $state.raw({});
   loadBase('cantons')
@@ -35,8 +35,7 @@
   const bar = (c) => Math.round((100 * c.been) / c.all);
 </script>
 
-{#if goal && goal.total}
-  <section class="gz rv-box pad" aria-labelledby="gz-h" data-gemeinden-ziel>
+{#snippet card()}
     <div class="gz-top">
       <h2 id="gz-h"><Target size={20} aria-hidden="true" />{t('Goal: all municipalities')}</h2>
     </div>
@@ -45,6 +44,7 @@
     <p class="gz-sub">
       {#if goal.newYear}{tn(goal.newYear, '{n} new in {year}', '{n} new in {year}', { year })}{' · '}{/if}{tn(goal.left, '{n} municipality still missing', '{n} municipalities still missing')}
     </p>
+    {#if allYears}<p class="gz-sub gz-all" data-gz-alle>{t('Counts all years, not only {year}.', { year })}</p>{/if}
     {#if goal.left === 0}
       <ZielErreicht text={t('You have been in all {total} municipalities.', { total: goal.total })} data-gz-ziel />
     {:else if tempo && tempo.etaYear}
@@ -76,7 +76,20 @@
       <a class="btn" href="#/trips/dreams?spots=1" data-gz-spots>{t('White spots nearby')}</a>
       {#if onmap}<button type="button" class="btn" onclick={onmap} data-gz-map>{t('Map of the municipalities')}</button>{/if}
     </div>
-  </section>
+{/snippet}
+
+{#if goal && goal.total}
+  {#if folded}
+    <!-- another collection is chosen (Noah «1a» 02.01.2027, Fund F1 «Neuland-Pässe»): the municipalities goal is one closed line, the chosen collection comes first -->
+    <details class="gz rv-box pad gz-fold" data-gemeinden-ziel data-gz-folded>
+      <KlappZeile data-gz-fold-row>{t('Goal: all municipalities')} · {t('{n} of {total}', { n: goal.been, total: goal.total })} · {goal.pct}&nbsp;%</KlappZeile>
+      <div class="gz-in">{@render card()}</div>
+    </details>
+  {:else}
+    <section class="gz rv-box pad" aria-labelledby="gz-h" data-gemeinden-ziel>
+      {@render card()}
+    </section>
+  {/if}
 {/if}
 
 <style>
@@ -98,5 +111,7 @@
   .gz-kt small { color: var(--ink-3); white-space: nowrap; }
   .gz-row { display: flex; align-items: center; gap: 8px; min-height: var(--tap); color: var(--ink-2); }
   .gz-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .gz-fold { gap: 0; padding-block: 0; }
+  .gz-in { display: grid; gap: 10px; padding-bottom: 12px; }
   @media (max-width: 700px) { .gz-kt li { grid-template-columns: 5.5em 1fr auto; } }
 </style>

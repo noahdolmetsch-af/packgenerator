@@ -18,19 +18,24 @@
   const map = $derived(proof ? mapOf(proof) : null);
   const dist = (m) => (m >= 1000 ? t('{n} km', { n: n1(m / 1000) }) : t('{n} m', { n: m }));
   const SOURCE = { trip: 'the route of a trip', ride: 'an uploaded ride', activity: 'a Strava ride', rec: 'a ride recorded in the app' };
-  const source = $derived(proof ? t(SOURCE[proof.src] ?? 'a line of yours') : '');
+  const source = $derived(proof && SOURCE[proof.src] ? t(SOURCE[proof.src]) : '');
 </script>
 
 <section class="nl-proof" data-nl-proof aria-labelledby="nlp-h">
   <h3 id="nlp-h"><Info size={16} aria-hidden="true" />{t('Why does it count?')}</h3>
   {#if proof}
     <p data-nlp-text>
-      {t('On {day} your line ({source}) passed {dist} from this place. It counts within {zone}.', { day: dayLong(proof.day), source, dist: dist(proof.distM), zone: dist(proof.reachM) })}
+      {#if proof.thin}
+        {t('On {day} a trip of yours began {dist} from this place. The app only knows its start, not a full line. It counts within {zone}.', { day: dayLong(proof.day), dist: dist(proof.distM), zone: dist(proof.reachM) })}
+      {:else if SOURCE[proof.src]}
+        {t('On {day} your line ({source}) passed {dist} from this place. It counts within {zone}.', { day: dayLong(proof.day), source, dist: dist(proof.distM), zone: dist(proof.reachM) })}
+      {:else}
+        {t('On {day} your line passed {dist} from this place. It counts within {zone}.', { day: dayLong(proof.day), dist: dist(proof.distM), zone: dist(proof.reachM) })}
+      {/if}
     </p>
     <p class="lv {proof.level}" data-nlp-level>
       {proof.level === 'clear' ? t('A clear hit: the line runs close to the place.') : t('A close call: the line only just touched the zone. If you were not there, tap «I was not there».')}
     </p>
-    {#if proof.thin}<p class="q">{t('Only the start of this trip counted, not a full line.')}</p>{/if}
     <svg class="map" viewBox="0 0 {map.w} {map.h}" role="img" aria-label={t('Map: your line, the place and the closest point, {dist} apart', { dist: dist(proof.distM) })}>
       <rect class="bg" width={map.w} height={map.h} rx="8" />
       <circle class="zone" cx={map.spot[0]} cy={map.spot[1]} r={map.zone} />

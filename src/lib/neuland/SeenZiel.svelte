@@ -17,7 +17,7 @@
   import { t, tn } from '../i18n.svelte.js';
   import { Target, Waves } from '@lucide/svelte';
 
-  let { result, year } = $props();
+  let { result, year, allYears = false } = $props();
   const col = $derived(result?.collections?.find((c) => c.id === 'lakes') ?? null);
   let names = $state.raw({});
   let minorCount = $state(0);
@@ -48,6 +48,7 @@
     <p class="sz-sub">
       {#if goal.newYear}{tn(goal.newYear, '{n} new in {year}', '{n} new in {year}', { year })}{' · '}{/if}{tn(goal.left, '{n} lake still missing', '{n} lakes still missing')}
     </p>
+    {#if allYears}<p class="sz-sub" data-sz-alle>{t('Counts all years, not only {year}.', { year })}</p>{/if}
     {#if goal.been}
       <p class="sz-st" data-sz-stages><Waves size={16} aria-hidden="true" />{t('Been there: {n} · Passed by: {m}', { n: goal.there, m: goal.passed })}</p>
     {/if}

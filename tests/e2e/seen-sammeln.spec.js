@@ -65,7 +65,13 @@ test('Goal cards for passes and waterfalls, and new sights on the way of a tour'
   await expect(passes).toBeVisible();
   await expect(passes.locator('[data-sz-count]')).toContainText('0');
   await expect(passes).toContainText('Ziel: alle Pässe');
+  // «Wo am meisten fehlt» is closed until a tap (Noah «4a» 02.01.2027), and the three countries are written out (Noah «3a»)
+  await expect(passes.locator('[data-sz-kt]').first()).toBeHidden();
+  await passes.locator('[data-sz-most] > summary').click();
   await expect(passes.locator('[data-sz-kt]').first()).toBeVisible();
+  await expect(passes.locator('[data-sz-kt="I"]')).toContainText('Italien');
+  await expect(passes.locator('[data-sz-kt="A"]')).toContainText('Österreich');
+  await expect(passes.locator('[data-sz-kt="F"]')).toContainText('Frankreich');
   await shot(page, info, 'SZ1-paesse', passes);
   await page.locator('[data-nl-chips]').getByRole('button', { name: /Wasserfälle/ }).click();
   const falls = page.locator('[data-sammel-ziel="waterfalls"]');
